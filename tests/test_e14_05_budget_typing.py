@@ -118,11 +118,11 @@ def test_alternates_skipped_for_lack_of_evaluations_are_typed():
 
 
 # ------------------------------------------------------------------------------------- the campaign case
-def test_rosenbrock_disk_d2_cells_say_where_the_verification_ran_out(tmp_path):
-    """The E14-10 v1 cells (seeds 2, 3, 7, 8): the differential-evolution alternate stopped at its allocation, the
-    run said ``planner_stop`` and ``verified``, and nothing typed the cut. In v1 they also used 4000 of 4000; the
-    restoration reserve of the adapters now leaves a few evaluations unspent, but on seeds 3, 7 and 8 the
-    alternate still stops at its allocation, so the case stays exercised."""
+def test_rosenbrock_disk_d2_cells_say_where_the_verification_ran_out(tmp_path, monkeypatch):
+    """The E14-10 v1 cells must report a cut alternate even when the run verifies."""
+    # At the original budget, the locked and newer SciPy versions can stop
+    # at different stages. Give the test a tighter allocation so it sees a cut.
+    monkeypatch.setattr(C.A, "BUDGET", replace(C.A.BUDGET, evaluations_per_dimension=1500))
     inst = C.P.by_id("rosenbrock-disk-d2")
     cut_seeds = []
     for seed in (2, 3, 7, 8):
@@ -137,7 +137,7 @@ def test_rosenbrock_disk_d2_cells_say_where_the_verification_ran_out(tmp_path):
         assert row["verification"]["run_status"] == "verified" and row["verification"]["verdict"] == "passed"
         assert row["replay"]["equal"]
         cut_seeds += [seed] if cut else []
-    assert cut_seeds  # 3, 7 and 8 on the machines measured so far
+    assert cut_seeds
 
 
 # ------------------------------------------------------------------------------------- old traces
