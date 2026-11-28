@@ -1,0 +1,14 @@
+{
+ "content_digest": "sha256:0116082ea905c2665f552070c6e27e3a5e70fff973f0d013a0f5b8c36da59524",
+ "digests": {
+  "code_digest": "sha256:5e5f65ff1eb4399dd332ef5441705f9f32b9a684ea8b20b53c8c94f28cad2714",
+  "protocol_digest": "sha256:ad381579aafcf84a55ac525052406cbff5005e22a55bd14ebc493dab8b72518a",
+  "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47"
+ },
+ "files": {
+  "analysis.csv": "sha256:2b24d9f12946ae6441f915f7733f63baeca6a804b767a4e9d3ecad9aa0fcdb5b",
+  "summary.json": "sha256:5b882833534c9e412a6e3716cf6859c87166fc75850ffae86dfadb3e87ffcc65",
+  "tables.md": "sha256:37301526e737daf5dd5f741fe79488756d50365cfba4bf2b37df165363a47a95"
+ },
+ "schema": "e14c-06-manifest/1"
+}
