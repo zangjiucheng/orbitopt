@@ -33,6 +33,7 @@ GROUPS = {
     "problems": "Optimization problems",
     "relative": "Relative orbital dynamics",
     "rendezvous": "Rendezvous planning and operations",
+    "science": "Scientific experiment contract",
     "verify": "Verification",
     "viz": "Visualization and Mission Control",
 }
