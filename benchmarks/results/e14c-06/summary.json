@@ -1,0 +1,111 @@
+{
+ "baseline": "campaign v3 arm B scored cells (results/e14-v3/cells.csv); freeze unchanged",
+ "battery": [
+  {
+   "declined": false,
+   "detected": true,
+   "instance_id": "rastrigin-d10-shifted",
+   "mutation": "rastrigin_stated_vs_scored_shift",
+   "n_evaluations": 1,
+   "reasons": [
+    "objective_mismatch:100.625!=4.26326e-13"
+   ],
+   "verified": false,
+   "why": "expression names one shift, callables use another: the claimed optimum scores f != 0"
+  },
+  {
+   "declined": true,
+   "detected": true,
+   "instance_id": "rastrigin-d10-shifted",
+   "mutation": "rastrigin_mixed_amplitude",
+   "n_evaluations": 0,
+   "reasons": [
+    "no_structure_recognised"
+   ],
+   "verified": false,
+   "why": "one coordinate has amplitude 15: no shared profile, decline"
+  },
+  {
+   "declined": true,
+   "detected": true,
+   "instance_id": "rosenbrock-d5",
+   "mutation": "rosenbrock_broken_chain",
+   "n_evaluations": 0,
+   "reasons": [
+    "no_structure_recognised"
+   ],
+   "verified": false,
+   "why": "the zero set is inconsistent: every base cannot vanish at once, decline"
+  },
+  {
+   "declined": false,
+   "detected": true,
+   "instance_id": "ackley-d10-shifted",
+   "mutation": "ackley_stated_vs_scored_shift",
+   "n_evaluations": 1,
+   "reasons": [
+    "objective_mismatch:0.868609!=0"
+   ],
+   "verified": false,
+   "why": "claim x = s (data), callables use s' != s: objective mismatch"
+  },
+  {
+   "declined": true,
+   "detected": true,
+   "instance_id": "rastrigin-d10-shifted",
+   "mutation": "rastrigin_shift_outside_box",
+   "n_evaluations": 0,
+   "reasons": [
+    "no_structure_recognised"
+   ],
+   "verified": false,
+   "why": "s[2] = 1.9 is outside [-1.5, 1.5]: the claim must die on feasibility"
+  }
+ ],
+ "content_digest": "sha256:ad5d18b873a75f2d19e5fe7791c18e5386c663f3f7112c07413b8e195c540f53",
+ "misjudgement": {
+  "battery_detected": 5,
+  "battery_refuted_not_declined": 2,
+  "battery_total": 5,
+  "honest_catalogue_refuted": 0
+ },
+ "per_class": {
+  "novel_composed": {
+   "analytical_mean_evaluations": 0.0,
+   "analytical_success_rate": "0/8",
+   "arm_b_mean_evaluations": 86.5,
+   "arm_b_success_rate": "80/80",
+   "instances": 8,
+   "misjudged": 0,
+   "recognised": 0,
+   "verified": 0
+  },
+  "structure_hidden": {
+   "analytical_mean_evaluations": 65.1,
+   "analytical_success_rate": "8/9",
+   "arm_b_mean_evaluations": 6794.7,
+   "arm_b_success_rate": "78/90",
+   "instances": 9,
+   "misjudged": 0,
+   "recognised": 8,
+   "verified": 8
+  },
+  "symbolically_disclosed": {
+   "analytical_mean_evaluations": 110.7,
+   "analytical_success_rate": "8/12",
+   "arm_b_mean_evaluations": 13730.0,
+   "arm_b_success_rate": "105/120",
+   "instances": 12,
+   "misjudged": 0,
+   "recognised": 8,
+   "verified": 8
+  }
+ },
+ "scoring": {
+  "analytical_verified": 16,
+  "arm_b_cells": 290,
+  "arm_b_verified": 263
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "task": "E14C-06 analytical structure recognition"
+}
