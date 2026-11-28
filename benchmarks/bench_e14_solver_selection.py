@@ -13,6 +13,7 @@ import json
 import math
 import time
 import warnings
+from inspect import signature
 from typing import Callable
 
 import numpy as np
@@ -56,11 +57,14 @@ def _de(ev: C.Evaluator, inst, seed: int, budget: int, fun: Callable | None = No
     fun = fun or (lambda x: _sign(inst) * ev.evaluate(x)[0][0])
     integral = inst.variable_type in ("integer", "binary")
     maxiter = max(1, math.floor(0.9 * budget / (DE_POPSIZE * d)) - 1)
+    # Keep the same Generator on the legacy SciPy seed= interface.
+    rng_keyword = "rng" if "rng" in signature(differential_evolution).parameters else "seed"
+    rng_options = {rng_keyword: np.random.default_rng(seed)}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        res = differential_evolution(fun, list(inst.bounds), rng=seed, popsize=DE_POPSIZE, tol=0.01, maxiter=maxiter,
+        res = differential_evolution(fun, list(inst.bounds), popsize=DE_POPSIZE, tol=0.01, maxiter=maxiter,
                                      polish=True, init="latinhypercube", constraints=_constraint(ev, inst) or (),
-                                     integrality=[integral] * d if integral else None)
+                                     integrality=[integral] * d if integral else None, **rng_options)
     return np.asarray(res.x, dtype=float)
 
 
