@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/scientific-model-1.0.json",
+  "title": "orbitopt scientific simulation model contract",
+  "description": "Dict form of orbitopt.science.SimulationModel (E15-01): the contract of one scientific simulation model: its fidelity ladder, typed inputs and outputs with units, the single-evaluation cost estimate, and its independent reference solution at fixed canonical inputs. Structure only; unit parsing, dimension and cross-field rules run in orbitopt.science.contract.validate_contract.",
+  "type": "object",
+  "required": ["schemaVersion", "format", "model_id", "title", "fidelities", "reference_fidelity", "checkable",
+               "inputs", "outputs", "cost", "reference"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "format": {"const": "orbitopt.science.model"},
+    "model_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"},
+    "title": {"type": "string", "minLength": 3, "maxLength": 120},
+    "description": {"type": "string", "maxLength": 2000},
+    "fidelities": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+                   "items": {"$ref": "#/$defs/fidelity"},
+                   "description": "Ordered low to high: the fidelity levels this model can be evaluated at."},
+    "reference_fidelity": {"$ref": "#/$defs/fidelity",
+                           "description": "The fidelity the reference solution stands at; it may lie outside ``fidelities`` (e.g. 'analytical')."},
+    "checkable": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/fidelity"},
+                  "description": "Run fidelities that may be checked against the reference; a subset of ``fidelities``."},
+    "inputs": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/io_field"}},
+    "outputs": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/io_field"}},
+    "cost": {
+      "type": "object",
+      "required": ["typical_wall_s", "typical_compute"],
+      "additionalProperties": false,
+      "properties": {
+        "typical_wall_s": {"type": "number", "exclusiveMinimum": 0},
+        "typical_compute": {"$ref": "#/$defs/compute"}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "required": ["method", "inputs", "values", "tolerance", "reproduce"],
+      "additionalProperties": false,
+      "properties": {
+        "method": {"type": "string", "minLength": 3, "maxLength": 120},
+        "inputs": {"type": "object", "minProperties": 1,
+                   "propertyNames": {"$ref": "#/$defs/name"},
+                   "additionalProperties": {"$ref": "#/$defs/io_value"}},
+        "values": {"type": "object", "minProperties": 1,
+                   "propertyNames": {"$ref": "#/$defs/name"},
+                   "additionalProperties": {"type": "number"}},
+        "tolerance": {"type": "object", "required": ["absolute", "relative"], "additionalProperties": false,
+                      "properties": {"absolute": {"type": "number", "minimum": 0},
+                                     "relative": {"type": "number", "minimum": 0}}},
+        "reproduce": {"type": "string", "minLength": 3, "maxLength": 2000}
+      }
+    }
+  },
+  "$defs": {
+    "fidelity": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{2,31}$"},
+    "name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"},
+    "compute_kind": {"enum": ["flop_estimate", "function_evaluations", "iterations", "grid_points"]},
+    "compute": {
+      "type": "object",
+      "required": ["kind", "magnitude", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"$ref": "#/$defs/compute_kind"},
+        "magnitude": {"type": "number", "exclusiveMinimum": 0},
+        "unit": {"const": "1"}
+      }
+    },
+    "io_field": {
+      "type": "object",
+      "required": ["name", "unit", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "unit": {"type": "string", "maxLength": 64},
+        "kind": {"enum": ["continuous", "integer"]},
+        "lower": {"type": ["number", "null"]},
+        "upper": {"type": ["number", "null"]},
+        "description": {"type": "string", "maxLength": 500}
+      }
+    },
+    "io_value": {
+      "type": "object",
+      "required": ["value", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "number"},
+        "unit": {"type": "string", "maxLength": 64}
+      }
+    }
+  }
+}

@@ -194,6 +194,12 @@ defaults:
   - scope: { path: "benchmarks/e14_qualification_report_v3.md" }
     values: { title: "Qualification report v3", parent: "LLM-assisted optimization", nav_order: 11 }
 
+  # Scientific experimentation (E15): experiment contract and starter cases
+  - scope: { path: "science/index.md" }
+    values: { title: "Scientific experimentation", nav_order: 4.95, has_children: true, has_toc: false }
+  - scope: { path: "science/experiment-contract.md" }
+    values: { title: "Experiment contract", parent: "Scientific experimentation", nav_order: 1 }
+
   # Missions
   - scope: { path: "mars_mission_plan.md" }
     values: { title: "Mars mission plan", parent: "Missions and examples", nav_order: 2 }
