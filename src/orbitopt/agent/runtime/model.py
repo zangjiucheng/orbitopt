@@ -450,7 +450,12 @@ def result_summary(result: OptimizationResult) -> dict:
 
 
 def report_summary(report: VerificationReport) -> dict:
-    """The guard's verdict, the four statuses with reasons, and the finding codes, sorted."""
+    """The guard's verdict, the four statuses with reasons, and the finding codes, sorted.
+
+    The trace carries no claim word on purpose: the sealed trace schema and digest stay as recorded,
+    and :func:`orbitopt.optimization.verification.claim_from_report` derives the claim (E14C-04) from
+    exactly these statuses wherever one is shown.
+    """
     return {"verdict": report.verdict.value,
             "statuses": {name: {"outcome": s.outcome.value, "reason": s.reason} for name, s in report.statuses.items()},
             "codes": sorted(c.value for c in report.codes)}

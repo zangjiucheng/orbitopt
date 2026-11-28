@@ -1,4 +1,4 @@
-"""Read models of the Optimize workspace: the problem as math, a run as rows, a curve and four statuses.
+"""Read models of the Optimize workspace: the problem as math, a run as rows, a curve, four statuses, one claim.
 
 Everything here is a pure function of plain data (the IR's JSON form, the
 runtime's trace dict), so the live run, a finished run and a replayed run
@@ -11,6 +11,11 @@ Honesty rules the views keep:
 * a run is ``verified`` only when the runtime says so; ``unverified_best``
   stays visibly unverified, and so does every curve point the guard did not
   find feasible;
+* a graded result is called by its :class:`~orbitopt.optimization.verification.semantics.VerificationClaim`
+  (Feasibility Verified / Local Optimality Checked / Independent Agreement /
+  Global Optimality Certified / Uncertified Best Known), never by one VERIFIED
+  word; agreement of independent non-convex optimizers is Independent
+  Agreement, not Global Optimality Certified;
 * a status the run never graded reads ``not run``, never ``passed``.
 """
 
@@ -23,6 +28,9 @@ import math
 from dataclasses import asdict, dataclass
 from typing import Any, Mapping, Sequence
 
+from orbitopt.optimization.verification.report import FindingCode
+from orbitopt.optimization.verification.semantics import VerificationClaim, claim_from_statuses
+
 STATUS_NAMES = ("solver_converged", "constraints_satisfied", "independently_verified", "optimality_certified")
 STATUS_LABELS = {
     "solver_converged": "Solver converged",
@@ -31,7 +39,7 @@ STATUS_LABELS = {
     "optimality_certified": "Optimality certified",
 }
 RUN_STATUS_TEXT = {
-    "verified": "Verified: the guard passed the final answer",
+    "verified": "Guard passed — see the verification claim for exactly what is certified",
     "unverified_best": "Unverified best: a feasible point the guard did not pass",
     "no_feasible": "No feasible point found",
     "budget_exhausted": "Budget exhausted: a limit cut the run or its verification short, and the answer is not verified",
@@ -284,9 +292,17 @@ class RunView:
     budget: tuple[Mapping[str, Any], ...] = ()
     """The trace's ``outcome.budget``: every place a limit cut the run short (empty while live)."""
 
+    claim: VerificationClaim | None = None
+    """The strongest of the five verification claims the graded statuses support (E14C-04)."""
+
     @property
     def verified(self) -> bool:
         return self.status == "verified"
+
+    @property
+    def claim_label(self) -> str | None:
+        """The claim's word, or None when no result point was recorded."""
+        return None if self.claim is None else self.claim.label
 
 
 def _screen_feasibility(screen: Mapping[str, Any] | None) -> str:
@@ -394,10 +410,34 @@ def run_view(iterations: Sequence[Mapping[str, Any]], *, limits: Mapping[str, An
                 for alt in ver.get("alternates") or []:
                     if best_label == f"verify-{ver.get('attempt')}-{alt.get('solver_id')}":
                         best_result = alt.get("result")
+    codes = tuple((report or {}).get("codes", ()))
+    claim = _claim_of(report, has_point=best_label is not None)
     return RunView(tuple(rows), tuple(points), tuple(best_path), best_label, (outcome or {}).get("status"),
                    (outcome or {}).get("stop_reason"), statuses, source, (report or {}).get("verdict"),
-                   tuple((report or {}).get("codes", ())), tuple(violations), meters, best_result, objective_name,
-                   sense, fingerprint, outcome is None, tuple((outcome or {}).get("budget") or ()))
+                   codes, tuple(violations), meters, best_result, objective_name,
+                   sense, fingerprint, outcome is None, tuple((outcome or {}).get("budget") or ()), claim)
+
+
+def _claim_of(report: Mapping[str, Any] | None, *, has_point: bool) -> VerificationClaim | None:
+    """The one claim a graded report supports for a result that exists (None when it does not)."""
+    if not has_point:
+        return None
+    statuses = {name: (report or {}).get("statuses", {}).get(name, {}).get("outcome", "not run")
+                for name in STATUS_NAMES}
+    if any(FindingCode(code).fatal for code in (report or {}).get("codes", ())):
+        return VerificationClaim.UNCERTIFIED_BEST  # a fatal finding condemns the artifact, whatever statuses say
+    return claim_from_statuses(statuses, has_point=True)
+
+
+def final_claim(trace: Mapping[str, Any]) -> VerificationClaim | None:
+    """The claim for a finished or replayed run as recorded, from its ``trace.json`` dict."""
+    outcome = trace.get("outcome") or {}
+    best_label = outcome.get("best")
+    report = (trace.get("verifications") or [{}])[-1].get("report")
+    if report is None and best_label and str(best_label).startswith("iteration-"):
+        index = int(str(best_label).split("-")[1])
+        report = next((r.get("screen") for r in trace["iterations"] if int(r["index"]) == index), None)
+    return _claim_of(report, has_point=best_label is not None)
 
 
 def run_view_from_trace(trace: Mapping[str, Any], *, objective_name: str, sense: str,
@@ -428,6 +468,8 @@ def report_document(view: RunView, *, problem: Mapping[str, Any], meta: Mapping[
         "run_status": view.status,
         "stop_reason": view.stop_reason,
         "verified": view.verified,
+        "verification_claim": None if view.claim is None else {
+            "claim": view.claim.value, "label": view.claim.label, "meaning": view.claim.meaning},
         "report_source": view.report_source,
         "verdict": view.verdict,
         "statuses": {s.name: {"outcome": s.outcome, "reason": s.reason} for s in view.statuses},
@@ -461,6 +503,9 @@ def report_html(doc: Mapping[str, Any]) -> str:
                              "provider", "seed"))
     budget = "".join(f"<tr><td>{esc(m['label'])}</td><td>{m['used']:g} / {m['limit']:g}</td></tr>"
                      for m in doc["budget"])
+    claim = doc.get("verification_claim")
+    claim_line = (f"<p><b>Verification claim:</b> <b>{esc(claim['label'])}</b> — {esc(claim['meaning'])}</p>"
+                  if claim else "<p><b>Verification claim:</b> none — no result point was graded.</p>")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Verification report {esc(doc.get('problem_id'))}</title>
 <style>
@@ -472,8 +517,10 @@ pre {{ background: #f4f4f4; padding: 0.75rem; }}
 </style></head><body>
 <h1>Verification report</h1>
 <p><b>Run status:</b> {esc(doc['run_status'])} ({esc(RUN_STATUS_TEXT.get(doc['run_status'] or '', ''))})</p>
-<p>Each status below is graded separately by the verification guard. Only a <code>verified</code> run
-status means the guard passed the final answer.</p>
+{claim_line}
+<p>Each status below is graded separately by the verification guard. The claim above is the strongest the
+graded statuses support; Independent Agreement never means Global Optimality Certified, which only a
+certified <code>optimality_certified</code> status gives.</p>
 <table>{meta}</table>
 <h2>Problem</h2><pre>{esc(doc['problem'])}</pre>
 <h2>Statuses ({esc(doc['report_source'])})</h2>

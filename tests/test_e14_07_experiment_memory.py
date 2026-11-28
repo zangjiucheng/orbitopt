@@ -516,7 +516,7 @@ def test_compare_against_hand_computed_gaps(db, tmp_path):
     assert [r.tokens for r in rows] == [0] * 5
     assert [r.statuses for r in rows] == [o.statuses for o, _ in runs]
     table = compare(db, [best_cqp[1].run_id, weak_cqp[1].run_id]).to_text()
-    assert table.splitlines()[0].split()[:4] == ["run_id", "problem", "status", "objective"]
+    assert table.splitlines()[0].split()[:4] == ["run_id", "problem", "claim", "objective"]
     assert json.loads(json.dumps(compare(db, [best_lp[1].run_id]).to_dict()))["rows"][0]["gap"] == 0.0
 
 

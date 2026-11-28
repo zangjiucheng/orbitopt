@@ -827,7 +827,10 @@ def _print_statuses(report):
     if report is None:
         print("  no sealed result to grade")
         return
+    claim = report.get("claim")
     print(f"  verdict      {report['verdict']}  (required: {', '.join(report['required']) or 'none'})")
+    if claim:
+        print(f"  claim        {claim['label']} — {claim['meaning']}")
     for name, status in report["statuses"].items():
         print(f"  {name:<24} {status['outcome']:<13} {status['reason']}")
     for finding in report["findings"]:
@@ -861,7 +864,8 @@ def _cmd_optimization(args):
     if args.json:
         print(json.dumps(summary, indent=2))
     else:
-        print(f"{'VERIFIED' if summary['verified'] else 'NOT VERIFIED'} {summary['run_dir']} ({summary['kind']} run"
+        claim = summary.get("verification_claim")
+        print(f"{claim['label'] if claim else 'NOT VERIFIED'} {summary['run_dir']} ({summary['kind']} run"
               + (f", recorded status {summary['recorded_status']}" if summary["recorded_status"] else "") + ")")
         for problem in summary["integrity"]:
             print(f"  integrity    {problem}")
@@ -920,7 +924,9 @@ def _cmd_agent(args):
         if args.json:
             print(json.dumps(summary, indent=2))
         else:
-            print(f"{summary['status'].upper()} ({summary['stop_reason']}) after {summary['iterations']} "
+            claim = summary.get("verification_claim")
+            head = claim["label"] if claim else summary["status"].upper()
+            print(f"{head} ({summary['stop_reason']}) after {summary['iterations']} "
                   f"iteration(s), {summary['usage']['evaluations']} evaluations, {summary['usage']['tokens']} tokens")
             if summary["solver_id"]:
                 print(f"  best         {summary['solver_id']}: {summary['objective_values']} at {summary['x']}")
