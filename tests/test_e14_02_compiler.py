@@ -206,6 +206,98 @@ def test_reference_ir_agrees_with_the_catalogue_callables(instance_id, case):
         assert math.isclose(next(iter(ev.objectives.values())), inst.reference.value, rel_tol=1e-9, abs_tol=1e-9)
 
 
+# --------------------------------------------------------------------- capability awareness (E14C-01)
+def _refusal_reply(explanation, category="other"):
+    return json.dumps({"status": "unsupported", "problem": None, "questions": [], "assumptions": [],
+                       "unsupported_reason": {"category": category, "explanation": explanation},
+                       "authorized_changes": [], "tradeoff_quote": None})
+
+
+def test_request_describes_known_tools_instead_of_only_naming_them():
+    case = BY_ID["FC-022"]
+    provider = MockProvider(list(case["replies"]))
+    outcome = compile_problem(case["prompt"], provider,
+                              known_tools=[("quadrature.abs_error", "absolute error of the integral the owner "
+                                                                    "states; inputs rule (integer), n (integer)")])
+    assert isinstance(outcome, Compiled)
+    user = provider.requests[0].messages[1].content
+    assert "Known tools" in user and "absolute error of the integral the owner states" in user
+
+
+def test_request_renders_a_registry_tools_full_contract():
+    from orbitopt.agent.tools import builtin_registry
+    spec = builtin_registry().get("numerics.quadrature_cost.v1").spec
+    provider = MockProvider([_refusal_reply("the statement gives no model to build on")])
+    compile_problem("An unrelated statement.", provider, known_tools=[spec])
+    user = provider.requests[0].messages[1].content
+    assert "numerics.quadrature_cost.v1" in user
+    assert "inputs:" in user and "rule" in user and "gauss_legendre" in user  # enum of rules shown
+    assert "abs_error" in user  # outputs the model can read with "output"
+
+
+def test_misrefusal_earns_one_capability_repair_turn_and_then_compiles():
+    case = BY_ID["FC-023"]
+    refusal = _refusal_reply("the format has only one objective, so two objectives cannot be expressed")
+    outcome, provider = _run(case, [refusal, case["replies"][0]])
+    assert isinstance(outcome, Compiled)
+    assert outcome.attempts == 2
+    turns = _repair_turns(provider)
+    assert len(turns) == 1 and "[capability_misrefusal]" in turns[0] and "non-dominated" in turns[0]
+
+
+def test_a_refusal_standing_after_the_capability_repair_carries_its_diagnostic_code():
+    case = BY_ID["FC-023"]
+    refusal = _refusal_reply("a multi-objective request is beyond a single problem")
+    outcome, _ = _run(case, [refusal] * (1 + MAX_REPAIR_ROUNDS))
+    assert isinstance(outcome, Unsupported)
+    assert [i.code.value for i in outcome.diagnostics] == ["capability_misrefusal"]
+
+
+def test_refusal_naming_a_known_tool_is_repaired_with_the_tool_description():
+    case = BY_ID["FC-022"]
+    refusal = _refusal_reply("the accuracy bound needs quadrature error estimates, and quadrature.abs_error "
+                             "does not provide what is needed")
+    outcome, provider = _run(case, [refusal, case["replies"][0]])
+    assert isinstance(outcome, Compiled) and outcome.attempts == 2
+    assert "quadrature.abs_error" in _repair_turns(provider)[0]
+
+
+def test_draft_refusals_carry_their_diagnostic_code():
+    outcome, _ = _run(BY_ID["FC-039"])
+    assert isinstance(outcome, Unsupported)
+    assert [i.code.value for i in outcome.diagnostics] == ["variable_kind_outside_ir"]
+    outcome, _ = _run(BY_ID["FC-037"])
+    assert isinstance(outcome, Unsupported)
+    assert [i.code.value for i in outcome.diagnostics] == ["unknown_tool_id"]
+
+
+def test_tradeoff_quote_is_backfilled_from_the_owners_own_sentence():
+    case = BY_ID["FC-023"]
+    reply = json.loads(case["replies"][0])
+    reply["tradeoff_quote"] = None
+    outcome, _ = _run(case, [json.dumps(reply)])
+    assert isinstance(outcome, Compiled)
+    meta = outcome.problem.metadata["multi_objective"]
+    assert meta["tradeoff_quote"] in case["prompt"]
+    assert meta["max_points"] == 50
+    assert _equivalence(case, outcome.problem).equivalent
+
+
+def test_multi_objective_without_any_tradeoff_wording_still_asks():
+    reply = {"status": "compiled", "problem": {"title": "", "variables": [{"name": "x", "kind": "continuous",
+            "lower": -10.0, "upper": 10.0, "unit": "", "source": "user"}], "parameters": [],
+            "objectives": [{"name": "f1", "expression": "x**2", "sense": "minimize", "unit": "",
+                            "source": "user"},
+                           {"name": "f2", "expression": "(x - 2)**2", "sense": "minimize", "unit": "",
+                            "source": "user"}],
+            "constraints": []}, "questions": [], "assumptions": [], "unsupported_reason": None,
+            "authorized_changes": [], "tradeoff_quote": None}
+    outcome = compile_problem("Minimize x^2 and (x - 2)^2 for x between -10 and 10.", MockProvider([json.dumps(reply)]))
+    assert isinstance(outcome, NeedsClarification)
+    assert any(q.kind == "ambiguity" and q.about == "objectives" for q in outcome.questions)
+    assert "multi_objective" not in (outcome.partial or {}).get("problem", {}).get("metadata", {})
+
+
 # ------------------------------------------------------------------------------------------ negative controls
 def _patched(reply_text, patch):
     reply = json.loads(reply_text)
