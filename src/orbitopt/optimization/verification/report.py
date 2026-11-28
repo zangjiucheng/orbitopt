@@ -126,8 +126,11 @@ class VerificationReport:
 
     def to_dict(self) -> dict:
         """The JSON-ready form."""
+        from .semantics import claim_from_report  # here, not at module level, to keep the import graph acyclic
+        claim = claim_from_report(self)
         return {
             "verdict": self.verdict.value,
+            "claim": None if claim is None else {"claim": claim.value, "label": claim.label, "meaning": claim.meaning},
             "required": list(self.required),
             "statuses": {name: {"outcome": s.outcome.value, "reason": s.reason, "evidence_ids": list(s.evidence_ids)}
                          for name, s in self.statuses.items()},

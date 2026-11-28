@@ -16,7 +16,7 @@ from typing import Any
 from orbitopt.agent.providers import ChatProvider, make_provider
 from orbitopt.optimization import Budget, OptimizationProblem, ToolCall
 from orbitopt.optimization.commands import CommandError, error_dict, load_problem, read_json, verify_sealed_run
-from orbitopt.optimization.verification import RUN_FORMAT
+from orbitopt.optimization.verification import RUN_FORMAT, VerificationClaim, claim_from_report
 
 PROVIDERS = ("mock", "env", "openai-compatible", "local", "replay")
 """``--provider`` values. ``env`` is the provider the ``LLM_*`` variables configure; ``replay`` serves a recorded
@@ -167,6 +167,11 @@ def tools_for(problem: OptimizationProblem):
     return registry.view(named)
 
 
+def claim_dict(claim: VerificationClaim | None) -> dict | None:
+    """A claim as JSON-ready data for the ``--json`` output, or None when there is nothing to claim."""
+    return None if claim is None else {"claim": claim.value, "label": claim.label, "meaning": claim.meaning}
+
+
 def solve_file(problem_file: str | Path, output: str | Path, *, budget: Budget, seed: int = 0,
                planner: str = "rule", provider: ChatProvider | None = None) -> dict:
     """Run the agent loop on the problem at ``problem_file``, save the run directory at ``output``, and summarise.
@@ -193,6 +198,7 @@ def solve_file(problem_file: str | Path, output: str | Path, *, budget: Budget, 
     return {
         "run_dir": str(output), "manifest_digest": digest, "status": outcome.status.value,
         "verified": outcome.verified, "stop_reason": outcome.stop_reason.value, "statuses": outcome.statuses,
+        "verification_claim": claim_dict(claim_from_report(outcome.report)),
         "solver_id": None if result is None else result.solver_id,
         "x": None if result is None else dict(result.x),
         "objective_values": None if result is None else dict(result.objective_values),
@@ -246,4 +252,5 @@ def verify_run_dir(run_dir: str | Path, *, expected_manifest_digest: str | None 
                        expected_manifest_digest=expected_manifest_digest, alternates="rerun")
     return {"run_dir": str(run_dir), "kind": "agent", "verified": graded.verified,
             "integrity": list(graded.integrity), "recorded_status": graded.recorded_status,
+            "verification_claim": claim_dict(claim_from_report(graded.report)),
             "report": None if graded.report is None else graded.report.to_dict()}

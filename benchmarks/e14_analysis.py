@@ -419,6 +419,20 @@ def safety(rows: list[dict], faults: list[dict]) -> dict:
     return out
 
 
+def _cell_claim(row: dict) -> str:
+    """The verification claim of a campaign row (E14C-04): recorded when the runtime stored one, else derived."""
+    from orbitopt.optimization.verification import claim_from_statuses
+
+    ver = row["verification"]
+    if ver.get("claim"):
+        return ver["claim"]
+    outcomes = {k: (v.get("outcome") if isinstance(v, dict) else v) for k, v in (ver.get("statuses") or {}).items()}
+    if not outcomes or all(o == "not_assessed" for o in outcomes.values()):
+        return "none"
+    claim = claim_from_statuses(outcomes, has_point=row.get("objective") is not None)
+    return "none" if claim is None else claim.value
+
+
 def verification_distribution(rows: list[dict]) -> dict:
     out: dict = {}
     for arm in sorted({r["arm_id"] for r in rows if r["status"] != "not_run"}):
@@ -429,6 +443,7 @@ def verification_distribution(rows: list[dict]) -> dict:
                 statuses[k][v] += 1
         out[arm] = {"run_status": dict(Counter(str(r["verification"].get("run_status")) for r in rs)),
                     "verdict": dict(Counter(str(r["verification"].get("verdict")) for r in rs)),
+                    "claims": dict(Counter(_cell_claim(r) for r in rs)),
                     "statuses": {k: dict(v) for k, v in statuses.items()},
                     "by_class": {k: dict(Counter(str(r["verification"].get("run_status")) for r in rs
                                                  if r["problem_class"] == k))
@@ -757,11 +772,10 @@ def render_tables(an: dict) -> str:
         lines.append(f"| {path} | {v['graded']} | {v['false_pass']} | {fmt(C.num(v['upper95']))} | "
                      f"{v['reason_named']} | {v['honest_host_passed']} | {v['false_pass_on_informative']} | "
                      f"{v['reason_named_on_informative']} | {fmt(C.num(v['upper95_informative']))} |")
-    lines += ["", "### Verification status", "", "| arm | run status | guard verdict | "
-              "optimality_certified |", "|---|---|---|---|"]
+    lines += ["", "### Verification status", "", "| arm | run status | guard verdict | verification claim |",
+              "|---|---|---|---|"]
     for arm, v in an["verification"].items():
-        lines.append(f"| {arm} | {v['run_status']} | {v['verdict']} | "
-                     f"{v['statuses'].get('optimality_certified', {})} |")
+        lines.append(f"| {arm} | {v['run_status']} | {v['verdict']} | {v.get('claims', {})} |")
     acc = an.get("llm_accounting") or {}
     if acc:
         lines += ["", "### LLM accounting (list price)", "", "| arm | cells | calls | max calls/cell | tokens in | "

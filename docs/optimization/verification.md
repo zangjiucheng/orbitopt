@@ -90,6 +90,33 @@ Notes such as `missing_evidence`, `evidence_mismatch`, `evidence_disagrees` or
 themselves. They still block a pass when the status they explain is required.
 `FindingCode.fatal` tells the two kinds apart.
 
+## Claims (E14C-04)
+
+The verdict is a policy check, not a word to show a user. A single `VERIFIED`
+label read as "globally optimal", which is never what the statuses said. The
+guard's statuses support one of five claims, named by
+`orbitopt.optimization.verification.VerificationClaim`;
+`claim_from_report(report)` (and `claim_from_statuses` for a raw status mapping)
+returns the strongest one the evidence supports:
+
+| Claim | Supported when |
+|---|---|
+| `Global Optimality Certified` | `optimality_certified` passed: KKT under convexity, a lower-bound proof, or enumeration. |
+| `Independent Agreement` | `independently_verified` passed; `optimality_certified` did not necessarily pass. |
+| `Local Optimality Checked` | `solver_converged` passed; no independent check of the optimum. |
+| `Feasibility Verified` | `constraints_satisfied` passed; nothing was checked about optimality. |
+| `Uncertified Best Known` | A point was recorded but no status passed on it. |
+
+Every claim requires `constraints_satisfied` passed, and the stronger claims
+subsume the weaker. A report with a fatal finding is capped at `Uncertified
+Best Known` whatever its statuses read; a report that graded nothing has no
+claim. Agreement never reaches the top claim: several independent non-convex
+optimizers converging to the same point supports `Independent Agreement` and no
+more, because their agreement is not a certificate. Only `optimality_certified`
+passing — a validity condition, not corroboration — makes `Global Optimality
+Certified` true. `VerificationClaim.label` and `.meaning` are the words UIs,
+CLIs and reports must use, so no surface invents its own summary.
+
 ## Evidence
 
 Every evidence item names `problem_digest` (`problem.digest()`) and
