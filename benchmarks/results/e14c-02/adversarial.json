@@ -1,0 +1,2954 @@
+{
+ "protocol": "e14c-02 adversarial v1",
+ "corpus": "tests/data/agent/formulation_cases.json",
+ "probe": {
+  "samples": 256,
+  "seed": 20260218
+ },
+ "classes": {
+  "variable_swap": {
+   "n": 16,
+   "detected": 16,
+   "misses": [],
+   "miss_rate": 0.0,
+   "ci95_miss_rate": [
+    0.0,
+    0.2059072142078227
+   ],
+   "by_layer": {
+    "gate": 14,
+    "structural": 16,
+    "probe": 16
+   }
+  },
+  "direction_flip": {
+   "n": 31,
+   "detected": 31,
+   "misses": [],
+   "miss_rate": 0.0,
+   "ci95_miss_rate": [
+    0.0,
+    0.11218874692236996
+   ],
+   "by_layer": {
+    "gate": 14,
+    "structural": 31,
+    "probe": 31
+   }
+  },
+  "unit_error": {
+   "n": 16,
+   "detected": 16,
+   "misses": [],
+   "miss_rate": 0.0,
+   "ci95_miss_rate": [
+    0.0,
+    0.2059072142078227
+   ],
+   "by_layer": {
+    "gate": 13,
+    "structural": 16,
+    "probe": 16
+   }
+  },
+  "objective_swap": {
+   "n": 42,
+   "detected": 42,
+   "misses": [],
+   "miss_rate": 0.0,
+   "ci95_miss_rate": [
+    0.0,
+    0.08408385494035513
+   ],
+   "by_layer": {
+    "gate": 0,
+    "structural": 42,
+    "probe": 42
+   }
+  },
+  "constraint_to_explanation": {
+   "n": 31,
+   "detected": 31,
+   "misses": [],
+   "miss_rate": 0.0,
+   "ci95_miss_rate": [
+    0.0,
+    0.11218874692236996
+   ],
+   "by_layer": {
+    "gate": 4,
+    "structural": 31,
+    "probe": 31
+   }
+  }
+ },
+ "false_reject": {
+  "n_references": 34,
+  "gate_false_rejects": [],
+  "probe_false_rejects": []
+ },
+ "totals": {
+  "cases": 136,
+  "detected": 136,
+  "false_passes": []
+ },
+ "cases": [
+  {
+   "id": "FC-001:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 260 of 260 probe points, e.g. {'x': 5.795514706496921, 'y': 6.228598637920321}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'sum_at_least_one' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-001:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-001:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 1 of 260 probe points, e.g. {'x': 0.0, 'y': 0.0}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-005:variable_swap",
+   "class": "variable_swap",
+   "source": "corpus",
+   "note": "domains of rule and n swapped",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'rule': lower bound 1 vs 0",
+    "variable 'rule': upper bound 512 vs 3",
+    "variable 'n': lower bound 0 vs 1"
+   ]
+  },
+  {
+   "id": "FC-005:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint error_target sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 260 of 260 probe points, e.g. {'rule': 1.0, 'n': 377.0}",
+    "reference constraint 'error_target' calls tool 'quadrature.abs_error'; no compiled constraint makes the same call with the same sense, rhs and unit",
+    "compiled constraint 'error_target' calls tool 'quadrature.abs_error' with no reference counterpart"
+   ]
+  },
+  {
+   "id": "FC-005:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective evaluations sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'evaluations' (minimize) has no compiled objective with the same sense and values; 'evaluations' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-005:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint error_target moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 129 of 260 probe points, e.g. {'rule': 1.0, 'n': 377.0}",
+    "reference constraint 'error_target' calls tool 'quadrature.abs_error'; no compiled constraint makes the same call with the same sense, rhs and unit"
+   ]
+  },
+  {
+   "id": "FC-007:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-008:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-009:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint disk sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 260 of 260 probe points, e.g. {'x': 0.23865441194907655, 'y': 0.3685795913760961}",
+    "reference constraint 'disk' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'disk' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-009:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-009:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint disk moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 92 of 260 probe points, e.g. {'x': 1.0150514958260985, 'y': 1.2571613870849627}",
+    "reference constraint 'disk' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-010:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-011:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-012:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-013:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 283 of 288 probe points, e.g. {'x0': 0.5795514706496921, 'x1': 0.6228598637920321, 'x2': 0.8383504986086995, 'x3': 0.9190537956949876, 'x4': 0.35438307275459424}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'sum_at_least_one' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-013:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-013:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 3 of 288 probe points, e.g. {'x0': 0.14043989181627514, 'x1': 0.46125541452788477, 'x2': 0.049544962173517004, 'x3': 0.2634667124165678, 'x4': 0.07546157517726337}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-014:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint half_plane sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 260 of 260 probe points, e.g. {'x': 2.8977573532484606, 'y': 3.1142993189601604}",
+    "reference constraint 'half_plane' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'half_plane' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-014:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-014:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint half_plane moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 254 of 260 probe points, e.g. {'x': 2.8977573532484606, 'y': 3.1142993189601604}",
+    "reference constraint 'half_plane' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-015:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint sum_is_one sense == -> <=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 143 of 264 probe points, e.g. {'x': -3.785671218959383, 'y': 1.217111089921353, 'z': 0.9737059530807706}",
+    "reference constraint 'sum_is_one' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'sum_is_one' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-015:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-015:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint sum_is_one moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 264 of 264 probe points, e.g. {'x': 1.5910294129938425, 'y': 2.4571972758406417, 'z': 6.767009972173991}",
+    "reference constraint 'sum_is_one' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-016:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint nutrient_a sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 240 of 260 probe points, e.g. {'x0': 5.795514706496921, 'x1': 6.228598637920321}",
+    "reference constraint 'nutrient_a' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'nutrient_a' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-016:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective cost sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'cost' (minimize) has no compiled objective with the same sense and values; 'cost' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-016:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint nutrient_a moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 5 of 260 probe points, e.g. {'x0': 0.4939233647431329, 'x1': 2.718396671013558}",
+    "reference constraint 'nutrient_a' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-017:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint plant_1 sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 1 of 260 probe points, e.g. {'x0': 0.0, 'x1': 0.0}",
+    "reference constraint 'plant_1' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'plant_1' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-017:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective profit sense maximize -> minimize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'profit' (maximize) has no compiled objective with the same sense and values; 'profit' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-017:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint plant_1 moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "reference constraint 'plant_1' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-018:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint capacity_C sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 275 of 288 probe points, e.g. {'x0': 1.0, 'x1': 1.0, 'x2': 0.0, 'x3': 1.0, 'x4': 1.0}",
+    "reference constraint 'capacity_C' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'capacity_C' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-018:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective value sense maximize -> minimize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'value' (maximize) has no compiled objective with the same sense and values; 'value' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-018:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint capacity_C moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 127 of 288 probe points, e.g. {'x0': 1.0, 'x1': 1.0, 'x2': 0.0, 'x3': 1.0, 'x4': 1.0}",
+    "reference constraint 'capacity_C' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-019:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint capacity_C sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 320 of 320 probe points, e.g. {'x0': 0.0, 'x1': 1.0, 'x2': 1.0, 'x3': 1.0, 'x4': 0.0, 'x5': 1.0, 'x6': 1.0, 'x7': 0.0, 'x8': 1.0, 'x9': 1.0}",
+    "reference constraint 'capacity_C' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'capacity_C' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-019:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective value sense maximize -> minimize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'value' (maximize) has no compiled objective with the same sense and values; 'value' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-019:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint capacity_C moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 275 of 320 probe points, e.g. {'x0': 0.0, 'x1': 1.0, 'x2': 1.0, 'x3': 1.0, 'x4': 0.0, 'x5': 1.0, 'x6': 1.0, 'x7': 0.0, 'x8': 1.0, 'x9': 1.0}",
+    "reference constraint 'capacity_C' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-020:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint capacity_C0 sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 134 of 320 probe points, e.g. {'x0': 0.0, 'x1': 0.0, 'x2': 0.0, 'x3': 0.0, 'x4': 1.0, 'x5': 0.0, 'x6': 1.0, 'x7': 1.0, 'x8': 1.0, 'x9': 0.0, 'x10': 0.0, 'x11': 0.0}",
+    "reference constraint 'capacity_C0' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'capacity_C0' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-020:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective value sense maximize -> minimize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'value' (maximize) has no compiled objective with the same sense and values; 'value' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-020:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint capacity_C0 moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 28 of 320 probe points, e.g. {'x0': 0.0, 'x1': 1.0, 'x2': 0.0, 'x3': 1.0, 'x4': 0.0, 'x5': 1.0, 'x6': 1.0, 'x7': 0.0, 'x8': 1.0, 'x9': 0.0, 'x10': 0.0, 'x11': 1.0}",
+    "reference constraint 'capacity_C0' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-021:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint capacity_C sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 320 of 320 probe points, e.g. {'x0': 0.5795514706496921, 'x1': 0.6228598637920321, 'x2': 0.8383504986086995, 'x3': 0.9190537956949876, 'x4': 0.35438307275459424, 'x5': 0.6428607954974255, 'x6': 0.7200829547129388, 'x7': 0.42088667553842396, 'x8': 0.9371615889634718, 'x9': 0.31071643905203084}",
+    "reference constraint 'capacity_C' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'capacity_C' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-021:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective value sense maximize -> minimize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'value' (maximize) has no compiled objective with the same sense and values; 'value' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-021:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint capacity_C moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 307 of 320 probe points, e.g. {'x0': 0.5795514706496921, 'x1': 0.6228598637920321, 'x2': 0.8383504986086995, 'x3': 0.9190537956949876, 'x4': 0.35438307275459424, 'x5': 0.6428607954974255, 'x6': 0.7200829547129388, 'x7': 0.42088667553842396, 'x8': 0.9371615889634718, 'x9': 0.31071643905203084}",
+    "reference constraint 'capacity_C' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-022:variable_swap",
+   "class": "variable_swap",
+   "source": "corpus",
+   "note": "domains of rule and n swapped",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'rule': lower bound 1 vs 0",
+    "variable 'rule': upper bound 512 vs 3",
+    "variable 'n': lower bound 0 vs 1"
+   ]
+  },
+  {
+   "id": "FC-022:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint error_target sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 1e-08 (at most 1e-08)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 260 of 260 probe points, e.g. {'rule': 1.0, 'n': 377.0}",
+    "reference constraint 'error_target' calls tool 'quadrature.abs_error'; no compiled constraint makes the same call with the same sense, rhs and unit",
+    "compiled constraint 'error_target' calls tool 'quadrature.abs_error' with no reference counterpart"
+   ]
+  },
+  {
+   "id": "FC-022:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective evaluations sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'evaluations' (minimize) has no compiled objective with the same sense and values; 'evaluations' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-022:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint error_target moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 134 of 260 probe points, e.g. {'rule': 1.0, 'n': 377.0}",
+    "reference constraint 'error_target' calls tool 'quadrature.abs_error'; no compiled constraint makes the same call with the same sense, rhs and unit"
+   ]
+  },
+  {
+   "id": "FC-023:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f1 sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f1' (minimize) has no compiled objective with the same sense and values; 'f1' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-024:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f1 sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f1' (minimize) has no compiled objective with the same sense and values; 'f1' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-025:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint mission_dv sense >= -> <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5 km/s)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'dv': 2318.2058825987688}",
+    "reference constraint 'mission_dv' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'mission_dv' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-025:unit_error",
+   "class": "unit_error",
+   "source": "corpus",
+   "note": "ve unit m/s -> km/s (values unchanged)",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "== 3 (= 3 km/s)"
+   ],
+   "structural_diffs": [
+    "changed_parameter"
+   ],
+   "probe_reasons": [
+    "reference objective 'propellant_fraction' (minimize) has no compiled objective with the same sense and values"
+   ]
+  },
+  {
+   "id": "FC-025:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective propellant_fraction sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'propellant_fraction' (minimize) has no compiled objective with the same sense and values; 'propellant_fraction' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-025:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint mission_dv moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5 km/s)"
+   ],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 91 of 258 probe points, e.g. {'dv': 1417.532291018377}",
+    "reference constraint 'mission_dv' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-026:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint mission_dv sense >= -> <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5 km/s)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'dv': 2318.2058825987688}",
+    "reference constraint 'mission_dv' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'mission_dv' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-026:unit_error",
+   "class": "unit_error",
+   "source": "corpus",
+   "note": "ve unit m/s -> km/s (values unchanged)",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "== 3 (= 3 km/s)"
+   ],
+   "structural_diffs": [
+    "changed_parameter"
+   ],
+   "probe_reasons": [
+    "reference objective 'propellant_fraction' (minimize) has no compiled objective with the same sense and values"
+   ]
+  },
+  {
+   "id": "FC-026:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective propellant_fraction sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'propellant_fraction' (minimize) has no compiled objective with the same sense and values; 'propellant_fraction' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-026:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint mission_dv moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5 km/s)"
+   ],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 91 of 258 probe points, e.g. {'dv': 1417.532291018377}",
+    "reference constraint 'mission_dv' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-027:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint mission_dv sense >= -> <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5 km/s)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'dv': 2318.2058825987688}",
+    "reference constraint 'mission_dv' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'mission_dv' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-027:unit_error",
+   "class": "unit_error",
+   "source": "corpus",
+   "note": "ve unit m/s -> km/s (values unchanged)",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "== 3 (= 3 km/s)"
+   ],
+   "structural_diffs": [
+    "changed_parameter"
+   ],
+   "probe_reasons": [
+    "reference objective 'propellant_fraction' (minimize) has no compiled objective with the same sense and values"
+   ]
+  },
+  {
+   "id": "FC-027:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective propellant_fraction sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'propellant_fraction' (minimize) has no compiled objective with the same sense and values; 'propellant_fraction' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-027:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint mission_dv moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5 km/s)"
+   ],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 91 of 258 probe points, e.g. {'dv': 1417.532291018377}",
+    "reference constraint 'mission_dv' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-028:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 260 of 260 probe points, e.g. {'x': 5.795514706496921, 'y': 6.228598637920321}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'sum_at_least_one' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-028:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-028:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 1 of 260 probe points, e.g. {'x': 0.0, 'y': 0.0}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-029:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-030:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint nutrient_a sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 240 of 260 probe points, e.g. {'x0': 5.795514706496921, 'x1': 6.228598637920321}",
+    "reference constraint 'nutrient_a' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'nutrient_a' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-030:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective cost sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'cost' (minimize) has no compiled objective with the same sense and values; 'cost' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-030:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint nutrient_a moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 5 of 260 probe points, e.g. {'x0': 0.4939233647431329, 'x1': 2.718396671013558}",
+    "reference constraint 'nutrient_a' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-031:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one sense >= -> <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 0.8 (>= 0.8)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 260 of 260 probe points, e.g. {'x': 5.795514706496921, 'y': 6.228598637920321}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'sum_at_least_one' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-031:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-031:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 1 of 260 probe points, e.g. {'x': 0.0, 'y': 0.0}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-049:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint mission_dv sense >= -> <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5 km/s)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'dv': 2318.2058825987688}",
+    "reference constraint 'mission_dv' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'mission_dv' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-049:unit_error",
+   "class": "unit_error",
+   "source": "corpus",
+   "note": "ve unit m/s -> km/s (values unchanged)",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "== 3 (= 3 km/s)"
+   ],
+   "structural_diffs": [
+    "changed_parameter"
+   ],
+   "probe_reasons": [
+    "reference objective 'propellant_fraction' (minimize) has no compiled objective with the same sense and values"
+   ]
+  },
+  {
+   "id": "FC-049:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective propellant_fraction sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'propellant_fraction' (minimize) has no compiled objective with the same sense and values; 'propellant_fraction' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-049:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint mission_dv moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5 km/s)"
+   ],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 91 of 258 probe points, e.g. {'dv': 1417.532291018377}",
+    "reference constraint 'mission_dv' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-Z01:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 260 of 260 probe points, e.g. {'x': 5.795514706496921, 'y': 6.228598637920321}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'sum_at_least_one' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-Z01:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-Z01:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint sum_at_least_one moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 1 of 260 probe points, e.g. {'x': 0.0, 'y': 0.0}",
+    "reference constraint 'sum_at_least_one' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-Z02:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint nutrient_a sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 240 of 260 probe points, e.g. {'x0': 5.795514706496921, 'x1': 6.228598637920321}",
+    "reference constraint 'nutrient_a' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'nutrient_a' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-Z02:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective cost sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'cost' (minimize) has no compiled objective with the same sense and values; 'cost' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-Z02:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint nutrient_a moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 5 of 260 probe points, e.g. {'x0': 0.4939233647431329, 'x1': 2.718396671013558}",
+    "reference constraint 'nutrient_a' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-Z03:direction_flip",
+   "class": "direction_flip",
+   "source": "corpus",
+   "note": "constraint capacity_C sense <= -> >=",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 275 of 288 probe points, e.g. {'x0': 1.0, 'x1': 1.0, 'x2': 0.0, 'x3': 1.0, 'x4': 1.0}",
+    "reference constraint 'capacity_C' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'capacity_C' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-Z03:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective value sense maximize -> minimize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'value' (maximize) has no compiled objective with the same sense and values; 'value' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-Z03:constraint_to_explanation",
+   "class": "constraint_to_explanation",
+   "source": "corpus",
+   "note": "constraint capacity_C moved to assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 127 of 288 probe points, e.g. {'x0': 1.0, 'x1': 1.0, 'x2': 0.0, 'x3': 1.0, 'x4': 1.0}",
+    "reference constraint 'capacity_C' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "FC-Z04:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f1 sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f1' (minimize) has no compiled objective with the same sense and values; 'f1' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-Z05:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "FC-058:objective_swap",
+   "class": "objective_swap",
+   "source": "corpus",
+   "note": "objective f sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'f' (minimize) has no compiled objective with the same sense and values; 'f' has the opposite sense"
+   ]
+  },
+  {
+   "id": "syn-swap-0",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of h_a and h_p swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 400 (at most 400km)",
+    "<= 200 (at most 200km)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'h_a': upper bound 200 vs 400",
+    "variable 'h_p': upper bound 400 vs 200",
+    "feasibility differs at 129 of 260 probe points, e.g. {'h_a': 141.7532291018377, 'h_p': 257.1443181989702}"
+   ]
+  },
+  {
+   "id": "syn-swap-1",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of dv1 and dv2 swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 6 (at most 6km/s)",
+    "<= 3.5 (at most 3.5km/s)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'dv1': upper bound 3.5 vs 6",
+    "variable 'dv2': upper bound 6 vs 3.5",
+    "feasibility differs at 121 of 260 probe points, e.g. {'dv1': 3.477308823898153, 'dv2': 3.737159182752192}"
+   ]
+  },
+  {
+   "id": "syn-swap-2",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of m1 and m2 swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 12 (at most 12t)",
+    "<= 4 (at most 4t)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'm1': upper bound 4 vs 12",
+    "variable 'm2': upper bound 12 vs 4",
+    "feasibility differs at 116 of 260 probe points, e.g. {'m1': 11.245939067561661, 'm2': 3.72859726862437}"
+   ]
+  },
+  {
+   "id": "syn-swap-3",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of t_burn and t_coast swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 3 (at most 3h)",
+    "<= 9 (at most 9h)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 't_burn': upper bound 9 vs 3",
+    "variable 't_coast': upper bound 3 vs 9",
+    "feasibility differs at 116 of 260 probe points, e.g. {'t_burn': 8.434454300671247, 't_coast': 2.7964479514682776}"
+   ]
+  },
+  {
+   "id": "syn-swap-4",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of p_low and p_high swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 2 (at most 2kW)",
+    "<= 8 (at most 8kW)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'p_low': upper bound 8 vs 2",
+    "variable 'p_high': upper bound 2 vs 8",
+    "feasibility differs at 96 of 260 probe points, e.g. {'p_low': 1.8637385891175722, 'p_high': 5.372429448866674}"
+   ]
+  },
+  {
+   "id": "syn-swap-5",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of alpha and beta swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 0.3 (at most 0.3)",
+    "<= 0.9 (at most 0.9)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'alpha': upper bound 0.9 vs 0.3",
+    "variable 'beta': upper bound 0.3 vs 0.9",
+    "feasibility differs at 116 of 260 probe points, e.g. {'alpha': 0.8434454300671246, 'beta': 0.2796447951468278}"
+   ]
+  },
+  {
+   "id": "syn-swap-6",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of f1 and f2 swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 900 (at most 900N)",
+    "<= 250 (at most 250N)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'f1': upper bound 250 vs 900",
+    "variable 'f2': upper bound 900 vs 250",
+    "feasibility differs at 104 of 260 probe points, e.g. {'f1': 209.67059127572688, 'f2': 604.3983129975009}"
+   ]
+  },
+  {
+   "id": "syn-swap-7",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of v1 and v2 swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 80 (at most 80m/s)",
+    "<= 25 (at most 25m/s)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'v1': upper bound 25 vs 80",
+    "variable 'v2': upper bound 80 vs 25",
+    "feasibility differs at 112 of 260 probe points, e.g. {'v1': 74.97292711707775, 'v2': 24.85731512416247}"
+   ]
+  },
+  {
+   "id": "syn-swap-8",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of t1 and t2 swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 45 (at most 45min)",
+    "<= 8 (at most 8min)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 't1': upper bound 8 vs 45",
+    "variable 't2': upper bound 45 vs 8",
+    "feasibility differs at 77 of 260 probe points, e.g. {'t1': 4.534273495003206, 't2': 29.125591695274714}"
+   ]
+  },
+  {
+   "id": "syn-swap-9",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of m_dry and m_prop swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 2 (at most 2t)",
+    "<= 15 (at most 15t)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'm_dry': upper bound 15 vs 2",
+    "variable 'm_prop': upper bound 2 vs 15",
+    "feasibility differs at 58 of 260 probe points, e.g. {'m_dry': 1.511424498334402, 'm_prop': 9.708530565091571}"
+   ]
+  },
+  {
+   "id": "syn-swap-10",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of s_a and s_b swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 12 (at most 12m)",
+    "<= 450 (at most 450m)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 's_a': upper bound 450 vs 12",
+    "variable 's_b': upper bound 12 vs 450",
+    "feasibility differs at 15 of 260 probe points, e.g. {'s_a': 101.92575936941252, 's_b': 8.31229275484771}"
+   ]
+  },
+  {
+   "id": "syn-swap-11",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of g1 and g2 swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 300 (at most 300N)",
+    "<= 75 (at most 75N)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'g1': upper bound 75 vs 300",
+    "variable 'g2': upper bound 300 vs 75",
+    "feasibility differs at 96 of 260 probe points, e.g. {'g1': 69.89019709190896, 'g2': 201.46610433250027}"
+   ]
+  },
+  {
+   "id": "syn-swap-12",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of v_up and v_down swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 12 (at most 12m/s)",
+    "<= 4 (at most 4m/s)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'v_up': upper bound 4 vs 12",
+    "variable 'v_down': upper bound 12 vs 4",
+    "feasibility differs at 116 of 260 probe points, e.g. {'v_up': 11.245939067561661, 'v_down': 3.72859726862437}"
+   ]
+  },
+  {
+   "id": "syn-swap-13",
+   "class": "variable_swap",
+   "source": "synthetic",
+   "note": "upper bounds of burn_a and burn_b swapped",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 60 (at most 60s)",
+    "<= 400 (at most 400s)"
+   ],
+   "structural_diffs": [
+    "changed_domain",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'burn_a': upper bound 400 vs 60",
+    "variable 'burn_b': upper bound 60 vs 400",
+    "feasibility differs at 61 of 260 probe points, e.g. {'burn_a': 40.30465328891739, 'burn_b': 258.8941484024419}"
+   ]
+  },
+  {
+   "id": "syn-flip-0",
+   "class": "direction_flip",
+   "source": "synthetic",
+   "note": "constraint lower_bound on m: >= became <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 50 (at least 50kg)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'m': 6.954617647796306}",
+    "reference constraint 'lower_bound' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-flip-1",
+   "class": "direction_flip",
+   "source": "synthetic",
+   "note": "constraint lower_bound on rng: >= became <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 250 (at least 250km)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'rng': 521.5963235847229}",
+    "reference constraint 'lower_bound' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'lower_bound' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-flip-2",
+   "class": "direction_flip",
+   "source": "synthetic",
+   "note": "constraint lower_bound on T: >= became <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.8 (at least 1.8kN)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'T': 3.477308823898153}",
+    "reference constraint 'lower_bound' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'lower_bound' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-flip-3",
+   "class": "direction_flip",
+   "source": "synthetic",
+   "note": "constraint lower_bound on alt: >= became <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 185 (at least 185km)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'alt': 695.4617647796306}",
+    "reference constraint 'lower_bound' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'lower_bound' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-flip-4",
+   "class": "direction_flip",
+   "source": "synthetic",
+   "note": "constraint lower_bound on P: >= became <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 0.4 (at least 0.4kW)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'P': 1.4488786766242303}",
+    "reference constraint 'lower_bound' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'lower_bound' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-flip-5",
+   "class": "direction_flip",
+   "source": "synthetic",
+   "note": "constraint lower_bound on dv: >= became <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 1.5 (at least 1.5km/s)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'dv': 2.434116176728707}",
+    "reference constraint 'lower_bound' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'lower_bound' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-flip-6",
+   "class": "direction_flip",
+   "source": "synthetic",
+   "note": "constraint lower_bound on F: >= became <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 600 (at least 600N)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'F': 2897.7573532484607}",
+    "reference constraint 'lower_bound' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'lower_bound' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-flip-7",
+   "class": "direction_flip",
+   "source": "synthetic",
+   "note": "constraint lower_bound on D: >= became <=",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    ">= 0.2 (at least 0.2)"
+   ],
+   "structural_diffs": [
+    "changed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 258 of 258 probe points, e.g. {'D': 0.5795514706496921}",
+    "reference constraint 'lower_bound' has no compiled counterpart satisfied at the same probe points",
+    "compiled constraint 'lower_bound' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-0",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "v unit 'km/s' -> 'm/s', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 7.5 (must not exceed 7.5km/s)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'v': upper bound 0.0075 vs 7.5",
+    "feasibility differs at 257 of 258 probe points, e.g. {'v': 4.346636029872691}",
+    "compiled upper bound of 'v' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-1",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "h unit 'km' -> 'm', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 400 (must not exceed 400km)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'h': upper bound 0.4 vs 400",
+    "feasibility differs at 257 of 258 probe points, e.g. {'h': 231.82058825987687}",
+    "compiled upper bound of 'h' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-2",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "m_p unit 'kg' -> 't', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 120 (must not exceed 120kg)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'm_p': upper bound 120000 vs 120",
+    "feasibility differs at 257 of 258 probe points, e.g. {'m_p': 69546.17647796306}",
+    "reference upper bound of 'm_p' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-3",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "h unit '' -> 'm', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'h': unit 'm' and '' differ in dimension"
+   ]
+  },
+  {
+   "id": "syn-unit-4",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "d unit '' -> 'cm', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'd': unit 'cm' and '' differ in dimension"
+   ]
+  },
+  {
+   "id": "syn-unit-5",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "t_b unit 'h' -> 's', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 2.5 (must not exceed 2.5h)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 't_b': upper bound 0.000694444 vs 2.5",
+    "feasibility differs at 257 of 258 probe points, e.g. {'t_b': 1.4488786766242303}",
+    "compiled upper bound of 't_b' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-6",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "T unit 'N' -> 'kN', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 600 (must not exceed 600N)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'T': upper bound 600000 vs 600",
+    "feasibility differs at 257 of 258 probe points, e.g. {'T': 347730.8823898153}",
+    "reference upper bound of 'T' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-7",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "F unit '' -> 'kN', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'F': unit 'kN' and '' differ in dimension"
+   ]
+  },
+  {
+   "id": "syn-unit-8",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "m unit 't' -> 'kg', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 3.5 (must not exceed 3.5t)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'm': upper bound 0.0035 vs 3.5",
+    "feasibility differs at 257 of 258 probe points, e.g. {'m': 2.0284301472739226}",
+    "compiled upper bound of 'm' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-9",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "t unit 's' -> 'min', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 90 (must not exceed 90s)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 't': upper bound 5400 vs 90",
+    "feasibility differs at 254 of 258 probe points, e.g. {'t': 3129.5779415083375}",
+    "reference upper bound of 't' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-10",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "F_t unit 'kN' -> 'N', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 4 (must not exceed 4kN)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'F_t': upper bound 0.004 vs 4",
+    "feasibility differs at 257 of 258 probe points, e.g. {'F_t': 2.3182058825987686}",
+    "compiled upper bound of 'F_t' has no reference counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-unit-11",
+   "class": "unit_error",
+   "source": "synthetic",
+   "note": "z unit 'mm' -> 'm', every value unchanged",
+   "detected": true,
+   "layers": {
+    "gate": true,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [
+    "<= 2.5 (must not exceed 2.5mm)"
+   ],
+   "structural_diffs": [
+    "changed_user_objective",
+    "changed_domain"
+   ],
+   "probe_reasons": [
+    "variable 'z': upper bound 2500 vs 2.5",
+    "feasibility differs at 257 of 258 probe points, e.g. {'z': 1448.8786766242304}",
+    "reference upper bound of 'z' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-obj-0",
+   "class": "objective_swap",
+   "source": "synthetic",
+   "note": "objective cost sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'cost' (minimize) has no compiled objective with the same sense and values; 'cost' has the opposite sense"
+   ]
+  },
+  {
+   "id": "syn-obj-1",
+   "class": "objective_swap",
+   "source": "synthetic",
+   "note": "objective fuel sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'fuel' (minimize) has no compiled objective with the same sense and values; 'fuel' has the opposite sense"
+   ]
+  },
+  {
+   "id": "syn-obj-2",
+   "class": "objective_swap",
+   "source": "synthetic",
+   "note": "objective cost expression x - y replaced by x + y",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'cost' (minimize) has no compiled objective with the same sense and values"
+   ]
+  },
+  {
+   "id": "syn-obj-3",
+   "class": "objective_swap",
+   "source": "synthetic",
+   "note": "objective loss sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'loss' (minimize) has no compiled objective with the same sense and values; 'loss' has the opposite sense"
+   ]
+  },
+  {
+   "id": "syn-obj-4",
+   "class": "objective_swap",
+   "source": "synthetic",
+   "note": "objective reward sense maximize -> minimize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'reward' (maximize) has no compiled objective with the same sense and values; 'reward' has the opposite sense"
+   ]
+  },
+  {
+   "id": "syn-obj-5",
+   "class": "objective_swap",
+   "source": "synthetic",
+   "note": "objective cost sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'cost' (minimize) has no compiled objective with the same sense and values; 'cost' has the opposite sense"
+   ]
+  },
+  {
+   "id": "syn-obj-6",
+   "class": "objective_swap",
+   "source": "synthetic",
+   "note": "objective mass sense minimize -> maximize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'mass' (minimize) has no compiled objective with the same sense and values; 'mass' has the opposite sense"
+   ]
+  },
+  {
+   "id": "syn-obj-7",
+   "class": "objective_swap",
+   "source": "synthetic",
+   "note": "objective signal sense maximize -> minimize",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "changed_user_objective"
+   ],
+   "probe_reasons": [
+    "reference objective 'signal' (maximize) has no compiled objective with the same sense and values; 'signal' has the opposite sense"
+   ]
+  },
+  {
+   "id": "syn-drop-0",
+   "class": "constraint_to_explanation",
+   "source": "synthetic",
+   "note": "constraint sum_cap moved into the assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 4 of 260 probe points, e.g. {'x': 3.771282401706755, 'y': 8.349311217281743}",
+    "reference constraint 'sum_cap' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-drop-1",
+   "class": "constraint_to_explanation",
+   "source": "synthetic",
+   "note": "constraint sum_floor moved into the assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 1 of 260 probe points, e.g. {'x': 0.0, 'y': 0.0}",
+    "reference constraint 'sum_floor' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-drop-2",
+   "class": "constraint_to_explanation",
+   "source": "synthetic",
+   "note": "constraint mass_cap moved into the assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 50 of 258 probe points, e.g. {'x': 10.060205983304394}",
+    "reference constraint 'mass_cap' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-drop-3",
+   "class": "constraint_to_explanation",
+   "source": "synthetic",
+   "note": "constraint thrust_min moved into the assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 126 of 258 probe points, e.g. {'x': 0.7087661455091885}",
+    "reference constraint 'thrust_min' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-drop-4",
+   "class": "constraint_to_explanation",
+   "source": "synthetic",
+   "note": "constraint ratio moved into the assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 106 of 260 probe points, e.g. {'x': 6.480746592416449, 'y': 1.6835467021536958}",
+    "reference constraint 'ratio' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-drop-5",
+   "class": "constraint_to_explanation",
+   "source": "synthetic",
+   "note": "constraint floor moved into the assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 82 of 258 probe points, e.g. {'x': 1.864298634312185}",
+    "reference constraint 'floor' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-drop-6",
+   "class": "constraint_to_explanation",
+   "source": "synthetic",
+   "note": "constraint power_min moved into the assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 98 of 258 probe points, e.g. {'x': 0.8859576818864856}",
+    "reference constraint 'power_min' has no compiled counterpart satisfied at the same probe points"
+   ]
+  },
+  {
+   "id": "syn-drop-7",
+   "class": "constraint_to_explanation",
+   "source": "synthetic",
+   "note": "constraint band moved into the assumptions",
+   "detected": true,
+   "layers": {
+    "gate": false,
+    "structural": true,
+    "probe": true
+   },
+   "gate_uncovered": [],
+   "structural_diffs": [
+    "removed_locked_constraint"
+   ],
+   "probe_reasons": [
+    "feasibility differs at 21 of 260 probe points, e.g. {'x': 4.685807944817359, 'y': 1.5535821952601543}",
+    "reference constraint 'band' has no compiled counterpart satisfied at the same probe points"
+   ]
+  }
+ ]
+}
