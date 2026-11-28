@@ -302,7 +302,8 @@ def run_cell_e_llm(inst, seed: int, provider, run_dir: Path, mode: str) -> dict:
     import bench_e14_formulation as FM
     from orbitopt.agent.providers import BudgetExceededError
     try:
-        outcome, view = FM.compile_statement(inst.statement, provider, seed, inst.id)
+        outcome, view = FM.compile_statement(inst.statement, provider, seed, inst.id,
+                                             known_tools=FM.blackbox_tools(inst))
     except BudgetExceededError:
         outcome, view = None, None
     if outcome is None or outcome.outcome != "compile":
