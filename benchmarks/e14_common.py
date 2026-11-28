@@ -7,6 +7,7 @@ The campaign CLI is ``benchmarks/bench_e14_end_to_end.py``. The arms live in ``b
 from __future__ import annotations
 
 import ast
+import contextlib
 import functools
 import hashlib
 import importlib.util
@@ -26,9 +27,9 @@ import e14_llm as L
 
 REPO = Path(__file__).resolve().parents[1]
 SPEC_PKG = REPO / "benchmarks" / "e14_spec"
-RESULTS_DIR = REPO / "benchmarks" / "results" / "e14-v4"
-"""Campaign v4: v3's arms with the capability-aware compiler (E14C-01). v1's results and freeze stay in
-``benchmarks/results/e14``, v2's in ``e14-v2`` and v3's in ``e14-v3``; none is ever rewritten."""
+RESULTS_DIR = REPO / "benchmarks" / "results" / "e14-v5"
+"""Campaign v5: v3's arms with the capability-aware compiler (E14C-01). v1's results and freeze stay in
+``benchmarks/results/e14``, v2's in ``e14-v2``, v3's in ``e14-v3`` and v4's in ``e14-v4``; none is ever rewritten."""
 FREEZE_PATH = RESULTS_DIR / "freeze.json"
 
 
@@ -50,11 +51,13 @@ P, A, M, F = SPEC.problems, SPEC.arms, SPEC.metrics, SPEC.faults
 #: deterministic RuleBasedPlanner instead of an LLM: it is NOT the pre-registered arm E.
 RULE_ARMS = ("A", "B", "E-rule")
 PROVIDER_ARMS = ("C", "D", "E-LLM")
-ALL_ARMS = RULE_ARMS + PROVIDER_ARMS
+#: equal-validation control for E14C-07: arm B under the per-class verification policy, outside the fault matrix
+VERIFY_ARMS = ("B-verify",)
+ALL_ARMS = RULE_ARMS + PROVIDER_ARMS + VERIFY_ARMS
 TOOL_ID = "bench.quadrature_error"
 SCHEMA = "orbitopt.e14-campaign.shard/1"
 #: row fields that a replay does not compare (wall clock is not reproducible)
-TIMING_FIELDS = ("wall_clock_s", "llm_wall_clock_s", "replay_wall_clock_s")
+TIMING_FIELDS = ("wall_clock_s", "llm_wall_clock_s", "replay_wall_clock_s", "verification_wall_s")
 
 def _prompt_digests() -> dict:
     import hashlib as _h
@@ -113,7 +116,18 @@ LLM_PROTOCOL = {
 
 #: Every choice the spec leaves to the runner, fixed before the first scored run and digested into the freeze.
 PROTOCOL = {
-    "version": "e14-10-campaign/4",
+    "version": "e14-10-campaign/5",
+    "changes_from_v4": [
+        "E-rule and the new B-verify control use a per-class verification strategy instead of always asking for an "
+        "alternate-solver check: KKT/primal-dual evidence for LP and convex QP, exhaustive enumeration for small "
+        "discrete classes, catalogue reference/analytical evidence for single-objective classes with known optima, "
+        "constraint satisfaction for multi-objective cells, and a metadata-driven verification reserve sized from "
+        "the evidence actually needed",
+        "B-verify arm: arm B's rule-table solver run under the same per-class verification policy and verification "
+        "reserve as E-rule, then the verification guard; this separates solver-selection cost from verification cost",
+        "campaign rows: verification strategy, share, verification evaluations and verification wall clock are "
+        "recorded; the analysis reports verification cost by class and the paired E-rule vs B-verify comparison",
+    ],
     "changes_from_v3": [
         "compiler (arms D and E-LLM, formulation suite): the request describes every known tool's contract and the "
         "black-box function a statement puts in scope, instead of listing bare tool ids",
@@ -172,9 +186,12 @@ PROTOCOL = {
                            "point; differential evolution with integrality when the grid exceeds the budget",
               "multi_objective": "Tchebycheff over 50 weights in epigraph form, each by the nlp rule with 1/50 of "
                                  "the budget"},
+    "arm_B_verify": {"solver": "arm B rule table", "verification": "same per-class verification policy, evidence and "
+                      "verification share as arm E-rule", "budget": "solve allocation = total cell budget - "
+                      "verification share; the row total counts solve plus verification evaluations"},
     "arm_E_rule": {"runtime": "orbitopt.agent.runtime.solve", "planner": "RuleBasedPlanner(max_restarts=3)",
                    "policy": "Policy() defaults", "registry": "default_registry()",
-                   "verification": "IR default VerificationPolicy, constraint_tol = max(constraint_abs, 1e-15)",
+                   "verification": "per-class VerificationPolicy from verification_strategy_for; constraint_tol = max(constraint_abs, 1e-15); metadata selects the runtime verification reserve and reference/analytical evidence",
                    "budget": "max_evaluations = spec budget, max_wall_s = 600; a cut of the loop, the final "
                              "verification or the run (outcome.budget) types the row's stop as "
                              "budget_exhausted:<resource>"},
@@ -432,6 +449,112 @@ def allowed_gap(inst) -> float:
     return tol.objective_abs + tol.objective_rel * abs(inst.reference.value)
 
 
+E14_VERIFICATION_METADATA_KEY = "orbitopt.agent.runtime.verification"
+"""Problem metadata the E14 runtime reads to choose its verification reserve and evidence; it is not the IR policy."""
+
+DEFAULT_VERIFICATION_SHARE = 0.25
+
+
+def verification_strategy_for(inst, problem=None) -> dict:
+    """The E14C-07 per-class verification policy: the cheapest evidence that can certify the class.
+
+    The catalogue's scoring tolerance still decides success; this only changes how the candidate is verified.
+    KKT or primal-dual certificates and exhaustive enumeration are preferred where available, catalogue references
+    replace alternate-solver runs for single-objective instances with a known optimum, and multi-objective cells
+    are verified on constraint satisfaction without an independent claim they cannot presently certify.
+    """
+    from orbitopt.optimization import MAX_ENUMERATION_POINTS
+    from orbitopt.optimization.classify import classify
+    from orbitopt.optimization.verification import unsupported_reason
+    from orbitopt.agent.runtime.loop import screen_cost
+
+    problem = instance_ir(inst) if problem is None else problem
+    budget = A.BUDGET.evaluations(inst.dimension)
+    single = len(problem.objectives) == 1
+    reference_value = float(inst.reference.value)
+    reference_tolerance = max(allowed_gap(inst), 1e-9)
+    structure = classify(problem)
+    domain_size = structure.domain_size
+    screen = screen_cost(problem)
+
+    def share_for(needed: float, *, cap: float = DEFAULT_VERIFICATION_SHARE) -> float:
+        return max(0.05, min(cap, (float(needed) + 50.0) / float(budget)))
+
+    def reference_strategy(method: str = "reference") -> dict:
+        return {
+            "name": f"{method}_solution",
+            "required": ("solver_converged", "constraints_satisfied", "independently_verified"),
+            "independent_methods": ("analytical", "reference_solution"),
+            "objective_rtol": 1e-6,
+            "verification_share": share_for(screen + 20),
+            "evidence": {
+                "method": method,
+                "values": [reference_value],
+                "tolerance": reference_tolerance,
+                "source": f"E14 reference ({inst.reference.method})",
+                "producer": "e14-reference",
+            },
+        }
+
+    certificate_required = ("solver_converged", "constraints_satisfied", "optimality_certified")
+    if single and inst.problem_class in ("lp", "convex_qp") and unsupported_reason(problem) is None:
+        return {
+            "name": "kkt_certificate",
+            "required": certificate_required,
+            "independent_methods": (),
+            "objective_rtol": 1e-6,
+            "verification_share": share_for(screen + 20, cap=0.15),
+            "evidence": {"method": "none"},
+        }
+    if (single and inst.problem_class in ("milp", "black_box") and domain_size is not None
+            and domain_size <= MAX_ENUMERATION_POINTS):
+        needed = 2 * (domain_size + screen + 20)
+        if needed <= 0.25 * budget:
+            return {
+                "name": "enumeration_certificate",
+                "required": certificate_required,
+                "independent_methods": (),
+                "objective_rtol": 1e-6,
+                "verification_share": share_for(needed),
+                "evidence": {"method": "none"},
+            }
+    if single and inst.reference.indicator == "objective":
+        return reference_strategy("reference" if inst.reference.method != "analytical" else "analytical")
+    if single and inst.problem_class in ("lp", "convex_qp"):
+        return reference_strategy("reference")
+    return {
+        "name": "constraints_satisfied",
+        "required": ("solver_converged", "constraints_satisfied"),
+        "independent_methods": (),
+        "objective_rtol": 1e-6,
+        "verification_share": share_for(screen + 20, cap=0.15),
+        "evidence": {"method": "none"},
+    }
+
+
+def instance_ir_for_verification(inst, strategy: dict | None = None):
+    """The reference IR plus the per-class verification policy and runtime evidence metadata."""
+    from dataclasses import replace
+    from orbitopt.optimization import VerificationPolicy
+
+    problem = instance_ir(inst)
+    strategy = verification_strategy_for(inst, problem) if strategy is None else strategy
+    policy = VerificationPolicy(
+        required=strategy["required"],
+        independent_methods=strategy["independent_methods"],
+        constraint_tol=max(inst.tolerance.constraint_abs, 1e-15),
+        objective_rtol=strategy["objective_rtol"],
+    )
+    metadata = dict(problem.metadata)
+    metadata[E14_VERIFICATION_METADATA_KEY] = {
+        "name": strategy["name"],
+        "verification_share": strategy["verification_share"],
+        "evidence": strategy["evidence"],
+    }
+    return replace(problem, verification=policy, metadata=metadata)
+
+
+
 def score(inst, x: Sequence[float] | None = None, front: Sequence[Sequence[float]] | None = None) -> dict:
     """Score a returned point (or front) with the reference problem's callables, never the arm's own claims.
 
@@ -546,6 +669,24 @@ class Evaluator:
 
     def best_x(self) -> list[float] | None:
         return None if self.best is None else self.best[1]
+
+
+@contextlib.contextmanager
+def counted_optimization_evaluate():
+    """Count every ``OptimizationProblem.evaluate`` call, IR metered copies included."""
+    from orbitopt.optimization.problem import OptimizationProblem
+    original = OptimizationProblem.evaluate
+    box = [0]
+
+    def counted(self, x, tools=None):
+        box[0] += 1
+        return original(self, x, tools)
+
+    OptimizationProblem.evaluate = counted
+    try:
+        yield box
+    finally:
+        OptimizationProblem.evaluate = original
 
 
 # --------------------------------------------------------------------------------------------------------- rows

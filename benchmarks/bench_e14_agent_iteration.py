@@ -77,7 +77,7 @@ def run_cell(arm: str, inst, seed: int, run_dir: Path, *, provider=None, mode: s
     from orbitopt.agent.runtime import replay, save_run, solve
     from orbitopt.optimization import Budget
     if problem is None:
-        problem, tools = C.instance_ir(inst), C.tools_for(inst)
+        problem, tools = C.instance_ir_for_verification(inst), C.tools_for(inst)
     budget = C.A.BUDGET.evaluations(inst.dimension)
     run_dir = Path(run_dir)
     planner = planner_for(arm, provider)
@@ -108,7 +108,15 @@ def run_cell(arm: str, inst, seed: int, run_dir: Path, *, provider=None, mode: s
     hard = len(problem.constraints) + len(problem.variables)
     preserved = formulations in ([], [problem.digest()])
     row = C.base_row(arm, inst, seed, mode)
-    row.update({
+    verification_meta = problem.metadata.get(C.E14_VERIFICATION_METADATA_KEY, {})
+    verification_strategy = verification_meta.get("name") or (verification_meta.get("evidence") or {}).get("method") or "none"
+    verification_evaluations = sum(int(v["evaluations"]) for v in trace.get("verifications", []))
+    verification_wall = sum(float(v.get("wall_s") or 0.0) for v in trace.get("verifications", []))
+    row.update({"verification_strategy": verification_strategy,
+                "verification_share": verification_meta.get("verification_share"),
+                "verification_evaluations": verification_evaluations,
+                "verification_wall_s": verification_wall,
+
         "compile_outcome": "reference", "stop": stop, "error": None,
         "solvers": [it["decision"]["solver_id"] for it in trace["iterations"]
                     if it.get("decision") and it["decision"].get("solver_id")],

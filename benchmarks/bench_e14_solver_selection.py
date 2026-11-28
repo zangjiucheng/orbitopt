@@ -270,13 +270,92 @@ def run_cell(arm: str, inst, seed: int) -> dict:
                           wall=wall, error=error)
 
 
+def _verify_b_evidence(problem, inst, result, strategy: dict) -> list:
+    """Independent evidence for the equal-validation B baseline: catalogue claims, plus enumeration when asked."""
+    from orbitopt.agent.runtime.loop import verification_evidence
+    from orbitopt.optimization.verification import EnumerationCertificate, result_digest
+
+    evidence = list(verification_evidence(problem, result))
+    if (strategy["name"] == "enumeration_certificate" and len(inst.objectives) == 1
+            and "optimality_certified" in strategy["required"] and result.constraints_satisfied):
+        evidence.append(EnumerationCertificate(id="b-verify:enumeration", problem_digest=problem.digest(),
+                                               result_digest=result_digest(result)))
+    return evidence
+
+
+def run_cell_b_verify(inst, seed: int, mode: str = "scored") -> dict:
+    """Arm B under E-rule's per-class verification policy and verification reserve.
+
+    The solver allocation is reduced by the same verification share as E-rule; the row's total evaluation count
+    then contains solve plus the verification guard. This is the control that separates solver-selection cost from
+    verification cost.
+    """
+    from orbitopt.optimization.verification import verify_result
+
+    problem = C.instance_ir_for_verification(inst)
+    strategy = C.verification_strategy_for(inst, problem)
+    total_budget = C.A.BUDGET.evaluations(inst.dimension)
+    verification_reserve = int(total_budget * float(strategy["verification_share"]))
+    solve_budget = max(1, total_budget - verification_reserve)
+    counted, counter = C.counted_instance(inst)
+    ev = C.Evaluator(counted, solve_budget, C.A.BUDGET.wall_clock_s)
+    run = Run(ev)
+    solve_started = time.perf_counter()
+    error = None
+    try:
+        arm_b(run, counted, seed)
+    except C.BudgetExhausted as exc:
+        run.stop = f"budget_exhausted:{exc.kind}"
+    except Exception as exc:  # a solver crash is a result, not a harness failure
+        run.stop, error = "error", f"{type(exc).__name__}: {exc}"
+    if run.x is None and run.front is None:
+        run.x = ev.best_x()
+        if len(inst.objectives) > 1:
+            run.front = ev.points[-C.P.MO_MAX_POINTS:]
+    if ev.exhausted and run.stop == "completed":
+        run.stop = f"budget_exhausted:{ev.exhausted}"
+    solve_wall = time.perf_counter() - solve_started
+
+    termination = C._TERMINATION.get(run.stop, "error")
+    verify_started = time.perf_counter()
+    with C.counted_optimization_evaluate() as ver_counter:
+        result = C.ir_result(problem, inst, run.x, run.front, "B-verify", termination)
+        evidence = _verify_b_evidence(problem, inst, result, strategy)
+        report = verify_result(problem, result, evidence=evidence, tools=C.tools_for(inst))
+    verification_wall = time.perf_counter() - verify_started
+    verification_evaluations = int(ver_counter[0])
+    row = C.baseline_row("B-verify", inst, seed, run=run, evaluations=ev.count, independent=counter.calls,
+                         budget=solve_budget, wall=solve_wall, error=error, mode=mode)
+    row.update({
+        "n_evaluations": ev.count + verification_evaluations,
+        "n_evaluations_independent": counter.calls + verification_evaluations,
+        "wall_clock_s": solve_wall + verification_wall,
+        "verification_strategy": strategy["name"],
+        "verification_share": strategy["verification_share"],
+        "verification_reserve": verification_reserve,
+        "verification_evaluations": verification_evaluations,
+        "verification_wall_s": verification_wall,
+        "within_budget": row["within_budget"] and ev.count + verification_evaluations <= total_budget,
+        "budget_typed": row["budget_typed"] if ev.count < solve_budget else run.stop.startswith("budget_exhausted"),
+        "artifact_digest": C.digest(C.jsonable(result.to_dict())),
+        "verification": {
+            "verdict": report.verdict.value, "run_status": report.verdict.value,
+            "statuses": {k: v.outcome.value for k, v in report.statuses.items()},
+            "codes": sorted(c.value for c in report.codes),
+        },
+    })
+    row["row_digest"] = C.row_digest(row)
+    return row
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--arm", choices=sorted(ARMS), required=True)
+    ap.add_argument("--arm", choices=sorted(ARMS) + ["B-verify"], required=True)
     ap.add_argument("--instance", required=True)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args(argv)
-    row = run_cell(args.arm, C.P.by_id(args.instance), args.seed)
+    row = (run_cell_b_verify(C.P.by_id(args.instance), args.seed) if args.arm == "B-verify"
+           else run_cell(args.arm, C.P.by_id(args.instance), args.seed))
     print(json.dumps(C.jsonable(row), indent=1, sort_keys=True))
 
 

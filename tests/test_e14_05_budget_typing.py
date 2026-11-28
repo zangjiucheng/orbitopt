@@ -123,6 +123,9 @@ def test_rosenbrock_disk_d2_cells_say_where_the_verification_ran_out(tmp_path, m
     # At the original budget, the locked and newer SciPy versions can stop
     # at different stages. Give the test a tighter allocation so it sees a cut.
     monkeypatch.setattr(C.A, "BUDGET", replace(C.A.BUDGET, evaluations_per_dimension=1500))
+    # This is the budget-typing test, not the class-specific verification policy: ask E-rule for its v1 default
+    # independent methods so an alternate solver still runs and can be cut by the reserve.
+    monkeypatch.setattr(C, "instance_ir_for_verification", C.instance_ir)
     inst = C.P.by_id("rosenbrock-disk-d2")
     cut_seeds = []
     for seed in (2, 3, 7, 8):
