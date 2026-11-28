@@ -158,7 +158,10 @@ def test_gauss_legendre_matches_closed_forms_and_its_estimate_tracks_the_error()
     # n = 3 points integrate a degree-5 polynomial exactly: int_-1^2 (t^5 - 3 t^2 + 1) dt = 21/2 - 9 + 3 = 4.5
     exact = view.call("numerics.gauss_legendre.v1", {"integrand": "t**5 - 3*t**2 + 1", "a": -1, "b": 2, "n": 3},
                       caller=AGENT)
-    assert abs(exact["value"] - 4.5) <= 1e-14 and exact["error_estimate"] <= 1e-14 and exact["evaluations"] == 9
+    assert abs(exact["value"] - 4.5) <= 1e-14 and exact["evaluations"] == 9
+    # The estimate subtracts two independently rounded quadratures. Bound
+    # their combined roundoff across the locked NumPy builds.
+    assert exact["error_estimate"] <= 32 * math.ulp(4.5)
     for n in (2, 3, 4, 5):
         out = view.call("numerics.gauss_legendre.v1", {"integrand": "exp(t)", "a": 0, "b": 1, "n": n}, caller=AGENT)
         actual = abs(out["value"] - (math.e - 1.0))

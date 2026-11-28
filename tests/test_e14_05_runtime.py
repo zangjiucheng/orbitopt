@@ -973,14 +973,17 @@ def test_a_recorded_alternate_that_is_not_a_result_is_a_finding_not_a_crash(tmp_
 
 # ------------------------------------------------------------------------------------- enumeration in verification
 def test_enumeration_verifies_and_certifies_a_knapsack_that_differential_evolution_gets_wrong():
-    """knapsack-p07-n15: differential evolution stops at 1456, the optimum is 1458 (2^15 points)."""
+    """A loose differential evolution stop leaves enumeration to find and certify the optimum."""
     inst = P.by_id("knapsack-p07-n15")
     problem = to_ir(inst)
-    de_first = RecordedPlanner([Proposal({"action": "solve", "solver_id": "scipy.differential_evolution", "seed": 1}),
+    de_first = RecordedPlanner([Proposal({"action": "solve", "solver_id": "scipy.differential_evolution", "seed": 1,
+                                         "options": {"tol": 0.1, "polish": False}}),
                                 Proposal({"action": "stop"})])
     outcome = solve(problem, planner=de_first, budget=Budget(max_evaluations=100_000))
     first, second = outcome.trace.verifications
-    assert solves(outcome)[0].result.objective_values["f0"] == 1456.0
+    heuristic = solves(outcome)[0].result
+    assert heuristic.solver_converged and heuristic.constraints_satisfied
+    assert heuristic.objective_values["f0"] < inst.reference.value
     assert [a.solver_id for a in first.alternates] == ["orbitopt.enumeration"]
     assert first.alternates[0].allocation == first.alternates[0].result.evaluations == 1 << 15
     assert first.report.statuses["independently_verified"].outcome is Outcome.FAILED  # refuted

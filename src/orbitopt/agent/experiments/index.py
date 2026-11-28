@@ -77,7 +77,10 @@ def _enable_wal(conn: sqlite3.Connection, timeout_s: float) -> None:
             conn.execute("PRAGMA journal_mode=WAL")
             return
         except sqlite3.OperationalError as exc:
-            if exc.sqlite_errorcode != sqlite3.SQLITE_BUSY or time.monotonic() > deadline:
+            # Python 3.10 exposes the SQLite diagnostic only as the message.
+            code = getattr(exc, "sqlite_errorcode", None)
+            busy = str(exc) == "database is locked" if code is None else code == sqlite3.SQLITE_BUSY
+            if not busy or time.monotonic() >= deadline:
                 raise
             time.sleep(0.01)
 

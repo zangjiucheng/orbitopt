@@ -8,6 +8,7 @@ each difference point is a counted evaluation.
 from __future__ import annotations
 
 import math
+from inspect import signature
 
 from ..classify import Form, linear_coefficients
 from ..result import Termination
@@ -185,6 +186,7 @@ class DifferentialEvolutionSolver(AdapterSolver):
                  "init": OptionSpec(str, choices=("latinhypercube", "sobol", "halton", "random"))})
 
     def _run(self, run: Run) -> Outcome:
+        from numpy.random import default_rng
         from scipy.optimize import NonlinearConstraint, differential_evolution
 
         ev, space = run.evaluator, run.space
@@ -199,7 +201,11 @@ class DifferentialEvolutionSolver(AdapterSolver):
             kwargs["x0"] = run.start
         if run.max_backend_iterations is not None:
             kwargs["maxiter"] = run.max_backend_iterations
-        res = differential_evolution(ev.objective, list(zip(space.lower, space.upper)), rng=run.seed,
+        # SciPy 1.13 exposes the RNG as seed=. Passing a Generator keeps the
+        # seeded stream identical to rng= on newer SciPy.
+        rng_keyword = "rng" if "rng" in signature(differential_evolution).parameters else "seed"
+        kwargs[rng_keyword] = default_rng(run.seed)
+        res = differential_evolution(ev.objective, list(zip(space.lower, space.upper)),
                                      updating="immediate", workers=1, **kwargs)
         limited = "maximum number of iterations" in str(res.message).lower()
         return Outcome(converged=bool(res.success), stop=Termination.MAX_ITERATIONS if limited else None,

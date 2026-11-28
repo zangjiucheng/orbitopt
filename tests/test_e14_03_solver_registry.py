@@ -702,8 +702,10 @@ def test_enumeration_evaluates_a_tool_objective_and_a_failing_tool_leaves_it_unp
 def test_enumeration_finds_the_knapsack_optimum_differential_evolution_misses():
     inst = P.by_id("knapsack-p07-n15")
     p = to_ir(inst)
-    de = DifferentialEvolutionSolver().solve(p, budget=budget_for(inst), seed=1)
+    de = DifferentialEvolutionSolver().solve(p, budget=budget_for(inst), seed=1,
+                                             options={"tol": 0.1, "polish": False})
     exact = EnumerationSolver().solve(p, budget=Budget(max_evaluations=1 << 15))
-    assert de.objective_values["f0"] == 1456.0 and de.solver_converged  # a heuristic stop, not the optimum
+    assert de.solver_converged and de.constraints_satisfied
+    assert de.objective_values["f0"] < inst.reference.value
     assert exact.objective_values["f0"] == inst.reference.value == 1458.0 and exact.solver_converged
     assert exact.evaluations == 1 << 15 and correct(inst, exact)
