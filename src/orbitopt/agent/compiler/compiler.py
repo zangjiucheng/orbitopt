@@ -229,11 +229,16 @@ def _judge(output: CompilerOutput, text: PromptText, *, base: OptimizationProble
     uncovered = uncovered_statements(extract_statements(text.owner), problem,
                                      [a.text for a in output.assumptions], trusted_quotes)
     if uncovered:
-        return [CompilerIssue(CompilerErrorCode.UNCOVERED_STATEMENT, "",
-                              f"the owner stated {st.text!r} ({st.direction} {st.value:g}"
-                              f"{' ' + st.unit if st.unit else ''}) but no bound, rhs, parameter or literal in "
-                              "the problem carries it; add it, or explain in assumptions why it is not a constraint")
-                for st in uncovered]
+        def _uncovered(st):
+            about = f" about {st.variable}" if st.variable else ""
+            pool = (f"number bound to {st.variable} in" if st.variable
+                    else "bound, rhs, parameter or literal in")
+            return CompilerIssue(CompilerErrorCode.UNCOVERED_STATEMENT, "",
+                                 f"the owner stated {st.text!r} ({st.direction} {st.value:g}"
+                                 f"{' ' + st.unit if st.unit else ''}{about}) "
+                                 f"but no {pool} the problem carries it; add it, or explain "
+                                 "in assumptions why it is not a constraint")
+        return [_uncovered(st) for st in uncovered]
     return partial(Compiled, problem, assumptions)
 
 
