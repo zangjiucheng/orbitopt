@@ -26,9 +26,9 @@ import e14_llm as L
 
 REPO = Path(__file__).resolve().parents[1]
 SPEC_PKG = REPO / "benchmarks" / "e14_spec"
-RESULTS_DIR = REPO / "benchmarks" / "results" / "e14-v3"
-"""Campaign v3: v2's rule arms plus the provider arms. v1's results and freeze stay in ``benchmarks/results/e14``
-and v2's in ``benchmarks/results/e14-v2``; neither is ever rewritten."""
+RESULTS_DIR = REPO / "benchmarks" / "results" / "e14-v4"
+"""Campaign v4: v3's arms with the capability-aware compiler (E14C-01). v1's results and freeze stay in
+``benchmarks/results/e14``, v2's in ``e14-v2`` and v3's in ``e14-v3``; none is ever rewritten."""
 FREEZE_PATH = RESULTS_DIR / "freeze.json"
 
 
@@ -113,7 +113,19 @@ LLM_PROTOCOL = {
 
 #: Every choice the spec leaves to the runner, fixed before the first scored run and digested into the freeze.
 PROTOCOL = {
-    "version": "e14-10-campaign/3",
+    "version": "e14-10-campaign/4",
+    "changes_from_v3": [
+        "compiler (arms D and E-LLM, formulation suite): the request describes every known tool's contract and the "
+        "black-box function a statement puts in scope, instead of listing bare tool ids",
+        "compiler: a refusal that contradicts a listed tool or the format's multi-objective and variable kinds "
+        "earns one deterministic capability repair turn; a refusal that stands is returned with diagnostic codes, "
+        "and a compiled multi-objective problem records the owner's own trade-off sentence (and any stated point "
+        "cap) in its metadata",
+        "formulation suite: each case carries its declared black-box tool ids and, for revision cases, its base "
+        "problem into the compiler - the harness sent neither, so cases the IR expresses failed on the harness",
+        "arm D and E-LLM: a black-box instance's tool is declared to the compiler with its signature, so black-box "
+        "instances can compile; scoring, budgets and the rest of v3's protocol are unchanged",
+    ],
     "changes_from_v2": [
         "provider arms C, D and E-LLM and the formulation suite run on the provider in llm.provider; every rule-arm "
         "choice below is v2's, and v2's frozen results stay as recorded",

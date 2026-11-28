@@ -249,9 +249,9 @@ def test_the_protocol_pins_the_caps_the_runner_enforces_and_the_price_it_charges
     assert C.PROTOCOL["llm_provider_env"][:4] == ["LLM_KIND", "LLM_MODEL", "LLM_BASE_URL", "LLM_API_KEY"]
 
 
-def test_the_committed_v3_freeze_is_sealed_and_holds_this_protocol():
+def test_the_committed_v4_freeze_is_sealed_and_holds_this_protocol():
     """The protocol may not move after the freeze; the code digest is checked by every scored shard instead."""
     import e14_common as C
     frozen = C.load_freeze(C.FREEZE_PATH)
-    assert C.FREEZE_PATH.parent.name == "e14-v3" and frozen["protocol"]["version"] == "e14-10-campaign/3"
+    assert C.FREEZE_PATH.parent.name == "e14-v4" and frozen["protocol"]["version"] == "e14-10-campaign/4"
     assert frozen["protocol_digest"] == C.protocol_digest() and frozen["spec_digest"] == C.SPEC.spec_digest()
