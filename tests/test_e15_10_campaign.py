@@ -217,6 +217,17 @@ def test_verdict_says_not_tested_while_the_gate_is_closed():
     assert "not tested" in C.verdict(doc)
 
 
+def test_verdict_reads_the_llm_al_vs_al_row_among_all_comparisons():
+    proto = C.load_protocol()
+    rows = [_row("al", 10, s, 10, 0.9) for s in range(8)] + [_row("llm-al", 10, s, 6, 0.5) for s in range(8)]
+    rows += [_row("pure-bo", 10, s, 10, 1.0) for s in range(8)] + [_row("fixed-doe", 10, s, 10, 2.0)
+                                                                   for s in range(8)]
+    doc = {"protocol": proto, "budgets": [10], "statistics": C.compare(rows, proto), "rows": rows}
+    text = C.verdict(doc)
+    assert "**H1 supported**" in text  # pure-bo vs fixed-doe ties on real evaluations; that row must not answer
+    assert ". Per the pre-registered" in text
+
+
 # ---------------------------------------------------------------------------- one real cell, both shapes
 def test_fixed_doe_cell_spends_exactly_the_budget():
     import orbitopt.science as sci

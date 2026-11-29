@@ -4043,7 +4043,7 @@
     },
     "price_source": "https://api-docs.deepseek.com/quick_start/pricing, read 2026-11-28"
   },
-  "verdict": "At budget 10 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict. At budget 15 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict. At budget 30 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict.Per the pre-registered decision rule the research question is answered by this llm-al vs al row on the primary endpoint per budget; the null (H0) stands wherever a test fails to reject. Ablation rows: al-physics vs al isolates the physics features, mf-bo vs pure-bo isolates multi-fidelity.",
+  "verdict": "At budget 10 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict. At budget 15 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict. At budget 30 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict. Per the pre-registered decision rule the research question is answered by this llm-al vs al row on the primary endpoint per budget; the null (H0) stands wherever a test fails to reject. Ablation rows: al-physics vs al isolates the physics features, mf-bo vs pure-bo isolates multi-fidelity.",
   "environment": {
     "python": "3.13.18",
     "numpy": "2.5.5",

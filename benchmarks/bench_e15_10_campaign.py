@@ -349,7 +349,7 @@ def report(document: dict, meta: dict) -> str:
             usd = (f"{s['total_llm_cost_usd']:.4f}" if s["total_llm_cost_usd"]
                    else (f"~{s['llm_cost_usd_reserved_estimate']:.4f} (est.)"
                          if s["llm_cost_usd_reserved_estimate"] else "—"))
-            lines += [f"| {s['n_run']}/{s['n']} | {s['median_real_evaluations'] if s['n_run'] else '—'} | "
+            lines += [f"| `{arm}` | {s['n_run']}/{s['n']} | {s['median_real_evaluations'] if s['n_run'] else '—'} | "
                       + (f"{s['mean_regret']:.3f}" if s["mean_regret"] is not None else "—") + f" | {hit} | "
                       + (f"{s['median_flops']:.0f}" if s["median_flops"] is not None else "—") + " | "
                       + (f"{s['median_wall_s']:.2f}" if s["median_wall_s"] is not None else "—") + " | "
@@ -374,7 +374,8 @@ def report(document: dict, meta: dict) -> str:
 
 def verdict(document: dict) -> str:
     """Answer the research question per budget on the primary endpoint, negatives kept in full."""
-    tests = {(t["budget"], t["metric"]): t for t in document["statistics"]["tests"]}
+    tests = {(t["budget"], t["metric"]): t for t in document["statistics"]["tests"]
+             if t["comparison"] == "llm-al vs al"}
     not_run = {r["budget"] for r in document["rows"] if r["arm"] == "llm-al" and r["status"] != "run"}
     parts = []
     for budget in document["budgets"]:
@@ -390,8 +391,8 @@ def verdict(document: dict) -> str:
             parts.append(f"At budget {budget}: llm-al vs al does not reject (Holm p "
                          f"{t['p_holm']:.4f}) — a **tie reported in full**, exactly the negative result the "
                          "protocol promises to keep.")
-    return (" ".join(parts) if parts else "No budget was tested. ") + (
-        "Per the pre-registered decision rule the research question is answered by this llm-al vs al row on "
+    return (" ".join(parts) if parts else "No budget was tested.") + (
+        " Per the pre-registered decision rule the research question is answered by this llm-al vs al row on "
         "the primary endpoint per budget; the null (H0) stands wherever a test fails to reject. Ablation rows: "
         "al-physics vs al isolates the physics features, mf-bo vs pure-bo isolates multi-fidelity.")
 
