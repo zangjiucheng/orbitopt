@@ -8,6 +8,7 @@ from ..classify import classify
 from ..problem import OptimizationProblem
 from ..result import OptimizationResult
 from .base import Solver, SolverCapability, require_valid
+from .bayesian import BayesianOptimizationSolver
 from .cma_solvers import CmaEsSolver
 from .enumeration import EnumerationSolver
 from .pygmo_solvers import Nsga2Solver
@@ -69,4 +70,4 @@ class SolverRegistry:
 def default_registry() -> SolverRegistry:
     """A registry of every built-in solver, including those whose backend is not installed."""
     return SolverRegistry([HighsSolver(), SlsqpSolver(), LbfgsbSolver(), DifferentialEvolutionSolver(),
-                           CmaEsSolver(), Nsga2Solver(), EnumerationSolver()])
+                           CmaEsSolver(), BayesianOptimizationSolver(), Nsga2Solver(), EnumerationSolver()])

@@ -53,6 +53,12 @@ _PHYSICS_FEATURES = ("AsymptoticConvergenceConstraint", "ArmResult", "BoundConst
 """Re-exported lazily, like the surrogates: physics features import the surrogate layer they are scored with."""
 
 
+_ACQUISITION = ("ACQUISITIONS", "acquisition", "constraint_feasibility", "equality_feasibility",
+                "expected_constrained_improvement", "expected_improvement", "inequality_feasibility",
+                "probability_of_improvement", "upper_confidence_bound")
+"""Re-exported lazily, like the surrogates: acquisition functions import the same numpy/scipy stack."""
+
+
 def __getattr__(name: str):
     import importlib
 
@@ -62,11 +68,14 @@ def __getattr__(name: str):
     if name == "physics_features" or name in _PHYSICS_FEATURES:
         module = importlib.import_module(".physics_features", __name__)
         return module if name == "physics_features" else getattr(module, name)
+    if name == "acquisition" or name in _ACQUISITION:
+        module = importlib.import_module(".acquisition", __name__)
+        return module if name == "acquisition" else getattr(module, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__():
-    return sorted(__all__) + ["physics_features", "surrogates"]
+    return sorted(__all__) + ["acquisition", "physics_features", "surrogates"]
 
 
 __all__ = ["Agreement", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cost", "CostEstimate", "Design",
@@ -81,4 +90,5 @@ __all__ = ["Agreement", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cos
            "coerce_input", "default_points", "evaluate_design", "l2_discrepancy", "latin_hypercube", "list_cases",
            "load_design", "load_run", "min_distance", "parse_model", "parse_unit", "plan_initial_design", "provenance",
            "register", "run_experiment", "sobol", "space_filling_metrics", "store_design", "stratified", "timed",
-           "to_si", "uniform", "validate_contract", "validate_sampler"] + list(_SURROGATES) + list(_PHYSICS_FEATURES)
+           "to_si", "uniform", "validate_contract", "validate_sampler"] + list(_SURROGATES) + list(_PHYSICS_FEATURES) + list(_ACQUISITION)
+
