@@ -135,19 +135,36 @@ pattern:
 - the number words zero to ten, and one Chinese numeral, after a comparator.
 
 A unit after the number is read when `parse_unit` accepts it, or when it is
-one of a few Chinese unit words. `uncovered_statements` then needs each
-number in the problem. A variable bound or a constraint `rhs` counts when it
-has the same direction, or the opposite direction with the opposite sign. A
-parameter value, a discrete choice, or an expression literal counts in either
-sign. An exponent does not count. A number in one of the model's assumptions
-also counts, and so does text inside an authorised quote. When both sides
-have units of the same dimension, the check compares them in one unit, so a
-stated 4 km/s does not match a bound of 4 m/s.
+one of a few Chinese unit words. `extract_statements` also records which
+quantity a statement is about: `Statement.variable` is the declared name the
+statement sits next to (`x <= 10`, `0 <= x`, `x 不超过 10`, `x in [0, 10]`),
+after filler words such as "must be" or `必须` are skipped. Stopwords and
+reserved function names never bind. `uncovered_statements` then needs each
+number in the problem **under the same binding**. A variable bound, a
+constraint `rhs`, or a discrete choice of that variable counts when it has
+the same direction, or the opposite direction with the opposite sign; a
+number inside a constraint or objective expression counts in either sign and
+belongs to the variables that expression mentions (a tool-call argument
+counts as mentioning its `variable` argument). A statement with no binding, or one
+bound to a name the problem does not declare, falls back to plain number
+presence, so renaming variables cannot false-reject a correct model. A
+parameter value or an expression literal counts in either sign only for
+unbound statements. An exponent does not count. A number in one of the
+model's assumptions also counts, and so does text inside an authorised
+quote. When both sides have units of the same dimension, the check compares
+them in one unit, so a stated 4 km/s does not match a bound of 4 m/s.
 
-The check is a number-presence check, and it misses things.
+The binding was added in E14C-02 after v3 showed that plain number presence
+accepts a swapped problem: `x <= 10, y <= 20` compiled as `x <= 20, y <= 10`
+contains every stated number, but no number bound to `x` carries 10, so the
+gate now rejects it (repair message names the variable).
 
-- It does not know which quantity a number belongs to. A coincidental equal
-  number anywhere in the problem satisfies it.
+The check is still a presence-and-binding check, and it misses things.
+
+- The binding is adjacency, not parsing. A statement can bind to the wrong
+  name, and when its binding is not a declared variable the check falls back
+  to plain presence, so a misbinding can let a wrong draft through (never
+  reject a right one); the probe below is the backstop for that case.
 - It finds only bounds that have a comparator phrase. "Plant 1 has 4 hours"
   and "the bag holds 20 kg" are not extracted, so a draft that drops those
   constraints passes.
@@ -187,9 +204,41 @@ The probes come from the union of both boxes, so a widened finite bound shows
 up. A side that is open in one problem and finite in the other is compared
 only up to the finite side, and the report records it in `notes`. This
 follows the benchmark rule that FC-001 is judged inside the instance box.
-Budgets and verification policies are not compared. The check samples. It
-reports two problems equivalent when they differ only on a set the probes
-miss. It reports an equality split into two inequalities as different.
+Budgets and verification policies are not compared. The check samples. Probe
+verification is not a proof of mathematical equivalence: it reports two
+problems equivalent when they differ only on a measure-zero or
+probe-missed set, e.g. an equality split into two inequalities is reported
+as different while a constraint that only clips a region no probe enters is
+reported as equal. Treat equivalence as refutation, not proof. The
+constraint-mutation tests use active constraints for exactly this reason.
+
+## Adversarial formulation tests (E14C-02)
+
+`benchmarks/e14c02_adversarial.py` (run:
+`PYTHONPATH=src python benchmarks/e14c02_adversarial.py -o
+benchmarks/results/e14c-02/adversarial.json`) feeds five adversarial
+classes through the three detection layers — the binding-aware coverage
+gate, the `revision_diff` structural diff, and the `semantically_equivalent`
+probe — over mutations of the 34 corpus reference IRs plus synthetic cases:
+
+| class | n | false passes | 95% CI upper |
+|---|---|---|---|
+| variable_swap | 16 | 0 | 0.206 |
+| direction_flip | 31 | 0 | 0.112 |
+| unit_error | 16 | 0 | 0.206 |
+| objective_swap | 42 | 0 | 0.084 |
+| constraint_to_explanation | 31 | 0 | 0.112 |
+
+The gate alone is blind to `objective_swap` (0/42) and to constraints moved
+into explanation text; those are caught structurally and by the probe, which
+is why all three layers run. False rejects are measured on the unmutated
+references: 0/34 gate rejections, 0/34 probe self-equivalence failures, and
+the scripted-pipeline suite `tests/test_e14_02_compiler.py` stays green.
+`tests/test_e14c_02_semantic_equivalence.py` pins every one of these
+assertions (per-class zero misses with sample counts, no false rejects, and
+the canonical swapped-binding repair round). Each adversarial case is
+itself checked consistent: its unmutated reference passes every layer, so a
+detection cannot be an artifact of a broken case.
 
 ## Tests
 
