@@ -1,9 +1,9 @@
 {
- "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
- "content_digest": "sha256:4ae9c007bbf863b751fe9ad1855e5bd9fccbcc380d915b64db6e4a184419dd1a",
+ "code_digest": "sha256:ae5efc9f8f65eb785991ad3aaec146384b42c35a4948feaa726e829020ffc9ac",
+ "content_digest": "sha256:5473b15c2cdff675b7c9aae7fb3f9c829da52f3269e8f805fe2dae234cb53a8f",
  "faults": [],
  "formulation": null,
- "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "freeze_digest": "sha256:de2e3c2a8ff4109242ff34ea703e21e26bec18c1fd6e02108883c8d0ad721418",
  "mode": "pipeline-smoke",
  "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
  "provenance": {
@@ -12,28 +12,22 @@
    "run",
    "--mode",
    "pipeline-smoke",
-   "--out",
-   "benchmarks/results/e14-v6/smoke6",
    "--all",
    "--split",
    "scoring",
    "--kind",
    "cells",
    "--arm",
-   "B"
+   "B",
+   "--out",
+   "/u9/j7zang/e14-nobo/smoke"
   ],
-  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_commit": "b570182ae26cf17e257659fdbdedcb867c114574",
   "git_dirty": false,
   "host": "ubuntu2404-006",
   "numpy": "2.5.5",
   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
-  "provider": {
-   "api_key_env": "LLM_API_KEY",
-   "base_url": "https://api.deepseek.com",
-   "kind": "deepseek",
-   "model": "deepseek-flash",
-   "temperature": 0.0
-  },
+  "provider": null,
   "python": "3.12.13",
   "scipy": "1.18.1",
   "threads": {
@@ -41,7 +35,7 @@
    "OMP_NUM_THREADS": "1",
    "OPENBLAS_NUM_THREADS": "1"
   },
-  "utc": "2026-11-29T07:56:19Z"
+  "utc": "2026-11-29T19:56:07Z"
  },
  "rows": [
   {
@@ -81,7 +75,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.05082327383570373,
+   "replay_wall_clock_s": 0.04929134901612997,
    "row_digest": "sha256:6858eee1ec47a95cffe81ed53561d5c1bf553c17b5c09b52200fac5b93ecedcc",
    "seed": 0,
    "solvers": [
@@ -107,7 +101,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.02538486593402922,
+   "wall_clock_s": 0.02688965806737542,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -155,7 +149,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04996235785074532,
+   "replay_wall_clock_s": 0.04792877193540335,
    "row_digest": "sha256:0e427e32c0f842a8b6655d914882b86ec8d619fbb03cb2724562d10fca7ed33c",
    "seed": 1,
    "solvers": [
@@ -181,7 +175,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.024672894971445203,
+   "wall_clock_s": 0.026380334049463272,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -229,7 +223,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04957404802553356,
+   "replay_wall_clock_s": 0.047143079806119204,
    "row_digest": "sha256:68ca36ae924ae08b0c1e5f5d47fd03ee2dfd9579710131783f915d4cd3ca67db",
    "seed": 2,
    "solvers": [
@@ -255,7 +249,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.025098836049437523,
+   "wall_clock_s": 0.026274460135027766,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -303,7 +297,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04919429705478251,
+   "replay_wall_clock_s": 0.04675405891612172,
    "row_digest": "sha256:bc2b814bccb4d7bb3205054e92b6a6942e102f72760c186bfdf8855ce02b22e2",
    "seed": 3,
    "solvers": [
@@ -329,7 +323,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.02456534211523831,
+   "wall_clock_s": 0.02642093598842621,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -377,7 +371,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.049256838858127594,
+   "replay_wall_clock_s": 0.04838517401367426,
    "row_digest": "sha256:2185d96b15e52cbdbab3e9c3b1f1b87ddb4795d7c17b2d4536f668cd1a614ef0",
    "seed": 4,
    "solvers": [
@@ -403,7 +397,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.02502676611766219,
+   "wall_clock_s": 0.02813767408952117,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -451,7 +445,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04979023290798068,
+   "replay_wall_clock_s": 0.046957254875451326,
    "row_digest": "sha256:ffcd1738c3501b20c91d526cf813e9cdd373b46500826a0b9434ed20387320eb",
    "seed": 5,
    "solvers": [
@@ -477,7 +471,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.024849080946296453,
+   "wall_clock_s": 0.025434196926653385,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -525,7 +519,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.049457864137366414,
+   "replay_wall_clock_s": 0.04915261501446366,
    "row_digest": "sha256:a38b8a33dd5cb9bbefa26b05fad5a6aee3934757a63c1c71ee54d5ce4fa3df0e",
    "seed": 6,
    "solvers": [
@@ -551,7 +545,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.024963753065094352,
+   "wall_clock_s": 0.027565866941586137,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -599,7 +593,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04986402508802712,
+   "replay_wall_clock_s": 0.049450973980128765,
    "row_digest": "sha256:054d7a3a16cdc9a91facf6611cb85fd53f55d2a69061c8e6140f7306de6351b1",
    "seed": 7,
    "solvers": [
@@ -625,7 +619,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.02506293705664575,
+   "wall_clock_s": 0.026124326046556234,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -673,7 +667,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.049175075022503734,
+   "replay_wall_clock_s": 0.04712201887741685,
    "row_digest": "sha256:93cfd2c64cc65d2b1b122d9780780d22f4c1ff28218511855217e12cd09d4ddc",
    "seed": 8,
    "solvers": [
@@ -699,7 +693,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.02684704982675612,
+   "wall_clock_s": 0.02622598991729319,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -747,7 +741,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04926839820109308,
+   "replay_wall_clock_s": 0.04745680815540254,
    "row_digest": "sha256:3fac707cadf836231a61189cbeee71f1caec385b8a1e52b7812ea837eef4a47e",
    "seed": 9,
    "solvers": [
@@ -773,7 +767,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.02573115611448884,
+   "wall_clock_s": 0.025379544822499156,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -821,7 +815,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.05596964503638446,
+   "replay_wall_clock_s": 0.05474862502887845,
    "row_digest": "sha256:51a1740099d69a531d45254bdbec64f1b4ad54484f062fed270edd9df1ed58aa",
    "seed": 0,
    "solvers": [
@@ -847,7 +841,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.03152424609288573,
+   "wall_clock_s": 0.03081036894582212,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -900,7 +894,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.056180811021476984,
+   "replay_wall_clock_s": 0.05987238907255232,
    "row_digest": "sha256:13f212c231eb9662945e84e7aa2420743feb3a10b2fa73480e783e54528e64d9",
    "seed": 1,
    "solvers": [
@@ -926,7 +920,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.030865157023072243,
+   "wall_clock_s": 0.030144549906253815,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -979,7 +973,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.05590924294665456,
+   "replay_wall_clock_s": 0.05747896106913686,
    "row_digest": "sha256:5663eb955ea75ed372bb8c46745fcee012612973761909f161605a73e5cdd6eb",
    "seed": 2,
    "solvers": [
@@ -1005,7 +999,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.030522257089614868,
+   "wall_clock_s": 0.02998295589350164,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1058,7 +1052,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.0568480200599879,
+   "replay_wall_clock_s": 0.054098594933748245,
    "row_digest": "sha256:52e460c6af976b098df68a32aa397fcad8c36596eb6de43156cc672e64fdb9bd",
    "seed": 3,
    "solvers": [
@@ -1084,7 +1078,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.0302981398999691,
+   "wall_clock_s": 0.031053364975377917,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1137,7 +1131,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.05593116395175457,
+   "replay_wall_clock_s": 0.05682243290357292,
    "row_digest": "sha256:87398d2c1c630a35df456797bbbd1458af5ca9b8eb0acdb131c528e959fa25f4",
    "seed": 4,
    "solvers": [
@@ -1163,7 +1157,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.03111046482808888,
+   "wall_clock_s": 0.031533738831058145,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1216,7 +1210,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.0559958559460938,
+   "replay_wall_clock_s": 0.05508575402200222,
    "row_digest": "sha256:064c60f444764b6e559d1ba2f7d4003570f99c23095fa1683d9f99b5e6fc98f6",
    "seed": 5,
    "solvers": [
@@ -1242,7 +1236,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.03094421001151204,
+   "wall_clock_s": 0.031231020111590624,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1295,7 +1289,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.05627736379392445,
+   "replay_wall_clock_s": 0.055697120958939195,
    "row_digest": "sha256:d70c9cd0f4dafeed46afb60f4a6ec0145380286d4d076bc90374733b9502d04d",
    "seed": 6,
    "solvers": [
@@ -1321,7 +1315,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.03048318508081138,
+   "wall_clock_s": 0.030539292143657804,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1374,7 +1368,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.05611744010820985,
+   "replay_wall_clock_s": 0.053968602092936635,
    "row_digest": "sha256:10d315558d5cbb84764cef02f8fdc971cc6319c0bd0158866ef0a53735911e12",
    "seed": 7,
    "solvers": [
@@ -1400,7 +1394,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.030015181051567197,
+   "wall_clock_s": 0.03090087091550231,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1453,7 +1447,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.05573735688813031,
+   "replay_wall_clock_s": 0.05725906393490732,
    "row_digest": "sha256:afd4a326c6657730b62ebedcd933c43fdb2b22bc299fd5b905952cebd22c8d27",
    "seed": 8,
    "solvers": [
@@ -1479,7 +1473,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.03076285496354103,
+   "wall_clock_s": 0.03098122403025627,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1532,7 +1526,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.05670308694243431,
+   "replay_wall_clock_s": 0.05383636802434921,
    "row_digest": "sha256:383786c9bc3e12e3af01c6698c364bdf24993b2d270565795c749c21f86ae939",
    "seed": 9,
    "solvers": [
@@ -1558,7 +1552,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.029813097091391683,
+   "wall_clock_s": 0.031120717991143465,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1611,7 +1605,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.049232757184654474,
+   "replay_wall_clock_s": 0.05066765798255801,
    "row_digest": "sha256:e042224454873d904565b5a13a798a3e0f6ab1e2fc2bbe643401e77a5e0a8dc3",
    "seed": 0,
    "solvers": [
@@ -1637,7 +1631,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.0253557451069355,
+   "wall_clock_s": 0.02542077680118382,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1682,7 +1676,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04940916318446398,
+   "replay_wall_clock_s": 0.04918054584413767,
    "row_digest": "sha256:b0adc1b26b7f54e8adf0dc820cc53cac046c49fa280b7d341855e3e2f49bf008",
    "seed": 1,
    "solvers": [
@@ -1708,7 +1702,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.025524029042571783,
+   "wall_clock_s": 0.026734874118119478,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1753,7 +1747,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.0493587099481374,
+   "replay_wall_clock_s": 0.048641601111739874,
    "row_digest": "sha256:3112475c3cb082f722977f2282c9b6b557d210548adedb1c28f983ee7f3c2f1a",
    "seed": 2,
    "solvers": [
@@ -1779,7 +1773,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.024855710100382566,
+   "wall_clock_s": 0.026307591935619712,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1824,7 +1818,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04941391199827194,
+   "replay_wall_clock_s": 0.04910373408347368,
    "row_digest": "sha256:f46150facd77ba4a2067807ba3f0c4eaf3e39794a085dbdebe99638e0e6fb5b1",
    "seed": 3,
    "solvers": [
@@ -1850,7 +1844,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.024891521083191037,
+   "wall_clock_s": 0.026204777881503105,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1895,7 +1889,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.049909305991604924,
+   "replay_wall_clock_s": 0.04823184898123145,
    "row_digest": "sha256:fbdfb17edd6a161f675a41ca8fc74f16a122ba96f3e35df426ad453d76a93906",
    "seed": 4,
    "solvers": [
@@ -1921,7 +1915,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.024549731984734535,
+   "wall_clock_s": 0.02660802099853754,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1966,7 +1960,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04932435997761786,
+   "replay_wall_clock_s": 0.04953887686133385,
    "row_digest": "sha256:98cf07214b03062fd098413974678053ce1fd0ac1c6d822e5b7d690079193248",
    "seed": 5,
    "solvers": [
@@ -1992,7 +1986,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.025055086938664317,
+   "wall_clock_s": 0.026474667014554143,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2037,7 +2031,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04828023910522461,
+   "replay_wall_clock_s": 0.050760722951963544,
    "row_digest": "sha256:fca603a52cbff86f768921fdecd4aaffae01661a0df443cefd42d9977cc6e0a3",
    "seed": 6,
    "solvers": [
@@ -2063,7 +2057,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.02501837513409555,
+   "wall_clock_s": 0.026515566976740956,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2108,7 +2102,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04901392990723252,
+   "replay_wall_clock_s": 0.04911495395936072,
    "row_digest": "sha256:fbf40cbe0ef2a856fb3f0157e9bc7821b041d0afe4694c36920e4767f140421b",
    "seed": 7,
    "solvers": [
@@ -2134,7 +2128,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.025165539933368564,
+   "wall_clock_s": 0.02692510886117816,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2179,7 +2173,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.04944324400275946,
+   "replay_wall_clock_s": 0.049269639886915684,
    "row_digest": "sha256:aa81e9f663c679a400bf7b0fa7b5880f62a2164252970db8a535b496eca04a6b",
    "seed": 8,
    "solvers": [
@@ -2205,7 +2199,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.025986773893237114,
+   "wall_clock_s": 0.025970791932195425,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2250,7 +2244,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.049456614069640636,
+   "replay_wall_clock_s": 0.05201442609541118,
    "row_digest": "sha256:80b9bc1379f4c6fc27406118b7dc619f10b3e18836a25ae01984a3cdf2d9b0a0",
    "seed": 9,
    "solvers": [
@@ -2276,7 +2270,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.02523908205330372,
+   "wall_clock_s": 0.02611837792210281,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2321,7 +2315,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07714706612750888,
+   "replay_wall_clock_s": 0.07572396704927087,
    "row_digest": "sha256:70049c45b28b50f7c0f364cd07a19968af26f843e89483435a269f4cdb65892b",
    "seed": 0,
    "solvers": [
@@ -2347,7 +2341,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.051790761994197965,
+   "wall_clock_s": 0.05469166208058596,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2393,7 +2387,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07719793799333274,
+   "replay_wall_clock_s": 0.07586772902868688,
    "row_digest": "sha256:4080ef6bca17b4fd433ed10bb9b0a69b78292fd32fec7fa528cb9409f251d315",
    "seed": 1,
    "solvers": [
@@ -2419,7 +2413,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.051867075031623244,
+   "wall_clock_s": 0.05246399901807308,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2465,7 +2459,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07699381303973496,
+   "replay_wall_clock_s": 0.07729675993323326,
    "row_digest": "sha256:1b89a8251e7fe45c54d8bfc93f243cc1d5491bef2424dee60cdcba37d1fd2066",
    "seed": 2,
    "solvers": [
@@ -2491,7 +2485,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.05577332805842161,
+   "wall_clock_s": 0.053034014999866486,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2537,7 +2531,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07731823204085231,
+   "replay_wall_clock_s": 0.0789313551504165,
    "row_digest": "sha256:807480c618c33b2b950b6d4a73c41d0db93e1f651432df8c0da5bc5027190cf1",
    "seed": 3,
    "solvers": [
@@ -2563,7 +2557,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.053358776960521936,
+   "wall_clock_s": 0.05239371699281037,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2609,7 +2603,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07327254302799702,
+   "replay_wall_clock_s": 0.07601425284519792,
    "row_digest": "sha256:10a4ff97f1ff36d6831fe294239c6cd50889d92b807dd0711cfe53564810630f",
    "seed": 4,
    "solvers": [
@@ -2635,7 +2629,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.052894403925165534,
+   "wall_clock_s": 0.05274068797007203,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2681,7 +2675,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07769198319874704,
+   "replay_wall_clock_s": 0.07505962694995105,
    "row_digest": "sha256:9aa5dfa28188f1c64da2c212809bbe4d5ae2be25517b9fd42fcb6d745cb1a63d",
    "seed": 5,
    "solvers": [
@@ -2707,7 +2701,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.05762478313408792,
+   "wall_clock_s": 0.05266768601723015,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2753,7 +2747,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07725792098790407,
+   "replay_wall_clock_s": 0.08004540600813925,
    "row_digest": "sha256:88ea7bf54ede5b5bef8e103f02edd067aa5b544759f7d6ef5de8f40b04398d3e",
    "seed": 6,
    "solvers": [
@@ -2779,7 +2773,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.051537744933739305,
+   "wall_clock_s": 0.05272871791385114,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2825,7 +2819,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07622049120254815,
+   "replay_wall_clock_s": 0.07503584702499211,
    "row_digest": "sha256:1e658c69bb418ec07e9745a4340d7ce2282ba548dca0ee73ff35de3e2e49f1e5",
    "seed": 7,
    "solvers": [
@@ -2851,7 +2845,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.05085929506458342,
+   "wall_clock_s": 0.05152526288293302,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2897,7 +2891,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07666127290576696,
+   "replay_wall_clock_s": 0.07790760789066553,
    "row_digest": "sha256:0067babb4314626ae6ca4696541c12b032c26b73f3dce6317d578ae03eb77fab",
    "seed": 8,
    "solvers": [
@@ -2923,7 +2917,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.053542783949524164,
+   "wall_clock_s": 0.0507882630918175,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2969,7 +2963,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.07545150606893003,
+   "replay_wall_clock_s": 0.07594916084781289,
    "row_digest": "sha256:d1e500b6ae8494a2d19a3b0335737415de998ecee445cc45148debd6a3e4a9a3",
    "seed": 9,
    "solvers": [
@@ -2995,7 +2989,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.051734599051997066,
+   "wall_clock_s": 0.05093397595919669,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -3032,5 +3026,5 @@
   "split": "scoring"
  },
  "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
- "wall_s": 35.625480979913846
+ "wall_s": 45.267247770912945
 }

@@ -17,7 +17,7 @@ Protocol digest `sha256:97125546b855f3a903d4a2dfd42a654744f7ac02f321b0fad242d983
 |---|---|---|---|---|---|---|
 | B vs A | overall | 29 | 16 | 9.155e-05 | [+0.190, +0.328] | superior |
 | B vs A | algebraic | 10 | 9 | 0.01172 | [+0.440, +0.810] | superior |
-| B vs A | continuous_nonconvex | 10 | 2 | 0.9219 | [+0.000, +0.090] | not testable |
+| B vs A | continuous_nonconvex | 10 | 2 | 0.5 | [+0.000, +0.090] | not testable |
 | B vs A | black_box | 6 | 4 | 0.125 | [+0.033, +0.233] | not testable |
 | B vs A | multi_objective | 3 | 1 | 1 | [+0.000, +0.100] | not testable |
 | B vs A | symbolically_disclosed | 12 | 5 | 0.1875 | [+0.100, +0.175] | not testable |
@@ -33,7 +33,7 @@ Protocol digest `sha256:97125546b855f3a903d4a2dfd42a654744f7ac02f321b0fad242d983
 | B vs A | continuous_nonconvex | 8 | 8/10 | -0.035 | 0.375 | [-0.045, -0.023] | not shown different (conditional on both arms solving, 8/10 instances) |
 | B vs A | black_box | 6 | 6/6 | +1.413 | 0.09375 | [+0.749, +2.119] | not shown different (conditional on both arms solving, 6/6 instances) |
 | B vs A | multi_objective | 3 | 3/3 | -0.025 | 0.75 | [-0.063, -0.005] | not testable (conditional on both arms solving, 3/3 instances) |
-| B vs A | symbolically_disclosed | 10 | 10/12 | +0.988 | 1 | [+0.763, +1.214] | not shown different (conditional on both arms solving, 10/12 instances) |
+| B vs A | symbolically_disclosed | 10 | 10/12 | +0.988 | 0.9844 | [+0.763, +1.214] | not shown different (conditional on both arms solving, 10/12 instances) |
 | B vs A | structure_hidden | 4 | 4/9 | +0.687 | 1 | [+0.687, +0.687] | not testable (conditional on both arms solving, 4/9 instances) |
 | B vs A | novel_composed | 8 | 8/8 | +2.542 | 0.02344 | [+1.935, +3.156] | superior (conditional on both arms solving, 8/8 instances) |
 
@@ -41,14 +41,14 @@ Protocol digest `sha256:97125546b855f3a903d4a2dfd42a654744f7ac02f321b0fad242d983
 
 | comparison | scope | joint n | coverage | mean −ln ratio | p_holm | CI | claim wording |
 |---|---|---|---|---|---|---|---|
-| B vs A | overall | 22 | 22/29 | +1.557 | 0.005703 | [+1.380, +1.734] | superior (conditional on both arms solving, 22/29 instances) |
-| B vs A | algebraic | 5 | 5/10 | +2.936 | 0.125 | [+2.476, +3.446] | not testable (conditional on both arms solving, 5/10 instances) |
-| B vs A | continuous_nonconvex | 8 | 8/10 | +0.060 | 0.9219 | [-0.034, +0.149] | not shown different (conditional on both arms solving, 8/10 instances) |
-| B vs A | black_box | 6 | 6/6 | +3.301 | 0.09375 | [+2.812, +3.789] | not shown different (conditional on both arms solving, 6/6 instances) |
-| B vs A | multi_objective | 3 | 3/3 | -0.233 | 0.75 | [-0.292, -0.175] | not testable (conditional on both arms solving, 3/3 instances) |
-| B vs A | symbolically_disclosed | 10 | 10/12 | +0.543 | 1 | [+0.426, +0.661] | not shown different (conditional on both arms solving, 10/12 instances) |
-| B vs A | structure_hidden | 4 | 4/9 | +0.431 | 1 | [+0.431, +0.431] | not testable (conditional on both arms solving, 4/9 instances) |
-| B vs A | novel_composed | 8 | 8/8 | +3.388 | 0.02344 | [+2.990, +3.800] | superior (conditional on both arms solving, 8/8 instances) |
+| B vs A | overall | 22 | 22/29 | +1.604 | 0.003345 | [+1.439, +1.767] | superior (conditional on both arms solving, 22/29 instances) |
+| B vs A | algebraic | 5 | 5/10 | +3.136 | 0.125 | [+2.802, +3.564] | not testable (conditional on both arms solving, 5/10 instances) |
+| B vs A | continuous_nonconvex | 8 | 8/10 | +0.063 | 0.5 | [-0.034, +0.152] | not shown different (conditional on both arms solving, 8/10 instances) |
+| B vs A | black_box | 6 | 6/6 | +3.280 | 0.09375 | [+2.802, +3.757] | not shown different (conditional on both arms solving, 6/6 instances) |
+| B vs A | multi_objective | 3 | 3/3 | -0.197 | 0.75 | [-0.292, -0.102] | not testable (conditional on both arms solving, 3/3 instances) |
+| B vs A | symbolically_disclosed | 10 | 10/12 | +0.604 | 0.9844 | [+0.512, +0.697] | not shown different (conditional on both arms solving, 10/12 instances) |
+| B vs A | structure_hidden | 4 | 4/9 | +0.547 | 1 | [+0.547, +0.547] | not testable (conditional on both arms solving, 4/9 instances) |
+| B vs A | novel_composed | 8 | 8/8 | +3.381 | 0.02344 | [+2.985, +3.788] | superior (conditional on both arms solving, 8/8 instances) |
 
 ## Censored time-to-target (evaluations) — all cells, descriptive
 
@@ -67,14 +67,14 @@ Protocol digest `sha256:97125546b855f3a903d4a2dfd42a654744f7ac02f321b0fad242d983
 
 | comparison | scope | cells | censored | KM median T/E (budget fraction) | p |
 |---|---|---|---|---|---|
-| B vs A | overall | 580 | 128 | 6.54e-05 / 0.00111 | 0.0007999 |
-| B vs A | algebraic | 200 | 62 | 4.09e-05 / 0.00127 | 0.0026 |
-| B vs A | continuous_nonconvex | 200 | 58 | 0.00118 / 0.00116 | 0.3323 |
-| B vs A | black_box | 120 | 7 | 3.28e-05 / 0.00109 | 0.0304 |
-| B vs A | multi_objective | 60 | 1 | 0.00115 / 0.000945 | 0.2486 |
-| B vs A | symbolically_disclosed | 240 | 46 | 0.000541 / 0.00096 | 0.4914 |
-| B vs A | structure_hidden | 180 | 69 | 7.89e-05 / 0.00117 | 0.06979 |
-| B vs A | novel_composed | 160 | 13 | 4.16e-05 / 0.00116 | 0.007299 |
+| B vs A | overall | 580 | 128 | 6.53e-05 / 0.00115 | 0.0004 |
+| B vs A | algebraic | 200 | 62 | 3.92e-05 / 0.00134 | 0.0026 |
+| B vs A | continuous_nonconvex | 200 | 58 | 0.00119 / 0.00118 | 0.3945 |
+| B vs A | black_box | 120 | 7 | 3.45e-05 / 0.00109 | 0.0304 |
+| B vs A | multi_objective | 60 | 1 | 0.00112 / 0.000975 | 0.2486 |
+| B vs A | symbolically_disclosed | 240 | 46 | 0.000552 / 0.001 | 0.3577 |
+| B vs A | structure_hidden | 180 | 69 | 7.74e-05 / 0.0012 | 0.1259 |
+| B vs A | novel_composed | 160 | 13 | 3.89e-05 / 0.00118 | 0.007299 |
 
 ## Performance and data profiles (descriptive; overall scope)
 

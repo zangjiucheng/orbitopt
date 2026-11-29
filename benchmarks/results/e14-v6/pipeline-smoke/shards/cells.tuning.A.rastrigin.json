@@ -1,9 +1,9 @@
 {
- "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
- "content_digest": "sha256:e0bad925c34cef3125b72e367b4e46caa59166df7d67e5578685f3ff3670132a",
+ "code_digest": "sha256:ae5efc9f8f65eb785991ad3aaec146384b42c35a4948feaa726e829020ffc9ac",
+ "content_digest": "sha256:8f9398bfd33d5a3b749e0085f26418c20cd2dd307a9d45fe8fa40e9eb80ddd62",
  "faults": [],
  "formulation": null,
- "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "freeze_digest": "sha256:de2e3c2a8ff4109242ff34ea703e21e26bec18c1fd6e02108883c8d0ad721418",
  "mode": "pipeline-smoke",
  "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
  "provenance": {
@@ -12,28 +12,22 @@
    "run",
    "--mode",
    "pipeline-smoke",
-   "--out",
-   "benchmarks/results/e14-v6/smoke6",
    "--all",
    "--split",
    "tuning",
    "--kind",
    "cells",
    "--arm",
-   "A"
+   "A",
+   "--out",
+   "/u9/j7zang/e14-nobo/smoke"
   ],
-  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_commit": "b570182ae26cf17e257659fdbdedcb867c114574",
   "git_dirty": false,
   "host": "ubuntu2404-010",
   "numpy": "2.5.5",
   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
-  "provider": {
-   "api_key_env": "LLM_API_KEY",
-   "base_url": "https://api.deepseek.com",
-   "kind": "deepseek",
-   "model": "deepseek-flash",
-   "temperature": 0.0
-  },
+  "provider": null,
   "python": "3.12.13",
   "scipy": "1.18.1",
   "threads": {
@@ -41,7 +35,7 @@
    "OMP_NUM_THREADS": "1",
    "OPENBLAS_NUM_THREADS": "1"
   },
-  "utc": "2026-11-29T08:44:48Z"
+  "utc": "2026-11-29T19:52:09Z"
  },
  "rows": [
   {
@@ -79,7 +73,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.10302134300582111,
+   "replay_wall_clock_s": 0.12933658505789936,
    "row_digest": "sha256:3eae3a3ddbc6815c4d4c86d2ea4f7b238facaca89069e917917df0d0a6071521",
    "seed": 1000,
    "solvers": [
@@ -105,7 +99,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.08633202593773603,
+   "wall_clock_s": 0.08501046989113092,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -148,7 +142,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.08724503498524427,
+   "replay_wall_clock_s": 0.11462428979575634,
    "row_digest": "sha256:ceb76a7cef52e4d9e66da50208e09a7538002f4aea94ab4b07359ad6175d67fb",
    "seed": 1001,
    "solvers": [
@@ -174,7 +168,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.09600610798224807,
+   "wall_clock_s": 0.10123816202394664,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -217,7 +211,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.08473793300800025,
+   "replay_wall_clock_s": 0.10770405107177794,
    "row_digest": "sha256:ff1b73cf2707cedf07ee65b10f890f3eab6211d6fb179c2de4db400bed8f6850",
    "seed": 1002,
    "solvers": [
@@ -243,7 +237,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.08724068687297404,
+   "wall_clock_s": 0.09583689016290009,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -286,7 +280,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.11691394215449691,
+   "replay_wall_clock_s": 0.1098539310041815,
    "row_digest": "sha256:afb24165a808b5d4241c264a35dda2e445195bd316ddf74bfefe51c76e3652e3",
    "seed": 1003,
    "solvers": [
@@ -312,7 +306,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.08231737487949431,
+   "wall_clock_s": 0.08874333905987442,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -355,7 +349,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded seed"
    },
-   "replay_wall_clock_s": 0.1011378129478544,
+   "replay_wall_clock_s": 0.1083113020285964,
    "row_digest": "sha256:37e9949289b4515bff093159ce9ff0eb78ba66e3059b94c27257f44422183297",
    "seed": 1004,
    "solvers": [
@@ -381,7 +375,7 @@
     },
     "verdict": "not_assessed"
    },
-   "wall_clock_s": 0.09345677611418068,
+   "wall_clock_s": 0.08842453407123685,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -409,5 +403,5 @@
   "split": "tuning"
  },
  "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
- "wall_s": 8.166495526907966
+ "wall_s": 9.396584155969322
 }

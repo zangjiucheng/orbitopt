@@ -1,9 +1,9 @@
 {
- "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
- "content_digest": "sha256:1ed696317e080228d9036ed7c9f78a3718b365dc504a29a5bcf30ff42c012d90",
+ "code_digest": "sha256:ae5efc9f8f65eb785991ad3aaec146384b42c35a4948feaa726e829020ffc9ac",
+ "content_digest": "sha256:45239f9152a04b05e1b0ad298f60f83a60b9cae95b3d0cef9fb4c3504d844a70",
  "faults": [],
  "formulation": null,
- "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "freeze_digest": "sha256:de2e3c2a8ff4109242ff34ea703e21e26bec18c1fd6e02108883c8d0ad721418",
  "mode": "pipeline-smoke",
  "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
  "provenance": {
@@ -12,28 +12,22 @@
    "run",
    "--mode",
    "pipeline-smoke",
-   "--out",
-   "benchmarks/results/e14-v6/smoke6",
    "--all",
    "--split",
    "tuning",
    "--kind",
    "cells",
    "--arm",
-   "D"
+   "D",
+   "--out",
+   "/u9/j7zang/e14-nobo/smoke"
   ],
-  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_commit": "b570182ae26cf17e257659fdbdedcb867c114574",
   "git_dirty": false,
   "host": "ubuntu2404-010",
   "numpy": "2.5.5",
   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
-  "provider": {
-   "api_key_env": "LLM_API_KEY",
-   "base_url": "https://api.deepseek.com",
-   "kind": "deepseek",
-   "model": "deepseek-flash",
-   "temperature": 0.0
-  },
+  "provider": null,
   "python": "3.12.13",
   "scipy": "1.18.1",
   "threads": {
@@ -41,7 +35,7 @@
    "OMP_NUM_THREADS": "1",
    "OPENBLAS_NUM_THREADS": "1"
   },
-  "utc": "2026-11-29T08:44:39Z"
+  "utc": "2026-11-29T19:52:42Z"
  },
  "rows": [
   {
@@ -79,7 +73,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05591136706061661,
+   "llm_wall_clock_s": 0.05824323301203549,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -94,7 +88,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.27353486977517605,
+   "replay_wall_clock_s": 0.3371041249483824,
    "row_digest": "sha256:32459ec76a127735ab3a67bd35ba7d1fde1c8950c92766f25ad0579f84c4d227",
    "schema_valid": true,
    "seed": 1000,
@@ -109,7 +103,7 @@
    "tokens_out": 61,
    "transcript_digest": "sha256:371c7b990beb66faa238464129b22c05f2f8fa18d578332c70f12e96fab91852",
    "verification": null,
-   "wall_clock_s": 0.2190863541327417,
+   "wall_clock_s": 0.2315373830497265,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -152,7 +146,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05817624484188855,
+   "llm_wall_clock_s": 0.06142552103847265,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -167,7 +161,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.21317629213444889,
+   "replay_wall_clock_s": 0.21025388804264367,
    "row_digest": "sha256:2091e2e99a35217f38e22dad4924bf6a23a1907dff057dac3bf3ac7bda78fe86",
    "schema_valid": true,
    "seed": 1001,
@@ -182,7 +176,7 @@
    "tokens_out": 61,
    "transcript_digest": "sha256:4f4927f22b19c9d41ea02d5d9a2ac2317759ccc358d4da7275012170c9a42d7a",
    "verification": null,
-   "wall_clock_s": 0.21899360185489058,
+   "wall_clock_s": 0.238411420956254,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -225,7 +219,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05936018889769912,
+   "llm_wall_clock_s": 0.05347073497250676,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -240,7 +234,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.2579616999719292,
+   "replay_wall_clock_s": 0.29419066780246794,
    "row_digest": "sha256:3c20852cf540e08a6db962e460d1a6bdfee757026287c458bb6fde9b1920881c",
    "schema_valid": true,
    "seed": 1002,
@@ -255,7 +249,7 @@
    "tokens_out": 61,
    "transcript_digest": "sha256:f45f755b51eda037f852d936f5d3a764303994cd71e848d143d3b382f01330e3",
    "verification": null,
-   "wall_clock_s": 0.22420184989459813,
+   "wall_clock_s": 0.21605427586473525,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -298,7 +292,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.057540140114724636,
+   "llm_wall_clock_s": 0.053671998204663396,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -313,7 +307,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.2033449481241405,
+   "replay_wall_clock_s": 0.2303492019418627,
    "row_digest": "sha256:982d61736af960560e392f84222eeccacc3999b9b42041e9880e5c8bc52bfe33",
    "schema_valid": true,
    "seed": 1003,
@@ -328,7 +322,7 @@
    "tokens_out": 61,
    "transcript_digest": "sha256:607a2e88ba097c5c4ce4674b73fb739071bf81e2df18767720b5c14d6a4ced60",
    "verification": null,
-   "wall_clock_s": 0.2331561059691012,
+   "wall_clock_s": 0.2198219771962613,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -371,7 +365,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05920393601991236,
+   "llm_wall_clock_s": 0.062019041972234845,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -386,7 +380,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.21467480389401317,
+   "replay_wall_clock_s": 0.2075781780295074,
    "row_digest": "sha256:4635df17cd1c5806e646876136634d6a4dc24db9def789225341cb266beaa68b",
    "schema_valid": true,
    "seed": 1004,
@@ -401,7 +395,7 @@
    "tokens_out": 61,
    "transcript_digest": "sha256:0dd9f8fb4b74112ae1a24e05a73c55ecac8a781afa9565e2091eb353641dc0ab",
    "verification": null,
-   "wall_clock_s": 0.32508283015340567,
+   "wall_clock_s": 0.24575657700188458,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -429,5 +423,5 @@
   "split": "tuning"
  },
  "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
- "wall_s": 10.29425897798501
+ "wall_s": 11.47399234212935
 }

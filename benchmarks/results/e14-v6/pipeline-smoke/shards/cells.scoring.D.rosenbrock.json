@@ -1,9 +1,9 @@
 {
- "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
- "content_digest": "sha256:2295d1331046e89027c7cff84809266721424d4ceaee1503cacf8a2eeaeb928b",
+ "code_digest": "sha256:ae5efc9f8f65eb785991ad3aaec146384b42c35a4948feaa726e829020ffc9ac",
+ "content_digest": "sha256:35bc0191f6078c542792aa0ac2fd1843c65f35ad2dbe5ea181a90d09dc71178a",
  "faults": [],
  "formulation": null,
- "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "freeze_digest": "sha256:de2e3c2a8ff4109242ff34ea703e21e26bec18c1fd6e02108883c8d0ad721418",
  "mode": "pipeline-smoke",
  "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
  "provenance": {
@@ -12,28 +12,22 @@
    "run",
    "--mode",
    "pipeline-smoke",
-   "--out",
-   "benchmarks/results/e14-v6/smoke6",
    "--all",
    "--split",
    "scoring",
    "--kind",
    "cells",
    "--arm",
-   "D"
+   "D",
+   "--out",
+   "/u9/j7zang/e14-nobo/smoke"
   ],
-  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_commit": "b570182ae26cf17e257659fdbdedcb867c114574",
   "git_dirty": false,
   "host": "ubuntu2404-006",
   "numpy": "2.5.5",
   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
-  "provider": {
-   "api_key_env": "LLM_API_KEY",
-   "base_url": "https://api.deepseek.com",
-   "kind": "deepseek",
-   "model": "deepseek-flash",
-   "temperature": 0.0
-  },
+  "provider": null,
   "python": "3.12.13",
   "scipy": "1.18.1",
   "threads": {
@@ -41,7 +35,7 @@
    "OMP_NUM_THREADS": "1",
    "OPENBLAS_NUM_THREADS": "1"
   },
-  "utc": "2026-11-29T07:59:47Z"
+  "utc": "2026-11-29T19:52:35Z"
  },
  "rows": [
   {
@@ -79,7 +73,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.051435898058116436,
+   "llm_wall_clock_s": 0.04970227088779211,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -94,7 +88,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.33831502101384103,
+   "replay_wall_clock_s": 0.34656163793988526,
    "row_digest": "sha256:e0c0f1e8b79dab1b7d55337c8f2a37cf3064fc3a7e063dcf4957e3ba1c833b6d",
    "schema_valid": true,
    "seed": 0,
@@ -109,7 +103,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:0bd35e5e86501b45c80232610d83e90d7a5a2ad23776b07e59cdefcb68a421f6",
    "verification": null,
-   "wall_clock_s": 0.3048268901184201,
+   "wall_clock_s": 0.3242190279997885,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -155,7 +149,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05177230900153518,
+   "llm_wall_clock_s": 0.049937836825847626,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -170,7 +164,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.3175410039257258,
+   "replay_wall_clock_s": 0.32002748106606305,
    "row_digest": "sha256:c92d649db83a07deb26423f0652ac07929226e3dd15828293d58a4bb6cb6f6c9",
    "schema_valid": true,
    "seed": 1,
@@ -185,7 +179,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:8329d06f8435c368db839c047dba734a2d50275d31a5480e5ecaf37915c49ec3",
    "verification": null,
-   "wall_clock_s": 0.30477273906581104,
+   "wall_clock_s": 0.3035982868168503,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -231,7 +225,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.049513122998178005,
+   "llm_wall_clock_s": 0.04930757102556527,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -246,7 +240,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.4401526991277933,
+   "replay_wall_clock_s": 0.4288693079724908,
    "row_digest": "sha256:906847deb7c610955691b90b9711547e1c0771754dd0dc8765135eae4ff0b6ef",
    "schema_valid": true,
    "seed": 2,
@@ -261,7 +255,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:f150eded4e9f893323e5687889e62d7c594cc2034c97be1fb6472de625bb3957",
    "verification": null,
-   "wall_clock_s": 0.4168284931220114,
+   "wall_clock_s": 0.43808542797341943,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -307,7 +301,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.049957104958593845,
+   "llm_wall_clock_s": 0.05074505996890366,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -322,7 +316,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.4437844050116837,
+   "replay_wall_clock_s": 0.45319366292096674,
    "row_digest": "sha256:0285571572a4d989ca71fb9a4265a761ec3c01546e76c7a9fecd4b29daf99051",
    "schema_valid": true,
    "seed": 3,
@@ -337,7 +331,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:5ba2fba518b1ead680525ce64911c8f15e1fd83fa0014962ec8d64a8226acc5b",
    "verification": null,
-   "wall_clock_s": 0.42417496000416577,
+   "wall_clock_s": 0.4402148670051247,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -383,7 +377,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05184376006945968,
+   "llm_wall_clock_s": 0.05039548920467496,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -398,7 +392,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.47719626291655004,
+   "replay_wall_clock_s": 0.4836030099540949,
    "row_digest": "sha256:39e7f6753b29b2b151fd878bf7dec45803325961855662d974af033135960511",
    "schema_valid": true,
    "seed": 4,
@@ -413,7 +407,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:2ad89fe7db71ebc0782f48d188449a03d0c8551153881ae7f3c6c316d606d66c",
    "verification": null,
-   "wall_clock_s": 0.4240094539709389,
+   "wall_clock_s": 0.4492064800579101,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -459,7 +453,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.050925033865496516,
+   "llm_wall_clock_s": 0.05071077914908528,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -474,7 +468,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.4394476879388094,
+   "replay_wall_clock_s": 0.44955945084802806,
    "row_digest": "sha256:9f2bbdfd0b701bd5055c16ec1e7218a3be0f531facd069d228317142ef3ef2f6",
    "schema_valid": true,
    "seed": 5,
@@ -489,7 +483,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:427307fbf32644e25258f19c12666ac624e1d1fc50a617eb0100ca9f5c56d71e",
    "verification": null,
-   "wall_clock_s": 0.4291999170091003,
+   "wall_clock_s": 0.42765143420547247,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -535,7 +529,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.057732654036954045,
+   "llm_wall_clock_s": 0.05152577208355069,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -550,7 +544,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.4459158468525857,
+   "replay_wall_clock_s": 0.45238013193011284,
    "row_digest": "sha256:f559ff5689e834bcb14a57f4cfeabac011510f359805ce40c7b3f42ede58c7ea",
    "schema_valid": true,
    "seed": 6,
@@ -565,7 +559,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:846332945964e5037674fc5f83f247d929eb6bdf49471e726675ee6872d9f564",
    "verification": null,
-   "wall_clock_s": 0.44991522398777306,
+   "wall_clock_s": 0.4299192379694432,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -611,7 +605,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05004288791678846,
+   "llm_wall_clock_s": 0.04882720694877207,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -626,7 +620,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.4428179159294814,
+   "replay_wall_clock_s": 0.46120768901892006,
    "row_digest": "sha256:b0ad1316825e6103315fa181de4178dcb0906ac994db45a5ad955c0e33b83650",
    "schema_valid": true,
    "seed": 7,
@@ -641,7 +635,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:02b999ac7caac851d391d05d083653bacb9bb877ee7e63582d1a5974996934be",
    "verification": null,
-   "wall_clock_s": 0.4281455450691283,
+   "wall_clock_s": 0.41924669686704874,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -687,7 +681,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.04906427790410817,
+   "llm_wall_clock_s": 0.04997630906291306,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -702,7 +696,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.3184474881272763,
+   "replay_wall_clock_s": 0.3266746369190514,
    "row_digest": "sha256:1a8d01840c3997833b95897a2db1240a4aab102102dda253df5883388f15c6bb",
    "schema_valid": true,
    "seed": 8,
@@ -717,7 +711,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:80e43270efb3a2fe839d159337ac0b5ceaa95f352d77c06bcd7b2e28ade80449",
    "verification": null,
-   "wall_clock_s": 0.29880439187400043,
+   "wall_clock_s": 0.32657208503223956,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -763,7 +757,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.049766257870942354,
+   "llm_wall_clock_s": 0.04942488297820091,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -778,7 +772,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.5162277279887348,
+   "replay_wall_clock_s": 0.4578298940323293,
    "row_digest": "sha256:0f9116d34978676ea5b766ee07d233e2b7b19f2e152042739bf8a462741896cf",
    "schema_valid": true,
    "seed": 9,
@@ -793,7 +787,7 @@
    "tokens_out": 121,
    "transcript_digest": "sha256:bfe861fee4c5a73a087f5935471aec66b405a6e6a29276d380fb8dea2732817d",
    "verification": null,
-   "wall_clock_s": 0.4304724920075387,
+   "wall_clock_s": 0.45646468503400683,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -839,7 +833,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05571033316664398,
+   "llm_wall_clock_s": 0.05583842401392758,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -854,7 +848,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.330401082057506,
+   "replay_wall_clock_s": 2.343403321923688,
    "row_digest": "sha256:830c5bfacdb46ff4813b7fd6f3f6ae05d9aa7521fed9338819b088a88729cc50",
    "schema_valid": true,
    "seed": 0,
@@ -869,7 +863,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:3ffca64551b38252306ad30f7ba1c94c46366c88f47640e7b4e467c4a98745d0",
    "verification": null,
-   "wall_clock_s": 2.3771880872081965,
+   "wall_clock_s": 2.3415333998855203,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -930,7 +924,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06625867215916514,
+   "llm_wall_clock_s": 0.053934230003505945,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -945,7 +939,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.342277555959299,
+   "replay_wall_clock_s": 2.363207831978798,
    "row_digest": "sha256:530721887a73ac2671e634cbdb1beb52b58198ba00b16d63d5f9099ddc1aa9f8",
    "schema_valid": true,
    "seed": 1,
@@ -960,7 +954,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:db888eb0684cbac2f490d526bd7b2f2ee6ad63faf1f59a8aa98a8e1397a2b585",
    "verification": null,
-   "wall_clock_s": 2.3005816070362926,
+   "wall_clock_s": 2.3168797749094665,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1021,7 +1015,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.08743683388456702,
+   "llm_wall_clock_s": 0.05501773091964424,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1036,7 +1030,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.3089060669299215,
+   "replay_wall_clock_s": 2.3352017931174487,
    "row_digest": "sha256:85cdab4a4d285ff733d015197bc3b365d4a874169ec17efc2c2123f27cbf8930",
    "schema_valid": true,
    "seed": 2,
@@ -1051,7 +1045,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:d629996652762ae53cd05640e929e9778b85582f0f3cdcc3c61db113e91efb47",
    "verification": null,
-   "wall_clock_s": 2.3654683958739042,
+   "wall_clock_s": 2.353880619863048,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1112,7 +1106,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06869550608098507,
+   "llm_wall_clock_s": 0.05530504905618727,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1127,7 +1121,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.285725513007492,
+   "replay_wall_clock_s": 2.3438076060265303,
    "row_digest": "sha256:1fd62a5cfe36e1ac7d9387cdf0eb26d76168a60f4c4e6ae691410a0f650abd7d",
    "schema_valid": true,
    "seed": 3,
@@ -1142,7 +1136,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:da35c700cc305588ead8308c4d16f4c4768c8c8e0c645bf2fb42cf128afc7cf0",
    "verification": null,
-   "wall_clock_s": 2.331954570952803,
+   "wall_clock_s": 2.3078071910422295,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1203,7 +1197,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.1417891369201243,
+   "llm_wall_clock_s": 0.05596377793699503,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1218,7 +1212,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.295528026064858,
+   "replay_wall_clock_s": 2.3151466480921954,
    "row_digest": "sha256:939fe55a9165e8bf4fccf957be86ced940fa6e54ae61d31159e183129b4acfe0",
    "schema_valid": true,
    "seed": 4,
@@ -1233,7 +1227,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:f8f21729d409212fc42c8b5d114e61a35c3dd7b464c38d450d1035fea304f0f0",
    "verification": null,
-   "wall_clock_s": 2.4268704599235207,
+   "wall_clock_s": 2.347118000034243,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1294,7 +1288,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05931142810732126,
+   "llm_wall_clock_s": 0.05450336611829698,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1309,7 +1303,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.3320379240904003,
+   "replay_wall_clock_s": 2.369114111876115,
    "row_digest": "sha256:f90104ea41762b22e0286ebfbbe2990ba6c9b03a39175c58cdc19f9b7ccf10df",
    "schema_valid": true,
    "seed": 5,
@@ -1324,7 +1318,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:5db4ab5a561b29e26715b12e63831ea69489c5a2ba118fc0f343493d2ecdf506",
    "verification": null,
-   "wall_clock_s": 2.2696718680672348,
+   "wall_clock_s": 2.4261827601585537,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1385,7 +1379,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06823178008198738,
+   "llm_wall_clock_s": 0.05508477287366986,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1400,7 +1394,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.3282479599583894,
+   "replay_wall_clock_s": 2.310785887995735,
    "row_digest": "sha256:c1afe04193884b8a43a6c04b9bf67571ca478e44260a3a1480066d09149e0520",
    "schema_valid": true,
    "seed": 6,
@@ -1415,7 +1409,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:d87c06e38276c86b84ed6072382310992e6ad4a0c61dc62cc5caa12938a5af43",
    "verification": null,
-   "wall_clock_s": 2.297390918014571,
+   "wall_clock_s": 2.3378254289273173,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1476,7 +1470,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06405903701670468,
+   "llm_wall_clock_s": 0.05504666198976338,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1491,7 +1485,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.387947347946465,
+   "replay_wall_clock_s": 2.3297860948368907,
    "row_digest": "sha256:d71590eeed2982d3a1e0a8ac6e967e7a33ae21926c9ed8ae5e23e1181bc3a8aa",
    "schema_valid": true,
    "seed": 7,
@@ -1506,7 +1500,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:9407fff7101699c8b6a0e6fc291b7e27132610c6b2ed7e7b8b917018ca0f3a9b",
    "verification": null,
-   "wall_clock_s": 2.293814148986712,
+   "wall_clock_s": 2.3216293840669096,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1567,7 +1561,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.11619957606308162,
+   "llm_wall_clock_s": 0.0552341160364449,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1582,7 +1576,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.330889663891867,
+   "replay_wall_clock_s": 2.341994130052626,
    "row_digest": "sha256:2e38676676bc28704e9c90957bd33142473e5193ebf1428ac08c786d2692ffab",
    "schema_valid": true,
    "seed": 8,
@@ -1597,7 +1591,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:c119ab9eca829148ee70e630f5f3845a66c302751f173e14f777347308b96f84",
    "verification": null,
-   "wall_clock_s": 2.31323752598837,
+   "wall_clock_s": 2.3917750620748848,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1658,7 +1652,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.059942726977169514,
+   "llm_wall_clock_s": 0.05424267891794443,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1673,7 +1667,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 2.311937792925164,
+   "replay_wall_clock_s": 2.484982921043411,
    "row_digest": "sha256:b8eba8752ab1dbfcc6e594f9abbc3953f779b8307145c7c42833b2299d2e94ff",
    "schema_valid": true,
    "seed": 9,
@@ -1688,7 +1682,7 @@
    "tokens_out": 281,
    "transcript_digest": "sha256:36af79db185aca1bafeb3b2ce18f6125dd2317a9a13ff8f69314224349bbdf87",
    "verification": null,
-   "wall_clock_s": 2.3179189111106098,
+   "wall_clock_s": 2.3874270499218255,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -1749,7 +1743,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05816607503220439,
+   "llm_wall_clock_s": 0.05614120280370116,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1764,7 +1758,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9564332729205489,
+   "replay_wall_clock_s": 0.9920386751182377,
    "row_digest": "sha256:9a3d17b24d305a2c959e7355a83a476e4161eb2ad4a7499f2d310521d9e5d2ba",
    "schema_valid": true,
    "seed": 0,
@@ -1779,7 +1773,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:b191acf54c0a2799df1873a4ec252af93da83ddb8048f30f518fdf1d608aa965",
    "verification": null,
-   "wall_clock_s": 0.939070374937728,
+   "wall_clock_s": 0.9735929658636451,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1830,7 +1824,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.07548860204406083,
+   "llm_wall_clock_s": 0.05194277502596378,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1845,7 +1839,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9097340418957174,
+   "replay_wall_clock_s": 0.9645980021450669,
    "row_digest": "sha256:9fe2300674162971f11897ad938b589af67e002f11dc27cc45dc3dc248410f76",
    "schema_valid": true,
    "seed": 1,
@@ -1860,7 +1854,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:40e1d1994ffb9e056794eba5a85602bb6f00beff1a629d356fd2a33722f211f7",
    "verification": null,
-   "wall_clock_s": 0.9198229191824794,
+   "wall_clock_s": 0.9339558179490268,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1911,7 +1905,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06696027284488082,
+   "llm_wall_clock_s": 0.05258571309968829,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -1926,7 +1920,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9379371800459921,
+   "replay_wall_clock_s": 0.9626281349919736,
    "row_digest": "sha256:8578b61f844b374f437de0f33fa652097bc10384a2aac76e49c91ca7902bc92a",
    "schema_valid": true,
    "seed": 2,
@@ -1941,7 +1935,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:c45bfa1e24769bfe905d051b4ebfecf411baa3bf487f8fc7359fac853445028d",
    "verification": null,
-   "wall_clock_s": 0.9473585470113903,
+   "wall_clock_s": 0.9208650200162083,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1992,7 +1986,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06123512517660856,
+   "llm_wall_clock_s": 0.052578232949599624,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2007,7 +2001,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9333109138533473,
+   "replay_wall_clock_s": 0.9604332558810711,
    "row_digest": "sha256:3e50bb183ce7bb058f35e281507912ab23ded21bd733f556ab0169edbaf0f7b2",
    "schema_valid": true,
    "seed": 3,
@@ -2022,7 +2016,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:c5a1eb078b28412dc0c8a613572bb189ec0cf83a9fcb5d40741476ecf5fa4d72",
    "verification": null,
-   "wall_clock_s": 0.9240999040193856,
+   "wall_clock_s": 0.9469108649063855,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2073,7 +2067,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.07223558682017028,
+   "llm_wall_clock_s": 0.05335971503518522,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2088,7 +2082,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9337606271728873,
+   "replay_wall_clock_s": 0.9680311700794846,
    "row_digest": "sha256:6935be464c53253b073c1725859ce75d99991c97e12f0f8adcfcb006ec078664",
    "schema_valid": true,
    "seed": 4,
@@ -2103,7 +2097,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:d39c680e837e47c1f98e92ce521aeb3f974c31c675e9ee81fa356d4317c8921b",
    "verification": null,
-   "wall_clock_s": 0.9674595138058066,
+   "wall_clock_s": 0.9731236030347645,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2154,7 +2148,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06491434294730425,
+   "llm_wall_clock_s": 0.05353056010790169,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2169,7 +2163,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9333466331008822,
+   "replay_wall_clock_s": 0.9591631512157619,
    "row_digest": "sha256:abff528a2f9d5547a2d1d641a0a19f22c934f0297c619a327d23a80047b7b5fa",
    "schema_valid": true,
    "seed": 5,
@@ -2184,7 +2178,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:6ceadc6875dd207476c7a6318b753bae8442aba0a005b88af0b791c933c1ffba",
    "verification": null,
-   "wall_clock_s": 0.917349784867838,
+   "wall_clock_s": 0.9553597229532897,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2235,7 +2229,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06166127696633339,
+   "llm_wall_clock_s": 0.05291567207314074,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2250,7 +2244,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9394593720789999,
+   "replay_wall_clock_s": 0.9992476599290967,
    "row_digest": "sha256:51ad19ee3a7188be042ed25687fb3327441de3241c6d47e44a463c19d494b523",
    "schema_valid": true,
    "seed": 6,
@@ -2265,7 +2259,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:e3611d7b706bab9f48d528c6a22a8c19cba9722913ad83b78c25d51b1310c1b0",
    "verification": null,
-   "wall_clock_s": 0.9254619521088898,
+   "wall_clock_s": 0.9360365481115878,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2316,7 +2310,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05982561316341162,
+   "llm_wall_clock_s": 0.05422135815024376,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2331,7 +2325,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9546166949439794,
+   "replay_wall_clock_s": 0.9634364100638777,
    "row_digest": "sha256:5da54773a5747b3194ab9873108d64ed8864dfe06bd09787f2efb69d202c17dd",
    "schema_valid": true,
    "seed": 7,
@@ -2346,7 +2340,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:c771215f0d9ebadff6ad634372147e2058f43d9f70d0845e65b315d788164836",
    "verification": null,
-   "wall_clock_s": 0.9071192350238562,
+   "wall_clock_s": 0.9686546970624477,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2397,7 +2391,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06272516795434058,
+   "llm_wall_clock_s": 0.052809259155765176,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2412,7 +2406,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9434345469344407,
+   "replay_wall_clock_s": 0.978652928955853,
    "row_digest": "sha256:b4b4d25fde249bfa8a94639cece003a8c449419b0bc8cf45d29956afb7b8ce21",
    "schema_valid": true,
    "seed": 8,
@@ -2427,7 +2421,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:d0ae694c627503394cee302bdc0fab88cd5ea72ffb37e1b67d8d784be4b537c6",
    "verification": null,
-   "wall_clock_s": 0.9325197578873485,
+   "wall_clock_s": 0.935085091041401,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2478,7 +2472,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05997078795917332,
+   "llm_wall_clock_s": 0.05735768680460751,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2493,7 +2487,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.9318934490438551,
+   "replay_wall_clock_s": 0.9601536681875587,
    "row_digest": "sha256:882bd24d0ac0a4250782c9fce4879b343d935fc8ff8a7f31f1ed2656e4eb1282",
    "schema_valid": true,
    "seed": 9,
@@ -2508,7 +2502,7 @@
    "tokens_out": 275,
    "transcript_digest": "sha256:5dda59fdffff632bac5512e9a242957a847f55412f54db4f27e68483dc390ae5",
    "verification": null,
-   "wall_clock_s": 0.9439130609389395,
+   "wall_clock_s": 0.9235021439380944,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2559,7 +2553,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05754682584665716,
+   "llm_wall_clock_s": 0.07339021912775934,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2574,7 +2568,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.330474522896111,
+   "replay_wall_clock_s": 0.34323382610455155,
    "row_digest": "sha256:c936b81464bb1b7c8fd2700ea047a2a0749a08588f145bede40ded5cb06834a4",
    "schema_valid": true,
    "seed": 0,
@@ -2589,7 +2583,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:2e0a88e42c86f2ff0a49d16f1db9df264e9e2765d2a4f0922c019f11fc256555",
    "verification": null,
-   "wall_clock_s": 0.32096505491063,
+   "wall_clock_s": 0.353502786019817,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -2632,7 +2626,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06597605301067233,
+   "llm_wall_clock_s": 0.04913530498743057,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2647,7 +2641,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.32729453104548156,
+   "replay_wall_clock_s": 0.34310664189979434,
    "row_digest": "sha256:7e7014049edace56408995f04d5112bc905d8a5075a3009b76381ecd9b5908b6",
    "schema_valid": true,
    "seed": 1,
@@ -2662,7 +2656,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:b8d10b2c06b6040091cce6b8223ba105649896015721c49f420ce9dcd8952a4f",
    "verification": null,
-   "wall_clock_s": 0.33624273212626576,
+   "wall_clock_s": 0.3325007730163634,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -2705,7 +2699,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.061817162903025746,
+   "llm_wall_clock_s": 0.049474394880235195,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2720,7 +2714,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.3278970690444112,
+   "replay_wall_clock_s": 0.3416460109874606,
    "row_digest": "sha256:38004099031769f5159c1efbdb334390b23c37c59fae9000888fe40a22b11f22",
    "schema_valid": true,
    "seed": 2,
@@ -2735,7 +2729,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:5ae39317b3bdf6b5e4c275fef1f1740b876c5d62dd9726145a0b501c382e63e0",
    "verification": null,
-   "wall_clock_s": 0.3402143509592861,
+   "wall_clock_s": 0.32474708603695035,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -2778,7 +2772,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.061194482957944274,
+   "llm_wall_clock_s": 0.04794371221214533,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2793,7 +2787,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.333658057032153,
+   "replay_wall_clock_s": 0.3470077710226178,
    "row_digest": "sha256:c4ea7c09b9e4545fb0b64ec9d9cd75a221be9bef13c280c507756b9724fc751b",
    "schema_valid": true,
    "seed": 3,
@@ -2808,7 +2802,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:51bfaea9c4f0f695ca8bb12a960a5d8aeaf7358d3373b2b7cf3dc00acc02728e",
    "verification": null,
-   "wall_clock_s": 0.331877205055207,
+   "wall_clock_s": 0.32177801220677793,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -2851,7 +2845,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.07280482305213809,
+   "llm_wall_clock_s": 0.07662206003442407,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2866,7 +2860,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.3257249961607158,
+   "replay_wall_clock_s": 0.34355694497935474,
    "row_digest": "sha256:ef99f207ae8903c36dec089fca43c816acfb4043fd01e1e52f88e7d901ab14f4",
    "schema_valid": true,
    "seed": 4,
@@ -2881,7 +2875,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:715538ddb074eca5d61e48a641ed4ad5836228d242b0fe5b3add4ed5d3405ff9",
    "verification": null,
-   "wall_clock_s": 0.3535606008954346,
+   "wall_clock_s": 0.35582530102692544,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -2924,7 +2918,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.055436094058677554,
+   "llm_wall_clock_s": 0.04867836297489703,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -2939,7 +2933,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.3294890949036926,
+   "replay_wall_clock_s": 0.34621606091968715,
    "row_digest": "sha256:5009a8f50e2d5be44c85c3f6d6bdd03d4d1ea522547ba74d9eca63c49f93e1a1",
    "schema_valid": true,
    "seed": 5,
@@ -2954,7 +2948,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:fcc01d78399828ad184d0432546f6a0b0364d8ab2fb15a08d4974dd1d04a9d18",
    "verification": null,
-   "wall_clock_s": 0.33315096097067,
+   "wall_clock_s": 0.316751420032233,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -2997,7 +2991,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05260826204903424,
+   "llm_wall_clock_s": 0.048002463998273015,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -3012,7 +3006,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.3275882077869028,
+   "replay_wall_clock_s": 0.3430273220874369,
    "row_digest": "sha256:296358f73749bc6b19242bafb9ea60c24052359de7fa85301bb12987d67c8178",
    "schema_valid": true,
    "seed": 6,
@@ -3027,7 +3021,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:c9b3fb69ac095c3629b77ce79a9cf6c3c53a3e04d0bdd54b1397b5e615f66b7b",
    "verification": null,
-   "wall_clock_s": 0.32695819111540914,
+   "wall_clock_s": 0.3265070361085236,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -3070,7 +3064,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.06291188392788172,
+   "llm_wall_clock_s": 0.04738667607307434,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -3085,7 +3079,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.3319962990935892,
+   "replay_wall_clock_s": 0.34532040590420365,
    "row_digest": "sha256:6e61fd5ef805a9382ca66f08b7f2079ee32b02e03870f08ab96891df04bbdda7",
    "schema_valid": true,
    "seed": 7,
@@ -3100,7 +3094,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:d089508e58d517b8a0f1cb26015a871c3add347cb5e01242f766a165544bec81",
    "verification": null,
-   "wall_clock_s": 0.3381151668727398,
+   "wall_clock_s": 0.314984240103513,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -3143,7 +3137,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.05873502092435956,
+   "llm_wall_clock_s": 0.04843333479948342,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -3158,7 +3152,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.32999335904605687,
+   "replay_wall_clock_s": 0.34268818190321326,
    "row_digest": "sha256:edb87dce8121af94ca2a9d8ef860c05fd2ad003610338f0d59ca5662775f6891",
    "schema_valid": true,
    "seed": 8,
@@ -3173,7 +3167,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:a738e6e2c70b890a04d4bfbc25914fab15fea66563c93046848fc9aec865a93e",
    "verification": null,
-   "wall_clock_s": 0.3274598550051451,
+   "wall_clock_s": 0.3213078388944268,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -3216,7 +3210,7 @@
     "mock"
    ],
    "llm_over_budget": false,
-   "llm_wall_clock_s": 0.054640401154756546,
+   "llm_wall_clock_s": 0.048198648961260915,
    "max_violation": 0.0,
    "messages": [],
    "mode": "pipeline-smoke",
@@ -3231,7 +3225,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.3257839768193662,
+   "replay_wall_clock_s": 0.3477259131614119,
    "row_digest": "sha256:c422a8c4b10817811e90ca735606d3f90ecff24b48af88b7a9a0dafccf3a77df",
    "schema_valid": true,
    "seed": 9,
@@ -3246,7 +3240,7 @@
    "tokens_out": 74,
    "transcript_digest": "sha256:a1f85ba74ec942941338e8477f08fd0ca84d944813471d0fde6dd5f038abbb99",
    "verification": null,
-   "wall_clock_s": 0.32122567296028137,
+   "wall_clock_s": 0.3223794789519161,
    "well_known": true,
    "within_budget": true,
    "x": [
@@ -3282,5 +3276,5 @@
   "split": "scoring"
  },
  "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
- "wall_s": 114.51745874714106
+ "wall_s": 119.7086226050742
 }
