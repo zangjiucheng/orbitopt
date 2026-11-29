@@ -3,14 +3,18 @@
 A provider cell talks to the model through one stack, outermost first:
 
     ResumingProvider   cassette: serves every call the cell's cassette already holds, records every new one
-      (meter)          CellMeter: the spec's per-cell call cap and token budget, checked before every call
+      (meter)          CellMeter: the spec's per-cell call cap and token budget. A call is refused before it is
+                       made unless its reservation fits: ``request_token_reserve`` tokens — one token per two
+                       characters of the canonical request, the conservative floor, plus ``max_tokens`` at the
+                       reply — against what the budget has left. No call is ever bought past the token budget.
     GuardedProvider    Ledger: the campaign-wide hard stop on calls and estimated spend, checked before every
                        call that would reach the network, shared by every process writing one output directory
     live provider      e.g. DeepSeekProvider, with its own bounded HTTP retries
 
 A call that a cassette already holds never reaches the guard or the network, so rerunning an interrupted shard
 repeats no paid call. The replay check serves the same cell from its cassette through ``ReplayProvider`` with a
-fresh ``CellMeter``.
+fresh ``CellMeter``, whose reservations replay identically because the requests do. ``reconcile`` reports the
+ledger's reservations against the settled amounts, call by call.
 """
 from __future__ import annotations
 
@@ -36,6 +40,12 @@ ENV_MAX_CALLS, ENV_MAX_USD = "LLM_CAMPAIGN_MAX_CALLS", "LLM_CAMPAIGN_MAX_USD"
 CHARS_PER_TOKEN_FLOOR = 2.0
 """Reservation rule: a prompt is charged as at most one token per two characters of its request body, all at the
 cache-miss price, plus ``max_tokens`` at the output price. Real prompts run about 3 to 4 characters per token."""
+
+
+def request_token_reserve(request) -> int:
+    """The conservative token reservation of one request: its whole context at the character floor, plus the
+    reply at its declared ``max_tokens``. A cell meter sends a call only when this fits its budget left."""
+    return math.ceil(len(json.dumps(request.to_dict())) / CHARS_PER_TOKEN_FLOOR) + request.max_tokens
 
 
 class CampaignHardStop(BaseException):
@@ -147,6 +157,33 @@ class Ledger:
                       "model": None if response is None else response.model, "utc": time.time()})
 
 
+def reconcile(path) -> dict:
+    """The ledger's reservation-versus-actual report: every settled call's worst-case reservation against the
+    price of the usage that answered, plus the reservations never settled — spend a killed process still has not
+    shown — and the calls whose settled amount beat the reservation."""
+    entries = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+    reserved = {e["id"]: e for e in entries if e["op"] == "reserve"}
+    settled = [e for e in entries if e["op"] == "settle"]
+    matched = [(e, reserved[e["id"]]) for e in settled if e["id"] in reserved]
+    over = [{"id": e["id"], "reserved_usd": r["usd"], "settled_usd": e["usd"], "usd": e["usd"] - r["usd"],
+             "model": e.get("model")} for e, r in matched if e["usd"] > r["usd"]]
+    over.sort(key=lambda d: -d["usd"])
+    by_model: dict[str, dict] = {}
+    for e, r in matched:
+        m = by_model.setdefault(e.get("model") or "unknown", {"calls": 0, "reserved_usd": 0.0, "settled_usd": 0.0})
+        m["calls"] += 1
+        m["reserved_usd"] += r["usd"]
+        m["settled_usd"] += e["usd"]
+    unsettled = [e for i, e in reserved.items() if i not in {s["id"] for s in settled}]
+    return {"path": str(path), "calls_settled": len(matched),
+            "reserved_usd": math.fsum(r["usd"] for _, r in matched),
+            "settled_usd": math.fsum(e["usd"] for e, _ in matched),
+            "reserve_over_settled_usd": math.fsum(r["usd"] - e["usd"] for e, r in matched),
+            "calls_over_reserved": len(over), "max_call_over_reserved_usd": max((d["usd"] for d in over), default=0.0),
+            "worst_calls": over[:5], "unsettled_reservations": len(unsettled),
+            "unsettled_usd": math.fsum(e["usd"] for e in unsettled), "by_model": by_model}
+
+
 def guarded(live, ledger: Ledger):
     """``live`` behind the hard stop: every network call is reserved first and settled after."""
     from orbitopt.agent.providers import ChatProvider, ProviderAccountError, ProviderError
@@ -173,18 +210,19 @@ def guarded(live, ledger: Ledger):
 
 # ------------------------------------------------------------------------------------------------ per cell
 def cell_meter(max_calls: int, max_tokens: int):
-    """A ``UsageMeter`` that also remembers which limit cut the cell and the model of every reply."""
+    """A ``UsageMeter`` that enforces the cell's caps by reservation and remembers which limit cut the cell and
+    the model of every reply."""
     from orbitopt.agent.providers import BudgetExceededError, UsageMeter
 
     class CellMeter(UsageMeter):
         def __init__(self):
-            super().__init__(max_tokens=max_tokens, max_calls=max_calls)
+            super().__init__(max_tokens=max_tokens, max_calls=max_calls, reserve_request=request_token_reserve)
             self.cut: str | None = None
             self.replies: list[tuple[str, object]] = []
 
-        def before_call(self):
+        def before_call(self, request=None):
             try:
-                super().before_call()
+                super().before_call(request)
             except BudgetExceededError as exc:
                 self.cut = exc.kind
                 raise

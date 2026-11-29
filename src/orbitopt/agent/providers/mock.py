@@ -12,12 +12,15 @@ object per line, each serialized with sorted keys:
 
 ``digest`` is ``request_digest(request)`` over the canonical request, which
 contains messages, sampling settings, schema and tools but never the
-endpoint, model or credentials, so a cassette holds no secret.
+endpoint, model or credentials, so a cassette holds no secret. Every line is
+flushed and fsynced as it is written, so a process killed between two calls
+leaves a cassette a rerun can resume.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import threading
 from collections import deque
 from collections.abc import Callable, Sequence
@@ -163,6 +166,8 @@ class RecordingProvider(ChatProvider):
     def _append(self, record: dict) -> None:
         with self._lock, self.path.open("a", encoding="utf-8") as handle:
             handle.write(canonical_json(record) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
 
     def complete(self, request):
         record = {"digest": request.digest(), "request": request.to_dict()}

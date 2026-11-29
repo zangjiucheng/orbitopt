@@ -66,12 +66,18 @@ other repeated point counts again.
 
 A quarter of `max_evaluations` (`VERIFICATION_SHARE`) is held back for the
 final verification. The loop ends with `max_evaluations` once a decision
-could spend fewer than 8 evaluations. Tokens are checked before each planner
-call, so the last call can overrun the token limit by its own size. The
-runtime caps that call's reply at the remaining tokens, but it cannot know the
-prompt's size in advance. The wall clock stops a solver at its next
-evaluation, and the loop between iterations. A run that runs out of wall
-clock skips the final verification.
+could spend fewer than 8 evaluations. No budget is crossed, not by the last
+call and not by a wedged cell. Evaluations are counted strictly, and tokens
+are reserved before a call: a provider meter given a `reserve_request` — the
+caller's conservative estimate of the request's whole context and its
+maximum reply — refuses a call whose reservation no longer fits the budget
+left, and the loop stops with `max_tokens` there; a refused call is never
+made. Without a reservation the runtime still caps each reply at the
+remaining tokens, the size it cannot know in advance being the prompt's. The
+wall clock stops a solver at its next evaluation, and the loop between
+iterations; a caller that must not overshoot at all runs the solve in its own
+process and kills it at the budget, as the E14-10 campaign runner does per
+cell. A run that runs out of wall clock skips the final verification.
 
 ## The policy
 
