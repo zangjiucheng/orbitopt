@@ -399,7 +399,9 @@ def fly_closed_loop_sample(cfg: RendezvousMissionConfig, campaign: RobustnessCam
                            "clear_ticks": supervisor.clear_ticks,
                            "hold_max_s": supervisor.hold_max_s,
                            "passive_step_s": supervisor.passive_step_s,
-                           "q_accel_m2_s3": supervisor.q_accel_m2_s3},
+                           "q_accel_m2_s3": supervisor.q_accel_m2_s3,
+                           "abort_on_unsafe_coast": supervisor.abort_on_unsafe_coast,
+                           "abort_burn_max_m_s": supervisor.abort_burn_max_m_s},
                 "envelope": {"keep_out_radius_m": cfg.safety.keep_out_radius_m,
                              "cross_track_max_m": cfg.safety.cross_track_max_m,
                              "cone_half_angle_deg": cfg.safety.cone_half_angle_deg,
@@ -477,14 +479,14 @@ def fly_closed_loop_sample(cfg: RendezvousMissionConfig, campaign: RobustnessCam
     if sup is not None:
         assessment["supervision"] = supervise_assessment(
             cfg, [e.to_dict() for e in sup.events], outcome,
-            final_state=sup.state, config=supervisor)
+            final_state=sup.state, config=supervisor, burns=[dict(b) for b in sup.burns])
     assessment["attribution"] = attribute_failure(outcome, assessment, cfg)
     return outcome, assessment, log
 
 
 def supervise_assessment(cfg: RendezvousMissionConfig, events, outcome: FlightOutcome, *,
                          final_state: str, config: SupervisorConfig | None = None,
-                         **score_opts) -> dict:
+                         burns: list | None = None, **score_opts) -> dict:
     """The E13-06 truth scoring of one supervised flight, from the event
     stream, the outcome's own truth samples and the mission config -- the
     three acceptance quantities in one record:
@@ -498,7 +500,9 @@ def supervise_assessment(cfg: RendezvousMissionConfig, events, outcome: FlightOu
       :func:`orbitopt.rendezvous.safety.evaluate_trajectory_safety`, with
       ``covered`` saying whether the sampled window reaches the full passive
       contingency horizon (an abort near the end of the run gets a short
-      honest window, not a free pass)."""
+      honest window, not a free pass);
+    * ``burns``: the E13C-03 safe-abort maneuver log (empty unless the
+      supervisor was configured with ``abort_burn_max_m_s``)."""
     checks = evaluate_trajectory_safety(cfg, outcome.times_s, outcome.rel_lvlh[:, :3],
                                         outcome.rel_lvlh[:, 3:])
     score = score_supervision(events, checks, t_end_s=float(outcome.times_s[-1]), **score_opts)
@@ -518,7 +522,7 @@ def supervise_assessment(cfg: RendezvousMissionConfig, events, outcome: FlightOu
             "checks_passed": {name: bool(c.passed) for name, c in pa.items()},
             "keep_out_passed": bool(pa["keep_out"].passed)})
     return {"final_state": final_state, "events": list(events), "score": score,
-            "post_abort": post_abort,
+            "post_abort": post_abort, "burns": [dict(b) for b in (burns or [])],
             "config": None if config is None else {"k_sigma": config.k_sigma,
                                                    "warn_passive_margin_m": config.warn_passive_margin_m,
                                                    "hold_max_s": config.hold_max_s}}

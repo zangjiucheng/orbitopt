@@ -63,6 +63,25 @@ is the only safe action left. This is what makes the post-abort trajectory a
 outside the sphere, and the campaign's independent post-abort check measures
 the residual sigma optimism honestly.
 
+E13C-03 (task #455) adds the ``abort_on_unsafe_coast`` strategy switch. The
+E13-06 machine treats "the zero-thrust fallback is not safe" as a reason to
+hand command *back* to the inner law (hold suppression, ``passive_unsafe``
+hold exit); the post-abort scoring showed that under a corrupted estimate
+that deferral is where the post-abort failures are made -- the law steers on
+the same estimate the machine has just declared untrustworthy, and the truth
+crosses the sphere before the delayed hard trip. With the flag on, both
+deferral gates become aborts: a debounced warning whose coast does not clear
+the holdable margin, and a hold whose coast prediction turns red, each go
+straight to ABORT (``abort`` means "stop steering", not "keep steering on
+the estimate I do not trust"). The gates themselves are unchanged, so the
+keep-out envelope, the warning bands and the truth-side scoring are
+untouched -- only the response differs. E13C-03 also adds
+``abort_burn_max_m_s``: post-abort keep-out failures are dominated by the
+coast drifting INTO the sphere minutes after an abort that found truth still
+outside, so the abort tick can command one grid-searched in-plane separation
+impulse that makes the coast passively clear again (0.0 leaves the abort
+zero-thrust, as E13-06).
+
 DESIGN ASSUMPTION (E13-06): the warning thresholds, debounce counts and the
 passive-coast process noise are a supervisor tuning set, not a re-declaration
 of the mission envelope; ``warn_*`` values must stay below the geometry that
@@ -179,8 +198,31 @@ class SupervisorConfig:
     hold_max_s: float = 180.0
     passive_step_s: float = 60.0
     q_accel_m2_s3: float = 3.0e-8
+    #: E13C-03 abort strategy. False (default) reproduces E13-06 exactly:
+    #: an unsafe predicted coast defers to guidance (hold suppression,
+    #: ``passive_unsafe`` hold exit). True makes the two passive gates
+    #: abort triggers instead -- warning + no safe coast ends the approach
+    #: immediately -- because under a corrupted estimate the deferral lets
+    #: the inner law steer truth into the sphere before any hard trip.
+    abort_on_unsafe_coast: bool = False
+    #: E13C-03 safe-abort maneuver. 0.0 (default) aborts with zero thrust,
+    #: exactly as E13-06. Above 0, the tick that enters ABORT may command one
+    #: separation burn -- sized by grid-searching the same covariance-grown
+    #: coast prediction the passive monitor uses -- aiming to clear
+    #: ``warn_passive_margin_m`` over the contingency horizon. Post-abort
+    #: keep-out failures in E13-06 were the coast drifting IN after a safe
+    #: abort epoch, so a fraction-of-a-m/s burn at the abort tick converts a
+    #: predicted-unsafe drift into a cleared coast. 0 skips the burn when the
+    #: coast already clears the target, so benign aborts cost nothing.
+    abort_burn_max_m_s: float = 0.0
 
     def __post_init__(self):
+        if not isinstance(self.abort_on_unsafe_coast, bool):
+            raise GNCContractError("SupervisorConfig.abort_on_unsafe_coast must be a bool, "
+                                   f"got {self.abort_on_unsafe_coast!r}")
+        if not (math.isfinite(self.abort_burn_max_m_s) and self.abort_burn_max_m_s >= 0.0):
+            raise GNCContractError("SupervisorConfig.abort_burn_max_m_s must be finite and "
+                                   f">= 0, got {self.abort_burn_max_m_s!r}")
         if not (math.isfinite(self.k_sigma) and self.k_sigma >= 1.0):
             raise GNCContractError(f"SupervisorConfig.k_sigma >= 1 required, got {self.k_sigma}")
         for name in ("warn_keep_out_m", "warn_cross_track_m", "warn_cone_deg",
@@ -275,15 +317,32 @@ class SafetySupervisor:
         self._trip = 0
         self._clear = 0
         self._suppress_open = False
+        self._burn_issued = False
+        self._burns: list = []
         self._events: list = []
         self._snapshot: dict | None = None
 
     # -- guidance-side interface ------------------------------------------------
     def delta_v(self, estimate: Estimate) -> tuple:
         self.step(estimate)
-        if self._state != STATE_NOMINAL:
-            return (0.0, 0.0, 0.0)
-        return self._law.delta_v(estimate)
+        if self._state == STATE_NOMINAL:
+            return self._law.delta_v(estimate)
+        if (self._state == STATE_ABORT and not self._burn_issued
+                and self._cfg.abort_burn_max_m_s > 0.0):
+            self._burn_issued = True
+            burn = self.plan_abort_burn(estimate)
+            if burn is not None:
+                dv_lvlh, base, new = burn
+                _, _, jac = self._lvlh_state_cov_jac(estimate)
+                dv_eci = np.linalg.solve(jac[3:, 3:], dv_lvlh)
+                dv = tuple(float(v) for v in dv_eci)
+                self._burns.append({"t_s": float(estimate.t_update_s),
+                                    "dv_m_s": float(np.linalg.norm(dv_lvlh)),
+                                    "dv_lvlh_m_s": tuple(float(v) for v in dv_lvlh),
+                                    "coast_lower_base_m": float(base),
+                                    "coast_lower_m": float(new)})
+                return dv
+        return (0.0, 0.0, 0.0)
 
     def phase_for(self, estimate: Estimate) -> str:
         """Command metadata phase: the supervision state while supervising,
@@ -303,6 +362,13 @@ class SafetySupervisor:
         return tuple(self._events)
 
     @property
+    def burns(self) -> tuple:
+        """E13C-03 safe-abort burn records (t, dv magnitude, LVLH dv, coast
+        lower bound before/after), kept out of the event stream so scoring
+        triggers stay pure."""
+        return tuple(dict(b) for b in self._burns)
+
+    @property
     def snapshot(self) -> dict | None:
         """The last tick's monitor readings, keyed by monitor name."""
         return self._snapshot
@@ -313,6 +379,12 @@ class SafetySupervisor:
         estimate epoch. The chief-fixed frame map is linear in the relative
         state for a frozen chief, so the central-difference Jacobian is exact
         to round-off, not an approximation."""
+        x, p, _ = self._lvlh_state_cov_jac(estimate)
+        return x, p
+
+    def _lvlh_state_cov_jac(self, estimate: Estimate) -> tuple:
+        """Same as :meth:`lvlh_state_cov`, plus the frame-map Jacobian (the
+        ECI->LVLH differential, used to rotate an impulse back to ECI)."""
         if not isinstance(estimate, Estimate):
             raise GNCContractError(f"SafetySupervisor: expected an Estimate, got {estimate!r}")
         rs = estimate.relative_state
@@ -338,7 +410,7 @@ class SafetySupervisor:
             jac[:, i] = (to_lvlh(xp) - to_lvlh(xm)) / (2.0 * _STEP_LVLH[i])
         p_in = np.asarray(estimate.covariance_rel_m2, dtype=float).reshape(6, 6)
         p_lvlh = jac @ p_in @ jac.T
-        return x, 0.5 * (p_lvlh + p_lvlh.T)
+        return x, 0.5 * (p_lvlh + p_lvlh.T), jac
 
     def monitor(self, estimate: Estimate) -> dict:
         """All five readings at this estimate, keyed by monitor name (no
@@ -399,7 +471,12 @@ class SafetySupervisor:
                 self._clear = 0
                 if self._trip >= self._cfg.trip_ticks:
                     if pas.lower < self._cfg.warn_passive_margin_m:
-                        self._suppress_hold(t, pas)
+                        if self._cfg.abort_on_unsafe_coast:
+                            self._transition(
+                                STATE_ABORT, t, pas,
+                                "warning band trip with no safe passive fallback")
+                        else:
+                            self._suppress_hold(t, pas)
                     else:
                         self._transition(
                             STATE_HOLD, t, self._worst(warned),
@@ -411,7 +488,11 @@ class SafetySupervisor:
             if hard:
                 self._transition(STATE_ABORT, t, self._worst(hard), "tripped while holding")
             elif pas.lower < 0.0:
-                self._resume_guidance(t, pas)
+                if self._cfg.abort_on_unsafe_coast:
+                    self._transition(STATE_ABORT, t, pas,
+                                     "hold coast prediction turned red")
+                else:
+                    self._resume_guidance(t, pas)
             elif t - self._t_state >= self._cfg.hold_max_s:
                 self._transition(STATE_ABORT, t, self._worst([pas] + inst),
                                  f"hold exceeded hold_max_s={self._cfg.hold_max_s:.0f} s")
@@ -493,12 +574,11 @@ class SafetySupervisor:
             grad[i] = (float(f(xp)) - float(f(xm))) / (2.0 * _STEP_LVLH[i])
         return math.sqrt(max(float(grad @ p @ grad), 0.0))
 
-    def _passive_reading(self, x: np.ndarray, p: np.ndarray) -> MonitorReading:
-        """Worst keep-out lower bound along the zero-thrust CW coast over the
-        envelope's contingency horizon, covariance propagated sequentially
-        with the CW transition and the E13-02 process noise. The coast is
-        *no thrust from now* -- exactly what HOLD/ABORT command; executed
-        burns are already in the state."""
+    def _coast_worst(self, x: np.ndarray, p: np.ndarray) -> tuple:
+        """Worst (lower, margin, sigma) along the zero-thrust CW coast over
+        the contingency horizon, covariance grown with the CW transition and
+        the configured process noise. Shared by the passive monitor reading
+        and the E13C-03 abort-burn search."""
         env, cfg = self._envelope, self._cfg
         horizon = env.passive_contingency_s
         steps = max(1, int(math.ceil(horizon / cfg.passive_step_s)))
@@ -515,9 +595,66 @@ class SafetySupervisor:
             lower = margin - cfg.k_sigma * sigma
             if best is None or lower < best[0]:
                 best = (lower, margin, sigma)
-        lower, margin, sigma = best
+        return best
+
+    def _passive_reading(self, x: np.ndarray, p: np.ndarray) -> MonitorReading:
+        """Worst keep-out lower bound along the zero-thrust CW coast over the
+        envelope's contingency horizon, covariance propagated sequentially
+        with the CW transition and the E13-02 process noise. The coast is
+        *no thrust from now* -- exactly what HOLD/ABORT command; executed
+        burns are already in the state."""
+        lower, margin, sigma = self._coast_worst(x, p)
         return MonitorReading("passive_coast", "m", True, float(margin), float(sigma),
-                              float(lower), cfg.warn_passive_margin_m)
+                              float(lower), self._cfg.warn_passive_margin_m)
+
+    # -- E13C-03 safe-abort maneuver ------------------------------------------------
+    def plan_abort_burn(self, estimate: Estimate):
+        """Size one in-plane separation impulse at this abort tick so the
+        CW coast clears ``warn_passive_margin_m`` over the contingency
+        horizon. Returns ``(dv_lvlh, base_lower, new_lower)`` or None when no
+        burn is needed (coast already clears) or none is admissible. Search
+        grid: in-plane directions (radial/tangential/diagonal/range/rate) at
+        25/50/75/100 % of ``abort_burn_max_m_s``; each candidate's coast is
+        scored with the passive monitor's covariance machinery, the candidate
+        covariance inflated by 30 % of the commanded magnitude per velocity
+        axis to cover execution error. The smallest magnitude that clears is
+        taken; if none clears, the best improver over the no-burn coast."""
+        if self._cfg.abort_burn_max_m_s <= 0.0:
+            return None
+        x, p, _ = self._lvlh_state_cov_jac(estimate)
+        base_lower, _, _ = self._coast_worst(x, p)
+        target = self._cfg.warn_passive_margin_m
+        if base_lower >= target:
+            return None
+        rho, rhod = x[:3], x[3:]
+        dirs = []
+        for v in ([1.0, 0.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, -1.0, 0.0],
+                  [1.0, 1.0, 0.0], [1.0, -1.0, 0.0], [-1.0, 1.0, 0.0], [-1.0, -1.0, 0.0],
+                  rho, -rho, rhod, -rhod):
+            v = np.asarray(v, dtype=float).copy()
+            v[2] = 0.0
+            nv = float(np.linalg.norm(v))
+            if nv > 1.0:
+                dirs.append(v / nv)
+        best = (base_lower + 5.0, None)  # require > 5 m improvement to burn at all
+        for frac in (0.25, 0.5, 0.75, 1.0):
+            mag = self._cfg.abort_burn_max_m_s * frac
+            clears = []
+            for d in dirs:
+                xb = x.copy()
+                xb[3:] += d * mag
+                pb = p + np.diag([0.0, 0.0, 0.0] + [(0.3 * mag) ** 2] * 3)
+                lower, _, _ = self._coast_worst(xb, pb)
+                if lower >= target:
+                    clears.append((lower, d * mag))
+                if lower > best[0]:
+                    best = (lower, d * mag)
+            if clears:
+                dv = max(clears, key=lambda c: c[0])[1]
+                return dv, float(base_lower), float(max(c[0] for c in clears))
+        if best[1] is None:
+            return None
+        return best[1], float(base_lower), float(best[0])
 
 
 # ---------------------------------------------------------------------------
