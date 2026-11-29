@@ -16,9 +16,9 @@ from .contract import (IOField, MODEL_SCHEMA_VERSION, ReferenceSolution, Simulat
                        canonical_digest, check_domain, coerce_input, parse_model, parse_unit, to_si,
                        validate_contract)
 from .cost import COMPUTE_KINDS, ComputeMeasure, Cost, CostEstimate, timed
-from .errors import (ContractError, FidelityMismatchError, MalformedRecordError, ReferenceDisagreementError,
-                     ScienceError, SurrogateError, SurrogateFitError, UnitMismatchError, UnknownCaseError,
-                     UnknownSurrogateError)
+from .errors import (ContractError, FidelityMismatchError, MalformedRecordError, PhysicsFeatureError,
+                     ReferenceDisagreementError, ScienceError, SurrogateError, SurrogateFitError, UnitMismatchError,
+                     UnknownCaseError, UnknownFeatureSetError, UnknownSurrogateError)
 from .record import (RUN_SCHEMA_VERSION, Agreement, GivenInput, OutputValue, ReferenceCheck, SimulationRun,
                      check_reference, load_run, run_experiment)
 from .registry import REGISTRY, Evaluation, ExperimentCase, case, cases as list_cases, register
@@ -31,18 +31,31 @@ _SURROGATES = ("CALIBRATION_LEVELS", "Calibration", "CrossValidation", "DatasetS
                "split_dataset", "surrogate", "surrogate_study")
 """Re-exported lazily: the surrogate registry needs numpy/scipy, the contract does not."""
 
+_PHYSICS_FEATURES = ("AsymptoticConvergenceConstraint", "ArmResult", "BoundConstraint", "COMPARISON_FORMAT",
+                     "COMPARISON_SCHEMA_VERSION", "CONSTRAINT_KINDS", "ConservationBalanceConstraint",
+                     "ConstraintCheck", "ConstraintProbe", "FEATURE_KINDS", "FEATURE_SETS", "FeatureRun",
+                     "FeatureStudy", "IDENTITY_RESPONSE", "INTERVAL_LEVEL", "MonotonicityConstraint", "PHYSICS_ARM",
+                     "PairedModel", "PairedSample", "PhysicalConstraint", "PhysicsFeature", "PhysicsFeatureSet",
+                     "RAW_ARM", "ResponseTransform", "ScaleInvarianceConstraint", "TRANSFORM_MODES",
+                     "check_constraint", "check_constraints", "feature_set", "feature_study", "feature_window",
+                     "featurize", "list_feature_sets", "register_feature_set")
+"""Re-exported lazily, like the surrogates: physics features import the surrogate layer they are scored with."""
+
 
 def __getattr__(name: str):
-    if name == "surrogates" or name in _SURROGATES:
-        import importlib
+    import importlib
 
+    if name == "surrogates" or name in _SURROGATES:
         module = importlib.import_module(".surrogates", __name__)
         return module if name == "surrogates" else getattr(module, name)
+    if name == "physics_features" or name in _PHYSICS_FEATURES:
+        module = importlib.import_module(".physics_features", __name__)
+        return module if name == "physics_features" else getattr(module, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__():
-    return sorted(__all__) + ["surrogates"]
+    return sorted(__all__) + ["physics_features", "surrogates"]
 
 __all__ = ["Agreement", "COMPUTE_KINDS", "ContractError", "ComputeMeasure",
            "Cost", "CostEstimate", "Evaluation", "ExperimentCase", "FidelityMismatchError", "GivenInput",
@@ -51,4 +64,5 @@ __all__ = ["Agreement", "COMPUTE_KINDS", "ContractError", "ComputeMeasure",
            "SimulationModel", "SimulationRun", "Tolerance", "UnitMismatchError", "UnknownCaseError",
            "canonical_digest", "case", "list_cases", "check_domain", "check_reference", "coerce_input", "load_run",
            "parse_model", "parse_unit", "register", "run_experiment", "timed", "to_si", "validate_contract",
-           "SurrogateFitError", "SurrogateError", "UnknownSurrogateError"] + list(_SURROGATES)
+           "SurrogateFitError", "SurrogateError", "UnknownSurrogateError", "PhysicsFeatureError",
+           "UnknownFeatureSetError"] + list(_SURROGATES) + list(_PHYSICS_FEATURES)

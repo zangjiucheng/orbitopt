@@ -62,3 +62,16 @@ class UnknownSurrogateError(SurrogateError, LookupError):
 
 class SurrogateFitError(SurrogateError):
     """A surrogate could not be fitted to the data given: degenerate design, no converged hyperparameters."""
+
+
+class PhysicsFeatureError(ScienceError, ValueError):
+    """A physics feature, a response transform or a constraint is inconsistent: a missing rationale, a feature
+    that is not finite over the window it was registered over, a comparison that is not paired.
+
+    The feature subpackage's own value error; the lookup failure is
+    ``UnknownFeatureSetError``.
+    """
+
+
+class UnknownFeatureSetError(PhysicsFeatureError, LookupError):
+    """No registered physics feature set covers this contract output."""
