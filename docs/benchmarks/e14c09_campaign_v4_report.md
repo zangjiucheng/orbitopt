@@ -52,6 +52,10 @@ Tables: [`tables.md`](../../benchmarks/results/e14-v6/tables.md) (v3-style), [`s
   named, 95% upper bound 0.003 — E14C-07's verification matrix replicates under the strict-budget code.
 - **Equal-validation control**: B-verify gives up 0.4 pp of solve rate versus B (0.903 vs 0.907) at slightly
   *lower* mean evaluations (7493 vs 7814): verification is close to free, as E14C-07 found.
+- **Analytical identification path** (E14C-06, [`results/e14c-06/`](../../benchmarks/results/e14c-06)): its
+  numerical baseline is v3 arm B, and since v6 arm B is identical to v3 to the cell, the E14C-06 numbers
+  (deterministic mutation battery: every injected semantic mutation detected, 0 false passes) carry over to
+  v6 unchanged — the structure-recognition stage is already covered without any LLM call.
 
 ## v6 vs v3 rule-arm replication
 
