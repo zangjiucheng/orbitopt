@@ -17,6 +17,7 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 | [Multi-fidelity optimisation](multi-fidelity.md) | Co-kriging across a fidelity ladder and cost-aware Bayesian optimisation, against single-fidelity BO at one shared budget. |
 | [Uncertainty quantification](uncertainty.md) | Propagating input distributions through a case, splitting surrogate from parameter variance, measured coverage, cross-checked Sobol. |
 | [Autonomous experiment selection](autonomous-experiment-selection.md) | The campaign that chooses the next experiment by gain, information and cost, stops on its own criteria, and records every decision. |
+| [Expensive-evaluation ablation](expensive-evaluation-ablation.md) | The pre-registered six-arm ablation of the E15 question itself — and the cost gate that holds the LLM arm until its ceiling is confirmed. |
 
 ## Status
 
@@ -39,7 +40,7 @@ the loop that runs them: an active-learning campaign that scores each candidate
 and rung by gain, information and cost, stops on budget, convergence or
 uncertainty, keeps a decision record for every experiment it buys, and is
 benchmarked against a fixed design and pure BO at the same number of real
-evaluations. The records it writes are already here.
+evaluations. E15-10 froze and ran the ablation of the question itself: six arms on one shared design at equal real-evaluation budgets, the LLM, multi-fidelity and physics-feature contributions tested separately under E14C-08 v4, the LLM arm held behind a user-confirmed cost ceiling with a measured reservation estimate beside it. The records it writes are already here.
 
 ## From Python
 
