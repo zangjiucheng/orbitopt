@@ -522,6 +522,18 @@ def test_a_study_notes_when_a_calibration_row_needs_reading_carefully():
     assert "Reading those rows" in study.markdown()
 
 
+def test_the_study_says_when_a_test_row_repeats_a_design_point_the_model_was_trained_on():
+    """Poisson's only input is an integer grid size: ~15 levels cannot hold 32 distinct rows."""
+    poisson = surrogate_study(sci.case("e15.poisson-unit-square"), models=(surrogate("poly-ols", degree=1),),
+                              n=32, seed=3, folds=4)
+    assert poisson.design_duplicates > 0
+    assert "optimistic" in poisson.markdown()
+    heat = surrogate_study(sci.case(HEAT), models=(surrogate("poly-ols", degree=1),), n=16, seed=3, folds=4)
+    assert heat.design_duplicates == 0, "five continuous inputs give no repeats"
+    assert "optimistic" not in heat.markdown()
+    assert json.loads(heat.json())["separation"]["design_duplicates"] == 0
+
+
 def test_the_default_roster_is_the_documented_five():
     labels = [model.label for model in default_models()]
     assert len(labels) == 5

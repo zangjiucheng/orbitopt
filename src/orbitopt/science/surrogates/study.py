@@ -174,6 +174,8 @@ class SurrogateStudy:
     seed: int
     models: tuple[ModelStudy, ...]
     wall_time_s: float
+    design_duplicates: int = 0
+    """Test rows sitting on a design point the models were trained on; ``0`` is the clean case."""
 
     def to_dict(self) -> dict:
         """The study as a JSON-safe document, schema-versioned but deliberately not schema-validated."""
@@ -184,7 +186,8 @@ class SurrogateStudy:
                 "test_fraction": self.test_fraction, "folds": self.folds, "seed": self.seed,
                 "separation": {"train_indices": [list(m.train_indices) for m in self.models],
                                "test_indices": [list(m.test_indices) for m in self.models],
-                               "disjoint": all(m.disjoint for m in self.models), "note": DISJOINTNESS_NOTE},
+                               "disjoint": all(m.disjoint for m in self.models), "note": DISJOINTNESS_NOTE,
+                               "design_duplicates": self.design_duplicates},
                 "reference_note": "reference comparison is per model, inside each model entry",
                 "models": [m.to_dict() for m in self.models], "wall_time_s": self.wall_time_s}
 
@@ -207,6 +210,11 @@ class SurrogateStudy:
         lines.append(f"Training pool {len(first.train_indices)} rows, {self.folds}-fold cross-validation inside it; "
                      f"independent test set {len(first.test_indices)} rows ({self.test_fraction:.0%}), used for "
                      f"nothing but the test columns below; the two index sets share no row.")
+        if self.design_duplicates:
+            lines.append(f"Heads-up on that independence: {self.design_duplicates} of the "
+                         f"{len(first.test_indices)} test rows carry a design point that is also in the training "
+                         f"pool — distinct rows, same point, which an integer input sampled onto few levels does. "
+                         f"Their test columns are optimistic by that much.")
         lines += ["", "| model | CV RMSE | CV R² | test RMSE | test MAE | test R² | fit (s) |",
                   "| --- | --- | --- | --- | --- | --- | --- |"]
         for model in self.models:
@@ -292,7 +300,21 @@ def surrogate_study(experiment: ExperimentCase, models: Sequence[Surrogate] | No
                           unit=experiment.contract.field(dataset.source.output).unit,
                           window=window, window_fraction=window_fraction, source=dataset.source, dataset=dataset,
                           test_fraction=test_fraction, folds=int(folds), seed=int(seed), models=studies,
-                          wall_time_s=time.perf_counter() - started)
+                          wall_time_s=time.perf_counter() - started,
+                          design_duplicates=_design_duplicates(train, test))
+
+
+def _design_duplicates(train: SurrogateDataset, test: SurrogateDataset) -> int:
+    """How many test rows sit on a design point that is also in the training pool.
+
+    Distinct master rows can carry the same design point: an integer input
+    sampled onto few levels repeats itself, and then a held-out row is a repeat
+    of a trained one. The indices stay disjoint and the split stays honest as a
+    split; the test score is simply less independent than it looks, and a
+    reader of the report is entitled to know by how much.
+    """
+    trained = {tuple(np.round(row, 12)) for row in train.design}
+    return int(sum(tuple(np.round(row, 12)) in trained for row in test.design))
 
 
 def _study_model(model: Surrogate, experiment: ExperimentCase, window: DesignWindow, train: SurrogateDataset,
