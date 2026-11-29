@@ -6,11 +6,13 @@ the start point, the seed and the evaluation share of each step. It cannot
 touch the problem. The runtime checks every proposal before it runs, grades
 every candidate with the [verification guard](../optimization/verification.md),
 verifies the final answer with alternate solvers, and writes a trace that
-`replay` re-executes without an LLM call.
+`replay` re-executes without an LLM call. Three planners ship: the rules, the
+model on every step, and `AdaptivePlanner`, which runs the rules and asks the
+model only on a recorded trigger.
 
 ```python
 from orbitopt.agent.providers import LocalProvider
-from orbitopt.agent.runtime import LLMPlanner, RuleBasedPlanner, replay, save_run, solve
+from orbitopt.agent.runtime import AdaptivePlanner, LLMPlanner, RuleBasedPlanner, replay, save_run, solve
 
 outcome = solve(problem, planner=RuleBasedPlanner(), seed=0)
 outcome.status              # RunStatus.VERIFIED, UNVERIFIED_BEST, NO_FEASIBLE, ...
@@ -282,6 +284,30 @@ constraint reaches the runtime's validation and is recorded as a
 proposal. Any other provider failure ends the run with `planner_failed`.
 `MockProvider` and `ReplayProvider` run it with no network.
 
+`AdaptivePlanner(LLMPlanner(provider), config=..., rules=...)` (E14C-03) asks
+the model only where no rule can answer, and runs `RuleBasedPlanner` otherwise.
+It asks the rule planner first, then asks the model only if `consult_for` finds
+a reason:
+
+| Trigger | Fires when | Twice? |
+|---|---|---|
+| `modeling_ambiguity` | the compile left the reading open (`AdaptiveConfig.ambiguity`) | no |
+| `scientific_hypothesis` | the class is `multi_objective` or `black_box`: no rule owns the scalarisation, or what the tool computes | no |
+| `structure_unrecognised` | `classify` gave a class that is on no fast path | yes |
+| `solver_stall` | the last solve was diagnosed `stalled` or `non_convergence`, or the remedy table is spent | yes |
+
+`LP`, `CONVEX_QP`, `MILP` and `NLP` are on the fast path
+(`FAST_PATH_CLASSES`), so a run on one sends no request at all and costs no
+tokens; that is the point of the arm, since a deterministic classification
+already names the solver on those classes. `AdaptiveConfig` sets which triggers
+may fire, which classes are on the fast path, which diagnoses count as a stall,
+and the cap of consults per run (3 by default); its `to_dict` is what an
+experiment records as provenance. Every proposal the model is asked for carries
+its trigger into the trace (`proposal.trigger`, digest-covered), and a provider
+that cannot answer becomes a refused proposal carrying its trigger and the
+provider's error, never a `planner_failed` run. The consult appears in the
+prompt as one added field, so a cassette recorded before 1.3 still replays.
+
 `RecordedPlanner(proposals)` serves recorded proposals in order. `replay`
 uses it.
 
@@ -292,7 +318,7 @@ uses it.
 | File | Content |
 |---|---|
 | `problem.json` | The problem asked. |
-| `trace.json` | The trace, schema `agent-trace-1.2.json`. |
+| `trace.json` | The trace, schema `agent-trace-1.3.json`. |
 | `results/<label>.json` | Every result of the run, full, by label (`iteration-0003`, `verify-1-scipy.slsqp`). |
 | `sealed/` | `seal_run` of the best result with its final evidence, format `orbitopt.optimization.run/2`. |
 | `tool-calls.json` | The tool call log, when the run used a `ToolView`. |
@@ -363,7 +389,7 @@ reproduces its result.
 
 ## The trace
 
-`Trace.to_dict()` validates against `agent-trace-1.2.json`. Each iteration
+`Trace.to_dict()` validates against `agent-trace-1.3.json`. Each iteration
 record holds the raw proposal, the decision or the violations, a summary of
 the result, the screen (verdict, the four statuses with reasons, the finding
 codes), the diagnosis, and the evaluations and tokens it cost. Each
@@ -393,6 +419,16 @@ the number of iterations completed, and `reason` is the check that fired,
 `before_iteration` (before the next planner proposal) or
 `before_verification`. It is part of the digest. `replay` passes it to
 `solve` as a `CancelPoint`, so a cancelled run replays equal.
+
+### Version 1.3
+
+Version 1.3 added `iterations[].proposal.trigger`: `null` on a proposal a rule
+made, and `{"trigger": ..., "detail": ...}` on one an adaptive run asked its
+model for (E14C-03, [AdaptivePlanner](#planners)). It is inside the digest, so
+a run directory says on its own which calls were made and why, and a
+`RecordedPlanner` replay reproduces them. A 1.2 trace still loads against
+`agent-trace-1.2.json`, and `upgrade_trace` gives every proposal
+`trigger: null`, which is what a run without an adaptive planner recorded.
 
 ### Versions 1.0 and 1.1
 

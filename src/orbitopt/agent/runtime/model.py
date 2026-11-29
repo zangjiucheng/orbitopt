@@ -23,9 +23,10 @@ from orbitopt.optimization import Budget, OptimizationResult, canonical_digest, 
 from orbitopt.optimization.result import stable
 from orbitopt.optimization.verification import VerificationReport
 
-TRACE_SCHEMA_VERSION = "1.2"
-TRACE_SCHEMA = "agent-trace-1.2.json"
-TRACE_SCHEMAS = {"1.0": "agent-trace-1.0.json", "1.1": "agent-trace-1.1.json", TRACE_SCHEMA_VERSION: TRACE_SCHEMA}
+TRACE_SCHEMA_VERSION = "1.3"
+TRACE_SCHEMA = "agent-trace-1.3.json"
+TRACE_SCHEMAS = {"1.0": "agent-trace-1.0.json", "1.1": "agent-trace-1.1.json", "1.2": "agent-trace-1.2.json",
+                 TRACE_SCHEMA_VERSION: TRACE_SCHEMA}
 """The trace schema for each ``schemaVersion`` that still parses; ``to_dict`` writes the newest."""
 TRACE_FORMAT = "orbitopt.agent.trace"
 
@@ -376,24 +377,60 @@ class Decision:
                 "evaluations": self.evaluations, "max_iterations": self.max_iterations, "rationale": self.rationale}
 
 
+class LlmTrigger(str, Enum):
+    """Why an adaptive run consulted the language model. Every LLM call names exactly one (E14C-03)."""
+
+    MODELING_AMBIGUITY = "modeling_ambiguity"
+    """The statement admits more than one reading, so the compile could not settle it alone."""
+    STRUCTURE_UNRECOGNISED = "structure_unrecognised"
+    """The classifier gave the problem no class a rule can be trusted on, so no fast path exists."""
+    SOLVER_STALL = "solver_stall"
+    """A solve stalled or would not converge, or the remedy table has nothing left to try."""
+    SCIENTIFIC_HYPOTHESIS = "scientific_hypothesis"
+    """The answer needs a hypothesis no rule owns: how to scalarise, or what a black box computes."""
+
+
+@dataclass(frozen=True)
+class LlmConsult:
+    """The reason one LLM call was made: a trigger and the detail that names it for a reader.
+
+    ``to_dict`` is the ``trigger`` field of the proposal it caused, so the
+    reason is part of the trace, covered by the trace digest and replayed.
+    """
+
+    trigger: LlmTrigger
+    detail: str = ""
+
+    def to_dict(self) -> dict:
+        return {"trigger": LlmTrigger(self.trigger).value, "detail": self.detail}
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any] | None) -> "LlmConsult | None":
+        return None if data is None else cls(LlmTrigger(data["trigger"]), data.get("detail", ""))
+
+
 @dataclass(frozen=True)
 class Proposal:
     """What a planner returned: the raw, untrusted decision object, or the reason it could not produce one.
 
     ``tokens`` are the LLM tokens the proposal cost (0 for a rule-based planner).
+    ``trigger`` names why an adaptive run asked the model for this proposal;
+    ``None`` for every rule-path proposal and for the plain LLM planner, which
+    is asked for each of its proposals by design.
     """
 
     raw: Mapping[str, Any] | None
     tokens: int = 0
     error: str | None = None
+    trigger: LlmConsult | None = None
 
     def to_dict(self) -> dict:
         return {"raw": None if self.raw is None else to_plain(dict(self.raw)), "tokens": self.tokens,
-                "error": self.error}
+                "error": self.error, "trigger": None if self.trigger is None else self.trigger.to_dict()}
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "Proposal":
-        return cls(data["raw"], data["tokens"], data["error"])
+        return cls(data["raw"], data["tokens"], data["error"], LlmConsult.from_dict(data.get("trigger")))
 
 
 class FailureKind(str, Enum):
@@ -528,7 +565,7 @@ class VerificationRecord:
 
 @dataclass(frozen=True)
 class Trace:
-    """Everything a run did, in order, with the outcome. ``to_dict`` validates against ``agent-trace-1.2.json``.
+    """Everything a run did, in order, with the outcome. ``to_dict`` validates against ``agent-trace-1.3.json``.
 
     ``cancel`` is where a cancellation fired, ``None`` when none did.
     ``budget`` lists every place a limit cut the run short, whatever the
@@ -594,6 +631,8 @@ def upgrade_trace(data: Mapping[str, Any]) -> dict:
     A 1.0 or 1.1 trace has no ``outcome.budget``: it gets the events its own
     records show (``derive_budget``). A stage skipped for lack of
     evaluations left no record, so an old trace cannot show one.
+    A trace older than 1.3 has no ``trigger`` on its proposals: no older run
+    was adaptive, so every one of its proposals says ``None``.
     """
     trace = copy.deepcopy(dict(data))
     version = trace.get("schemaVersion")
@@ -603,8 +642,10 @@ def upgrade_trace(data: Mapping[str, Any]) -> dict:
     if version in ("1.0", "1.1"):
         events = derive_budget(trace["iterations"], trace["verifications"], trace["outcome"]["stop_reason"],
                                trace["usage"], trace["limits"])
-        trace["schemaVersion"] = TRACE_SCHEMA_VERSION
         trace["outcome"] = {**trace["outcome"], "budget": [e.to_dict() for e in events]}
+    if version != TRACE_SCHEMA_VERSION:
+        trace["schemaVersion"] = TRACE_SCHEMA_VERSION
+        trace["iterations"] = [{**it, "proposal": {**it["proposal"], "trigger": None}} for it in trace["iterations"]]
     return trace
 
 

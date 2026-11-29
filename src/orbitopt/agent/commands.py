@@ -11,17 +11,21 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from orbitopt.agent.providers import ChatProvider, make_provider
 from orbitopt.optimization import Budget, OptimizationProblem, ToolCall
 from orbitopt.optimization.commands import CommandError, error_dict, load_problem, read_json, verify_sealed_run
 from orbitopt.optimization.verification import RUN_FORMAT, VerificationClaim, claim_from_report
 
+if TYPE_CHECKING:  # the runtime is imported inside the commands, so the CLI starts without it
+    from orbitopt.agent.runtime import AdaptiveConfig
+
 PROVIDERS = ("mock", "env", "openai-compatible", "local", "replay")
 """``--provider`` values. ``env`` is the provider the ``LLM_*`` variables configure; ``replay`` serves a recorded
 cassette and calls no model."""
-PLANNERS = ("rule", "llm")
+PLANNERS = ("rule", "llm", "adaptive")
+"""``--planner`` values. ``adaptive`` (E14C-03) runs the rules and asks the model only on a trigger."""
 
 
 def build_provider(kind: str, *, model: str | None = None, base_url: str | None = None,
@@ -173,25 +177,32 @@ def claim_dict(claim: VerificationClaim | None) -> dict | None:
 
 
 def solve_file(problem_file: str | Path, output: str | Path, *, budget: Budget, seed: int = 0,
-               planner: str = "rule", provider: ChatProvider | None = None) -> dict:
+               planner: str = "rule", provider: ChatProvider | None = None,
+               adaptive: AdaptiveConfig | None = None) -> dict:
     """Run the agent loop on the problem at ``problem_file``, save the run directory at ``output``, and summarise.
 
     ``budget`` overrides the problem's own limits field by field. The ``llm``
-    planner asks ``provider``; the ``rule`` planner asks nothing. ``output``
+    planner asks ``provider`` every step; the ``adaptive`` planner asks it only
+    where a trigger fires, as ``adaptive`` configures (defaults when it is
+    given no config); the ``rule`` planner asks nothing. ``output``
     must not hold a run already. The summary's ``manifest_digest`` is what
     ``replay`` and ``verify`` take as the expected digest; keep it out of band.
     """
-    from orbitopt.agent.runtime import LLMPlanner, RuleBasedPlanner, save_run, solve
+    from orbitopt.agent.runtime import AdaptivePlanner, LLMPlanner, RuleBasedPlanner, save_run, solve
 
     if planner not in PLANNERS:
         raise CommandError(f"--planner must be one of {list(PLANNERS)}, not {planner!r}")
-    if (planner == "llm") != (provider is not None):
-        raise CommandError("--planner llm needs --provider, and only it takes one")
+    if (planner in ("llm", "adaptive")) != (provider is not None):
+        raise CommandError("--planner llm and --planner adaptive need --provider, and only they take one")
+    if adaptive is not None and planner != "adaptive":
+        raise CommandError("an adaptive trigger config goes with --planner adaptive")
     output = Path(output)
     if (output / "manifest.json").exists():
         raise CommandError(f"{output} already holds a run; choose a new directory")
     problem = load_problem(problem_file)
-    chosen = LLMPlanner(provider) if planner == "llm" else RuleBasedPlanner()
+    chosen = ({"llm": lambda: LLMPlanner(provider),
+               "adaptive": lambda: AdaptivePlanner(LLMPlanner(provider), config=adaptive),
+               "rule": RuleBasedPlanner}[planner])()
     outcome = solve(problem, planner=chosen, budget=budget, seed=seed, tools=tools_for(problem))
     digest = save_run(outcome, output)
     result = outcome.result
@@ -203,6 +214,8 @@ def solve_file(problem_file: str | Path, output: str | Path, *, budget: Budget, 
         "x": None if result is None else dict(result.x),
         "objective_values": None if result is None else dict(result.objective_values),
         "usage": asdict(outcome.trace.usage), "iterations": len(outcome.trace.iterations),
+        "llm_triggers": [r.proposal.trigger.to_dict() for r in outcome.trace.iterations
+                         if r.proposal.trigger is not None],
         "budget": [e.to_dict() for e in outcome.budget],
     }
 
