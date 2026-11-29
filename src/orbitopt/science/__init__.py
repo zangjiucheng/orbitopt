@@ -42,6 +42,15 @@ _PHYSICS_FEATURES = ("AsymptoticConvergenceConstraint", "ArmResult", "BoundConst
 """Re-exported lazily, like the surrogates: physics features import the surrogate layer they are scored with."""
 
 
+_UQ = ("CoverageMeasurement", "DEFAULT_COVERAGE_REPLICATES", "DEFAULT_COVERAGE_ROWS", "DISTRIBUTION_KINDS",
+       "IID_SAMPLER", "InputDistribution", "InputUncertainty", "MonteCarloEstimate", "QUANTILE_LEVELS",
+       "RankingAgreement", "SALTELLI_SAMPLER", "SobolIndices", "SurrogateEstimate", "SurrogateVarianceSplit",
+       "UQStudy", "UQ_STUDY_FORMAT", "UQ_STUDY_SCHEMA_VERSION", "case_model", "conform_rows", "measure_coverage",
+       "propagate_direct", "propagate_surrogate", "saltelli_matrices", "sample_rows", "sobol_sensitivity",
+       "surrogate_model", "truncated_normal_window", "uncertainty_for_case", "uniform_window", "uq_study")
+"""Re-exported lazily, like the surrogates: uncertainty quantification imports the surrogate layer it scores against."""
+
+
 def __getattr__(name: str):
     import importlib
 
@@ -51,11 +60,14 @@ def __getattr__(name: str):
     if name == "physics_features" or name in _PHYSICS_FEATURES:
         module = importlib.import_module(".physics_features", __name__)
         return module if name == "physics_features" else getattr(module, name)
+    if name == "uq" or name in _UQ:
+        module = importlib.import_module(".uq", __name__)
+        return module if name == "uq" else getattr(module, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__():
-    return sorted(__all__) + ["physics_features", "surrogates"]
+    return sorted(__all__) + ["physics_features", "surrogates", "uq"]
 
 __all__ = ["Agreement", "COMPUTE_KINDS", "ContractError", "ComputeMeasure",
            "Cost", "CostEstimate", "Evaluation", "ExperimentCase", "FidelityMismatchError", "GivenInput",
@@ -65,4 +77,4 @@ __all__ = ["Agreement", "COMPUTE_KINDS", "ContractError", "ComputeMeasure",
            "canonical_digest", "case", "list_cases", "check_domain", "check_reference", "coerce_input", "load_run",
            "parse_model", "parse_unit", "register", "run_experiment", "timed", "to_si", "validate_contract",
            "SurrogateFitError", "SurrogateError", "UnknownSurrogateError", "PhysicsFeatureError",
-           "UnknownFeatureSetError"] + list(_SURROGATES) + list(_PHYSICS_FEATURES)
+           "UnknownFeatureSetError"] + list(_SURROGATES) + list(_PHYSICS_FEATURES) + list(_UQ)

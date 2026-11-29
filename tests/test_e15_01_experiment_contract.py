@@ -17,7 +17,8 @@ import pytest
 import orbitopt.science as sci
 from orbitopt.agent.experiments import ArtifactStore, ArtifactError
 
-CASE_IDS = ("e15.heat-1d-steady", "e15.quadrature-sine", "e15.poisson-unit-square", "e15.surrogate-hohmann-dv")
+CASE_IDS = ("e15.heat-1d-steady", "e15.poisson-unit-square", "e15.quadrature-sine", "e15.surrogate-hohmann-dv",
+            "e15.ishigami")  # E15-07 added the Ishigami case; every registered case carries its own record
 
 
 @pytest.fixture()
@@ -27,7 +28,7 @@ def store(tmp_path):
 
 # ---------------------------------------------------------------- registration and independent references
 
-def test_all_four_cases_register_with_valid_contracts():
+def test_all_registered_cases_register_with_valid_contracts():
     assert {c.contract.model_id for c in sci.list_cases()} == set(CASE_IDS)
     for case in sci.list_cases():
         assert case.contract.validate() == []
