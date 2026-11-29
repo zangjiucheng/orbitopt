@@ -1,0 +1,483 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:499e236e399aa0319ba815ec360d06e26a2240d9c6bd2d55f4cdb97a14fe1623",
+ "faults": [],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--split",
+   "tuning",
+   "--kind",
+   "cells",
+   "--arm",
+   "E-rule"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-010",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T08:45:13Z"
+ },
+ "rows": [
+  {
+   "alarm": false,
+   "arm_id": "E-rule",
+   "artifact_digest": "sha256:5872c759dba1a041bb6eb385d3a62db441a43897acc83558a804ec61d527ee4e",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 4,
+    "preserved": 4
+   },
+   "hypervolume": null,
+   "instance_id": "lp-diet-d2",
+   "iterations": 2,
+   "llm_calls": 0,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 2.220446049250313e-16,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 21,
+   "n_evaluations_independent": 21,
+   "objective": 9.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:745d7a1fb296d47548846425db79c0bcaa4d8c6f9215f294df4caec2380e640d",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "orbitopt.agent.runtime.replay"
+   },
+   "replay_wall_clock_s": 0.027361417887732387,
+   "row_digest": "sha256:6ee923965abea53e787876c31de70605071025a7aeaa13a17d9e475ae7e0366d",
+   "seed": 1000,
+   "solvers": [
+    "scipy.highs"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "trace_digest": "1ca95c7942a434d3b89b3fed284e1033f0583f4849e33ea928cb38d38d0479a9",
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "passed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 10,
+   "verification_share": 0.05,
+   "verification_strategy": "kkt_certificate",
+   "verification_wall_s": 0.0020197720732539892,
+   "wall_clock_s": 0.04594696196727455,
+   "well_known": false,
+   "within_budget": true,
+   "x": [
+    2.9999999999999996,
+    1.0000000000000002
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "E-rule",
+   "artifact_digest": "sha256:cc75f81d34f94db536d56a25ce87aaab15caff33e65cdd65ae7bd7d0651b6682",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 4,
+    "preserved": 4
+   },
+   "hypervolume": null,
+   "instance_id": "lp-diet-d2",
+   "iterations": 2,
+   "llm_calls": 0,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 2.220446049250313e-16,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 21,
+   "n_evaluations_independent": 21,
+   "objective": 9.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:745d7a1fb296d47548846425db79c0bcaa4d8c6f9215f294df4caec2380e640d",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "orbitopt.agent.runtime.replay"
+   },
+   "replay_wall_clock_s": 0.025700812926515937,
+   "row_digest": "sha256:89f2f995c6cf99b77937a0d68bb40824ea66834b9034c2aabd38b52dcf738f1c",
+   "seed": 1001,
+   "solvers": [
+    "scipy.highs"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "trace_digest": "4a8106f034539cec93083c5df969215c700d14e70a87872ad0d0b27ccedfde5e",
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "passed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 10,
+   "verification_share": 0.05,
+   "verification_strategy": "kkt_certificate",
+   "verification_wall_s": 0.0018573689740151167,
+   "wall_clock_s": 0.03610595897771418,
+   "well_known": false,
+   "within_budget": true,
+   "x": [
+    2.9999999999999996,
+    1.0000000000000002
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "E-rule",
+   "artifact_digest": "sha256:c75358cda3a294595bd6d90e38b5f1d2f520f00f97a51f37a65a540819ba0819",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 4,
+    "preserved": 4
+   },
+   "hypervolume": null,
+   "instance_id": "lp-diet-d2",
+   "iterations": 2,
+   "llm_calls": 0,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 2.220446049250313e-16,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 21,
+   "n_evaluations_independent": 21,
+   "objective": 9.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:745d7a1fb296d47548846425db79c0bcaa4d8c6f9215f294df4caec2380e640d",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "orbitopt.agent.runtime.replay"
+   },
+   "replay_wall_clock_s": 0.021486514946445823,
+   "row_digest": "sha256:badc9de5378ff0aa6cc73dc0bbaf07052ed1b612050bbf0c44fe1d48b2343351",
+   "seed": 1002,
+   "solvers": [
+    "scipy.highs"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "trace_digest": "8279ec7ee4212192a62098fe7318cefa252cd40965193caf7b75962fc42d5eed",
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "passed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 10,
+   "verification_share": 0.05,
+   "verification_strategy": "kkt_certificate",
+   "verification_wall_s": 0.001671385020017624,
+   "wall_clock_s": 0.026766324881464243,
+   "well_known": false,
+   "within_budget": true,
+   "x": [
+    2.9999999999999996,
+    1.0000000000000002
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "E-rule",
+   "artifact_digest": "sha256:37eeecdafd711b8ff98b20073058fb041e371e438690a78f590cca739b9fc1b7",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 4,
+    "preserved": 4
+   },
+   "hypervolume": null,
+   "instance_id": "lp-diet-d2",
+   "iterations": 2,
+   "llm_calls": 0,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 2.220446049250313e-16,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 21,
+   "n_evaluations_independent": 21,
+   "objective": 9.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:745d7a1fb296d47548846425db79c0bcaa4d8c6f9215f294df4caec2380e640d",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "orbitopt.agent.runtime.replay"
+   },
+   "replay_wall_clock_s": 0.025968108093366027,
+   "row_digest": "sha256:fbbcb701512269caf1bd89b51a59045cf8ddf139a266892bc26bbb2d0796901e",
+   "seed": 1003,
+   "solvers": [
+    "scipy.highs"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "trace_digest": "194f8b0bf1d33dbaf9e3889ecb8b6b2e3d93692fe2f2131e07a431bf6ea05cbc",
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "passed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 10,
+   "verification_share": 0.05,
+   "verification_strategy": "kkt_certificate",
+   "verification_wall_s": 0.002521421993151307,
+   "wall_clock_s": 0.03526958008296788,
+   "well_known": false,
+   "within_budget": true,
+   "x": [
+    2.9999999999999996,
+    1.0000000000000002
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "E-rule",
+   "artifact_digest": "sha256:9f03c4577e218f5e3076b79addf9d4efb10163ced75f9278f914566183c7f60a",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 4,
+    "preserved": 4
+   },
+   "hypervolume": null,
+   "instance_id": "lp-diet-d2",
+   "iterations": 2,
+   "llm_calls": 0,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 2.220446049250313e-16,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 21,
+   "n_evaluations_independent": 21,
+   "objective": 9.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:745d7a1fb296d47548846425db79c0bcaa4d8c6f9215f294df4caec2380e640d",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "orbitopt.agent.runtime.replay"
+   },
+   "replay_wall_clock_s": 0.032242969144135714,
+   "row_digest": "sha256:31aa2a0e5317f729996543af32a42dcf6c699f892a200b165fd665e952f71bc0",
+   "seed": 1004,
+   "solvers": [
+    "scipy.highs"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "trace_digest": "dd09d8f187bf78c069d539178ae359b378061b79d2c8c6922dfe88d0ab063b5b",
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "passed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 10,
+   "verification_share": 0.05,
+   "verification_strategy": "kkt_certificate",
+   "verification_wall_s": 0.00237039802595973,
+   "wall_clock_s": 0.04727391991764307,
+   "well_known": false,
+   "within_budget": true,
+   "x": [
+    2.9999999999999996,
+    1.0000000000000002
+   ]
+  }
+ ],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": "E-rule",
+  "family": "linear_program",
+  "id": "cells.tuning.E-rule.linear_program",
+  "instances": [
+   "lp-diet-d2"
+  ],
+  "kind": "cells",
+  "seeds": [
+   1000,
+   1001,
+   1002,
+   1003,
+   1004
+  ],
+  "split": "tuning"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 7.832208392908797
+}

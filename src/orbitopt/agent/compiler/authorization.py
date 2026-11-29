@@ -10,10 +10,15 @@ None of this asks the model. Three checks:
   (``>= 1``, ``at most 26``, ``between -5 and 10``, ``[0, 1]``, ``0 <= x``,
   "nonnegative", and Chinese equivalents) and the check requires each number
   to reappear in the compiled problem with a compatible direction, or in an
-  assumption the model wrote. It is a number-presence check: it does not know
-  which quantity a number belongs to, so a coincidental equal number elsewhere
-  satisfies it, and constraints stated without a comparator phrase ("plant 1
-  has 4 hours") are not extracted at all. See ``docs/agent/compiler.md``.
+  assumption the model wrote. When the bound names its quantity (``x <= 10``,
+  ``x at most 10``, ``0 <= x``, ``x in [0, 1]``) the statement carries that
+  variable binding, and coverage by a problem number then needs the covering
+  item to bind to the same variable: ``x <= 10, y <= 20`` compiled as
+  ``x <= 20, y <= 10`` is reported uncovered even though every number is
+  present. A statement whose quantity the extractor cannot identify (no
+  adjacent identifier, or a bound stated without a comparator phrase like
+  "plant 1 has 4 hours") falls back to the number-presence check. See
+  ``docs/agent/compiler.md``.
 * ``authorization_violations`` compares a revised problem with its base item
   by item (locked constraints, user objectives, every variable domain, every
   parameter) and allows a change only when the model listed it in
@@ -29,7 +34,8 @@ import re
 from dataclasses import dataclass
 from typing import Literal, Sequence
 
-from orbitopt.optimization import Expression, OptimizationProblem, ToolCall, UnitError, canonical_digest, parse_unit
+from orbitopt.optimization import (RESERVED_NAMES, Expression, OptimizationProblem, ToolCall, UnitError,
+                                   canonical_digest, parse_unit)
 
 from .outcome import Violation
 from .schema import AuthorizedChange
@@ -115,6 +121,57 @@ _INTERVALS = (
 )
 
 
+_FILLER = r"(?:(?:is|are|be|been|must|shall|should|need|needs|to|of|in|has|have|was|must\s+be)\s+)*"
+_STOPWORD = frozenset(
+    ("is", "are", "be", "been", "must", "shall", "should", "need", "needs", "to", "of", "in", "has", "have",
+     "was", "it", "its", "the", "a", "an", "and", "or", "not", "no", "at", "than", "equal", "equals", "exactly"))
+_INTERVAL_OWNER = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*(?:in|within|between|from|取值范围|取值|范围)?\s*$",
+                             re.IGNORECASE)
+
+
+def _binding_before(text: str, start: int) -> str | None:
+    """The identifier a bound at ``start`` states the range of: ``x`` in "x <= 10" and "x 不超过 10".
+
+    The identifier must sit directly before the comparator, with at most filler words between;
+    a reserved function name or grammar word never binds. An identifier the problem does not
+    declare simply falls back to the number-presence check, so an over-eager read can never
+    reject a correct formulation, only weaken the check.
+    """
+    tail = text[max(0, start - 40):start]
+    m = re.search(rf"([A-Za-z_][A-Za-z0-9_]*)\s*(?:\[[^\]\n]{{0,8}}\])?\s*{_FILLER}(?:[\u4e00-\u9fff]{{0,6}})?\s*$",
+                  tail)
+    if m is None:
+        return None
+    name = m.group(1)
+    return None if name in _STOPWORD or name.casefold() in _STOPWORD or name in RESERVED_NAMES else name
+
+
+def _binding_after(text: str, end: int) -> str | None:
+    """The identifier a reversed bound bounds: ``x`` in "0 <= x"."""
+    m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*)", text[end:end + 40])
+    if m is None or m.group(1) in _STOPWORD or m.group(1) in RESERVED_NAMES:
+        return None
+    return m.group(1)
+
+
+def _expr_variables(expr: Expression | ToolCall) -> tuple[str, ...]:
+    """The names an item's expression references: the variables it is about.
+
+    Function and comprehension names do not count; a ``ToolCall`` references variables
+    through the expressions in its arguments.
+    """
+    sources = list(expr.args.values()) if isinstance(expr, ToolCall) else [expr.source]
+    names: set[str] = set()
+    for source in sources:
+        try:
+            tree = ast.parse(source.strip(), mode="eval")
+        except SyntaxError:
+            continue
+        names |= {node.id for node in ast.walk(tree)
+                  if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id not in RESERVED_NAMES}
+    return tuple(sorted(names))
+
+
 @dataclass(frozen=True)
 class PromptText:
     """The problem owner's words, and attached material that may inform but never authorise."""
@@ -132,13 +189,18 @@ def split_prompt(prompt: str, attachments: Sequence[str] = ()) -> PromptText:
 
 @dataclass(frozen=True)
 class Statement:
-    """A numeric bound found in the owner's text: ``direction value unit`` and where it was found."""
+    """A numeric bound found in the owner's text: ``direction value unit`` and where it was found.
+
+    ``variable`` is the quantity the bound is about when the text names one next to the
+    comparator (``x <= 10``, ``0 <= x``, ``x in [0, 1]``); ``None`` when it does not.
+    """
 
     direction: Direction
     value: float
     unit: str | None
     span: tuple[int, int]
     text: str
+    variable: str | None = None
 
 
 def _unit_after(text: str, end: int) -> tuple[str | None, int]:
@@ -159,12 +221,13 @@ def _unit_after(text: str, end: int) -> tuple[str | None, int]:
 
 
 def extract_statements(text: str) -> list[Statement]:
-    """Every numeric bound the patterns find in ``text``, in order of position."""
+    """Every numeric bound the patterns find in ``text``, in order of position, each with its quantity."""
     found: list[Statement] = []
 
     def add(direction, number, start, end):
         unit, stop = _unit_after(text, end)
-        found.append(Statement(direction, _value(number), unit, (start, stop), text[start:stop].strip()))
+        found.append(Statement(direction, _value(number), unit, (start, stop), text[start:stop].strip(),
+                               _binding_before(text, start)))
 
     for pattern, direction in _COMPARATORS:
         for m in pattern.finditer(text):
@@ -172,16 +235,19 @@ def extract_statements(text: str) -> list[Statement]:
     for m in _REVERSED.finditer(text):
         direction = ">=" if m.group("cmp") in ("<=", "\u2264", "<") else "<="
         found.append(Statement(direction, float(m.group("num")), None, (m.start("num"), m.end()),
-                               text[m.start("num"):m.end()]))
+                               text[m.start("num"):m.end()], _binding_after(text, m.end("cmp"))))
     for pattern in _INTERVALS:
         for m in pattern.finditer(text):
             unit, stop = _unit_after(text, m.end("hi"))
             stop = stop if unit else m.end()
+            owner = _INTERVAL_OWNER.search(text[max(0, m.start() - 40):m.start()])
+            variable = (owner.group(1) if owner is not None and owner.group(1) not in _STOPWORD
+                        and owner.group(1) not in RESERVED_NAMES else None)
             for direction, group in ((">=", "lo"), ("<=", "hi")):
                 found.append(Statement(direction, float(m.group(group)), unit, (m.start(), stop),
-                                       text[m.start():stop]))
+                                       text[m.start():stop], variable))
     for m in _NONNEGATIVE.finditer(text):
-        found.append(Statement(">=", 0.0, None, m.span(), m.group(0)))
+        found.append(Statement(">=", 0.0, None, m.span(), m.group(0), _binding_before(text, m.start())))
     unique = {(s.direction, s.value, s.unit, s.span): s for s in found}
     return sorted(unique.values(), key=lambda s: (s.span, s.direction))
 
@@ -229,24 +295,27 @@ class _Number:
     direction: str  # ">=", "<=", "==", or "any"
     value: float
     unit: str | None
+    vars: tuple[str, ...] = ()  # variables the carrying item references; empty binds nothing
 
 
 def _problem_numbers(problem: OptimizationProblem) -> list[_Number]:
     out = []
     for v in problem.variables:
         if v.kind == "binary":
-            out += [_Number(">=", 0.0, v.unit), _Number("<=", 1.0, v.unit)]
-        out += [_Number(side, bound, v.unit) for side, bound in ((">=", v.lower), ("<=", v.upper))
+            out += [_Number(">=", 0.0, v.unit, (v.name,)), _Number("<=", 1.0, v.unit, (v.name,))]
+        out += [_Number(side, bound, v.unit, (v.name,)) for side, bound in ((">=", v.lower), ("<=", v.upper))
                 if bound is not None]
-        out += [_Number("any", c, v.unit) for c in v.choices]
+        out += [_Number("any", c, v.unit, (v.name,)) for c in v.choices]
     out += [_Number("any", p.value, p.unit) for p in problem.parameters]
     for item in (*problem.objectives, *problem.constraints):
         expr = item.expression
+        names = _expr_variables(expr)
         sources = list(expr.args.values()) if isinstance(expr, ToolCall) else [expr.source]
-        out += [_Number("any", lit, None) for src in sources for lit in _literals(src)]
+        out += [_Number("any", lit, None, names) for src in sources for lit in _literals(src)]
         if isinstance(expr, ToolCall):
-            out += [_Number("any", float(value), None) for value in _constant_numbers(expr.constants.values())]
-    out += [_Number(c.sense, c.rhs, c.unit) for c in problem.constraints]
+            out += [_Number("any", float(value), None, names)
+                    for value in _constant_numbers(expr.constants.values())]
+    out += [_Number(c.sense, c.rhs, c.unit, _expr_variables(c.expression)) for c in problem.constraints]
     return out
 
 
@@ -278,14 +347,21 @@ def uncovered_statements(statements: Sequence[Statement], problem: OptimizationP
     a number in one of ``explanations`` (assumption texts), or by lying
     inside one of ``authorized_quotes`` (the user describing a change).
     When the statement has a unit and the compiled item a unit of the same
-    dimension, the comparison is in that item's unit.
+    dimension, the comparison is in that item's unit. When the statement names
+    a quantity the compiled problem declares (``x <= 10``), only numbers bound
+    to that quantity can cover it, so a swapped binding (x ≤ 10, y ≤ 20 compiled
+    as x ≤ 20, y ≤ 10) is reported uncovered; an unnamed or undeclared binding
+    falls back to plain number presence, so a rename cannot cause a false rejection.
     """
     numbers = _problem_numbers(problem)
+    declared = {v.name for v in problem.variables}
     explained = [n for text in explanations for n in _numbers(text)]
     quotes = [_normalise(q) for q in authorized_quotes]
     missing = []
     for st in statements:
-        if any(_covers(n, st) for n in numbers) or any(_close(abs(e), abs(st.value)) for e in explained):
+        bound = st.variable if st.variable in declared else None
+        pool = [n for n in numbers if bound in n.vars] if bound is not None else numbers
+        if any(_covers(n, st) for n in pool) or any(_close(abs(e), abs(st.value)) for e in explained):
             continue
         if any(_normalise(st.text) in q for q in quotes):
             continue

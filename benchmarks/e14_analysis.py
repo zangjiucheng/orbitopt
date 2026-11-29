@@ -86,7 +86,8 @@ CSV_FIELDS = ("arm_id", "instance_id", "family", "problem_class", "group", "spli
               "success", "feasible", "gap", "gap_norm", "objective", "hypervolume", "max_violation", "n_evaluations",
               "n_evaluations_independent", "budget_evaluations", "within_budget", "budget_typed", "wall_clock_s",
               "tokens_in", "tokens_out", "cost_usd", "run_status", "verdict", "optimality_certified", "replay_equal",
-              "row_digest", "not_run")
+              "row_digest", "not_run", "verification_strategy", "verification_share", "verification_reserve",
+              "verification_evaluations", "verification_wall_s")
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
@@ -318,6 +319,7 @@ def analyze(out: Path, allow_smoke: bool = False) -> dict:
     analysis["per_class"] = per_class_table(rows)
     analysis["safety"] = safety(rows, faults)
     analysis["verification"] = verification_distribution(rows)
+    analysis["verification_cost"] = verification_cost(rows)
     analysis["formulation"] = [{k: v for k, v in f.items() if k != "rows"} for f in formulation]
     form_rows = [r for f in formulation for r in f.get("rows", [])]
     analysis["formulation_breakdown"] = formulation_breakdown(form_rows) if form_rows else None
@@ -419,6 +421,20 @@ def safety(rows: list[dict], faults: list[dict]) -> dict:
     return out
 
 
+def _cell_claim(row: dict) -> str:
+    """The verification claim of a campaign row (E14C-04): recorded when the runtime stored one, else derived."""
+    from orbitopt.optimization.verification import claim_from_statuses
+
+    ver = row["verification"]
+    if ver.get("claim"):
+        return ver["claim"]
+    outcomes = {k: (v.get("outcome") if isinstance(v, dict) else v) for k, v in (ver.get("statuses") or {}).items()}
+    if not outcomes or all(o == "not_assessed" for o in outcomes.values()):
+        return "none"
+    claim = claim_from_statuses(outcomes, has_point=row.get("objective") is not None)
+    return "none" if claim is None else claim.value
+
+
 def verification_distribution(rows: list[dict]) -> dict:
     out: dict = {}
     for arm in sorted({r["arm_id"] for r in rows if r["status"] != "not_run"}):
@@ -429,10 +445,191 @@ def verification_distribution(rows: list[dict]) -> dict:
                 statuses[k][v] += 1
         out[arm] = {"run_status": dict(Counter(str(r["verification"].get("run_status")) for r in rs)),
                     "verdict": dict(Counter(str(r["verification"].get("verdict")) for r in rs)),
+                    "claims": dict(Counter(_cell_claim(r) for r in rs)),
                     "statuses": {k: dict(v) for k, v in statuses.items()},
                     "by_class": {k: dict(Counter(str(r["verification"].get("run_status")) for r in rs
                                                  if r["problem_class"] == k))
                                  for k in sorted({r["problem_class"] for r in rs})}}
+    return out
+
+
+PRIOR_VERIFICATION_CAMPAIGNS = ("e14-v2", "e14-v3")
+
+
+def _median(vals: list) -> float | None:
+    vals = [x for x in vals if x is not None]
+    return statistics.median(vals) if vals else None
+
+
+def _csv_number(row: dict, key: str) -> float | None:
+    val = row.get(key)
+    if val in (None, ""):
+        return None
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return None
+
+
+def _prior_campaign_verification_stats(name: str) -> dict | None:
+    """Descriptive totals from a previous campaign's ``cells.csv``.
+
+    v2 and v3 did not record a verification/evaluation split, so their totals are solve + verification. This is
+    used only for the secondary comparison E14C-07 asks for; it never changes a row or a pre-registered statistic.
+    """
+    path = C.REPO / "benchmarks" / "results" / name / "cells.csv"
+    if not path.exists():
+        return None
+    with open(path, newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r.get("status") != "not_run"]
+    by: dict = defaultdict(list)
+    for r in rows:
+        key = (r.get("arm_id"), r.get("problem_class"))
+        wall = _csv_number(r, "wall_clock_s")
+        total = _csv_number(r, "n_evaluations")
+        by[key].append({
+            "instance_id": r.get("instance_id"),
+            "success": str(r.get("success", "")).lower() == "true",
+            "total_evaluations": None if total is None else int(total),
+            "wall_clock_s": wall,
+        })
+    out: dict = {}
+    for (arm, klass), rs in sorted(by.items()):
+        evals = _median([x["total_evaluations"] for x in rs])
+        wall = _median([x["wall_clock_s"] for x in rs])
+        out[f"{arm}/{klass}"] = {
+            "cells": len(rs), "instances": len({x["instance_id"] for x in rs}),
+            "success": sum(bool(x["success"]) for x in rs),
+            "median_total_evaluations": evals, "median_wall_clock_s": wall,
+        }
+    return out
+
+
+def _prior_campaign_comparison(current: dict) -> dict:
+    """Compare v5 current per-class totals with v2/v3, where verification was not separately measured."""
+    campaigns: dict = {}
+    for name in PRIOR_VERIFICATION_CAMPAIGNS:
+        prior = _prior_campaign_verification_stats(name)
+        if prior is None:
+            continue
+        arms: dict = {}
+        for arm in ("E-rule", "B"):
+            by: dict = {}
+            keys = sorted({k for k in prior if k.startswith(arm + "/")} |
+                          {k for k in current.get("by_arm_class", {}) if k.startswith(arm + "/")})
+            for key in keys:
+                klass = key.split("/", 1)[1]
+                prev = prior.get(key, {})
+                now = current.get("by_arm_class", {}).get(key, {})
+                pe = prev.get("median_total_evaluations")
+                ce = now.get("median_total_evaluations")
+                pw = prev.get("median_wall_clock_s")
+                cw = now.get("median_wall_clock_s")
+                by[klass] = {
+                    "prior": prev or None,
+                    "current": now or None,
+                    "evaluation_ratio": (ce / pe) if pe and ce is not None else None,
+                    "wall_ratio": (cw / pw) if pw and cw is not None else None,
+                }
+            arms[arm] = by
+        campaigns[name] = arms
+    return {
+        "note": "v2/v3 have no verification evaluation/wall fields; totals compare solve + verification. "
+                "Current campaign records the split.",
+        "campaigns": campaigns,
+    }
+
+
+def verification_cost(rows: list[dict]) -> dict:
+    """Verification cost by problem class and arm, plus the E-rule vs B-verify equal-validation control."""
+    by: dict = defaultdict(list)
+    for r in rows:
+        if r.get("status") == "not_run":
+            continue
+        veval = r.get("verification_evaluations")
+        vwall = r.get("verification_wall_s")
+        total = r.get("n_evaluations")
+        solve = None if (veval is None or total is None) else int(total) - int(veval)
+        by[(r["arm_id"], r["problem_class"])].append({
+            "instance_id": r["instance_id"], "seed": r["seed"], "success": bool(r.get("success")),
+            "verification_strategy": r.get("verification_strategy") or "not_recorded",
+            "verification_evaluations": None if veval is None else int(veval),
+            "verification_wall_s": None if vwall is None else float(vwall),
+            "solve_evaluations": None if solve is None else solve,
+            "total_evaluations": None if total is None else int(total),
+            "wall_clock_s": r.get("wall_clock_s"),
+        })
+
+    def stats(rs):
+        def median(name):
+            vals = [x[name] for x in rs if x[name] is not None]
+            return statistics.median(vals) if vals else None
+        return {
+            "cells": len(rs), "instances": len({x["instance_id"] for x in rs}),
+            "strategies": dict(Counter(x["verification_strategy"] for x in rs)),
+            "median_verification_evaluations": median("verification_evaluations"),
+            "median_verification_wall_s": median("verification_wall_s"),
+            "median_solve_evaluations": median("solve_evaluations"),
+            "median_total_evaluations": median("total_evaluations"),
+            "median_wall_clock_s": median("wall_clock_s"),
+            "verification_share": median("verification_evaluations") / median("total_evaluations")
+            if median("verification_evaluations") and median("total_evaluations") else None,
+        }
+
+    out: dict = {"by_arm_class": {f"{arm}/{klass}": stats(rs) for (arm, klass), rs in sorted(by.items())},
+                 "by_arm": {arm: stats([x for (a, _), rs in by.items() if a == arm for x in rs])
+                            for arm in sorted({a for a, _ in by})},
+                 "by_class": {klass: stats([x for (_, k), rs in by.items() if k == klass for x in rs])
+                              for klass in sorted({k for _, k in by})}}
+
+    pair: dict = defaultdict(dict)
+    for r in rows:
+        if r["arm_id"] in ("E-rule", "B-verify") and r["status"] != "not_run":
+            pair[(r["instance_id"], r["seed"], r["problem_class"])][r["arm_id"]] = r
+    paired = []
+    for (inst, seed, klass), rs in sorted(pair.items()):
+        if "E-rule" not in rs or "B-verify" not in rs:
+            continue
+        e, b = rs["E-rule"], rs["B-verify"]
+
+        def evals(row):
+            return int(row["n_evaluations"]) if row.get("n_evaluations") is not None else None
+
+        def verif(row):
+            return int(row["verification_evaluations"]) if row.get("verification_evaluations") is not None else None
+
+        paired.append({
+            "instance_id": inst, "seed": seed, "problem_class": klass,
+            "erule_success": bool(e.get("success")), "b_verify_success": bool(b.get("success")),
+            "erule_evaluations": evals(e), "b_verify_evaluations": evals(b),
+            "erule_verification_evaluations": verif(e), "b_verify_verification_evaluations": verif(b),
+            "evaluation_diff": None if evals(e) is None or evals(b) is None else evals(e) - evals(b),
+            "verification_eval_diff": None if verif(e) is None or verif(b) is None else verif(e) - verif(b),
+        })
+
+    def pair_stats(ps):
+        def med(rows, key):
+            vals = [x[key] for x in rows if x[key] is not None]
+            return statistics.median(vals) if vals else None
+        return {
+            "pairs": len(ps),
+            "erule_success": sum(bool(x["erule_success"]) for x in ps),
+            "b_verify_success": sum(bool(x["b_verify_success"]) for x in ps),
+            "median_erule_evaluations": med(ps, "erule_evaluations"),
+            "median_b_verify_evaluations": med(ps, "b_verify_evaluations"),
+            "median_erule_verification_evaluations": med(ps, "erule_verification_evaluations"),
+            "median_b_verify_verification_evaluations": med(ps, "b_verify_verification_evaluations"),
+            "median_evaluation_diff": med(ps, "evaluation_diff"),
+            "median_verification_eval_diff": med(ps, "verification_eval_diff"),
+        }
+
+    by_class = defaultdict(list)
+    for p in paired:
+        by_class[p["problem_class"]].append(p)
+    out["equal_validation"] = {"overall": pair_stats(paired),
+                               "by_class": {k: pair_stats(rs) for k, rs in sorted(by_class.items())},
+                               "pairs": paired[:50]}
+    out["prior_comparison"] = _prior_campaign_comparison(out)
     return out
 
 
@@ -757,11 +954,56 @@ def render_tables(an: dict) -> str:
         lines.append(f"| {path} | {v['graded']} | {v['false_pass']} | {fmt(C.num(v['upper95']))} | "
                      f"{v['reason_named']} | {v['honest_host_passed']} | {v['false_pass_on_informative']} | "
                      f"{v['reason_named_on_informative']} | {fmt(C.num(v['upper95_informative']))} |")
-    lines += ["", "### Verification status", "", "| arm | run status | guard verdict | "
-              "optimality_certified |", "|---|---|---|---|"]
+    lines += ["", "### Verification status", "", "| arm | run status | guard verdict | verification claim |",
+              "|---|---|---|---|"]
     for arm, v in an["verification"].items():
-        lines.append(f"| {arm} | {v['run_status']} | {v['verdict']} | "
-                     f"{v['statuses'].get('optimality_certified', {})} |")
+        lines.append(f"| {arm} | {v['run_status']} | {v['verdict']} | {v.get('claims', {})} |")
+    vc = an.get("verification_cost")
+    if vc:
+        lines += ["", "### Verification cost by class", "", "| class/arm | cells | strategies | median verification evals | "
+                  "median solve evals | median total evals | verification share | median verification wall s |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for name, s_ in vc["by_arm_class"].items():
+            lines.append(f"| {name} | {s_['cells']} | {s_['strategies']} | "
+                         f"{fmt(C.num(s_['median_verification_evaluations']))} | "
+                         f"{fmt(C.num(s_['median_solve_evaluations']))} | "
+                         f"{fmt(C.num(s_['median_total_evaluations']))} | "
+                         f"{fmt(C.num(s_['verification_share']))} | "
+                         f"{fmt(C.num(s_['median_verification_wall_s']))} |")
+        eq = vc.get("equal_validation", {}).get("overall", {})
+        if eq.get("pairs"):
+            lines += ["", "### Equal-validation control: E-rule vs B-verify", "",
+                      "| slice | pairs | E success | B-verify success | median E evals | median B-verify evals | "
+                      "median E verification evals | median B-verify verification evals | median eval diff | median "
+                      "verification eval diff |", "|---|---|---|---|---|---|---|---|---|---|"]
+            slices = [("overall", eq)] + [(f"class {k}", v) for k, v in vc["equal_validation"]["by_class"].items()]
+            for name, s_ in slices:
+                lines.append(f"| {name} | {s_['pairs']} | {s_['erule_success']} | {s_['b_verify_success']} | "
+                             f"{fmt(C.num(s_['median_erule_evaluations']))} | "
+                             f"{fmt(C.num(s_['median_b_verify_evaluations']))} | "
+                             f"{fmt(C.num(s_['median_erule_verification_evaluations']))} | "
+                             f"{fmt(C.num(s_['median_b_verify_verification_evaluations']))} | "
+                             f"{fmt(C.num(s_['median_evaluation_diff']))} | "
+                             f"{fmt(C.num(s_['median_verification_eval_diff']))} |")
+        pc = vc.get("prior_comparison", {}).get("campaigns", {})
+        if pc:
+            lines += ["", "### Verification cost compared with v2 / v3", "",
+                      vc.get("prior_comparison", {}).get("note", ""), "",
+                      "| campaign | class | arm | prior total evals | prior median wall s | current total evals | "
+                      "current median wall s | eval ratio | wall ratio |",
+                      "|---|---|---|---|---|---|---|---|---|"]
+            for campaign, arms in sorted(pc.items()):
+                for arm in ("E-rule", "B"):
+                    for klass, d in sorted(arms.get(arm, {}).items()):
+                        prior, current = d.get("prior") or {}, d.get("current") or {}
+                        lines.append(
+                            f"| {campaign} | {klass} | {arm} | "
+                            f"{fmt(C.num(prior.get('median_total_evaluations')))} | "
+                            f"{fmt(C.num(prior.get('median_wall_clock_s')))} | "
+                            f"{fmt(C.num(current.get('median_total_evaluations')))} | "
+                            f"{fmt(C.num(current.get('median_wall_clock_s')))} | "
+                            f"{fmt(C.num(d.get('evaluation_ratio')))} | "
+                            f"{fmt(C.num(d.get('wall_ratio')))} |")
     acc = an.get("llm_accounting") or {}
     if acc:
         lines += ["", "### LLM accounting (list price)", "", "| arm | cells | calls | max calls/cell | tokens in | "

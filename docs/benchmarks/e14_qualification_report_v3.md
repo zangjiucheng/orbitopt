@@ -560,3 +560,30 @@ commit (the shipped tree predates it):
 ```bash
 PYTHONPATH=src python benchmarks/e14_analysis.py --llm-latency ../out > ../out/llm_latency.jsonl
 ```
+
+## 16. Verification status semantics (E14C-04 re-annotation)
+
+This campaign recorded `run_status` as one of `verified`, `unverified_best`,
+`budget_exhausted`, or blank. The word `verified` conflated two different things:
+a run whose `optimality_certified` status *passed* certified global optimality,
+and every other verified run certified only feasibility plus independent
+agreement. On a non-convex problem an independent check agreeing with a feasible
+point is the common case, not a global certificate — the 3 wrong `rastrigin-d10-shifted`
+answers in section 9 are exactly this: feasible, independently agreed, far from optimal.
+
+`benchmarks/reannotate_e14_verification_semantics.py` re-labels every committed
+campaign with the five verification claims of `orbitopt.optimization.verification`
+without touching `cells.csv`. It writes `verification_semantics.csv` beside each
+`cells.csv`, adding `claim`, `claim_label`, and `claim_basis`. For v3 the split is:
+
+| claim | rows | reading |
+|---|---|---|
+| Global Optimality Certified | 40 | guard `optimality_certified=passed` |
+| Independent Agreement | 348 | verified, `optimality_certified=not_assessed` — global optimality NOT claimed |
+| Feasibility Verified | 1112 | feasible point re-evaluated by the campaign; no optimality check |
+| (none) | 240 | no feasible point returned |
+
+So of the 388 v3 rows once labelled `verified`, only 40 carry a global
+certificate; the other 348 — including the three wrong E-LLM answers — support
+only Independent Agreement. No `VERIFIED` word on its own should be read as
+"globally optimal" anywhere in this report.

@@ -19,13 +19,13 @@ import random
 from dataclasses import dataclass
 from typing import Iterable, Protocol, Sequence
 
-from orbitopt.agent.providers import ChatProvider, Message, ProviderError, StructuredOutputError
+from orbitopt.agent.providers import BudgetExceededError, ChatProvider, Message, ProviderError, StructuredOutputError
 from orbitopt.optimization import OptimizationProblem
 from orbitopt.optimization.classify import ProblemStructure
 from orbitopt.optimization.solvers import OptionSpec, SolverCapability
 
 from .diagnostics import CERTIFIED_CLASSES, PROVABLY_CONVEX, feasible, loosened
-from .model import BudgetUse, IterationRecord, Proposal, RecordKind, Remedy
+from .model import BudgetUse, IterationRecord, LlmConsult, Proposal, RecordKind, Remedy
 
 
 class PlannerUnavailable(Exception):
@@ -36,10 +36,14 @@ class PlannerUnavailable(Exception):
 class PlannerState:
     """What a planner sees before each proposal.
 
-    ``solvers`` are the solvers it may name, most specialised first, without
+    ``problem`` is the problem asked, ``structure`` what ``classify`` made of
+    it, ``solvers`` the solvers it may name, most specialised first, without
     those the run has excluded for a dishonest report or a crash.
     ``remaining.evaluations`` is what one decision may still spend.
     ``incumbent`` is the best record whose point the guard found feasible.
+    ``consult`` is why an adaptive planner is asking a language model for this
+    one proposal (E14C-03); ``None`` when the ask needs no reason, as for the
+    plain ``LLMPlanner``, which is asked for every proposal by design.
     """
 
     problem: OptimizationProblem
@@ -49,6 +53,7 @@ class PlannerState:
     incumbent: IterationRecord | None
     remaining: BudgetUse
     seed: int
+    consult: LlmConsult | None = None
 
     @property
     def solves(self) -> tuple[IterationRecord, ...]:
@@ -295,7 +300,8 @@ class LLMPlanner:
     ranges, the remaining budget (no wall clock, so a recorded cassette
     replays) and a summary of every earlier iteration. A reply that fails the
     schema twice becomes a malformed proposal, which the runtime records as a
-    violation. Any other provider failure raises ``PlannerUnavailable``.
+    violation. A budget refusal passes through for the loop to stop on; any other provider failure raises
+    ``PlannerUnavailable``.
     ``provider`` is the chat provider's ``name`` and ``model`` its model.
     """
 
@@ -316,13 +322,20 @@ class LLMPlanner:
                 temperature=self.temperature, seed=state.seed)
         except StructuredOutputError as exc:
             return Proposal(None, exc.usage.total, f"structured output failed: {'; '.join(exc.errors[:3])}")
+        except BudgetExceededError:
+            raise  # a budget refusal is a stop reason, not a planner failure
         except ProviderError as exc:
             raise PlannerUnavailable(f"{type(exc).__name__}: {exc}") from exc
         return Proposal(response.parsed, response.usage.total)
 
 
 def prompt_state(state: PlannerState) -> dict:
-    """The planner's view as JSON: deterministic for a deterministic run, so a cassette replays."""
+    """The planner's view as JSON: deterministic for a deterministic run, so a cassette replays.
+
+    ``consult`` is present only when an adaptive planner was triggered into
+    the ask (E14C-03), so every prompt of an untriggered run, and every
+    cassette recorded before 1.3, keeps its exact bytes.
+    """
     problem = state.problem
 
     def option(spec: OptionSpec) -> dict:
@@ -331,7 +344,7 @@ def prompt_state(state: PlannerState) -> dict:
         return {"type": spec.kind.__name__} if spec.kind is bool else \
             {"type": spec.kind.__name__, "min": spec.low, "max": spec.high}
 
-    return {
+    view = {
         "problem": {
             "id": problem.id, "class": state.structure.problem_class.value,
             "provably_convex": state.provably_convex,
@@ -352,6 +365,9 @@ def prompt_state(state: PlannerState) -> dict:
             "x": dict(state.incumbent.result.x)},
         "history": [_history_entry(r) for r in state.history],
     }
+    if state.consult is not None:
+        view["consult"] = state.consult.to_dict()
+    return view
 
 
 def _history_entry(record: IterationRecord) -> dict:

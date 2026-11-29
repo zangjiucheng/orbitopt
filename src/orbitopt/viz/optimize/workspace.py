@@ -4,7 +4,8 @@ Left, the problem in words (an example or your own text, the compile
 outcome, the compiler's questions). Centre, the compiled problem as math and
 the structured IR editor with the validator's errors and the digest.
 Right, the run: budget meters, the convergence curve, the iteration table,
-the four verification statuses one by one, policy violations, and replay.
+the run's verification claim badge, the four verification statuses one by
+one, policy violations, and replay.
 
 Jobs run on a QThread with the same worker pattern as ``viz.compute``
 (``moveToThread`` and signals connected to bound methods, so results are
@@ -43,13 +44,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from orbitopt.optimization.verification.semantics import VerificationClaim
 from orbitopt.viz.charts import _CachedChart, nice_ticks
 from orbitopt.viz.optimize import backend
 from orbitopt.viz.optimize.editing import FIELDS, SECTIONS
 from orbitopt.viz.optimize.session import Action, Phase, StudioSession
 from orbitopt.viz.optimize.settings import OptimizationSettings
 from orbitopt.viz.optimize.views import (OUTCOME_BADGE, RUN_STATUS_BADGE, RUN_STATUS_TEXT, STATUS_LABELS, RunView,
-                                         problem_html, report_document, report_html)
+                                         final_claim, problem_html, report_document, report_html)
 from orbitopt.viz.theme import (ACCENT, BG_VOID, DANGER, HAIRLINE, INFO, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL,
                                 PANEL_RAISED, SUCCESS, WARNING)
 from orbitopt.viz.ui_kit import MetricRow, StatusBadge
@@ -61,6 +63,9 @@ PHASE_BADGE = {Phase.IDLE: "idle", Phase.COMPILING: "loading", Phase.CLARIFYING:
                Phase.CANCELLED: "warning", Phase.FAILED: "failed", Phase.REPLAYING: "loading", Phase.REPLAY: "ready"}
 KINDS = ("continuous", "integer", "binary", "discrete")
 SENSES = {"objectives": ("minimize", "maximize"), "constraints": ("<=", ">=", "==")}
+_CLAIMED_STATUSES = ("verified", "unverified_best")
+"""The two end statuses whose badge word is replaced by the verification claim (E14C-04); a run cut
+short (cancelled, budget) keeps the stop word because the stop matters more than any partial claim."""
 _QSS = f"""
 #optimizeWorkspace, #optimizeColumn, #optimizeSettings {{ background: {BG_VOID}; }}
 #optimizeViewport {{ background: {BG_VOID}; }}
@@ -154,8 +159,9 @@ class ConvergenceChart(_CachedChart):
 
     Feasible points are filled, infeasible ones a red cross, points the guard
     could not grade hollow grey, alternate-solver points hollow diamonds. The
-    best point is ringed green only when the run is verified; otherwise its
-    ring is amber and labelled ``unverified``.
+    best point is ringed green, labelled with its verification claim, only
+    when the claim is Independent Agreement or stronger; for any weaker claim
+    the ring is amber and dashed, labelled with that claim.
     """
 
     MARGINS = (62, 59, 18, 34)
@@ -235,15 +241,16 @@ class ConvergenceChart(_CachedChart):
             self._mark(p, QPointF(px(point.evaluations), py(point.objective)), point.kind)
         best = next((pt for pt in self.view.points if pt.label == self.view.best_label), None)
         if best is not None:
-            verified = self.view.verified
-            color = QColor(SUCCESS if verified else WARNING)
+            claim = self.view.claim
+            strong = claim in (VerificationClaim.GLOBAL_OPTIMALITY_CERTIFIED, VerificationClaim.INDEPENDENT_AGREEMENT)
+            color = QColor(SUCCESS if strong else WARNING)
             centre = QPointF(px(best.evaluations), py(best.objective))
-            p.setPen(QPen(color, 2.0, Qt.SolidLine if verified else Qt.DashLine))
+            p.setPen(QPen(color, 2.0, Qt.SolidLine if strong else Qt.DashLine))
             p.setBrush(Qt.NoBrush)
             p.drawEllipse(centre, 9, 9)
             p.setPen(color)
             p.setFont(_font(8.5, True))
-            text = "verified best" if verified else "best, unverified"
+            text = claim.label.lower() if claim is not None else "no result"
             width = p.fontMetrics().horizontalAdvance(text) + 4
             x = centre.x() + 13 if centre.x() + 13 + width < rect.right() else centre.x() - 13 - width
             y = centre.y() - 24 if centre.y() - 24 > rect.top() + 2 else centre.y() + 10      # off the best-so-far line
@@ -928,20 +935,25 @@ class OptimizationWorkspace(QWidget):
                                   + (" · stops at the next iteration boundary" if s.cancel_requested else ""))
         elif s.phase is Phase.REPLAY and s.replay_result is not None and s.replay_result.trace is not None:
             outcome = s.replay_result.trace["outcome"]
+            claim = final_claim(s.replay_result.trace) if outcome["status"] in _CLAIMED_STATUSES else None
             self.run_badge.set_state(RUN_STATUS_BADGE.get(outcome["status"], "idle"),
-                                     outcome["status"].replace("_", " "))
+                                     claim.label.lower() if claim is not None else outcome["status"].replace("_", " "))
             total = len(s.replay_result.trace["iterations"])
             self.run_text.setText(f"Recorded run: {_esc(RUN_STATUS_TEXT.get(outcome['status'], outcome['status']))}. "
                                   f"Showing iteration {s.step} of {total}.")
         elif view is not None and view.status:
-            self.run_badge.set_state(RUN_STATUS_BADGE.get(view.status, "idle"), view.status.replace("_", " "))
+            badge_word = (view.claim_label.lower() if view.claim_label and view.status in _CLAIMED_STATUSES
+                          else view.status.replace("_", " "))
+            self.run_badge.set_state(RUN_STATUS_BADGE.get(view.status, "idle"), badge_word)
             where = f" · saved as <tt>{_esc(s.result.experiment_dir.name)}</tt>" if s.result else ""
             self.run_text.setToolTip(str(s.result.experiment_dir) if s.result else "")
             cut = ""
             if view.budget:  # only a trace from the runtime has events, so orbitopt[agent] is installed
                 from orbitopt.agent.runtime import BudgetEvent
                 cut = "".join(f"<br>Budget: {_esc(BudgetEvent.from_dict(e).describe())}" for e in view.budget)
-            self.run_text.setText(_esc(RUN_STATUS_TEXT.get(view.status, view.status)) + f" (stop: "
+            claim = (f"Claim: <b>{_esc(view.claim_label)}</b> — {_esc(view.claim.meaning)}<br>"
+                     if view.claim is not None else "Claim: none — no result point was graded.<br>")
+            self.run_text.setText(claim + _esc(RUN_STATUS_TEXT.get(view.status, view.status)) + f" (stop: "
                                   f"{_esc(view.stop_reason)})" + where + cut)
         elif s.phase is Phase.FAILED:
             self.run_badge.set_state("failed", "failed")

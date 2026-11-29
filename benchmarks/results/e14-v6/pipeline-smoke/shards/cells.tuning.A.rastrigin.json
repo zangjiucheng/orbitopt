@@ -1,0 +1,413 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:e0bad925c34cef3125b72e367b4e46caa59166df7d67e5578685f3ff3670132a",
+ "faults": [],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--split",
+   "tuning",
+   "--kind",
+   "cells",
+   "--arm",
+   "A"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-010",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T08:44:48Z"
+ },
+ "rows": [
+  {
+   "alarm": false,
+   "arm_id": "A",
+   "artifact_digest": "sha256:c72764f313cb08c891b9bfb787923a69816fb4c2666574b7fe5e9362a8fc0334",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rastrigin",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hypervolume": null,
+   "instance_id": "rastrigin-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 1852,
+   "n_evaluations_independent": 1852,
+   "objective": 0.0,
+   "problem_class": "global",
+   "problem_digest": "sha256:9afb05b91ba7638f54fc0af3c5845aad9305a56e0c0d49f18dd965ba42b11882",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.10302134300582111,
+   "row_digest": "sha256:3eae3a3ddbc6815c4d4c86d2ea4f7b238facaca89069e917917df0d0a6071521",
+   "seed": 1000,
+   "solvers": [
+    "scipy.differential_evolution"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.08633202593773603,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    6.72268924972741e-10,
+    -9.725920335768024e-10
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "A",
+   "artifact_digest": "sha256:aa6f426c19be40f67326a2507ba93714f44fa7d8727dda9639ba10a5831dc66f",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rastrigin",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hypervolume": null,
+   "instance_id": "rastrigin-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 2124,
+   "n_evaluations_independent": 2124,
+   "objective": 0.0,
+   "problem_class": "global",
+   "problem_digest": "sha256:9afb05b91ba7638f54fc0af3c5845aad9305a56e0c0d49f18dd965ba42b11882",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.08724503498524427,
+   "row_digest": "sha256:ceb76a7cef52e4d9e66da50208e09a7538002f4aea94ab4b07359ad6175d67fb",
+   "seed": 1001,
+   "solvers": [
+    "scipy.differential_evolution"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.09600610798224807,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.737257318585762e-09,
+    -1.903583779494511e-10
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "A",
+   "artifact_digest": "sha256:36cac8ff975ef5607107f28bf70b63592d16a150b6cb8cd863c0bb05b77bc2a8",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rastrigin",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hypervolume": null,
+   "instance_id": "rastrigin-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 1822,
+   "n_evaluations_independent": 1822,
+   "objective": 0.0,
+   "problem_class": "global",
+   "problem_digest": "sha256:9afb05b91ba7638f54fc0af3c5845aad9305a56e0c0d49f18dd965ba42b11882",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.08473793300800025,
+   "row_digest": "sha256:ff1b73cf2707cedf07ee65b10f890f3eab6211d6fb179c2de4db400bed8f6850",
+   "seed": 1002,
+   "solvers": [
+    "scipy.differential_evolution"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.08724068687297404,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    -2.2442407043854474e-10,
+    -3.626844318205258e-09
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "A",
+   "artifact_digest": "sha256:bdaff2e41edae87b7a72b7ce8508f6b33798ab42ca24a2756c9d25774059272c",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rastrigin",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hypervolume": null,
+   "instance_id": "rastrigin-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 1789,
+   "n_evaluations_independent": 1789,
+   "objective": 0.0,
+   "problem_class": "global",
+   "problem_digest": "sha256:9afb05b91ba7638f54fc0af3c5845aad9305a56e0c0d49f18dd965ba42b11882",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.11691394215449691,
+   "row_digest": "sha256:afb24165a808b5d4241c264a35dda2e445195bd316ddf74bfefe51c76e3652e3",
+   "seed": 1003,
+   "solvers": [
+    "scipy.differential_evolution"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.08231737487949431,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    7.63529897085391e-10,
+    3.150513521177345e-09
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "A",
+   "artifact_digest": "sha256:31e55355ff32044b2fb87a0f101cae9669bfc7f684f10fd678be45c81088e96e",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rastrigin",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hypervolume": null,
+   "instance_id": "rastrigin-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 1859,
+   "n_evaluations_independent": 1859,
+   "objective": 0.0,
+   "problem_class": "global",
+   "problem_digest": "sha256:9afb05b91ba7638f54fc0af3c5845aad9305a56e0c0d49f18dd965ba42b11882",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.1011378129478544,
+   "row_digest": "sha256:37e9949289b4515bff093159ce9ff0eb78ba66e3059b94c27257f44422183297",
+   "seed": 1004,
+   "solvers": [
+    "scipy.differential_evolution"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.09345677611418068,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    -3.19919877256325e-09,
+    -2.8782494609913557e-10
+   ]
+  }
+ ],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": "A",
+  "family": "rastrigin",
+  "id": "cells.tuning.A.rastrigin",
+  "instances": [
+   "rastrigin-d2"
+  ],
+  "kind": "cells",
+  "seeds": [
+   1000,
+   1001,
+   1002,
+   1003,
+   1004
+  ],
+  "split": "tuning"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 8.166495526907966
+}

@@ -62,12 +62,12 @@ def test_every_state_renders(workspace, name):
         assert _badge(ws.run_badge) == "RUNNING" and ws.iteration_table.rowCount() == 2
         assert not ws.settings_page.provider_combo.isEnabled() and not ws.compile_button.isEnabled()
     elif name == "finished-verified":
-        assert _badge(ws.run_badge) == "VERIFIED"
+        assert _badge(ws.run_badge) == "INDEPENDENT AGREEMENT"   # E14C-04: the claim, never a bare VERIFIED
         assert statuses == {"solver_converged": "PASSED", "constraints_satisfied": "PASSED",
                             "independently_verified": "PASSED", "optimality_certified": "NOT ASSESSED"}
         assert "CONFIRMED" in ws.digest_label.text() and "unchanged" in ws.violations_label.text()
     elif name == "finished-unverified":
-        assert _badge(ws.run_badge) == "UNVERIFIED BEST" and ws.chart.view.best_label == "iteration-0001"
+        assert _badge(ws.run_badge) == "LOCAL OPTIMALITY CHECKED" and ws.chart.view.best_label == "iteration-0001"
         assert not ws.chart.view.verified and statuses["independently_verified"] == "NOT ASSESSED"
     elif name == "policy-violation":
         assert "problem_edit" in ws.violations_label.text() and "never applied" in ws.violations_label.text()

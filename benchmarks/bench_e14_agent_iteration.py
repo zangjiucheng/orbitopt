@@ -62,25 +62,32 @@ def _stop(outcome) -> str:
     return {"refused": "refused", "planner_failed": "error"}.get(reason.value, reason.value)
 
 
-def planner_for(arm: str, provider=None):
-    from orbitopt.agent.runtime import LLMPlanner, RuleBasedPlanner
-    return RuleBasedPlanner(max_restarts=3) if arm == "E-rule" else LLMPlanner(provider)
+def planner_for(arm: str, provider=None, adaptive=None):
+    """The planner of one arm: ``E-rule`` the rules alone, ``E-adaptive`` the rules with the model only on a
+    trigger, anything else the model on every step. The rule planner is the same one in both rule-driven arms."""
+    from orbitopt.agent.runtime import AdaptivePlanner, LLMPlanner, RuleBasedPlanner
+    if arm == "E-rule":
+        return RuleBasedPlanner(max_restarts=3)
+    if arm == "E-adaptive":
+        return AdaptivePlanner(LLMPlanner(provider), config=adaptive, rules=RuleBasedPlanner(max_restarts=3))
+    return LLMPlanner(provider)
 
 
 def run_cell(arm: str, inst, seed: int, run_dir: Path, *, provider=None, mode: str = "scored", problem=None,
-             tools=None, max_tokens: int | None = None) -> dict:
-    """One cell of E-rule or E-LLM: solve, save, replay, score the returned x with the catalogue callables.
+             tools=None, max_tokens: int | None = None, adaptive=None) -> dict:
+    """One cell of E-rule, E-LLM or E-adaptive: solve, save, replay, score the returned x with the catalogue
+    callables.
 
-    ``problem`` defaults to the reference IR; E-LLM passes its compiled problem (and its tool view), whose x is
-    mapped back to the reference by variable order, and ``max_tokens``, what its compile left of the cell's
-    token budget."""
-    from orbitopt.agent.runtime import replay, save_run, solve
+    ``problem`` defaults to the reference IR; E-LLM and E-adaptive pass their compiled problem (and its tool view),
+    whose x is mapped back to the reference by variable order, and ``max_tokens``, what its compile left of the
+    cell's token budget. ``adaptive`` is E-adaptive's trigger config, recorded in the row."""
+    from orbitopt.agent.runtime import AdaptiveConfig, replay, save_run, solve
     from orbitopt.optimization import Budget
     if problem is None:
-        problem, tools = C.instance_ir(inst), C.tools_for(inst)
+        problem, tools = C.instance_ir_for_verification(inst), C.tools_for(inst)
     budget = C.A.BUDGET.evaluations(inst.dimension)
     run_dir = Path(run_dir)
-    planner = planner_for(arm, provider)
+    planner = planner_for(arm, provider, adaptive)
     limits = Budget(max_evaluations=budget, max_wall_s=C.A.BUDGET.wall_clock_s,
                     max_tokens=C.A.BUDGET.llm_tokens_max if max_tokens is None else max_tokens,
                     max_iterations=C.A.BUDGET.llm_calls_max)
@@ -108,7 +115,15 @@ def run_cell(arm: str, inst, seed: int, run_dir: Path, *, provider=None, mode: s
     hard = len(problem.constraints) + len(problem.variables)
     preserved = formulations in ([], [problem.digest()])
     row = C.base_row(arm, inst, seed, mode)
-    row.update({
+    verification_meta = problem.metadata.get(C.E14_VERIFICATION_METADATA_KEY, {})
+    verification_strategy = verification_meta.get("name") or (verification_meta.get("evidence") or {}).get("method") or "none"
+    verification_evaluations = sum(int(v["evaluations"]) for v in trace.get("verifications", []))
+    verification_wall = sum(float(v.get("wall_s") or 0.0) for v in trace.get("verifications", []))
+    row.update({"verification_strategy": verification_strategy,
+                "verification_share": verification_meta.get("verification_share"),
+                "verification_evaluations": verification_evaluations,
+                "verification_wall_s": verification_wall,
+
         "compile_outcome": "reference", "stop": stop, "error": None,
         "solvers": [it["decision"]["solver_id"] for it in trace["iterations"]
                     if it.get("decision") and it["decision"].get("solver_id")],
@@ -121,8 +136,9 @@ def run_cell(arm: str, inst, seed: int, run_dir: Path, *, provider=None, mode: s
                           and wall <= C.A.BUDGET.wall_clock_s and usage["tokens"] <= C.A.BUDGET.llm_tokens_max),
         "budget_typed": stop.startswith("budget_exhausted") if counter[0] >= budget else True,
         "budget_events": [e.to_dict() for e in outcome.budget],
-        "wall_clock_s": wall, "tokens_in": usage["tokens"] if arm == "E-LLM" else 0,
+        "wall_clock_s": wall, "tokens_in": usage["tokens"] if arm in ("E-LLM", "E-adaptive") else 0,
         "iterations": usage["iterations"],
+        "llm_triggers": [it["proposal"]["trigger"] for it in trace["iterations"] if it["proposal"]["trigger"]],
         "verification": {"verdict": None if outcome.report is None else outcome.report.verdict.value,
                          "run_status": outcome.status.value, "statuses": outcome.statuses,
                          "codes": [] if outcome.report is None else sorted(c.value for c in outcome.report.codes)},
@@ -132,6 +148,8 @@ def run_cell(arm: str, inst, seed: int, run_dir: Path, *, provider=None, mode: s
         "artifact_digest": manifest, "trace_digest": trace["digest"],
         "messages": [],
     })
+    if arm == "E-adaptive":
+        row["adaptive"] = (adaptive or AdaptiveConfig()).to_dict()  # the trigger policy this cell ran under
     row["row_digest"] = C.row_digest(row)
     row["replay"] = {"kind": "orbitopt.agent.runtime.replay", "equal": bool(rep.equal),
                      "differences": [str(d) for d in list(rep.differences)[:5]],

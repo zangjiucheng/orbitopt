@@ -123,6 +123,9 @@ def test_rosenbrock_disk_d2_cells_say_where_the_verification_ran_out(tmp_path, m
     # At the original budget, the locked and newer SciPy versions can stop
     # at different stages. Give the test a tighter allocation so it sees a cut.
     monkeypatch.setattr(C.A, "BUDGET", replace(C.A.BUDGET, evaluations_per_dimension=1500))
+    # This is the budget-typing test, not the class-specific verification policy: ask E-rule for its v1 default
+    # independent methods so an alternate solver still runs and can be cut by the reserve.
+    monkeypatch.setattr(C, "instance_ir_for_verification", C.instance_ir)
     inst = C.P.by_id("rosenbrock-disk-d2")
     cut_seeds = []
     for seed in (2, 3, 7, 8):
@@ -146,6 +149,8 @@ def _rewrite(run: Path, version: str) -> dict:
     trace = json.loads((run / "trace.json").read_text())
     trace["schemaVersion"] = version
     del trace["outcome"]["budget"]
+    for item in trace["iterations"]:
+        del item["proposal"]["trigger"]  # 1.3: no older trace was triggered into an LLM call
     if version == "1.0":
         del trace["outcome"]["cancel"], trace["provider"], trace["model"], trace["orbitopt_version"]
     trace["digest"] = trace_digest(trace)
@@ -164,7 +169,7 @@ def test_an_old_trace_gets_the_budget_events_its_records_show(version, tmp_path)
     old = _rewrite(tmp_path, version)
     assert load_trace(tmp_path) == old
     upgraded = upgrade_trace(old)
-    assert upgraded["schemaVersion"] == "1.2"
+    assert upgraded["schemaVersion"] == "1.3"
     assert upgraded["outcome"]["budget"] == [e.to_dict() for e in outcome.budget]
     assert check_run(tmp_path).verified
     registry = SolverRegistry([SlsqpSolver(), Exhausting({"x": 0.5, "y": 0.5})])

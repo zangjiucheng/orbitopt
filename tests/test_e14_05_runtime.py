@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from orbitopt.agent.providers import MockProvider, RecordingProvider, ReplayProvider
+from orbitopt.agent.providers import MockProvider, RecordingProvider, ReplayProvider, UsageMeter
 from orbitopt.agent.runtime import (
     FailureKind,
     LLMPlanner,
@@ -249,6 +249,20 @@ def test_token_budget_stops_the_llm_planner(limit):
     assert outcome.stop_reason is StopReason.MAX_TOKENS
     assert sum(tokens[:-1]) < limit <= sum(tokens) == outcome.trace.usage.tokens
     assert all(t > 0 for t in tokens)
+
+
+def test_a_reserving_meter_stops_the_llm_planner_before_the_budget_is_crossed():
+    """The strict token budget: a meter given a conservative reservation of each request refuses the call that
+    could no longer fit, so the run stops with ``max_tokens`` having spent no more than the budget — the plain
+    check above can only stop after the fact."""
+    always = {"action": "solve", "solver_id": "scipy.differential_evolution", "evaluations": 30}
+    provider = MockProvider([json.dumps(always)] * 50, meter=UsageMeter(
+        max_tokens=2000, reserve_request=lambda r: len(json.dumps(r.to_dict())) // 2 + r.max_tokens))
+    outcome = solve(counted_problem(max_evaluations=10_000), planner=LLMPlanner(provider),
+                    budget=Budget(max_tokens=2000, max_iterations=50), registry=counted_registry(),
+                    tools={"test.counted.v1": Counter()})
+    assert outcome.stop_reason is StopReason.MAX_TOKENS
+    assert 0 < provider.meter.usage.total == outcome.trace.usage.tokens <= 2000
 
 
 def test_wall_clock_budget_stops_a_slow_run():
@@ -534,6 +548,8 @@ def _as_trace_1_0(run: Path) -> dict:
     trace["schemaVersion"] = "1.0"
     del trace["outcome"]["cancel"], trace["outcome"]["budget"], trace["provider"], trace["model"]
     del trace["orbitopt_version"]
+    for item in trace["iterations"]:
+        del item["proposal"]["trigger"]  # 1.3: no 1.0 proposal was triggered into an LLM call
     trace["digest"] = trace_digest(trace)
     (run / "trace.json").write_bytes(canonical_json(trace))
     manifest = json.loads((run / "manifest.json").read_text())
@@ -549,12 +565,12 @@ def test_a_1_0_trace_still_parses_checks_and_replays(tmp_path):
     old = _as_trace_1_0(tmp_path)
     assert load_trace(tmp_path) == old  # validated against agent-trace-1.0.json, returned as recorded
     upgraded = upgrade_trace(old)
-    assert upgraded["schemaVersion"] == "1.2" and upgraded["outcome"]["cancel"] is None
+    assert upgraded["schemaVersion"] == "1.3" and upgraded["outcome"]["cancel"] is None
     assert (upgraded["provider"], upgraded["model"], upgraded["orbitopt_version"]) == (None, None, None)
     assert check_run(tmp_path).verified
     report = replay(tmp_path)
     assert report.equal, (report.integrity, report.differences)
-    assert report.recorded_digest == old["digest"] != report.replayed_digest  # the 1.2 digest covers the 1.2 form
+    assert report.recorded_digest == old["digest"] != report.replayed_digest  # the 1.3 digest covers the 1.3 form
 
 
 def test_a_cancelled_1_0_trace_replays_as_before_without_a_cancel(tmp_path):

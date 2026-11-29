@@ -1,0 +1,593 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:d942bcb64f7af533b4b299860722008728041903e30d81b145adbbc2785b3626",
+ "faults": [],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--split",
+   "tuning",
+   "--kind",
+   "cells",
+   "--arm",
+   "E-adaptive"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-010",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T08:45:41Z"
+ },
+ "rows": [
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:0137db17072950c97b51a29a7061a6d06be8b052782865fe0558a27abbe0033c",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1000.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": false,
+   "front": null,
+   "gap": 13.333333333333334,
+   "gap_norm": 1.0,
+   "group": "multi_objective",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 1,
+    "preserved": 1
+   },
+   "hypervolume": 0.0,
+   "instance_id": "mo-schaffer-d1",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "the problem is multi_objective: no rule owns the hypothesis the answer needs, so the plan must state it before naming a solver",
+     "trigger": "scientific_hypothesis"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.13926387019455433,
+   "row_digest": "sha256:ecd23a4135ef4ed302ca2d74ccf4e1f5851b20a2a7ece741454a4d321b554fb2",
+   "seed": 1000,
+   "solvers": [],
+   "split": "tuning",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 999,
+   "tokens_out": 84,
+   "trace_digest": "b0aa43d0bd192617510e460fc0e21eea9240ddc5401d530f28b09a6267a5260c",
+   "transcript_digest": "sha256:01a774c1df56702f0e76a24672abbc3d4473f78723ca467a8fcc96d8b239e2af",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.018443841952830553,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:8c8341c33510cdee084049448398c797b97bb6291e06bf83b2c2c37447a19378",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1001.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": false,
+   "front": null,
+   "gap": 13.333333333333334,
+   "gap_norm": 1.0,
+   "group": "multi_objective",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 1,
+    "preserved": 1
+   },
+   "hypervolume": 0.0,
+   "instance_id": "mo-schaffer-d1",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "the problem is multi_objective: no rule owns the hypothesis the answer needs, so the plan must state it before naming a solver",
+     "trigger": "scientific_hypothesis"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.10242037707939744,
+   "row_digest": "sha256:9f237a80a4a853e7913d3aa62e86132f965dc89c66b7c68703c839675142bdf6",
+   "seed": 1001,
+   "solvers": [],
+   "split": "tuning",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 999,
+   "tokens_out": 84,
+   "trace_digest": "d539c14624ef1e4969975a4c8f8f3d904dff29cde5391f581b8c61ebd91fe052",
+   "transcript_digest": "sha256:3b1ce3a7fd85ef3b21d2618e7986b13f437aa22d51a8910872cc5f4c2b51ffc0",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01718683703802526,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:929fc1ee69442bcd1215b088e14cb3694d8f175ad271a8c548e8cf9728240ee8",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1002.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": false,
+   "front": null,
+   "gap": 13.333333333333334,
+   "gap_norm": 1.0,
+   "group": "multi_objective",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 1,
+    "preserved": 1
+   },
+   "hypervolume": 0.0,
+   "instance_id": "mo-schaffer-d1",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "the problem is multi_objective: no rule owns the hypothesis the answer needs, so the plan must state it before naming a solver",
+     "trigger": "scientific_hypothesis"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09324240498244762,
+   "row_digest": "sha256:1ac6a17155283954665d9a1fc774d576d51961876730b63ffc6f900892b13c18",
+   "seed": 1002,
+   "solvers": [],
+   "split": "tuning",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 999,
+   "tokens_out": 84,
+   "trace_digest": "a65d0ce60fd288296c10f1234b5232ed6b92a5a87686df48f0cbd8290595cd5b",
+   "transcript_digest": "sha256:84c7903eab732e430843036befc8f73b0fef910d9931c6c09d6caeace28c56cf",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01700544194318354,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:ca5eff2926c016b1066cd86a8e6bba8bf0799d8178a7cc29e49abea9a3736976",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1003.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": false,
+   "front": null,
+   "gap": 13.333333333333334,
+   "gap_norm": 1.0,
+   "group": "multi_objective",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 1,
+    "preserved": 1
+   },
+   "hypervolume": 0.0,
+   "instance_id": "mo-schaffer-d1",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "the problem is multi_objective: no rule owns the hypothesis the answer needs, so the plan must state it before naming a solver",
+     "trigger": "scientific_hypothesis"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09780508000403643,
+   "row_digest": "sha256:c4a125cf4a4eea88ac8e0181f4b053f46d0dab2a28ee5b8f8f4c37cda3ec648f",
+   "seed": 1003,
+   "solvers": [],
+   "split": "tuning",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 999,
+   "tokens_out": 84,
+   "trace_digest": "fd6ef54d3953328a4402ea86822e3069c7a58114076136c64b76a47d11b48348",
+   "transcript_digest": "sha256:8da2670786bb10dc3fbf445b13f65ce9c4b63a3d8eff0cadedd4f9b6fc1a26a6",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01722698798403144,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:01c66a478d8eb1a24cd7b2554fdbf7e85a50540a300631c1c3deb0d48f74eec1",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1004.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": false,
+   "front": null,
+   "gap": 13.333333333333334,
+   "gap_norm": 1.0,
+   "group": "multi_objective",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 1,
+    "preserved": 1
+   },
+   "hypervolume": 0.0,
+   "instance_id": "mo-schaffer-d1",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "the problem is multi_objective: no rule owns the hypothesis the answer needs, so the plan must state it before naming a solver",
+     "trigger": "scientific_hypothesis"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.10440651816315949,
+   "row_digest": "sha256:04864e2692bcfb3a8a2dea9d437c769c4baaf9ad145c062fbf3247fa36b28205",
+   "seed": 1004,
+   "solvers": [],
+   "split": "tuning",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 999,
+   "tokens_out": 84,
+   "trace_digest": "45f626fa9fa64d7d7b1372f73b41ea5e468b77a866c9b34c8812c0289959c8cd",
+   "transcript_digest": "sha256:6fdfb615aa8f2df20054bb52477345cfd9900b23c47f823c45035d9c8bf17e9a",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.018388482043519616,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  }
+ ],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": "E-adaptive",
+  "family": "bi_objective",
+  "id": "cells.tuning.E-adaptive.bi_objective",
+  "instances": [
+   "mo-schaffer-d1"
+  ],
+  "kind": "cells",
+  "seeds": [
+   1000,
+   1001,
+   1002,
+   1003,
+   1004
+  ],
+  "split": "tuning"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 8.656030321028084
+}

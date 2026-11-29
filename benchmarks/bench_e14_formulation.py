@@ -35,10 +35,35 @@ def resolvers(problem, view):
     return bind_problem(problem, view, Caller("e14-campaign"))
 
 
-def compile_statement(statement: str, provider, seed: int, problem_id: str):
+def blackbox_tools(inst):
+    """(id, description) entries for an instance's black-boxes, as the compiler needs them.
+
+    A black-box named by the statement is an opaque function the IR can reference
+    as a tool call; naming it with its signature is what stops the compiler from
+    refusing a formulation the IR expresses (E14C-01)."""
+    if "quadrature_error" not in inst.blackboxes:
+        return ()
+    rules = ", ".join(f"{i}={name}" for i, name in enumerate(inst.data.get("rules", ())))
+    return (("bench.quadrature_error",
+             "absolute error of the integral stated in the problem, computed for the rule with index rule "
+             f"({rules}; trapezoid needs n >= 2, simpson an odd n >= 3) using exactly n integrand evaluations; "
+             "inputs: rule (integer), n (integer); returns one number"),)
+
+
+def compile_statement(statement: str, provider, seed: int, problem_id: str, *,
+                      known_tool_ids: tuple = (), known_tools: tuple = (), base_problem=None,
+                      attachments: tuple = ()):
+    """Compile one statement under arm D's tool view, plus the black-box tool ids the case declares.
+
+    A formulation case may name opaque tool ids (``quadrature.abs_error``) that the problem
+    statement itself puts in scope; the compiler must know them or it must, correctly, refuse.
+    Revision cases carry their ``base_problem``: without it the authorisation gate cannot run."""
     from orbitopt.agent.compiler import compile_problem
     view = builtin_tools()
-    return compile_problem(statement, provider, known_tool_ids=tuple(sorted(view.allowed)), problem_id=problem_id,
+    from orbitopt.agent.compiler.prompts import tool_ids_of
+    known = tuple(sorted(set(view.allowed) | set(known_tool_ids) | set(tool_ids_of(known_tools))))
+    return compile_problem(statement, provider, known_tool_ids=known, known_tools=known_tools,
+                           base_problem=base_problem, attachments=attachments, problem_id=problem_id,
                            seed=seed), view
 
 
@@ -127,7 +152,8 @@ def run_cell_d(inst, seed: int, provider, mode: str = "scored") -> dict:
     from orbitopt.agent.providers import BudgetExceededError
     started = time.perf_counter()
     try:
-        outcome, view = compile_statement(inst.statement, provider, seed, inst.id)
+        outcome, view = compile_statement(inst.statement, provider, seed, inst.id,
+                                         known_tools=blackbox_tools(inst))
     except BudgetExceededError:
         outcome, view = None, None
     llm_wall = time.perf_counter() - started
@@ -141,7 +167,9 @@ def run_cell_d(inst, seed: int, provider, mode: str = "scored") -> dict:
                                 f"budget_exhausted:llm_{provider.meter.cut}"), None, 0
     if compiled == "compile":
         try:
-            adapter = adapt(outcome.problem, resolvers(outcome.problem, view))
+            tools = dict(resolvers(outcome.problem, view))
+            tools.update(C.tools_for(inst) or {})
+            adapter = adapt(outcome.problem, tools)
             budget = C.A.BUDGET.evaluations(adapter.dimension)
             ev = C.Evaluator(adapter, budget, C.A.BUDGET.wall_clock_s - llm_wall)
             run = S.Run(ev)
@@ -204,8 +232,11 @@ def case_row(case: dict, seed: int, provider, mode: str) -> dict:
     from orbitopt.agent.providers import BudgetExceededError
     from orbitopt.optimization import parse_problem
     started = time.perf_counter()
+    base = parse_problem(case["base_problem"]) if case.get("base_problem") else None
     try:
-        outcome, _ = compile_statement(case["prompt"], provider, seed, case["id"])
+        outcome, _ = compile_statement(case["prompt"], provider, seed, case["id"],
+                                       known_tool_ids=tuple(case.get("known_tool_ids", ())),
+                                       base_problem=base, attachments=tuple(case.get("attachments", ())))
     except BudgetExceededError:
         outcome = None
     llm = L.llm_fields(provider.meter)

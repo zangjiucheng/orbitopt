@@ -34,6 +34,14 @@ class CompilerErrorCode(str, Enum):
     MISSING_PROBLEM = "missing_problem"
     UNCOVERED_STATEMENT = "uncovered_statement"
     UNIT_HINT_MISMATCH = "unit_hint_mismatch"
+    VARIABLE_KIND_OUTSIDE_IR = "variable_kind_outside_ir"
+    SOFT_CONSTRAINT = "soft_constraint"
+    UNKNOWN_TOOL_ID = "unknown_tool_id"
+    CAPABILITY_MISREFUSAL = "capability_misrefusal"
+    STOCHASTIC = "stochastic"
+    DYNAMIC = "dynamic"
+    SEMI_INFINITE = "semi_infinite"
+    OTHER = "other"
 
 
 @dataclass(frozen=True)
@@ -119,11 +127,16 @@ class NeedsClarification:
 
 @dataclass(frozen=True)
 class Unsupported:
-    """The request needs something the IR cannot express; no approximation is offered."""
+    """The request needs something the IR cannot express; no approximation is offered.
+
+    ``diagnostics`` carries one structured ``CompilerIssue`` per refusal cause (codes from
+    ``CompilerErrorCode``), so a UI or a benchmark can branch on the code instead of the prose.
+    """
 
     reason: UnsupportedReason
     usage: Usage
     attempts: int
+    diagnostics: tuple[Issue, ...] = ()
     outcome: ClassVar[str] = "unsupported"
 
 

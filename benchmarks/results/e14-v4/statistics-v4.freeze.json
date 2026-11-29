@@ -1,0 +1,137 @@
+{
+ "content_digest": "sha256:d24cba95449877cc8c42b9b5c502e397b417c876cdbcb7d3479181acc597f205",
+ "module_sha256": "sha256:4fe610a076fb5ca3a9e94ca54979993f6ac76ccf7b651fa5d36c5b45f5ca3ef8",
+ "protocol": {
+  "alarm_rule": "v3's scorer alarm rule applies before any family (a gap below -tolerance - slack is no success)",
+  "alpha": 0.05,
+  "bootstrap": {
+   "resamples": 10000,
+   "seed": 1410,
+   "unit": "instance within family stratum (as v3)"
+  },
+  "confidence": 0.95,
+  "cost_endpoints": [
+   "evaluations",
+   "wall_clock"
+  ],
+  "families": {
+   "censored_ttt": {
+    "question": "with failures read as right-censored at their budget, how fast do the arms reach target over ALL cells",
+    "sample_set": "all_cells",
+    "statistics": [
+     "Kaplan-Meier solve curve at BUDGET_FRACTIONS of the budget",
+     "KM median time-to-target or 'not reached'",
+     "cluster sign-flip p on summed per-instance Mantel-Cox contributions"
+    ],
+    "verdict": "descriptive: the test p is reported, but the family issues no superior/inferior word (cell-level ties/clustering make it supporting evidence)"
+   },
+   "conditional_cost": {
+    "question": "on instances BOTH arms solved, how do the conditional ERTs compare",
+    "sample_set": "joint_success",
+    "statistics": [
+     "per-instance ln(ERT_treatment / ERT_control)",
+     "exact paired Wilcoxon over those instances",
+     "cluster bootstrap CI of the mean negative log-ratio (positive = cheaper)",
+     "coverage: joint_success instances / scope instances, always printed"
+    ],
+    "verdict": "allowed within the joint-success claim, worded 'conditional'; not testable below metrics.MIN_CLUSTERS_FOR_CLAIM instances"
+   },
+   "pos": {
+    "question": "how often does the arm solve the instance, and does the treatment solve more often",
+    "sample_set": "all_cells",
+    "statistics": [
+     "solve rate + cluster bootstrap CI per arm",
+     "paired cluster sign-flip p, cluster bootstrap CI of the per-instance rate difference",
+     "exact McNemar on seed 0 as consistency check"
+    ],
+    "verdict": "allowed: M.verdict on (Holm p, CI oriented treatment-better, informative instances)"
+   },
+   "profiles": {
+    "question": "what share of cells does each arm solve within a multiple of the best cost / of the budget",
+    "sample_set": "all_cells",
+    "statistics": [
+     "performance profile on TAU_GRID (evaluations)",
+     "data profile on BUDGET_FRACTIONS (evaluations)"
+    ],
+    "verdict": "descriptive only"
+   }
+  },
+  "grids": {
+   "budget_fractions": [
+    0.05,
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    0.7,
+    1.0
+   ],
+   "tau": [
+    1.0,
+    1.5,
+    2.0,
+    3.0,
+    5.0,
+    10.0,
+    20.0,
+    50.0,
+    100.0
+   ]
+  },
+  "holm": "over the primary comparisons x {pos, conditional_cost.evaluations, conditional_cost.wall_clock} within each scope, as in v3; censored_ttt and profiles are descriptive and unadjusted",
+  "partition": {
+   "ackley-d10-shifted": "structure_hidden",
+   "ackley-d20": "symbolically_disclosed",
+   "ackley-d5": "symbolically_disclosed",
+   "cqp-equality-d3": "structure_hidden",
+   "cqp-projection-d2": "structure_hidden",
+   "cqp-simplex-d10": "structure_hidden",
+   "cqp-simplex-d5": "structure_hidden",
+   "integ-gaussian-1e-12": "novel_composed",
+   "integ-nearsing-1e-10": "novel_composed",
+   "integ-nearsing-1e-6": "novel_composed",
+   "integ-oscillatory-1e-10": "novel_composed",
+   "integ-peak-1e-8": "novel_composed",
+   "integ-runge-1e-8": "novel_composed",
+   "knapsack-2d-n12": "novel_composed",
+   "knapsack-correlated-n20": "novel_composed",
+   "knapsack-p01-lp-relaxation": "structure_hidden",
+   "knapsack-p01-n10": "symbolically_disclosed",
+   "knapsack-p07-n15": "symbolically_disclosed",
+   "lp-wyndor-d2": "symbolically_disclosed",
+   "mo-two-centres-d2": "structure_hidden",
+   "mo-zdt1-d5": "symbolically_disclosed",
+   "mo-zdt2-d5": "symbolically_disclosed",
+   "rastrigin-d10-shifted": "structure_hidden",
+   "rastrigin-d20": "symbolically_disclosed",
+   "rastrigin-d5": "symbolically_disclosed",
+   "rosenbrock-d10-shifted": "structure_hidden",
+   "rosenbrock-d20": "symbolically_disclosed",
+   "rosenbrock-d5": "symbolically_disclosed",
+   "rosenbrock-disk-d2": "symbolically_disclosed"
+  },
+  "partition_rule": "well_known -> symbolically_disclosed; else blackboxes or brute_force reference -> novel_composed; else structure_hidden",
+  "principle": "one statistic = one declared sample set (reported with n_cells/n_instances/censored); a verdict word may cite only its own family's p and CI; families are reported side by side; a descriptive family never yields superior/inferior",
+  "scopes": [
+   "overall",
+   "algebraic",
+   "black_box",
+   "continuous_nonconvex",
+   "multi_objective",
+   "symbolically_disclosed",
+   "structure_hidden",
+   "novel_composed"
+  ],
+  "signflip": {
+   "method": "exact for binary discordance (metrics.cluster_sign_flip_p); Monte-Carlo on per-instance Mantel-Cox contributions for censored time",
+   "resamples": 10000,
+   "seed": 1410,
+   "unit": "instance"
+  },
+  "status": "pre-registered and frozen by E14C-08; supersedes the v3 statistics section for future campaigns; v1/v2/v3 freezes stay as run and are never rewritten",
+  "version": "orbitopt.e14-statistics/4",
+  "why": "v3 Wilcoxon used all 29 instances while the ERT ratio CI used only jointly-successful ones; an effect size and a test from different samples produced a contradictory 'superior' label (E-LLM vs E, evaluations, v3 report). v4 gives every family one sample set and forbids splicing."
+ },
+ "protocol_digest": "sha256:97125546b855f3a903d4a2dfd42a654744f7ac02f321b0fad242d9839c1c8655",
+ "schema": "orbitopt.e14-statistics.freeze/1"
+}
