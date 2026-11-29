@@ -1,0 +1,221 @@
+{
+ "budget": {
+  "max_evaluations": 64,
+  "remaining": 64,
+  "spent": 0
+ },
+ "contract_digest": "sha256:b69e16d951de9fc41b4b683fd9dd0727f88751a9411bc7d02929e7396ad52c3d",
+ "fidelity": "dst-direct",
+ "format": "orbitopt.science.design",
+ "metrics": {
+  "count": 16,
+  "dims": 1,
+  "discrepancy": 0.024500049881239293,
+  "min_distance": 0.01832583121372111
+ },
+ "model_id": "e15.poisson-unit-square",
+ "points": [
+  {
+   "inputs": {
+    "n": {
+     "si_value": 85.0,
+     "unit": "1",
+     "value": 85.0
+    }
+   },
+   "unit_point": [
+    0.6511357594606725
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 22.0,
+     "unit": "1",
+     "value": 22.0
+    }
+   },
+   "unit_point": [
+    0.14004143750793907
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 55.0,
+     "unit": "1",
+     "value": 55.0
+    }
+   },
+   "unit_point": [
+    0.4094404533619616
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 121.0,
+     "unit": "1",
+     "value": 121.0
+    }
+   },
+   "unit_point": [
+    0.9411944066299368
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 9.0,
+     "unit": "1",
+     "value": 9.0
+    }
+   },
+   "unit_point": [
+    0.03534085588706748
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 20.0,
+     "unit": "1",
+     "value": 20.0
+    }
+   },
+   "unit_point": [
+    0.12171560629421796
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 71.0,
+     "unit": "1",
+     "value": 71.0
+    }
+   },
+   "unit_point": [
+    0.5394141197332336
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 102.0,
+     "unit": "1",
+     "value": 102.0
+    }
+   },
+   "unit_point": [
+    0.7864373065287754
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 44.0,
+     "unit": "1",
+     "value": 44.0
+    }
+   },
+   "unit_point": [
+    0.31636637802100875
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 40.0,
+     "unit": "1",
+     "value": 40.0
+    }
+   },
+   "unit_point": [
+    0.2865963389150242
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 90.0,
+     "unit": "1",
+     "value": 90.0
+    }
+   },
+   "unit_point": [
+    0.6905993320868608
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 107.0,
+     "unit": "1",
+     "value": 107.0
+    }
+   },
+   "unit_point": [
+    0.826317613966103
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 78.0,
+     "unit": "1",
+     "value": 78.0
+    }
+   },
+   "unit_point": [
+    0.5972915561210683
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 60.0,
+     "unit": "1",
+     "value": 60.0
+    }
+   },
+   "unit_point": [
+    0.44582342602760033
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 116.0,
+     "unit": "1",
+     "value": 116.0
+    }
+   },
+   "unit_point": [
+    0.9011961902232166
+   ]
+  },
+  {
+   "inputs": {
+    "n": {
+     "si_value": 32.0,
+     "unit": "1",
+     "value": 32.0
+    }
+   },
+   "unit_point": [
+    0.2212928678457589
+   ]
+  }
+ ],
+ "points_charged": 16,
+ "provenance": {
+  "created_at": "2026-11-29T03:07:20.640+00:00",
+  "orbitopt_version": "0+unknown",
+  "platform": "x86_64",
+  "python_version": "3.13.18"
+ },
+ "sampler": "lhs",
+ "schemaVersion": "1.0",
+ "seed": 7
+}

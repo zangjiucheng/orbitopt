@@ -11,6 +11,7 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 | Page | |
 |---|---|
 | [Experiment contract](experiment-contract.md) | The model and record schemas, units, fidelity, cost and reference checks. |
+| [Design of experiments](design-of-experiments.md) | Sampling strategies, space-filling criteria, and the budget that pays for an initial design. |
 | [Surrogate models](surrogates.md) | The metamodel registry: fit/predict with uncertainty, cross-validation and calibration against an independent test set. |
 | [Physics-informed features](physics-features.md) | Engineered design coordinates and the physical constraints a model must not contradict, scored against the raw inputs on the same rows. |
 
@@ -18,7 +19,9 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 
 E15-01 delivered the contract and four starter cases (conduction, quadrature,
 Poisson, an engineering metamodel), each with an independent reference that
-re-registers from its own method. E15-03 added the surrogate registry those cases
+re-registers from its own method. E15-02 added the initial designs a campaign
+starts from: five samplers, two space-filling criteria, and an evaluation budget
+that is reserved before a single point is drawn. E15-03 added the surrogate registry those cases
 are taught to — Gaussian processes and penalised polynomials behind one
 interface, scored on the same held-out rows. E15-04 added the physics-informed
 features and the constraint checks that say whether a metamodel's predictions

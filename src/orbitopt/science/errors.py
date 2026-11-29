@@ -1,4 +1,4 @@
-"""The exceptions the science package raises, one concept each (E15-01).
+"""The exceptions the science package raises, one concept each (E15-01, E15-02).
 
 Kept apart from the modules that use them so the contract and the cost
 measures can both validate against the same types without importing each
@@ -8,6 +8,13 @@ other. ``orbitopt.science`` re-exports every name from here.
 from __future__ import annotations
 
 from typing import Sequence
+
+
+def _problem_tail(problems: Sequence[str]) -> str:
+    """``: p1; p2 (+N more)``: the first five problems and a count of the rest."""
+    if not problems:
+        return ""
+    return ": " + "; ".join(problems[:5]) + (f" (+{len(problems) - 5} more)" if len(problems) > 5 else "")
 
 
 class ScienceError(Exception):
@@ -21,9 +28,7 @@ class ContractError(ScienceError, ValueError):
     """
 
     def __init__(self, message: str, problems: Sequence[str] = ()):
-        tail = "" if not problems else ": " + "; ".join(problems[:5]) + (f" (+{len(problems) - 5} more)"
-                                                                         if len(problems) > 5 else "")
-        super().__init__(message + tail)
+        super().__init__(message + _problem_tail(problems))
         self.problems = tuple(problems)
 
 
@@ -75,3 +80,28 @@ class PhysicsFeatureError(ScienceError, ValueError):
 
 class UnknownFeatureSetError(PhysicsFeatureError, LookupError):
     """No registered physics feature set covers this contract output."""
+
+
+class DesignError(ScienceError, ValueError):
+    """An initial design cannot be built: an unknown sampler, an unbounded input, a bad point count.
+
+    ``problems`` lists what the check found, one line each, so a caller sees
+    every reason at once rather than one per attempt.
+    """
+
+    def __init__(self, message: str, problems: Sequence[str] = ()):
+        super().__init__(message + _problem_tail(problems))
+        self.problems = tuple(problems)
+
+
+class SamplingBudgetExceededError(ScienceError, ValueError):
+    """A design asks for more evaluations than the budget has left.
+
+    The E14C-05 rule in the design's currency: the plan is refused *before*
+    any point is generated, and a design is refused *before* a point is
+    evaluated, so a budget is never overshot by one.
+    """
+
+
+class MalformedDesignError(ScienceError, ValueError):
+    """An initial-design record does not match ``scientific-design-1.0.json``."""
