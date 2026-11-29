@@ -11,13 +11,17 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 | Page | |
 |---|---|
 | [Experiment contract](experiment-contract.md) | The model and record schemas, units, fidelity, cost and reference checks. |
+| [Surrogate models](surrogates.md) | The metamodel registry: fit/predict with uncertainty, cross-validation and calibration against an independent test set. |
 
 ## Status
 
 E15-01 delivered the contract and four starter cases (conduction, quadrature,
 Poisson, an engineering metamodel), each with an independent reference that
-re-registers from its own method. The campaign machinery that spends the cost
-budget lives in later E15 tasks; the records it will read are already here.
+re-registers from its own method. E15-03 added the surrogate registry those cases
+are taught to — Gaussian processes and penalised polynomials behind one
+interface, scored on the same held-out rows. The campaign machinery that spends
+the cost budget lives in later E15 tasks; the records it will read are already
+here.
 
 ## From Python
 
@@ -33,4 +37,6 @@ run.reference_check.passed                        # checked against the closed f
 ```
 
 `orbitopt.science` needs only the base install: the contracts, records and the
-four starter cases are standard library plus `jsonschema`.
+four starter cases are standard library plus `jsonschema`. The surrogate
+registry in `orbitopt.science.surrogates` needs `numpy` and `scipy`
+(`orbitopt[solvers]`) and is re-exported lazily from the package.

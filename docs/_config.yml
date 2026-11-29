@@ -199,6 +199,8 @@ defaults:
     values: { title: "Scientific experimentation", nav_order: 4.95, has_children: true, has_toc: false }
   - scope: { path: "science/experiment-contract.md" }
     values: { title: "Experiment contract", parent: "Scientific experimentation", nav_order: 1 }
+  - scope: { path: "science/surrogates.md" }
+    values: { title: "Surrogate models", parent: "Scientific experimentation", nav_order: 2 }
 
   # Missions
   - scope: { path: "mars_mission_plan.md" }
