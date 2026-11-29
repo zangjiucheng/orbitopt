@@ -34,15 +34,20 @@ from .sampling import (MAX_POINTS, SAMPLERS, SPACE_FILLING_SAMPLERS, Design, Spa
                        adaptive_pool_size, latin_hypercube, stratified, space_filling_metrics, l2_discrepancy,
                        min_distance, sobol, uniform, validate_sampler)
 
-_SURROGATES = ("CALIBRATION_LEVELS", "BoCampaign", "BoStep", "Calibration", "CoKriging",
-               "CoKrigingFit", "CrossValidation", "DatasetSource", "DesignWindow", "FidelityReport", "FoldResult",
+_SURROGATES = ("CALIBRATION_LEVELS", "AutonomousCampaign", "BoCampaign", "BoStep", "Calibration", "CoKriging",
+               "CoKrigingFit", "CrossValidation", "DatasetSource", "DecisionRecord", "DesignWindow", "FidelityReport",
+               "FoldResult",
                "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy", "MultiFidelityDataset",
                "MultiFidelityStudy", "MultiPrediction", "PolynomialFit",
                "PolynomialLasso", "PolynomialOLS", "PolynomialRidge", "Prediction", "ReferenceComparison",
-               "SURROGATES", "SurrogateDataset", "SurrogateStudy", "acquisition_score", "calibrate",
-               "cross_validate", "default_models", "design_window", "expected_improvement", "list_surrogates",
-               "measure_ladder", "multifidelity_study", "regression_metrics", "register_surrogate", "run_bo",
-               "sample_design", "sample_ladder",
+               "SelectionStudy", "SelectionStudyRow",
+               "SURROGATES", "StopDecision", "StopPolicy", "SurrogateDataset", "SurrogateStudy", "acquisition_score",
+               "calibrate",
+               "cross_validate", "default_models", "design_window", "expected_improvement",
+               "expected_information_gain", "list_surrogates",
+               "measure_ladder", "multifidelity_study", "regression_metrics", "register_surrogate", "run_autonomous",
+               "run_bo",
+               "sample_design", "sample_ladder", "selection_study",
                "split_dataset", "surrogate", "surrogate_study")
 """Re-exported lazily: the surrogate registry needs numpy/scipy, the contract does not."""
 

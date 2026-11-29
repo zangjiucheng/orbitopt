@@ -44,6 +44,8 @@ of :mod:`orbitopt.science` is stdlib-only, so it is imported on demand by
 
 from __future__ import annotations
 
+from .active import (AutonomousCampaign, DecisionRecord, SelectionStudy, SelectionStudyRow, StopDecision, StopPolicy,
+                     expected_information_gain, run_autonomous, selection_study)
 from .base import (CALIBRATION_LEVELS, SURROGATES, Calibration, CrossValidation, FittedSurrogate, FoldResult,
                    Metrics, Prediction, Surrogate, cross_validate, list_surrogates, regression_metrics,
                    register_surrogate, surrogate)
@@ -55,12 +57,16 @@ from .mf import (BoCampaign, BoStep, CoKriging, CoKrigingFit, FidelityReport, Mu
 from .poly import PolynomialFit, PolynomialLasso, PolynomialOLS, PolynomialRidge
 from .study import ModelStudy, ReferenceComparison, SurrogateStudy, default_models, surrogate_study
 
-__all__ = ["CALIBRATION_LEVELS", "BoCampaign", "BoStep", "Calibration", "CoKriging", "CoKrigingFit",
-           "CrossValidation", "DatasetSource", "DesignWindow", "FidelityReport", "FoldResult", "FittedSurrogate",
+__all__ = ["CALIBRATION_LEVELS", "AutonomousCampaign", "BoCampaign", "BoStep", "Calibration", "CoKriging",
+           "CoKrigingFit", "CrossValidation", "DatasetSource", "DecisionRecord", "DesignWindow", "FidelityReport",
+           "FoldResult", "FittedSurrogate",
            "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy", "MultiFidelityDataset",
            "MultiFidelityStudy", "MultiPrediction", "PolynomialFit", "PolynomialLasso", "PolynomialOLS",
-           "PolynomialRidge", "Prediction", "ReferenceComparison", "SURROGATES", "Surrogate", "SurrogateDataset",
+           "PolynomialRidge", "Prediction", "ReferenceComparison", "SelectionStudy", "SelectionStudyRow",
+           "SURROGATES", "StopDecision", "StopPolicy", "Surrogate", "SurrogateDataset",
            "SurrogateStudy", "acquisition_score", "cross_validate", "default_models", "design_window",
-           "expected_improvement", "list_surrogates", "measure_ladder", "multifidelity_study", "regression_metrics",
-           "register_surrogate", "run_bo", "sample_design", "sample_ladder", "split_dataset", "surrogate",
+           "expected_improvement", "expected_information_gain", "list_surrogates", "measure_ladder",
+           "multifidelity_study", "regression_metrics",
+           "register_surrogate", "run_autonomous", "run_bo", "sample_design", "sample_ladder", "split_dataset",
+           "surrogate",
            "surrogate_study"]

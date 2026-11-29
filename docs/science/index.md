@@ -16,6 +16,7 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 | [Physics-informed features](physics-features.md) | Engineered design coordinates and the physical constraints a model must not contradict, scored against the raw inputs on the same rows. |
 | [Multi-fidelity optimisation](multi-fidelity.md) | Co-kriging across a fidelity ladder and cost-aware Bayesian optimisation, against single-fidelity BO at one shared budget. |
 | [Uncertainty quantification](uncertainty.md) | Propagating input distributions through a case, splitting surrogate from parameter variance, measured coverage, cross-checked Sobol. |
+| [Autonomous experiment selection](autonomous-experiment-selection.md) | The campaign that chooses the next experiment by gain, information and cost, stops on its own criteria, and records every decision. |
 
 ## Status
 
@@ -33,9 +34,12 @@ spends a flop budget across its rungs, benchmarked against single-fidelity BO
 at the same total cost. E15-07 added the uncertainty layer:
 Monte Carlo and surrogate-accelerated propagation with the two variances kept
 apart, intervals whose coverage is counted rather than assumed, and Sobol
-rankings checked against a second design and a closed-form table. The campaign
-machinery that spends the cost budget lives in later E15 tasks; the records it
-will read are already here.
+rankings checked against a second design and a closed-form table. E15-08 added
+the loop that runs them: an active-learning campaign that scores each candidate
+and rung by gain, information and cost, stops on budget, convergence or
+uncertainty, keeps a decision record for every experiment it buys, and is
+benchmarked against a fixed design and pure BO at the same number of real
+evaluations. The records it writes are already here.
 
 ## From Python
 
