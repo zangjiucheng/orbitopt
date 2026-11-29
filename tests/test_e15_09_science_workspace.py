@@ -1,0 +1,145 @@
+"""E15-09 Science workspace: the record reads verbatim, the replay reproduces it, surrogate and truth stay apart.
+
+The four cases are replayed once (a study's cross-validation is the expensive
+half); the widget test then drives the panel with that replay rather than
+starting another.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("scipy")
+
+from orbitopt.viz.optimize import science  # noqa: E402
+
+RECORD = Path(__file__).resolve().parents[1] / "docs" / "benchmarks" / "e15_03_surrogate_registry.json"
+CASE_IDS = ("e15.heat-1d-steady", "e15.quadrature-sine", "e15.poisson-unit-square", "e15.surrogate-hohmann-dv")
+
+
+@pytest.fixture(scope="module")
+def report() -> dict:
+    return science.load_record(RECORD)
+
+
+@pytest.fixture(scope="module")
+def records(report) -> tuple:
+    return science.case_records(report)
+
+
+@pytest.fixture(scope="module")
+def replayed(records) -> dict:
+    return {record.model_id: science.replay(record) for record in records}
+
+
+def test_record_lists_the_four_e1501_cases(records):
+    assert [r.model_id for r in records] == list(CASE_IDS)
+    for record in records:
+        assert record.params.n == 40 and record.params.folds == 5
+        assert record.params.window_fraction == 0.25 and record.params.test_fraction == 0.25
+        assert record.digest.startswith("sha256:")
+
+
+def _exact(value, raw_value):
+    if raw_value is None:
+        assert value is None
+    else:
+        assert value == pytest.approx(raw_value)
+
+
+def test_scorecard_and_reference_are_the_record_verbatim(report, records):
+    for study, record in zip(report["studies"], records):
+        for raw, row in zip(study["models"], record.scorecard()):
+            assert row.model == (raw.get("label") or raw.get("name"))
+            assert row.failure == raw.get("failure")
+            pooled = (raw.get("cross_validation") or {}).get("pooled") or {}
+            _exact(row.cv_rmse, pooled.get("rmse"))
+            _exact(row.cv_r2, pooled.get("r2"))
+            _exact(row.test_r2, raw["test"].get("r2"))
+            _exact(row.fit_seconds, raw.get("fit_seconds"))
+        for raw, row in zip(study["models"], record.reference_rows()):
+            comparison = raw.get("reference")
+            if not comparison:
+                assert row.reference is None
+                continue
+            assert row.surrogate_mean == pytest.approx(comparison["surrogate_mean"])
+            assert row.simulator == pytest.approx(comparison["model_value"])
+            assert row.reference == pytest.approx(comparison["reference_value"])
+            assert row.difference == pytest.approx(comparison["surrogate_difference"])
+            assert row.tolerance == pytest.approx(comparison["model_tolerance"])
+            assert row.passed is comparison["surrogate_passed"]
+
+
+@pytest.mark.parametrize("model_id", CASE_IDS)
+def test_replay_reproduces_the_record(replayed, model_id):
+    case = replayed[model_id]
+    assert case.matches_record, case.mismatch_paths[:4]
+    assert case.digest == case.record_digest  # replay and record hashed in the same comparable form
+
+
+def test_replay_design_is_real_evaluations_split_train_test(replayed):
+    for case in replayed.values():
+        assert len(case.design) == case.record.params.n
+        assert case.train_count == 30 and case.test_count == 10
+        assert sum(row.split == "train" for row in case.design) == case.train_count
+        assert sum(row.split == "test" for row in case.design) == case.test_count
+        assert all(math.isfinite(row.y) and len(row.x_si) == len(case.record.input_names)
+                   for row in case.design)
+
+
+def test_slice_separates_surrogate_from_truth(replayed):
+    case = replayed["e15.surrogate-hohmann-dv"]
+    sliced = science.slice_view(case, input_name="r2", model_index=2)
+    assert sliced.input == "r2" and sliced.unit == "km" and sliced.si_scale == 1000.0
+    assert len(sliced.rows) == 81
+    assert sliced.rows[0].x_si < sliced.rows[-1].x_si
+    assert sliced.model_label == "poly-ols(degree=2)"
+    for row in sliced.rows:
+        assert row.truth != row.mean or row.std is not None  # model output is a separate column, never the truth
+        assert row.acq >= 0.0
+    gp = science.slice_view(case, input_name="r2", model_index=0)
+    assert all(row.std is not None and row.std > 0.0 for row in gp.rows)  # the gp claims uncertainty everywhere
+
+
+def test_expected_improvement_reads_zero_without_uncertainty():
+    assert science._expected_improvement(1.0, None, 2.0) == 0.0
+    assert science._expected_improvement(1.0, 0.0, 2.0) == 0.0
+    # at the incumbent, EI is exactly std / sqrt(2 pi)
+    assert science._expected_improvement(2.0, 1.0, 2.0) == pytest.approx(1.0 / math.sqrt(2 * math.pi))
+
+
+def test_widget_replays_its_case_and_shows_surrogate_apart_from_truth(report, records):
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("PySide6")
+    import time
+
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    from orbitopt.viz.optimize.science_view import SciencePanel
+
+    panel = SciencePanel(RECORD)  # constructing it fires the first case's replay, like the tab does
+    record = records[0]
+    assert [panel.score_table.item(i, 0).text() for i in range(5)] == [r.model for r in record.scorecard()]
+    assert panel.score_table.item(0, 1).text() == f"{record.scorecard()[0].cv_rmse:.4g}"
+    assert panel.reference_table.rowCount() == 5
+    deadline = time.monotonic() + 180
+    while panel._replayed is None and time.monotonic() < deadline:
+        app.processEvents()
+        time.sleep(0.05)
+    assert panel.badge._label.text() == "REPRODUCED RECORD"  # the replay compared itself against the record
+    assert "record sha256:" in panel.digest_label.text() and "replay sha256:" in panel.digest_label.text()
+    assert panel._replayed is not None and panel._replayed.matches_record
+    panel.resize(1280, 1100)
+    app.processEvents()
+    image = panel.chart.grab().toImage()
+    seen = {image.pixel(x, y) for x in range(0, image.width(), 7) for y in range(0, image.height(), 7)}
+    assert image.width() > 100 and len(seen) > 8  # the chart painted more than one color
+    panel.input_combo.setCurrentIndex(1 % panel.input_combo.count())
+    app.processEvents()
+    assert panel.acq_chart._slice.input == panel.input_combo.currentText()
+    panel.shutdown()
