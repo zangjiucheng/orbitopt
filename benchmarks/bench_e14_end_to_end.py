@@ -14,8 +14,8 @@ already there, sealed, and under the same digests, so a rerun only does what is 
     python benchmarks/bench_e14_end_to_end.py analyze --out DIR
     python benchmarks/bench_e14_end_to_end.py report --out DIR
 
-The provider arms (C, D, E-LLM and the formulation shard) run when the LLM_* variables configure a provider
-(``--env-file`` reads them from a file) and are ``not_run: no provider`` otherwise. Every model call is metered
+The provider arms (C, D, E-LLM, E-adaptive and the formulation shard) run when the LLM_* variables configure a
+provider (``--env-file`` reads them from a file) and are ``not_run: no provider`` otherwise. Every model call is metered
 against the arm's per-cell call cap and the token budget, recorded in the cell's cassette under ``--runs``, and
 checked first against the campaign-wide hard stop (``--max-llm-calls``, ``--max-llm-usd``; ``e14_llm``). A rerun
 serves every call a cassette already holds, so it never pays for a call twice. ``--instances`` and ``--seeds`` may
@@ -50,7 +50,9 @@ P, A, M, F = C.P, C.A, C.M, C.F
 SMOKE = "pipeline-smoke"
 ARM_CALLS = C.LLM_PROTOCOL["per_cell"]["calls"]
 """The spec's per-cell call cap of each provider arm; every arm also has the per-cell token budget."""
-L_ARMS = ("C", "D", "E-LLM")
+CALL_CAPS = {**ARM_CALLS, "E-adaptive": A.BUDGET.llm_calls_max}
+"""``ARM_CALLS`` plus E-adaptive, which the frozen v4 protocol predates and so runs under arm E's own cap."""
+L_ARMS = ("C", "D", "E-LLM", "E-adaptive")
 """Arms whose shards call a model (the formulation shard is arm D's)."""
 
 
@@ -199,14 +201,23 @@ def smoke_provider(arm: str, inst):
         return MockProvider([json.dumps({"points": [centre]})] * A.BUDGET.llm_calls_max)
     if arm == "E-LLM":
         return MockProvider([json.dumps({"action": "stop", "rationale": "pipeline smoke"})] * 40)
+    if arm == "E-adaptive":  # the compile is a model call; the adaptive planner answers its own consults
+        return MockProvider(compile_replies(inst) + [json.dumps({"action": "stop", "rationale": "pipeline smoke"})]
+                            * A.BUDGET.llm_calls_max)
+    return MockProvider(compile_replies(inst) * 12)
+
+
+def compile_replies(inst) -> list:
+    """The formulation suite's recorded compile replies of one instance, for a provider arm's smoke run."""
     import bench_e14_formulation as FM
     replies = next((c["replies"] for c in FM.load_cases() if c.get("reference_problem") == inst.id
                     and c["expected_outcome"] == "compile"), None)
-    return MockProvider(list(replies or ["not json"]) * 12)
+    return list(replies or ["not json"])
 
 
 # ----------------------------------------------------------------------------------------------------- cells
-def run_one(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMContext | None = None) -> dict:
+def run_one(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMContext | None = None,
+            adaptive=None) -> dict:
     import bench_e14_agent_iteration as E
     import bench_e14_formulation as FM
     import bench_e14_solver_selection as S
@@ -233,10 +244,10 @@ def run_one(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMCont
     cassette = run_dir.parent / f"seed-{seed}.cassette.jsonl"
     if mode == SMOKE:
         cassette.unlink(missing_ok=True)  # a mock's replies are not worth resuming
-    caps = (ARM_CALLS[arm], A.BUDGET.llm_tokens_max)
-    row = provider_cell(arm, inst, seed, llm.cell(cassette, *caps), run_dir, mode)
+    caps = (CALL_CAPS[arm], A.BUDGET.llm_tokens_max)
+    row = provider_cell(arm, inst, seed, llm.cell(cassette, *caps), run_dir, mode, adaptive)
     return with_replay(row, cassette, lambda provider: provider_cell(
-        arm, inst, seed, provider, run_dir.with_name(run_dir.name + "-replay"), mode), caps,
+        arm, inst, seed, provider, run_dir.with_name(run_dir.name + "-replay"), mode, adaptive), caps,
         cleanup=lambda: shutil.rmtree(run_dir, ignore_errors=True))
 
 
@@ -276,14 +287,14 @@ def replay_provider(cassette: Path, caps: tuple[int, int]):
     return ReplayProvider(cassette, meter=L.cell_meter(*caps))
 
 
-def provider_cell(arm: str, inst, seed: int, provider, run_dir: Path, mode: str) -> dict:
+def provider_cell(arm: str, inst, seed: int, provider, run_dir: Path, mode: str, adaptive=None) -> dict:
     import bench_e14_formulation as FM
     try:
         if arm == "C":
             return run_cell_c(inst, seed, provider, mode)
         if arm == "D":
             return FM.run_cell_d(inst, seed, provider, mode)
-        return run_cell_e_llm(inst, seed, provider, run_dir, mode)
+        return run_cell_e_llm(inst, seed, provider, run_dir, mode, arm=arm, adaptive=adaptive)
     except Exception as exc:  # an outage or a provider fault is recorded as the cell's result, never dropped
         row = FM.not_run_row(arm, inst, seed, reason=None, mode=mode)
         row.update(status="error", stop="error", error=f"{type(exc).__name__}: {exc}", success=False,
@@ -292,12 +303,15 @@ def provider_cell(arm: str, inst, seed: int, provider, run_dir: Path, mode: str)
         return row
 
 
-def run_cell_e_llm(inst, seed: int, provider, run_dir: Path, mode: str) -> dict:
+def run_cell_e_llm(inst, seed: int, provider, run_dir: Path, mode: str, arm: str = "E-LLM", adaptive=None) -> dict:
     """Arm E as pre-registered: compile the statement, then the runtime with the LLM planner on the compiled problem.
 
     The compiled problem replaces the reference for the run only; x is mapped back by variable order and scored
     with the reference callables, and hard-constraint preservation is the probe-point equivalence check. The
-    compiler and the planner share the cell's meter: the spec's 20 calls and 200,000 tokens cover both."""
+    compiler and the planner share the cell's meter: the spec's 20 calls and 200,000 tokens cover both.
+
+    ``arm`` ``E-adaptive`` runs the same cell with the adaptive planner (E14C-03): the compile is still a model
+    call, and the planner is asked only where one of its triggers fires, which the row records."""
     import bench_e14_agent_iteration as E
     import bench_e14_formulation as FM
     from orbitopt.agent.providers import BudgetExceededError
@@ -308,7 +322,7 @@ def run_cell_e_llm(inst, seed: int, provider, run_dir: Path, mode: str) -> dict:
         outcome, view = None, None
     if outcome is None or outcome.outcome != "compile":
         compiled = "budget_exhausted" if outcome is None else outcome.outcome
-        row = FM.not_run_row("E-LLM", inst, seed, reason=f"compile outcome {compiled}", mode=mode)
+        row = FM.not_run_row(arm, inst, seed, reason=f"compile outcome {compiled}", mode=mode)
         stop = f"budget_exhausted:llm_{provider.meter.cut}" if outcome is None else "rejected"
         row.update(status="budget_exhausted" if outcome is None else "rejected", stop=stop, compile_outcome=compiled,
                    not_run=None, success=False, within_budget=True, budget_typed=True,
@@ -316,8 +330,8 @@ def run_cell_e_llm(inst, seed: int, provider, run_dir: Path, mode: str) -> dict:
         row["row_digest"] = C.row_digest(row)
         return row
     left = A.BUDGET.llm_tokens_max - provider.meter.usage.total
-    row = E.run_cell("E-LLM", inst, seed, run_dir, provider=provider, mode=mode, problem=outcome.problem,
-                     tools=view, max_tokens=left)
+    row = E.run_cell(arm, inst, seed, run_dir, provider=provider, mode=mode, problem=outcome.problem,
+                     tools=view, max_tokens=left, adaptive=adaptive)
     llm = L.llm_fields(provider.meter)
     row.update(llm, compile_outcome="compile", hard_constraints=FM.hard_constraints(outcome.problem, inst))
     if llm["llm_cut"] is not None:
