@@ -27,9 +27,11 @@ import e14_llm as L
 
 REPO = Path(__file__).resolve().parents[1]
 SPEC_PKG = REPO / "benchmarks" / "e14_spec"
-RESULTS_DIR = REPO / "benchmarks" / "results" / "e14-v5"
-"""Campaign v5: v3's arms with the capability-aware compiler (E14C-01). v1's results and freeze stay in
-``benchmarks/results/e14``, v2's in ``e14-v2``, v3's in ``e14-v3`` and v4's in ``e14-v4``; none is ever rewritten."""
+RESULTS_DIR = REPO / "benchmarks" / "results" / "e14-v6"
+"""Campaign v6 (E14C-09, the formal deepseek-flash campaign the task calls v4): protocol /6, strict budgets
+(E14C-05), per-class verification (E14C-07), analysed under statistical protocol v4 (E14C-08). v1's results and
+freeze stay in ``benchmarks/results/e14``, v2's in ``e14-v2``, v3's in ``e14-v3``, v4's freeze (frozen, never
+run) in ``e14-v4`` and v5's in ``e14-v5``; none is ever rewritten."""
 FREEZE_PATH = RESULTS_DIR / "freeze.json"
 
 

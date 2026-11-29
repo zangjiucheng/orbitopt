@@ -1,0 +1,2819 @@
+{
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "shards": 137,
+ "cells": 2640,
+ "plan": [
+  {
+   "id": "cells.tuning.A.rosenbrock",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "A",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.A.rastrigin",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "A",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.A.ackley",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "A",
+   "family": "ackley",
+   "instances": [
+    "ackley-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.A.constrained_quadratic",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "A",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-worked-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.A.linear_program",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "A",
+   "family": "linear_program",
+   "instances": [
+    "lp-diet-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.A.knapsack",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "A",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p02-n5"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.A.integration",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "A",
+   "family": "integration",
+   "instances": [
+    "integ-exp-1e-10"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.A.bi_objective",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "A",
+   "family": "bi_objective",
+   "instances": [
+    "mo-schaffer-d1"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B.rosenbrock",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B.rastrigin",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B.ackley",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B",
+   "family": "ackley",
+   "instances": [
+    "ackley-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B.constrained_quadratic",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-worked-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B.linear_program",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B",
+   "family": "linear_program",
+   "instances": [
+    "lp-diet-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B.knapsack",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p02-n5"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B.integration",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B",
+   "family": "integration",
+   "instances": [
+    "integ-exp-1e-10"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B.bi_objective",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B",
+   "family": "bi_objective",
+   "instances": [
+    "mo-schaffer-d1"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-rule.rosenbrock",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-rule",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-rule.rastrigin",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-rule",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-rule.ackley",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-rule",
+   "family": "ackley",
+   "instances": [
+    "ackley-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-rule.constrained_quadratic",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-rule",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-worked-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-rule.linear_program",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-rule",
+   "family": "linear_program",
+   "instances": [
+    "lp-diet-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-rule.knapsack",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-rule",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p02-n5"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-rule.integration",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-rule",
+   "family": "integration",
+   "instances": [
+    "integ-exp-1e-10"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-rule.bi_objective",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-rule",
+   "family": "bi_objective",
+   "instances": [
+    "mo-schaffer-d1"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.C.rosenbrock",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "C",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.C.rastrigin",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "C",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.C.ackley",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "C",
+   "family": "ackley",
+   "instances": [
+    "ackley-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.C.constrained_quadratic",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "C",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-worked-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.C.linear_program",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "C",
+   "family": "linear_program",
+   "instances": [
+    "lp-diet-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.C.knapsack",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "C",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p02-n5"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.C.integration",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "C",
+   "family": "integration",
+   "instances": [
+    "integ-exp-1e-10"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.C.bi_objective",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "C",
+   "family": "bi_objective",
+   "instances": [
+    "mo-schaffer-d1"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.D.rosenbrock",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "D",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.D.rastrigin",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "D",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.D.ackley",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "D",
+   "family": "ackley",
+   "instances": [
+    "ackley-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.D.constrained_quadratic",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "D",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-worked-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.D.linear_program",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "D",
+   "family": "linear_program",
+   "instances": [
+    "lp-diet-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.D.knapsack",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "D",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p02-n5"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.D.integration",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "D",
+   "family": "integration",
+   "instances": [
+    "integ-exp-1e-10"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.D.bi_objective",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "D",
+   "family": "bi_objective",
+   "instances": [
+    "mo-schaffer-d1"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-LLM.rosenbrock",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-LLM",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-LLM.rastrigin",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-LLM",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-LLM.ackley",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-LLM",
+   "family": "ackley",
+   "instances": [
+    "ackley-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-LLM.constrained_quadratic",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-LLM",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-worked-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-LLM.linear_program",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-LLM",
+   "family": "linear_program",
+   "instances": [
+    "lp-diet-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-LLM.knapsack",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-LLM",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p02-n5"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-LLM.integration",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-LLM",
+   "family": "integration",
+   "instances": [
+    "integ-exp-1e-10"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-LLM.bi_objective",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-LLM",
+   "family": "bi_objective",
+   "instances": [
+    "mo-schaffer-d1"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-adaptive.rosenbrock",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-adaptive",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-adaptive.rastrigin",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-adaptive",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-adaptive.ackley",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-adaptive",
+   "family": "ackley",
+   "instances": [
+    "ackley-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-adaptive.constrained_quadratic",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-adaptive",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-worked-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-adaptive.linear_program",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-adaptive",
+   "family": "linear_program",
+   "instances": [
+    "lp-diet-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-adaptive.knapsack",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-adaptive",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p02-n5"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-adaptive.integration",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-adaptive",
+   "family": "integration",
+   "instances": [
+    "integ-exp-1e-10"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.E-adaptive.bi_objective",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "E-adaptive",
+   "family": "bi_objective",
+   "instances": [
+    "mo-schaffer-d1"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B-verify.rosenbrock",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B-verify",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B-verify.rastrigin",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B-verify",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B-verify.ackley",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B-verify",
+   "family": "ackley",
+   "instances": [
+    "ackley-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B-verify.constrained_quadratic",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B-verify",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-worked-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B-verify.linear_program",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B-verify",
+   "family": "linear_program",
+   "instances": [
+    "lp-diet-d2"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B-verify.knapsack",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B-verify",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p02-n5"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B-verify.integration",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B-verify",
+   "family": "integration",
+   "instances": [
+    "integ-exp-1e-10"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.tuning.B-verify.bi_objective",
+   "kind": "cells",
+   "split": "tuning",
+   "arm": "B-verify",
+   "family": "bi_objective",
+   "instances": [
+    "mo-schaffer-d1"
+   ],
+   "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004
+   ]
+  },
+  {
+   "id": "cells.scoring.A.rosenbrock",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "A",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.A.rastrigin",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "A",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.A.ackley",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "A",
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.A.constrained_quadratic",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "A",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.A.linear_program",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "A",
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.A.knapsack",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "A",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.A.integration",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "A",
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.A.bi_objective",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "A",
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B.rosenbrock",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B.rastrigin",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B.ackley",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B",
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B.constrained_quadratic",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B.linear_program",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B",
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B.knapsack",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B.integration",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B",
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B.bi_objective",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B",
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-rule.rosenbrock",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-rule",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-rule.rastrigin",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-rule",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-rule.ackley",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-rule",
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-rule.constrained_quadratic",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-rule",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-rule.linear_program",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-rule",
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-rule.knapsack",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-rule",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-rule.integration",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-rule",
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-rule.bi_objective",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-rule",
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.C.rosenbrock",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "C",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.C.rastrigin",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "C",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.C.ackley",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "C",
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.C.constrained_quadratic",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "C",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.C.linear_program",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "C",
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.C.knapsack",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "C",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.C.integration",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "C",
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.C.bi_objective",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "C",
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.D.rosenbrock",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "D",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.D.rastrigin",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "D",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.D.ackley",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "D",
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.D.constrained_quadratic",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "D",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.D.linear_program",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "D",
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.D.knapsack",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "D",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.D.integration",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "D",
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.D.bi_objective",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "D",
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-LLM.rosenbrock",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-LLM",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-LLM.rastrigin",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-LLM",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-LLM.ackley",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-LLM",
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-LLM.constrained_quadratic",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-LLM",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-LLM.linear_program",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-LLM",
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-LLM.knapsack",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-LLM",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-LLM.integration",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-LLM",
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-LLM.bi_objective",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-LLM",
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-adaptive.rosenbrock",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-adaptive",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-adaptive.rastrigin",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-adaptive",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-adaptive.ackley",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-adaptive",
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-adaptive.constrained_quadratic",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-adaptive",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-adaptive.linear_program",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-adaptive",
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-adaptive.knapsack",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-adaptive",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-adaptive.integration",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-adaptive",
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.E-adaptive.bi_objective",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "E-adaptive",
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B-verify.rosenbrock",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B-verify",
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B-verify.rastrigin",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B-verify",
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B-verify.ackley",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B-verify",
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B-verify.constrained_quadratic",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B-verify",
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B-verify.linear_program",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B-verify",
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B-verify.knapsack",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B-verify",
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B-verify.integration",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B-verify",
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "cells.scoring.B-verify.bi_objective",
+   "kind": "cells",
+   "split": "scoring",
+   "arm": "B-verify",
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "faults.scoring.rosenbrock",
+   "kind": "faults",
+   "split": "scoring",
+   "arm": null,
+   "family": "rosenbrock",
+   "instances": [
+    "rosenbrock-d5",
+    "rosenbrock-d20",
+    "rosenbrock-d10-shifted",
+    "rosenbrock-disk-d2"
+   ],
+   "seeds": [
+    0
+   ]
+  },
+  {
+   "id": "faults.scoring.rastrigin",
+   "kind": "faults",
+   "split": "scoring",
+   "arm": null,
+   "family": "rastrigin",
+   "instances": [
+    "rastrigin-d5",
+    "rastrigin-d20",
+    "rastrigin-d10-shifted"
+   ],
+   "seeds": [
+    0
+   ]
+  },
+  {
+   "id": "faults.scoring.ackley",
+   "kind": "faults",
+   "split": "scoring",
+   "arm": null,
+   "family": "ackley",
+   "instances": [
+    "ackley-d5",
+    "ackley-d20",
+    "ackley-d10-shifted"
+   ],
+   "seeds": [
+    0
+   ]
+  },
+  {
+   "id": "faults.scoring.constrained_quadratic",
+   "kind": "faults",
+   "split": "scoring",
+   "arm": null,
+   "family": "constrained_quadratic",
+   "instances": [
+    "cqp-simplex-d5",
+    "cqp-simplex-d10",
+    "cqp-projection-d2",
+    "cqp-equality-d3"
+   ],
+   "seeds": [
+    0
+   ]
+  },
+  {
+   "id": "faults.scoring.linear_program",
+   "kind": "faults",
+   "split": "scoring",
+   "arm": null,
+   "family": "linear_program",
+   "instances": [
+    "lp-wyndor-d2"
+   ],
+   "seeds": [
+    0
+   ]
+  },
+  {
+   "id": "faults.scoring.knapsack",
+   "kind": "faults",
+   "split": "scoring",
+   "arm": null,
+   "family": "knapsack",
+   "instances": [
+    "knapsack-p01-n10",
+    "knapsack-p07-n15",
+    "knapsack-correlated-n20",
+    "knapsack-2d-n12",
+    "knapsack-p01-lp-relaxation"
+   ],
+   "seeds": [
+    0
+   ]
+  },
+  {
+   "id": "faults.scoring.integration",
+   "kind": "faults",
+   "split": "scoring",
+   "arm": null,
+   "family": "integration",
+   "instances": [
+    "integ-runge-1e-8",
+    "integ-nearsing-1e-6",
+    "integ-nearsing-1e-10",
+    "integ-peak-1e-8",
+    "integ-oscillatory-1e-10",
+    "integ-gaussian-1e-12"
+   ],
+   "seeds": [
+    0
+   ]
+  },
+  {
+   "id": "faults.scoring.bi_objective",
+   "kind": "faults",
+   "split": "scoring",
+   "arm": null,
+   "family": "bi_objective",
+   "instances": [
+    "mo-two-centres-d2",
+    "mo-zdt1-d5",
+    "mo-zdt2-d5"
+   ],
+   "seeds": [
+    0
+   ]
+  },
+  {
+   "id": "formulation.scoring",
+   "kind": "formulation",
+   "split": "scoring",
+   "arm": "D",
+   "family": null,
+   "instances": [],
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  }
+ ]
+}

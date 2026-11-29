@@ -341,11 +341,15 @@ def test_the_protocol_pins_the_caps_the_runner_enforces_and_the_price_it_charges
 
 def test_the_committed_v5_freeze_is_sealed_and_the_live_protocol_postdates_it():
     """v5's freeze is a historical artifact of the campaign that ran it: sealed and self-consistent, not equal
-    to the live protocol any more — /6 is the strict-budget enforcement that postdates that campaign."""
+    to the live protocol any more — /6 is the strict-budget enforcement that postdates that campaign. The live
+    freeze, at RESULTS_DIR/freeze.json, is the one campaign v6 (E14C-09) runs under."""
     import e14_common as C
-    frozen = C.load_freeze(C.FREEZE_PATH)
-    assert C.FREEZE_PATH.parent.name == "e14-v5" and frozen["protocol"]["version"] == "e14-10-campaign/5"
+    v5 = C.REPO / "benchmarks" / "results" / "e14-v5" / "freeze.json"
+    frozen = C.load_freeze(v5)
+    assert frozen["protocol"]["version"] == "e14-10-campaign/5"
     assert frozen["protocol_digest"] == C.digest(frozen["protocol"])
     assert frozen["spec_digest"] == C.SPEC.spec_digest()
     assert C.PROTOCOL["version"] == "e14-10-campaign/6"
     assert any("E14C-05" in line for line in C.PROTOCOL["changes_from_v5"])
+    live = C.load_freeze(C.FREEZE_PATH)
+    assert C.FREEZE_PATH.parent.name == "e14-v6" and live["protocol"]["version"] == "e14-10-campaign/6"
