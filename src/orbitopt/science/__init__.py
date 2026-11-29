@@ -23,11 +23,15 @@ from .record import (RUN_SCHEMA_VERSION, Agreement, GivenInput, OutputValue, Ref
                      check_reference, load_run, run_experiment)
 from .registry import REGISTRY, Evaluation, ExperimentCase, case, cases as list_cases, register
 
-_SURROGATES = ("CALIBRATION_LEVELS", "Calibration", "CrossValidation", "DatasetSource", "DesignWindow",
-               "FoldResult", "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy", "PolynomialFit",
+_SURROGATES = ("CALIBRATION_LEVELS", "BoCampaign", "BoStep", "Calibration", "CoKriging",
+               "CoKrigingFit", "CrossValidation", "DatasetSource", "DesignWindow", "FidelityReport", "FoldResult",
+               "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy", "MultiFidelityDataset",
+               "MultiFidelityStudy", "MultiPrediction", "PolynomialFit",
                "PolynomialLasso", "PolynomialOLS", "PolynomialRidge", "Prediction", "ReferenceComparison",
-               "SURROGATES", "SurrogateDataset", "SurrogateStudy", "calibrate", "cross_validate", "default_models",
-               "design_window", "list_surrogates", "regression_metrics", "register_surrogate", "sample_design",
+               "SURROGATES", "SurrogateDataset", "SurrogateStudy", "acquisition_score", "calibrate",
+               "cross_validate", "default_models", "design_window", "expected_improvement", "list_surrogates",
+               "measure_ladder", "multifidelity_study", "regression_metrics", "register_surrogate", "run_bo",
+               "sample_design", "sample_ladder",
                "split_dataset", "surrogate", "surrogate_study")
 """Re-exported lazily: the surrogate registry needs numpy/scipy, the contract does not."""
 

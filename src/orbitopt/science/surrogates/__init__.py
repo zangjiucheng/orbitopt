@@ -49,12 +49,18 @@ from .base import (CALIBRATION_LEVELS, SURROGATES, Calibration, CrossValidation,
                    register_surrogate, surrogate)
 from .design import DatasetSource, DesignWindow, SurrogateDataset, design_window, sample_design, split_dataset
 from .gp import GaussianProcess, GaussianProcessFit
+from .mf import (BoCampaign, BoStep, CoKriging, CoKrigingFit, FidelityReport, MultiFidelityDataset,
+                 MultiFidelityStudy, MultiPrediction, acquisition_score, expected_improvement, measure_ladder,
+                 multifidelity_study, run_bo, sample_ladder)
 from .poly import PolynomialFit, PolynomialLasso, PolynomialOLS, PolynomialRidge
 from .study import ModelStudy, ReferenceComparison, SurrogateStudy, default_models, surrogate_study
 
-__all__ = ["CALIBRATION_LEVELS", "Calibration", "CrossValidation", "DatasetSource", "DesignWindow",
-           "FoldResult", "FittedSurrogate", "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy",
-           "PolynomialFit", "PolynomialLasso", "PolynomialOLS", "PolynomialRidge", "Prediction",
-           "ReferenceComparison", "SURROGATES", "Surrogate", "SurrogateDataset", "SurrogateStudy",
-           "cross_validate", "default_models", "design_window", "list_surrogates", "regression_metrics",
-           "register_surrogate", "sample_design", "split_dataset", "surrogate", "surrogate_study"]
+__all__ = ["CALIBRATION_LEVELS", "BoCampaign", "BoStep", "Calibration", "CoKriging", "CoKrigingFit",
+           "CrossValidation", "DatasetSource", "DesignWindow", "FidelityReport", "FoldResult", "FittedSurrogate",
+           "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy", "MultiFidelityDataset",
+           "MultiFidelityStudy", "MultiPrediction", "PolynomialFit", "PolynomialLasso", "PolynomialOLS",
+           "PolynomialRidge", "Prediction", "ReferenceComparison", "SURROGATES", "Surrogate", "SurrogateDataset",
+           "SurrogateStudy", "acquisition_score", "cross_validate", "default_models", "design_window",
+           "expected_improvement", "list_surrogates", "measure_ladder", "multifidelity_study", "regression_metrics",
+           "register_surrogate", "run_bo", "sample_design", "sample_ladder", "split_dataset", "surrogate",
+           "surrogate_study"]
