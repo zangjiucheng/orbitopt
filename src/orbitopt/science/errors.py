@@ -45,3 +45,20 @@ class MalformedRecordError(ScienceError, ValueError):
 
 class ReferenceDisagreementError(ScienceError):
     """A reference recomputed from its method disagrees with the contract, or a record is not at its inputs."""
+
+
+class SurrogateError(ScienceError, ValueError):
+    """A surrogate-model object is inconsistent: a degenerate window, a prediction of the wrong shape.
+
+    The surrogate subpackage's own value error; the registry's lookup failure is
+    ``UnknownSurrogateError`` and a fit that cannot converge is
+    ``SurrogateFitError``.
+    """
+
+
+class UnknownSurrogateError(SurrogateError, LookupError):
+    """No registered surrogate model has this name."""
+
+
+class SurrogateFitError(SurrogateError):
+    """A surrogate could not be fitted to the data given: degenerate design, no converged hyperparameters."""
