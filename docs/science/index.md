@@ -12,6 +12,7 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 |---|---|
 | [Experiment contract](experiment-contract.md) | The model and record schemas, units, fidelity, cost and reference checks. |
 | [Surrogate models](surrogates.md) | The metamodel registry: fit/predict with uncertainty, cross-validation and calibration against an independent test set. |
+| [Multi-fidelity optimisation](multi-fidelity.md) | Co-kriging across a fidelity ladder and cost-aware Bayesian optimisation, against single-fidelity BO at one shared budget. |
 
 ## Status
 
@@ -19,7 +20,10 @@ E15-01 delivered the contract and four starter cases (conduction, quadrature,
 Poisson, an engineering metamodel), each with an independent reference that
 re-registers from its own method. E15-03 added the surrogate registry those cases
 are taught to — Gaussian processes and penalised polynomials behind one
-interface, scored on the same held-out rows. The campaign machinery that spends
+interface, scored on the same held-out rows. E15-06 added the ladder case
+(`e15.heat-1d-phase`, one problem on three meshes) and the budgeted loop that
+spends a flop budget across its rungs, benchmarked against single-fidelity BO
+at the same total cost. The campaign machinery that spends
 the cost budget lives in later E15 tasks; the records it will read are already
 here.
 

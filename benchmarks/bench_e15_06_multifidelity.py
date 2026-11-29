@@ -1,11 +1,11 @@
-"""E15-06 multi-fidelity optimisation: the measured ladder, and the two BO arms at one shared flop budget.
+"""E15-06 multi-fidelity optimisation: the measured ladder, and the two BO arms at each of several shared flop budgets.
 
-One `multifidelity_study` on the `e15.heat-1d-phase` ladder: the measured cost and error of every rung,
-then both arms per seed — single-fidelity BO on the top rung only, and multi-fidelity BO on the whole
-ladder — facing the same flop budget and the same seeded initial design at the shared master points, and
-the final recommendation of each arm scored against the analytic truth at the window's optimum (regret).
-Nothing here is a summary of a test; every number is a row the study measured, and `--out` writes the
-study as JSON while the report beside it renders the same tables.
+One `multifidelity_study` per budget on the `e15.heat-1d-phase` ladder: the measured cost and error of
+every rung, then both arms per seed — single-fidelity BO on the top rung only, and multi-fidelity BO on
+the whole ladder — facing the same flop budget and the same seeded initial design at the shared master
+points, and the final recommendation of each arm scored against the analytic truth at the window's
+optimum (regret). Nothing here is a summary of a test; every number is a row the study measured, and
+`--out` writes the studies as JSON while the report beside it renders the same tables.
 
     PYTHONPATH=src python benchmarks/bench_e15_06_multifidelity.py \
         -o docs/benchmarks/e15_06_multifidelity.json
@@ -48,15 +48,13 @@ def run(budget_rungs: float, seeds: tuple[int, ...], initial: dict[str, int], fr
     return document, optimum, time.perf_counter() - began
 
 
-def report(study: dict, meta: dict, optimum: float) -> str:
-    """The study as one markdown report, with the verdict and the run recorded around it."""
-    multi, single = study["mean_regret"]["multi-fidelity"], study["mean_regret"]["single-fidelity"]
-    winner = "multi-fidelity" if multi < single else "single-fidelity"
+def report(studies: list[dict], meta: dict, optimum: float) -> str:
+    """The budget sweep as one markdown report, with the verdict and the run recorded around it."""
     lines = ["# E15-06 multi-fidelity optimisation: cost-aware BO versus single-fidelity BO", "",
-             f"Case `{study['model_id']}`: one heat-conduction boundary-value problem solved on 16, 64 and "
+             f"Case `{meta['case']}`: one heat-conduction boundary-value problem solved on 16, 64 and "
              "512 cells (`fdm-coarse`, `fdm-mid`, `fdm-fine`), minimising `T_mid` over a window of fraction "
-             f"{meta['window_fraction']:g} around the canonical inputs. Both arms face one budget of "
-             f"{study['budget']:.0f} flop_estimate ({meta['budget_rungs']:g} top-rung evaluations) and the "
+             f"{meta['window_fraction']:g} around the canonical inputs. Both arms of a study face one "
+             "budget and the "
              "same seeded LHS: the initial points at each rung are leading points of one master design, so "
              "the multi-fidelity arm's fine rows are exactly the single-fidelity arm's. The multi-fidelity "
              "arm co-krigs the ladder (linear model of coregionalisation, slopes fitted) and buys the rung "
@@ -66,10 +64,15 @@ def report(study: dict, meta: dict, optimum: float) -> str:
              f"minus the analytic optimum {optimum:.4f}; every recommendation is a simulation output at the "
              "highest rung, never a surrogate mean.", "",
              f"Python {meta['python']}, numpy {meta['numpy']}, scipy {meta['scipy']}, orbitopt from git "
-             f"{meta['revision']}, seeds {meta['seeds']}, total {meta['total_seconds']:.0f} s.", "",
-             study["markdown"], "",
-             f"At {study['budget']:.0f} flop_estimate the mean regret is {multi:.4f} (multi-fidelity) "
-             f"against {single:.4f} (single-fidelity): the {winner} arm spent the budget better.", ""]
+             f"{meta['revision']}, seeds {meta['seeds']}, {meta['restarts']} hyperparameter restarts, "
+             f"{meta['candidates']} candidates per step, total {meta['total_seconds']:.0f} s.", ""]
+    for study in studies:
+        multi, single = study["mean_regret"]["multi-fidelity"], study["mean_regret"]["single-fidelity"]
+        winner = "multi-fidelity" if multi < single else "single-fidelity"
+        lines += [f"At a budget of {study['budget']:.0f} flop_estimate ({study['budget'] / FINE_FLOPS:g} "
+                  f"top-rung evaluations) the mean regret is {multi:.4f} (multi-fidelity) against "
+                  f"{single:.4f} (single-fidelity): the {winner} arm spent the budget better.", "",
+                  study["markdown"], ""]
     return "\n".join(lines)
 
 
@@ -77,7 +80,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("-o", "--out", default=str(DEFAULT_OUT), help="where to write the JSON document")
     ap.add_argument("--markdown", default="", help="where to write the report (default: beside --out as .md)")
-    ap.add_argument("--budget-rungs", type=float, default=15.0, help="budget in top-rung evaluations")
+    ap.add_argument("--budget-rungs", default="8,15,30",
+                    help="comma-separated budgets, in top-rung evaluations")
     ap.add_argument("--seeds", default="0,1,2,3", help="comma-separated seed list")
     ap.add_argument("--initial", default="fdm-coarse=10,fdm-mid=6,fdm-fine=4",
                     help="initial design points per rung, rung=n pairs")
@@ -89,11 +93,20 @@ def main() -> int:
     args = ap.parse_args()
 
     seeds = tuple(int(s) for s in args.seeds.split(",") if s.strip())
-    initial = dict((kv.split("=") for kv in args.initial.split(",")))
-    initial = {k: int(v) for k, v in initial.items()}
-    study, optimum, total = run(args.budget_rungs, seeds, initial, args.window_fraction, args.candidates,
-                                args.max_steps, args.restarts, args.exploit_penalty)
-    meta = {"budget_rungs": args.budget_rungs, "seeds": list(seeds), "initial": initial,
+    initial = {kv.split("=")[0]: int(kv.split("=")[1]) for kv in args.initial.split(",")}
+    optimum = float(heat_phase.analytic(dict(OPTIMUM_INPUTS))["T_mid"])
+    studies, started = [], time.perf_counter()
+    for budget in (float(b) for b in args.budget_rungs.split(",") if b.strip()):
+        study, _, took = run(budget, seeds, initial, args.window_fraction, args.candidates,
+                             args.max_steps, args.restarts, args.exploit_penalty)
+        study["budget_rungs"] = budget
+        studies.append(study)
+        multi, single = study["mean_regret"]["multi-fidelity"], study["mean_regret"]["single-fidelity"]
+        print(f"budget {budget:g} fine-equiv ({study['budget']:.0f} flop_estimate): "
+              f"mean regret {multi:.4f} multi vs {single:.4f} single, {took:.0f} s", flush=True)
+    total = time.perf_counter() - started
+    meta = {"case": CASE, "budget_rungs": [s["budget_rungs"] for s in studies], "seeds": list(seeds),
+            "initial": initial,
             "window_fraction": args.window_fraction, "candidates": args.candidates,
             "max_steps": args.max_steps, "restarts": args.restarts,
             "exploit_penalty": args.exploit_penalty, "total_seconds": round(total, 1),
@@ -102,14 +115,14 @@ def main() -> int:
                                        text=True, check=False).stdout.strip() or "unknown"}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"format": "orbitopt-e15-06-multifidelity-1.0", "run": meta, "study": study},
+    out.write_text(json.dumps({"format": "orbitopt-e15-06-multifidelity-1.0", "run": meta, "studies": studies},
                               indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
     markdown = args.markdown or str(out.with_suffix(".md"))
-    Path(markdown).write_text(report(study, meta, optimum) + "\n", encoding="utf-8")
-    multi, single = study["mean_regret"]["multi-fidelity"], study["mean_regret"]["single-fidelity"]
-    print(f"{out} and {markdown}: mean regret {multi:.4f} multi vs {single:.4f} single, {total:.0f} s")
+    Path(markdown).write_text(report(studies, meta, optimum) + "\n", encoding="utf-8")
+    print(f"{out} and {markdown}: {len(studies)} budgets, {total:.0f} s")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
