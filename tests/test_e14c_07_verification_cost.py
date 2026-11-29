@@ -2,8 +2,12 @@
 from __future__ import annotations
 
 import importlib
+import sys
+from pathlib import Path
 
-import e14_common as C
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
+
+import e14_common as C  # noqa: E402
 
 
 def _problem_for_metadata():
