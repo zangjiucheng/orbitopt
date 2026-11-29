@@ -13,11 +13,17 @@ actuates at its own tick; the attributor classes failures from the run-log
 evidence alone. Sample layer: one frozen campaign draw -- cluster 1, index 5
 of seed base 20 000 000, an E12-10 holdout arrival_accuracy FAILURE -- flies
 closed-loop to a SUCCESS on identical perturbations and execution draws. The
-full paired benchmark lives in benchmarks/bench_e13_04_closed_loop_guidance.py."""
+full paired benchmark lives in benchmarks/bench_e13_04_closed_loop_guidance.py.
+The task #453 gate at the bottom re-derives the committed artifact's paired
+block (McNemar, bootstrap, margins) from its own per-sample rows and refuses
+any table whose margins do not reconcile with the two arms' success counts."""
 from __future__ import annotations
 
 import dataclasses
+import importlib.util
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -288,3 +294,122 @@ def test_campaign_failure_sample_flies_closed_loop_success():
     assert set(led["commanded_by_phase_m_s"]) == {"coast", "departure", "midcourse",
                                                   "terminal_trim", "arrival"}
     assert led["commanded_by_phase_m_s"]["terminal_trim"] > 0.0
+
+
+# ---------------------------------------------------------------------------
+# Task #453: the committed artifact's paired statistics must be derivable
+# from its own per-sample rows, and the McNemar table's margins must equal
+# the two arms' recorded success counts. The E13-04 report originally paired
+# "success b=245/c=0" with prose claiming one frozen success regressed
+# (cluster 7, index 6); the per-sample data refutes the prose -- that sample
+# failed the same passive-release rule open-loop too -- so this gate pins the
+# table to the rows and the prose to the table.
+
+
+ARTIFACT = (Path(__file__).resolve().parents[1]
+            / "docs/benchmarks/e13_04_closed_loop_guidance.json")
+BENCH_SCRIPT = (Path(__file__).resolve().parents[1]
+                / "benchmarks/bench_e13_04_closed_loop_guidance.py")
+
+
+def _bench_mod():
+    spec = importlib.util.spec_from_file_location("bench_e13_04", BENCH_SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def art() -> dict:
+    return json.loads(ARTIFACT.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def benchmod():
+    return _bench_mod()
+
+
+def _assert_close(a, b, path="$"):
+    if isinstance(a, dict):
+        assert isinstance(b, dict) and set(a) == set(b), path
+        for k in a:
+            _assert_close(a[k], b[k], f"{path}.{k}")
+    elif isinstance(a, list):
+        assert isinstance(b, list) and len(a) == len(b), path
+        for i, (x, y) in enumerate(zip(a, b)):
+            _assert_close(x, y, f"{path}[{i}]")
+    elif isinstance(a, bool) or isinstance(a, str) or a is None:
+        assert a == b, path
+    elif isinstance(a, int) and not isinstance(a, bool):
+        assert a == b, path
+    else:
+        assert float(a) == pytest.approx(float(b), rel=1e-9, abs=0.0), path
+
+
+class TestPairedStatsConsistency:
+    def test_paired_block_reproduces_from_per_sample(self, art, benchmod):
+        rebuilt = benchmod.build_paired(
+            art["open_loop"]["per_sample"], art["closed_loop"]["per_sample"],
+            int(art["paired"]["difference_bootstrap"]["trials"]),
+            int(art["holdout"]["seed_base"]) % (2 ** 31), 0.95,
+            int(art["holdout"]["n_clusters"]))
+        _assert_close(art["paired"], rebuilt)
+
+    def test_paired_table_margins_equal_group_successes(self, art):
+        open_rows, closed_rows = (art["open_loop"]["per_sample"],
+                                  art["closed_loop"]["per_sample"])
+        k_o = sum(1 for r in open_rows if r["success"])
+        k_c = sum(1 for r in closed_rows if r["ok"])
+        assert k_o == 13 and k_c == 258 and len(open_rows) == len(closed_rows) == 264
+        succ = art["paired"]["endpoints"]["success"]
+        b10 = succ["open_fails_closed_ok"]
+        b01 = succ["open_ok_closed_fails"]
+        # margins: successes per arm equal the table row/column sums, the
+        # concordant-success cell exists and is non-negative
+        conc_o, conc_c = k_o - b01, k_c - b10
+        assert conc_o == conc_c >= 0
+        both_fail = 264 - conc_o - b10 - b01
+        assert both_fail == 264 - k_o - b10 == 264 - k_c - b01 >= 0
+        assert b10 - b01 == k_c - k_o
+        # failure-class endpoints: per-sample tallies match the table margins
+        for ep in ("safety_violation", "arrival_accuracy", "fuel_over_budget"):
+            o = sum(1 for r in open_rows if r["failure_class"] == ep)
+            c = sum(1 for r in closed_rows if r["failure_class"] == ep)
+            t = art["paired"]["endpoints"][ep]
+            assert t["open_fails_closed_ok"] - t["open_ok_closed_fails"] == o - c
+        fc = art["closed_loop"]["failure_classes"]
+        assert fc["success"] == k_c
+        for ep in ("safety_violation", "arrival_accuracy", "fuel_over_budget"):
+            assert fc[ep] == sum(1 for r in closed_rows
+                                 if r["failure_class"] == ep)
+
+    def test_zero_frozen_success_regressions(self, art):
+        # the report's "one closed-loop regression vs the frozen successes"
+        # is a documentation bug: no open-loop success fails closed-loop
+        succ = art["paired"]["endpoints"]["success"]
+        assert succ["open_ok_closed_fails"] == 0
+        cp = {(r["cluster"], r["index"]): r for r in art["closed_loop"]["per_sample"]}
+        for r in art["open_loop"]["per_sample"]:
+            if r["success"]:
+                assert cp[(r["cluster"], r["index"])]["ok"], \
+                    f"frozen success regressed: cluster {r['cluster']} index {r['index']}"
+        # the safety table's lone "broken" cell is a class shift on a sample
+        # that already failed open-loop (arrival miss -> passive-release abort)
+        shift = [r for r in art["closed_loop"]["per_sample"]
+                 if r["failure_class"] == "safety_violation"
+                 and r["cluster"] == 16 and r["index"] == 2]
+        assert len(shift) == 1 and not shift[0]["ok"]
+        open_o = {(r["cluster"], r["index"]): r for r in art["open_loop"]["per_sample"]}
+        assert open_o[(16, 2)]["failure_class"] == "arrival_accuracy"
+        assert open_o[(7, 6)]["failure_class"] == "safety_violation"
+
+    def test_overall_records_and_bootstrap_point(self, art):
+        p = art["paired"]
+        assert p["success_rate_open"] == pytest.approx(13 / 264)
+        assert p["success_rate_closed"] == pytest.approx(258 / 264)
+        assert p["difference_bootstrap"]["point"] == pytest.approx((258 - 13) / 264)
+        g = art["guards"]["open_loop_identity"]
+        assert g["match"] and g["recomputed_successes"] == 13 and g["frozen_successes"] == 13
+        per_cluster = p["per_cluster"]
+        assert sum(r[1] for r in per_cluster) == 13
+        assert sum(r[2] for r in per_cluster) == 258

@@ -16,7 +16,11 @@ success, safety_violation, arrival_accuracy, fuel_over_budget) with Holm
 correction across the four, a whole-cluster bootstrap (4 000 trials) of the
 success-rate difference, and a Wilson interval for the closed-loop rate.
 Failure classes and the E13-04 attribution (navigation / guidance /
-execution / safety constraint) are tabulated for both arms.
+execution / safety constraint) are tabulated for both arms. Task #453 moved
+the paired block behind ``build_paired`` -- derived only from the paired
+per-sample rows, with the table margins asserted against the arm totals --
+and added ``--regen-paired`` to rebuild the block from an artifact's stored
+per-sample data without re-flying anything.
 
     PYTHONPATH=src python benchmarks/bench_e13_04_closed_loop_guidance.py \
         --jobs 8 -o docs/benchmarks/e13_04_closed_loop_guidance.json
@@ -128,6 +132,108 @@ def _cluster_diff_boot(
     }
 
 
+def _endpoint_flags(open_rows, closed_rows, ep: str):
+    """Per-sample endpoint outcome (True = endpoint FAILS) for each arm,
+    keyed by (cluster, index)."""
+    if ep == "success":
+        f_o = {(r["cluster"], r["index"]): not r["success"] for r in open_rows}
+        f_c = {(r["cluster"], r["index"]): not r["ok"] for r in closed_rows}
+    else:
+        f_o = {(r["cluster"], r["index"]): r["failure_class"] == ep for r in open_rows}
+        f_c = {(r["cluster"], r["index"]): r["failure_class"] == ep
+               for r in closed_rows}
+    return f_o, f_c
+
+
+def build_paired(open_rows, closed_rows, trials: int, seed: int, level: float,
+                 n_clusters: int) -> dict:
+    """The paired block -- McNemar per endpoint, Holm across the four, the
+    whole-cluster bootstrap of the success-rate difference and the per-cluster
+    counts -- derived ONLY from the paired per-sample rows. Task #453: the
+    table margins must reconcile with the arm totals, so this checks them and
+    refuses a table that does not (a paired block hand-edited away from the
+    per-sample data must not reach the artifact)."""
+    mcnemar, disc, errors = {}, {}, []
+    for ep in ENDPOINTS:
+        f_o, f_c = _endpoint_flags(open_rows, closed_rows, ep)
+        if set(f_o) != set(f_c):
+            errors.append(f"{ep}: the two arms do not cover the same samples")
+        b10 = sum(1 for k in f_o if k in f_c and f_o[k] and not f_c[k])
+        b01 = sum(1 for k in f_o if k in f_c and f_c[k] and not f_o[k])
+        bad_o, bad_c = sum(f_o.values()), sum(f_c.values())
+        if b10 - b01 != bad_o - bad_c:
+            errors.append(
+                f"{ep}: table margins {b10}-{b01} disagree with arm totals "
+                f"{bad_o}-{bad_c}")
+        disc[ep] = {"open_fails_closed_ok": b10, "open_ok_closed_fails": b01}
+        mcnemar[ep] = _mcnemar_exact(b10, b01)
+    adj = _holm([mcnemar[ep] for ep in ENDPOINTS])
+    paired = {ep: {**disc[ep], "mcnemar_p": mcnemar[ep], "holm_adjusted_p": adj[i]}
+              for i, ep in enumerate(ENDPOINTS)}
+
+    n = len(closed_rows)
+    k_c = sum(1 for r in closed_rows if r["ok"])
+    k_o = sum(1 for r in open_rows if r["success"])
+    clusters = list(range(n_clusters))
+    open_ok = {c: {} for c in clusters}
+    closed_ok = {c: {} for c in clusters}
+    for r in open_rows:
+        open_ok[r["cluster"]][r["index"]] = bool(r["success"])
+    for r in closed_rows:
+        closed_ok[r["cluster"]][r["index"]] = bool(r["ok"])
+    diff_boot = _cluster_diff_boot(open_ok, closed_ok, clusters, int(trials),
+                                   int(seed), float(level))
+
+    per_cluster = []
+    for c in clusters:
+        o = sum(1 for r in open_rows if r["cluster"] == c and r["success"])
+        cl = sum(1 for r in closed_rows if r["cluster"] == c and r["ok"])
+        per_cluster.append([c, o, cl])
+    if sum(row[1] for row in per_cluster) != k_o or sum(
+            row[2] for row in per_cluster) != k_c:
+        errors.append("per-cluster counts disagree with arm success totals")
+    if k_o < 0 or k_c < 0 or k_o > n or k_c > n:
+        errors.append("arm success counts out of range")
+    if errors:
+        raise ValueError("paired statistics inconsistent with per-sample data: "
+                         + "; ".join(errors))
+    return {
+        "endpoints": paired,
+        "success_rate_open": k_o / n,
+        "success_rate_closed": k_c / n,
+        "difference_bootstrap": {**diff_boot, "point": (k_c - k_o) / n},
+        "per_cluster": per_cluster,
+    }
+
+
+def _regen_paired(out_path: Path) -> int:
+    """Rebuild the artifact's paired block from its own per-sample rows
+    (task #453): no re-flight, statistics recomputed from the raw records."""
+    art = json.loads(out_path.read_text(encoding="utf-8"))
+    open_rows = art["open_loop"]["per_sample"]
+    closed_rows = art["closed_loop"]["per_sample"]
+    recorded = art["paired"]
+    rebuilt = build_paired(
+        open_rows,
+        closed_rows,
+        int(recorded["difference_bootstrap"]["trials"]),
+        int(art["holdout"]["seed_base"]) % (2 ** 31),
+        0.95,
+        int(art["holdout"]["n_clusters"]),
+    )
+    changed = [k for k in rebuilt
+               if json.dumps(recorded.get(k), sort_keys=True)
+               != json.dumps(rebuilt[k], sort_keys=True)]
+    art["paired"] = rebuilt
+    out_path.write_text(json.dumps(art, indent=1), encoding="utf-8")
+    if changed:
+        print(f"REGEN: paired block was inconsistent with the per-sample rows; "
+              f"replaced keys: {', '.join(changed)}", file=sys.stderr)
+        return 1
+    print("paired block reproduced exactly from the per-sample rows")
+    return 0
+
+
 def _closed_worker(args):
     cfg, campaign, tof, seed_base, cluster, index = args
     t0 = time.time()
@@ -193,7 +299,15 @@ def main() -> int:
         action="store_true",
         help="re-flight the open loop and check identity, skip the closed loop",
     )
+    ap.add_argument(
+        "--regen-paired",
+        action="store_true",
+        help="no flights: rebuild -o's paired block from its per-sample rows "
+             "(task #453); exits 1 if the recorded block was inconsistent",
+    )
     args = ap.parse_args()
+    if args.regen_paired:
+        return _regen_paired(Path(args.out))
 
     cfg = load_reference_config()
     campaign = dataclasses.replace(
@@ -315,56 +429,20 @@ def main() -> int:
     )
 
     cc = campaign.cluster_bootstrap_trials
-    clusters = list(range(layout.n_clusters))
-    open_ok = {c: {} for c in clusters}
-    closed_ok = {c: {} for c in clusters}
-    for r in open_rows:
-        open_ok[r["cluster"]][r["index"]] = bool(r["success"])
-    for r in closed_rows:
-        closed_ok[r["cluster"]][r["index"]] = bool(r["ok"])
-
-    # paired endpoints -----------------------------------------------------------------
-    mcnemar, disc = {}, {}
-    for ep in ENDPOINTS:
-        if ep == "success":
-            f_o = {(r["cluster"], r["index"]): not r["success"] for r in open_rows}
-            f_c = {(r["cluster"], r["index"]): not r["ok"] for r in closed_rows}
-        else:
-            f_o = {
-                (r["cluster"], r["index"]): r["failure_class"] == ep for r in open_rows
-            }
-            f_c = {
-                (r["cluster"], r["index"]): r["failure_class"] == ep
-                for r in closed_rows
-            }
-        b10 = sum(1 for k in f_o if f_o[k] and not f_c[k])  # fixed by closing the loop
-        b01 = sum(1 for k in f_o if f_c[k] and not f_o[k])  # broken by closing the loop
-        disc[ep] = {"open_fails_closed_ok": b10, "open_ok_closed_fails": b01}
-        mcnemar[ep] = _mcnemar_exact(b10, b01)
-    adj = _holm([mcnemar[ep] for ep in ENDPOINTS])
-    paired = {
-        ep: {**disc[ep], "mcnemar_p": mcnemar[ep], "holm_adjusted_p": adj[i]}
-        for i, ep in enumerate(ENDPOINTS)
-    }
-
-    n = len(closed_rows)
-    k_c = sum(1 for r in closed_rows if r["ok"])
-    k_o = sum(1 for r in open_rows if r["success"])
     level = float(campaign.ci_level) if hasattr(campaign, "ci_level") else 0.95
-    diff_boot = _cluster_diff_boot(
-        open_ok,
-        closed_ok,
-        clusters,
+    result["paired"] = build_paired(
+        open_rows,
+        closed_rows,
         int(cc or 4000),
         int(layout.seed_base) % (2**31),
         level,
+        layout.n_clusters,
     )
-
-    per_cluster = []
-    for c in clusters:
-        o = sum(1 for r in open_rows if r["cluster"] == c and r["success"])
-        cl = sum(1 for r in closed_rows if r["cluster"] == c and r["ok"])
-        per_cluster.append([c, o, cl])
+    paired = result["paired"]["endpoints"]
+    per_cluster = result["paired"]["per_cluster"]
+    n = len(closed_rows)
+    k_c = sum(1 for r in closed_rows if r["ok"])
+    k_o = sum(1 for r in open_rows if r["success"])
 
     closed_fc = _counts(closed_rows)
     attrib = {}
@@ -404,13 +482,6 @@ def main() -> int:
         "converged_samples": int(sum(1 for r in closed_rows if r["converged"])),
         "refusal_samples": int(sum(1 for r in closed_rows if r["n_refusals"])),
         "per_sample": closed_rows,
-    }
-    result["paired"] = {
-        "endpoints": paired,
-        "success_rate_open": k_o / n,
-        "success_rate_closed": k_c / n,
-        "difference_bootstrap": {**diff_boot, "point": (k_c - k_o) / n},
-        "per_cluster": per_cluster,
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
