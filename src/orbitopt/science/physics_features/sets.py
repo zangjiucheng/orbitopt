@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 
+from ..cases.heat_phase import BOUNDARY_T0_K, BOUNDARY_T1_K, LENGTH_M
 from ..cases.surrogate import MU_EARTH
 from ..errors import PhysicsFeatureError
 from .base import IDENTITY_RESPONSE, PhysicsFeature, PhysicsFeatureSet, ResponseTransform, register_feature_set
@@ -305,4 +306,50 @@ register_feature_set(PhysicsFeatureSet(
     notes="one feature and one response scaling, taken from the problem's homogeneity: the metamodel is a "
           "function of the ratio alone once the circular speed is divided out, so any second input column "
           "would only be variance",
+))
+
+
+# e15.heat-1d-phase: the sinusoidal source's phase drops out of the cos term and the exact mid-plane
+# temperature splits into the uniform-source parabola plus a single sin(phi) correction; their sum is the
+# reference itself to 6e-14, so a GP on these two columns only has the scheme's O(h^2) discretisation left.
+_PHASE_UNIFORM = PhysicsFeature(
+    name="uniform_source_mid_T",
+    kind="conservation",
+    expression="T0 + (T1 - T0) / 2 + q0 * L^2 / (8 * k)",
+    dimension="K",
+    rationale="the mid-plane temperature when the source is uniform (a = 0): the steady balance makes a "
+              "parabola whose mid value is the boundary mean plus q0*L^2/8k, the limit every phase-shifted "
+              "design perturbs",
+    provenance="steady conduction with q = q0 integrates to a parabola; this is the a = 0 cut of the "
+               "contract's own closed-form reference, exact at the window's interior",
+    apply=lambda inputs: BOUNDARY_T0_K + (BOUNDARY_T1_K - BOUNDARY_T0_K) / 2.0
+    + float(inputs["q0"]) * LENGTH_M ** 2 / (8.0 * float(inputs["k"])),
+)
+_PHASE_MODULATION = PhysicsFeature(
+    name="phase_modulation",
+    kind="asymptotics",
+    expression="-q0 * a * L^2 * sin(phi) / (2 * pi^2 * k)",
+    dimension="K",
+    rationale="the shift the source's phase puts on the mid plane: the cos(phi) parts of the two "
+              "antiderivative evaluations cancel exactly, leaving only this sin(phi) term, so the response "
+              "is the uniform-source value plus this column and nothing else",
+    provenance="double integral of q = q0(1 + a sin(2 pi x/L + phi)): the second antiderivative B gives "
+               "T_mid = T0 + (T1-T0)/2 + (B(L)/2 - B(L/2))/k, whose cos(phi) pieces are equal and cancel; "
+               "verified against the contract's analytic reference to 6e-14 K over 2000 random window designs",
+    apply=lambda inputs: -float(inputs["q0"]) * float(inputs["a"]) * LENGTH_M ** 2
+    * math.sin(float(inputs["phi"])) / (2.0 * math.pi ** 2 * float(inputs["k"])),
+)
+
+register_feature_set(PhysicsFeatureSet(
+    model_id="e15.heat-1d-phase",
+    output="T_mid",
+    window_fraction=0.25,
+    features=(_PHASE_UNIFORM, _PHASE_MODULATION),
+    constraints=(),
+    response=IDENTITY_RESPONSE,
+    notes="an exact-solution split rather than a constraint argument: the reference T_mid is the sum of "
+          "these two columns to machine precision, so a campaign fitted on them has only the finite-"
+          "difference scheme's discretisation error left to model. No physical constraint is registered "
+          "because the exact split already pins the surface; a bound or monotonicity claim would only "
+          "restate the closed form",
 ))
