@@ -156,6 +156,29 @@ window made the Matern process over-dispersed (`z_std = 0.46`, mean width 11 K
 against a 1.8 K test RMSE), which is the failure mode calibration is there to
 expose rather than a bug to chase.
 
+## The Science tab in the Optimization Studio
+
+The Optimize workspace's **Science** tab shows the same report to a reader who
+is not at a terminal: the four E15-01 cases in a picker, their scorecard and
+reference comparison rendered verbatim from
+`docs/benchmarks/e15_03_surrogate_registry.json`, and a Replay button that
+re-runs the selected study with its recorded parameters and seed and compares
+every reproduced number against the record — measured times excepted, because
+those are what a replay cannot repeat. The badge reads *reproduced record* or
+*record differs* and the digest line shows both hashes, so "the display
+matches the experiment record" is something the tab demonstrates rather than
+asserts.
+
+The plot keeps the record's two separations visible. Real evaluations are
+drawn in blue — filled dots for the training design, hollow for the held-out
+test rows, solid line for the simulator's own truth curve over the swept
+input — and the surrogate prediction is a dashed green line with its own
+shaded 95% interval, so a model's opinion can never be misread as a
+measurement. The amber panel below plots expected improvement over the same
+slice: what the fitted model would ask next, not an observation. (The active
+learning loop that would act on it remains E15-05's job; the tab shows the
+acquisition, it does not run one.)
+
 ## Limits, stated
 
 * The Gaussian process is dense: `O(n³)` in Cholesky and `O(n²)` in memory. A
