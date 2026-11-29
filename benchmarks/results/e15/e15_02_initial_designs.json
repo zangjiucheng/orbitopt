@@ -1,0 +1,187 @@
+{
+ "cases": [
+  {
+   "budget": {
+    "max_evaluations": 64,
+    "remaining": 64,
+    "spent": 0
+   },
+   "charged": 40,
+   "design_id": "sha256:b26c6ab86de92d689f40241289a609641a360cf59772347aab04bcc8a90fffb1",
+   "digest": "sha256:fc3c96f2f9edcc3c720f95ff06ab449f0eead4153d9d5adf4f894731f97a218c",
+   "dims": 5,
+   "evaluations_spent": 40,
+   "fidelity": "fdm-2nd",
+   "inputs": [
+    "L",
+    "k",
+    "q",
+    "T0",
+    "T1"
+   ],
+   "metrics": {
+    "count": 40,
+    "dims": 5,
+    "discrepancy": 0.017280195438771292,
+    "min_distance": 0.22371595411369302
+   },
+   "model_id": "e15.heat-1d-steady",
+   "n": 40,
+   "points_charged": 40,
+   "refused": [],
+   "reproducible": true,
+   "runs_stored": 40,
+   "sampler": "sobol",
+   "seconds": 0.612,
+   "seed": 7
+  },
+  {
+   "budget": {
+    "max_evaluations": 64,
+    "remaining": 64,
+    "spent": 0
+   },
+   "charged": 16,
+   "design_id": "sha256:5a51d618963d8903d732272bd6c23d2a44f75da61a8866cd738e5597a26887e2",
+   "digest": "sha256:94b5d754f9cd873e886293dcd2314b059a69a1153b1a86a3c04c59826f4ce19b",
+   "dims": 1,
+   "evaluations_spent": 16,
+   "fidelity": "dst-direct",
+   "inputs": [
+    "n"
+   ],
+   "metrics": {
+    "count": 16,
+    "dims": 1,
+    "discrepancy": 0.024500049881239293,
+    "min_distance": 0.01832583121372111
+   },
+   "model_id": "e15.poisson-unit-square",
+   "n": 16,
+   "points_charged": 16,
+   "refused": [],
+   "reproducible": true,
+   "runs_stored": 16,
+   "sampler": "lhs",
+   "seconds": 12.194,
+   "seed": 7
+  },
+  {
+   "budget": {
+    "max_evaluations": 64,
+    "remaining": 64,
+    "spent": 0
+   },
+   "charged": 24,
+   "design_id": "sha256:87274a0c08f44fe7b36411faa4712e69fa45eb01d9001e988ab02a61b8730b3f",
+   "digest": "sha256:3f7f8042f8d6866439d73fcafe820864d5f58848ced3dfc4015957c9d7a2a03b",
+   "dims": 3,
+   "evaluations_spent": 24,
+   "fidelity": "trapezoid",
+   "inputs": [
+    "a",
+    "b",
+    "n"
+   ],
+   "metrics": {
+    "count": 24,
+    "dims": 3,
+    "discrepancy": 0.04232621090617005,
+    "min_distance": 0.09798777876553678
+   },
+   "model_id": "e15.quadrature-sine",
+   "n": 24,
+   "points_charged": 24,
+   "refused": [],
+   "reproducible": true,
+   "runs_stored": 24,
+   "sampler": "stratified",
+   "seconds": 1.541,
+   "seed": 7
+  },
+  {
+   "budget": {
+    "max_evaluations": 64,
+    "remaining": 64,
+    "spent": 0
+   },
+   "charged": 7,
+   "design_id": "sha256:1b0952db10222db773bc7065318964b2b7dfd6d4f043bfb1a4f708ca49916443",
+   "digest": "sha256:adbd0ce4fb6107df1b1344d2f41c19af70a6e7040704696edef1978e3f205529",
+   "dims": 2,
+   "evaluations_spent": 7,
+   "fidelity": "polyfit-5",
+   "inputs": [
+    "r1",
+    "r2"
+   ],
+   "metrics": {
+    "count": 16,
+    "dims": 2,
+    "discrepancy": 0.08291184444293183,
+    "min_distance": 0.24902535232106954
+   },
+   "model_id": "e15.surrogate-hohmann-dv",
+   "n": 16,
+   "points_charged": 16,
+   "refused": [
+    [
+     2,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 119.8"
+    ],
+    [
+     3,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 0.7064"
+    ],
+    [
+     4,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 20.46"
+    ],
+    [
+     5,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 1.29"
+    ],
+    [
+     6,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 61.55"
+    ],
+    [
+     8,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 33.64"
+    ],
+    [
+     11,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 40.25"
+    ],
+    [
+     14,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 32.29"
+    ],
+    [
+     15,
+     "ContractError: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 0.9692"
+    ]
+   ],
+   "reproducible": true,
+   "runs_stored": 7,
+   "sampler": "adaptive",
+   "seconds": 0.776,
+   "seed": 7
+  }
+ ],
+ "evaluations_per_case": 64,
+ "generated_at": "2026-11-29T03:07:20+00:00",
+ "provenance": {
+  "created_at": "2026-11-29T03:07:20.026+00:00",
+  "orbitopt_version": "0+unknown",
+  "platform": "x86_64",
+  "python_version": "3.13.18"
+ },
+ "totals": {
+  "evaluations_charged": 96,
+  "evaluations_spent": 87,
+  "refused": 9,
+  "reproducible": true,
+  "runs_stored": 87
+ }
+}

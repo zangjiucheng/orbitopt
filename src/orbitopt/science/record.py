@@ -49,7 +49,8 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
-def _provenance() -> dict:
+def provenance() -> dict:
+    """Who made this record: this package version, the interpreter, the machine, the UTC time."""
     return {"orbitopt_version": orbitopt_version(), "python_version": platform.python_version(),
             "platform": platform.machine() or platform.system(), "created_at": _now()}
 
@@ -238,7 +239,7 @@ def run_experiment(experiment: ExperimentCase, store: ArtifactStore, inputs: Map
     cost = Cost(wall_s, evaluation.compute)
     check = check_reference(experiment, si, {o.name: o.value for o in outputs}, fidelity) if verify else None
     run = SimulationRun(model_id=model.model_id, contract_digest=model.digest, fidelity=fidelity, seed=int(seed),
-                        inputs=tuple(recorded), outputs=outputs, cost=cost, provenance=_provenance(),
+                        inputs=tuple(recorded), outputs=outputs, cost=cost, provenance=provenance(),
                         reference_check=check)
     blob = json.dumps(run.to_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
     return replace(run, run_id=store.put(blob))

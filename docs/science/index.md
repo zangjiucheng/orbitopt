@@ -11,13 +11,16 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 | Page | |
 |---|---|
 | [Experiment contract](experiment-contract.md) | The model and record schemas, units, fidelity, cost and reference checks. |
+| [Design of experiments](design-of-experiments.md) | Sampling strategies, space-filling criteria, and the budget that pays for an initial design. |
 
 ## Status
 
 E15-01 delivered the contract and four starter cases (conduction, quadrature,
 Poisson, an engineering metamodel), each with an independent reference that
-re-registers from its own method. The campaign machinery that spends the cost
-budget lives in later E15 tasks; the records it will read are already here.
+re-registers from its own method. E15-02 added the initial designs a campaign
+starts from: five samplers, two space-filling criteria, and an evaluation budget
+that is reserved before a single point is drawn. The campaign machinery that
+spends the cost budget lives in later E15 tasks.
 
 ## From Python
 
