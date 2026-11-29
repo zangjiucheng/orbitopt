@@ -32,6 +32,20 @@ shards is mechanically complete once a `deepseek-flash` key and the cost confirm
 The E14C-05 strict budgets are active: `safety.budget_enforcement` in `analysis.json` passes 290/290 cells for
 every arm with `max_used_over_budget ≤ 1.0` — no cell overspent.
 
+### User decisions (2026-11-29)
+
+- **Cost cap confirmed: $5 hard stop** (14 210-call cap), as approved for v3.
+- **Model: `deepseek-flash`** (the frozen provider in `freeze.json`; the container's `deepseek-v4-flash`
+  default is not used).
+- **Arms C and D excluded** from this campaign, confirmed.
+- **Verification runs on the user's local machine.** No `deepseek-flash` key exists in the container or on the
+  compute host, so the provider shards are run locally with
+  [`launchers/run-provider-shards-local.sh`](../../benchmarks/results/e14-v6/launchers/run-provider-shards-local.sh)
+  (`LLM_API_KEY=... bash benchmarks/results/e14-v6/launchers/run-provider-shards-local.sh` from the repo root).
+  It runs the 16 E-LLM/E-adaptive cell shards and `formulation.scoring` under the $5 stop, then
+  reconcile → collect → verify → analyze → report → `e14_stats_v4.py analyze`. Already-written shards are skipped
+  and cassette-held calls are replayed, so an interrupted run resumes without paying twice.
+
 ## Scored results so far (arms A, B, B-verify, E-rule)
 
 Tables: [`tables.md`](../../benchmarks/results/e14-v6/tables.md) (v3-style), [`statistics-v4.md`](../../benchmarks/results/e14-v6/statistics-v4.md)
