@@ -62,6 +62,14 @@ _ACQUISITION = ("ACQUISITIONS", "acquisition", "constraint_feasibility", "equali
                 "probability_of_improvement", "upper_confidence_bound")
 """Re-exported lazily, like the surrogates: acquisition functions import the same numpy/scipy stack."""
 
+_UQ = ("CoverageMeasurement", "DEFAULT_COVERAGE_REPLICATES", "DEFAULT_COVERAGE_ROWS", "DISTRIBUTION_KINDS",
+       "IID_SAMPLER", "InputDistribution", "InputUncertainty", "MonteCarloEstimate", "QUANTILE_LEVELS",
+       "RankingAgreement", "SALTELLI_SAMPLER", "SobolIndices", "SurrogateEstimate", "SurrogateVarianceSplit",
+       "UQStudy", "UQ_STUDY_FORMAT", "UQ_STUDY_SCHEMA_VERSION", "case_model", "conform_rows", "measure_coverage",
+       "propagate_direct", "propagate_surrogate", "saltelli_matrices", "sample_rows", "sobol_sensitivity",
+       "surrogate_model", "truncated_normal_window", "uncertainty_for_case", "uniform_window", "uq_study")
+"""Re-exported lazily, like the surrogates: uncertainty quantification imports the surrogate layer it scores against."""
+
 
 def __getattr__(name: str):
     import importlib
@@ -75,11 +83,14 @@ def __getattr__(name: str):
     if name == "acquisition" or name in _ACQUISITION:
         module = importlib.import_module(".acquisition", __name__)
         return module if name == "acquisition" else getattr(module, name)
+    if name == "uq" or name in _UQ:
+        module = importlib.import_module(".uq", __name__)
+        return module if name == "uq" else getattr(module, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__():
-    return sorted(__all__) + ["acquisition", "physics_features", "surrogates"]
+    return sorted(__all__) + ["acquisition", "physics_features", "surrogates", "uq"]
 
 
 __all__ = ["Agreement", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cost", "CostEstimate", "Design",
@@ -94,5 +105,4 @@ __all__ = ["Agreement", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cos
            "coerce_input", "default_points", "evaluate_design", "l2_discrepancy", "latin_hypercube", "list_cases",
            "load_design", "load_run", "min_distance", "parse_model", "parse_unit", "plan_initial_design", "provenance",
            "register", "run_experiment", "sobol", "space_filling_metrics", "store_design", "stratified", "timed",
-           "to_si", "uniform", "validate_contract", "validate_sampler"] + list(_SURROGATES) + list(_PHYSICS_FEATURES) + list(_ACQUISITION)
-
+           "to_si", "uniform", "validate_contract", "validate_sampler"] + list(_SURROGATES) + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ)

@@ -18,7 +18,7 @@ import orbitopt.science as sci
 from orbitopt.agent.experiments import ArtifactStore, ArtifactError
 
 CASE_IDS = ("e15.heat-1d-steady", "e15.quadrature-sine", "e15.poisson-unit-square", "e15.surrogate-hohmann-dv",
-            "e15.heat-1d-phase")
+            "e15.heat-1d-phase", "e15.ishigami")  # E15-06 added the ladder, E15-07 the Ishigami case
 
 
 @pytest.fixture()

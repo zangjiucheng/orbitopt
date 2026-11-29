@@ -15,6 +15,7 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 | [Surrogate models](surrogates.md) | The metamodel registry: fit/predict with uncertainty, cross-validation and calibration against an independent test set. |
 | [Physics-informed features](physics-features.md) | Engineered design coordinates and the physical constraints a model must not contradict, scored against the raw inputs on the same rows. |
 | [Multi-fidelity optimisation](multi-fidelity.md) | Co-kriging across a fidelity ladder and cost-aware Bayesian optimisation, against single-fidelity BO at one shared budget. |
+| [Uncertainty quantification](uncertainty.md) | Propagating input distributions through a case, splitting surrogate from parameter variance, measured coverage, cross-checked Sobol. |
 
 ## Status
 
@@ -29,8 +30,12 @@ features and the constraint checks that say whether a metamodel's predictions
 contradict the case they were fitted on. E15-06 added the ladder case
 (`e15.heat-1d-phase`, one problem on three meshes) and the budgeted loop that
 spends a flop budget across its rungs, benchmarked against single-fidelity BO
-at the same total cost. The campaign machinery that spends the
-cost budget lives in later E15 tasks; the records it will read are already here.
+at the same total cost. E15-07 added the uncertainty layer:
+Monte Carlo and surrogate-accelerated propagation with the two variances kept
+apart, intervals whose coverage is counted rather than assumed, and Sobol
+rankings checked against a second design and a closed-form table. The campaign
+machinery that spends the cost budget lives in later E15 tasks; the records it
+will read are already here.
 
 ## From Python
 
