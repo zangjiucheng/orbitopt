@@ -45,6 +45,15 @@ the active model and planner in both pages.
 
 [![The Optimize Settings page with local server fields and the solver planner](../assets/optimization-studio-settings.png)](../assets/optimization-studio-settings.png)
 
+## Replay a science case
+
+From a repository checkout, open **Optimize → Science**, select a case and
+click **Replay**. Choose an input and a surrogate model to inspect the
+simulator curve, held-out evaluations, prediction interval and acquisition
+scores. The tables show recorded benchmark scores and replay agreement.
+See [Scientific experimentation](../science/index.md) for the case and
+model references.
+
 ## Compile
 
 Type a statement or pick one of the bundled examples, then press

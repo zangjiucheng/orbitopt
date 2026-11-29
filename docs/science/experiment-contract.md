@@ -2,11 +2,10 @@
 
 A *simulation model contract* says everything an experimenter needs before
 spending an evaluation, and a *run record* says everything needed afterwards.
-Both are versioned JSON documents (`scientific-model-1.0.json` and
-`scientific-run-1.0.json`, published in the
-[schema index](/api/schemas/)); in Python they are the `SimulationModel` and
-`SimulationRun` dataclasses, and `parse_model` / `SimulationRun.from_dict` are
-the boundaries that validate untrusted dicts against the schema.
+Use the [model schema]({{ site.baseurl }}/api/schemas/scientific-model-1.0/)
+and [run schema]({{ site.baseurl }}/api/schemas/scientific-run-1.0/) for the
+JSON fields. In Python, `parse_model` and `SimulationRun.from_dict` validate
+input dictionaries and return `SimulationModel` and `SimulationRun` records.
 
 ## The model contract
 

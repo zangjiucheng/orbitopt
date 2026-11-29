@@ -38,7 +38,7 @@ commands and executed control events.
 |---|---|
 | [Feedback guidance](benchmarks/e13_04_closed_loop_guidance.md) | **258/264** hold-out cases passed with feedback and **13/264** passed open loop on the same draws. |
 | [Constrained control](benchmarks/e13_05_constrained_control.md) | The baseline, LQR and MPC passed **258**, **260** and **255** of 264 cases. The paired comparisons found no statistically significant difference. |
-| [Safety supervisor](benchmarks/e13_06_safety_supervisor.md) | The injected navigation-fault arm missed none of the 247 truth violations. **155/264** post-abort checks passed. |
+| [Post-abort safety](benchmarks/e13_06b_post_abort_safety.md) | On the same injected navigation-fault draws, post-abort keep-out passes rose from **155/264** to **251/264**. The study reports the maneuver cost and false alarms. |
 | [Independent GNC re-flight](benchmarks/e13_07_gnc_independent_reflight.md) | **24/264** closed-loop samples re-flown in TudatPy (all 6 failures + 18 rule-selected successes): **0 verdict flips**, max arrival residual 0.16 m. |
 
 These are simulation results for the declared stress cases. The E12 sealed

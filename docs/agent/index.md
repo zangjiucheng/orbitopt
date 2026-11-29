@@ -14,11 +14,13 @@ guard does, from evidence.
 | [Tools](tools.md) | The scientific tool registry an IR `ToolCall` reaches, logged and replayable. |
 | [Runtime](runtime.md) | The bounded loop: limits, policy, planners, diagnostics, run directories and replay. |
 | [Optimize workspace](studio.md) | Mission Control's page: words in, the IR as editable math, a watched run, four statuses, replay. |
-| [Qualification results](../benchmarks/e14_qualification_report_v2.md) | The deterministic solver and runtime comparison, including verification, budget enforcement and replay. |
-| [Provider campaign plan](../benchmarks/e14_llm_campaign_plan.md) | The E14-10 v3 dry run and the frozen design for scored model comparisons. |
+| [Scored provider campaign](../benchmarks/e14_qualification_report_v3.md) | DeepSeek results for point proposals, compilation and LLM planning. |
+| [Qualification follow-up](../benchmarks/e14c09_campaign_v4_report.md) | Results under statistical protocol v4, with strict evaluation budgets and typed verification. |
 
-The recorded v2 campaign used the rule-based planner. The v3 provider
-campaign has a tuning dry run and no scored provider results in the archive.
+The v3 campaign scored `deepseek-flash`. It found no LLM advantage in the
+pre-registered comparisons. The qualification follow-up archives scored
+rule-based and analytical baselines and records its provider arms as
+`not_run`.
 
 ## Install
 

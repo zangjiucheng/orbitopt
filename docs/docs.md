@@ -20,6 +20,7 @@ results and explore them in Mission Control.
 | [Rendezvous](rendezvous.md) | Two-impulse replay, verification and closed-loop GNC studies. |
 | [Optimization](optimization/index.md) | The optimization IR, its solvers and the verification guard. |
 | [LLM-assisted optimization](agent/index.md) | Compile a statement into a problem, solve it in a verified loop, replay the run. |
+| [Scientific experimentation](science/index.md) | Design experiments, compare surrogate predictions and replay recorded cases in Mission Control. |
 | [Missions and examples](missions.md) | Explore modeled missions, validation and source data. |
 | [API reference](api.md) | Look up Python interfaces, commands and schemas. |
 | [Engineering](engineering.md) | Review implementation notes, benchmarks and tests. |
