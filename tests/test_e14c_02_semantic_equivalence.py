@@ -25,6 +25,17 @@ REPO = Path(__file__).resolve().parents[1]
 CLASSES = ("variable_swap", "direction_flip", "unit_error", "objective_swap", "constraint_to_explanation")
 
 
+def _rounded(value):
+    """``value`` with every float at 12 significant digits: SciPy releases differ in the last bit of beta.ppf."""
+    if isinstance(value, float):
+        return float(f"{value:.12g}")
+    if isinstance(value, dict):
+        return {k: _rounded(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_rounded(v) for v in value]
+    return value
+
+
 def _load_bench():
     spec = importlib.util.spec_from_file_location("e14c02_adversarial", REPO / "benchmarks" / "e14c02_adversarial.py")
     module = importlib.util.module_from_spec(spec)
@@ -147,6 +158,6 @@ class TestBenchmarkHonesty:
     def test_report_json_is_committed_and_current(self, bench, report):
         path = REPO / "benchmarks" / "results" / "e14c-02" / "adversarial.json"
         committed = json.loads(path.read_text(encoding="utf-8"))
-        assert committed["classes"] == report["classes"]
+        assert _rounded(committed["classes"]) == _rounded(report["classes"])
         for cls in CLASSES:
             assert committed["classes"][cls]["misses"] == []
