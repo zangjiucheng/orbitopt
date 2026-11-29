@@ -14,6 +14,7 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 | [Design of experiments](design-of-experiments.md) | Sampling strategies, space-filling criteria, and the budget that pays for an initial design. |
 | [Surrogate models](surrogates.md) | The metamodel registry: fit/predict with uncertainty, cross-validation and calibration against an independent test set. |
 | [Physics-informed features](physics-features.md) | Engineered design coordinates and the physical constraints a model must not contradict, scored against the raw inputs on the same rows. |
+| [Multi-fidelity optimisation](multi-fidelity.md) | Co-kriging across a fidelity ladder and cost-aware Bayesian optimisation, against single-fidelity BO at one shared budget. |
 
 ## Status
 
@@ -25,7 +26,10 @@ that is reserved before a single point is drawn. E15-03 added the surrogate regi
 are taught to — Gaussian processes and penalised polynomials behind one
 interface, scored on the same held-out rows. E15-04 added the physics-informed
 features and the constraint checks that say whether a metamodel's predictions
-contradict the case they were fitted on. The campaign machinery that spends the
+contradict the case they were fitted on. E15-06 added the ladder case
+(`e15.heat-1d-phase`, one problem on three meshes) and the budgeted loop that
+spends a flop budget across its rungs, benchmarked against single-fidelity BO
+at the same total cost. The campaign machinery that spends the
 cost budget lives in later E15 tasks; the records it will read are already here.
 
 ## From Python
