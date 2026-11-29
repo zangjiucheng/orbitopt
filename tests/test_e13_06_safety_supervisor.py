@@ -156,6 +156,8 @@ class TestEnvelope:
             SupervisorConfig(trip_ticks=0)
         with pytest.raises(GNCContractError):
             SupervisorConfig(hold_max_s=-1.0)
+        with pytest.raises(GNCContractError):
+            SupervisorConfig(abort_on_unsafe_coast=1)
 
 
 class TestMonitors:
@@ -309,6 +311,118 @@ class TestStateMachine:
         sup.step(est(300.0))
         assert sup.state == STATE_ABORT and sup.events[-1].trigger == "hold_timeout"
         assert sup.delta_v(est(400.0)) == (0.0, 0.0, 0.0)
+
+    # -- E13C-03 (task #455): the passive gate as an abort trigger -------------
+    def test_flag_off_red_coast_hold_resumes_guidance(self, reference):
+        # Baseline (E13-06) hold-exit semantics: a hold whose coast prediction
+        # turns red hands command back to the inner law (passive_unsafe).
+        tight = np.diag([0.2 ** 2] * 3 + [1e-8] * 3)
+        inner = RecordingLaw()
+        sup = SafetySupervisor(law=inner, reference=reference,
+                               envelope=SafetyEnvelope(**ENV_KW),
+                               config=SupervisorConfig(trip_ticks=1, q_accel_m2_s3=1e-13,
+                                                       warn_cross_track_m=30.0))
+        calls_before = inner.calls
+        sup.step(_estimate(reference, 100.0, np.array([0.0, -1500.0, 75.0]), np.zeros(3),
+                           p_lvlh=tight))
+        assert sup.state == STATE_HOLD  # cross-track warn, green coast -> hold
+        dv = sup.delta_v(_estimate(reference, 200.0, np.array([0.0, -600.0, 0.0]),
+                                   np.array([0.0, 5.0, 0.0]), p_lvlh=tight))
+        assert sup.state == STATE_NOMINAL and sup.events[-1].trigger == "passive_unsafe"
+        assert dv == (1.0, 0.0, 0.0) and inner.calls > calls_before  # law back in command
+
+    def test_flag_on_red_coast_hold_aborts(self, reference):
+        # Same scenario, flag on: the red coast is the abort, guidance never
+        # gets command back.
+        tight = np.diag([0.2 ** 2] * 3 + [1e-8] * 3)
+        inner = RecordingLaw()
+        sup = SafetySupervisor(law=inner, reference=reference,
+                               envelope=SafetyEnvelope(**ENV_KW),
+                               config=SupervisorConfig(trip_ticks=1, q_accel_m2_s3=1e-13,
+                                                       warn_cross_track_m=30.0,
+                                                       abort_on_unsafe_coast=True))
+        sup.step(_estimate(reference, 100.0, np.array([0.0, -1500.0, 75.0]), np.zeros(3),
+                           p_lvlh=tight))
+        assert sup.state == STATE_HOLD
+        dv = sup.delta_v(_estimate(reference, 200.0, np.array([0.0, -600.0, 0.0]),
+                                   np.array([0.0, 5.0, 0.0]), p_lvlh=tight))
+        assert sup.state == STATE_ABORT
+        assert sup.events[-1].trigger == "passive_coast"
+        assert dv == (0.0, 0.0, 0.0)
+        assert sup.events[-1].state_from == STATE_HOLD
+
+    def test_flag_on_warned_unsafe_coast_aborts_instead_of_suppressing(self, reference):
+        # The inbound walk of the E13-06 suppression test, flag on: the first
+        # debounced warning trip already shows a coast inside the holdable
+        # margin, so the approach ends there -- no suppressed-hold event, no
+        # further guidance thrust, and the abort precedes the hard trip of
+        # the baseline run.
+        inner = RecordingLaw()
+        sup = SafetySupervisor(law=inner, reference=reference,
+                               envelope=SafetyEnvelope(**ENV_KW),
+                               config=SupervisorConfig(abort_on_unsafe_coast=True))
+        seen = []
+        for k in range(30):
+            t = 100.0 + 10.0 * k
+            rho = np.array([0.0, -900.0 + 3.0 * (t - 100.0), 0.0])
+            dv = sup.delta_v(_estimate(reference, t, rho, np.array([0.0, 3.0, 0.0])))
+            seen.append((t, sup.state, dv))
+        order = [e.to_dict() for e in sup.events]
+        assert STATE_HOLD not in {s for _t, s, _d in seen}
+        assert (order[0]["state_from"], order[0]["state_to"], order[0]["trigger"]) == \
+            (STATE_NOMINAL, STATE_ABORT, "passive_coast")
+        assert "hold_suppressed_passive_unsafe" not in {e["trigger"] for e in order}
+        t_abort = order[0]["t_s"]
+        assert t_abort == 180.0  # second warned tick (keep-out lower < warn), not the hard trip
+        assert all(d == (0.0, 0.0, 0.0) for t, _s, d in seen if t >= t_abort)
+
+    def test_abort_burn_commands_one_capped_impulse_at_abort(self, reference):
+        # A slow inbound walk, burn enabled: the abort tick commands one
+        # nonzero separation impulse within the cap (a best-effort improver,
+        # since the residual uncertainty keeps the coast lower bound below
+        # the holdable margin), every later tick stays zero-thrust, and the
+        # burn log records the predicted coast improvement. The alert
+        # trigger stays the passive gate, not the burn.
+        inner = RecordingLaw()
+        sup = SafetySupervisor(law=inner, reference=reference,
+                               envelope=SafetyEnvelope(**ENV_KW),
+                               config=SupervisorConfig(abort_on_unsafe_coast=True,
+                                                        abort_burn_max_m_s=1.0))
+        seen = []
+        for k in range(32):
+            t = 100.0 + 60.0 * k
+            rho = np.array([0.0, -2300.0 + 1.0 * (t - 100.0), 0.0])
+            dv = sup.delta_v(_estimate(reference, t, rho, np.array([0.0, 1.0, 0.0])))
+            seen.append((t, sup.state, dv))
+            if sup.state == STATE_ABORT:
+                break
+        order = [e.to_dict() for e in sup.events]
+        assert (order[0]["state_from"], order[0]["state_to"], order[0]["trigger"]) == \
+            (STATE_NOMINAL, STATE_ABORT, "passive_coast")
+        t_abort = order[0]["t_s"]
+        at_abort = [d for t, _s, d in seen if t == t_abort]
+        assert float(np.linalg.norm(at_abort[0])) > 0.0
+        assert float(np.linalg.norm(at_abort[0])) <= 1.0 + 1.0e-6
+        assert all(d == (0.0, 0.0, 0.0) for t, _s, d in seen if t > t_abort)
+        assert len(sup.burns) == 1
+        burn = sup.burns[0]
+        assert burn["t_s"] == t_abort
+        assert 0.0 < burn["dv_m_s"] <= 1.0 + 1.0e-6
+        assert burn["coast_lower_m"] > burn["coast_lower_base_m"]
+
+    def test_abort_burn_skipped_when_coast_already_clears(self, reference):
+        # Far behind, receding: the coast clears the holdable margin, so
+        # plan_abort_burn (and hence the abort command) stays exactly zero.
+        sup = SafetySupervisor(law=RecordingLaw(), reference=reference,
+                               envelope=SafetyEnvelope(**ENV_KW),
+                               config=SupervisorConfig(abort_burn_max_m_s=1.0))
+        est = _estimate(reference, 100.0, np.array([0.0, -20000.0, 0.0]),
+                        np.array([0.0, -0.2, 0.0]))
+        assert sup.plan_abort_burn(est) is None
+
+    def test_abort_burn_max_m_s_must_be_non_negative(self):
+        with pytest.raises(GNCContractError):
+            SupervisorConfig(abort_burn_max_m_s=-1.0)
 
 
 class TestScoring:
