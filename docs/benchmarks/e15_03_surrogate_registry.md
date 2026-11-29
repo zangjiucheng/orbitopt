@@ -4,20 +4,20 @@
 
 Coverage is how often the model's own normal interval caught the held-out truth; a *z* standard deviation near 1 says the model sized its intervals correctly, below 1 that they were too wide, above 1 that it was over-confident. `R²` uses the mean of the held-out truth as its baseline, so it is comparable across the four cases. The reference table puts the simulator's own error against its reference first: a metamodel cannot be closer to a target than the model that generated it.
 
-Python 3.13.18, numpy 2.5.5, scipy 1.18.1, orbitopt from git 6819482, seed base 20261129, total 24 s.
+Python 3.13.18, numpy 2.5.5, scipy 1.18.1, orbitopt from git 7a22bdc, seed base 20261129, total 22 s.
 
 ### Steady 1-D conduction, uniform source, 65-node FDM — `e15.heat-1d-steady`
 
-Fidelity `fdm-2nd`, output `T_mid` (K), 40 Latin-hypercube points inside a window of fraction 0.25 around the reference's canonical inputs (seed 20261129, 0.003 s of model time).
+Fidelity `fdm-2nd`, output `T_mid` (K), 40 Latin-hypercube points inside a window of fraction 0.25 around the reference's canonical inputs (seed 20261129, 0.002 s of model time).
 Training pool 30 rows, 5-fold cross-validation inside it; independent test set 10 rows (25%), used for nothing but the test columns below; the two index sets share no row.
 
 | model | CV RMSE | CV R² | test RMSE | test MAE | test R² | fit (s) |
 | --- | --- | --- | --- | --- | --- | --- |
-| gp(kernel=rbf, restarts=3, all fitted) | 0.7364 | 0.9995 | 0.3986 | 0.2174 | 0.9999 | 3.256 |
-| gp(kernel=matern32, restarts=3, all fitted) | 2.861 | 0.992 | 1.789 | 1.22 | 0.997 | 2.8 |
-| poly-ols(degree=2) | 0.5026 | 0.9998 | 0.331 | 0.2531 | 0.9999 | 0.01153 |
-| poly-ridge(degree=3, ridge=0.001) | 6.53 | 0.9585 | 2.238 | 1.148 | 0.9953 | 0.01805 |
-| poly-lasso(degree=3, lasso=0.01) | 0.5146 | 0.9997 | 0.1576 | 0.1222 | 1 | 3.955 |
+| gp(kernel=rbf, restarts=3, all fitted) | 0.7364 | 0.9995 | 0.3986 | 0.2174 | 0.9999 | 2.46 |
+| gp(kernel=matern32, restarts=3, all fitted) | 2.861 | 0.992 | 1.789 | 1.22 | 0.997 | 2.157 |
+| poly-ols(degree=2) | 0.5026 | 0.9998 | 0.331 | 0.2531 | 0.9999 | 0.01342 |
+| poly-ridge(degree=3, ridge=0.001) | 6.53 | 0.9585 | 2.238 | 1.148 | 0.9953 | 0.01966 |
+| poly-lasso(degree=3, lasso=0.01) | 0.5146 | 0.9997 | 0.1576 | 0.1222 | 1 | 3.185 |
 
 Cross-validation asks what the model would do with a few more points; the test columns ask what it did with the points it was given. Both are out-of-sample; only the test set was never used for anything, including the choice of model.
 
@@ -68,11 +68,11 @@ Training pool 30 rows, 5-fold cross-validation inside it; independent test set 1
 
 | model | CV RMSE | CV R² | test RMSE | test MAE | test R² | fit (s) |
 | --- | --- | --- | --- | --- | --- | --- |
-| gp(kernel=rbf, restarts=3, all fitted) | 0.01801 | 0.9991 | 0.002751 | 0.001614 | 1 | 2.793 |
-| gp(kernel=matern32, restarts=3, all fitted) | 0.04859 | 0.9936 | 0.05599 | 0.03938 | 0.9888 | 3.511 |
-| poly-ols(degree=2) | 0.134 | 0.951 | 0.1088 | 0.0973 | 0.9577 | 0.008685 |
-| poly-ridge(degree=3, ridge=0.001) | 0.2541 | 0.8238 | 0.1081 | 0.09335 | 0.9583 | 0.01117 |
-| poly-lasso(degree=3, lasso=0.01) | 0.1755 | 0.916 | 0.154 | 0.1187 | 0.9154 | 0.2333 |
+| gp(kernel=rbf, restarts=3, all fitted) | 0.01801 | 0.9991 | 0.002751 | 0.001614 | 1 | 2.066 |
+| gp(kernel=matern32, restarts=3, all fitted) | 0.04859 | 0.9936 | 0.05599 | 0.03938 | 0.9888 | 3.07 |
+| poly-ols(degree=2) | 0.134 | 0.951 | 0.1088 | 0.0973 | 0.9577 | 0.01072 |
+| poly-ridge(degree=3, ridge=0.001) | 0.2541 | 0.8238 | 0.1081 | 0.09335 | 0.9583 | 0.009457 |
+| poly-lasso(degree=3, lasso=0.01) | 0.1755 | 0.916 | 0.154 | 0.1187 | 0.9154 | 0.1945 |
 
 Cross-validation asks what the model would do with a few more points; the test columns ask what it did with the points it was given. Both are out-of-sample; only the test set was never used for anything, including the choice of model.
 
@@ -116,17 +116,17 @@ The tolerance is the contract's code-verification tolerance, measured on the sim
 
 ### Manufactured Poisson solve on the unit square, direct DST — `e15.poisson-unit-square`
 
-Fidelity `dst-direct`, output `u_center` (1), 40 Latin-hypercube points inside a window of fraction 0.25 around the reference's canonical inputs (seed 20261131, 0.798 s of model time).
+Fidelity `dst-direct`, output `u_center` (1), 40 Latin-hypercube points inside a window of fraction 0.25 around the reference's canonical inputs (seed 20261131, 0.645 s of model time).
 Training pool 30 rows, 5-fold cross-validation inside it; independent test set 10 rows (25%), used for nothing but the test columns below; the two index sets share no row.
 Heads-up on that independence: 10 of the 10 test rows carry a design point that is also in the training pool — distinct rows, same point, which an integer input sampled onto few levels does. Their test columns are optimistic by that much.
 
 | model | CV RMSE | CV R² | test RMSE | test MAE | test R² | fit (s) |
 | --- | --- | --- | --- | --- | --- | --- |
-| gp(kernel=rbf, restarts=3, all fitted) | 0.000614 | 0.7959 | 1.57e-13 | 1.47e-13 | 1 | 1.232 |
-| gp(kernel=matern32, restarts=3, all fitted) | 0.000633 | 0.7833 | 9.63e-12 | 9.03e-12 | 1 | 1.425 |
-| poly-ols(degree=2) | 0.001492 | -0.2039 | 0.001253 | 0.001206 | 0.05824 | 0.006406 |
-| poly-ridge(degree=3, ridge=0.001) | 0.001547 | -0.2945 | 0.001271 | 0.00122 | 0.03027 | 0.005982 |
-| poly-lasso(degree=3, lasso=0.01) | 0.001397 | -0.05649 | 0.001299 | 0.001238 | -0.01201 | 0.005626 |
+| gp(kernel=rbf, restarts=3, all fitted) | 0.000614 | 0.7959 | 1.57e-13 | 1.47e-13 | 1 | 1.562 |
+| gp(kernel=matern32, restarts=3, all fitted) | 0.000633 | 0.7833 | 9.63e-12 | 9.03e-12 | 1 | 1.373 |
+| poly-ols(degree=2) | 0.001492 | -0.2039 | 0.001253 | 0.001206 | 0.05824 | 0.008162 |
+| poly-ridge(degree=3, ridge=0.001) | 0.001547 | -0.2945 | 0.001271 | 0.00122 | 0.03027 | 0.006145 |
+| poly-lasso(degree=3, lasso=0.01) | 0.001397 | -0.05649 | 0.001299 | 0.001238 | -0.01201 | 0.004687 |
 
 Cross-validation asks what the model would do with a few more points; the test columns ask what it did with the points it was given. Both are out-of-sample; only the test set was never used for anything, including the choice of model.
 
@@ -178,11 +178,11 @@ Training pool 30 rows, 5-fold cross-validation inside it; independent test set 1
 
 | model | CV RMSE | CV R² | test RMSE | test MAE | test R² | fit (s) |
 | --- | --- | --- | --- | --- | --- | --- |
-| gp(kernel=rbf, restarts=3, all fitted) | 0.000117 | 1 | 8.03e-05 | 3.48e-05 | 1 | 2.267 |
-| gp(kernel=matern32, restarts=3, all fitted) | 0.003339 | 0.9996 | 0.009124 | 0.004077 | 0.9978 | 1.748 |
-| poly-ols(degree=2) | 0.003175 | 0.9997 | 0.0032 | 0.002747 | 0.9997 | 0.006933 |
-| poly-ridge(degree=3, ridge=0.001) | 0.006669 | 0.9985 | 0.004618 | 0.003743 | 0.9994 | 0.006255 |
-| poly-lasso(degree=3, lasso=0.01) | 0.02889 | 0.9724 | 0.03971 | 0.02368 | 0.9583 | 0.009279 |
+| gp(kernel=rbf, restarts=3, all fitted) | 0.000117 | 1 | 8.03e-05 | 3.48e-05 | 1 | 2.281 |
+| gp(kernel=matern32, restarts=3, all fitted) | 0.003339 | 0.9996 | 0.009124 | 0.004077 | 0.9978 | 2.676 |
+| poly-ols(degree=2) | 0.003175 | 0.9997 | 0.0032 | 0.002747 | 0.9997 | 0.01343 |
+| poly-ridge(degree=3, ridge=0.001) | 0.006669 | 0.9985 | 0.004618 | 0.003743 | 0.9994 | 0.01435 |
+| poly-lasso(degree=3, lasso=0.01) | 0.02889 | 0.9724 | 0.03971 | 0.02368 | 0.9583 | 0.02232 |
 
 Cross-validation asks what the model would do with a few more points; the test columns ask what it did with the points it was given. Both are out-of-sample; only the test set was never used for anything, including the choice of model.
 

@@ -149,9 +149,9 @@ with the same report as
 PYTHONPATH=src python benchmarks/bench_e15_03_surrogate_registry.py --n 40
 ```
 
-On that run the heat case was reproduced to `R² = 0.9999` by the RBF process at a
-cost of 3.3 s per fit, and its test-set coverage came out at 90% against a
-nominal 95% with `z_std = 0.96` — an interval about the right size. The same
+On that run the heat case was reproduced to `R² = 0.9999` by the RBF process, and
+its test-set coverage came out at 90% against a nominal 95% with `z_std = 0.96` —
+an interval about the right size. The same
 window made the Matern process over-dispersed (`z_std = 0.46`, mean width 11 K
 against a 1.8 K test RMSE), which is the failure mode calibration is there to
 expose rather than a bug to chase.
