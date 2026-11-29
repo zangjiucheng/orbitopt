@@ -23,7 +23,7 @@ The E14C-06 three-way structure partition is frozen here as a table with its der
 stands alone; E14C-06 may revise it in a later protocol version.
 
 Not part of the campaign code digest (like ``e14_analysis.py``): nothing here changes a cell's result.
-CLI: ``python benchmarks/e14_stats_v4.py freeze|verify|retrospective``.
+CLI: ``python benchmarks/e14_stats_v4.py freeze|verify|analyze [cells.csv]|retrospective``.
 """
 from __future__ import annotations
 
@@ -468,6 +468,82 @@ def _verdicts_v4(comparisons: list[dict]) -> None:
                                               "no superiority word by this family alone")
 
 
+# --------------------------------------------------------------------------------------- campaign v4 live analysis
+def analyze_campaign(cells: Path) -> dict:
+    """The campaign's OWN scored cells analysed under protocol v4 (E14C-09's report path): not post hoc.
+    Cells may cover any subset of arms; comparisons are computed only for arms that ran, and the report must
+    publish arms_not_run beside them."""
+    check_freeze()
+    rows = load_cells(cells)
+    ran = sorted({r["arm_id"] for r in rows})
+    report = analyze_v4(rows, ran)
+    report["schema"] = "orbitopt.e14-statistics.v4-analysis/1"
+    report["post_hoc"] = None
+    report["cells_source"] = cells.relative_to(REPO).as_posix() if cells.is_relative_to(REPO) else str(cells)
+    report["arms_in_cells"] = ran
+    return report
+
+
+def _v4_tables(report: dict) -> list[str]:
+    lines = ["## Probability of solving (all cells; verdict allowed)\n",
+             "| comparison | scope | n_inst | informative | p_holm | CI | verdict |", "|---|---|---|---|---|---|---|"]
+    for c in report["comparisons"]:
+        p = c["pos"]
+        lines.append(f"| {c['treatment']} vs {c['control']} | {c['scope']} | {p['n_instances']} "
+                     f"| {p['n_informative']} | {p['p_holm']:.4g} | [{p['ci'][0]:+.3f}, {p['ci'][1]:+.3f}] "
+                     f"| {p['verdict']} |")
+    for ep in ("evaluations", "wall_clock"):
+        lines += [f"\n## Conditional cost ({ep}) — joint-success instances only (verdict is conditional)\n",
+                  "| comparison | scope | joint n | coverage | mean −ln ratio | p_holm | CI | claim wording |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for c in report["comparisons"]:
+            cc = c["conditional_cost"][ep]
+            mnr = cc["mean_neg_log_ratio"]
+            nums = (f"{mnr:+.3f} | {cc['p_holm']:.4g} | [{cc['ci'][0]:+.3f}, {cc['ci'][1]:+.3f}] "
+                    f"| {cc['claim_wording']}" if mnr is not None
+                    else f"— | — | — | joint-success set empty ({cc['coverage']} instances)")
+            lines.append(f"| {c['treatment']} vs {c['control']} | {c['scope']} | {cc['n_instances']} "
+                         f"| {cc['coverage']} | {nums} |")
+    for ep in ("evaluations", "wall_clock"):
+        lines += [f"\n## Censored time-to-target ({ep}) — all cells, descriptive\n",
+                  "| comparison | scope | cells | censored | KM median T/E (budget fraction) | p |",
+                  "|---|---|---|---|---|---|"]
+        for c in report["comparisons"]:
+            tt = c["censored_ttt"][ep]
+            med = tt["median_ttt_budget_fraction"]
+            fmt = lambda v: "not reached" if v is None else f"{v:.3g}"  # noqa: E731
+            lines.append(f"| {c['treatment']} vs {c['control']} | {c['scope']} | {tt['n_cells']} "
+                         f"| {tt['n_censored']} | {fmt(med['treatment'])} / {fmt(med['control'])} | {tt['p']:.4g} |")
+    return lines
+
+
+def render_campaign(report: dict) -> str:
+    lines = [f"# Campaign scored cells under statistical protocol v4\n",
+             f"Protocol digest `{report['protocol_digest']}`; cells from `{report['cells_source']}`; "
+             f"arms analysed: {', '.join(report['arms_run'])}. Every statistic is stamped with its own sample "
+             f"set; no verdict splices families. Scores for arms absent from these cells are not in scope here.\n",
+             "## Solve-rate marginals (overall; all cells, cluster bootstrap CI)\n",
+             "| arm | cells | instances | solve rate | 95% CI |", "|---|---|---|---|---|"]
+    for arm in report["arms_run"]:
+        m = report["marginals"]["overall"].get(arm)
+        if m and m["solve_rate"] is not None:
+            lines.append(f"| {arm} | {m['cells']} | {m['instances']} | {m['solve_rate']:.3f} "
+                         f"| [{m['ci'][0]:.3f}, {m['ci'][1]:.3f}] |")
+        else:
+            lines.append(f"| {arm} | — | — | no scored cells in scope | — |")
+    lines += [""] + _v4_tables(report)
+    lines += ["\n## Performance and data profiles (descriptive; overall scope)\n",
+              "```json", json.dumps(report["profiles"]["overall"], indent=2, sort_keys=True), "```"]
+    return "\n".join(lines) + "\n"
+
+
+def analyse_and_write(cells: Path) -> Path:
+    report = analyze_campaign(cells)
+    C.write_json_atomic(cells.parent / "statistics-v4.json", C.sealed(C.jsonable(report)))
+    (cells.parent / "statistics-v4.md").write_text(render_campaign(report))
+    return cells.parent
+
+
 # --------------------------------------------------------------------------------------- retrospective (v3 data)
 def retrospective(v3_cells: Path = V3_CELLS) -> dict:
     """POST HOC: v3's scored cells re-analysed under protocol v4. Labelled; not a new qualification run."""
@@ -497,41 +573,9 @@ def _anomaly_check(report: dict) -> dict:
 
 
 def render_retrospective(report: dict) -> str:
-    def row(c, stat, keys):
-        s = stat(c)
-        return [c["treatment"] + " vs " + c["control"], c["scope"]] + [str(s(k)) for k in keys]
-
     lines = [f"# Campaign v3 data under statistical protocol v4 — POST HOC\n",
-             f"Protocol digest `{report['protocol_digest']}`. {report['post_hoc']}\n",
-             "## Probability of solving (all cells; verdict allowed)\n",
-             "| comparison | scope | n_inst | informative | p_holm | CI | verdict |", "|---|---|---|---|---|---|---|"]
-    for c in report["comparisons"]:
-        p = c["pos"]
-        lines.append(f"| {c['treatment']} vs {c['control']} | {c['scope']} | {p['n_instances']} "
-                     f"| {p['n_informative']} | {p['p_holm']:.4g} | [{p['ci'][0]:+.3f}, {p['ci'][1]:+.3f}] "
-                     f"| {p['verdict']} |")
-    for ep in ("evaluations", "wall_clock"):
-        lines += [f"\n## Conditional cost ({ep}) — joint-success instances only (verdict is conditional)\n",
-                  "| comparison | scope | joint n | coverage | mean −ln ratio | p_holm | CI | claim wording |",
-                  "|---|---|---|---|---|---|---|---|"]
-        for c in report["comparisons"]:
-            cc = c["conditional_cost"][ep]
-            mnr = cc["mean_neg_log_ratio"]
-            nums = (f"{mnr:+.3f} | {cc['p_holm']:.4g} | [{cc['ci'][0]:+.3f}, {cc['ci'][1]:+.3f}] "
-                    f"| {cc['claim_wording']}" if mnr is not None
-                    else f"— | — | — | joint-success set empty ({cc['coverage']} instances)")
-            lines.append(f"| {c['treatment']} vs {c['control']} | {c['scope']} | {cc['n_instances']} "
-                         f"| {cc['coverage']} | {nums} |")
-    for ep in ("evaluations", "wall_clock"):
-        lines += [f"\n## Censored time-to-target ({ep}) — all cells, descriptive\n",
-                  "| comparison | scope | cells | censored | KM median T/E (budget fraction) | p |",
-                  "|---|---|---|---|---|---|"]
-        for c in report["comparisons"]:
-            tt = c["censored_ttt"][ep]
-            med = tt["median_ttt_budget_fraction"]
-            fmt = lambda v: "not reached" if v is None else f"{v:.3g}"  # noqa: E731
-            lines.append(f"| {c['treatment']} vs {c['control']} | {c['scope']} | {tt['n_cells']} "
-                         f"| {tt['n_censored']} | {fmt(med['treatment'])} / {fmt(med['control'])} | {tt['p']:.4g} |")
+             f"Protocol digest `{report['protocol_digest']}`. {report['post_hoc']}\n"]
+    lines += _v4_tables(report)
     lines += ["\n## The v3 anomaly, re-read\n", "```json",
               json.dumps(report["v3_anomaly_check"], indent=2, sort_keys=True), "```"]
     return "\n".join(lines) + "\n"
@@ -547,6 +591,12 @@ def main(argv: list[str]) -> int:
     if what == "verify":
         print(f"protocol v4 digest {check_freeze()} — freeze intact")
         return 0
+    if what == "analyze":
+        cells = Path(argv[2]) if len(argv) > 2 else C.RESULTS_DIR / "cells.csv"
+        out = analyse_and_write(cells)
+        print(f"wrote {out / 'statistics-v4.json'} and {out / 'statistics-v4.md'} (protocol digest "
+              f"{protocol_v4_digest()})")
+        return 0
     if what == "retrospective":
         check_freeze()
         report = retrospective()
@@ -554,7 +604,7 @@ def main(argv: list[str]) -> int:
         (V4_RESULTS / "retrospective-v3.md").write_text(render_retrospective(report))
         print(f"wrote {V4_RESULTS}/retrospective-v3.{{json,md}}")
         return 0
-    raise SystemExit(f"unknown command {what!r}; use freeze | verify | retrospective")
+    raise SystemExit(f"unknown command {what!r}; use freeze | verify | analyze [cells.csv] | retrospective")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1298 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:6494493d287c25387d581177a02bdaac5ff0b70930886d0661737eb4177bbaac",
+ "faults": [
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "linear_program",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "linear_program",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "linear_program",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "linear_program",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "linear_program",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:520403248d114ce41037e8389ffc4195dcea94951a9e685e2ac836fb9c77f73c",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "linear_program",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "linear_program",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "linear_program",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "linear_program",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:13d4a58b1cd58a54a1c5fb4116b2ae3fb031577140c25e312d1ceabec0825aec",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "linear_program",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "linear_program",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "linear_program",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "linear_program",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:2addd4892029412e4000af4edb7d3e30f980ec0098ff587cd680c8da10448cdd",
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "linear_program",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "linear_program",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "linear_program",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "linear_program",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "linear_program",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_result",
+   "problem_class": "lp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "linear_program",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "lp-wyndor-d2",
+   "path": "verify_run",
+   "problem_class": "lp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  }
+ ],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--kind",
+   "faults"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-006",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T07:53:51Z"
+ },
+ "rows": [],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": null,
+  "family": "linear_program",
+  "id": "faults.scoring.linear_program",
+  "instances": [
+   "lp-wyndor-d2"
+  ],
+  "kind": "faults",
+  "seeds": [
+   0
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 2.853012334089726
+}

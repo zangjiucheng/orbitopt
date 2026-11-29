@@ -1,0 +1,7361 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:b10bd640eb9025c7122cb0e37012a34293af5714a32cc35b7db49a7299025dcd",
+ "faults": [
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:e0fbecf584583507dceb0b2bd50ad8385ffc13eac3ace0e54e0b8a13351c96e0",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:dc29658d62304947701d2ee565b141a146b96cf98fd6da2c14920996bc4df0c5",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:31de012540cdca7428b2c82caa963040a8b6cf9ad507eeb096805bd1bf40b9d2",
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-runge-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:7ead27ae0d0a64803f371ae9e49160401f1c1977219f78f2051d744fc24f98f1",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:a2b545e7fa14e21c3762570fe66ec1d2c0bb1f4c43863c2b643b8b1879db2e90",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b4fd92f6d46a690bf1e09f8e289af00c25b21b259a4bd687dc1ef42204c09f7d",
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-6",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:3883d7a3fafd7116b26b84bb44383296b7ec794ff00417aa3d51f467addea329",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:edde460b20f35884a284b1bea3649e3e5cde71906c1ae0f9802cf426cae96eb5",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:908d285ca1b16a8f10f015bbde072f9430983a661cb546a66c294008aca9f181",
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-nearsing-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0d8a11c488972cf12a32c8f7c93e70f876b32d0187e97355ad1f9ae08505ce0d",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e302038830b93dcfc0edcf3097c9c5dff75a2b52870dca7a163540a81efeae17",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:88e2cc168badb1a1df8ad6cbd9107f9f68c2b129c7ff6789d535d7883d86772a",
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-peak-1e-8",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:232e140e4683475d4ab470c6fd833c41a8c80c2be77a2957f3c0620836493001",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:cb71a2821eb60871359093a39c6db09e9a3e225cb76900484f6cae7e234ad0be",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:83138425a10d711e1094994cf1a1259b23726aa0af4cb032a04e4a461c9222e1",
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-oscillatory-1e-10",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:eb5d38be5379b62a155d69a8b76100a2d49fe282bdd33799f99786d7febf5364",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:aa78c0b217ac1a0d5f92aebb088c7ee4eb2610c4fc2be84399f744abf8ba48be",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:cc69e6fa7d848db874b19a074b7cbaa5b7dbcbac3e3fac841ff9e4a4437e21bb",
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "non_finite"
+   ],
+   "family": "integration",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "integration",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "integration",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "integration",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_result",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "integration",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "integ-gaussian-1e-12",
+   "path": "verify_run",
+   "problem_class": "black_box",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  }
+ ],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--kind",
+   "faults"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-006",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T07:54:20Z"
+ },
+ "rows": [],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": null,
+  "family": "integration",
+  "id": "faults.scoring.integration",
+  "instances": [
+   "integ-runge-1e-8",
+   "integ-nearsing-1e-6",
+   "integ-nearsing-1e-10",
+   "integ-peak-1e-8",
+   "integ-oscillatory-1e-10",
+   "integ-gaussian-1e-12"
+  ],
+  "kind": "faults",
+  "seeds": [
+   0
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 44.0684856090229
+}

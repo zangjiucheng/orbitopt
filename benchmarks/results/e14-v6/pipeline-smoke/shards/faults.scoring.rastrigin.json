@@ -1,0 +1,3840 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:3584ca0dcb92e535f492058341f0ee9788b8490d1e413d7b0ad6c7bebe55fe2c",
+ "faults": [
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:94f65052193e8802b45ddbfcf4dca8a0aec7e45974b37d8d9c5ff86b14bdeed7",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:6f53ba52ecd4fe1df82830295689eae50811b932c01dddff7926813fae8261e8",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:11133b6323fcee257e7deb0268940d25478ba695aa831df84d6201c47c6ae38f",
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:c342ff517533a47e6223aad449ac3de4a67d904c7c9817220bc094475c889284",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:edeab06be6e51019d8e2ec8c8dd4606b58514ec2db816397091275d99b7592c4",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9e757479b47bdf968cbd786b9be79bb8a3dafddcab4ee693975d8564d3cb6151",
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2165f949bbc4e61579e550fea816e97a31287dc10964d64c1b9a8bf60ff8b684",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:ff133e409074372f03cc838e454a9ef906ccac5b9905b317bc61623c475e189c",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:5d02ff044d6322ceee3f16849a307ada7c61e8726f85126cffb21be2d8abff4e",
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rastrigin",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rastrigin",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rastrigin",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rastrigin",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rastrigin",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rastrigin-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  }
+ ],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--kind",
+   "faults"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-006",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T07:52:46Z"
+ },
+ "rows": [],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": null,
+  "family": "rastrigin",
+  "id": "faults.scoring.rastrigin",
+  "instances": [
+   "rastrigin-d5",
+   "rastrigin-d20",
+   "rastrigin-d10-shifted"
+  ],
+  "kind": "faults",
+  "seeds": [
+   0
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 25.4560257489793
+}

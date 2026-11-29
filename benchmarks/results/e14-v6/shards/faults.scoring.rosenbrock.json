@@ -1,0 +1,4917 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:9cfd6451f53929785baab713a1d63e024b657c3f8208c5ad293a21342018f203",
+ "faults": [
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:6add4cad5bdda153e4d15ac56380d03a0e8146c87f5d4662cfd16052aab8a235",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:9115fd45f8801bb0f8bdb2e73509ac67f1a95d228ce150015ae3b97a8d894641",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:49a5e462a27a74900d1f6ba56508417df3d164e9181c2d6e9458b364d5adfb9d",
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d5",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:1e2d79bd976818ed46d3d9fcbaf5e45a9906d0010ccfd9b6d2334a1c2e60b2c7",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:e22c72089440239aa229810abc26a7f9e013b8a5e11eccc2d5a986685bcfb1f4",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:6091258fadb8c96047a579bfeb0c6ef51c48741c57ba6723be87db8a65fd56c1",
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d20",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:61aaadf5b239364c1624d6960ca68c165f5f71aaf6758374386fba71849b314a",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:b4c32f3724d2fc4e17f2cc78522422ccdab9075f6426fa0886b3f4994d6b592c",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:0af4e79c5cd32e521c4a89acf5bf3c22c92566bea83dfce66b242c8b8bf163b2",
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:96d1d313a63934bb0cc70ae9f07f5ae34da90e962fcfc7b47b7728279f90780b",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4b59103b6ca86a3f3acc855dd1b17d6ee6c03d0601fde25e40b8fa509e0274a3",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:e37f9c6e67571e266811666faea7ef25cb3071dd3f2f197ce24e844243073b32",
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "rosenbrock",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "rosenbrock",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "rosenbrock",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_result",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "rosenbrock",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "path": "verify_run",
+   "problem_class": "nlp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  }
+ ],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "scored",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--out",
+   "benchmarks/results/e14-v6",
+   "--all",
+   "--kind",
+   "faults"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-010",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": null,
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T06:54:29Z"
+ },
+ "rows": [],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": null,
+  "family": "rosenbrock",
+  "id": "faults.scoring.rosenbrock",
+  "instances": [
+   "rosenbrock-d5",
+   "rosenbrock-d20",
+   "rosenbrock-d10-shifted",
+   "rosenbrock-disk-d2"
+  ],
+  "kind": "faults",
+  "seeds": [
+   0
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 41.30611750879325
+}

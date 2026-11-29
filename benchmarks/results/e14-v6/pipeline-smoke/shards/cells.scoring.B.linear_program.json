@@ -1,0 +1,783 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:95b11aff2f27e8a5731b12646febedec3447a7ffa363a96fe52a4c51d94f675f",
+ "faults": [],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--split",
+   "scoring",
+   "--kind",
+   "cells",
+   "--arm",
+   "B"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-006",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T07:56:55Z"
+ },
+ "rows": [
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.012478958116844296,
+   "row_digest": "sha256:72b3221b1149416a785e56734f328bd10d69eef269b89e30eaccbd646847e2dd",
+   "seed": 0,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.00987639999948442,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.004142621997743845,
+   "row_digest": "sha256:a1b63f6aa9a1a90b8f8e56b433fe8c839e77b8ab41e3510c3a8b03c7ad56c3e5",
+   "seed": 1,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.009058316005393863,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.003982017049565911,
+   "row_digest": "sha256:f7cb2f36f436da6de3100a90295cb09ccc420a7a5cb32a805ea8317a942715ee",
+   "seed": 2,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.00940473610535264,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.00400082697160542,
+   "row_digest": "sha256:0cbe62d2a1cb228023fd50fc76cc6641dc295aa104df2a28bbb530c7564840d0",
+   "seed": 3,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.009501629043370485,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.004020588006824255,
+   "row_digest": "sha256:b5de59be52982667d7eacb3348f05f722407f408db7b8788e761db0a20a5703d",
+   "seed": 4,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.008833801141008735,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.004314137157052755,
+   "row_digest": "sha256:df0f8d95a194f27d80835ab5a7c16265509df5e74f88b6d461c9479b6843d7d1",
+   "seed": 5,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.008548461133614182,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.003989418037235737,
+   "row_digest": "sha256:cc72c2707cb5eb6c1834bd78be0a2098ba8f95ca5d4a6c5c92f983bfda158ba7",
+   "seed": 6,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.008913471130654216,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.004080509068444371,
+   "row_digest": "sha256:af9215bda4177cda1485b74b4ffea452e9a7b7c910b323ea47f0fc3e63f4816b",
+   "seed": 7,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.009234190918505192,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.00396749610081315,
+   "row_digest": "sha256:88b016548e34bf52799e4b8060b4e8f3b8bd9fb997633589569848775c03939c",
+   "seed": 8,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.008226701058447361,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:17c5082936b7b275e5d29650ad0efbd8820977f42a6b7ae0429c58a39ff14cd7",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "linear_program",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "algebraic",
+   "hypervolume": null,
+   "instance_id": "lp-wyndor-d2",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [
+    "Optimization terminated successfully. (HiGHS Status 7: Optimal)"
+   ],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4,
+   "n_evaluations_independent": 4,
+   "objective": 36.0,
+   "problem_class": "lp",
+   "problem_digest": "sha256:6b807bf325dde23fbea5017567f8b994c6e6f185fe112a5e44ab7eecd21d88d0",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.0038518239744007587,
+   "row_digest": "sha256:2662ee93e000a9247db125d6680d8d3b35c4c1c2077b8947dd1273dc7e482982",
+   "seed": 9,
+   "solvers": [
+    "scipy.linprog.highs"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "not_assessed"
+   },
+   "wall_clock_s": 0.008995155105367303,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    2.0,
+    6.0
+   ]
+  }
+ ],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": "B",
+  "family": "linear_program",
+  "id": "cells.scoring.B.linear_program",
+  "instances": [
+   "lp-wyndor-d2"
+  ],
+  "kind": "cells",
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 8.248396575916559
+}

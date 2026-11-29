@@ -1,0 +1,4498 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:c4cf3a439661ae81943a59a257fc123c6daa83f1dff6fed73441da713bf662d5",
+ "faults": [],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--split",
+   "scoring",
+   "--kind",
+   "cells",
+   "--arm",
+   "E-adaptive"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-006",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T08:04:02Z"
+ },
+ "rows": [
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:19f389e1c1ff47e68536f4e55554c7d093e6cb9c2e7d9ed9f7b165dd3511a1e0",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-0.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.11119812587276101,
+   "row_digest": "sha256:b5e306608676d9a8be80ae6aea990c931febb3241dddea39b77d4f29f46dccf8",
+   "seed": 0,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "d3faf2531630634be4ec2d68512818d5b099dc61d39b576ac637db4342c782a5",
+   "transcript_digest": "sha256:802d45972a84a29629d8a92330e084d3236170811b1c886e363284252b1160e8",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.012512297136709094,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:bf3c1fbaa6fba24ad389af31a82463c532bd1996eef7a5ea48f2adac68df8365",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09897626796737313,
+   "row_digest": "sha256:68394e55bc4780b241abc0cc60b36e231f73730d3b5fefa5fbf7744d4ca56e82",
+   "seed": 1,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "c8c80ece50af61eee677941190efa36d9a53550c835b38cc1b4e463d7e2fd9b1",
+   "transcript_digest": "sha256:b170240498ef2cbb07cc013e2fd3d5297a40b3c690a35bde95eb8677709bb6e5",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.012351871933788061,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:7924d90eabf65c7be325785f1320789227b2e5a26a55e427ff603d0cc1e961f9",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-2.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.08012242591939867,
+   "row_digest": "sha256:ac32be4d20542fd0a44c3c3e633694365044b34f6031463511886d0a46b655d4",
+   "seed": 2,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "8ddc458c50192cbde30dcc88f0b7584ac5b114d94288f42b3dce1273358be78b",
+   "transcript_digest": "sha256:bd2e180cd5b606d9dc48a7d257191974c9208e596dc6e3179a3e89f48240967b",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.012789134168997407,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:5d923bf011249d72ce2b97b455976db7cdc2280500c4cd0abc6a6e5d5e791f6b",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-3.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09818220301531255,
+   "row_digest": "sha256:4f7b6803a648ad9879a49e50afa38ab4a142aabf14d61e1a569705e04593f205",
+   "seed": 3,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "62a2bf12a501b2c8d776a3522048bd3b20fe4c2a8425b4371ea402df1bd8b2fa",
+   "transcript_digest": "sha256:69f4cddea8559320cf7b548359808b1204947a06adf63a261dc8b5c6d1eb9863",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01403177110478282,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:98d7cc836099e92b22e64613a9a951ea21c8a0b44f6202a229fdd7bf7d9857fe",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-4.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09705432993359864,
+   "row_digest": "sha256:cd097643a303e1a1d44cfc1cfd35ebe95ba85a4255f3d84d5950c0f4ddcf4e61",
+   "seed": 4,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "41722f16fd50aab77694e2e27ea3498f1eb08f460b70d04820fe9616c6491885",
+   "transcript_digest": "sha256:b13d2bc79a2f454847b855fbffa6d45e06f9d151a1b8d5e9ed685276087ccf2b",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.012684672139585018,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:aa1cff5b527035dd3c317acd08410db1921bbf6db2d8769994199ad931b7a87f",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-5.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09700794005766511,
+   "row_digest": "sha256:3d07ac10df852002d5d7536db471ec85b383f901923a5db8671b5123636e21da",
+   "seed": 5,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "9b530807db0d7ed7b5faa8731a79a068c89d84086adfcd4618f62df6724e751a",
+   "transcript_digest": "sha256:f70ac176456c7cc235ceae25fdf1cd300a19f2818ee42cc2e3503259dfa56f69",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.015323357889428735,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:bfd901dc4f48d5672aa08afcb017e34acfe0cf38a37da9779eeafac02d1106b2",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-6.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09768056008033454,
+   "row_digest": "sha256:bfba463af532da97884939c1397b95049f40d08580f548c0889c24f6766b1ad8",
+   "seed": 6,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "270ebcbf2082e367585ba1d0d7af9a3b95708cd8aad9e85a50df40d360113965",
+   "transcript_digest": "sha256:7f227e7b1cec49e7b28903a28d36e514a7f6b4b7e5128a1c26f53d313910a5de",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.011727804085239768,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:b55156ad706876130405a929546c22d2917de000b2c96af01cb1e8984b7efc65",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-7.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.0977393900975585,
+   "row_digest": "sha256:87439a4d1c71cbfc46af402039c6df145dcd6f3651512016cd2450bdb8c26fff",
+   "seed": 7,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "c242a3358bd07ae710bed4e8588dfbbe44c1ce3c30ae5381a2cf11fff17a3e5c",
+   "transcript_digest": "sha256:0a8da59945f5fc2955e961449e29ae1c6bb594dfcbaddf80d166f452e227d7da",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.023434446193277836,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:aad83909d179e8c56fd52523f842aca41d0b19b8fd6b51f70f22af646b9591d3",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-8.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09747719392180443,
+   "row_digest": "sha256:fe61f277ee48e27702846e46de00491debc769eeaec2d4afdac8ca4a1944aea5",
+   "seed": 8,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "ad26b42f8f894e37e7902ca6941bd1ff6a935e74f23a7d8c8d9019eb43a42e16",
+   "transcript_digest": "sha256:802dc27f9143b5800ec4284b84cd4edf778e8d844ddfa979b2ecf147296a59a8",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.02118223998695612,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:b61bc51d62831b820e1d6f87a12c6ac75b49ef0aaefd1cb0a801ee492bdc9022",
+   "budget_evaluations": 10000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-9.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 5,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 5,
+    "preserved": 5
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d5",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:f42d385536bd99d64fad431e41aaf29f832e3f3ea6778d33623ab3a5fa4deb9e",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.09934493689797819,
+   "row_digest": "sha256:6aaf0555bc94ddd7debeb0fc55133ee58318448765801b9d79335eb92344698e",
+   "seed": 9,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1100,
+   "tokens_out": 126,
+   "trace_digest": "af38be165947514d023bd4193fb3a51cb95568d2954724338382386e7d0da8f2",
+   "transcript_digest": "sha256:4f6f009d094c8102b823cb082bda1104f2e929adf99e903675376e4930e726f2",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.017936683958396316,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:8652af6aaa21f1607322b13b4a064f2c660482d5c80085e874b4e7463359e16d",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-0.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.14314598101191223,
+   "row_digest": "sha256:2d7932e118609b124eb049c267a369be0d026913ad30de1430330dc03e0336a7",
+   "seed": 0,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "ec9d290dc86157eb65136fb45a92e3b3db70d21ca3bb55fd7babd81d003ba8ba",
+   "transcript_digest": "sha256:04142b7f8dd5a10b65104652a349dbf06dd416fd698641eb43582f6ab74df82f",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01869938801974058,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:a6c64c7c3bf7eb9619475445250b64d58beac76d29433c54765acd9b4591b2d8",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.13759530801326036,
+   "row_digest": "sha256:5b2a3bef22720d6c2ba082b63b846180d1e1ff1bc309745b2a568ef7a7cdade5",
+   "seed": 1,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "d271fd101be493e3d7445eb70185ef0009f46be78fe768f2d0fbb22c80c60e90",
+   "transcript_digest": "sha256:ea49520dd02e7dd6ebc89eafbccb5a30c2a0f36eead399e10d310d8ed287d552",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.024065434001386166,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:fed6e0ad8a3eba62b364abe262b1eb77bdebbb20d9a68dacb1429d4c6d2acc94",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-2.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.1236882598605007,
+   "row_digest": "sha256:34fea40a2159d3af720aa89f7bf3ae904df079ddb640871e5c47d2df62b2df43",
+   "seed": 2,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "2c1c7d44e31a52d1ce8d7524486ec39516724e45bcbfde4c2760b870ff75876a",
+   "transcript_digest": "sha256:6223b8361742443d3469650680bee6b6be5d96a809e5cdf64c0415f78c245810",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.018869891995564103,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:fc2cd084d60a0b94f32472f5edc6854cc351a98aef086d0d5af94ef0092a21f9",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-3.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.11220995406620204,
+   "row_digest": "sha256:fe93aa9282fd4783175aab8465880b5246b50801477b939c2caa713c77a39038",
+   "seed": 3,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "9ccd2877dc78b6a42c571edfc4ce7a0d891c1ab0a3323e1d2733ddd78c5da203",
+   "transcript_digest": "sha256:88bf1d29d40e257fe28e436e11f431e4140531edef293c58c2559f568cd85980",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.020809489069506526,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:e118eff22ce3e1e0b486abba6729df83f03f28a9d413d63cf4af605119f02ae2",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-4.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.13784441514872015,
+   "row_digest": "sha256:f403b5d590593386512985fe18c9e3ce5c01613ab5a420803336485c80965425",
+   "seed": 4,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "0bb84b23ab70346a849204e9b913de9cb794eb9966c9266e9ee1436f7840e5cc",
+   "transcript_digest": "sha256:3ea5415e91ad2e4d54cfcb49bab29740bfeb717f9ec91ba61e8c17db50d73321",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.025607388000935316,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:81e79650c8c2d49c7def81c5c1fb2e91f4904d6e2c215c1d873eb5cdabd0c8f9",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-5.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.13861359702423215,
+   "row_digest": "sha256:f45ce937cbea68a7e3a6513e2419ac99cefd679ff5d9138e07c819423c0cc6c1",
+   "seed": 5,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "c8af00ec764b2d4ef9b2d8dcf736fbc724bea185ec168b68c05e806fdb72dc71",
+   "transcript_digest": "sha256:a6169c4ed12e45db878804543852a5406c86e782209496ecf8481d42e22aa176",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.018994385842233896,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:b20d04239cc2d91c54d78f665b2492d40afc2cf7f0717fc9ebefd102c5152758",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-6.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.13916563312523067,
+   "row_digest": "sha256:e399bd22b2f0da3a89b8954d347282a4c9acc2cf9e7a2939fcd56f2552bc569c",
+   "seed": 6,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "2f4b8eec282ded94db9b6f4ff1d7683980e3a1eaa6a528a5f8e695b8a0887058",
+   "transcript_digest": "sha256:e9d8c175de80e07da14898e9480e322576d696fc5b9cce5e54459c0297b1a9ae",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.017989035928621888,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:9bc7f62e840c943355d0040812889b2270dadf989c47b3e57d50d7b6cd12613a",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-7.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.15248044207692146,
+   "row_digest": "sha256:b27e4031ea1942df7098836ec98c59203e1b3c8e3c7a1cfdc0440fb54dffbb05",
+   "seed": 7,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "b4424d4e68ac4f372705e8c20744241781e4e3ddc6154ec3301286db03d5a04e",
+   "transcript_digest": "sha256:db2c32d97b554c13daf3683594ef408cf0c4524121c299bfbc2ea4181244a843",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.019460620125755668,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:d675877ab436e4b5259c8055f378e36e08999f27262622b4dc3bdabdec53a531",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-8.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.139208503998816,
+   "row_digest": "sha256:2dad2388e344ff8d9a8c241875d259c0e53bd18bb65da652703359b5d62fe37f",
+   "seed": 8,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "c7d77b0be59ea218c8fd71681fb2b8f55e3458e8c9f9e63e23c579750a268088",
+   "transcript_digest": "sha256:980162f2cda3e2649496ab86faea5ca1aa365aa3329ac436d05f06ce41e8c1ef",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.017906793858855963,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:59e14ade09dc01e687bd76514b1eca195f2f09ba132cdae701bdcbc2ee68ab12",
+   "budget_evaluations": 40000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-9.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 20,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 20,
+    "preserved": 20
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d20",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:c13448929dbc655d555d35d39ebb68c5eb3f7a0103e58f3cfe1ea32a54e4b946",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.14079433190636337,
+   "row_digest": "sha256:72d4df48aa7e0a64ac048df470b134d526ca92431b9be452cceb08a262113cd9",
+   "seed": 9,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1250,
+   "tokens_out": 286,
+   "trace_digest": "258642775eb515425ee581a3d60d5d8977911b47bb1b3fa26e80da93ca4886d9",
+   "transcript_digest": "sha256:c7c74916826de6f0360989cd6213972fd1ee8ee7d909bd41dbccb304939681ed",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01717644091695547,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:67cfc8e89eec288ddf0ce3bf8bf0ee279a5f175fd325761065bfac331a13ef2d",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-0.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.12277259398251772,
+   "row_digest": "sha256:3fcd4b0184688055957136ad8ad84fdc38c60a260afd5695f5a7de82df753b7e",
+   "seed": 0,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "1f317110ac0b86a8b5330f8f99b30f736acabcefb59be520ed4d663ef793789c",
+   "transcript_digest": "sha256:08376dfa4e7096c23b2bab351346ce425ce56591066675f7ebc7d4fa67aca87c",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.016907734097912908,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:dd1524e30585d5414ff890578c0d8db772ab5ca8fc3ba1d636d16cb58ea4750f",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.11954081896692514,
+   "row_digest": "sha256:c012dd1a63d0ce6bd25856c94563631369aab4481bb54dcc9caec0332dae4c8f",
+   "seed": 1,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "2402a0069dc885dc2b8654186a2dc2da0f8db6a29ed90194cb9bfacc70fd3347",
+   "transcript_digest": "sha256:eae51b3e8e2bdecbcf7764ed1b79a084aebe6d75ee755255af4a306e031c189d",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01607399107888341,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:9924db5caabb4ab2cedbe92e59dc486cf873adad7a9781ac4484b8efe9d6fdbd",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-2.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.1507020820863545,
+   "row_digest": "sha256:a921a2abfcb9da438f51551337458bfe4f480085b3102ab4de2a363a3b4dafd3",
+   "seed": 2,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "ab5a5d7b54f61dac542b8407069ea39b1e0ca3efd1041acdefbace6f99943480",
+   "transcript_digest": "sha256:6834015974adba15d50312c28f670afc963596f1896638f23a607d6a4932f981",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01875785901211202,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:dc3fcd108f735f1f123a9c50e91a7c44c60636c6da3649a032721f53f5574a1c",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-3.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.12088940804824233,
+   "row_digest": "sha256:8ac31429b0cfaf64b6e88bb2b2ff7a30c3bb7dd9cd8549df5b2015ddf8c0c4bb",
+   "seed": 3,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "686fd106fa6b6ed2b9bbc9785651440d95917aaf26c716fae7c49538cbf0ea24",
+   "transcript_digest": "sha256:5dff938ee922d0552de5eb81f42eecf76c13aa2734e4d815f0d66df4bac529ac",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01693096593953669,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:fb7d08d5225812afcae43ec036146d33f039203ed017d324e2b3d1d932d6734a",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-4.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.1245748158544302,
+   "row_digest": "sha256:2dabe62f52abbdc4fa63c175765692ffec269c964a80bcc2b16260fbe439d6b3",
+   "seed": 4,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "3eed2773428c1d9d7c06bafe568a6c6871163d05319706819e97e4de218706a3",
+   "transcript_digest": "sha256:cb4065fab743b75b5fb60508a3b4ee839473dcdef247f07c0762024dcfc189a6",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.016407649964094162,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:ef5c8cd17d1ab4897606aabdd0737975592dd54b17b8d80f8f86b6651366a6d9",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-5.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.12025452102534473,
+   "row_digest": "sha256:b3032d20f776efb1e1ed52bc31c2f88c114dc9c5ba50db5be4555527d97db6fe",
+   "seed": 5,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "c2dd6e7cb57ea8f23f70d837efe60280f07af743683946260e2f8751f3007f83",
+   "transcript_digest": "sha256:1d3b4edd26de72de1eba7ea6b026f018ff663799f996d565fa6ed1a37df39add",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.019104639068245888,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:93763bcde64bf725cca58c6508632c76cd75c22285bb35944e1e196927f582c5",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-6.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.12089241715148091,
+   "row_digest": "sha256:cf2e5dabe77c8cee902df37858b982d44b0a90a0e435cc36897f6094b4deb59e",
+   "seed": 6,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "debe3b9ed16f5ba836501ddddfbb7c3d4328d46d1ad41493fe2c9c670eb69371",
+   "transcript_digest": "sha256:f8b8d2ceb9361e4c4c3c8b5ec28ce9140e59fc28802f9c443154ccc9ef4c221d",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01582669303752482,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:862d4480dd5353c7b73298bea297d797337096d91e85b3407937767182570a1e",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-7.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.11897388310171664,
+   "row_digest": "sha256:71fc44a9ebadaf9399ec69118fa626954d87e8ec3b4b609dcbaa0404c2756b3e",
+   "seed": 7,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "a164b5ced60ab05c5fe0fbfe974785442acb3fb4a871311b4e7496bfb7327a1e",
+   "transcript_digest": "sha256:d06e68b1e9ef65e1c460ee6dcf83d7c75d63d6f97a5d237ef201edf69f67a365",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.01675158995203674,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:06f148170f9780361dffbd1611d89539ac5fad784ca63cea4379a7989746bc9f",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-8.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.1219231600407511,
+   "row_digest": "sha256:913e7e97502c9ac98226c6441ee8dfe683ba48c513ce17f69f774bc0f33158d0",
+   "seed": 8,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "0c9f38e3cf83d32e4d08df3e24e7f6478df68f11bab9d193bc7debb228c1d52b",
+   "transcript_digest": "sha256:51d892a734246ab58475030a411f2ee16bcca0404e5af8506065dfbb79765c26",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.021787018049508333,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:95644740a76ed8442614767eb431bc77b6ff337fb5016480e764f97ffe2b363f",
+   "budget_evaluations": 20000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-9.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 10,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": false,
+   "front": null,
+   "gap": "inf",
+   "gap_norm": "inf",
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 10,
+    "preserved": 10
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-d10-shifted",
+   "iterations": 1,
+   "llm_calls": 2,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [
+    {
+     "detail": "classify gave box_smooth, which is on no fast path, so the solver choice is not one a rule can be trusted on",
+     "trigger": "structure_unrecognised"
+    }
+   ],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": "inf",
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 0,
+   "n_evaluations_independent": 0,
+   "objective": null,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:198166dff3a31c77eb1341bceaffd289ef2dcbc2d2db7e0b9d395cd1ea699c06",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.11903289402835071,
+   "row_digest": "sha256:47f8aba6dfc61034da48ef38d426ab7603f9bd7b9754203c165bea6d17c98c2b",
+   "seed": 9,
+   "solvers": [],
+   "split": "scoring",
+   "status": "infeasible",
+   "stop": "completed",
+   "success": false,
+   "tokens_in": 1173,
+   "tokens_out": 280,
+   "trace_digest": "11ba3eda9cba035f861562baa0e4f03e812cf10fc432b2752742896f698d0cfc",
+   "transcript_digest": "sha256:5780731771099836890f1377f76936a83f8156bb69e2b8a8746c5a937d658c33",
+   "verification": {
+    "codes": [],
+    "run_status": "no_feasible",
+    "statuses": {},
+    "verdict": null
+   },
+   "verification_evaluations": 0,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0,
+   "wall_clock_s": 0.0159217759501189,
+   "well_known": false,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:190ad486ba9eb59d0a6a3fca34559df0967fd9e0a21343dbadfac656f303cdd5",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 1499,
+     "effect": "stopped",
+     "label": "iteration-0001",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 752,
+     "effect": "stopped",
+     "label": "iteration-0003",
+     "resource": "evaluations",
+     "stage": "solve"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-0.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 3848,
+   "n_evaluations_independent": 3848,
+   "objective": 0.0,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.9992186080198735,
+   "row_digest": "sha256:70ee447951879537f7bad9ccf968f6b8a9e19652200b046c5b08681cee6859f3",
+   "seed": 0,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "ce63a250d7cdec37896c5d6258cb57071fbc3f5c43891b7f86a8a6b2ba60d347",
+   "transcript_digest": "sha256:2e0a88e42c86f2ff0a49d16f1db9df264e9e2765d2a4f0922c019f11fc256555",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 1602,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.16477676387876272,
+   "wall_clock_s": 0.3763268240727484,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:63222fb603fbc10e0a0191fe58ab67fd7f1b9e939b3f24b427430e5b9bbaad4c",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 1499,
+     "effect": "stopped",
+     "label": "iteration-0001",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 752,
+     "effect": "stopped",
+     "label": "iteration-0003",
+     "resource": "evaluations",
+     "stage": "solve"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-1.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 3944,
+   "n_evaluations_independent": 3944,
+   "objective": 0.0,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.9718991259578615,
+   "row_digest": "sha256:ea4deb57361e550ce54a061b11e4e782f3619cfa62ef12c4062f6b32f59d1579",
+   "seed": 1,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "db32cb6e8481550a347f325516797548781b908e022fc2cbab2a82cadb9584a1",
+   "transcript_digest": "sha256:b8d10b2c06b6040091cce6b8223ba105649896015721c49f420ce9dcd8952a4f",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 1698,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.17499643191695213,
+   "wall_clock_s": 0.3789574629627168,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:819e3f672a22a2426f404389dd2ec907583b1250a5576daff922dec24749acc7",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 1499,
+     "effect": "stopped",
+     "label": "iteration-0001",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 752,
+     "effect": "stopped",
+     "label": "iteration-0003",
+     "resource": "evaluations",
+     "stage": "solve"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-2.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 5.127595883936577e-30,
+   "gap_norm": 5.127595883936577e-30,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 3.1086244689504383e-15,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 3933,
+   "n_evaluations_independent": 3933,
+   "objective": 5.127595883936577e-30,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.9506308538839221,
+   "row_digest": "sha256:b2485933aace8d02112ae6dd9d51e942d18bfdf759b0cab421cd6e306ed201a1",
+   "seed": 2,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "60305b154a8176c29a073c6f3cd9e4243bc550045755fafa7eca4d34e8eaad90",
+   "transcript_digest": "sha256:5ae39317b3bdf6b5e4c275fef1f1740b876c5d62dd9726145a0b501c382e63e0",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 1690,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.17396248201839626,
+   "wall_clock_s": 0.3580314589198679,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    1.0000000000000004,
+    1.000000000000001
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:c1f27b32b31187aa6b8f7045ca4c9ec917dc1d451248c202c9ac53cc00cd69be",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 1499,
+     "effect": "stopped",
+     "label": "iteration-0001",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 752,
+     "effect": "stopped",
+     "label": "iteration-0003",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 1748,
+     "effect": "stopped",
+     "label": "verify-1-scipy.differential_evolution",
+     "resource": "evaluations",
+     "stage": "alternate"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-3.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 3992,
+   "n_evaluations_independent": 3992,
+   "objective": 0.0,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.8919164561666548,
+   "row_digest": "sha256:b85c56d00d94e3e245951181eb8a3905b10cf51bfa75089f72774d796505284c",
+   "seed": 3,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "budget_exhausted:evaluations",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "f1664be3da509d9a568224a0aa1cb3f28d62acdaf357a9bb125b9ae6e0f251f2",
+   "transcript_digest": "sha256:51bfaea9c4f0f695ca8bb12a960a5d8aeaf7358d3373b2b7cf3dc00acc02728e",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 1742,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.15181605285033584,
+   "wall_clock_s": 0.33310822979547083,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:c96a3a62170817c95b69d4a3dbe5ada0ff68ba24c5d8f358736c43a1f8997a74",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 1499,
+     "effect": "stopped",
+     "label": "iteration-0001",
+     "resource": "evaluations",
+     "stage": "solve"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-4.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 2.4314665251174636e-27,
+   "gap_norm": 2.4314665251174636e-27,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 2.1227464230832993e-13,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 3865,
+   "n_evaluations_independent": 3865,
+   "objective": 2.4314665251174636e-27,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 1.0565126831643283,
+   "row_digest": "sha256:02d8c8f3c82cacc3796954b088152e3bfba2e515dc94dc168657a7703716301c",
+   "seed": 4,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "7bca507660be46a57092241058138618f388906967af6d3326351ff43e7ec461",
+   "transcript_digest": "sha256:715538ddb074eca5d61e48a641ed4ad5836228d242b0fe5b3add4ed5d3405ff9",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 1980,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.18668991490267217,
+   "wall_clock_s": 0.40013340185396373,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    1.0000000000000342,
+    1.000000000000072
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:4d6143b9949bc980df3c833a5a4d8a78c5a1118b1705f76a636422f65b3e4690",
+   "budget_evaluations": 4000,
+   "budget_events": [],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-5.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 2.3203480710460977e-27,
+   "gap_norm": 2.3203480710460977e-27,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 1696,
+   "n_evaluations_independent": 1696,
+   "objective": 2.3203480710460977e-27,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.5899496779311448,
+   "row_digest": "sha256:b767cd58e4dcf97fa3e352c1aa6cb001433c43e6dbd146fd936cc476008da939",
+   "seed": 5,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "687074cac81987f4f3c33322a9dca8d2d7e56e760cfb23cb613778b96df90925",
+   "transcript_digest": "sha256:fcc01d78399828ad184d0432546f6a0b0364d8ab2fb15a08d4974dd1d04a9d18",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 77,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.008441946003586054,
+   "wall_clock_s": 0.24819728499278426,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    0.9999999999999675,
+    0.9999999999999385
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:7475b0c79f54110aa407eec8307085b5a637a0adf2f0c67983b552f58b6d87c3",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 885,
+     "effect": "stopped",
+     "label": "iteration-0003",
+     "resource": "evaluations",
+     "stage": "solve"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-6.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 2.3203480710460977e-27,
+   "gap_norm": 2.3203480710460977e-27,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 2187,
+   "n_evaluations_independent": 2187,
+   "objective": 2.3203480710460977e-27,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.5420387850608677,
+   "row_digest": "sha256:b1081c0c54da2d4c604daf00f6947686c20991061ae549c7e0c5ada264a58f0a",
+   "seed": 6,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "dcdc08222b191c316791797cf565acf250f7f2d7e578cd26b849838691d17d76",
+   "transcript_digest": "sha256:c9b3fb69ac095c3629b77ce79a9cf6c3c53a3e04d0bdd54b1397b5e615f66b7b",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 77,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.008651623036712408,
+   "wall_clock_s": 0.23364711995236576,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    0.9999999999999675,
+    0.9999999999999385
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:de7f35674070bb2062c22bb413a87aacd2f14517987f805a0879e3f42df8bf5d",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 1499,
+     "effect": "stopped",
+     "label": "iteration-0001",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 752,
+     "effect": "stopped",
+     "label": "iteration-0003",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 1751,
+     "effect": "stopped",
+     "label": "verify-1-scipy.differential_evolution",
+     "resource": "evaluations",
+     "stage": "alternate"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-7.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 0.0,
+   "gap_norm": 0.0,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 3992,
+   "n_evaluations_independent": 3992,
+   "objective": 0.0,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.8739266970660537,
+   "row_digest": "sha256:56986ced02b3758627d70d99392f31243e509702b485481eade5396f111b3d42",
+   "seed": 7,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "budget_exhausted:evaluations",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "f4059b753c0b6bb2b66cd1520a883a5b612bf815bac40be6ca7d05101cfadac7",
+   "transcript_digest": "sha256:d089508e58d517b8a0f1cb26015a871c3add347cb5e01242f766a165544bec81",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 1745,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.15065767988562584,
+   "wall_clock_s": 0.3408268641214818,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:6c76a0ffbd2e95a3c4536f0c34221ecbf24562a23f02c65215ee1c4d979c65df",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 1499,
+     "effect": "stopped",
+     "label": "iteration-0001",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 752,
+     "effect": "stopped",
+     "label": "iteration-0003",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 1752,
+     "effect": "stopped",
+     "label": "verify-1-scipy.differential_evolution",
+     "resource": "evaluations",
+     "stage": "alternate"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-8.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 2.5054222349819335e-27,
+   "gap_norm": 2.5054222349819335e-27,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 1.2967404927621828e-13,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 3992,
+   "n_evaluations_independent": 3992,
+   "objective": 2.5054222349819335e-27,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.9048481129575521,
+   "row_digest": "sha256:60baf919ba054ba00ab7e522b797c1adeb416b8325cdba206659baa4415ed906",
+   "seed": 8,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "budget_exhausted:evaluations",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "ce293d1b2ffbf4e5c3d4546c35d2d09f2cc554e32a5cfb245aa2dd0f7263e0f6",
+   "transcript_digest": "sha256:a738e6e2c70b890a04d4bfbc25914fab15fea66563c93046848fc9aec865a93e",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 1746,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.1621548868715763,
+   "wall_clock_s": 0.3450144571252167,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    1.000000000000023,
+    1.0000000000000417
+   ]
+  },
+  {
+   "adaptive": {
+    "ambiguity": null,
+    "fast_path": [
+     "convex_qp",
+     "lp",
+     "milp",
+     "nlp"
+    ],
+    "max_escalations": 3,
+    "stall_kinds": [
+     "non_convergence",
+     "stalled"
+    ],
+    "triggers": [
+     "modeling_ambiguity",
+     "scientific_hypothesis",
+     "solver_stall",
+     "structure_unrecognised"
+    ]
+   },
+   "alarm": false,
+   "arm_id": "E-adaptive",
+   "artifact_digest": "sha256:dbdc7d7787d1a3addf535e990c10a8f9243fcf2c2b03b07b54a2c6656a25c5fa",
+   "budget_evaluations": 4000,
+   "budget_events": [
+    {
+     "allowance": 1499,
+     "effect": "stopped",
+     "label": "iteration-0001",
+     "resource": "evaluations",
+     "stage": "solve"
+    },
+    {
+     "allowance": 752,
+     "effect": "stopped",
+     "label": "iteration-0003",
+     "resource": "evaluations",
+     "stage": "solve"
+    }
+   ],
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "cache_hit_tokens": null,
+   "cache_miss_tokens": null,
+   "cassette": "seed-9.cassette.jsonl",
+   "compile_outcome": "compile",
+   "cost_priced": false,
+   "cost_usd": 0.0,
+   "dimension": 2,
+   "error": null,
+   "family": "rosenbrock",
+   "feasible": true,
+   "front": null,
+   "gap": 1.7374661437492785e-28,
+   "gap_norm": 1.7374661437492785e-28,
+   "group": "continuous_nonconvex",
+   "hard_constraints": {
+    "fingerprint_equal": true,
+    "formulations": 1,
+    "items": 3,
+    "preserved": 3
+   },
+   "hypervolume": null,
+   "instance_id": "rosenbrock-disk-d2",
+   "iterations": 5,
+   "llm_calls": 1,
+   "llm_cut": null,
+   "llm_models": [
+    "mock"
+   ],
+   "llm_over_budget": false,
+   "llm_triggers": [],
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 4.04121180963557e-14,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 3861,
+   "n_evaluations_independent": 3861,
+   "objective": 1.7374661437492785e-28,
+   "problem_class": "nlp",
+   "problem_digest": "sha256:a41f8589623ce195c22660083d1b88b145a27c702baf03999b08f73c3b4b80ac",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded cassette"
+   },
+   "replay_wall_clock_s": 0.9644984281621873,
+   "row_digest": "sha256:1e753f3de4c9d0a9193b2485da2ddc13fbc0effaba179412b3731ed2578ffac7",
+   "seed": 9,
+   "solvers": [
+    "scipy.differential_evolution",
+    "scipy.slsqp",
+    "scipy.differential_evolution",
+    "scipy.slsqp"
+   ],
+   "split": "scoring",
+   "status": "success",
+   "stop": "completed",
+   "success": true,
+   "tokens_in": 768,
+   "tokens_out": 74,
+   "trace_digest": "a5048b50cbddd63dcb74b98fd9b03f9678a8ca2a3d7fb06777ee9fd2031f5e6d",
+   "transcript_digest": "sha256:a1f85ba74ec942941338e8477f08fd0ca84d944813471d0fde6dd5f038abbb99",
+   "verification": {
+    "codes": [],
+    "run_status": "verified",
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "passed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "passed"
+    },
+    "verdict": "passed"
+   },
+   "verification_evaluations": 1615,
+   "verification_share": null,
+   "verification_strategy": "none",
+   "verification_wall_s": 0.17033340502530336,
+   "wall_clock_s": 0.3557282420806587,
+   "well_known": true,
+   "within_budget": true,
+   "x": [
+    1.000000000000007,
+    1.000000000000013
+   ]
+  }
+ ],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": "E-adaptive",
+  "family": "rosenbrock",
+  "id": "cells.scoring.E-adaptive.rosenbrock",
+  "instances": [
+   "rosenbrock-d5",
+   "rosenbrock-d20",
+   "rosenbrock-d10-shifted",
+   "rosenbrock-disk-d2"
+  ],
+  "kind": "cells",
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 58.23314805096015
+}

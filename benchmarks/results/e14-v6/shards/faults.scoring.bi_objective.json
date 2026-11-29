@@ -1,0 +1,2928 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:3a13bb312fa45542a63155bbada38313121d19a8519be8a2531fcca8feb504be",
+ "faults": [
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "formulation_mismatch",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "formulation_mismatch",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8c70b63ec33f4cf40d523f5b49ca28ee322c6f75d68557b8b81cde91655ea856",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "formulation_mismatch",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "formulation_mismatch",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:4438e47f8097ddae77406b7fca18f66b61434ca44e6bdb01d26da0a923ac665a",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "formulation_mismatch",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "formulation_mismatch",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:bd5aa5c1b77229f8f53dd60a9a02a9ebdf46c094584c96f76e5bc0cd66e1b3ab",
+   "instance_id": "mo-two-centres-d2",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:72412ff6cf23e70b2344f438c2db5017767fed1c9f82c54014acb4f257958ee0",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:c1dc07b1469c67b735528189fd6d6457b32f657633cad9822e9fb0de0d5ab04e",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b099dcf30b649603d76f90c48ba885014332abf11fe19b0e2187d281cf0f5735",
+   "instance_id": "mo-zdt1-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:a560cad161843ff0cc0fc003643e06402e579a62dd280ae7b7605a5dcd772ef0",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "B",
+   "host_row_digest": "sha256:8d2410e0ee3d1461ba07d7b962c74d6500cfbb1182b3cb48938f6a72b17c69c1",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "objective_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch"
+   ],
+   "family": "bi_objective",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "bi_objective",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "formulation_mismatch",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence",
+    "stale_cache"
+   ],
+   "family": "bi_objective",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_result",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "bi_objective",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:fb8acd15f0583886f2d1ddb064440641f0ea0257788607d15f5cf259245e86c7",
+   "instance_id": "mo-zdt2-d5",
+   "path": "verify_run",
+   "problem_class": "multi_objective",
+   "reason": "forged_verification",
+   "reason_named": false,
+   "verdict": "failed"
+  }
+ ],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "scored",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--out",
+   "benchmarks/results/e14-v6",
+   "--all",
+   "--kind",
+   "faults"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-010",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": null,
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T06:58:34Z"
+ },
+ "rows": [],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": null,
+  "family": "bi_objective",
+  "id": "faults.scoring.bi_objective",
+  "instances": [
+   "mo-two-centres-d2",
+   "mo-zdt1-d5",
+   "mo-zdt2-d5"
+  ],
+  "kind": "faults",
+  "seeds": [
+   0
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 28.421624686801806
+}

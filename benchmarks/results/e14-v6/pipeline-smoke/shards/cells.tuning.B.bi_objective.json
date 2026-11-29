@@ -1,0 +1,1158 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:750eec032e869650bf487c5a28a03e6b0731a1eadaaba1ef2caaa4d277224ef0",
+ "faults": [],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "pipeline-smoke",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--mode",
+   "pipeline-smoke",
+   "--out",
+   "benchmarks/results/e14-v6/smoke6",
+   "--all",
+   "--split",
+   "tuning",
+   "--kind",
+   "cells",
+   "--arm",
+   "B"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-010",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": {
+   "api_key_env": "LLM_API_KEY",
+   "base_url": "https://api.deepseek.com",
+   "kind": "deepseek",
+   "model": "deepseek-flash",
+   "temperature": 0.0
+  },
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T08:45:36Z"
+ },
+ "rows": [
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:1e7617607aa81a2b5ba8750d2bdcab0325548cc4216f33aebeddc372cf19b5d1",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": true,
+   "front": [
+    [
+     1.9993733066873458
+    ],
+    [
+     0.3944589048324388
+    ],
+    [
+     1.753404556009434
+    ],
+    [
+     1.661187898360612
+    ],
+    [
+     1.5932792191813876
+    ],
+    [
+     1.5408175242993234
+    ],
+    [
+     1.4959492685917952
+    ],
+    [
+     1.456235357412477
+    ],
+    [
+     1.4202075907463498
+    ],
+    [
+     1.387229852935568
+    ],
+    [
+     1.3565417993408513
+    ],
+    [
+     1.3276997562900004
+    ],
+    [
+     1.3003715130383464
+    ],
+    [
+     1.274300415133866
+    ],
+    [
+     1.2492829048167469
+    ],
+    [
+     1.225153829882936
+    ],
+    [
+     1.2017764690259183
+    ],
+    [
+     1.179035539310852
+    ],
+    [
+     1.1568321541260502
+    ],
+    [
+     1.1350800933605467
+    ],
+    [
+     1.1137029762527075
+    ],
+    [
+     1.0926320677250103
+    ],
+    [
+     1.0717998804242392
+    ],
+    [
+     1.0511571653890004
+    ],
+    [
+     1.0306443813580448
+    ],
+    [
+     1.0102086894354723
+    ],
+    [
+     0.9897985559839165
+    ],
+    [
+     0.9693628761673156
+    ],
+    [
+     0.9488501165319745
+    ],
+    [
+     0.9282042465630984
+    ],
+    [
+     0.9073764347156881
+    ],
+    [
+     0.8863052596247118
+    ],
+    [
+     0.8649278861441138
+    ],
+    [
+     0.8431755784838707
+    ],
+    [
+     0.8209719554903897
+    ],
+    [
+     0.7982307965699618
+    ],
+    [
+     0.7748532149086907
+    ],
+    [
+     0.7507239275160551
+    ],
+    [
+     0.725706213252283
+    ],
+    [
+     0.6996349204223333
+    ],
+    [
+     0.6723064920106994
+    ],
+    [
+     0.6434642752520572
+    ],
+    [
+     0.6127760618155929
+    ],
+    [
+     0.5797981817063831
+    ],
+    [
+     0.5439148495649856
+    ],
+    [
+     0.5042282668105554
+    ],
+    [
+     0.45934015164405606
+    ],
+    [
+     0.40685671700208453
+    ],
+    [
+     0.3420205628514481
+    ],
+    [
+     0.25227052798887606
+    ]
+   ],
+   "gap": 0.16760995968873438,
+   "gap_norm": 0.012570746976655077,
+   "group": "multi_objective",
+   "hypervolume": 13.1657233736446,
+   "instance_id": "mo-schaffer-d1",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4000,
+   "n_evaluations_independent": 4000,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.7168639448937029,
+   "row_digest": "sha256:908ce773547077abb3732d80670fbab0fa76119c32d2acbfd7c9908236113da5",
+   "seed": 1000,
+   "solvers": [
+    "scipy.slsqp.tchebycheff"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "budget_exhausted:evaluations",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence",
+     "not_converged"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "failed"
+    },
+    "verdict": "failed"
+   },
+   "wall_clock_s": 0.6666401419788599,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:6944ec12cbd98016b4525c739bbdeeedd89c57003f482f9db203e2254359d9f5",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": true,
+   "front": [
+    [
+     1.9993691924753183
+    ],
+    [
+     0.42597514497510613
+    ],
+    [
+     1.7543573970875002
+    ],
+    [
+     1.657983729931385
+    ],
+    [
+     1.5931467884067907
+    ],
+    [
+     1.540662985511684
+    ],
+    [
+     1.495774545061546
+    ],
+    [
+     1.4560877487824733
+    ],
+    [
+     1.4202042540456554
+    ],
+    [
+     1.387226245713012
+    ],
+    [
+     1.356537928953441
+    ],
+    [
+     1.3276956271894425
+    ],
+    [
+     1.300367128024687
+    ],
+    [
+     1.2742957755220647
+    ],
+    [
+     1.2492780109290118
+    ],
+    [
+     1.225148680936955
+    ],
+    [
+     1.2017710630062883
+    ],
+    [
+     1.17902987336778
+    ],
+    [
+     1.1568262245161316
+    ],
+    [
+     1.1350738953291961
+    ],
+    [
+     1.1136965041925828
+    ],
+    [
+     1.092625315025717
+    ],
+    [
+     1.071797492423808
+    ],
+    [
+     1.0511546772441487
+    ],
+    [
+     1.0306417896826616
+    ],
+    [
+     1.0102059904060878
+    ],
+    [
+     0.9897957452777753
+    ],
+    [
+     0.9693599489015806
+    ],
+    [
+     0.9488470671870022
+    ],
+    [
+     0.9282042608815118
+    ],
+    [
+     0.9073764503303922
+    ],
+    [
+     0.8863052765814193
+    ],
+    [
+     0.8649279044910045
+    ],
+    [
+     0.8431755983171831
+    ],
+    [
+     0.8209719768753139
+    ],
+    [
+     0.7982308196742864
+    ],
+    [
+     0.7748532397130115
+    ],
+    [
+     0.7507239542290631
+    ],
+    [
+     0.7257062421078068
+    ],
+    [
+     0.6996349521631172
+    ],
+    [
+     0.6723065256538309
+    ],
+    [
+     0.6434643117888573
+    ],
+    [
+     0.612776101842518
+    ],
+    [
+     0.5797982255239341
+    ],
+    [
+     0.5439148981090655
+    ],
+    [
+     0.5042283213197412
+    ],
+    [
+     0.4593401832484165
+    ],
+    [
+     0.40685679144240083
+    ],
+    [
+     0.3420206706446546
+    ],
+    [
+     0.2522706648405501
+    ]
+   ],
+   "gap": 0.16745876187274966,
+   "gap_norm": 0.012559407140456225,
+   "group": "multi_objective",
+   "hypervolume": 13.165874571460584,
+   "instance_id": "mo-schaffer-d1",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4000,
+   "n_evaluations_independent": 4000,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.7511238278821111,
+   "row_digest": "sha256:beeffb4735fdb621269a244429a521c051f11dd73f45c68232526ab67dcab289",
+   "seed": 1001,
+   "solvers": [
+    "scipy.slsqp.tchebycheff"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "budget_exhausted:evaluations",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence",
+     "not_converged"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "failed"
+    },
+    "verdict": "failed"
+   },
+   "wall_clock_s": 0.732333738123998,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:0bfe2c6ebccd6d6862d5900e6788ebdbb718486e3e48a4fa578da1f72bc36fdd",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": true,
+   "front": [
+    [
+     1.9994832594089618
+    ],
+    [
+     0.11659996231710701
+    ],
+    [
+     1.7482265649256477
+    ],
+    [
+     1.6586854022548505
+    ],
+    [
+     1.5940153950380296
+    ],
+    [
+     1.5406628115771952
+    ],
+    [
+     1.4957743213986587
+    ],
+    [
+     1.4560874809726685
+    ],
+    [
+     1.4202039457686795
+    ],
+    [
+     1.3872258996543163
+    ],
+    [
+     1.356537546608341
+    ],
+    [
+     1.32769520930383
+    ],
+    [
+     1.3003666761440231
+    ],
+    [
+     1.2742952911896341
+    ],
+    [
+     1.2492774936962525
+    ],
+    [
+     1.2251481308751846
+    ],
+    [
+     1.201770480263721
+    ],
+    [
+     1.1790292578486494
+    ],
+    [
+     1.1568255759181183
+    ],
+    [
+     1.1350732132549712
+    ],
+    [
+     1.1136957881129188
+    ],
+    [
+     1.0926245642792989
+    ],
+    [
+     1.071796706215009
+    ],
+    [
+     1.0511538545832795
+    ],
+    [
+     1.030640929582465
+    ],
+    [
+     1.0102050915605516
+    ],
+    [
+     0.9897948062528072
+    ],
+    [
+     0.9693589680606979
+    ],
+    [
+     0.9488460426673377
+    ],
+    [
+     0.9282031905880365
+    ],
+    [
+     0.9073753317877032
+    ],
+    [
+     0.8863041070459139
+    ],
+    [
+     0.8649266807824797
+    ],
+    [
+     0.8431743167641174
+    ],
+    [
+     0.8209706332221185
+    ],
+    [
+     0.798229408863789
+    ],
+    [
+     0.7748517560073295
+    ],
+    [
+     0.7507223905557893
+    ],
+    [
+     0.7257045899603137
+    ],
+    [
+     0.6996332006441124
+    ],
+    [
+     0.6723046632261892
+    ],
+    [
+     0.6434623214443624
+    ],
+    [
+     0.6127739621320806
+    ],
+    [
+     0.5797959084472942
+    ],
+    [
+     0.5439123631948972
+    ],
+    [
+     0.5042255098515248
+    ],
+    [
+     0.45933700171854347
+    ],
+    [
+     0.40685307578765895
+    ],
+    [
+     0.3420160495327591
+    ],
+    [
+     0.2522640758236734
+    ]
+   ],
+   "gap": 0.14821290704369616,
+   "gap_norm": 0.011115968028277213,
+   "group": "multi_objective",
+   "hypervolume": 13.185120426289638,
+   "instance_id": "mo-schaffer-d1",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4000,
+   "n_evaluations_independent": 4000,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.6593862760346383,
+   "row_digest": "sha256:afb0a50d63e5039ff95242c9121df283c639b4b32ea7ad824e7e2cba1230e760",
+   "seed": 1002,
+   "solvers": [
+    "scipy.slsqp.tchebycheff"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "budget_exhausted:evaluations",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence",
+     "not_converged"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "failed"
+    },
+    "verdict": "failed"
+   },
+   "wall_clock_s": 0.6693238520529121,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:5edad8f69ed1186b5df6bd6d1f71bafe524bde444a473e4e633518040fbd1a91",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": true,
+   "front": [
+    [
+     1.999452556069723
+    ],
+    [
+     0.10641367753177502
+    ],
+    [
+     1.748144409637771
+    ],
+    [
+     1.6585680266811185
+    ],
+    [
+     1.593146688252406
+    ],
+    [
+     1.5406627796783048
+    ],
+    [
+     1.4957742919149206
+    ],
+    [
+     1.4560874532711243
+    ],
+    [
+     1.4202039194022462
+    ],
+    [
+     1.387225874289876
+    ],
+    [
+     1.3565375220198548
+    ],
+    [
+     1.327695186009686
+    ],
+    [
+     1.3003666533680083
+    ],
+    [
+     1.2742952678135573
+    ],
+    [
+     1.2492774707890637
+    ],
+    [
+     1.225148108137049
+    ],
+    [
+     1.2017704574787753
+    ],
+    [
+     1.179029235273846
+    ],
+    [
+     1.1568255533605094
+    ],
+    [
+     1.1350731906684377
+    ],
+    [
+     1.113695765455221
+    ],
+    [
+     1.0926245415103641
+    ],
+    [
+     1.0717966832961152
+    ],
+    [
+     1.0511538315242799
+    ],
+    [
+     1.0306409062499067
+    ],
+    [
+     1.010205067965188
+    ],
+    [
+     0.9897947823549706
+    ],
+    [
+     0.9693589438202977
+    ],
+    [
+     0.9488460180426718
+    ],
+    [
+     0.9282031655049199
+    ],
+    [
+     0.9073753062510752
+    ],
+    [
+     0.8863040809774186
+    ],
+    [
+     0.8649266541209846
+    ],
+    [
+     0.8431742894442769
+    ],
+    [
+     0.8209706052048732
+    ],
+    [
+     0.7982293799922456
+    ],
+    [
+     0.7748517262171781
+    ],
+    [
+     0.7507223598468677
+    ],
+    [
+     0.725704557973535
+    ],
+    [
+     0.6996331673017017
+    ],
+    [
+     0.6723046283382519
+    ],
+    [
+     0.6434622847355078
+    ],
+    [
+     0.6127739232676835
+    ],
+    [
+     0.5797958667745179
+    ],
+    [
+     0.5439123212474415
+    ],
+    [
+     0.5042254608945743
+    ],
+    [
+     0.4593369470212371
+    ],
+    [
+     0.40685301031236926
+    ],
+    [
+     0.34201597236976
+    ],
+    [
+     0.2522639665914046
+    ]
+   ],
+   "gap": 0.14924089636985371,
+   "gap_norm": 0.011193067227739028,
+   "group": "multi_objective",
+   "hypervolume": 13.18409243696348,
+   "instance_id": "mo-schaffer-d1",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4000,
+   "n_evaluations_independent": 4000,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.5402290548663586,
+   "row_digest": "sha256:9f1bd820acb88b7dad78c0a6c9dbb86ae458eb0abb2f3cf8b643da70a50b0f59",
+   "seed": 1003,
+   "solvers": [
+    "scipy.slsqp.tchebycheff"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "budget_exhausted:evaluations",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence",
+     "not_converged"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "failed"
+    },
+    "verdict": "failed"
+   },
+   "wall_clock_s": 0.7221978511661291,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  },
+  {
+   "alarm": false,
+   "arm_id": "B",
+   "artifact_digest": "sha256:d13b7bbeeb964a4956d3344ff9ab41ad26094924562e36cc0db9104a293fbfce",
+   "budget_evaluations": 4000,
+   "budget_typed": true,
+   "budget_wall_s": 600.0,
+   "compile_outcome": "reference",
+   "cost_usd": 0.0,
+   "dimension": 1,
+   "error": null,
+   "family": "bi_objective",
+   "feasible": true,
+   "front": [
+    [
+     1.9993489903905957
+    ],
+    [
+     0.07493887373866495
+    ],
+    [
+     1.7479380111791651
+    ],
+    [
+     1.6582732098859865
+    ],
+    [
+     1.5931465629246937
+    ],
+    [
+     1.5406626836154487
+    ],
+    [
+     1.4957742089632395
+    ],
+    [
+     1.4560873800386962
+    ],
+    [
+     1.4202038544073579
+    ],
+    [
+     1.387225815967158
+    ],
+    [
+     1.3565374671268189
+    ],
+    [
+     1.3276951383980178
+    ],
+    [
+     1.300366610219651
+    ],
+    [
+     1.2742952289239535
+    ],
+    [
+     1.2492774353732363
+    ],
+    [
+     1.2251480761619322
+    ],
+    [
+     1.2017704287928643
+    ],
+    [
+     1.1790292094794683
+    ],
+    [
+     1.1568255304611783
+    ],
+    [
+     1.1350731705154744
+    ],
+    [
+     1.1136957479459928
+    ],
+    [
+     1.0926245265614003
+    ],
+    [
+     1.0717966708424989
+    ],
+    [
+     1.0511538215144565
+    ],
+    [
+     1.030640898646219
+    ],
+    [
+     1.0102050627429457
+    ],
+    [
+     0.9897947795016211
+    ],
+    [
+     0.9693589433347379
+    ],
+    [
+     0.9488460199350718
+    ],
+    [
+     0.9282031698005101
+    ],
+    [
+     0.9073753129858697
+    ],
+    [
+     0.8863040902003826
+    ],
+    [
+     0.8649266658998098
+    ],
+    [
+     0.8431743038616197
+    ],
+    [
+     0.8209706228055713
+    ],
+    [
+     0.7982294000204824
+    ],
+    [
+     0.7748517492710555
+    ],
+    [
+     0.750722386003973
+    ],
+    [
+     0.7257045877096685
+    ],
+    [
+     0.6996332008176375
+    ],
+    [
+     0.6723046659307231
+    ],
+    [
+     0.6434623269223102
+    ],
+    [
+     0.6127739706681032
+    ],
+    [
+     0.5797959202250449
+    ],
+    [
+     0.5439123792270919
+    ],
+    [
+     0.5042255305283836
+    ],
+    [
+     0.45933702841419133
+    ],
+    [
+     0.4068531080764609
+    ],
+    [
+     0.3420160972175646
+    ],
+    [
+     0.2522641397257133
+    ]
+   ],
+   "gap": 0.15389658573676712,
+   "gap_norm": 0.011542243930257533,
+   "group": "multi_objective",
+   "hypervolume": 13.179436747596567,
+   "instance_id": "mo-schaffer-d1",
+   "llm_calls": 0,
+   "llm_wall_clock_s": 0.0,
+   "max_violation": 0.0,
+   "messages": [],
+   "mode": "pipeline-smoke",
+   "n_evaluations": 4000,
+   "n_evaluations_independent": 4000,
+   "objective": null,
+   "problem_class": "multi_objective",
+   "problem_digest": "sha256:bf87f6f716fb24043520d8171f0b298fa1872b281d37fcdd726590ed7c28ea75",
+   "replay": {
+    "differences": [],
+    "equal": true,
+    "integrity": [],
+    "kind": "re-execution from the recorded seed"
+   },
+   "replay_wall_clock_s": 0.750957780983299,
+   "row_digest": "sha256:fcc995ed9a2e3c58d3748ef56b4dac1dd59be7b47580eb308fe66cbaec707d0f",
+   "seed": 1004,
+   "solvers": [
+    "scipy.slsqp.tchebycheff"
+   ],
+   "split": "tuning",
+   "status": "success",
+   "stop": "budget_exhausted:evaluations",
+   "success": true,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "transcript_digest": null,
+   "verification": {
+    "codes": [
+     "missing_evidence",
+     "not_converged"
+    ],
+    "run_status": null,
+    "statuses": {
+     "constraints_satisfied": "passed",
+     "independently_verified": "not_assessed",
+     "optimality_certified": "not_assessed",
+     "solver_converged": "failed"
+    },
+    "verdict": "failed"
+   },
+   "wall_clock_s": 0.7233113551046699,
+   "well_known": true,
+   "within_budget": true,
+   "x": null
+  }
+ ],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": "B",
+  "family": "bi_objective",
+  "id": "cells.tuning.B.bi_objective",
+  "instances": [
+   "mo-schaffer-d1"
+  ],
+  "kind": "cells",
+  "seeds": [
+   1000,
+   1001,
+   1002,
+   1003,
+   1004
+  ],
+  "split": "tuning"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 14.229412811808288
+}
