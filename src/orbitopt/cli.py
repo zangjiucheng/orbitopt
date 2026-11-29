@@ -881,6 +881,22 @@ def _agent_provider(args):
                      api_key_env=args.api_key_env, mock_replies=args.mock_replies, cassette=args.cassette)
 
 
+def _adaptive_config(args):
+    """The E14C-03 trigger config for ``agent solve --planner adaptive``, ``None`` for every other planner."""
+    if args.planner != "adaptive":
+        return None
+    from orbitopt.agent.runtime import AdaptiveConfig
+    return _e14_call(AdaptiveConfig.from_dict,
+                     {k: v for k, v in (("triggers", _name_list(args.llm_triggers)),
+                                        ("fast_path", _name_list(args.fast_path)),
+                                        ("max_escalations", args.max_llm_consults),
+                                        ("ambiguity", args.modeling_ambiguity)) if v is not None})
+
+
+def _name_list(text):
+    return None if text is None else [t.strip() for t in text.split(",") if t.strip()]
+
+
 def _cmd_agent(args):
     """`orbitopt agent compile|solve|replay`: the E14 compiler and agent runtime."""
     from orbitopt.agent import commands
@@ -920,7 +936,7 @@ def _cmd_agent(args):
         budget = Budget(max_evaluations=args.max_evaluations, max_iterations=args.max_iterations,
                         max_wall_s=args.max_seconds, max_tokens=args.max_tokens)
         summary = _e14_call(commands.solve_file, args.problem, args.output, budget=budget, seed=args.seed,
-                            planner=args.planner, provider=_agent_provider(args))
+                            planner=args.planner, provider=_agent_provider(args), adaptive=_adaptive_config(args))
         if args.json:
             print(json.dumps(summary, indent=2))
         else:
@@ -928,6 +944,8 @@ def _cmd_agent(args):
             head = claim["label"] if claim else summary["status"].upper()
             print(f"{head} ({summary['stop_reason']}) after {summary['iterations']} "
                   f"iteration(s), {summary['usage']['evaluations']} evaluations, {summary['usage']['tokens']} tokens")
+            for consult in summary["llm_triggers"]:
+                print(f"  llm consult  {consult['trigger']}: {consult['detail']}")
             if summary["solver_id"]:
                 print(f"  best         {summary['solver_id']}: {summary['objective_values']} at {summary['x']}")
             for name, outcome in summary["statuses"].items():
@@ -1366,11 +1384,25 @@ def build_parser() -> argparse.ArgumentParser:
                              help="wall clock (default: the problem's, else 600)")
     agent_solve.add_argument("--max-tokens", type=int, default=None, metavar="T",
                              help="LLM tokens (default: the problem's, else 200000)")
-    agent_solve.add_argument("--planner", default="rule", choices=["rule", "llm"],
-                             help="rule (deterministic, no LLM) or llm (needs --provider)")
+    agent_solve.add_argument("--planner", default="rule", choices=["rule", "llm", "adaptive"],
+                             help="rule (deterministic, no LLM), llm (needs --provider) or adaptive (the rules by "
+                                  "default, the model only on a trigger; needs --provider)")
+    agent_solve.add_argument("--llm-triggers", default=None, metavar="NAMES",
+                             help="--planner adaptive: which triggers may consult the model, comma separated "
+                                  "(modeling_ambiguity, structure_unrecognised, solver_stall, "
+                                  "scientific_hypothesis); default: all four")
+    agent_solve.add_argument("--fast-path", default=None, metavar="CLASSES",
+                             help="--planner adaptive: classes that never raise structure_unrecognised, comma "
+                                  "separated (lp, convex_qp, milp, nlp by default)")
+    agent_solve.add_argument("--max-llm-consults", type=int, default=None, metavar="N",
+                             help="--planner adaptive: most model calls one run may make (default 3)")
+    agent_solve.add_argument("--modeling-ambiguity", default=None, metavar="TEXT",
+                             help="--planner adaptive: the reading the compile left open, which triggers one "
+                                  "modeling_ambiguity consult")
     agent_solve.add_argument("--seed", type=int, default=0, metavar="K", help="run seed (default 0)")
     agent_solve.add_argument("--provider", default=None, choices=["mock", "env", "openai-compatible", "local", "replay"],
-                             help="LLM provider for --planner llm; env: the one the LLM_* variables configure")
+                             help="LLM provider for --planner llm and --planner adaptive; env: the one the LLM_* "
+                                  "variables configure")
     agent_solve.add_argument("--model", default=None, help="model name (openai-compatible, local)")
     agent_solve.add_argument("--base-url", default=None, metavar="URL",
                              help="API base URL (openai-compatible; local defaults to Ollama)")

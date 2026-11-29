@@ -47,9 +47,11 @@ SPEC = load_spec()
 P, A, M, F = SPEC.problems, SPEC.arms, SPEC.metrics, SPEC.faults
 
 #: arms this campaign runs without a model, and arms that need a provider. ``E-rule`` is arm E with the
-#: deterministic RuleBasedPlanner instead of an LLM: it is NOT the pre-registered arm E.
+#: deterministic RuleBasedPlanner instead of an LLM: it is NOT the pre-registered arm E. ``E-adaptive`` (E14C-03)
+#: is arm E's loop with ``AdaptivePlanner``: the rules choose the solver and a model is asked only on a trigger
+#: the row records; it is likewise not the pre-registered arm E, and the v4 protocol predates it.
 RULE_ARMS = ("A", "B", "E-rule")
-PROVIDER_ARMS = ("C", "D", "E-LLM")
+PROVIDER_ARMS = ("C", "D", "E-LLM", "E-adaptive")
 ALL_ARMS = RULE_ARMS + PROVIDER_ARMS
 TOOL_ID = "bench.quadrature_error"
 SCHEMA = "orbitopt.e14-campaign.shard/1"
