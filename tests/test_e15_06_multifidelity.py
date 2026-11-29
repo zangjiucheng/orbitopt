@@ -30,7 +30,7 @@ from orbitopt.science.cases import heat_phase
 HEAT = "e15.heat-1d-phase"
 LADDER = ("fdm-coarse", "fdm-mid", "fdm-fine")
 FLOPS = {"fdm-coarse": 136.0, "fdm-mid": 520.0, "fdm-fine": 4104.0}
-OPTIMUM = {"k": 12.5, "q0": 750.0, "a": 0.625, "phi": math.atan(2.0 / math.pi)}
+OPTIMUM = {"k": 12.5, "q0": 750.0, "a": 0.625, "phi": 0.75}
 
 
 # ------------------------------------------------------------------ the case: cost and error per rung
