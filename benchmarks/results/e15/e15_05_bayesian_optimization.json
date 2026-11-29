@@ -1,0 +1,948 @@
+{
+  "meta": {
+    "budget": 50,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "arms": [
+      "scipy.bayesian_optimization",
+      "scipy.differential_evolution",
+      "cma.cma_es"
+    ],
+    "bo_options": {
+      "pool_size": 400,
+      "restarts": 2,
+      "n_initial": 8
+    },
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "wall_s": 59.6,
+    "protocol": "e14c-08/v4 \u2014 one statistic per declared sample set, exact Wilcoxon + paired bootstrap, Holm within case, guard re-evaluation of the final candidate"
+  },
+  "cells": [
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 0,
+      "objective": 223.04027630729323,
+      "evaluations": 23,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.3212,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 0,
+      "objective": 261.44574419061763,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0064,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 1,
+      "objective": 230.73949098517673,
+      "evaluations": 21,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 1.8555,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 1,
+      "objective": 265.172358623296,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0046,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 2,
+      "objective": 220.51900796875609,
+      "evaluations": 33,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 3.3016,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 2,
+      "objective": 268.3492992045911,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0046,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 3,
+      "objective": 225.60470655443606,
+      "evaluations": 29,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.8496,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 3,
+      "objective": 246.54472968522234,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0045,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 4,
+      "objective": 225.115697052261,
+      "evaluations": 26,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.4708,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 4,
+      "objective": 256.413096336761,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0046,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 5,
+      "objective": 219.53287179003874,
+      "evaluations": 22,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.6284,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 5,
+      "objective": 261.15116199561083,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0046,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 6,
+      "objective": 226.56389394774095,
+      "evaluations": 23,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.5514,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 6,
+      "objective": 246.52771018813374,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0107,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 7,
+      "objective": 225.44789501408425,
+      "evaluations": 25,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.4604,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 7,
+      "objective": 269.4166695830831,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0046,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 8,
+      "objective": 229.47138612792068,
+      "evaluations": 21,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 1.6192,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 8,
+      "objective": 234.99809738273314,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0072,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 9,
+      "objective": 233.6197766322901,
+      "evaluations": 27,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 1.5393,
+      "termination": "stalled",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 9,
+      "objective": 235.20883935657557,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0045,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "heat"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 0,
+      "objective": -0.5256059329388286,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 1.1634,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 0,
+      "objective": -0.4564541505041512,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0021,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 1,
+      "objective": -0.5451393735700442,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.7439,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 1,
+      "objective": -0.3018565279583078,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0023,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 2,
+      "objective": -0.5432971536572663,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 1.5449,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 2,
+      "objective": -0.4871703088723812,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0021,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 3,
+      "objective": -0.5429715004662666,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.5495,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 3,
+      "objective": -0.297049219482201,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0022,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 4,
+      "objective": -0.5332915684741321,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.0915,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 4,
+      "objective": -0.46967838272497936,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0022,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 5,
+      "objective": 1.8958072097402294,
+      "evaluations": 8,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0008,
+      "termination": "stalled",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 5,
+      "objective": -0.4986746931139739,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0019,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 6,
+      "objective": -0.5376374976079334,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 2.562,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 6,
+      "objective": -0.515945627014049,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0023,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 7,
+      "objective": -0.5350016319441954,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 1.644,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 7,
+      "objective": -0.5005358468848952,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0021,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 8,
+      "objective": -0.5425459784831869,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 1.2485,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 8,
+      "objective": -0.23046296678183326,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0021,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 9,
+      "objective": -0.5424446605136513,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 1.9062,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 9,
+      "objective": -0.508796504723397,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0022,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "quadrature"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 0,
+      "objective": 8.36917625495654e-05,
+      "evaluations": 10,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.2167,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 0,
+      "objective": 9.002684108637749e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0024,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 1,
+      "objective": 8.412154820873889e-05,
+      "evaluations": 17,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.4019,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 1,
+      "objective": 8.981289429901391e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0024,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 2,
+      "objective": 8.519809145640901e-05,
+      "evaluations": 11,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.194,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 2,
+      "objective": 8.625966912202881e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0023,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 3,
+      "objective": 8.378170483856725e-05,
+      "evaluations": 11,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.2071,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 3,
+      "objective": 8.863746975854112e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0024,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 4,
+      "objective": 8.429341461040826e-05,
+      "evaluations": 12,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.2182,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 4,
+      "objective": 8.552262733811665e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0024,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 5,
+      "objective": 8.548447317203311e-05,
+      "evaluations": 9,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.1577,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 5,
+      "objective": 8.687046052421624e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0024,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 6,
+      "objective": 8.448521408875452e-05,
+      "evaluations": 10,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.2974,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 6,
+      "objective": 9.132750980447422e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0024,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 7,
+      "objective": 8.39652874175857e-05,
+      "evaluations": 14,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.3478,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 7,
+      "objective": 8.629097805627234e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0023,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 8,
+      "objective": 8.393111443986497e-05,
+      "evaluations": 9,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0421,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 8,
+      "objective": 8.65818291981161e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0023,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.bayesian_optimization",
+      "seed": 9,
+      "objective": 8.396944029152665e-05,
+      "evaluations": 14,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.2774,
+      "termination": "stalled",
+      "converged": false,
+      "case": "hohmann"
+    },
+    {
+      "arm": "scipy.differential_evolution",
+      "seed": 9,
+      "objective": 8.86100218723816e-05,
+      "evaluations": 50,
+      "feasible": true,
+      "guard": "passed",
+      "wall_s": 0.0024,
+      "termination": "max_evaluations",
+      "converged": false,
+      "case": "hohmann"
+    }
+  ],
+  "cases": [
+    {
+      "title": "Steady 1-D heat conduction (d=5, flux-capped)",
+      "summary": {
+        "scipy.bayesian_optimization": {
+          "median_objective": 225.52630078426017,
+          "median_objective_all": 225.52630078426017,
+          "feasible_rate": 1.0,
+          "median_evaluations": 24.0,
+          "median_wall_s": 2.4656000000000002,
+          "guard_passed_rate": 1.0,
+          "never_claims_convergence": true
+        },
+        "scipy.differential_evolution": {
+          "median_objective": 258.7821291661859,
+          "median_objective_all": 258.7821291661859,
+          "feasible_rate": 1.0,
+          "median_evaluations": 50.0,
+          "median_wall_s": 0.0046,
+          "guard_passed_rate": 1.0,
+          "never_claims_convergence": true
+        }
+      },
+      "compare": {
+        "arm_summary": {
+          "scipy.bayesian_optimization": {
+            "median_objective": 225.52630078426017,
+            "median_objective_all": 225.52630078426017,
+            "feasible_rate": 1.0,
+            "median_evaluations": 24.0,
+            "median_wall_s": 2.4656000000000002,
+            "guard_passed_rate": 1.0,
+            "never_claims_convergence": true
+          },
+          "scipy.differential_evolution": {
+            "median_objective": 258.7821291661859,
+            "median_objective_all": 258.7821291661859,
+            "feasible_rate": 1.0,
+            "median_evaluations": 50.0,
+            "median_wall_s": 0.0046,
+            "guard_passed_rate": 1.0,
+            "never_claims_convergence": true
+          }
+        },
+        "comparisons": {
+          "scipy.differential_evolution": {
+            "n_paired_feasible": 10,
+            "median_improvement": 32.86513346130964,
+            "bootstrap_ci": [
+              13.233367192799363,
+              41.618290205572094
+            ],
+            "bo_wins": 10,
+            "bo_ties": 0,
+            "p_exact": 0.0009765625,
+            "p_holm": 0.0009765625,
+            "verdict": "bo_better"
+          }
+        },
+        "reference_objective": 337.5,
+        "baselines": [
+          "scipy.differential_evolution"
+        ]
+      }
+    },
+    {
+      "title": "Sine-quadrature simulation (d=3)",
+      "summary": {
+        "scipy.bayesian_optimization": {
+          "median_objective": -0.5400410790607924,
+          "median_objective_all": -0.5400410790607924,
+          "feasible_rate": 1.0,
+          "median_evaluations": 50.0,
+          "median_wall_s": 1.7751,
+          "guard_passed_rate": 1.0,
+          "never_claims_convergence": true
+        },
+        "scipy.differential_evolution": {
+          "median_objective": -0.4784243457986803,
+          "median_objective_all": -0.4784243457986803,
+          "feasible_rate": 1.0,
+          "median_evaluations": 50.0,
+          "median_wall_s": 0.00215,
+          "guard_passed_rate": 1.0,
+          "never_claims_convergence": true
+        }
+      },
+      "compare": {
+        "arm_summary": {
+          "scipy.bayesian_optimization": {
+            "median_objective": -0.5400410790607924,
+            "median_objective_all": -0.5400410790607924,
+            "feasible_rate": 1.0,
+            "median_evaluations": 50.0,
+            "median_wall_s": 1.7751,
+            "guard_passed_rate": 1.0,
+            "never_claims_convergence": true
+          },
+          "scipy.differential_evolution": {
+            "median_objective": -0.4784243457986803,
+            "median_objective_all": -0.4784243457986803,
+            "feasible_rate": 1.0,
+            "median_evaluations": 50.0,
+            "median_wall_s": 0.00215,
+            "guard_passed_rate": 1.0,
+            "never_claims_convergence": true
+          }
+        },
+        "comparisons": {
+          "scipy.differential_evolution": {
+            "n_paired_feasible": 10,
+            "median_improvement": 0.05987001526701888,
+            "bootstrap_ci": [
+              0.028078827826592323,
+              0.24328284561173635
+            ],
+            "bo_wins": 9,
+            "bo_ties": 0,
+            "p_exact": 0.0419921875,
+            "p_holm": 0.0419921875,
+            "verdict": "bo_better"
+          }
+        },
+        "reference_objective": 2.0,
+        "baselines": [
+          "scipy.differential_evolution"
+        ]
+      }
+    },
+    {
+      "title": "Hohmann transfer \u0394v surrogate (d=2)",
+      "summary": {
+        "scipy.bayesian_optimization": {
+          "median_objective": 8.404549425013278e-05,
+          "median_objective_all": 8.404549425013278e-05,
+          "feasible_rate": 1.0,
+          "median_evaluations": 11.0,
+          "median_wall_s": 0.21745,
+          "guard_passed_rate": 1.0,
+          "never_claims_convergence": true
+        },
+        "scipy.differential_evolution": {
+          "median_objective": 8.774024119829892e-05,
+          "median_objective_all": 8.774024119829892e-05,
+          "feasible_rate": 1.0,
+          "median_evaluations": 50.0,
+          "median_wall_s": 0.0024,
+          "guard_passed_rate": 1.0,
+          "never_claims_convergence": true
+        }
+      },
+      "compare": {
+        "arm_summary": {
+          "scipy.bayesian_optimization": {
+            "median_objective": 8.404549425013278e-05,
+            "median_objective_all": 8.404549425013278e-05,
+            "feasible_rate": 1.0,
+            "median_evaluations": 11.0,
+            "median_wall_s": 0.21745,
+            "guard_passed_rate": 1.0,
+            "never_claims_convergence": true
+          },
+          "scipy.differential_evolution": {
+            "median_objective": 8.774024119829892e-05,
+            "median_objective_all": 8.774024119829892e-05,
+            "feasible_rate": 1.0,
+            "median_evaluations": 50.0,
+            "median_wall_s": 0.0024,
+            "guard_passed_rate": 1.0,
+            "never_claims_convergence": true
+          }
+        },
+        "comparisons": {
+          "scipy.differential_evolution": {
+            "n_paired_feasible": 10,
+            "median_improvement": 3.6456481695530405e-06,
+            "bootstrap_ci": [
+              1.3859873521831275e-06,
+              5.69134609027502e-06
+            ],
+            "bo_wins": 10,
+            "bo_ties": 0,
+            "p_exact": 0.0009765625,
+            "p_holm": 0.0009765625,
+            "verdict": "bo_better"
+          }
+        },
+        "reference_objective": 3.892607743591312,
+        "baselines": [
+          "scipy.differential_evolution"
+        ]
+      }
+    }
+  ]
+}

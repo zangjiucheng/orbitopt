@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/scientific-run-1.0.json",
+  "title": "orbitopt scientific experiment record",
+  "description": "Dict form of orbitopt.science.SimulationRun (E15-01): one evaluation of a registered simulation model: its inputs in the units they were given (and in SI), its outputs in their declared units, the measured single-evaluation cost, provenance, and the reference check. The record's run id is the sha256 digest of its bytes in the content-addressed store, so it is not a field here.",
+  "type": "object",
+  "required": ["schemaVersion", "format", "model_id", "contract_digest", "fidelity", "seed", "inputs", "outputs",
+               "cost", "provenance", "reference_check"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "format": {"const": "orbitopt.science.run"},
+    "model_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"},
+    "contract_digest": {"$ref": "#/$defs/digest"},
+    "fidelity": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{2,31}$"},
+    "seed": {"type": "integer"},
+    "inputs": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/given_value"}},
+    "outputs": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/output_value"}},
+    "cost": {
+      "type": "object",
+      "required": ["wall_time_s", "compute"],
+      "additionalProperties": false,
+      "properties": {
+        "wall_time_s": {"type": "number", "minimum": 0,
+                        "description": "Seconds of ``time.perf_counter`` wall clock around one model evaluation, including the unit conversion in front of it."},
+        "compute": {
+          "type": "object",
+          "required": ["kind", "magnitude", "unit"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"enum": ["flop_estimate", "function_evaluations", "iterations", "grid_points"]},
+            "magnitude": {"type": "number", "exclusiveMinimum": 0},
+            "unit": {"const": "1"}
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["orbitopt_version", "python_version", "platform", "created_at"],
+      "additionalProperties": false,
+      "properties": {
+        "orbitopt_version": {"type": "string", "minLength": 1},
+        "python_version": {"type": "string", "minLength": 1},
+        "platform": {"type": "string", "minLength": 1},
+        "created_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"}
+      }
+    },
+    "reference_check": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["method", "fidelity", "passed", "agreement"],
+          "additionalProperties": false,
+          "properties": {
+            "method": {"type": "string", "minLength": 3, "maxLength": 120},
+            "fidelity": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{2,31}$"},
+            "passed": {"type": "boolean"},
+            "agreement": {"type": "object", "minProperties": 1,
+                          "additionalProperties": {"$ref": "#/$defs/agreement"}}
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "given_value": {
+      "type": "object",
+      "required": ["value", "unit", "si_value"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "number", "description": "The value as the caller gave it, in ``unit``."},
+        "unit": {"type": "string", "maxLength": 64, "description": "The unit the caller gave, dimensionally equal to the contract field's unit."},
+        "si_value": {"type": "number", "description": "value converted to the field's SI scale."}
+      }
+    },
+    "output_value": {
+      "type": "object",
+      "required": ["value", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "value": {"type": "number"},
+        "unit": {"type": "string", "maxLength": 64, "description": "The contract field's declared output unit."}
+      }
+    },
+    "agreement": {
+      "type": "object",
+      "required": ["difference", "tolerance", "passed"],
+      "additionalProperties": false,
+      "properties": {
+        "difference": {"type": "number", "minimum": 0},
+        "tolerance": {"type": "number", "minimum": 0},
+        "passed": {"type": "boolean"}
+      }
+    }
+  }
+}

@@ -308,6 +308,7 @@ class OptimizationWorkspace(QWidget):
         self._job = None
         self._shown_doc = None
         self._settings = settings
+        self.science_page = None    # set below, once the tabs exist
         self._filling = True        # widget set-up and rendering never feed back into the session
         self._shown_questions = None
         outer = QVBoxLayout(self)
@@ -347,6 +348,7 @@ class OptimizationWorkspace(QWidget):
         self.settings_page = OptimizationSettings(self.session, settings)
         self.pages.addTab(workspace, "Experiment")
         self.pages.addTab(self._scroll(self.settings_page), "Settings")
+        self.pages.addTab(self._science_tab(), "Science")
         self._filling = False
         self.session.subscribe(self.refresh)
         self.refresh()
@@ -634,6 +636,18 @@ class OptimizationWorkspace(QWidget):
     def busy(self) -> bool:
         return self._thread is not None
 
+    def _science_tab(self) -> QWidget:
+        """The four E15-01 cases as the record wrote them, replayable against it (E15-09)."""
+        from orbitopt.viz.optimize.science import ScienceRecordError
+        from orbitopt.viz.optimize.science_view import SciencePanel
+
+        try:
+            self.science_page = SciencePanel()
+        except (ScienceRecordError, OSError) as exc:
+            self.science_page = None
+            return _muted(f"<b>Science record not readable</b><br><br>{_esc(str(exc))}", color=INK_SECONDARY)
+        return self._scroll(self.science_page)
+
     def shutdown(self) -> None:
         """Cancel a running job and wait for its thread (window close)."""
         if self._job is not None:
@@ -641,6 +655,8 @@ class OptimizationWorkspace(QWidget):
         if self._thread is not None:
             self._thread.quit()
             self._thread.wait(10000)
+        if self.science_page is not None:
+            self.science_page.shutdown()
 
     def _on_prompt(self) -> None:
         text = self.prompt_edit.toPlainText()

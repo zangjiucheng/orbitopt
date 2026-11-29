@@ -1,0 +1,113 @@
+"""The scientific experiment contract (E15-01) and its initial designs (E15-02).
+
+A *simulation model* declares its inputs and outputs with units and domains,
+its fidelity ladder, its expected single-evaluation cost, and an independent
+reference solution with a tolerance. :func:`run_experiment` evaluates a
+registered model once, measures the actual cost, checks the result against the
+reference when the fidelity allows it, and stores a provenance record as a
+content-addressed artifact in the E14 experiment store.
+
+:func:`plan_initial_design` draws the space-filling starting set a campaign
+evaluates: a sampler from :mod:`orbitopt.science.sampling` over the contract's
+input box, paid for out of a :class:`SamplingBudget` that refuses an
+unaffordable design before it is drawn, and recorded the same way a run is.
+Importing this package registers the starter cases.
+"""
+
+from __future__ import annotations
+
+from . import cases  # noqa: F401 -- importing registers the starter cases
+from .contract import (IOField, MODEL_SCHEMA_VERSION, ReferenceSolution, SimulationModel, Tolerance,
+                       canonical_digest, check_domain, coerce_input, parse_model, parse_unit, to_si,
+                       validate_contract)
+from .cost import COMPUTE_KINDS, ComputeMeasure, Cost, CostEstimate, timed
+from .design import (DesignPoint, DesignSweep, InitialDesign, SamplingBudget, default_points, evaluate_design,
+                     load_design, plan_initial_design, store_design)
+from .errors import (ContractError, DesignError, FidelityMismatchError, MalformedDesignError, MalformedRecordError,
+                     PhysicsFeatureError, ReferenceDisagreementError, SamplingBudgetExceededError, ScienceError,
+                     SurrogateError, SurrogateFitError, UnitMismatchError, UnknownCaseError, UnknownFeatureSetError,
+                     UnknownSurrogateError)
+from .record import (RUN_SCHEMA_VERSION, Agreement, GivenInput, OutputValue, ReferenceCheck, SimulationRun,
+                     check_reference, load_run, provenance, run_experiment)
+from .registry import REGISTRY, Evaluation, ExperimentCase, case, cases as list_cases, register
+from .sampling import (MAX_POINTS, SAMPLERS, SPACE_FILLING_SAMPLERS, Design, SpaceFillingMetrics, adaptive,
+                       adaptive_pool_size, latin_hypercube, stratified, space_filling_metrics, l2_discrepancy,
+                       min_distance, sobol, uniform, validate_sampler)
+
+_SURROGATES = ("CALIBRATION_LEVELS", "AutonomousCampaign", "BoCampaign", "BoStep", "Calibration", "CoKriging",
+               "CoKrigingFit", "CrossValidation", "DatasetSource", "DecisionRecord", "DesignWindow", "FidelityReport",
+               "FoldResult",
+               "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy", "MultiFidelityDataset",
+               "MultiFidelityStudy", "MultiPrediction", "PolynomialFit",
+               "PolynomialLasso", "PolynomialOLS", "PolynomialRidge", "Prediction", "ReferenceComparison",
+               "SelectionStudy", "SelectionStudyRow",
+               "SURROGATES", "StopDecision", "StopPolicy", "SurrogateDataset", "SurrogateStudy", "acquisition_score",
+               "calibrate",
+               "cross_validate", "default_models", "design_window", "expected_improvement",
+               "expected_information_gain", "list_surrogates",
+               "measure_ladder", "multifidelity_study", "regression_metrics", "register_surrogate", "run_autonomous",
+               "run_bo",
+               "sample_design", "sample_ladder", "selection_study",
+               "split_dataset", "surrogate", "surrogate_study")
+"""Re-exported lazily: the surrogate registry needs numpy/scipy, the contract does not."""
+
+_PHYSICS_FEATURES = ("AsymptoticConvergenceConstraint", "ArmResult", "BoundConstraint", "COMPARISON_FORMAT",
+                     "COMPARISON_SCHEMA_VERSION", "CONSTRAINT_KINDS", "ConservationBalanceConstraint",
+                     "ConstraintCheck", "ConstraintProbe", "FEATURE_KINDS", "FEATURE_SETS", "FeatureRun",
+                     "FeatureStudy", "IDENTITY_RESPONSE", "INTERVAL_LEVEL", "MonotonicityConstraint", "PHYSICS_ARM",
+                     "PairedModel", "PairedSample", "PhysicalConstraint", "PhysicsFeature", "PhysicsFeatureSet",
+                     "RAW_ARM", "ResponseTransform", "ScaleInvarianceConstraint", "TRANSFORM_MODES",
+                     "check_constraint", "check_constraints", "feature_set", "feature_study", "feature_window",
+                     "featurize", "list_feature_sets", "register_feature_set")
+"""Re-exported lazily, like the surrogates: physics features import the surrogate layer they are scored with."""
+
+
+_ACQUISITION = ("ACQUISITIONS", "acquisition", "constraint_feasibility", "equality_feasibility",
+                "expected_constrained_improvement", "expected_improvement", "inequality_feasibility",
+                "probability_of_improvement", "upper_confidence_bound")
+"""Re-exported lazily, like the surrogates: acquisition functions import the same numpy/scipy stack."""
+
+_UQ = ("CoverageMeasurement", "DEFAULT_COVERAGE_REPLICATES", "DEFAULT_COVERAGE_ROWS", "DISTRIBUTION_KINDS",
+       "IID_SAMPLER", "InputDistribution", "InputUncertainty", "MonteCarloEstimate", "QUANTILE_LEVELS",
+       "RankingAgreement", "SALTELLI_SAMPLER", "SobolIndices", "SurrogateEstimate", "SurrogateVarianceSplit",
+       "UQStudy", "UQ_STUDY_FORMAT", "UQ_STUDY_SCHEMA_VERSION", "case_model", "conform_rows", "measure_coverage",
+       "propagate_direct", "propagate_surrogate", "saltelli_matrices", "sample_rows", "sobol_sensitivity",
+       "surrogate_model", "truncated_normal_window", "uncertainty_for_case", "uniform_window", "uq_study")
+"""Re-exported lazily, like the surrogates: uncertainty quantification imports the surrogate layer it scores against."""
+
+
+def __getattr__(name: str):
+    import importlib
+
+    if name == "surrogates" or name in _SURROGATES:
+        module = importlib.import_module(".surrogates", __name__)
+        return module if name == "surrogates" else getattr(module, name)
+    if name == "physics_features" or name in _PHYSICS_FEATURES:
+        module = importlib.import_module(".physics_features", __name__)
+        return module if name == "physics_features" else getattr(module, name)
+    if name == "acquisition" or name in _ACQUISITION:
+        module = importlib.import_module(".acquisition", __name__)
+        return module if name == "acquisition" else getattr(module, name)
+    if name == "uq" or name in _UQ:
+        module = importlib.import_module(".uq", __name__)
+        return module if name == "uq" else getattr(module, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(__all__) + ["acquisition", "physics_features", "surrogates", "uq"]
+
+
+__all__ = ["Agreement", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cost", "CostEstimate", "Design",
+           "DesignError", "DesignPoint", "DesignSweep", "Evaluation", "ExperimentCase", "FidelityMismatchError",
+           "GivenInput", "IOField", "InitialDesign", "MalformedDesignError", "MalformedRecordError", "MAX_POINTS",
+           "MODEL_SCHEMA_VERSION", "OutputValue", "PhysicsFeatureError", "REGISTRY", "ReferenceCheck",
+           "ReferenceDisagreementError", "ReferenceSolution", "RUN_SCHEMA_VERSION", "SAMPLERS",
+           "SPACE_FILLING_SAMPLERS", "SamplingBudget", "SamplingBudgetExceededError", "ScienceError",
+           "SimulationModel", "SimulationRun", "SpaceFillingMetrics", "SurrogateError", "SurrogateFitError",
+           "Tolerance", "UnitMismatchError", "UnknownCaseError", "UnknownFeatureSetError", "UnknownSurrogateError",
+           "adaptive", "adaptive_pool_size", "canonical_digest", "case", "check_domain", "check_reference",
+           "coerce_input", "default_points", "evaluate_design", "l2_discrepancy", "latin_hypercube", "list_cases",
+           "load_design", "load_run", "min_distance", "parse_model", "parse_unit", "plan_initial_design", "provenance",
+           "register", "run_experiment", "sobol", "space_filling_metrics", "store_design", "stratified", "timed",
+           "to_si", "uniform", "validate_contract", "validate_sampler"] + list(_SURROGATES) + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ)

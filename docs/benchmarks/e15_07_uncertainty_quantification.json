@@ -1,0 +1,1536 @@
+{
+ "format": "orbitopt-e15-07-uncertainty-quantification-1.0",
+ "ishigami_reference": {
+  "analytic": {
+   "first": {
+    "x1": 0.31390519114781146,
+    "x2": 0.4424111447900409,
+    "x3": 0.0
+   },
+   "total": {
+    "x1": 0.557588855209959,
+    "x2": 0.4424111447900409,
+    "x3": 0.24368366406214773
+   },
+   "variance": 13.844587940719254
+  },
+  "large_sample_mc": {
+   "mean": 3.5027700961999977,
+   "mean_ci": [
+    3.4954842819314487,
+    3.5100559104685467
+   ],
+   "n": 1000000,
+   "variance": 13.818471584241305,
+   "variance_ci": [
+    13.780249267495456,
+    13.856853881138242
+   ]
+  },
+  "mean_relative_error": 0.0007914560571421957,
+  "sampling": "uniform on the full declared box [-pi, pi]^3",
+  "sobol": {
+   "covers_analytic": [
+    true,
+    true,
+    true
+   ],
+   "first": [
+    0.30270669294200486,
+    0.437087370576829,
+    -0.0053696942042283854
+   ],
+   "first_ci": [
+    [
+     0.2817005138313293,
+     0.32558254275063025
+    ],
+    [
+     0.41249691686059964,
+     0.4575762067281618
+    ],
+    [
+     -0.027783174992569822,
+     0.017721028749182455
+    ]
+   ],
+   "n": 16384,
+   "ranking": [
+    "x1",
+    "x2",
+    "x3"
+   ],
+   "total": [
+    0.5592045697286414,
+    0.4471083152618353,
+    0.24818671181673926
+   ],
+   "total_ci": [
+    [
+     0.5382588028823888,
+     0.5817165719499442
+    ],
+    [
+     0.4363362567391586,
+     0.45772869104494146
+    ],
+    [
+     0.24016448174740532,
+     0.2562301682997921
+    ]
+   ]
+  },
+  "variance_relative_error": 0.001886394639535412
+ },
+ "run": {
+  "cases": [
+   "e15.heat-1d-steady",
+   "e15.quadrature-sine",
+   "e15.poisson-unit-square",
+   "e15.surrogate-hohmann-dv",
+   "e15.ishigami"
+  ],
+  "coverage_replicates": 30,
+  "coverage_rows": 64,
+  "n_design": 192,
+  "n_direct": 1024,
+  "n_surrogate": 8192,
+  "numpy": "2.5.5",
+  "python": "3.12.3",
+  "reference_mc": 1000000,
+  "reference_sobol": 16384,
+  "revision": "b49b045",
+  "scipy": "1.18.1",
+  "seed": 20261129,
+  "sobol_n": 512,
+  "total_seconds": 33.6,
+  "variance_bootstrap": 300
+ },
+ "studies": [
+  {
+   "coverage": {
+    "direct": {
+     "coverage": [
+      0.6666666666666666,
+      0.9
+     ],
+     "covered": [
+      20,
+      27
+     ],
+     "mean_width": 16.05643516018884
+    },
+    "levels": [
+     0.68,
+     0.95
+    ],
+    "reference_mean": 337.2006742273136,
+    "reference_standard_error": 1.0950822960310438,
+    "replicates": 30,
+    "rows_per_replicate": 64,
+    "surrogate": {
+     "coverage": [
+      0.6666666666666666,
+      0.9
+     ],
+     "covered": [
+      20,
+      27
+     ],
+     "mean_width": 16.055270185493484
+    }
+   },
+   "digest": "sha256:4894824ee286951da08d17d80ce1adc27fee3c870849c818f798408718945eae",
+   "direct": {
+    "evaluations": 1024,
+    "mean": 337.2006742273136,
+    "mean_ci": [
+     335.0543523669853,
+     339.34699608764186
+    ],
+    "n": 1024,
+    "quantiles": {
+     "0.05": 277.7530457024526,
+     "0.5": 336.65628443941034,
+     "0.95": 396.8805627376979
+    },
+    "seed": 20261130,
+    "standard_error": 1.0950822960310438,
+    "variance": 1227.9861607225578,
+    "variance_ci": [
+     1134.6835660612394,
+     1305.7404569301477
+    ],
+    "wall_time_s": 0.07189958798699081
+   },
+   "evaluations_total": 6720,
+   "fidelity": "fdm-2nd",
+   "format": "orbitopt-uq-study-1.0",
+   "markdown": "## e15.heat-1d-steady \u2014 T_mid at fidelity fdm-2nd\n\nSpecification: L ~ U(0.75, 1.25) m, k ~ U(7.5, 12.5) W/(m*K), q ~ U(750, 1250) W/m^3, T0 ~ U(225, 375) K, T1 ~ U(262.5, 437.5) K. One seeded run (seed base 20261129): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 6720 model evaluations in 1.1 s.\n\n### Propagation: direct Monte Carlo against the metamodel\n\n| Estimator | mean | variance | s.e. of mean | CI 95% |\n|---|---|---|---|---|\n| direct (1024 evals) | 337.201 | 1227.99 | 1.1 | [335.054, 339.347] |\n| surrogate-accelerated (8192 rows) | 338.197 | 1121.51 (param 1121.51 + surrogate 0.000291) | 0.37 | [337.471, 338.922] |\n\nThe metamodel's mean sits +0.996 from the direct mean \u2014 0.9 direct standard errors (the direct mean itself is known to 1.1). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.\n\n### Interval coverage, measured against the direct mean\n\n30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (337.201 \u00b1 1.1).\n\n| level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |\n|---|---|---|---|---|\n| 68% | 67% | 67% | 16.1 | 16.1 |\n| 95% | 90% | 90% | 16.1 | 16.1 |\n\n### Sensitivity: Sobol indices from Saltelli's design\n\n| input | first-order (model) | total (model) | first-order (metamodel) | total (metamodel) |\n|---|---|---|---|---|\n| L | -0.145 | 0.013 | -0.145 | 0.013 |\n| k | 0.013 | 0.004 | 0.013 | 0.004 |\n| q | -0.076 | 0.004 | -0.076 | 0.004 |\n| T0 | 0.713 | 0.401 | 0.713 | 0.401 |\n| T1 | 0.708 | 0.589 | 0.708 | 0.589 |\n\nModel ranking (total, most influential first): T1, T0, L, k, q. Metamodel ranking: T1, T0, L, k, q. Rank correlation 1.000; largest disagreement 0.000 (total), 0.000 (first-order). Intervals are a row-wise bootstrap at 95% in the JSON document.",
+   "model_id": "e15.heat-1d-steady",
+   "output": "T_mid",
+   "schemaVersion": "1.0",
+   "seconds": {
+    "coverage_s": 0.2350945940706879,
+    "direct_s": 0.07967908610589802,
+    "fit_s": 0.5165515739936382,
+    "sobol_direct_s": 0.07635867199860513,
+    "sobol_surrogate_s": 0.051625392865389585,
+    "surrogate_s": 0.12959951092489064
+   },
+   "seed": 20261129,
+   "sensitivity": {
+    "agreement": {
+     "max_abs_first": 0.0001872161096173608,
+     "max_abs_total": 7.322969796280665e-05,
+     "same_ranking": true,
+     "spearman": 0.9999999999999999
+    },
+    "direct": {
+     "evaluations": 3584,
+     "first": {
+      "L": -0.14491657273114542,
+      "T0": 0.7130905955226583,
+      "T1": 0.7084273748290077,
+      "k": 0.013247773282150377,
+      "q": -0.0761623449980173
+     },
+     "first_ci": {
+      "L": [
+       -0.3056295034544743,
+       0.015733722387822002
+      ],
+      "T0": [
+       -0.07294969797607839,
+       1.5369762599635177
+      ],
+      "T1": [
+       -0.2541530417729497,
+       1.6843327506117056
+      ],
+      "k": [
+       -0.11998988454355093,
+       0.14495024445061497
+      ],
+      "q": [
+       -0.1924855391840074,
+       0.03903573803534477
+      ]
+     },
+     "level": 0.95,
+     "mean": 336.65569175559665,
+     "n": 512,
+     "names": [
+      "L",
+      "k",
+      "q",
+      "T0",
+      "T1"
+     ],
+     "ranking": [
+      "T1",
+      "T0",
+      "L",
+      "k",
+      "q"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261133,
+     "total": {
+      "L": 0.0132720357608883,
+      "T0": 0.4008625353900314,
+      "T1": 0.5894558748279406,
+      "k": 0.004141432293789881,
+      "q": 0.003596597625405293
+     },
+     "total_ci": {
+      "L": [
+       0.011572932543954065,
+       0.015305647302654027
+      ],
+      "T0": [
+       0.360803830845507,
+       0.44750043672604806
+      ],
+      "T1": [
+       0.5327566125227826,
+       0.6446644450345926
+      ],
+      "k": [
+       0.0034186175058296816,
+       0.004980591042501468
+      ],
+      "q": [
+       0.0030908576957497723,
+       0.004252434627933688
+      ]
+     },
+     "variance": 1100.9257910559293
+    },
+    "surrogate": {
+     "evaluations": 3584,
+     "first": {
+      "L": -0.14505526309477915,
+      "T0": 0.7129095649139826,
+      "T1": 0.7082401587193904,
+      "k": 0.01322052395315926,
+      "q": -0.07632335888871739
+     },
+     "first_ci": {
+      "L": [
+       -0.3057490431646454,
+       0.01554926117194035
+      ],
+      "T0": [
+       -0.07339357777336054,
+       1.5368840782841457
+      ],
+      "T1": [
+       -0.2542298767350112,
+       1.6845111290554142
+      ],
+      "k": [
+       -0.12000518219729303,
+       0.14508634192786826
+      ],
+      "q": [
+       -0.1923822920726617,
+       0.0386640695258953
+      ]
+     },
+     "level": 0.95,
+     "mean": 336.65609801409266,
+     "n": 512,
+     "names": [
+      "L",
+      "k",
+      "q",
+      "T0",
+      "T1"
+     ],
+     "ranking": [
+      "T1",
+      "T0",
+      "L",
+      "k",
+      "q"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261133,
+     "total": {
+      "L": 0.013266551658398061,
+      "T0": 0.4007893056920686,
+      "T1": 0.5894974069826077,
+      "k": 0.004144961214726076,
+      "q": 0.0035922358926231373
+     },
+     "total_ci": {
+      "L": [
+       0.011557628158439071,
+       0.015315184407250219
+      ],
+      "T0": [
+       0.36074895090622194,
+       0.44736498745111264
+      ],
+      "T1": [
+       0.5328627772472719,
+       0.6447190161224378
+      ],
+      "k": [
+       0.003423334018911596,
+       0.004986742864731406
+      ],
+      "q": [
+       0.003088400592784348,
+       0.0042487840012446435
+      ]
+     },
+     "variance": 1100.8210681388034
+    }
+   },
+   "study_seconds": 1.091,
+   "surrogate": {
+    "design_points": 192,
+    "hyperparameters": {
+     "jitter": 1e-10,
+     "jitter_needed": false,
+     "kernel": "rbf",
+     "length_scale": [
+      3.0722991564149273,
+      3.2001829735450666,
+      2.5955845385698573,
+      1.9924182708121312,
+      4.999999999999999
+     ],
+     "log_marginal_likelihood": 749.6229814053721,
+     "mean": 2.025355148037316,
+     "mean_variance": 1.2967885436757647,
+     "n_points": 144,
+     "noise_std": 0.0001044313366548379,
+     "signal_std": 2.9681649967354926,
+     "y_mean": 337.90502657905665,
+     "y_scale": 36.073507864583924
+    },
+    "label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "source": {
+     "compute_kind": "flop_estimate",
+     "compute_magnitude": 99840.0,
+     "evaluations": 192,
+     "fidelity": "fdm-2nd",
+     "model_id": "e15.heat-1d-steady",
+     "output": "T_mid",
+     "sampler": "latin-hypercube",
+     "seed": 20261129,
+     "wall_time_s": 0.002975021256133914
+    }
+   },
+   "surrogate_propagation": {
+    "bias_in_reference_standard_errors": 0.9093708818936173,
+    "bias_vs_direct": 0.9958359532878376,
+    "design_points": 192,
+    "reference_mean": 337.2006742273136,
+    "reference_standard_error": 1.0950822960310438,
+    "seed": 20261131,
+    "split": {
+     "mean": 338.1965101806014,
+     "mean_ci_95": [
+      337.4713149079456,
+      338.92170545325723
+     ],
+     "mean_surrogate_std": 0.013982251053521917,
+     "n": 8192,
+     "parameter_variance": 1121.5111035460648,
+     "standard_error": 0.370004387007129,
+     "surrogate_share": 2.5947108083501464e-07,
+     "surrogate_variance": 0.0002909997737115933,
+     "total_variance": 1121.5113945458386
+    },
+    "surrogate_label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "wall_time_s": 0.1090995529666543
+   },
+   "title": "Steady 1-D conduction, uniform source, 65-node FDM",
+   "uncertainty": {
+    "distributions": [
+     {
+      "kind": "uniform",
+      "lower_si": 0.75,
+      "mean_si": null,
+      "name": "L",
+      "sd_si": null,
+      "unit": "m",
+      "upper_si": 1.25
+     },
+     {
+      "kind": "uniform",
+      "lower_si": 7.5,
+      "mean_si": null,
+      "name": "k",
+      "sd_si": null,
+      "unit": "W/(m*K)",
+      "upper_si": 12.5
+     },
+     {
+      "kind": "uniform",
+      "lower_si": 750.0,
+      "mean_si": null,
+      "name": "q",
+      "sd_si": null,
+      "unit": "W/m^3",
+      "upper_si": 1250.0
+     },
+     {
+      "kind": "uniform",
+      "lower_si": 225.0,
+      "mean_si": null,
+      "name": "T0",
+      "sd_si": null,
+      "unit": "K",
+      "upper_si": 375.0
+     },
+     {
+      "kind": "uniform",
+      "lower_si": 262.5,
+      "mean_si": null,
+      "name": "T1",
+      "sd_si": null,
+      "unit": "K",
+      "upper_si": 437.5
+     }
+    ],
+    "integer": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "model_id": "e15.heat-1d-steady"
+   },
+   "unit": "K"
+  },
+  {
+   "coverage": {
+    "direct": {
+     "coverage": [
+      0.7,
+      0.9666666666666667
+     ],
+     "covered": [
+      21,
+      29
+     ],
+     "mean_width": 0.2910816825649471
+    },
+    "levels": [
+     0.68,
+     0.95
+    ],
+    "reference_mean": 1.1370056436966856,
+    "reference_standard_error": 0.018460543345691083,
+    "replicates": 30,
+    "rows_per_replicate": 64,
+    "surrogate": {
+     "coverage": [
+      0.7,
+      0.9666666666666667
+     ],
+     "covered": [
+      21,
+      29
+     ],
+     "mean_width": 0.2910873573684808
+    }
+   },
+   "digest": "sha256:dd0c739105cf7cc6e6c3cc35086689ffef347f04b9ad4bea061638cf47a0e67c",
+   "direct": {
+    "evaluations": 1024,
+    "mean": 1.1370056436966856,
+    "mean_ci": [
+     1.1008236436040906,
+     1.1731876437892805
+    ],
+    "n": 1024,
+    "quantiles": {
+     "0.05": 0.18964461791030218,
+     "0.5": 1.1979314527716114,
+     "0.95": 1.9310642478043267
+    },
+    "seed": 20261131,
+    "standard_error": 0.018460543345691083,
+    "variance": 0.3489706604729747,
+    "variance_ci": [
+     0.32887136181714544,
+     0.3662934990541022
+    ],
+    "wall_time_s": 0.0073835719376802444
+   },
+   "evaluations_total": 5696,
+   "fidelity": "trapezoid",
+   "format": "orbitopt-uq-study-1.0",
+   "markdown": "## e15.quadrature-sine \u2014 integral at fidelity trapezoid\n\nSpecification: a ~ U(-2.5, 2.5) 1, b ~ U(2.35619, 3.92699) 1, n ~ U(48, 80) 1. One seeded run (seed base 20261130): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 5696 model evaluations in 0.6 s.\n\n### Propagation: direct Monte Carlo against the metamodel\n\n| Estimator | mean | variance | s.e. of mean | CI 95% |\n|---|---|---|---|---|\n| direct (1024 evals) | 1.13701 | 0.348971 | 0.0185 | [1.10082, 1.17319] |\n| surrogate-accelerated (8192 rows) | 1.14148 | 0.351901 (param 0.351901 + surrogate 1.53863e-08) | 0.00655 | [1.12864, 1.15433] |\n\nThe metamodel's mean sits +0.00448 from the direct mean \u2014 0.2 direct standard errors (the direct mean itself is known to 0.0185). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.\n\n### Interval coverage, measured against the direct mean\n\n30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (1.13701 \u00b1 0.0185).\n\n| level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |\n|---|---|---|---|---|\n| 68% | 70% | 70% | 0.291 | 0.291 |\n| 95% | 97% | 97% | 0.291 | 0.291 |\n\n### Sensitivity: Sobol indices from Saltelli's design\n\n| input | first-order (model) | total (model) | first-order (metamodel) | total (metamodel) |\n|---|---|---|---|---|\n| a | 0.913 | 0.955 | 0.913 | 0.955 |\n| b | 0.031 | 0.021 | 0.031 | 0.021 |\n| n | 0.006 | 0.000 | 0.006 | 0.000 |\n\nModel ranking (total, most influential first): a, b, n. Metamodel ranking: a, b, n. Rank correlation 1.000; largest disagreement 0.000 (total), 0.000 (first-order). Intervals are a row-wise bootstrap at 95% in the JSON document.",
+   "model_id": "e15.quadrature-sine",
+   "output": "integral",
+   "schemaVersion": "1.0",
+   "seconds": {
+    "coverage_s": 0.29872686602175236,
+    "direct_s": 0.011113303015008569,
+    "fit_s": 0.21313921199180186,
+    "sobol_direct_s": 0.030813459074124694,
+    "sobol_surrogate_s": 0.03089298983104527,
+    "surrogate_s": 0.06166101014241576
+   },
+   "seed": 20261130,
+   "sensitivity": {
+    "agreement": {
+     "max_abs_first": 1.0057137258514398e-05,
+     "max_abs_total": 6.122825570692436e-06,
+     "same_ranking": true,
+     "spearman": 1.0
+    },
+    "direct": {
+     "evaluations": 2560,
+     "first": {
+      "a": 0.9133306282531611,
+      "b": 0.03107959189040615,
+      "n": 0.005877419185083858
+     },
+     "first_ci": {
+      "a": [
+       0.7017855965372768,
+       1.1023959712656182
+      ],
+      "b": [
+       -0.06027826106355995,
+       0.1408881638745031
+      ],
+      "n": [
+       -0.06654752248921612,
+       0.11970412973020245
+      ]
+     },
+     "level": 0.95,
+     "mean": 1.1357684954090037,
+     "n": 512,
+     "names": [
+      "a",
+      "b",
+      "n"
+     ],
+     "ranking": [
+      "a",
+      "b",
+      "n"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261134,
+     "total": {
+      "a": 0.9547626478617466,
+      "b": 0.02066037769775832,
+      "n": 2.9117021229817676e-08
+     },
+     "total_ci": {
+      "a": [
+       0.931572183194285,
+       0.9739371554788699
+      ],
+      "b": [
+       0.017861813355011174,
+       0.024364713925095597
+      ],
+      "n": [
+       2.428829554453147e-08,
+       3.60159199538014e-08
+      ]
+     },
+     "variance": 0.35230445927438436
+    },
+    "surrogate": {
+     "evaluations": 2560,
+     "first": {
+      "a": 0.9133257809030905,
+      "b": 0.03107596661317605,
+      "n": 0.005887476322342372
+     },
+     "first_ci": {
+      "a": [
+       0.7017909767878029,
+       1.1023590793881441
+      ],
+      "b": [
+       -0.0602621474441177,
+       0.14093285061890093
+      ],
+      "n": [
+       -0.06651325804215921,
+       0.11970019076046733
+      ]
+     },
+     "level": 0.95,
+     "mean": 1.1357633021330478,
+     "n": 512,
+     "names": [
+      "a",
+      "b",
+      "n"
+     ],
+     "ranking": [
+      "a",
+      "b",
+      "n"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261134,
+     "total": {
+      "a": 0.9547606037621552,
+      "b": 0.020666500523329013,
+      "n": 4.429310535295573e-08
+     },
+     "total_ci": {
+      "a": [
+       0.9315615530976487,
+       0.9739407184372708
+      ],
+      "b": [
+       0.017865400692944386,
+       0.02437172536329439
+      ],
+      "n": [
+       3.533622426510065e-08,
+       5.8213565700654184e-08
+      ]
+     },
+     "variance": 0.35231054680443974
+    }
+   },
+   "study_seconds": 0.648,
+   "surrogate": {
+    "design_points": 192,
+    "hyperparameters": {
+     "jitter": 1e-10,
+     "jitter_needed": false,
+     "kernel": "rbf",
+     "length_scale": [
+      0.6843862010723442,
+      3.33340323608621,
+      4.999999999999999
+     ],
+     "log_marginal_likelihood": 896.5920897673255,
+     "mean": 16.94418921096068,
+     "mean_variance": 71.44732054008816,
+     "n_points": 144,
+     "noise_std": 0.00010000000000000009,
+     "signal_std": 20.061873836111012,
+     "y_mean": 1.1404936314275536,
+     "y_scale": 0.5966619106441947
+    },
+    "label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "source": {
+     "compute_kind": "function_evaluations",
+     "compute_magnitude": 12480.0,
+     "evaluations": 192,
+     "fidelity": "trapezoid",
+     "model_id": "e15.quadrature-sine",
+     "output": "integral",
+     "sampler": "latin-hypercube",
+     "seed": 20261130,
+     "wall_time_s": 0.0012329674791544676
+    }
+   },
+   "surrogate_propagation": {
+    "bias_in_reference_standard_errors": 0.2425460066871638,
+    "bias_vs_direct": 0.004477531069772667,
+    "design_points": 192,
+    "reference_mean": 1.1370056436966856,
+    "reference_standard_error": 0.018460543345691083,
+    "seed": 20261132,
+    "split": {
+     "mean": 1.1414831747664582,
+     "mean_ci_95": [
+      1.1286373156919238,
+      1.1543290338409926
+     ],
+     "mean_surrogate_std": 0.00010011875676571968,
+     "n": 8192,
+     "parameter_variance": 0.3519006339008555,
+     "standard_error": 0.006554130165585078,
+     "surrogate_share": 4.372333418775429e-08,
+     "surrogate_variance": 1.5386269689668694e-08,
+     "total_variance": 0.3519006492871252
+    },
+    "surrogate_label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "wall_time_s": 0.04962043999694288
+   },
+   "title": "Composite quadrature of sin against the exact integral",
+   "uncertainty": {
+    "distributions": [
+     {
+      "kind": "uniform",
+      "lower_si": -2.5,
+      "mean_si": null,
+      "name": "a",
+      "sd_si": null,
+      "unit": "1",
+      "upper_si": 2.5
+     },
+     {
+      "kind": "uniform",
+      "lower_si": 2.356194490192345,
+      "mean_si": null,
+      "name": "b",
+      "sd_si": null,
+      "unit": "1",
+      "upper_si": 3.9269908169872414
+     },
+     {
+      "kind": "uniform",
+      "lower_si": 48.0,
+      "mean_si": null,
+      "name": "n",
+      "sd_si": null,
+      "unit": "1",
+      "upper_si": 80.0
+     }
+    ],
+    "integer": [
+     false,
+     false,
+     true
+    ],
+    "model_id": "e15.quadrature-sine"
+   },
+   "unit": "1"
+  },
+  {
+   "coverage": {
+    "direct": {
+     "coverage": [
+      0.6666666666666666,
+      0.9
+     ],
+     "covered": [
+      20,
+      27
+     ],
+     "mean_width": 0.0006540144819604395
+    },
+    "levels": [
+     0.68,
+     0.95
+    ],
+    "reference_mean": 0.9994509003056052,
+    "reference_standard_error": 4.242201632179447e-05,
+    "replicates": 30,
+    "rows_per_replicate": 64,
+    "surrogate": {
+     "coverage": [
+      0.6666666666666666,
+      0.9
+     ],
+     "covered": [
+      20,
+      27
+     ],
+     "mean_width": 0.0006540144848366564
+    }
+   },
+   "digest": "sha256:7664b466ef4bc4f7568d47d5235662a4602dd9448e88bf553e0b30b27c77fd08",
+   "direct": {
+    "evaluations": 1024,
+    "mean": 0.9994509003056052,
+    "mean_ci": [
+     0.999367754681463,
+     0.9995340459297475
+    ],
+    "n": 1024,
+    "quantiles": {
+     "0.05": 0.9973691451748069,
+     "0.5": 0.9989186935219316,
+     "0.95": 1.001217555891503
+    },
+    "seed": 20261132,
+    "standard_error": 4.242201632179447e-05,
+    "variance": 1.8428185280579545e-06,
+    "variance_ci": [
+     1.774313687094405e-06,
+     1.9118291170801002e-06
+    ],
+    "wall_time_s": 6.1761425151489675
+   },
+   "evaluations_total": 4672,
+   "fidelity": "dst-direct",
+   "format": "orbitopt-uq-study-1.0",
+   "markdown": "## e15.poisson-unit-square \u2014 u_center at fidelity dst-direct\n\nSpecification: n ~ U(23.25, 38.75) 1. One seeded run (seed base 20261131): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 4672 model evaluations in 29.1 s.\n\n### Propagation: direct Monte Carlo against the metamodel\n\n| Estimator | mean | variance | s.e. of mean | CI 95% |\n|---|---|---|---|---|\n| direct (1024 evals) | 0.999451 | 1.84282e-06 | 4.24e-05 | [0.999368, 0.999534] |\n| surrogate-accelerated (8192 rows) | 0.999541 | 1.81208e-06 (param 1.81208e-06 + surrogate 1.97852e-14) | 1.49e-05 | [0.999512, 0.99957] |\n\nThe metamodel's mean sits +9.02e-05 from the direct mean \u2014 2.1 direct standard errors (the direct mean itself is known to 4.24e-05). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.\n\n### Interval coverage, measured against the direct mean\n\n30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (0.999451 \u00b1 4.24e-05).\n\n| level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |\n|---|---|---|---|---|\n| 68% | 67% | 67% | 0.000654 | 0.000654 |\n| 95% | 90% | 90% | 0.000654 | 0.000654 |\n\n### Sensitivity: Sobol indices from Saltelli's design\n\n| input | first-order (model) | total (model) | first-order (metamodel) | total (metamodel) |\n|---|---|---|---|---|\n| n | -23.187 | 1.000 | -23.187 | 1.000 |\n\nModel ranking (total, most influential first): n. Metamodel ranking: n. Rank correlation 1.000; largest disagreement 0.000 (total), 0.000 (first-order). Intervals are a row-wise bootstrap at 95% in the JSON document.",
+   "model_id": "e15.poisson-unit-square",
+   "output": "u_center",
+   "schemaVersion": "1.0",
+   "seconds": {
+    "coverage_s": 12.1372694009915,
+    "direct_s": 6.179301538038999,
+    "fit_s": 1.5769769467879087,
+    "sobol_direct_s": 9.184392523020506,
+    "sobol_surrogate_s": 0.02956177806481719,
+    "surrogate_s": 0.04036161699332297
+   },
+   "seed": 20261131,
+   "sensitivity": {
+    "agreement": {
+     "max_abs_first": 2.6299467492663098e-08,
+     "max_abs_total": 0.0,
+     "same_ranking": true,
+     "spearman": 1.0
+    },
+    "direct": {
+     "evaluations": 1536,
+     "first": {
+      "n": -23.187398518223393
+     },
+     "first_ci": {
+      "n": [
+       -119.01993963943026,
+       74.01635300500436
+      ]
+     },
+     "level": 0.95,
+     "mean": 0.999502934035974,
+     "n": 512,
+     "names": [
+      "n"
+     ],
+     "ranking": [
+      "n"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261135,
+     "total": {
+      "n": 1.0
+     },
+     "total_ci": {
+      "n": [
+       1.0,
+       1.0
+      ]
+     },
+     "variance": 1.8326578531599356e-06
+    },
+    "surrogate": {
+     "evaluations": 1536,
+     "first": {
+      "n": -23.18739854452286
+     },
+     "first_ci": {
+      "n": [
+       -119.01993978972904,
+       74.01635310534272
+      ]
+     },
+     "level": 0.95,
+     "mean": 0.9995029340361946,
+     "n": 512,
+     "names": [
+      "n"
+     ],
+     "ranking": [
+      "n"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261135,
+     "total": {
+      "n": 1.0
+     },
+     "total_ci": {
+      "n": [
+       1.0,
+       1.0
+      ]
+     },
+     "variance": 1.8326578488692333e-06
+    }
+   },
+   "study_seconds": 29.149,
+   "surrogate": {
+    "design_points": 192,
+    "hyperparameters": {
+     "jitter": 1e-10,
+     "jitter_needed": false,
+     "kernel": "rbf",
+     "length_scale": [
+      0.02
+     ],
+     "log_marginal_likelihood": 1141.1735876243424,
+     "mean": 0.007932838609101878,
+     "mean_variance": 0.06421027398448001,
+     "n_points": 144,
+     "noise_std": 0.00010000000000000009,
+     "signal_std": 1.0394189575381336,
+     "y_mean": 0.9996465777341101,
+     "y_scale": 0.0013289408380033612
+    },
+    "label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "source": {
+     "compute_kind": "flop_estimate",
+     "compute_magnitude": 25446756.0,
+     "evaluations": 192,
+     "fidelity": "dst-direct",
+     "model_id": "e15.poisson-unit-square",
+     "output": "u_center",
+     "sampler": "latin-hypercube",
+     "seed": 20261131,
+     "wall_time_s": 1.149836564436555
+    }
+   },
+   "surrogate_propagation": {
+    "bias_in_reference_standard_errors": 2.126972044693566,
+    "bias_vs_direct": 9.023044279599102e-05,
+    "design_points": 192,
+    "reference_mean": 0.9994509003056052,
+    "reference_standard_error": 4.242201632179447e-05,
+    "seed": 20261133,
+    "split": {
+     "mean": 0.9995411307484012,
+     "mean_ci_95": [
+      0.9995119805441952,
+      0.9995702809526072
+     ],
+     "mean_surrogate_std": 1.4063365969694829e-07,
+     "n": 8192,
+     "parameter_variance": 1.8120783006470278e-06,
+     "standard_error": 1.4872826457994869e-05,
+     "surrogate_share": 1.0918490023969225e-08,
+     "surrogate_variance": 1.978515906428974e-14,
+     "total_variance": 1.8120783204321868e-06
+    },
+    "surrogate_label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "wall_time_s": 0.03133976808749139
+   },
+   "title": "Manufactured Poisson solve on the unit square, direct DST",
+   "uncertainty": {
+    "distributions": [
+     {
+      "kind": "uniform",
+      "lower_si": 23.25,
+      "mean_si": null,
+      "name": "n",
+      "sd_si": null,
+      "unit": "1",
+      "upper_si": 38.75
+     }
+    ],
+    "integer": [
+     true
+    ],
+    "model_id": "e15.poisson-unit-square"
+   },
+   "unit": "1"
+  },
+  {
+   "coverage": {
+    "direct": {
+     "coverage": [
+      0.8333333333333334,
+      0.9333333333333333
+     ],
+     "covered": [
+      25,
+      28
+     ],
+     "mean_width": 0.09897701950912038
+    },
+    "levels": [
+     0.68,
+     0.95
+    ],
+    "reference_mean": 3.5814744593279366,
+    "reference_standard_error": 0.006173047483082158,
+    "replicates": 30,
+    "rows_per_replicate": 64,
+    "surrogate": {
+     "coverage": [
+      0.8333333333333334,
+      0.9333333333333333
+     ],
+     "covered": [
+      25,
+      28
+     ],
+     "mean_width": 0.09897712100613286
+    }
+   },
+   "digest": "sha256:dd7e695a759283832179d4445cf360bbae92cebe020717ef848d72850c886806",
+   "direct": {
+    "evaluations": 1024,
+    "mean": 3.5814744593279366,
+    "mean_ci": [
+     3.5693755085862398,
+     3.5935734100696335
+    ],
+    "n": 1024,
+    "quantiles": {
+     "0.05": 3.23222859259562,
+     "0.5": 3.5883268632255803,
+     "0.95": 3.897427840032289
+    },
+    "seed": 20261133,
+    "standard_error": 0.006173047483082158,
+    "variance": 0.03902107159386825,
+    "variance_ci": [
+     0.035828312442018485,
+     0.04178349190237736
+    ],
+    "wall_time_s": 0.002209265949204564
+   },
+   "evaluations_total": 5184,
+   "fidelity": "polyfit-5",
+   "format": "orbitopt-uq-study-1.0",
+   "markdown": "## e15.surrogate-hohmann-dv \u2014 dv_total at fidelity polyfit-5\n\nSpecification: r1 ~ U(6.678e+06, 8.3475e+06) km, r2 ~ U(3.1623e+07, 5.2705e+07) km. One seeded run (seed base 20261132): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 5184 model evaluations in 1.8 s.\n\n### Propagation: direct Monte Carlo against the metamodel\n\n| Estimator | mean | variance | s.e. of mean | CI 95% |\n|---|---|---|---|---|\n| direct (1024 evals) | 3.58147 | 0.0390211 | 0.00617 | [3.56938, 3.59357] |\n| surrogate-accelerated (8192 rows) | 3.57978 | 0.0413676 (param 0.0413676 + surrogate 4.95524e-10) | 0.00225 | [3.57538, 3.58419] |\n\nThe metamodel's mean sits -0.00169 from the direct mean \u2014 0.3 direct standard errors (the direct mean itself is known to 0.00617). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.\n\n### Interval coverage, measured against the direct mean\n\n30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (3.58147 \u00b1 0.00617).\n\n| level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |\n|---|---|---|---|---|\n| 68% | 83% | 83% | 0.099 | 0.099 |\n| 95% | 93% | 93% | 0.099 | 0.099 |\n\n### Sensitivity: Sobol indices from Saltelli's design\n\n| input | first-order (model) | total (model) | first-order (metamodel) | total (metamodel) |\n|---|---|---|---|---|\n| r1 | 0.586 | 0.730 | 0.586 | 0.730 |\n| r2 | -1.106 | 0.365 | -1.106 | 0.365 |\n\nModel ranking (total, most influential first): r1, r2. Metamodel ranking: r1, r2. Rank correlation 1.000; largest disagreement 0.000 (total), 0.000 (first-order). Intervals are a row-wise bootstrap at 95% in the JSON document.",
+   "model_id": "e15.surrogate-hohmann-dv",
+   "output": "dv_total",
+   "schemaVersion": "1.0",
+   "seconds": {
+    "coverage_s": 1.3137530721724033,
+    "direct_s": 0.0069177241530269384,
+    "fit_s": 0.30177968414500356,
+    "sobol_direct_s": 0.013497493928298354,
+    "sobol_surrogate_s": 0.02004865207709372,
+    "surrogate_s": 0.09519298211671412
+   },
+   "seed": 20261132,
+   "sensitivity": {
+    "agreement": {
+     "max_abs_first": 7.236229009333073e-06,
+     "max_abs_total": 6.167809715518224e-06,
+     "same_ranking": true,
+     "spearman": 0.9999999999999999
+    },
+    "direct": {
+     "evaluations": 2048,
+     "first": {
+      "r1": 0.5862566141829625,
+      "r2": -1.1062847336762487
+     },
+     "first_ci": {
+      "r1": [
+       -1.803835038289451,
+       2.284682950247651
+      ],
+      "r2": [
+       -2.4056457710996413,
+       0.1918072993881267
+      ]
+     },
+     "level": 0.95,
+     "mean": 3.5803249118560707,
+     "n": 512,
+     "names": [
+      "r1",
+      "r2"
+     ],
+     "ranking": [
+      "r1",
+      "r2"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261136,
+     "total": {
+      "r1": 0.730252681975908,
+      "r2": 0.36525821046600593
+     },
+     "total_ci": {
+      "r1": [
+       0.6678821860224656,
+       0.804666588808456
+      ],
+      "r2": [
+       0.3132028129033505,
+       0.4212691101394516
+      ]
+     },
+     "variance": 0.03434803690562109
+    },
+    "surrogate": {
+     "evaluations": 2048,
+     "first": {
+      "r1": 0.5862493779539532,
+      "r2": -1.1062833672880477
+     },
+     "first_ci": {
+      "r1": [
+       -1.8038534880564396,
+       2.284668072816986
+      ],
+      "r2": [
+       -2.405626162482237,
+       0.1918376496771381
+      ]
+     },
+     "level": 0.95,
+     "mean": 3.580324441079637,
+     "n": 512,
+     "names": [
+      "r1",
+      "r2"
+     ],
+     "ranking": [
+      "r1",
+      "r2"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261136,
+     "total": {
+      "r1": 0.7302465141661925,
+      "r2": 0.36526147764349187
+     },
+     "total_ci": {
+      "r1": [
+       0.6678710718596969,
+       0.804664146189647
+      ],
+      "r2": [
+       0.31320976944479506,
+       0.42127533192593125
+      ]
+     },
+     "variance": 0.034348406539743276
+    }
+   },
+   "study_seconds": 1.753,
+   "surrogate": {
+    "design_points": 192,
+    "hyperparameters": {
+     "jitter": 1e-10,
+     "jitter_needed": false,
+     "kernel": "rbf",
+     "length_scale": [
+      4.159355397061691,
+      1.6299071012305086
+     ],
+     "log_marginal_likelihood": 1182.0807678498763,
+     "mean": -0.99658857128411,
+     "mean_variance": 50.670007446327155,
+     "n_points": 144,
+     "noise_std": 0.00010000000000000009,
+     "signal_std": 12.638258278565647,
+     "y_mean": 3.5928914276099877,
+     "y_scale": 0.2038328699358497
+    },
+    "label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "source": {
+     "compute_kind": "flop_estimate",
+     "compute_magnitude": 3840.0,
+     "evaluations": 192,
+     "fidelity": "polyfit-5",
+     "model_id": "e15.surrogate-hohmann-dv",
+     "output": "dv_total",
+     "sampler": "latin-hypercube",
+     "seed": 20261132,
+     "wall_time_s": 0.0002997415140271187
+    }
+   },
+   "surrogate_propagation": {
+    "bias_in_reference_standard_errors": -0.2741970684502767,
+    "bias_vs_direct": -0.0016926315232654865,
+    "design_points": 192,
+    "reference_mean": 3.5814744593279366,
+    "reference_standard_error": 0.006173047483082158,
+    "seed": 20261134,
+    "split": {
+     "mean": 3.579781827804671,
+     "mean_ci_95": [
+      3.575377464326476,
+      3.5841861912828663
+     ],
+     "mean_surrogate_std": 2.213405696721933e-05,
+     "n": 8192,
+     "parameter_variance": 0.04136757489453998,
+     "standard_error": 0.002247165515762558,
+     "surrogate_share": 1.1978556984319817e-08,
+     "surrogate_variance": 4.955238591130258e-10,
+     "total_variance": 0.04136757539006384
+    },
+    "surrogate_label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "wall_time_s": 0.08732072287239134
+   },
+   "title": "Degree-5 metamodel for Hohmann delta-v, exact reference",
+   "uncertainty": {
+    "distributions": [
+     {
+      "kind": "uniform",
+      "lower_si": 6678000.0,
+      "mean_si": null,
+      "name": "r1",
+      "sd_si": null,
+      "unit": "km",
+      "upper_si": 8347500.0
+     },
+     {
+      "kind": "uniform",
+      "lower_si": 31623000.0,
+      "mean_si": null,
+      "name": "r2",
+      "sd_si": null,
+      "unit": "km",
+      "upper_si": 52705000.0
+     }
+    ],
+    "integer": [
+     false,
+     false
+    ],
+    "model_id": "e15.surrogate-hohmann-dv"
+   },
+   "unit": "km/s"
+  },
+  {
+   "coverage": {
+    "direct": {
+     "coverage": [
+      0.5,
+      0.9
+     ],
+     "covered": [
+      15,
+      27
+     ],
+     "mean_width": 0.21389352111624982
+    },
+    "levels": [
+     0.68,
+     0.95
+    ],
+    "reference_mean": 2.50494717423815,
+    "reference_standard_error": 0.013381833070061556,
+    "replicates": 30,
+    "rows_per_replicate": 64,
+    "surrogate": {
+     "coverage": [
+      0.5,
+      0.9
+     ],
+     "covered": [
+      15,
+      27
+     ],
+     "mean_width": 0.21389315971922865
+    }
+   },
+   "digest": "sha256:bb21ace9f4be163fe8bed0af0b8ccecccb4e5d3b7789e9f44cdd0e6de40e53f9",
+   "direct": {
+    "evaluations": 1024,
+    "mean": 2.50494717423815,
+    "mean_ci": [
+     2.4787192633737023,
+     2.531175085102598
+    ],
+    "n": 1024,
+    "quantiles": {
+     "0.05": 1.8420113169217034,
+     "0.5": 2.494469637420064,
+     "0.95": 3.157090608792263
+    },
+    "seed": 20261134,
+    "standard_error": 0.013381833070061556,
+    "variance": 0.18337121926655295,
+    "variance_ci": [
+     0.17421319386744336,
+     0.1927869416594876
+    ],
+    "wall_time_s": 0.002298728097230196
+   },
+   "evaluations_total": 5696,
+   "fidelity": "closed-form",
+   "format": "orbitopt-uq-study-1.0",
+   "markdown": "## e15.ishigami \u2014 y at fidelity closed-form\n\nSpecification: x1 ~ U(0.75, 1.25) 1, x2 ~ U(0.375, 0.625) 1, x3 ~ U(-0.3125, -0.1875) 1. One seeded run (seed base 20261133): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 5696 model evaluations in 0.6 s.\n\n### Propagation: direct Monte Carlo against the metamodel\n\n| Estimator | mean | variance | s.e. of mean | CI 95% |\n|---|---|---|---|---|\n| direct (1024 evals) | 2.50495 | 0.183371 | 0.0134 | [2.47872, 2.53118] |\n| surrogate-accelerated (8192 rows) | 2.45786 | 0.18791 (param 0.18791 + surrogate 2.88406e-09) | 0.00479 | [2.44847, 2.46724] |\n\nThe metamodel's mean sits -0.0471 from the direct mean \u2014 3.5 direct standard errors (the direct mean itself is known to 0.0134). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.\n\n### Interval coverage, measured against the direct mean\n\n30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (2.50495 \u00b1 0.0134).\n\n| level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |\n|---|---|---|---|---|\n| 68% | 50% | 50% | 0.214 | 0.214 |\n| 95% | 90% | 90% | 0.214 | 0.214 |\n\n### Sensitivity: Sobol indices from Saltelli's design\n\n| input | first-order (model) | total (model) | first-order (metamodel) | total (metamodel) |\n|---|---|---|---|---|\n| x1 | 0.031 | 0.037 | 0.031 | 0.037 |\n| x2 | 1.121 | 0.965 | 1.121 | 0.965 |\n| x3 | 0.015 | 0.000 | 0.015 | 0.000 |\n\nModel ranking (total, most influential first): x2, x1, x3. Metamodel ranking: x2, x1, x3. Rank correlation 1.000; largest disagreement 0.000 (total), 0.000 (first-order). Intervals are a row-wise bootstrap at 95% in the JSON document.",
+   "model_id": "e15.ishigami",
+   "output": "y",
+   "schemaVersion": "1.0",
+   "seconds": {
+    "coverage_s": 0.22509989817626774,
+    "direct_s": 0.005881954915821552,
+    "fit_s": 0.2876312918961048,
+    "sobol_direct_s": 0.017584000015631318,
+    "sobol_surrogate_s": 0.029880013782531023,
+    "surrogate_s": 0.04914519190788269
+   },
+   "seed": 20261133,
+   "sensitivity": {
+    "agreement": {
+     "max_abs_first": 4.248231108863049e-06,
+     "max_abs_total": 3.1641562563133885e-07,
+     "same_ranking": true,
+     "spearman": 1.0
+    },
+    "direct": {
+     "evaluations": 2560,
+     "first": {
+      "x1": 0.030691723768418316,
+      "x2": 1.1209430994776413,
+      "x3": 0.014899103138746952
+     },
+     "first_ci": {
+      "x1": [
+       -0.13172166167047084,
+       0.20429073812297813
+      ],
+      "x2": [
+       0.42821542904055443,
+       1.9221572232546424
+      ],
+      "x3": [
+       -0.06055400595190997,
+       0.11563317940257607
+      ]
+     },
+     "level": 0.95,
+     "mean": 2.4382232819907133,
+     "n": 512,
+     "names": [
+      "x1",
+      "x2",
+      "x3"
+     ],
+     "ranking": [
+      "x2",
+      "x1",
+      "x3"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261137,
+     "total": {
+      "x1": 0.03729623503435739,
+      "x2": 0.9649301438983349,
+      "x3": 2.420109219545296e-07
+     },
+     "total_ci": {
+      "x1": [
+       0.03245680820299946,
+       0.04206302279365235
+      ],
+      "x2": [
+       0.9323216743631321,
+       1.0011408406313858
+      ],
+      "x3": [
+       2.1125191159260652e-07,
+       2.788684351785704e-07
+      ]
+     },
+     "variance": 0.17714621008961995
+    },
+    "surrogate": {
+     "evaluations": 2560,
+     "first": {
+      "x1": 0.030689784954045167,
+      "x2": 1.1209430275963244,
+      "x3": 0.014903351369855815
+     },
+     "first_ci": {
+      "x1": [
+       -0.13172511269430223,
+       0.20428646588270866
+      ],
+      "x2": [
+       0.42820497695230236,
+       1.9221630273963108
+      ],
+      "x3": [
+       -0.060548839700944726,
+       0.1156356473567315
+      ]
+     },
+     "level": 0.95,
+     "mean": 2.438223303175783,
+     "n": 512,
+     "names": [
+      "x1",
+      "x2",
+      "x3"
+     ],
+     "ranking": [
+      "x2",
+      "x1",
+      "x3"
+     ],
+     "sampler": "iid-inverse-cdf-saltelli",
+     "seed": 20261137,
+     "total": {
+      "x1": 0.03729655144998302,
+      "x2": 0.9649303952504403,
+      "x3": 2.3815781707392152e-07
+     },
+     "total_ci": {
+      "x1": [
+       0.03245712783141388,
+       0.04206384146798744
+      ],
+      "x2": [
+       0.9323219631559458,
+       1.0011408330825413
+      ],
+      "x3": [
+       2.0797204520457138e-07,
+       2.7415761934356605e-07
+      ]
+     },
+     "variance": 0.17714535136465814
+    }
+   },
+   "study_seconds": 0.617,
+   "surrogate": {
+    "design_points": 192,
+    "hyperparameters": {
+     "jitter": 1e-10,
+     "jitter_needed": false,
+     "kernel": "rbf",
+     "length_scale": [
+      4.974929662710998,
+      1.7477726341436588,
+      4.997713974313404
+     ],
+     "log_marginal_likelihood": 1138.6908975336785,
+     "mean": -1.4449744014143562,
+     "mean_variance": 6.417879877699764,
+     "n_points": 144,
+     "noise_std": 0.00010000000000000009,
+     "signal_std": 4.992079461118356,
+     "y_mean": 2.454183931462401,
+     "y_scale": 0.4399818837125818
+    },
+    "label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "source": {
+     "compute_kind": "flop_estimate",
+     "compute_magnitude": 2304.0,
+     "evaluations": 192,
+     "fidelity": "closed-form",
+     "model_id": "e15.ishigami",
+     "output": "y",
+     "sampler": "latin-hypercube",
+     "seed": 20261133,
+     "wall_time_s": 0.000285040820017457
+    }
+   },
+   "surrogate_propagation": {
+    "bias_in_reference_standard_errors": -3.518960787193814,
+    "bias_vs_direct": -0.04709014583432003,
+    "design_points": 192,
+    "reference_mean": 2.50494717423815,
+    "reference_standard_error": 0.013381833070061556,
+    "seed": 20261135,
+    "split": {
+     "mean": 2.45785702840383,
+     "mean_ci_95": [
+      2.4484700097931493,
+      2.467244047014511
+     ],
+     "mean_surrogate_std": 5.26865869731068e-05,
+     "n": 8192,
+     "parameter_variance": 0.18790966258516256,
+     "standard_error": 0.004789383215571542,
+     "surrogate_share": 1.534811689312286e-08,
+     "surrogate_variance": 2.8840595109692325e-09,
+     "total_variance": 0.18790966546922208
+    },
+    "surrogate_label": "gp(kernel=rbf, restarts=3, all fitted)",
+    "wall_time_s": 0.03533655405044556
+   },
+   "title": "Ishigami function with closed-form Sobol indices",
+   "uncertainty": {
+    "distributions": [
+     {
+      "kind": "uniform",
+      "lower_si": 0.75,
+      "mean_si": null,
+      "name": "x1",
+      "sd_si": null,
+      "unit": "1",
+      "upper_si": 1.25
+     },
+     {
+      "kind": "uniform",
+      "lower_si": 0.375,
+      "mean_si": null,
+      "name": "x2",
+      "sd_si": null,
+      "unit": "1",
+      "upper_si": 0.625
+     },
+     {
+      "kind": "uniform",
+      "lower_si": -0.3125,
+      "mean_si": null,
+      "name": "x3",
+      "sd_si": null,
+      "unit": "1",
+      "upper_si": -0.1875
+     }
+    ],
+    "integer": [
+     false,
+     false,
+     false
+    ],
+    "model_id": "e15.ishigami"
+   },
+   "unit": "1"
+  }
+ ]
+}
