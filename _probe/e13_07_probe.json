@@ -1,0 +1,361 @@
+{
+ "kind": "orbitopt.e13-07.gnc-independent-reflight.1.0",
+ "schema_version": "1.0",
+ "generated_utc": "2026-11-29T00:29:57Z",
+ "quick_layout": true,
+ "mission_id": "leo-rdv-001",
+ "guards": {
+  "frozen_e13_04_artifact_sha256": "85ea3d517ad9411f30d73d33e66346a46e07d3a6641fac8ce9df61bc2a162b99",
+  "mission_yaml_sha256": "507dad7a1bcbaf5ed8f551e54830c74191e2d1c35e088e9682fb7d8d76908d16",
+  "campaign_yaml_sha256": "3fbdaa237008c8312f81bb68c3930354f8ef1fdb3665fdef6ddd5bcbdf607be6",
+  "ground_plan_digest": "11cb8cd24bd8c96391576703000cf14b42cde2de5978d4b0d8631ea4a34e9bfb",
+  "budget_m_s": 25.0,
+  "tolerances": {
+   "max_position_error_m": 50.0,
+   "max_relative_speed_m_s": 0.2
+  },
+  "identity_vs_frozen": "exact on ok/failure_class/arrival/realized-dv (<=1e-6) for every re-flied sample",
+  "stress_definitions_modified": false
+ },
+ "ground_plan": {
+  "tof_s": 3416.666666666667,
+  "planned_total_m_s": 10.345425677045064
+ },
+ "environment": {
+  "python": "3.12.13",
+  "executable": "/u9/j7zang/e11env/bin/python",
+  "tudatpy": "unknown",
+  "independent_backend": true
+ },
+ "selection": {
+  "rule": "all failure samples (deterministic stride above 8 per class), deterministic-stride successes up to 16, plus the boundary sample of every live threshold (arrival gate, safety margin, fuel budget, per-class failure margin closest to zero), capped at 32 by priority [--limit 1 applied by priority]",
+  "source": "docs/benchmarks/e13_04_closed_loop_guidance.json closed_loop.per_sample",
+  "campaign_n": 264,
+  "successes": 258,
+  "failures": 6,
+  "failure_classes": {
+   "safety_violation": 6
+  },
+  "roles": {
+   "0/3": "failure:safety_violation"
+  },
+  "n": 1
+ },
+ "bands": {
+  "position_error_m": 100.0,
+  "relative_speed_m_s": 0.05,
+  "min_range_m": 100.0,
+  "passive_keep_out_margin_m": 400.0,
+  "realized_delta_v_m_s": 1e-06
+ },
+ "per_sample": [
+  {
+   "cluster": 0,
+   "index": 3,
+   "seed": 20000003,
+   "ok": false,
+   "failure_class": "safety_violation",
+   "reason": "passive release hold_point_coast: keep-out margin -449.586 m",
+   "identity_drift": [],
+   "grade": {
+    "failed_checks": [
+     "passive_hold_point_coast"
+    ],
+    "margins": {
+     "keep_out": 369.7186581551838,
+     "terminal_cone": 16.111693322418446,
+     "cross_track": 50.29666287043028,
+     "approach_speed": 2.1932452813873473
+    }
+   },
+   "verification": {
+    "status": {
+     "residual.numerical_error.replay_step_convergence": true,
+     "residual.numerical_error.replay_matches_recorded_truth": true,
+     "residual.model_error.reflight_vs_recorded_truth": true,
+     "residual.navigation_inconsistency.observation_nis": true,
+     "residual.navigation_inconsistency.estimate_nees": false,
+     "residual.optimizer_control_nonconvergence.convergence_assertion": true
+    },
+    "status_result": "failed",
+    "error_classes": {
+     "numerical_error": {
+      "result": "passed",
+      "checks": {
+       "numerical_error.replay_step_convergence": "passed",
+       "numerical_error.replay_matches_recorded_truth": "passed"
+      }
+     },
+     "model_error": {
+      "result": "passed",
+      "checks": {
+       "model_error.reflight_vs_recorded_truth": "passed"
+      }
+     },
+     "navigation_inconsistency": {
+      "result": "failed",
+      "checks": {
+       "navigation_inconsistency.observation_nis": "passed",
+       "navigation_inconsistency.estimate_nees": "failed"
+      }
+     },
+     "optimizer_control_nonconvergence": {
+      "result": "passed",
+      "checks": {
+       "optimizer_control_nonconvergence.execution_within_declared_bounds": "not_checked",
+       "optimizer_control_nonconvergence.convergence_assertion": "passed"
+      }
+     }
+    },
+    "binding": {
+     "policy": "E13-00",
+     "run_id": "cl-leo-rdv-001-20000000-0-3",
+     "run_digest": "4353ad82c9af4e1060bae012cf6ec948c7216887595f39f4becd2253e35b5c9c",
+     "plan_digest": null,
+     "artifact_sha256": "9ef4dab44c3f1fe2a992cd4a80e8c7f03a429d3f3ec37c43bc071de946d084d6",
+     "environment": "gnc-verify",
+     "environment_digest": "e5416dbb9dd162d42f8e08527ce77f67420c1e9025906938268c4837ef15d3bc",
+     "verification_digest": "330f605a5346fa9fcec66e1f25ff6d01b16aad9b2f4f84e331826a962f1f08da"
+    },
+    "numerical": {
+     "observed_order": null,
+     "at_float_floor": true,
+     "errors": [
+      {
+       "step_s": 283.84890153311005,
+       "max_position_error_m": 8.14404848958517e-08,
+       "max_velocity_error_m_s": 9.296886694246944e-11
+      },
+      {
+       "step_s": 141.92445076655503,
+       "max_position_error_m": 8.14404848958517e-08,
+       "max_velocity_error_m_s": 9.296886694246944e-11
+      },
+      {
+       "step_s": 70.96222538327751,
+       "max_position_error_m": 8.14404848958517e-08,
+       "max_velocity_error_m_s": 9.296886694246944e-11
+      }
+     ],
+     "reason": null
+    },
+    "model": {
+     "available": true,
+     "max_target_position_error_m": 0.3553523011929824,
+     "max_target_velocity_error_m_s": 0.017774833244126684,
+     "max_chaser_position_error_m": 0.35375429339724757,
+     "max_chaser_velocity_error_m_s": 0.017695248693476075,
+     "max_relative_position_error_m": 0.3527921384226207,
+     "max_relative_velocity_error_m_s": 0.035243979769277844,
+     "within_tolerance": true,
+     "tolerance": {
+      "position_m": 100.0,
+      "velocity_m_s": 0.05
+     }
+    },
+    "navigation": {
+     "gate_prob": 0.9995,
+     "observations": {
+      "scored": 202,
+      "gate_violations": 0,
+      "unscoreable": 0,
+      "max_nis": 19.937896891258255,
+      "mean_nis_per_dof": 0.9451988241270255
+     },
+     "estimates": {
+      "scored": 202,
+      "gate_violations": 149,
+      "unscoreable": 0,
+      "max_nis": 262.41807644658576,
+      "mean_nis_per_dof": 13.757244578614044
+     }
+    },
+    "control": {
+     "events": 403,
+     "execution_error_max_m_s": 0.18152880499846585,
+     "delta_v_realized_total_m_s": [
+      0.5984016482057206,
+      -1.0146378507866813,
+      -1.5507797637900729
+     ],
+     "settle_window_events": 6,
+     "settle_window_nonzero": 0,
+     "settled": true,
+     "declared_execution": null,
+     "convergence_assertion": true,
+     "convergence_assertion_reason": null,
+     "command_max_m_s": 5.734253269505649,
+     "margin": 8.0
+    },
+    "report_digest": "a259e4f3392f16b0b98d13ea5ad3a2cd89737c9b575c688b9a84cb7e3eef4d77"
+   },
+   "independent": {
+    "status": "checked",
+    "failure_class": "safety_violation",
+    "reason": "passive release hold_point_coast: keep-out margin -401.143 m",
+    "failed_checks": [
+     "passive_hold_point_coast"
+    ],
+    "passive": [
+     {
+      "kind": "no_burn_at_t0",
+      "release_epoch_s": 0.0,
+      "duration_s": 5400.0,
+      "min_range_m": 10028.801552113317,
+      "worst_epoch_s": 1040.0,
+      "worst_rel_lvlh_m": [
+       -10028.790834549678,
+       -13.37639595818564,
+       -6.003378550040907
+      ],
+      "keep_out_margin_m": 9528.801552113317,
+      "passed": true
+     },
+     {
+      "kind": "gate_abort_no_burn",
+      "release_epoch_s": 560.7466317451044,
+      "duration_s": 5400.0,
+      "min_range_m": 10027.675343290159,
+      "worst_epoch_s": 480.0,
+      "worst_rel_lvlh_m": [
+       -10027.673443399908,
+       -1.39468382557925,
+       -6.01313717423136
+      ],
+      "keep_out_margin_m": 9527.675343290159,
+      "passed": true
+     },
+     {
+      "kind": "hold_point_coast",
+      "release_epoch_s": 3977.4132984117714,
+      "duration_s": 5400.0,
+      "min_range_m": 98.85716854947307,
+      "worst_epoch_s": 3760.0,
+      "worst_rel_lvlh_m": [
+       55.10770098465908,
+       78.08840301705291,
+       -25.260292556711402
+      ],
+      "keep_out_margin_m": -401.14283145052696,
+      "passed": false
+     }
+    ],
+    "main_passive": [
+     {
+      "kind": "no_burn_at_t0",
+      "release_epoch_s": 0.0,
+      "duration_s": 5400.0,
+      "min_range_m": 10028.799546279852,
+      "worst_epoch_s": 1040.0,
+      "worst_rel_lvlh_m": [
+       -10028.78882875861,
+       -13.376366131416034,
+       -6.003370599667505
+      ],
+      "keep_out_margin_m": 9528.799546279852,
+      "passed": true
+     },
+     {
+      "kind": "gate_abort_no_burn",
+      "release_epoch_s": 560.7466317451044,
+      "duration_s": 5400.0,
+      "min_range_m": 10028.81751177819,
+      "worst_epoch_s": 480.0,
+      "worst_rel_lvlh_m": [
+       -10028.815664971899,
+       -0.9270866580377515,
+       -6.015236778167036
+      ],
+      "keep_out_margin_m": 9528.81751177819,
+      "passed": true
+     },
+     {
+      "kind": "hold_point_coast",
+      "release_epoch_s": 3977.4132984117714,
+      "duration_s": 5400.0,
+      "min_range_m": 50.414481020864585,
+      "worst_epoch_s": 3565.0,
+      "worst_rel_lvlh_m": [
+       6.079132391141819,
+       45.07993646874115,
+       -21.7362226237299
+      ],
+      "keep_out_margin_m": -449.58551897913543,
+      "passed": false
+     }
+    ],
+    "residuals_m_or_m_s": {
+     "position_error_m": 0.14083680313359537,
+     "relative_speed_m_s": 0.0006384204538936733,
+     "min_range_m": 0.05011151424116633,
+     "realized_delta_v_m_s": 0.0,
+     "passive_keep_out_margin_m": 48.442687528608474
+    },
+    "bands": {
+     "position_error_m": 100.0,
+     "relative_speed_m_s": 0.05,
+     "min_range_m": 100.0,
+     "passive_keep_out_margin_m": 400.0,
+     "realized_delta_v_m_s": 1e-06
+    },
+    "band_violations": [],
+    "verdict_flip": false
+   },
+   "wall_s": 30.2
+  }
+ ],
+ "aggregate": {
+  "n": 1,
+  "checked": 1,
+  "verdict_flips": 0,
+  "flipped_samples": [],
+  "band_violations": [],
+  "max_residuals": {
+   "position_error_m": 0.14083680313359537,
+   "relative_speed_m_s": 0.0006384204538936733,
+   "min_range_m": 0.05011151424116633,
+   "passive_keep_out_margin_m": 48.442687528608474,
+   "realized_delta_v_m_s": 0.0
+  },
+  "reflight_within_tolerance": {
+   "passed": 1,
+   "failed": 0,
+   "tolerance": {
+    "position_m": 100.0,
+    "velocity_m_s": 0.05
+   }
+  }
+ },
+ "classification": {
+  "label": "Closed-Loop Guidance Characterization",
+  "independent_reflight": "checked",
+  "coverage": "partial",
+  "wording_rule": "this campaign may be reported as Closed-Loop Guidance Characterization; the wording Independently Verified Closed-Loop Guidance Characterization is earned only when the independent re-flight is CHECKED, covers every failure sample, and no sample flips verdict or exceeds a band. It says the EVIDENCE is independent, not that the design is robust or safe"
+ },
+ "coverage": {
+  "statement": "1/264 closed-loop samples re-flown independently; failures 1/6 (sampled), successes 0/258 (sampled by rule -- NOT every success was re-flown, unlike E12-10, because the campaign holds 258 successes and the rule caps success coverage at 16)",
+  "failure_classes": {
+   "planning_infeasible": {
+    "campaign": 0,
+    "reflied": 0
+   },
+   "safety_violation": {
+    "campaign": 6,
+    "reflied": 1
+   },
+   "fuel_over_budget": {
+    "campaign": 0,
+    "reflied": 0
+   },
+   "arrival_accuracy": {
+    "campaign": 0,
+    "reflied": 0
+   },
+   "other": {
+    "campaign": 0,
+    "reflied": 0
+   }
+  },
+  "planning_infeasible_note": "a planning_infeasible sample has no trajectory and no run log; it is recorded, not re-flown"
+ }
+}

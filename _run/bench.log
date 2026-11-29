@@ -1,0 +1,36 @@
+independent re-flight: 24 of 264 closed-loop samples, 16 jobs ...
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+/u9/j7zang/e11env/lib/python3.12/site-packages/tudatpy/numerical_simulation/__init__.py:3: FutureWarning: tudatpy.numerical_simulation is deprecated as of v1.0 (see https://docs.tudat.space/en/latest/user-guide/project-updates/migration-guide.html). Use tudatpy.dynamics and/or tudatpy.estimation.
+  warnings.warn(
+  done in 58s
+wrote docs/benchmarks/e13_07_gnc_independent_reflight.json: checked, 0 verdict flips, 0 band violations, label 'Independently Verified Closed-Loop Guidance Characterization'
+EXIT=0
