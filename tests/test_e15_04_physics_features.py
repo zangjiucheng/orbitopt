@@ -70,9 +70,9 @@ def _as_mappings(names: Sequence[str], rows: np.ndarray) -> list[dict]:
 # ------------------------------------------------------------------ the registry and what it documents
 
 def test_every_e15_case_registers_features_for_one_of_its_own_outputs():
-    assert list_feature_sets() == tuple(sorted(CASES))
-    assert set(FEATURE_SETS) == set(CASES)
-    for model_id in CASES:
+    assert set(CASES) <= set(FEATURE_SETS)  # the starter cases, and any case later campaigns add
+    assert set(FEATURE_SETS) == set(list_feature_sets())
+    for model_id in FEATURE_SETS:
         features, contract = feature_set(model_id), sci.case(model_id).contract
         assert features.model_id == model_id
         assert features.output in {field.name for field in contract.outputs}

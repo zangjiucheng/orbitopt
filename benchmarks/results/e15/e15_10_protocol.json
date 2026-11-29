@@ -1,0 +1,89 @@
+{
+  "format": "orbitopt-e15-10-protocol-1.0",
+  "protocol_id": "e15-10/v1",
+  "status": "frozen",
+  "frozen_utc": "2026-11-29T00:00:00Z",
+  "task": "OpenProject #465 — E15-10 Benchmark & Ablation Campaign",
+  "research_question": "When a single science simulation costs far more than an LLM call, does LLM-assisted optimisation reduce the number of real (top-rung) simulation evaluations needed to reach a given accuracy?",
+  "hypotheses": {
+    "H1": "LLM-assisted active learning buys a given regret with fewer real evaluations than the same campaign without the LLM.",
+    "H2": "Multi-fidelity spending buys more regret reduction per flop than single-fidelity BO on the same ladder.",
+    "H3": "Physics features improve the surrogate a campaign is fitted with, at the campaign's own sample sizes.",
+    "H0": "The null is accepted by default: a comparison is credited only when its pre-registered test rejects at the pre-registered alpha."
+  },
+  "expensive_evaluation_regime": {
+    "why_expensive": "each top-rung evaluation is a 512-cell finite-difference solve measured at 4104 flop_estimate (measured by measure_ladder, repeats=3), ~30x the coarse rung; the LLM alternative costs fractions of a US cent per call at the protocol prices",
+    "sim_cost_currency": "flop_estimate as measured by the contract's own cost accounting; LLM cost in USD at the peak list prices pinned in benchmarks/e14_llm.py; latency in wall-clock seconds around each provider call",
+    "llm_cost_currency": "USD at deepseek-flash peak prices, worst-case reservation before the call and settled usage after (benchmarks/e14_llm.py Ledger)"
+  },
+  "case": {
+    "model_id": "e15.heat-1d-phase",
+    "output": "T_mid",
+    "window_fraction": 0.25,
+    "ladder": ["fdm-coarse", "fdm-mid", "fdm-fine"],
+    "truth": "closed form in orbitopt.science.cases.heat_phase.analytic",
+    "optimum_inputs": {"k": 12.5, "q0": 750.0, "a": 0.625, "phi": 0.75},
+    "regret_definition": "truth at the arm's best top-rung OBSERVATION minus the analytic optimum at the declared inputs; never a surrogate mean (the E15 discipline)",
+    "target_regret_K": 0.5,
+    "hit_definition": "regret <= 0.5 K, about 0.15% of the 331 K optimum and roughly pure-BO mean regret at 30 evaluations in the E15-08 report"
+  },
+  "arms": {
+    "fixed-doe": "evaluate the whole shared master LHS at the top rung and recommend its best observation; no loop, exactly E real evaluations",
+    "pure-bo": "run_bo(multi_fidelity=False): textbook EI at the top rung only, initial 4 points from the shared master",
+    "mf-bo": "run_bo(multi_fidelity=True): E15-06 arm — co-kriging of the ladder, least-weighted-spent affordable rung, EI on the chain's top-rung posterior minus 1.0 latent std, initial 10/6/4 nested rows",
+    "al": "run_autonomous on the top rung only with objective_credit=False: the campaign scores every candidate by sqrt(EIG)/cost^0.5 only — pure active learning, the loop never credits improvement",
+    "llm-al": "al plus the LLM proposer behind the adaptive hook (deepseek-flash): invoked only when the loop has stalled, at most 4 calls per cell; proposed points join the candidate pool and win only by the same score",
+    "al-physics": "al with the physics feature set registered for the case (closed-form T_mid columns): the GP is fitted and scored in feature coordinates, the same rows and the same loop"
+  },
+  "shared_controls": {
+    "master_design": "one seeded LHS of max(E, 10) rows per (case, budget, seed); ladder rungs take leading prefixes (sample_ladder), so every arm's top-rung initial rows are the fixed DoE's rows",
+    "budget": "E measured top-rung costs (E15-08 equal-real-evaluation rule); every arm's spend is capped at it, adaptive arms may stop below it",
+    "budgets_top_rung_equivalents": [10, 15, 30],
+    "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "stop_policy": {"tolerance": 0.001, "patience": 8, "uncertainty_threshold": 0.02, "max_steps": 128},
+    "gp_restarts": 1,
+    "candidates_per_step": 32,
+    "probe_points": 96,
+    "cost_power": 0.5,
+    "info_weight": 1.0,
+    "llm_adaptive_hook": {"invoke_when": "stalled >= 2 top-rung purchases without a tolerance-scale improvement", "retry_every": 2, "max_calls_per_cell": 4, "proposals_per_call_max": 4, "model": "deepseek-flash", "temperature": 0.0, "max_tokens": 400}
+  },
+  "metrics": {
+    "primary": "real_evaluations — count of top-rung evaluations the cell actually made (the research question's quantity)",
+    "secondary_order": ["regret", "hit (regret <= target)", "flops_spent", "wall_s (campaign wall clock, LLM latency included)", "llm_calls", "llm_cost_usd (priced usage, peak list prices)"],
+    "reported_per": "case x budget x arm x seed, then arm summaries per budget; never pooled across budgets into one headline number"
+  },
+  "comparisons": [
+    {"treatment": "llm-al", "baseline": "al", "contribution": "LLM assistance", "primary": true},
+    {"treatment": "al-physics", "baseline": "al", "contribution": "physics features", "primary": true},
+    {"treatment": "mf-bo", "baseline": "pure-bo", "contribution": "multi-fidelity", "primary": true},
+    {"treatment": "pure-bo", "baseline": "fixed-doe", "contribution": "Bayesian optimisation over a fixed design", "primary": false},
+    {"treatment": "al", "baseline": "pure-bo", "contribution": "active learning vs improvement-driven BO", "primary": false},
+    {"treatment": "llm-al", "baseline": "pure-bo", "contribution": "LLM-assisted AL vs the strongest non-LLM optimiser", "primary": false}
+  ],
+  "statistics": {
+    "protocol": "e14c-08/v4 — one statistic answers about one declared sample set",
+    "test": "one exact one-sided Wilcoxon signed-rank per (comparison, budget, metric) over the declared seed set, diff = baseline - treatment (positive favours the treatment); n_nonzero < 6 => p = 1.0, never imputed",
+    "multiplicity": "Holm adjustment within (budget, metric) over the comparisons tested there; the primary endpoint gets its own family",
+    "interval": "paired bootstrap on the median difference, 10000 resamples, seed 1410, two-sided 95%",
+    "hit_rate": "reported per arm with a Clopper-Pearson interval; the paired hit comparison is the exact sign count, no pooled proportion test",
+    "pooling": "cases and budgets are never spliced into a headline number; a verdict is stated per (comparison, budget) on the primary endpoint, with the secondary endpoints beside it",
+    "alpha": 0.05,
+    "negative_results": "a comparison that fails to reject is reported as a tie with its interval, not dropped"
+  },
+  "llm_group_gate": {
+    "rule": "the acceptance names it: the LLM group runs only after the user confirms the cost ceiling. Until then the campaign runs every non-LLM arm and records the LLM arm as not_run with a measured cost estimate.",
+    "estimate_mode": "benchmarks/bench_e15_10_campaign.py --estimate builds the exact prompt of every scheduled LLM call, measures its wire characters through the provider's own request builder, and prices it under the reservation rule (one token per two characters at the cache-miss price + max_tokens at the output price)",
+    "ceiling_required": ["LLM_CAMPAIGN_MAX_CALLS", "LLM_CAMPAIGN_MAX_USD"],
+    "provider": "LLM_KIND=deepseek LLM_MODEL=deepseek-flash (the task names deepseek-flash; the E14C-03 adaptive hook calls it only at stall)",
+    "proposed_ceiling": {"max_calls": 130, "max_usd": 1.5, "basis": "10 seeds x 3 budgets x <=4 stall-triggered calls = 120 scheduled worst case, +10 headroom; worst-case reservation per call ~0.0085 USD at the pinned peak prices gives < $1.05, the ceiling rounds up with margin"},
+    "hard_stop": "benchmarks/e14_llm.py Ledger: reserve-before-call worst-case accounting in llm_ledger.jsonl, a refused call raises CampaignHardStop and the shard is resumable from its cassettes"
+  },
+  "decision_rule": "the research question is answered by the llm-al vs al row on the primary endpoint at each budget: fewer real evaluations at a matched or better regret, significant under Holm within the budget, supports H1; failure to reject at every budget is a negative result and is reported in full",
+  "deviations": [
+    "the task's multi-fidelity arm is realised as the E15-06 co-kriging arm (run_bo multi_fidelity=True) rather than an MF variant of the AL arm, so the MF ablation is a clean single-factor swap against pure-bo",
+    "physics features enter at campaign level as the fitted surrogate's coordinates (featurized GP in the same loop), which is where the campaign can consume them; the E15-04 fit-quality comparison remains the fine-grained instrument",
+    "E14C-03 adaptive invocation is realised as the stall-triggered hook (call when the loop is stuck, capped per cell), the same semantics the E15-08 page describes as the hook to add",
+    "one case, not several: the ladder case with an independent analytic truth and a registered feature set is the only contract that supports all six arms; per-protocol a single case is a single sample set and its verdicts stay local to it"
+  ]
+}
