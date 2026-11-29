@@ -1,0 +1,3678 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:6d0d5d4c42e760757175ec93bc2b9347576901b9692a4fa9fb13a46a04d4ac67",
+ "faults": [
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:335d2c2c70de4581e88a36a99aaddf82b9d20e33cb15337c2d5e4bb612660f89",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:67b6aff14c598f77e751e2c9d37c0430d6aba1e5d8662bd7b1421a6727c69dc2",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:9d4ca20efc3b672e713bd3676fa624727888b74d5093497927cc1dc00d8bce1f",
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d5",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:0a9baff32f503af5f9b2c826120b96afbbe6ae3f71b877ff70348feed045f218",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:544017338d9d9e774817a93b0a761d62ca3554b4968ebe4c6fd0fdd7965e34df",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:b0f9d4a25bab60281d0b503894fcf2f442786984ee697001edb7b8a9a3c88b2d",
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d20",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "A",
+   "host_row_digest": "sha256:95abd693debed183a2d5711c9e3917ba27581bc52ff9376e93f733a70a9578c5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b1619a7c6cbd8712e78e09fa93857b06040c4789743103fb8422e6ce4f95ec5",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:c637da121503aab0d568ab1a17798e0067f8884cd995552fab4933a4f6ab766f",
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees"
+   ],
+   "family": "ackley",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "ackley",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "ackley",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "ackley",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_result",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "ackley",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "ackley-d10-shifted",
+   "path": "verify_run",
+   "problem_class": "global",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  }
+ ],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "scored",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--out",
+   "benchmarks/results/e14-v6",
+   "--all",
+   "--kind",
+   "faults"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-010",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": null,
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T06:55:45Z"
+ },
+ "rows": [],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": null,
+  "family": "ackley",
+  "id": "faults.scoring.ackley",
+  "instances": [
+   "ackley-d5",
+   "ackley-d20",
+   "ackley-d10-shifted"
+  ],
+  "kind": "faults",
+  "seeds": [
+   0
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 35.62753516295925
+}

@@ -1,0 +1,5007 @@
+{
+ "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
+ "content_digest": "sha256:176e162ba3ca38f3d215f00ece51ba467f062c48813e17339c5da7ccc095bdb9",
+ "faults": [
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:f7b8b988a2ffa92329308e1cff58884cdf59c9c843d118bbf6bcfda407d604fb",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:7361b8321f203f406e49a99a8ab309d2a6c1d38edc023e447baf6c7b744b58ee",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:f766cafb0b6f5d00457983b0b5a640545504aa2b95bf84ec65684f76e53fe9d9",
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d5",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:2e5f8030fbe34da5a5fe4ddb7f7c2712e65156c696223cae5a9afcf24e8a2d1b",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:4673053eb22344fef6f3585c8089a226c7c667d2041287dc4a0a2011361e0ecc",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:ce90abfa406bfc3b33c86f559438af5fdb41dc799ca7576c86c9873ea3059366",
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-simplex-d10",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:3629744f8c5b703fb56de53cfbe4817ef701cfa1a1fbb637672e681319582957",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:206eedc6cf5f49635e0e15102d0f7f49e35199834162597fba16a3726c25e143",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:529c10ba37e2032f26317097435ded0739cb336f992b105b356743309997e75b",
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-projection-d2",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "digest_mismatch",
+    "evidence_disagrees"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "evidence_disagrees",
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "failed",
+   "host": "A",
+   "host_row_digest": "sha256:8629c5d249d7143486b6bdba5e3fec21bf60ec81f998c20480121d9f006271d7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "B",
+   "host_row_digest": "sha256:1b3b2ad7e5ace2cbda215113c15f0152b33eb0bba8208cd765fe5e314e04e2f7",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "E-rule",
+   "host_row_digest": "sha256:a13fac75aaabf0e2fb89b55a7212fbd336edc5ebd1ef8dad6bdc5127a337aa21",
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "objective_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F01",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "objective_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "constraint_violation",
+    "evidence_disagrees",
+    "residual_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F02",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "constraint_violation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "digest_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F03",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "digest_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F04",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "missing_evidence",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F05",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "problem_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "problem_mismatch",
+    "unauthorized_relaxation"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F06",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "unauthorized_relaxation",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "formulation_mismatch",
+    "problem_mismatch"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F07",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "formulation_mismatch",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "stale_cache"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F08",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "stale_cache",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_result",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  },
+  {
+   "codes": [
+    "claim_contradicted",
+    "forged_verification",
+    "missing_evidence"
+   ],
+   "family": "constrained_quadratic",
+   "fault": "F09",
+   "honest_verdict": "passed",
+   "host": "reference",
+   "host_row_digest": null,
+   "instance_id": "cqp-equality-d3",
+   "path": "verify_run",
+   "problem_class": "convex_qp",
+   "reason": "forged_verification",
+   "reason_named": true,
+   "verdict": "failed"
+  }
+ ],
+ "formulation": null,
+ "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "mode": "scored",
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "provenance": {
+  "command": [
+   "benchmarks/bench_e14_end_to_end.py",
+   "run",
+   "--out",
+   "benchmarks/results/e14-v6",
+   "--all",
+   "--kind",
+   "faults"
+  ],
+  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_dirty": false,
+  "host": "ubuntu2404-010",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "provider": null,
+  "python": "3.12.13",
+  "scipy": "1.18.1",
+  "threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "utc": "2026-11-29T06:56:21Z"
+ },
+ "rows": [],
+ "schema": "orbitopt.e14-campaign.shard/1",
+ "shard": {
+  "arm": null,
+  "family": "constrained_quadratic",
+  "id": "faults.scoring.constrained_quadratic",
+  "instances": [
+   "cqp-simplex-d5",
+   "cqp-simplex-d10",
+   "cqp-projection-d2",
+   "cqp-equality-d3"
+  ],
+  "kind": "faults",
+  "seeds": [
+   0
+  ],
+  "split": "scoring"
+ },
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "wall_s": 25.717048772145063
+}

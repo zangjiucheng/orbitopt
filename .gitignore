@@ -27,3 +27,4 @@ docs/.bundle/
 /.translation-data/
 /.translation-cache/
 e1102-full-cache.json
+benchmarks/results/e14-v6/runs/
