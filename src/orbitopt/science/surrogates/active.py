@@ -44,7 +44,8 @@ truth. The autonomous arm may stop *early* — budget, convergence or uncertaint
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from time import perf_counter
 from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
@@ -216,6 +217,10 @@ class DecisionRecord:
     the rung that was bought, and ``score`` their weighted combination divided
     by ``rung_cost ** cost_power``. ``rationale`` states the same in one
     sentence; the numbers are the record, the sentence is for the reader.
+    ``source`` is ``"pool"`` when the bought point came from the seeded
+    candidate pool and ``"proposed"`` when it came from a proposer hook that
+    step — the ledger still decided, the field only says where the winner was
+    born.
     """
 
     step: int
@@ -233,6 +238,7 @@ class DecisionRecord:
     incumbent_after: float
     posterior_std_max: float
     rationale: str
+    source: str = "pool"
 
     def to_dict(self) -> dict:
         return {"step": int(self.step), "inputs_si": [float(v) for v in self.inputs_si], "fidelity": self.fidelity,
@@ -242,14 +248,19 @@ class DecisionRecord:
                 "rung_cost": float(self.rung_cost), "compute_magnitude": float(self.compute_magnitude),
                 "wall_s": float(self.wall_s), "spent_after": float(self.spent_after),
                 "incumbent_after": float(self.incumbent_after), "posterior_std_max": float(self.posterior_std_max),
-                "rationale": self.rationale}
+                "rationale": self.rationale, "source": self.source}
 
 
 def _rationale(improvement: float, information: float, information_std: float, info_weight: float,
-               combined: float, rung_cost: float, cost_power: float, level: str, top_rung: bool) -> str:
+               combined: float, rung_cost: float, cost_power: float, level: str, top_rung: bool,
+               objective_credit: bool = True) -> str:
     """One honest sentence: the two terms, the cost division, and what decided the rung."""
-    credit = "EI credited (this rung can move the recommendation)" if top_rung \
-        else "no EI credit (only a top-rung observation moves the recommendation)"
+    if not top_rung:
+        credit = "no EI credit (only a top-rung observation moves the recommendation)"
+    elif not objective_credit:
+        credit = "no objective credit (an active-learning campaign buys information, not improvement)"
+    else:
+        credit = "EI credited (this rung can move the recommendation)"
     return (f"{credit}: EI {improvement:.4g} + {info_weight:g} * sqrt(EIG {information:.4g}) = {combined:.4g}, "
             f"divided by cost {rung_cost:.0f}^{cost_power:g}; this (rung, point) led the candidate pool at "
             f"this step, so the rung and the point were chosen together rather than in two passes")
@@ -331,6 +342,11 @@ class AutonomousCampaign:
     stop: StopDecision
     recommendation: Mapping[str, Any]
     data_scale: float
+    llm_calls: int = 0
+    llm_proposals: int = 0
+    llm_wins: int = 0
+    llm_failures: int = 0
+    llm_wall_s: float = 0.0
 
     @property
     def best_value(self) -> float:
@@ -354,7 +370,10 @@ class AutonomousCampaign:
                 "decisions": [d.to_dict() for d in self.decisions],
                 "evaluations_by_level": {k: int(v) for k, v in self.evaluations_by_level.items()},
                 "policy": dict(self.policy), "stop": self.stop.to_dict(),
-                "recommendation": dict(self.recommendation), "data_scale": float(self.data_scale)}
+                "recommendation": dict(self.recommendation), "data_scale": float(self.data_scale),
+                "llm_calls": int(self.llm_calls), "llm_proposals": int(self.llm_proposals),
+                "llm_wins": int(self.llm_wins), "llm_failures": int(self.llm_failures),
+                "llm_wall_s": float(self.llm_wall_s)}
 
     def markdown(self) -> str:
         """The decision log as a report table, plus the stop verdict and the recommendation."""
@@ -398,7 +417,12 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
                    level_cost: Mapping[str, float], *, stop: StopPolicy | None = None, seed: int = 0,
                    output: str | None = None, candidates: int = 64, probe_points: int = 128,
                    info_weight: float = 1.0, cost_power: float = 0.5, restarts: int = 2,
-                   design_points: int | None = None) -> AutonomousCampaign:
+                   design_points: int | None = None, objective_credit: bool = True,
+                   featurizer: "PhysicsFeatureSet | None" = None,
+                   proposer: Callable[[Mapping[str, Any]], Sequence[Mapping[str, float]] | None]
+                   | None = None,
+                   propose_after: int = 2, propose_every: int = 2,
+                   propose_cap: int = 8) -> AutonomousCampaign:
     """Run the autonomous campaign: decide, record, buy, repeat, until a stop criterion says enough.
 
     ``initial`` names the nested leading rows per rung the campaign starts with
@@ -420,6 +444,26 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
     the plain GP's exact EI and exact EIG. A campaign that cannot name a single
     affordable rung after the initial design still completes: zero decisions,
     a stop record, and a recommendation from its initial data.
+
+    Three switches let the campaign stand in for neighbouring strategies, each
+    one factor at a time (the E15-10 ablations). ``objective_credit=False``
+    turns the campaign into pure active learning: EI is never added to the
+    score, every purchase is bought for ``info_weight * sqrt(EIG) / cost **
+    cost_power`` alone, and the record says so. ``featurizer`` (single-rung
+    only, identity response only) fits and scores the GP in a registered
+    physics feature set's coordinates: the ledger still holds raw rows, the
+    surrogate never sees them, and the frozen feature window makes every
+    step's normalisation identical to the fit's. ``proposer`` is the E14C-03
+    adaptive hook: a callable taking the campaign's state (incumbent, stall
+    count, posterior std, spent, window, recent observations) and returning
+    extra candidate points; it is invoked only once the loop has stalled for
+    ``propose_after`` top-rung purchases, retried no sooner than every
+    ``propose_every`` steps, and at most ``propose_cap`` times per campaign.
+    A proposed point joins the pool but wins only by the same score as every
+    pool row — an assistant may suggest, it never buys. Provider errors are
+    counted (``llm_failures``) and never kill a campaign; the proposer is
+    timed into ``llm_wall_s``, and calls, proposals and wins are tallied on
+    the campaign.
     """
     policy = StopPolicy() if stop is None else stop
     model = experiment.contract
@@ -448,6 +492,42 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
     cheapest = min(float(level_cost[level]) for level in levels)
 
     single = len(levels) == 1
+    if featurizer is not None:
+        from ..physics_features.base import IDENTITY_RESPONSE, feature_window
+        if not single:
+            raise SurrogateError("a featurized campaign is single-rung: the co-kriging latents are fitted on raw "
+                                 "design rows")
+        if featurizer.response is not IDENTITY_RESPONSE:
+            raise SurrogateError("a featurized campaign requires the identity response, so EI, EIG and the decision "
+                                 "record stay in the contract's output units")
+        if featurizer.model_id != model.model_id or featurizer.output != output:
+            raise SurrogateError(f"the feature set is for {featurizer.model_id} output {featurizer.output!r}, the "
+                                 f"campaign is {model.model_id} output {output!r}")
+        feature_box = feature_window(featurizer, window, np.array(ledgers[top].x_si, dtype=float))
+
+        def score_rows(rows_si: np.ndarray) -> np.ndarray:
+            return feature_box.normalize(featurizer.design_matrix(np.atleast_2d(rows_si), window.names))
+
+        probe_score = score_rows(window.denormalize(probe))
+    else:
+        feature_box = None
+        score_rows = window.normalize
+        probe_score = probe
+
+    def fit_dataset(ledger: _Ledger) -> SurrogateDataset:
+        """The ledger's rows in the coordinates the surrogate is fitted on."""
+        dataset = ledger.dataset()
+        if featurizer is None:
+            return dataset
+        rows = np.array(ledger.x_si, dtype=float)
+        return replace(dataset, window=feature_box, x_si=score_rows(rows),
+                       y=featurizer.targets(rows, np.asarray(ledger.y, dtype=float), window.names))
+
+    history: list[dict[str, Any]] = [{"inputs": [float(v) for v in x], "value": float(v), "fidelity": top}
+                                     for x, v in zip(ledgers[top].x_si, ledgers[top].y)]
+    llm_calls = llm_proposals = llm_wins = llm_failures = 0
+    llm_wall = 0.0
+    last_proposal: int | None = None
     latent_fits: list[GaussianProcessFit | None] = [None] * len(levels)
     link_rhos: dict[int, float] = {}
 
@@ -457,7 +537,7 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
             link_rhos.pop(index, None)
 
     def ensure_fits() -> None:
-        datasets = [ledgers[level].dataset() for level in levels]
+        datasets = [fit_dataset(ledgers[level]) for level in levels]
         for position in range(len(levels)):
             if latent_fits[position] is not None:
                 continue
@@ -500,8 +580,8 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
     def posterior_std_max() -> float:
         ensure_fits()
         if single:
-            return float(np.max(latent_fits[0].predict(probe).latent_std))
-        return float(np.max(latent_chain().predict(probe).prediction(top).latent_std))
+            return float(np.max(latent_fits[0].predict(probe_score).latent_std))
+        return float(np.max(latent_chain().predict(probe_score).prediction(top).latent_std))
 
     decisions: list[DecisionRecord] = []
     stalled = 0
@@ -510,33 +590,64 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
                                                  "cheapest_rung_cost": float(cheapest)})
     while True:
         step += 1
+        std_max = posterior_std_max()
         decision = policy.decide(spent=spent, budget=float(budget), cheapest_cost=cheapest, step=step,
-                                 stalled=stalled, posterior_std_max=posterior_std_max(), scale=data_scale)
+                                 stalled=stalled, posterior_std_max=std_max, scale=data_scale)
         if decision is not None:
             stop_decision = decision
             break
         pool_si = _coerce(window, model, window.denormalize(
             LatinHypercube(d=window.dimension, seed=int(seed) * 10007 + step).random(int(candidates))))
-        pool_unit = window.normalize(pool_si)
+        pool_base = int(pool_si.shape[0])
+        if (proposer is not None and llm_calls < int(propose_cap) and stalled >= int(propose_after)
+                and (last_proposal is None or step - int(last_proposal) >= int(propose_every))):
+            last_proposal = step
+            state = {"step": int(step), "incumbent": float(incumbent), "stalled": int(stalled),
+                     "posterior_std_max": float(std_max), "data_scale": float(data_scale),
+                     "budget": float(budget), "spent": float(spent),
+                     "level_cost": {level: float(level_cost[level]) for level in levels},
+                     "model_id": model.model_id, "output": output,
+                     "window": {"names": list(window.names), "lower_si": list(window.lower_si),
+                                "upper_si": list(window.upper_si), "unit": list(window.unit)},
+                     "observations": list(history[-64:])}
+            clock = perf_counter()
+            try:
+                offered = proposer(state)
+            except Exception:
+                offered = None
+                llm_failures += 1
+            llm_wall += perf_counter() - clock
+            llm_calls += 1
+            rows = []
+            for item in offered or ():
+                try:
+                    rows.append([float(item[name]) for name in window.names])
+                except (KeyError, TypeError, ValueError):
+                    continue
+            if rows:
+                extra = _coerce(window, model, np.array(rows, dtype=float))
+                pool_si = np.vstack([pool_si, extra])
+                llm_proposals += int(extra.shape[0])
+        pool_unit = score_rows(pool_si)
         predicted = top_prediction(pool_unit)
         improvement = expected_improvement(predicted.mean, predicted.std, incumbent)
         if single:
-            gains = {top: expected_information_gain(latent_fits[0], probe, pool_unit)}
+            gains = {top: expected_information_gain(latent_fits[0], probe_score, pool_unit)}
         else:
-            gains = _coordinated_gain(latent_chain(), probe, pool_unit)
+            gains = _coordinated_gain(latent_chain(), probe_score, pool_unit)
         best: tuple[int, int, float, float, float] | None = None
         for rung, level in enumerate(levels):
             price = float(level_cost[level])
             if price > budget - spent + 1e-12:
                 continue
             combined = float(info_weight) * np.sqrt(np.maximum(gains[level], 0.0))
-            if rung == len(levels) - 1:
+            if rung == len(levels) - 1 and objective_credit:
                 combined = combined + improvement
             score = combined / price ** float(cost_power)
             position = int(np.argmax(score))
             if best is None or float(score[position]) > best[0]:
                 best = (float(score[position]), position, rung,
-                        float(improvement[position]) if rung == len(levels) - 1 else 0.0,
+                        float(improvement[position]) if rung == len(levels) - 1 and objective_credit else 0.0,
                         float(gains[level][position]))
         if best is None:
             stop_decision = StopDecision(STOP_BUDGET, step, {"spent": float(spent), "budget": float(budget),
@@ -546,13 +657,17 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
         level = levels[rung]
         price = float(level_cost[level])
         given = {name: float(pool_si[position, column]) for column, name in enumerate(window.names)}
+        source = "proposed" if position >= pool_base else "pool"
         evaluation, seconds = timed(lambda: experiment.evaluate(dict(given), level))
         value = float(evaluation.outputs[output])
         spent += ledgers[level].record(pool_si[position], value, seconds, evaluation)
+        history.append({"inputs": [float(v) for v in pool_si[position]], "value": float(value), "fidelity": level})
         invalidate_from(rung)
         if level == top:
             stalled = 0 if value < incumbent - policy.tolerance * data_scale else stalled + 1
             incumbent = min(incumbent, value)
+        if source == "proposed":
+            llm_wins += 1
         information_std = math.sqrt(max(information_at, 0.0))
         combined = improvement_at + float(info_weight) * information_std
         score = combined / price ** float(cost_power)
@@ -563,7 +678,8 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
             information_std=information_std, score=score, incumbent_after=incumbent,
             posterior_std_max=posterior_std_max(),
             rationale=_rationale(improvement_at, information_at, information_std, float(info_weight), combined,
-                                 price, float(cost_power), level, level == top)))
+                                 price, float(cost_power), level, level == top, bool(objective_credit)),
+            source=source))
 
     position, value = ledgers[top].best
     recommendation = {"inputs_si": [float(v) for v in ledgers[top].x_si[position]],
@@ -576,8 +692,15 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
         policy={"tolerance": policy.tolerance, "patience": int(policy.patience),
                 "uncertainty_threshold": policy.uncertainty_threshold, "max_steps": int(policy.max_steps),
                 "info_weight": float(info_weight), "cost_power": float(cost_power),
-                "candidates": int(candidates), "probe_points": int(probe_points)},
-        stop=stop_decision, recommendation=recommendation, data_scale=data_scale)
+                "candidates": int(candidates), "probe_points": int(probe_points),
+                "objective_credit": bool(objective_credit),
+                "featurizer": featurizer.model_id if featurizer is not None else None,
+                "proposer": None if proposer is None else {"after": int(propose_after),
+                                                           "every": int(propose_every),
+                                                           "cap": int(propose_cap)}},
+        stop=stop_decision, recommendation=recommendation, data_scale=data_scale,
+        llm_calls=llm_calls, llm_proposals=llm_proposals, llm_wins=llm_wins, llm_failures=llm_failures,
+        llm_wall_s=float(llm_wall))
 
 
 # ------------------------------------------------------------------ the equal-real-evaluation study
