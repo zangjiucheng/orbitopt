@@ -8,7 +8,7 @@ ablation, under a protocol that was written, frozen and digested
 protocol: one exact test per declared sample set, no pooling, negatives kept.
 
 The package needs `numpy` and `scipy` (the `orbitopt[solvers]` extra); the LLM
-arm additionally needs a configured provider (see [LLM providers](providers.md)).
+arm additionally needs a configured provider (see [LLM providers](../agent/providers.md)).
 
 ## The regime
 
@@ -86,7 +86,7 @@ cell error) says the following. **The research question itself is not yet
 answered**: `llm-al` did not run, so H1 reads *not tested* at every budget, and
 the pre-registration forbids reading the shadow estimate as a verdict. The
 estimate is on file for the gate: 82 scheduled calls, worst-case reservation
-0.062 USD at the pinned prices — two orders of magnitude under the 1.5 USD
+0.062 USD at the pinned prices — about 24 times under the 1.5 USD
 proposed ceiling.
 
 What the run *does* answer, per budget and with the numbers on the table:
@@ -111,7 +111,7 @@ What the run *does* answer, per budget and with the numbers on the table:
   hurts.
 - **The physics-feature ablation is a kept negative result.** Even though the
   two features reconstruct the analytic `T_mid` to 6e-14, the featurized GP was
-  worse at every budget (median regret 2.1–2.5 K, −1.1 to −1.5 K vs plain `al`):
+  worse at every budget (mean regret 2.1–2.5 K, −1.1 to −1.5 K vs plain `al`):
   absorbing the known physics left the surrogate blind to the discretisation
   residual the optimiser actually needs. One featurized cell also crashed the
   GP fit (`al-physics`, E = 15, seed 8) — recorded as `cell_error`, excluded
