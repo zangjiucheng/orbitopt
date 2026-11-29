@@ -274,18 +274,24 @@ def protocol_digest() -> str:
 
 
 CODE_GLOBS = ("benchmarks/e14_common.py", "benchmarks/e14_llm.py", "benchmarks/bench_e14_*.py", "benchmarks/e14_spec/*.py",
-              "src/orbitopt/**/*.py", "src/orbitopt/**/*.json")
+              "src/orbitopt/__init__.py", "src/orbitopt/llm_env.py", "src/orbitopt/agent/**/*.py",
+              "src/orbitopt/optimization/**/*.py", "src/orbitopt/science/**/*.py",
+              "src/orbitopt/schemas/agent-*.json", "src/orbitopt/schemas/optimization-*.json",
+              "tests/data/agent/formulation_cases.json")
+"""The files a scored run executes or reads, measured over every arm, the fault matrix and the formulation suite
+(tests/test_e14c_09_code_scope.py fails on any read outside them). ``science`` is in because the verification
+guard's alternate solver can be ``scipy.bayesian_optimization``, which imports it; the rest of ``src/orbitopt``
+(gnc, rendezvous, viz, ...) is not, so a change there leaves the freeze standing."""
+
+
+def code_files(root: Path = REPO) -> list[Path]:
+    return sorted({path for pattern in CODE_GLOBS for path in root.glob(pattern) if "__pycache__" not in path.parts})
 
 
 @functools.lru_cache(maxsize=None)
 def code_digest(root: Path = REPO) -> str:
     """SHA-256 over every source file a scored cell runs, by relative path: the same on any checkout of one tree."""
-    entries = []
-    for pattern in CODE_GLOBS:
-        for path in sorted(root.glob(pattern)):
-            if "__pycache__" not in path.parts:
-                entries.append([path.relative_to(root).as_posix(), file_sha256(path)])
-    return digest(sorted(entries))
+    return digest(sorted([path.relative_to(root).as_posix(), file_sha256(path)] for path in code_files(root)))
 
 
 def sealed(doc: dict) -> dict:

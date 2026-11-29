@@ -51,6 +51,34 @@ every arm with `max_used_over_budget ≤ 1.0` — no cell overspent.
   `python benchmarks/bench_e14_end_to_end.py plan --out benchmarks/results/e14-v6`: its `code_digest` must
   match `freeze.json`.
 
+### Refreeze on main (2026-11-29, before any model call)
+
+The v6 code digest hashed all of `src/orbitopt/`, so later merges to main moved it from `efb09f62…` to
+`99958c7f…` and `check_freeze` refused every scored shard. `CODE_GLOBS` in `benchmarks/e14_common.py` now lists
+only the files a scored run reads. They were measured with an `open()` audit hook in the runner and in every walled
+cell over a pipeline-smoke of all 137 shards:
+
+- the `bench_e14_*`, `e14_common`, `e14_llm` and `e14_spec` files (scope unchanged);
+- `src/orbitopt/__init__.py`, `src/orbitopt/llm_env.py`, `src/orbitopt/agent/**`, `src/orbitopt/optimization/**`
+  and `src/orbitopt/science/**`;
+- `schemas/agent-*.json` and `schemas/optimization-*.json`;
+- `tests/data/agent/formulation_cases.json`, which is new to the digest.
+
+[`tests/test_e14c_09_code_scope.py`](../../tests/test_e14c_09_code_scope.py) fails if a run reads a repository file
+outside that list. The protocol digest `d7012b8d…` and the spec digest `e5104c34…` are unchanged. The code digest
+is now `sha256:b99814ad6170bd5067aad5685898f5fa464cfaec3658f32b7e91b2677abc3f86`, and the freeze content digest
+changed from `88bdaa8b…` to `1ffd5aeb…`. The one in-scope code change since the old freeze is E15-05's
+`scipy.bayesian_optimization` in `default_registry()`. E-rule traces now list it as a candidate, which moves
+`trace_digest` in 160 rows, but no rule arm runs it. E-adaptive cells use it as the guard's alternate solver,
+which is why `science` is in scope.
+
+A, B, B-verify, E-rule and the fault matrix were re-run on `ubuntu2404-008` under the new freeze and resealed.
+All 1160 cell rows and 2016 fault rows (1008 faults, each graded by `verify_result` and `verify_run`) match the sealed ones on success, status, stop, objective, evaluations and
+verdict, and on every other field except wall clock and the digests over it (row, artifact and trace digests).
+Solve rates and the evaluation statistics are unchanged. The wall-clock statistics move with wall clock. Two
+Holm-adjusted p-values move with them because both share one Holm family, and no verdict changes. Run the provider
+shards from main: `plan` must print `b99814ad…`. This replaces the `efb09f62…` instruction above.
+
 ## Scored results so far (arms A, B, B-verify, E-rule)
 
 Tables: [`tables.md`](../../benchmarks/results/e14-v6/tables.md) (v3-style), [`statistics-v4.md`](../../benchmarks/results/e14-v6/statistics-v4.md)
