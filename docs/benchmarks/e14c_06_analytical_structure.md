@@ -46,7 +46,7 @@ identical per-cell budget — reused from `results/e14-v3/cells.csv`, nothing re
 - Analytical total 16/29 scoring instances, every claim numerically verified; **zero misjudgements** on the
   honest catalogue (21 claims over the whole catalogue, 21 verified).
 - Where the analytical path claims, it wins at ~1–2 orders of magnitude fewer counted evaluations than the
-  numerical enumeration arm (e.g. Ackley d20: 65 vs 13730 mean).
+  numerical enumeration arm (e.g. Ackley d20: 65 vs 36921 mean).
 - The analytical path correctly abstains on all eight novel-composed instances, where arm B scores 80/80 —
   abstention is the honest output there, and the per-class report is what makes that visible instead of
   pooling it into a blended rate.

@@ -45,6 +45,11 @@ every arm with `max_used_over_budget ≤ 1.0` — no cell overspent.
   It runs the 16 E-LLM/E-adaptive cell shards and `formulation.scoring` under the $5 stop, then
   reconcile → collect → verify → analyze → report → `e14_stats_v4.py analyze`. Already-written shards are skipped
   and cassette-held calls are replayed, so an interrupted run resumes without paying twice.
+  Run it from a checkout whose code digest still equals the freeze's (`efb09f62…`), such as a worktree of
+  this branch's tip. Any later change under `src/orbitopt/` moves the digest, including main's E13 commits
+  once this branch is merged, and then `check_freeze` refuses every scored shard before a model call. Check with
+  `python benchmarks/bench_e14_end_to_end.py plan --out benchmarks/results/e14-v6`: its `code_digest` must
+  match `freeze.json`.
 
 ## Scored results so far (arms A, B, B-verify, E-rule)
 
@@ -78,6 +83,11 @@ v5 0.845, v6 0.879, and the stop distribution changes the interpretation — v3'
 `budget_exhausted:evaluations`, v5 and v6 stop 0 by budget (the runtime stops within budget instead). Part of
 v3's E-rule headline was bought with budget overshoot that E14C-05 forbids; the strict-budget solve rate is
 0.879 (mean evaluations 6411 vs v3's 9614). Reporting this is part of the point of the strict-budget protocol.
+
+v5's A and B are not identical to v3 (A 186/290, B 260/290): 35 cells differ, all in shards that ran on host
+`ubuntu2404-010` (A and B Ackley, A constrained quadratic, one A knapsack cell). Every v5 shard from another host
+matches v3 to the cell, and v6 (later code, v3's host) matches v3 on all 580 A and B cells. That points to host
+floating point, not a code change in the rule arms.
 
 ## What this campaign can and cannot yet say about LLM value
 

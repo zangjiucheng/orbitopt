@@ -6,6 +6,8 @@
 #   LLM_API_KEY=... bash benchmarks/results/e14-v6/launchers/run-provider-shards-local.sh
 #   (or put LLM_API_KEY=... in a mode-600 file and pass ENV_FILE=/path/to/file)
 # Rerunning is safe: a written shard is skipped and cassette-held calls are replayed, never repaid.
+# Run from a checkout whose code digest equals freeze.json's (`bench_e14_end_to_end.py plan` prints it), such as
+# a worktree of the E14C branch tip: any later change under src/orbitopt/ makes every scored shard refuse to start.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 if [ -n "${ENV_FILE:-}" ]; then set -a; . "$ENV_FILE"; set +a; fi
