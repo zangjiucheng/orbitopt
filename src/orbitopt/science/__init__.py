@@ -17,10 +17,32 @@ from .contract import (IOField, MODEL_SCHEMA_VERSION, ReferenceSolution, Simulat
                        validate_contract)
 from .cost import COMPUTE_KINDS, ComputeMeasure, Cost, CostEstimate, timed
 from .errors import (ContractError, FidelityMismatchError, MalformedRecordError, ReferenceDisagreementError,
-                     ScienceError, UnitMismatchError, UnknownCaseError)
+                     ScienceError, SurrogateError, SurrogateFitError, UnitMismatchError, UnknownCaseError,
+                     UnknownSurrogateError)
 from .record import (RUN_SCHEMA_VERSION, Agreement, GivenInput, OutputValue, ReferenceCheck, SimulationRun,
                      check_reference, load_run, run_experiment)
 from .registry import REGISTRY, Evaluation, ExperimentCase, case, cases as list_cases, register
+
+_SURROGATES = ("CALIBRATION_LEVELS", "Calibration", "CrossValidation", "DatasetSource", "DesignWindow",
+               "FoldResult", "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy", "PolynomialFit",
+               "PolynomialLasso", "PolynomialOLS", "PolynomialRidge", "Prediction", "ReferenceComparison",
+               "SURROGATES", "SurrogateDataset", "SurrogateStudy", "calibrate", "cross_validate", "default_models",
+               "design_window", "list_surrogates", "regression_metrics", "register_surrogate", "sample_design",
+               "split_dataset", "surrogate", "surrogate_study")
+"""Re-exported lazily: the surrogate registry needs numpy/scipy, the contract does not."""
+
+
+def __getattr__(name: str):
+    if name == "surrogates" or name in _SURROGATES:
+        import importlib
+
+        module = importlib.import_module(".surrogates", __name__)
+        return module if name == "surrogates" else getattr(module, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(__all__) + ["surrogates"]
 
 __all__ = ["Agreement", "COMPUTE_KINDS", "ContractError", "ComputeMeasure",
            "Cost", "CostEstimate", "Evaluation", "ExperimentCase", "FidelityMismatchError", "GivenInput",
@@ -28,4 +50,5 @@ __all__ = ["Agreement", "COMPUTE_KINDS", "ContractError", "ComputeMeasure",
            "ReferenceDisagreementError", "ReferenceSolution", "RUN_SCHEMA_VERSION", "ScienceError",
            "SimulationModel", "SimulationRun", "Tolerance", "UnitMismatchError", "UnknownCaseError",
            "canonical_digest", "case", "list_cases", "check_domain", "check_reference", "coerce_input", "load_run",
-           "parse_model", "parse_unit", "register", "run_experiment", "timed", "to_si", "validate_contract"]
+           "parse_model", "parse_unit", "register", "run_experiment", "timed", "to_si", "validate_contract",
+           "SurrogateFitError", "SurrogateError", "UnknownSurrogateError"] + list(_SURROGATES)

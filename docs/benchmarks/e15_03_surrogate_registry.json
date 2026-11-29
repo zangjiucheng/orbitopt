@@ -1,0 +1,4867 @@
+{
+ "format": "orbitopt-e15-03-surrogate-registry-1.0",
+ "run": {
+  "cases": [
+   "e15.heat-1d-steady",
+   "e15.quadrature-sine",
+   "e15.poisson-unit-square",
+   "e15.surrogate-hohmann-dv"
+  ],
+  "folds": 5,
+  "n": 40,
+  "numpy": "2.5.5",
+  "python": "3.13.18",
+  "revision": "7a22bdc",
+  "scipy": "1.18.1",
+  "seed": 20261129,
+  "test_fraction": 0.25,
+  "total_seconds": 22.0,
+  "window_fraction": 0.25
+ },
+ "studies": [
+  {
+   "dataset": {
+    "indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "n": 40,
+    "source": {
+     "compute_kind": "flop_estimate",
+     "compute_magnitude": 20800.0,
+     "evaluations": 40,
+     "fidelity": "fdm-2nd",
+     "model_id": "e15.heat-1d-steady",
+     "output": "T_mid",
+     "sampler": "latin-hypercube",
+     "seed": 20261129,
+     "wall_time_s": 0.0017853567842394114
+    },
+    "window": {
+     "inputs": [
+      {
+       "integer": false,
+       "lower_si": 0.75,
+       "name": "L",
+       "unit": "m",
+       "upper_si": 1.25
+      },
+      {
+       "integer": false,
+       "lower_si": 7.5,
+       "name": "k",
+       "unit": "W/(m*K)",
+       "upper_si": 12.5
+      },
+      {
+       "integer": false,
+       "lower_si": 750.0,
+       "name": "q",
+       "unit": "W/m^3",
+       "upper_si": 1250.0
+      },
+      {
+       "integer": false,
+       "lower_si": 225.0,
+       "name": "T0",
+       "unit": "K",
+       "upper_si": 375.0
+      },
+      {
+       "integer": false,
+       "lower_si": 262.5,
+       "name": "T1",
+       "unit": "K",
+       "upper_si": 437.5
+      }
+     ],
+     "model_id": "e15.heat-1d-steady"
+    },
+    "y_max": 412.4494280006049,
+    "y_mean": 338.11234341133684,
+    "y_min": 263.0784699579255,
+    "y_std": 34.29680215782554
+   },
+   "digest": "sha256:82963dd84f8aaba265bb56fdd8229ad8b611fc95937bdeb2365c51628af5bcea",
+   "fidelity": "fdm-2nd",
+   "folds": 5,
+   "format": "orbitopt-surrogate-study-1.0",
+   "markdown": "### Steady 1-D conduction, uniform source, 65-node FDM \u2014 `e15.heat-1d-steady`\n\nFidelity `fdm-2nd`, output `T_mid` (K), 40 Latin-hypercube points inside a window of fraction 0.25 around the reference's canonical inputs (seed 20261129, 0.002 s of model time).\nTraining pool 30 rows, 5-fold cross-validation inside it; independent test set 10 rows (25%), used for nothing but the test columns below; the two index sets share no row.\n\n| model | CV RMSE | CV R\u00b2 | test RMSE | test MAE | test R\u00b2 | fit (s) |\n| --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 0.7364 | 0.9995 | 0.3986 | 0.2174 | 0.9999 | 2.46 |\n| gp(kernel=matern32, restarts=3, all fitted) | 2.861 | 0.992 | 1.789 | 1.22 | 0.997 | 2.157 |\n| poly-ols(degree=2) | 0.5026 | 0.9998 | 0.331 | 0.2531 | 0.9999 | 0.01342 |\n| poly-ridge(degree=3, ridge=0.001) | 6.53 | 0.9585 | 2.238 | 1.148 | 0.9953 | 0.01966 |\n| poly-lasso(degree=3, lasso=0.01) | 0.5146 | 0.9997 | 0.1576 | 0.1222 | 1 | 3.185 |\n\nCross-validation asks what the model would do with a few more points; the test columns ask what it did with the points it was given. Both are out-of-sample; only the test set was never used for anything, including the choice of model.\n\n| model | coverage 68% (CV) | coverage 95% (CV) | z std (CV) | coverage 95% (test) | z std (test) | mean width (test) |\n| --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 53% | 80% | 1.408 | 90% | 0.9565 | 0.8599 |\n| gp(kernel=matern32, restarts=3, all fitted) | 90% | 100% | 0.5001 | 100% | 0.4606 | 11.34 |\n| poly-ols(degree=2) | 57% | 77% | 2.148 | 100% | 0.8573 | 1.194 |\n| poly-ridge(degree=3, ridge=0.001) | 37% | 43% | 5.888 | 90% | 0.9331 | 4.644 |\n| poly-lasso(degree=3, lasso=0.01) | 60% | 77% | 1.417 | 100% | 0.6298 | 0.755 |\n\nA z standard deviation near 1 means the model's own standard deviations are the right size; coverage is then what it should be. Below 1 is over-dispersed, above 1 is over-confident.\n\nWhat each model actually fitted:\n\n| model | fitted hyperparameters |\n| --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | kernel=rbf, length_scale=[4.738, 5, 5, 4.762, 5], signal_std=4.862, noise_std=0.002073, log_marginal_likelihood=73.68 |\n| gp(kernel=matern32, restarts=3, all fitted) | kernel=matern32, length_scale=[5, 5, 5, 2.699, 2.442], signal_std=1.436, noise_std=0.000147, log_marginal_likelihood=39.12 |\n| poly-ols(degree=2) | degree=2, penalty=none, n_terms=20, n_active=20, dof=20, residual_std=0.1693 |\n| poly-ridge(degree=3, ridge=0.001) | degree=3, penalty=ridge, lambda=0.001, n_terms=55, n_active=55, dof=26.7, residual_std=0.4967 |\n| poly-lasso(degree=3, lasso=0.01) | degree=3, penalty=lasso, lambda=0.01, n_terms=55, n_active=17, dof=17, residual_std=0.1491 |\n\nReading those rows: these are not failures, but they change what the numbers above are allowed to mean.\n\n- gp(kernel=rbf, restarts=3, all fitted): a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window\n- gp(kernel=matern32, restarts=3, all fitted): a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window\n- poly-ols(degree=2): 20 fitted degrees of freedom against 24 rows per fold: the fit is nearly interpolating, so its residual scale and its intervals say little about the response between points\n- poly-ridge(degree=3, ridge=0.001): 26.7043 fitted degrees of freedom against 24 rows per fold: the fit is nearly interpolating, so its residual scale and its intervals say little about the response between points\n\nAgainst the contract's reference solution at its canonical inputs \u2014 the simulator's own error first, since no metamodel can be judged against a target the model itself misses:\n\n| model | surrogate value | model value | reference | surrogate \u2212 reference | relative | model \u2212 reference | tolerance | surrogate within tolerance |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 337.5 | 337.5 | 337.5 | 0.008771 | 2.6e-05 | 3.07e-12 | 4.37e-06 | no |\n| gp(kernel=matern32, restarts=3, all fitted) | 338.1 | 337.5 | 337.5 | 0.6294 | 0.001865 | 3.07e-12 | 4.37e-06 | no |\n| poly-ols(degree=2) | 337.4 | 337.5 | 337.5 | 0.1071 | 0.000317 | 3.07e-12 | 4.37e-06 | no |\n| poly-ridge(degree=3, ridge=0.001) | 337.1 | 337.5 | 337.5 | 0.3806 | 0.001128 | 3.07e-12 | 4.37e-06 | no |\n| poly-lasso(degree=3, lasso=0.01) | 337.6 | 337.5 | 337.5 | 0.07472 | 0.000221 | 3.07e-12 | 4.37e-06 | no |\n\nThe tolerance is the contract's code-verification tolerance, measured on the simulator; no metamodel fitted over a design box is expected to meet it, which is why the relative error is reported beside the raw difference and the pass column is shown for the record rather than as a gate.\n",
+   "model_id": "e15.heat-1d-steady",
+   "models": [
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "gp(kernel=rbf, restarts=3, all fitted)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.5333333333333333,
+        "0.95": 0.8
+       },
+       "mean_width": 1.6294426819159638,
+       "n": 30,
+       "z_mean": -0.17951378918372282,
+       "z_std": 1.4080214672028593
+      },
+      "pooled": {
+       "mae": 0.4959147688839702,
+       "n": 30,
+       "r2": 0.9994727242136285,
+       "rmse": 0.7363583754579378
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.1987938199690499,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.2257664814309465
+       },
+       {
+        "fold": 1,
+        "mae": 0.8183650124657808,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 1.1583291413281862
+       },
+       {
+        "fold": 2,
+        "mae": 0.33085695463631737,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.5186963394385872
+       },
+       {
+        "fold": 3,
+        "mae": 0.36000850859331496,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.4446818263403589
+       },
+       {
+        "fold": 4,
+        "mae": 0.7715495487553881,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.92283994415233
+       }
+      ],
+      "seed": 20261129
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 2.45961240993347,
+     "hyperparameters": {
+      "jitter": 1e-10,
+      "jitter_needed": false,
+      "kernel": "rbf",
+      "length_scale": [
+       4.737777057227496,
+       4.999999999999999,
+       4.999999999999999,
+       4.762307716428791,
+       4.999999999999999
+      ],
+      "log_marginal_likelihood": 73.6751428728255,
+      "mean": 1.7057517096863553,
+      "mean_variance": 6.7093675758006475,
+      "n_points": 30,
+      "noise_std": 0.002072748407056382,
+      "signal_std": 4.861914486284216,
+      "y_mean": 331.37961389198256,
+      "y_scale": 32.06788495583753
+     },
+     "label": "gp(kernel=rbf, restarts=3, all fitted)",
+     "name": "gp",
+     "reference": {
+      "canonical_inputs_si": {
+       "L": 1.0,
+       "T0": 300.0,
+       "T1": 350.0,
+       "k": 10.0,
+       "q": 1000.0
+      },
+      "model_difference": 3.069544618483633e-12,
+      "model_passed": true,
+      "model_tolerance": 4.375e-06,
+      "model_value": 337.49999999999693,
+      "output": "T_mid",
+      "reference_value": 337.5,
+      "surrogate_difference": 0.008770604000233106,
+      "surrogate_mean": 337.50877060400023,
+      "surrogate_passed": false,
+      "surrogate_relative": 2.59869748155055e-05,
+      "surrogate_std": 0.09938441285564524,
+      "surrogate_vs_model": 0.008770604003302651,
+      "unit": "K"
+     },
+     "test": {
+      "mae": 0.21740120258135107,
+      "n": 10,
+      "r2": 0.9998523623450951,
+      "rmse": 0.39858473148814094
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.8,
+       "0.95": 0.9
+      },
+      "mean_width": 0.8598606897319235,
+      "n": 10,
+      "z_mean": 0.0750914370166692,
+      "z_std": 0.9565063244754956
+     },
+     "test_indices": [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     "train_indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": [
+      "a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "gp(kernel=matern32, restarts=3, all fitted)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.9,
+        "0.95": 1.0
+       },
+       "mean_width": 15.625577923812347,
+       "n": 30,
+       "z_mean": 0.021789188621381836,
+       "z_std": 0.5000983003954733
+      },
+      "pooled": {
+       "mae": 1.7653786943707492,
+       "n": 30,
+       "r2": 0.9920397070467125,
+       "rmse": 2.8611118909957236
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 1.6559086650397887,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 2.642591257116735
+       },
+       {
+        "fold": 1,
+        "mae": 2.6741897272084523,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 3.8553709071214795
+       },
+       {
+        "fold": 2,
+        "mae": 1.4517670353798355,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 1.591378312147496
+       },
+       {
+        "fold": 3,
+        "mae": 1.0592352887260479,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 1.2586912121317908
+       },
+       {
+        "fold": 4,
+        "mae": 1.9857927554996213,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 3.868571361684559
+       }
+      ],
+      "seed": 20261129
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 2.157453703926876,
+     "hyperparameters": {
+      "jitter": 1e-10,
+      "jitter_needed": false,
+      "kernel": "matern32",
+      "length_scale": [
+       4.999999999999999,
+       4.999999999999999,
+       4.999999999999999,
+       2.6985761671077073,
+       2.442007127803682
+      ],
+      "log_marginal_likelihood": 39.11683750142497,
+      "mean": 0.38048038251225635,
+      "mean_variance": 1.535087890053966,
+      "n_points": 30,
+      "noise_std": 0.0001472029146203045,
+      "signal_std": 1.4363552998801843,
+      "y_mean": 331.37961389198256,
+      "y_scale": 32.06788495583753
+     },
+     "label": "gp(kernel=matern32, restarts=3, all fitted)",
+     "name": "gp",
+     "reference": {
+      "canonical_inputs_si": {
+       "L": 1.0,
+       "T0": 300.0,
+       "T1": 350.0,
+       "k": 10.0,
+       "q": 1000.0
+      },
+      "model_difference": 3.069544618483633e-12,
+      "model_passed": true,
+      "model_tolerance": 4.375e-06,
+      "model_value": 337.49999999999693,
+      "output": "T_mid",
+      "reference_value": 337.5,
+      "surrogate_difference": 0.6294192874629516,
+      "surrogate_mean": 338.12941928746295,
+      "surrogate_passed": false,
+      "surrogate_relative": 0.0018649460369272641,
+      "surrogate_std": 1.9103797096100135,
+      "surrogate_vs_model": 0.6294192874660212,
+      "unit": "K"
+     },
+     "test": {
+      "mae": 1.2202554941808614,
+      "n": 10,
+      "r2": 0.9970243657657898,
+      "rmse": 1.7894182503916307
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 1.0,
+       "0.95": 1.0
+      },
+      "mean_width": 11.34135925295222,
+      "n": 10,
+      "z_mean": -0.0951673594138864,
+      "z_std": 0.46062189161059564
+     },
+     "test_indices": [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     "train_indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": [
+      "a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-ols(degree=2)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.5666666666666667,
+        "0.95": 0.7666666666666667
+       },
+       "mean_width": 1.6631300522466734,
+       "n": 30,
+       "z_mean": -0.12588571425737932,
+       "z_std": 2.147559667202091
+      },
+      "pooled": {
+       "mae": 0.40264938888366447,
+       "n": 30,
+       "r2": 0.9997543748625455,
+       "rmse": 0.5025817593060792
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.3139863942268448,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.45804715708833765
+       },
+       {
+        "fold": 1,
+        "mae": 0.34204840147121257,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.39527270894180366
+       },
+       {
+        "fold": 2,
+        "mae": 0.374093149304656,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.47256830548587736
+       },
+       {
+        "fold": 3,
+        "mae": 0.3187411698845324,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.367135362588344
+       },
+       {
+        "fold": 4,
+        "mae": 0.6643778295310767,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.734019913607526
+       }
+      ],
+      "seed": 20261129
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.013421482988633215,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x1",
+       "x2",
+       "x3",
+       "x4",
+       "x0^2",
+       "x0*x1",
+       "x0*x2",
+       "x0*x3",
+       "x0*x4",
+       "x1^2",
+       "x1*x2",
+       "x1*x3",
+       "x1*x4",
+       "x2^2",
+       "x2*x3",
+       "x2*x4",
+       "x3^2",
+       "x3*x4",
+       "x4^2"
+      ],
+      "degree": 2,
+      "dof": 20.0,
+      "intercept": 331.37961389198256,
+      "lambda": null,
+      "n_active": 20,
+      "n_terms": 20,
+      "penalty": "none",
+      "residual_std": 0.1692870092081003
+     },
+     "label": "poly-ols(degree=2)",
+     "name": "poly-ols",
+     "reference": {
+      "canonical_inputs_si": {
+       "L": 1.0,
+       "T0": 300.0,
+       "T1": 350.0,
+       "k": 10.0,
+       "q": 1000.0
+      },
+      "model_difference": 3.069544618483633e-12,
+      "model_passed": true,
+      "model_tolerance": 4.375e-06,
+      "model_value": 337.49999999999693,
+      "output": "T_mid",
+      "reference_value": 337.5,
+      "surrogate_difference": 0.10708473147536779,
+      "surrogate_mean": 337.39291526852463,
+      "surrogate_passed": false,
+      "surrogate_relative": 0.00031728809326034903,
+      "surrogate_std": 0.20320649635678428,
+      "surrogate_vs_model": -0.10708473147229824,
+      "unit": "K"
+     },
+     "test": {
+      "mae": 0.2530653418244583,
+      "n": 10,
+      "r2": 0.9998981999647344,
+      "rmse": 0.3309756573369294
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.8,
+       "0.95": 1.0
+      },
+      "mean_width": 1.1936970417506185,
+      "n": 10,
+      "z_mean": 0.18515194820155143,
+      "z_std": 0.8572816621816157
+     },
+     "test_indices": [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     "train_indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": [
+      "20 fitted degrees of freedom against 24 rows per fold: the fit is nearly interpolating, so its residual scale and its intervals say little about the response between points"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-ridge(degree=3, ridge=0.001)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.36666666666666664,
+        "0.95": 0.43333333333333335
+       },
+       "mean_width": 5.408792702896214,
+       "n": 30,
+       "z_mean": -0.23787423402018185,
+       "z_std": 5.887503200939912
+      },
+      "pooled": {
+       "mae": 4.083476221587917,
+       "n": 30,
+       "r2": 0.958530291423389,
+       "rmse": 6.530340230612499
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 3.2393134714303833,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 4.454106350177924
+       },
+       {
+        "fold": 1,
+        "mae": 4.348421817602353,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 6.436492116584993
+       },
+       {
+        "fold": 2,
+        "mae": 1.7276199019331575,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 1.944855962093638
+       },
+       {
+        "fold": 3,
+        "mae": 2.809818398483069,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 3.7350734869975626
+       },
+       {
+        "fold": 4,
+        "mae": 8.292207518490622,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 11.585593848640697
+       }
+      ],
+      "seed": 20261129
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.019657818949781358,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x1",
+       "x2",
+       "x3",
+       "x4",
+       "x0^2",
+       "x0*x1",
+       "x0*x2",
+       "x0*x3",
+       "x0*x4",
+       "x1^2",
+       "x1*x2",
+       "x1*x3",
+       "x1*x4",
+       "x2^2",
+       "x2*x3",
+       "x2*x4",
+       "x3^2",
+       "x3*x4",
+       "x4^2",
+       "x0^3",
+       "x0^2*x1",
+       "x0^2*x2",
+       "x0^2*x3",
+       "x0^2*x4",
+       "x0*x1^2",
+       "x0*x1*x2",
+       "x0*x1*x3",
+       "x0*x1*x4",
+       "x0*x2^2",
+       "x0*x2*x3",
+       "x0*x2*x4",
+       "x0*x3^2",
+       "x0*x3*x4",
+       "x0*x4^2",
+       "x1^3",
+       "x1^2*x2",
+       "x1^2*x3",
+       "x1^2*x4",
+       "x1*x2^2",
+       "x1*x2*x3",
+       "x1*x2*x4",
+       "x1*x3^2",
+       "x1*x3*x4",
+       "x1*x4^2",
+       "x2^3",
+       "x2^2*x3",
+       "x2^2*x4",
+       "x2*x3^2",
+       "x2*x3*x4",
+       "x2*x4^2",
+       "x3^3",
+       "x3^2*x4",
+       "x3*x4^2",
+       "x4^3"
+      ],
+      "degree": 3,
+      "dof": 26.70425552215114,
+      "intercept": 331.37961389198256,
+      "lambda": 0.001,
+      "n_active": 55,
+      "n_terms": 55,
+      "penalty": "ridge",
+      "residual_std": 0.49672357240000403
+     },
+     "label": "poly-ridge(degree=3, ridge=0.001)",
+     "name": "poly-ridge",
+     "reference": {
+      "canonical_inputs_si": {
+       "L": 1.0,
+       "T0": 300.0,
+       "T1": 350.0,
+       "k": 10.0,
+       "q": 1000.0
+      },
+      "model_difference": 3.069544618483633e-12,
+      "model_passed": true,
+      "model_tolerance": 4.375e-06,
+      "model_value": 337.49999999999693,
+      "output": "T_mid",
+      "reference_value": 337.5,
+      "surrogate_difference": 0.38057071043544966,
+      "surrogate_mean": 337.11942928956455,
+      "surrogate_passed": false,
+      "surrogate_relative": 0.0011276169198087397,
+      "surrogate_std": 0.6192784004208336,
+      "surrogate_vs_model": -0.3805707104323801,
+      "unit": "K"
+     },
+     "test": {
+      "mae": 1.1477970172417429,
+      "n": 10,
+      "r2": 0.9953435199243925,
+      "rmse": 2.238468378038906
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.8,
+       "0.95": 0.9
+      },
+      "mean_width": 4.644459647952142,
+      "n": 10,
+      "z_mean": 0.5350797090079774,
+      "z_std": 0.9330974541577999
+     },
+     "test_indices": [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     "train_indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": [
+      "26.7043 fitted degrees of freedom against 24 rows per fold: the fit is nearly interpolating, so its residual scale and its intervals say little about the response between points"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-lasso(degree=3, lasso=0.01)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.6,
+        "0.95": 0.7666666666666667
+       },
+       "mean_width": 1.0231297104351047,
+       "n": 30,
+       "z_mean": -0.0965842564614517,
+       "z_std": 1.4172497267039936
+      },
+      "pooled": {
+       "mae": 0.31819531186758165,
+       "n": 30,
+       "r2": 0.999742519385458,
+       "rmse": 0.5145677756191379
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.17513087970577126,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.23718576671138134
+       },
+       {
+        "fold": 1,
+        "mae": 0.43464851864443216,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.7222892041061273
+       },
+       {
+        "fold": 2,
+        "mae": 0.7194359697067702,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.8148701456985359
+       },
+       {
+        "fold": 3,
+        "mae": 0.11430685212710993,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.13212325107499093
+       },
+       {
+        "fold": 4,
+        "mae": 0.14745433915382478,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.2539119697927423
+       }
+      ],
+      "seed": 20261129
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 3.184520332957618,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x1",
+       "x2",
+       "x3",
+       "x4",
+       "x0^2",
+       "x0*x1",
+       "x0*x2",
+       "x0*x4",
+       "x2*x3",
+       "x0^2*x1",
+       "x0*x1*x2",
+       "x0*x2^2",
+       "x0*x2*x3",
+       "x1^3",
+       "x1^2*x4",
+       "x2*x4^2"
+      ],
+      "degree": 3,
+      "dof": 17.0,
+      "intercept": 331.37961389198256,
+      "lambda": 0.01,
+      "n_active": 17,
+      "n_terms": 55,
+      "penalty": "lasso",
+      "residual_std": 0.1490907955904313
+     },
+     "label": "poly-lasso(degree=3, lasso=0.01)",
+     "name": "poly-lasso",
+     "reference": {
+      "canonical_inputs_si": {
+       "L": 1.0,
+       "T0": 300.0,
+       "T1": 350.0,
+       "k": 10.0,
+       "q": 1000.0
+      },
+      "model_difference": 3.069544618483633e-12,
+      "model_passed": true,
+      "model_tolerance": 4.375e-06,
+      "model_value": 337.49999999999693,
+      "output": "T_mid",
+      "reference_value": 337.5,
+      "surrogate_difference": 0.07472404286068013,
+      "surrogate_mean": 337.5747240428607,
+      "surrogate_passed": false,
+      "surrogate_relative": 0.00022140457143905224,
+      "surrogate_std": 0.1583568313261773,
+      "surrogate_vs_model": 0.07472404286374967,
+      "unit": "K"
+     },
+     "test": {
+      "mae": 0.12220094184417576,
+      "n": 10,
+      "r2": 0.9999769094902371,
+      "rmse": 0.1576299905653538
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.7,
+       "0.95": 1.0
+      },
+      "mean_width": 0.7550017308474486,
+      "n": 10,
+      "z_mean": 0.3820588656540263,
+      "z_std": 0.6298278037043208
+     },
+     "test_indices": [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     "train_indices": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": []
+    }
+   ],
+   "output": "T_mid",
+   "reference_note": "reference comparison is per model, inside each model entry",
+   "schemaVersion": "1.0",
+   "seed": 20261129,
+   "separation": {
+    "design_duplicates": 0,
+    "disjoint": true,
+    "note": "cross-validation folds and the test set are drawn from the training pool only",
+    "test_indices": [
+     [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ],
+     [
+      0,
+      11,
+      15,
+      16,
+      17,
+      18,
+      24,
+      28,
+      31,
+      39
+     ]
+    ],
+    "train_indices": [
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      19,
+      20,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+     ]
+    ]
+   },
+   "source": {
+    "compute_kind": "flop_estimate",
+    "compute_magnitude": 20800.0,
+    "evaluations": 40,
+    "fidelity": "fdm-2nd",
+    "model_id": "e15.heat-1d-steady",
+    "output": "T_mid",
+    "sampler": "latin-hypercube",
+    "seed": 20261129,
+    "wall_time_s": 0.0017853567842394114
+   },
+   "study_seconds": 7.858,
+   "test_fraction": 0.25,
+   "title": "Steady 1-D conduction, uniform source, 65-node FDM",
+   "unit": "K",
+   "wall_time_s": 7.8519801299553365,
+   "window": {
+    "inputs": [
+     {
+      "integer": false,
+      "lower_si": 0.75,
+      "name": "L",
+      "unit": "m",
+      "upper_si": 1.25
+     },
+     {
+      "integer": false,
+      "lower_si": 7.5,
+      "name": "k",
+      "unit": "W/(m*K)",
+      "upper_si": 12.5
+     },
+     {
+      "integer": false,
+      "lower_si": 750.0,
+      "name": "q",
+      "unit": "W/m^3",
+      "upper_si": 1250.0
+     },
+     {
+      "integer": false,
+      "lower_si": 225.0,
+      "name": "T0",
+      "unit": "K",
+      "upper_si": 375.0
+     },
+     {
+      "integer": false,
+      "lower_si": 262.5,
+      "name": "T1",
+      "unit": "K",
+      "upper_si": 437.5
+     }
+    ],
+    "model_id": "e15.heat-1d-steady"
+   },
+   "window_fraction": 0.25
+  },
+  {
+   "dataset": {
+    "indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "n": 40,
+    "source": {
+     "compute_kind": "function_evaluations",
+     "compute_magnitude": 2599.0,
+     "evaluations": 40,
+     "fidelity": "trapezoid",
+     "model_id": "e15.quadrature-sine",
+     "output": "integral",
+     "sampler": "latin-hypercube",
+     "seed": 20261130,
+     "wall_time_s": 0.0006245024269446731
+    },
+    "window": {
+     "inputs": [
+      {
+       "integer": false,
+       "lower_si": -2.5,
+       "name": "a",
+       "unit": "1",
+       "upper_si": 2.5
+      },
+      {
+       "integer": false,
+       "lower_si": 2.356194490192345,
+       "name": "b",
+       "unit": "1",
+       "upper_si": 3.9269908169872414
+      },
+      {
+       "integer": true,
+       "lower_si": 48.0,
+       "name": "n",
+       "unit": "1",
+       "upper_si": 80.0
+      }
+     ],
+     "model_id": "e15.quadrature-sine"
+    },
+    "y_max": 1.9977363792871656,
+    "y_mean": 1.1481872674403595,
+    "y_min": 0.09642802027438045,
+    "y_std": 0.5876109012116798
+   },
+   "digest": "sha256:d7d91cef8f475ff2dba05c845821750097129905d35486d29891295449052287",
+   "fidelity": "trapezoid",
+   "folds": 5,
+   "format": "orbitopt-surrogate-study-1.0",
+   "markdown": "### Composite quadrature of sin against the exact integral \u2014 `e15.quadrature-sine`\n\nFidelity `trapezoid`, output `integral` (1), 40 Latin-hypercube points inside a window of fraction 0.25 around the reference's canonical inputs (seed 20261130, 0.001 s of model time).\nTraining pool 30 rows, 5-fold cross-validation inside it; independent test set 10 rows (25%), used for nothing but the test columns below; the two index sets share no row.\n\n| model | CV RMSE | CV R\u00b2 | test RMSE | test MAE | test R\u00b2 | fit (s) |\n| --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 0.01801 | 0.9991 | 0.002751 | 0.001614 | 1 | 2.066 |\n| gp(kernel=matern32, restarts=3, all fitted) | 0.04859 | 0.9936 | 0.05599 | 0.03938 | 0.9888 | 3.07 |\n| poly-ols(degree=2) | 0.134 | 0.951 | 0.1088 | 0.0973 | 0.9577 | 0.01072 |\n| poly-ridge(degree=3, ridge=0.001) | 0.2541 | 0.8238 | 0.1081 | 0.09335 | 0.9583 | 0.009457 |\n| poly-lasso(degree=3, lasso=0.01) | 0.1755 | 0.916 | 0.154 | 0.1187 | 0.9154 | 0.1945 |\n\nCross-validation asks what the model would do with a few more points; the test columns ask what it did with the points it was given. Both are out-of-sample; only the test set was never used for anything, including the choice of model.\n\n| model | coverage 68% (CV) | coverage 95% (CV) | z std (CV) | coverage 95% (test) | z std (test) | mean width (test) |\n| --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 77% | 93% | 0.8691 | 100% | 0.5219 | 0.02034 |\n| gp(kernel=matern32, restarts=3, all fitted) | 93% | 100% | 0.5618 | 100% | 0.861 | 0.1932 |\n| poly-ols(degree=2) | 63% | 93% | 1.075 | 100% | 0.9996 | 0.438 |\n| poly-ridge(degree=3, ridge=0.001) | 53% | 83% | 1.522 | 100% | 0.8259 | 0.5519 |\n| poly-lasso(degree=3, lasso=0.01) | 57% | 97% | 0.9898 | 100% | 0.9106 | 0.6506 |\n\nA z standard deviation near 1 means the model's own standard deviations are the right size; coverage is then what it should be. Below 1 is over-dispersed, above 1 is over-confident.\n\nWhat each model actually fitted:\n\n| model | fitted hyperparameters |\n| --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | kernel=rbf, length_scale=[0.4775, 1.358, 5], signal_std=2.014, noise_std=0.000148, log_marginal_likelihood=73.77 |\n| gp(kernel=matern32, restarts=3, all fitted) | kernel=matern32, length_scale=[0.6573, 2.23, 5], signal_std=1.14, noise_std=0.000225, log_marginal_likelihood=38.8 |\n| poly-ols(degree=2) | degree=2, penalty=none, n_terms=9, n_active=9, dof=9, residual_std=0.0931 |\n| poly-ridge(degree=3, ridge=0.001) | degree=3, penalty=ridge, lambda=0.001, n_terms=19, n_active=19, dof=14.69, residual_std=0.11 |\n| poly-lasso(degree=3, lasso=0.01) | degree=3, penalty=lasso, lambda=0.01, n_terms=19, n_active=6, dof=6, residual_std=0.154 |\n\nReading those rows: these are not failures, but they change what the numbers above are allowed to mean.\n\n- gp(kernel=rbf, restarts=3, all fitted): a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window\n- gp(kernel=matern32, restarts=3, all fitted): a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window\n\nAgainst the contract's reference solution at its canonical inputs \u2014 the simulator's own error first, since no metamodel can be judged against a target the model itself misses:\n\n| model | surrogate value | model value | reference | surrogate \u2212 reference | relative | model \u2212 reference | tolerance | surrogate within tolerance |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 2 | 2 | 2 | 0.000418 | 0.000209 | 0.000402 | 0.002502 | yes |\n| gp(kernel=matern32, restarts=3, all fitted) | 2 | 2 | 2 | 0.000207 | 0.000104 | 0.000402 | 0.002502 | yes |\n| poly-ols(degree=2) | 1.925 | 2 | 2 | 0.07495 | 0.03748 | 0.000402 | 0.002502 | no |\n| poly-ridge(degree=3, ridge=0.001) | 1.913 | 2 | 2 | 0.08719 | 0.0436 | 0.000402 | 0.002502 | no |\n| poly-lasso(degree=3, lasso=0.01) | 1.741 | 2 | 2 | 0.2587 | 0.1293 | 0.000402 | 0.002502 | no |\n\nThe tolerance is the contract's code-verification tolerance, measured on the simulator; no metamodel fitted over a design box is expected to meet it, which is why the relative error is reported beside the raw difference and the pass column is shown for the record rather than as a gate.\n",
+   "model_id": "e15.quadrature-sine",
+   "models": [
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "gp(kernel=rbf, restarts=3, all fitted)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.7666666666666667,
+        "0.95": 0.9333333333333333
+       },
+       "mean_width": 0.039516351231355946,
+       "n": 30,
+       "z_mean": -0.03476167770694609,
+       "z_std": 0.8691160062241473
+      },
+      "pooled": {
+       "mae": 0.009046640185632704,
+       "n": 30,
+       "r2": 0.9991152278008344,
+       "rmse": 0.018006479917405834
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.015784009803523177,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.028683840011089323
+       },
+       {
+        "fold": 1,
+        "mae": 0.005614830032656133,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.007207963481042803
+       },
+       {
+        "fold": 2,
+        "mae": 0.0045838851160782375,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.008465563491348433
+       },
+       {
+        "fold": 3,
+        "mae": 0.010022242485607217,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.01799359623152279
+       },
+       {
+        "fold": 4,
+        "mae": 0.009228233490298757,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.018735365200197196
+       }
+      ],
+      "seed": 20261130
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 2.065942488028668,
+     "hyperparameters": {
+      "jitter": 1e-10,
+      "jitter_needed": false,
+      "kernel": "rbf",
+      "length_scale": [
+       0.47749049053401854,
+       1.358464865379317,
+       4.999999999999999
+      ],
+      "log_marginal_likelihood": 73.76878797433383,
+      "mean": -2.413301204675898,
+      "mean_variance": 1.1402829642258034,
+      "n_points": 30,
+      "noise_std": 0.0001477526428004566,
+      "signal_std": 2.0138441072150486,
+      "y_mean": 1.1364842555200645,
+      "y_scale": 0.6053591163081591
+     },
+     "label": "gp(kernel=rbf, restarts=3, all fitted)",
+     "name": "gp",
+     "reference": {
+      "canonical_inputs_si": {
+       "a": 0.0,
+       "b": 3.141592653589793,
+       "n": 64.0
+      },
+      "model_difference": 0.0004016113599623061,
+      "model_passed": true,
+      "model_tolerance": 0.002502,
+      "model_value": 1.9995983886400377,
+      "output": "integral",
+      "reference_value": 2.0,
+      "surrogate_difference": 0.0004178501045959404,
+      "surrogate_mean": 1.999582149895404,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.0002089250522979702,
+      "surrogate_std": 0.00025406543424057415,
+      "surrogate_vs_model": -1.6238744633634283e-05,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 0.001614056537774547,
+      "n": 10,
+      "r2": 0.9999729861355434,
+      "rmse": 0.0027508591062505388
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.9,
+       "0.95": 1.0
+      },
+      "mean_width": 0.020337332517562968,
+      "n": 10,
+      "z_mean": 0.005855514310693932,
+      "z_std": 0.5218851779949515
+     },
+     "test_indices": [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "warnings": [
+      "a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "gp(kernel=matern32, restarts=3, all fitted)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.9333333333333333,
+        "0.95": 1.0
+       },
+       "mean_width": 0.27310958349298065,
+       "n": 30,
+       "z_mean": -0.06004856895084294,
+       "z_std": 0.561834583895868
+      },
+      "pooled": {
+       "mae": 0.03173527236669856,
+       "n": 30,
+       "r2": 0.9935571055893357,
+       "rmse": 0.04859074904957001
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.03730804550102569,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.04293401141349871
+       },
+       {
+        "fold": 1,
+        "mae": 0.02782190998914097,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.03612090244811259
+       },
+       {
+        "fold": 2,
+        "mae": 0.05310783067904842,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0833561996855421
+       },
+       {
+        "fold": 3,
+        "mae": 0.02242724298818379,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.03111366960424593
+       },
+       {
+        "fold": 4,
+        "mae": 0.01801133267609395,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0272201960685957
+       }
+      ],
+      "seed": 20261130
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 3.0698321419768035,
+     "hyperparameters": {
+      "jitter": 1e-10,
+      "jitter_needed": false,
+      "kernel": "matern32",
+      "length_scale": [
+       0.657280431898701,
+       2.2300764478515878,
+       4.999999999999999
+      ],
+      "log_marginal_likelihood": 38.80380727189993,
+      "mean": -2.0258155891660814,
+      "mean_variance": 0.7507982399235285,
+      "n_points": 30,
+      "noise_std": 0.00022547882995176943,
+      "signal_std": 1.140090069142422,
+      "y_mean": 1.1364842555200645,
+      "y_scale": 0.6053591163081591
+     },
+     "label": "gp(kernel=matern32, restarts=3, all fitted)",
+     "name": "gp",
+     "reference": {
+      "canonical_inputs_si": {
+       "a": 0.0,
+       "b": 3.141592653589793,
+       "n": 64.0
+      },
+      "model_difference": 0.0004016113599623061,
+      "model_passed": true,
+      "model_tolerance": 0.002502,
+      "model_value": 1.9995983886400377,
+      "output": "integral",
+      "reference_value": 2.0,
+      "surrogate_difference": 0.00020746199040377888,
+      "surrogate_mean": 2.000207461990404,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.00010373099520188944,
+      "surrogate_std": 0.015121133934581497,
+      "surrogate_vs_model": 0.000609073350366085,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 0.039377897669360576,
+      "n": 10,
+      "r2": 0.9888103392707257,
+      "rmse": 0.055986516767552647
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.6,
+       "0.95": 1.0
+      },
+      "mean_width": 0.19324698292136253,
+      "n": 10,
+      "z_mean": -0.053970800070818094,
+      "z_std": 0.8609595386005612
+     },
+     "test_indices": [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "warnings": [
+      "a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-ols(degree=2)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.6333333333333333,
+        "0.95": 0.9333333333333333
+       },
+       "mean_width": 0.4743150849575436,
+       "n": 30,
+       "z_mean": -0.0270302692984686,
+       "z_std": 1.0751644901130084
+      },
+      "pooled": {
+       "mae": 0.10909880449416441,
+       "n": 30,
+       "r2": 0.9509665080700226,
+       "rmse": 0.13404774062413172
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.11414612785048234,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.15381334724905385
+       },
+       {
+        "fold": 1,
+        "mae": 0.10423253583760801,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.10823392013848301
+       },
+       {
+        "fold": 2,
+        "mae": 0.08052284329819863,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.09321757139541892
+       },
+       {
+        "fold": 3,
+        "mae": 0.13562072331390743,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.1711237814547648
+       },
+       {
+        "fold": 4,
+        "mae": 0.1109717921706257,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.12844451088089673
+       }
+      ],
+      "seed": 20261130
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.010721898986957967,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x1",
+       "x2",
+       "x0^2",
+       "x0*x1",
+       "x0*x2",
+       "x1^2",
+       "x1*x2",
+       "x2^2"
+      ],
+      "degree": 2,
+      "dof": 9.0,
+      "intercept": 1.1364842555200645,
+      "lambda": null,
+      "n_active": 9,
+      "n_terms": 9,
+      "penalty": "none",
+      "residual_std": 0.09309787843644417
+     },
+     "label": "poly-ols(degree=2)",
+     "name": "poly-ols",
+     "reference": {
+      "canonical_inputs_si": {
+       "a": 0.0,
+       "b": 3.141592653589793,
+       "n": 64.0
+      },
+      "model_difference": 0.0004016113599623061,
+      "model_passed": true,
+      "model_tolerance": 0.002502,
+      "model_value": 1.9995983886400377,
+      "output": "integral",
+      "reference_value": 2.0,
+      "surrogate_difference": 0.07495093597523361,
+      "surrogate_mean": 1.9250490640247664,
+      "surrogate_passed": false,
+      "surrogate_relative": 0.037475467987616806,
+      "surrogate_std": 0.10320708149426472,
+      "surrogate_vs_model": -0.0745493246152713,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 0.09730066717489382,
+      "n": 10,
+      "r2": 0.957734273228898,
+      "rmse": 0.10881008751561969
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.5,
+       "0.95": 1.0
+      },
+      "mean_width": 0.4379676544226024,
+      "n": 10,
+      "z_mean": -0.24429214459053386,
+      "z_std": 0.9995731099407603
+     },
+     "test_indices": [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "warnings": []
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-ridge(degree=3, ridge=0.001)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.5333333333333333,
+        "0.95": 0.8333333333333334
+       },
+       "mean_width": 0.6281770210323216,
+       "n": 30,
+       "z_mean": 0.049734795161532314,
+       "z_std": 1.522324157840493
+      },
+      "pooled": {
+       "mae": 0.1929203833724705,
+       "n": 30,
+       "r2": 0.8237892582395735,
+       "rmse": 0.25411440034077465
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.22194636060475,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.2739155747997716
+       },
+       {
+        "fold": 1,
+        "mae": 0.2558557685594082,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.29701423336322086
+       },
+       {
+        "fold": 2,
+        "mae": 0.13878936378635978,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.18218058640246027
+       },
+       {
+        "fold": 3,
+        "mae": 0.18413183443593195,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.2426000500112024
+       },
+       {
+        "fold": 4,
+        "mae": 0.16387858947590228,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.2599594103646648
+       }
+      ],
+      "seed": 20261130
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.009456550003960729,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x1",
+       "x2",
+       "x0^2",
+       "x0*x1",
+       "x0*x2",
+       "x1^2",
+       "x1*x2",
+       "x2^2",
+       "x0^3",
+       "x0^2*x1",
+       "x0^2*x2",
+       "x0*x1^2",
+       "x0*x1*x2",
+       "x0*x2^2",
+       "x1^3",
+       "x1^2*x2",
+       "x1*x2^2",
+       "x2^3"
+      ],
+      "degree": 3,
+      "dof": 14.694357232455515,
+      "intercept": 1.1364842555200645,
+      "lambda": 0.001,
+      "n_active": 19,
+      "n_terms": 19,
+      "penalty": "ridge",
+      "residual_std": 0.10999523438114947
+     },
+     "label": "poly-ridge(degree=3, ridge=0.001)",
+     "name": "poly-ridge",
+     "reference": {
+      "canonical_inputs_si": {
+       "a": 0.0,
+       "b": 3.141592653589793,
+       "n": 64.0
+      },
+      "model_difference": 0.0004016113599623061,
+      "model_passed": true,
+      "model_tolerance": 0.002502,
+      "model_value": 1.9995983886400377,
+      "output": "integral",
+      "reference_value": 2.0,
+      "surrogate_difference": 0.08719000775198849,
+      "surrogate_mean": 1.9128099922480115,
+      "surrogate_passed": false,
+      "surrogate_relative": 0.04359500387599424,
+      "surrogate_std": 0.12165141892419332,
+      "surrogate_vs_model": -0.08678839639202618,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 0.09335088842546403,
+      "n": 10,
+      "r2": 0.9582749133960691,
+      "rmse": 0.10811192800953962
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.7,
+       "0.95": 1.0
+      },
+      "mean_width": 0.5519421255906742,
+      "n": 10,
+      "z_mean": -0.1500200729291968,
+      "z_std": 0.825943946620109
+     },
+     "test_indices": [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "warnings": []
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-lasso(degree=3, lasso=0.01)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.5666666666666667,
+        "0.95": 0.9666666666666667
+       },
+       "mean_width": 0.7160002280150662,
+       "n": 30,
+       "z_mean": -0.028088610859020646,
+       "z_std": 0.9897748009630218
+      },
+      "pooled": {
+       "mae": 0.1484372887454092,
+       "n": 30,
+       "r2": 0.9159965687980783,
+       "rmse": 0.17545332374073097
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.12238066069696173,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.14885182295471594
+       },
+       {
+        "fold": 1,
+        "mae": 0.10460571368411464,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.13408153061233424
+       },
+       {
+        "fold": 2,
+        "mae": 0.16366857769879198,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.19187830832658967
+       },
+       {
+        "fold": 3,
+        "mae": 0.16991735870156469,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.19395697984744115
+       },
+       {
+        "fold": 4,
+        "mae": 0.18161413294561304,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.1983633705406465
+       }
+      ],
+      "seed": 20261130
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.19452836306300014,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x0*x1",
+       "x0*x2",
+       "x0^3",
+       "x0*x1*x2",
+       "x1^3"
+      ],
+      "degree": 3,
+      "dof": 6.0,
+      "intercept": 1.1364842555200645,
+      "lambda": 0.01,
+      "n_active": 6,
+      "n_terms": 19,
+      "penalty": "lasso",
+      "residual_std": 0.15401953366472076
+     },
+     "label": "poly-lasso(degree=3, lasso=0.01)",
+     "name": "poly-lasso",
+     "reference": {
+      "canonical_inputs_si": {
+       "a": 0.0,
+       "b": 3.141592653589793,
+       "n": 64.0
+      },
+      "model_difference": 0.0004016113599623061,
+      "model_passed": true,
+      "model_tolerance": 0.002502,
+      "model_value": 1.9995983886400377,
+      "output": "integral",
+      "reference_value": 2.0,
+      "surrogate_difference": 0.25868913691802997,
+      "surrogate_mean": 1.74131086308197,
+      "surrogate_passed": false,
+      "surrogate_relative": 0.12934456845901499,
+      "surrogate_std": 0.15867073606675305,
+      "surrogate_vs_model": -0.25828752555806767,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 0.11867046175151907,
+      "n": 10,
+      "r2": 0.9153602952036185,
+      "rmse": 0.1539792000265536
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.8,
+       "0.95": 1.0
+      },
+      "mean_width": 0.6506173082787474,
+      "n": 10,
+      "z_mean": -0.16164256745758204,
+      "z_std": 0.9106270260034304
+     },
+     "test_indices": [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "warnings": []
+    }
+   ],
+   "output": "integral",
+   "reference_note": "reference comparison is per model, inside each model entry",
+   "schemaVersion": "1.0",
+   "seed": 20261130,
+   "separation": {
+    "design_duplicates": 0,
+    "disjoint": true,
+    "note": "cross-validation folds and the test set are drawn from the training pool only",
+    "test_indices": [
+     [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ],
+     [
+      1,
+      7,
+      16,
+      19,
+      20,
+      21,
+      26,
+      27,
+      28,
+      34
+     ]
+    ],
+    "train_indices": [
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      17,
+      18,
+      22,
+      23,
+      24,
+      25,
+      29,
+      30,
+      31,
+      32,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39
+     ]
+    ]
+   },
+   "source": {
+    "compute_kind": "function_evaluations",
+    "compute_magnitude": 2599.0,
+    "evaluations": 40,
+    "fidelity": "trapezoid",
+    "model_id": "e15.quadrature-sine",
+    "output": "integral",
+    "sampler": "latin-hypercube",
+    "seed": 20261130,
+    "wall_time_s": 0.0006245024269446731
+   },
+   "study_seconds": 5.378,
+   "test_fraction": 0.25,
+   "title": "Composite quadrature of sin against the exact integral",
+   "unit": "1",
+   "wall_time_s": 5.370227383915335,
+   "window": {
+    "inputs": [
+     {
+      "integer": false,
+      "lower_si": -2.5,
+      "name": "a",
+      "unit": "1",
+      "upper_si": 2.5
+     },
+     {
+      "integer": false,
+      "lower_si": 2.356194490192345,
+      "name": "b",
+      "unit": "1",
+      "upper_si": 3.9269908169872414
+     },
+     {
+      "integer": true,
+      "lower_si": 48.0,
+      "name": "n",
+      "unit": "1",
+      "upper_si": 80.0
+     }
+    ],
+    "model_id": "e15.quadrature-sine"
+   },
+   "window_fraction": 0.25
+  },
+  {
+   "dataset": {
+    "indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "n": 40,
+    "source": {
+     "compute_kind": "flop_estimate",
+     "compute_magnitude": 5307652.0,
+     "evaluations": 40,
+     "fidelity": "dst-direct",
+     "model_id": "e15.poisson-unit-square",
+     "output": "u_center",
+     "sampler": "latin-hypercube",
+     "seed": 20261131,
+     "wall_time_s": 0.6454532399075106
+    },
+    "window": {
+     "inputs": [
+      {
+       "integer": true,
+       "lower_si": 23.25,
+       "name": "n",
+       "unit": "1",
+       "upper_si": 38.75
+      }
+     ],
+     "model_id": "e15.poisson-unit-square"
+    },
+    "y_max": 1.0014291183165824,
+    "y_mean": 0.9996847560588483,
+    "y_min": 0.9973691451748069,
+    "y_std": 0.0013441641664849809
+   },
+   "digest": "sha256:9943cc1fc8f70d850066f2e2e850c0fc240daf27c5f06c15216e65c29c31443d",
+   "fidelity": "dst-direct",
+   "folds": 5,
+   "format": "orbitopt-surrogate-study-1.0",
+   "markdown": "### Manufactured Poisson solve on the unit square, direct DST \u2014 `e15.poisson-unit-square`\n\nFidelity `dst-direct`, output `u_center` (1), 40 Latin-hypercube points inside a window of fraction 0.25 around the reference's canonical inputs (seed 20261131, 0.645 s of model time).\nTraining pool 30 rows, 5-fold cross-validation inside it; independent test set 10 rows (25%), used for nothing but the test columns below; the two index sets share no row.\nHeads-up on that independence: 10 of the 10 test rows carry a design point that is also in the training pool \u2014 distinct rows, same point, which an integer input sampled onto few levels does. Their test columns are optimistic by that much.\n\n| model | CV RMSE | CV R\u00b2 | test RMSE | test MAE | test R\u00b2 | fit (s) |\n| --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 0.000614 | 0.7959 | 1.57e-13 | 1.47e-13 | 1 | 1.562 |\n| gp(kernel=matern32, restarts=3, all fitted) | 0.000633 | 0.7833 | 9.63e-12 | 9.03e-12 | 1 | 1.373 |\n| poly-ols(degree=2) | 0.001492 | -0.2039 | 0.001253 | 0.001206 | 0.05824 | 0.008162 |\n| poly-ridge(degree=3, ridge=0.001) | 0.001547 | -0.2945 | 0.001271 | 0.00122 | 0.03027 | 0.006145 |\n| poly-lasso(degree=3, lasso=0.01) | 0.001397 | -0.05649 | 0.001299 | 0.001238 | -0.01201 | 0.004687 |\n\nCross-validation asks what the model would do with a few more points; the test columns ask what it did with the points it was given. Both are out-of-sample; only the test set was never used for anything, including the choice of model.\n\n| model | coverage 68% (CV) | coverage 95% (CV) | z std (CV) | coverage 95% (test) | z std (test) | mean width (test) |\n| --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 97% | 100% | 0.3738 | 100% | 8.44e-07 | 7.05e-07 |\n| gp(kernel=matern32, restarts=3, all fitted) | 97% | 100% | 0.4267 | 100% | 5.17e-05 | 7.05e-07 |\n| poly-ols(degree=2) | 63% | 100% | 1.018 | 100% | 0.8676 | 0.005608 |\n| poly-ridge(degree=3, ridge=0.001) | 57% | 100% | 1.04 | 100% | 0.8711 | 0.005679 |\n| poly-lasso(degree=3, lasso=0.01) | 57% | 100% | 1.036 | 100% | 0.9495 | 0.005329 |\n\nA z standard deviation near 1 means the model's own standard deviations are the right size; coverage is then what it should be. Below 1 is over-dispersed, above 1 is over-confident.\n\nWhat each model actually fitted:\n\n| model | fitted hyperparameters |\n| --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | kernel=rbf, length_scale=[0.02], signal_std=7.945, noise_std=0.0001, log_marginal_likelihood=80.81 |\n| gp(kernel=matern32, restarts=3, all fitted) | kernel=matern32, length_scale=[0.02], signal_std=1.035, noise_std=0.0001, log_marginal_likelihood=105.4 |\n| poly-ols(degree=2) | degree=2, penalty=none, n_terms=2, n_active=2, dof=2, residual_std=0.001399 |\n| poly-ridge(degree=3, ridge=0.001) | degree=3, penalty=ridge, lambda=0.001, n_terms=3, n_active=3, dof=2.55, residual_std=0.001411 |\n| poly-lasso(degree=3, lasso=0.01) | degree=3, penalty=lasso, lambda=0.01, n_terms=3, n_active=0, dof=0, residual_std=0.00136 |\n\nReading those rows: these are not failures, but they change what the numbers above are allowed to mean.\n\n- gp(kernel=rbf, restarts=3, all fitted): a fitted length scale sits at its lower bound 0.02: the model reads that input as rougher than this design resolves, so its cross-validation score is the pessimistic one\n- gp(kernel=rbf, restarts=3, all fitted): the fitted noise is at its lower bound, as it must be for a deterministic simulator: the predictive interval is then the response surface's own\n- gp(kernel=matern32, restarts=3, all fitted): a fitted length scale sits at its lower bound 0.02: the model reads that input as rougher than this design resolves, so its cross-validation score is the pessimistic one\n- gp(kernel=matern32, restarts=3, all fitted): the fitted noise is at its lower bound, as it must be for a deterministic simulator: the predictive interval is then the response surface's own\n- poly-lasso(degree=3, lasso=0.01): the lasso kept no term: the penalty exceeds the signal this design can see, and the reported residual scale is that of the mean alone\n\nAgainst the contract's reference solution at its canonical inputs \u2014 the simulator's own error first, since no metamodel can be judged against a target the model itself misses:\n\n| model | surrogate value | model value | reference | surrogate \u2212 reference | relative | model \u2212 reference | tolerance | surrogate within tolerance |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 1.001 | 1.001 | 1 | 0.000804 | 0.000804 | 0.000804 | 0.04 | yes |\n| gp(kernel=matern32, restarts=3, all fitted) | 1.001 | 1.001 | 1 | 0.000804 | 0.000804 | 0.000804 | 0.04 | yes |\n| poly-ols(degree=2) | 0.9997 | 1.001 | 1 | 0.000253 | 0.000253 | 0.000804 | 0.04 | yes |\n| poly-ridge(degree=3, ridge=0.001) | 0.9998 | 1.001 | 1 | 0.000249 | 0.000249 | 0.000804 | 0.04 | yes |\n| poly-lasso(degree=3, lasso=0.01) | 0.9996 | 1.001 | 1 | 0.000351 | 0.000351 | 0.000804 | 0.04 | yes |\n\nThe tolerance is the contract's code-verification tolerance, measured on the simulator; no metamodel fitted over a design box is expected to meet it, which is why the relative error is reported beside the raw difference and the pass column is shown for the record rather than as a gate.\n",
+   "model_id": "e15.poisson-unit-square",
+   "models": [
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "gp(kernel=rbf, restarts=3, all fitted)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.9666666666666667,
+        "0.95": 1.0
+       },
+       "mean_width": 0.002292546222742044,
+       "n": 30,
+       "z_mean": 0.05210126030204301,
+       "z_std": 0.3738031879585861
+      },
+      "pooled": {
+       "mae": 0.0003005520843975577,
+       "n": 30,
+       "r2": 0.7958987157047731,
+       "rmse": 0.0006142293162985042
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.00031601575867762355,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0007740773361771131
+       },
+       {
+        "fold": 1,
+        "mae": 0.00045591783855575274,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0006745480558846996
+       },
+       {
+        "fold": 2,
+        "mae": 0.0003771080357345043,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.000675853090167171
+       },
+       {
+        "fold": 3,
+        "mae": 0.0001788830435982177,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.00043817217908449703
+       },
+       {
+        "fold": 4,
+        "mae": 0.00017483574542169014,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0004282583389842936
+       }
+      ],
+      "seed": 20261131
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 1.5619620670331642,
+     "hyperparameters": {
+      "jitter": 1e-10,
+      "jitter_needed": false,
+      "kernel": "rbf",
+      "length_scale": [
+       0.02000000073577908
+      ],
+      "log_marginal_likelihood": 80.80500538131518,
+      "mean": 0.005693451806330654,
+      "mean_variance": 3.751327769478194,
+      "n_points": 30,
+      "noise_std": 0.00010000000000000009,
+      "signal_std": 7.944761738287742,
+      "y_mean": 0.9996493792528521,
+      "y_scale": 0.0013595890936936416
+     },
+     "label": "gp(kernel=rbf, restarts=3, all fitted)",
+     "name": "gp",
+     "reference": {
+      "canonical_inputs_si": {
+       "n": 31.0
+      },
+      "model_difference": 0.0008035776793722249,
+      "model_passed": true,
+      "model_tolerance": 0.04,
+      "model_value": 1.0008035776793722,
+      "output": "u_center",
+      "reference_value": 1.0,
+      "surrogate_difference": 0.0008035776793258176,
+      "surrogate_mean": 1.0008035776793258,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.0008035776793258176,
+      "surrogate_std": 1.5215860567922998e-07,
+      "surrogate_vs_model": -4.6407322429331543e-14,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 1.4747092436095954e-13,
+      "n": 10,
+      "r2": 1.0,
+      "rmse": 1.573293949659589e-13
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 1.0,
+       "0.95": 1.0
+      },
+      "mean_width": 7.04699664199896e-07,
+      "n": 10,
+      "z_mean": 1.0564654811355355e-07,
+      "z_std": 8.444912382294005e-07
+     },
+     "test_indices": [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     "train_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     "warnings": [
+      "a fitted length scale sits at its lower bound 0.02: the model reads that input as rougher than this design resolves, so its cross-validation score is the pessimistic one",
+      "the fitted noise is at its lower bound, as it must be for a deterministic simulator: the predictive interval is then the response surface's own"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "gp(kernel=matern32, restarts=3, all fitted)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.9666666666666667,
+        "0.95": 1.0
+       },
+       "mean_width": 0.0015655375129298564,
+       "n": 30,
+       "z_mean": 0.028034863689683113,
+       "z_std": 0.42665014784317234
+      },
+      "pooled": {
+       "mae": 0.0003102387923142695,
+       "n": 30,
+       "r2": 0.7833026219430921,
+       "rmse": 0.0006328991325115266
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.00032332889407414117,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0007919907867243046
+       },
+       {
+        "fold": 1,
+        "mae": 0.00047760713905594293,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0007055698158998328
+       },
+       {
+        "fold": 2,
+        "mae": 0.00038395012994777805,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0006892663808528196
+       },
+       {
+        "fold": 3,
+        "mae": 0.00018598345295006702,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.00045556454003587327
+       },
+       {
+        "fold": 4,
+        "mae": 0.00018032434554341817,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0004417026085411617
+       }
+      ],
+      "seed": 20261131
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 1.3733712499961257,
+     "hyperparameters": {
+      "jitter": 1e-10,
+      "jitter_needed": false,
+      "kernel": "matern32",
+      "length_scale": [
+       0.02
+      ],
+      "log_marginal_likelihood": 105.36132177715395,
+      "mean": 0.00794304868796976,
+      "mean_variance": 0.06600592527010411,
+      "n_points": 30,
+      "noise_std": 0.00010000000000000009,
+      "signal_std": 1.0354025847549109,
+      "y_mean": 0.9996493792528521,
+      "y_scale": 0.0013595890936936416
+     },
+     "label": "gp(kernel=matern32, restarts=3, all fitted)",
+     "name": "gp",
+     "reference": {
+      "canonical_inputs_si": {
+       "n": 31.0
+      },
+      "model_difference": 0.0008035776793722249,
+      "model_passed": true,
+      "model_tolerance": 0.04,
+      "model_value": 1.0008035776793722,
+      "output": "u_center",
+      "reference_value": 1.0,
+      "surrogate_difference": 0.0008035776765256131,
+      "surrogate_mean": 1.0008035776765256,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.0008035776765256131,
+      "surrogate_std": 1.5215861242492538e-07,
+      "surrogate_vs_model": -2.8466118351389014e-12,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 9.030298731005359e-12,
+      "n": 10,
+      "r2": 0.9999999999999999,
+      "rmse": 9.633036637765393e-12
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 1.0,
+       "0.95": 1.0
+      },
+      "mean_width": 7.04699741669324e-07,
+      "n": 10,
+      "z_mean": 6.554434715645941e-06,
+      "z_std": 5.1681575412561093e-05
+     },
+     "test_indices": [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     "train_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     "warnings": [
+      "a fitted length scale sits at its lower bound 0.02: the model reads that input as rougher than this design resolves, so its cross-validation score is the pessimistic one",
+      "the fitted noise is at its lower bound, as it must be for a deterministic simulator: the predictive interval is then the response surface's own"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-ols(degree=2)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.6333333333333333,
+        "0.95": 1.0
+       },
+       "mean_width": 0.0057128253771711575,
+       "n": 30,
+       "z_mean": -0.01114770736721183,
+       "z_std": 1.0177401419472911
+      },
+      "pooled": {
+       "mae": 0.0014161235389005637,
+       "n": 30,
+       "r2": -0.20393484561234,
+       "rmse": 0.001491795058879728
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.0015659847126794357,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0016629666442802584
+       },
+       {
+        "fold": 1,
+        "mae": 0.0015421367884911146,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0016041497607355213
+       },
+       {
+        "fold": 2,
+        "mae": 0.0013502811923114717,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0014207537185197039
+       },
+       {
+        "fold": 3,
+        "mae": 0.001247222780574005,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.001314036779132171
+       },
+       {
+        "fold": 4,
+        "mae": 0.0013749922204467913,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0014294314212419112
+       }
+      ],
+      "seed": 20261131
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.008162487065419555,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x0^2"
+      ],
+      "degree": 2,
+      "dof": 2.0,
+      "intercept": 0.9996493792528521,
+      "lambda": null,
+      "n_active": 2,
+      "n_terms": 2,
+      "penalty": "none",
+      "residual_std": 0.0013986815456884267
+     },
+     "label": "poly-ols(degree=2)",
+     "name": "poly-ols",
+     "reference": {
+      "canonical_inputs_si": {
+       "n": 31.0
+      },
+      "model_difference": 0.0008035776793722249,
+      "model_passed": true,
+      "model_tolerance": 0.04,
+      "model_value": 1.0008035776793722,
+      "output": "u_center",
+      "reference_value": 1.0,
+      "surrogate_difference": 0.0002530439856185396,
+      "surrogate_mean": 0.9997469560143815,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.0002530439856185396,
+      "surrogate_std": 0.0014262142258891165,
+      "surrogate_vs_model": -0.0010566216649907645,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 0.001206437394166704,
+      "n": 10,
+      "r2": 0.05824411326105661,
+      "rmse": 0.001252825335599401
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.7,
+       "0.95": 1.0
+      },
+      "mean_width": 0.005608019771828558,
+      "n": 10,
+      "z_mean": 0.07901792542198366,
+      "z_std": 0.8675533134710364
+     },
+     "test_indices": [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     "train_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     "warnings": []
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-ridge(degree=3, ridge=0.001)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.5666666666666667,
+        "0.95": 1.0
+       },
+       "mean_width": 0.00577998930781014,
+       "n": 30,
+       "z_mean": -0.014334417841122578,
+       "z_std": 1.039787041981469
+      },
+      "pooled": {
+       "mae": 0.001462877878617904,
+       "n": 30,
+       "r2": -0.29451420558008623,
+       "rmse": 0.0015468958787823609
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.0016253110029238644,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0017439105341299022
+       },
+       {
+        "fold": 1,
+        "mae": 0.001528917315781327,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0015947026880054652
+       },
+       {
+        "fold": 2,
+        "mae": 0.0014603182673466237,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0015365634448069718
+       },
+       {
+        "fold": 3,
+        "mae": 0.0013212028493785704,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.001401583189946287
+       },
+       {
+        "fold": 4,
+        "mae": 0.0013786399576591335,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0014334123714169226
+       }
+      ],
+      "seed": 20261131
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.006144794984720647,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x0^2",
+       "x0^3"
+      ],
+      "degree": 3,
+      "dof": 2.549698609597666,
+      "intercept": 0.9996493792528521,
+      "lambda": 0.001,
+      "n_active": 3,
+      "n_terms": 3,
+      "penalty": "ridge",
+      "residual_std": 0.0014108986546268265
+     },
+     "label": "poly-ridge(degree=3, ridge=0.001)",
+     "name": "poly-ridge",
+     "reference": {
+      "canonical_inputs_si": {
+       "n": 31.0
+      },
+      "model_difference": 0.0008035776793722249,
+      "model_passed": true,
+      "model_tolerance": 0.04,
+      "model_value": 1.0008035776793722,
+      "output": "u_center",
+      "reference_value": 1.0,
+      "surrogate_difference": 0.00024921619655393634,
+      "surrogate_mean": 0.9997507838034461,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.00024921619655393634,
+      "surrogate_std": 0.0014378431882930505,
+      "surrogate_vs_model": -0.0010527938759261612,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 0.0012196471175538015,
+      "n": 10,
+      "r2": 0.03026512133879511,
+      "rmse": 0.00127129946368831
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.8,
+       "0.95": 1.0
+      },
+      "mean_width": 0.0056788426206768015,
+      "n": 10,
+      "z_mean": 0.07001128666810165,
+      "z_std": 0.871119791555343
+     },
+     "test_indices": [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     "train_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     "warnings": []
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-lasso(degree=3, lasso=0.01)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.5666666666666667,
+        "0.95": 1.0
+       },
+       "mean_width": 0.005311474645673713,
+       "n": 30,
+       "z_mean": 0.00164341305167377,
+       "z_std": 1.0361905113992644
+      },
+      "pooled": {
+       "mae": 0.0013282373218574729,
+       "n": 30,
+       "r2": -0.056487062780969044,
+       "rmse": 0.0013974612162511693
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.0015383718845593715,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0015585330587365874
+       },
+       {
+        "fold": 1,
+        "mae": 0.0013349066869605686,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0014478746008671993
+       },
+       {
+        "fold": 2,
+        "mae": 0.001331164038570809,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0014261447840171982
+       },
+       {
+        "fold": 3,
+        "mae": 0.0011074893352891653,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0011349804999556505
+       },
+       {
+        "fold": 4,
+        "mae": 0.0013292546639074494,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0013845769820998656
+       }
+      ],
+      "seed": 20261131
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.004687250009737909,
+     "hyperparameters": {
+      "active_terms": [],
+      "degree": 3,
+      "dof": 0.0,
+      "intercept": 0.9996493792528521,
+      "lambda": 0.01,
+      "n_active": 0,
+      "n_terms": 3,
+      "penalty": "lasso",
+      "residual_std": 0.0013595890936936416
+     },
+     "label": "poly-lasso(degree=3, lasso=0.01)",
+     "name": "poly-lasso",
+     "reference": {
+      "canonical_inputs_si": {
+       "n": 31.0
+      },
+      "model_difference": 0.0008035776793722249,
+      "model_passed": true,
+      "model_tolerance": 0.04,
+      "model_value": 1.0008035776793722,
+      "output": "u_center",
+      "reference_value": 1.0,
+      "surrogate_difference": 0.0003506207471478673,
+      "surrogate_mean": 0.9996493792528521,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.0003506207471478673,
+      "surrogate_std": 0.0013595890936936416,
+      "surrogate_vs_model": -0.0011541984265200922,
+      "unit": "1"
+     },
+     "test": {
+      "mae": 0.0012382066526990588,
+      "n": 10,
+      "r2": -0.01201474371252842,
+      "rmse": 0.0012987177477754473
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.7,
+       "0.95": 1.0
+      },
+      "mean_width": 0.005329491314825981,
+      "n": 10,
+      "z_mean": 0.10408087608331104,
+      "z_std": 0.9495409163967418
+     },
+     "test_indices": [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     "train_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     "warnings": [
+      "the lasso kept no term: the penalty exceeds the signal this design can see, and the reported residual scale is that of the mean alone"
+     ]
+    }
+   ],
+   "output": "u_center",
+   "reference_note": "reference comparison is per model, inside each model entry",
+   "schemaVersion": "1.0",
+   "seed": 20261131,
+   "separation": {
+    "design_duplicates": 10,
+    "disjoint": true,
+    "note": "cross-validation folds and the test set are drawn from the training pool only",
+    "test_indices": [
+     [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ],
+     [
+      7,
+      9,
+      20,
+      25,
+      31,
+      32,
+      33,
+      35,
+      37,
+      39
+     ]
+    ],
+    "train_indices": [
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ],
+     [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      24,
+      26,
+      27,
+      28,
+      29,
+      30,
+      34,
+      36,
+      38
+     ]
+    ]
+   },
+   "source": {
+    "compute_kind": "flop_estimate",
+    "compute_magnitude": 5307652.0,
+    "evaluations": 40,
+    "fidelity": "dst-direct",
+    "model_id": "e15.poisson-unit-square",
+    "output": "u_center",
+    "sampler": "latin-hypercube",
+    "seed": 20261131,
+    "wall_time_s": 0.6454532399075106
+   },
+   "study_seconds": 3.751,
+   "test_fraction": 0.25,
+   "title": "Manufactured Poisson solve on the unit square, direct DST",
+   "unit": "1",
+   "wall_time_s": 3.7456248940434307,
+   "window": {
+    "inputs": [
+     {
+      "integer": true,
+      "lower_si": 23.25,
+      "name": "n",
+      "unit": "1",
+      "upper_si": 38.75
+     }
+    ],
+    "model_id": "e15.poisson-unit-square"
+   },
+   "window_fraction": 0.25
+  },
+  {
+   "dataset": {
+    "indices": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "n": 40,
+    "source": {
+     "compute_kind": "flop_estimate",
+     "compute_magnitude": 800.0,
+     "evaluations": 40,
+     "fidelity": "polyfit-5",
+     "model_id": "e15.surrogate-hohmann-dv",
+     "output": "dv_total",
+     "sampler": "latin-hypercube",
+     "seed": 20261132,
+     "wall_time_s": 0.00015808537136763334
+    },
+    "window": {
+     "inputs": [
+      {
+       "integer": false,
+       "lower_si": 6678000.0,
+       "name": "r1",
+       "unit": "km",
+       "upper_si": 8347500.0
+      },
+      {
+       "integer": false,
+       "lower_si": 31623000.0,
+       "name": "r2",
+       "unit": "km",
+       "upper_si": 52705000.0
+      }
+     ],
+     "model_id": "e15.surrogate-hohmann-dv"
+    },
+    "y_max": 3.9095581988167067,
+    "y_mean": 3.5748092902700024,
+    "y_min": 3.0819746625768816,
+    "y_std": 0.19782248943276293
+   },
+   "digest": "sha256:46ed10c2afca7c0414c5c95e9a67e39be70d163a34336e4a6764db2129335b99",
+   "fidelity": "polyfit-5",
+   "folds": 5,
+   "format": "orbitopt-surrogate-study-1.0",
+   "markdown": "### Degree-5 metamodel for Hohmann delta-v, exact reference \u2014 `e15.surrogate-hohmann-dv`\n\nFidelity `polyfit-5`, output `dv_total` (km/s), 40 Latin-hypercube points inside a window of fraction 0.25 around the reference's canonical inputs (seed 20261132, 0.000 s of model time).\nTraining pool 30 rows, 5-fold cross-validation inside it; independent test set 10 rows (25%), used for nothing but the test columns below; the two index sets share no row.\n\n| model | CV RMSE | CV R\u00b2 | test RMSE | test MAE | test R\u00b2 | fit (s) |\n| --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 0.000117 | 1 | 8.03e-05 | 3.48e-05 | 1 | 2.281 |\n| gp(kernel=matern32, restarts=3, all fitted) | 0.003339 | 0.9996 | 0.009124 | 0.004077 | 0.9978 | 2.676 |\n| poly-ols(degree=2) | 0.003175 | 0.9997 | 0.0032 | 0.002747 | 0.9997 | 0.01343 |\n| poly-ridge(degree=3, ridge=0.001) | 0.006669 | 0.9985 | 0.004618 | 0.003743 | 0.9994 | 0.01435 |\n| poly-lasso(degree=3, lasso=0.01) | 0.02889 | 0.9724 | 0.03971 | 0.02368 | 0.9583 | 0.02232 |\n\nCross-validation asks what the model would do with a few more points; the test columns ask what it did with the points it was given. Both are out-of-sample; only the test set was never used for anything, including the choice of model.\n\n| model | coverage 68% (CV) | coverage 95% (CV) | z std (CV) | coverage 95% (test) | z std (test) | mean width (test) |\n| --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 67% | 97% | 0.915 | 100% | 0.2027 | 0.000566 |\n| gp(kernel=matern32, restarts=3, all fitted) | 93% | 100% | 0.3877 | 100% | 0.5919 | 0.01774 |\n| poly-ols(degree=2) | 57% | 87% | 1.161 | 100% | 0.9977 | 0.01119 |\n| poly-ridge(degree=3, ridge=0.001) | 67% | 87% | 1.34 | 100% | 0.7438 | 0.02012 |\n| poly-lasso(degree=3, lasso=0.01) | 73% | 93% | 1.068 | 80% | 1.202 | 0.106 |\n\nA z standard deviation near 1 means the model's own standard deviations are the right size; coverage is then what it should be. Below 1 is over-dispersed, above 1 is over-confident.\n\nWhat each model actually fitted:\n\n| model | fitted hyperparameters |\n| --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | kernel=rbf, length_scale=[4.426, 1.3], signal_std=20.65, noise_std=0.000282, log_marginal_likelihood=145.1 |\n| gp(kernel=matern32, restarts=3, all fitted) | kernel=matern32, length_scale=[5, 5], signal_std=3.203, noise_std=0.0001, log_marginal_likelihood=77.98 |\n| poly-ols(degree=2) | degree=2, penalty=none, n_terms=5, n_active=5, dof=5, residual_std=0.002399 |\n| poly-ridge(degree=3, ridge=0.001) | degree=3, penalty=ridge, lambda=0.001, n_terms=9, n_active=9, dof=7.517, residual_std=0.003698 |\n| poly-lasso(degree=3, lasso=0.01) | degree=3, penalty=lasso, lambda=0.01, n_terms=9, n_active=2, dof=2, residual_std=0.02571 |\n\nReading those rows: these are not failures, but they change what the numbers above are allowed to mean.\n\n- gp(kernel=matern32, restarts=3, all fitted): a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window\n- gp(kernel=matern32, restarts=3, all fitted): the fitted noise is at its lower bound, as it must be for a deterministic simulator: the predictive interval is then the response surface's own\n\nAgainst the contract's reference solution at its canonical inputs \u2014 the simulator's own error first, since no metamodel can be judged against a target the model itself misses:\n\n| model | surrogate value | model value | reference | surrogate \u2212 reference | relative | model \u2212 reference | tolerance | surrogate within tolerance |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 3.891 | 3.891 | 3.893 | 0.001505 | 0.000387 | 0.001461 | 0.05893 | yes |\n| gp(kernel=matern32, restarts=3, all fitted) | 3.89 | 3.891 | 3.893 | 0.002385 | 0.000613 | 0.001461 | 0.05893 | yes |\n| poly-ols(degree=2) | 3.891 | 3.891 | 3.893 | 0.001957 | 0.000503 | 0.001461 | 0.05893 | yes |\n| poly-ridge(degree=3, ridge=0.001) | 3.885 | 3.891 | 3.893 | 0.007279 | 0.00187 | 0.001461 | 0.05893 | yes |\n| poly-lasso(degree=3, lasso=0.01) | 3.844 | 3.891 | 3.893 | 0.0487 | 0.01251 | 0.001461 | 0.05893 | yes |\n\nThe tolerance is the contract's code-verification tolerance, measured on the simulator; no metamodel fitted over a design box is expected to meet it, which is why the relative error is reported beside the raw difference and the pass column is shown for the record rather than as a gate.\n",
+   "model_id": "e15.surrogate-hohmann-dv",
+   "models": [
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "gp(kernel=rbf, restarts=3, all fitted)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.6666666666666666,
+        "0.95": 0.9666666666666667
+       },
+       "mean_width": 0.00027531815703896526,
+       "n": 30,
+       "z_mean": 0.13965760345220452,
+       "z_std": 0.9149870150188214
+      },
+      "pooled": {
+       "mae": 6.580298878321086e-05,
+       "n": 30,
+       "r2": 0.9999995470672506,
+       "rmse": 0.00011713205460176971
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 9.372068733933443e-05,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.00014365038206252408
+       },
+       {
+        "fold": 1,
+        "mae": 2.8146715390790316e-05,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 3.9056199440197545e-05
+       },
+       {
+        "fold": 2,
+        "mae": 0.00010542183933200573,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.00017737220043391835
+       },
+       {
+        "fold": 3,
+        "mae": 2.5398171780155465e-05,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 2.9891406003154032e-05
+       },
+       {
+        "fold": 4,
+        "mae": 7.632753007376832e-05,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.00011867762407093714
+       }
+      ],
+      "seed": 20261132
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 2.2813963879598305,
+     "hyperparameters": {
+      "jitter": 1e-10,
+      "jitter_needed": false,
+      "kernel": "rbf",
+      "length_scale": [
+       4.425713047889352,
+       1.2998969069731856
+      ],
+      "log_marginal_likelihood": 145.13400832902695,
+      "mean": 1.8939089496778936,
+      "mean_variance": 153.44536446134308,
+      "n_points": 30,
+      "noise_std": 0.0002818905045319228,
+      "signal_std": 20.65331557138899,
+      "y_mean": 3.6229738256295927,
+      "y_scale": 0.17404393728538425
+     },
+     "label": "gp(kernel=rbf, restarts=3, all fitted)",
+     "name": "gp",
+     "reference": {
+      "canonical_inputs_si": {
+       "r1": 6678000.0,
+       "r2": 42164000.0
+      },
+      "model_difference": 0.0014607896234406503,
+      "model_passed": true,
+      "model_tolerance": 0.05892607743591312,
+      "model_value": 3.8911469539678714,
+      "output": "dv_total",
+      "reference_value": 3.892607743591312,
+      "surrogate_difference": 0.0015049240681883624,
+      "surrogate_mean": 3.8911028195231236,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.0003866107677214665,
+      "surrogate_std": 7.285545840664857e-05,
+      "surrogate_vs_model": -4.413444474771211e-05,
+      "unit": "km/s"
+     },
+     "test": {
+      "mae": 3.475371347079203e-05,
+      "n": 10,
+      "r2": 0.9999998296715796,
+      "rmse": 8.026435377619923e-05
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 1.0,
+       "0.95": 1.0
+      },
+      "mean_width": 0.0005658267003660085,
+      "n": 10,
+      "z_mean": -0.11923712802594286,
+      "z_std": 0.2026566500630877
+     },
+     "test_indices": [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": []
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "gp(kernel=matern32, restarts=3, all fitted)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.9333333333333333,
+        "0.95": 1.0
+       },
+       "mean_width": 0.019538104474853924,
+       "n": 30,
+       "z_mean": 0.006915882946132431,
+       "z_std": 0.38771355558791776
+      },
+      "pooled": {
+       "mae": 0.001660898319106859,
+       "n": 30,
+       "r2": 0.9996320224578682,
+       "rmse": 0.0033386397255600773
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.003385047224248039,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.005734338433615851
+       },
+       {
+        "fold": 1,
+        "mae": 0.0006227331224224475,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0008410943678651834
+       },
+       {
+        "fold": 2,
+        "mae": 0.00040625844512239456,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0005191235041595126
+       },
+       {
+        "fold": 3,
+        "mae": 0.0017278189406498463,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.002828088256387627
+       },
+       {
+        "fold": 4,
+        "mae": 0.0021626338630915676,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.00372490626459948
+       }
+      ],
+      "seed": 20261132
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 2.675948288058862,
+     "hyperparameters": {
+      "jitter": 1e-10,
+      "jitter_needed": false,
+      "kernel": "matern32",
+      "length_scale": [
+       4.999999999999999,
+       4.999999999999999
+      ],
+      "log_marginal_likelihood": 77.98206059596208,
+      "mean": -1.090965534669535,
+      "mean_variance": 9.079401903933155,
+      "n_points": 30,
+      "noise_std": 0.00010000000000000009,
+      "signal_std": 3.2025434941573843,
+      "y_mean": 3.6229738256295927,
+      "y_scale": 0.17404393728538425
+     },
+     "label": "gp(kernel=matern32, restarts=3, all fitted)",
+     "name": "gp",
+     "reference": {
+      "canonical_inputs_si": {
+       "r1": 6678000.0,
+       "r2": 42164000.0
+      },
+      "model_difference": 0.0014607896234406503,
+      "model_passed": true,
+      "model_tolerance": 0.05892607743591312,
+      "model_value": 3.8911469539678714,
+      "output": "dv_total",
+      "reference_value": 3.892607743591312,
+      "surrogate_difference": 0.0023852596120104153,
+      "surrogate_mean": 3.8902224839793016,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.0006127664971990678,
+      "surrogate_std": 0.0027739219646477557,
+      "surrogate_vs_model": -0.0009244699885697649,
+      "unit": "km/s"
+     },
+     "test": {
+      "mae": 0.004076874738218095,
+      "n": 10,
+      "r2": 0.9977988922009514,
+      "rmse": 0.009124305341266388
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.8,
+       "0.95": 1.0
+      },
+      "mean_width": 0.017738360211592537,
+      "n": 10,
+      "z_mean": -0.2969582480591685,
+      "z_std": 0.59187073509273
+     },
+     "test_indices": [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": [
+      "a fitted length scale sits at its upper bound 5: the model reads that input as nearly linear across the window",
+      "the fitted noise is at its lower bound, as it must be for a deterministic simulator: the predictive interval is then the response surface's own"
+     ]
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-ols(degree=2)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.5666666666666667,
+        "0.95": 0.8666666666666667
+       },
+       "mean_width": 0.010451158982314959,
+       "n": 30,
+       "z_mean": 0.0661206921550188,
+       "z_std": 1.160848089684571
+      },
+      "pooled": {
+       "mae": 0.0025336822050437747,
+       "n": 30,
+       "r2": 0.9996671330269454,
+       "rmse": 0.0031753693821616707
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.0032033545698271957,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0037401851741479765
+       },
+       {
+        "fold": 1,
+        "mae": 0.001649595217005843,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0018496397416470833
+       },
+       {
+        "fold": 2,
+        "mae": 0.0027659973575978234,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0035071729086984475
+       },
+       {
+        "fold": 3,
+        "mae": 0.0020780460602757658,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.002850386784623282
+       },
+       {
+        "fold": 4,
+        "mae": 0.0029714178205122455,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0035467921593446868
+       }
+      ],
+      "seed": 20261132
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.013433123007416725,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x1",
+       "x0^2",
+       "x0*x1",
+       "x1^2"
+      ],
+      "degree": 2,
+      "dof": 5.0,
+      "intercept": 3.6229738256295927,
+      "lambda": null,
+      "n_active": 5,
+      "n_terms": 5,
+      "penalty": "none",
+      "residual_std": 0.0023987161689181993
+     },
+     "label": "poly-ols(degree=2)",
+     "name": "poly-ols",
+     "reference": {
+      "canonical_inputs_si": {
+       "r1": 6678000.0,
+       "r2": 42164000.0
+      },
+      "model_difference": 0.0014607896234406503,
+      "model_passed": true,
+      "model_tolerance": 0.05892607743591312,
+      "model_value": 3.8911469539678714,
+      "output": "dv_total",
+      "reference_value": 3.892607743591312,
+      "surrogate_difference": 0.001957494349572819,
+      "surrogate_mean": 3.890650249241739,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.000502874802321294,
+      "surrogate_std": 0.0026839715240925366,
+      "surrogate_vs_model": -0.0004967047261321689,
+      "unit": "km/s"
+     },
+     "test": {
+      "mae": 0.0027473957397241566,
+      "n": 10,
+      "r2": 0.9997293023890528,
+      "rmse": 0.0031997891798205167
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.7,
+       "0.95": 1.0
+      },
+      "mean_width": 0.01118733946106719,
+      "n": 10,
+      "z_mean": -0.09799251226578551,
+      "z_std": 0.9977112093321121
+     },
+     "test_indices": [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": []
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-ridge(degree=3, ridge=0.001)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.6666666666666666,
+        "0.95": 0.8666666666666667
+       },
+       "mean_width": 0.01799749954310142,
+       "n": 30,
+       "z_mean": 0.03158580850602009,
+       "z_std": 1.3404939725908496
+      },
+      "pooled": {
+       "mae": 0.004665447997973245,
+       "n": 30,
+       "r2": 0.9985317978951567,
+       "rmse": 0.00666886338352779
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.008610551921077217,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.00989707091566806
+       },
+       {
+        "fold": 1,
+        "mae": 0.001545356428641324,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.0021997890770608956
+       },
+       {
+        "fold": 2,
+        "mae": 0.003397569099194827,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.004056819738110657
+       },
+       {
+        "fold": 3,
+        "mae": 0.0037391737439678905,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.005476985371095964
+       },
+       {
+        "fold": 4,
+        "mae": 0.006034588796984967,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.008551166838785582
+       }
+      ],
+      "seed": 20261132
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.014354764949530363,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x1",
+       "x0^2",
+       "x0*x1",
+       "x1^2",
+       "x0^3",
+       "x0^2*x1",
+       "x0*x1^2",
+       "x1^3"
+      ],
+      "degree": 3,
+      "dof": 7.517375634559885,
+      "intercept": 3.6229738256295927,
+      "lambda": 0.001,
+      "n_active": 9,
+      "n_terms": 9,
+      "penalty": "ridge",
+      "residual_std": 0.0036980179734093306
+     },
+     "label": "poly-ridge(degree=3, ridge=0.001)",
+     "name": "poly-ridge",
+     "reference": {
+      "canonical_inputs_si": {
+       "r1": 6678000.0,
+       "r2": 42164000.0
+      },
+      "model_difference": 0.0014607896234406503,
+      "model_passed": true,
+      "model_tolerance": 0.05892607743591312,
+      "model_value": 3.8911469539678714,
+      "output": "dv_total",
+      "reference_value": 3.892607743591312,
+      "surrogate_difference": 0.0072793013369985005,
+      "surrogate_mean": 3.8853284422543135,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.0018700320752798563,
+      "surrogate_std": 0.004281823236583252,
+      "surrogate_vs_model": -0.00581851171355785,
+      "unit": "km/s"
+     },
+     "test": {
+      "mae": 0.003743115522170193,
+      "n": 10,
+      "r2": 0.9994362108704494,
+      "rmse": 0.004617825344738505
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.7,
+       "0.95": 1.0
+      },
+      "mean_width": 0.020119112135748192,
+      "n": 10,
+      "z_mean": -0.03810153819932986,
+      "z_std": 0.7437701456113279
+     },
+     "test_indices": [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": []
+    },
+    {
+     "cross_validation": {
+      "folds": 5,
+      "label": "poly-lasso(degree=3, lasso=0.01)",
+      "oof_calibration": {
+       "coverage": {
+        "0.68": 0.7333333333333333,
+        "0.95": 0.9333333333333333
+       },
+       "mean_width": 0.10523584900498428,
+       "n": 30,
+       "z_mean": -0.0508062020248357,
+       "z_std": 1.0684713361143707
+      },
+      "pooled": {
+       "mae": 0.020690739116691875,
+       "n": 30,
+       "r2": 0.9724390563361252,
+       "rmse": 0.028893885083766363
+      },
+      "results": [
+       {
+        "fold": 0,
+        "mae": 0.014593189981377005,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.019618676817201655
+       },
+       {
+        "fold": 1,
+        "mae": 0.01749441054765022,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.02146124640641703
+       },
+       {
+        "fold": 2,
+        "mae": 0.012156244740113639,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.013433280962038921
+       },
+       {
+        "fold": 3,
+        "mae": 0.03217007184311963,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.044614629306550115
+       },
+       {
+        "fold": 4,
+        "mae": 0.027039778471198872,
+        "n_test": 6,
+        "n_train": 24,
+        "rmse": 0.03402774181794569
+       }
+      ],
+      "seed": 20261132
+     },
+     "disjoint": true,
+     "failure": null,
+     "fit_seconds": 0.02232033491600305,
+     "hyperparameters": {
+      "active_terms": [
+       "x0",
+       "x1"
+      ],
+      "degree": 3,
+      "dof": 2.0,
+      "intercept": 3.6229738256295927,
+      "lambda": 0.01,
+      "n_active": 2,
+      "n_terms": 9,
+      "penalty": "lasso",
+      "residual_std": 0.025705052992421956
+     },
+     "label": "poly-lasso(degree=3, lasso=0.01)",
+     "name": "poly-lasso",
+     "reference": {
+      "canonical_inputs_si": {
+       "r1": 6678000.0,
+       "r2": 42164000.0
+      },
+      "model_difference": 0.0014607896234406503,
+      "model_passed": true,
+      "model_tolerance": 0.05892607743591312,
+      "model_value": 3.8911469539678714,
+      "output": "dv_total",
+      "reference_value": 3.892607743591312,
+      "surrogate_difference": 0.048696791704092135,
+      "surrogate_mean": 3.84391095188722,
+      "surrogate_passed": true,
+      "surrogate_relative": 0.01251006906212558,
+      "surrogate_std": 0.02676770412675072,
+      "surrogate_vs_model": -0.047236002080651485,
+      "unit": "km/s"
+     },
+     "test": {
+      "mae": 0.02367638695183345,
+      "n": 10,
+      "r2": 0.9583087208189418,
+      "rmse": 0.03971017164328922
+     },
+     "test_calibration": {
+      "coverage": {
+       "0.68": 0.7,
+       "0.95": 0.8
+      },
+      "mean_width": 0.1060455399758915,
+      "n": 10,
+      "z_mean": -0.6938822699800927,
+      "z_std": 1.202345161655741
+     },
+     "test_indices": [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     "train_indices": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     "warnings": []
+    }
+   ],
+   "output": "dv_total",
+   "reference_note": "reference comparison is per model, inside each model entry",
+   "schemaVersion": "1.0",
+   "seed": 20261132,
+   "separation": {
+    "design_duplicates": 0,
+    "disjoint": true,
+    "note": "cross-validation folds and the test set are drawn from the training pool only",
+    "test_indices": [
+     [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ],
+     [
+      1,
+      8,
+      12,
+      16,
+      19,
+      21,
+      23,
+      31,
+      33,
+      39
+     ]
+    ],
+    "train_indices": [
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ],
+     [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      20,
+      22,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      32,
+      34,
+      35,
+      36,
+      37,
+      38
+     ]
+    ]
+   },
+   "source": {
+    "compute_kind": "flop_estimate",
+    "compute_magnitude": 800.0,
+    "evaluations": 40,
+    "fidelity": "polyfit-5",
+    "model_id": "e15.surrogate-hohmann-dv",
+    "output": "dv_total",
+    "sampler": "latin-hypercube",
+    "seed": 20261132,
+    "wall_time_s": 0.00015808537136763334
+   },
+   "study_seconds": 5.049,
+   "test_fraction": 0.25,
+   "title": "Degree-5 metamodel for Hohmann delta-v, exact reference",
+   "unit": "km/s",
+   "wall_time_s": 5.030364944017492,
+   "window": {
+    "inputs": [
+     {
+      "integer": false,
+      "lower_si": 6678000.0,
+      "name": "r1",
+      "unit": "km",
+      "upper_si": 8347500.0
+     },
+     {
+      "integer": false,
+      "lower_si": 31623000.0,
+      "name": "r2",
+      "unit": "km",
+      "upper_si": 52705000.0
+     }
+    ],
+    "model_id": "e15.surrogate-hohmann-dv"
+   },
+   "window_fraction": 0.25
+  }
+ ]
+}
