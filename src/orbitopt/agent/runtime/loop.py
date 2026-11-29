@@ -26,7 +26,8 @@ from orbitopt.optimization import (MAX_ENUMERATION_POINTS, Budget, OptimizationP
 from orbitopt.optimization.classify import classify
 from orbitopt.optimization.solvers import (SELECTION_FRACTION, SolverCapability, SolverRegistry, band_fraction,
                                            default_registry)
-from orbitopt.optimization.verification import (AlternateSolverCheck, EnumerationCertificate, EvidenceItem, Outcome,
+from orbitopt.optimization.verification import (AlternateSolverCheck, AnalyticalOptimum, EnumerationCertificate,
+                                                EvidenceItem, LowerBoundCertificate, Outcome, ReferenceSolution,
                                                 VerificationReport, result_digest, unsupported_reason, verify_result)
 
 from .diagnostics import diagnose, distrust, feasible
@@ -47,6 +48,73 @@ MAX_VERIFICATION_ATTEMPTS = 2
 MIN_ALTERNATE_EVALUATIONS = 8
 SCREEN_UNGRADED = frozenset({"independently_verified", "optimality_certified"})
 """Statuses a screen leaves to the final verification: it has no independent evidence and asks for no certificate."""
+VERIFICATION_METADATA_KEY = "orbitopt.agent.runtime.verification"
+"""Optional problem metadata that changes only how a run is verified, never its contract.
+
+``verification_share`` overrides the fraction of the budget held back for the final verification; ``evidence``
+names cheap reference, analytical or lower-bound claims the guard can check itself, so a run need not spend the
+alternates a problem class does not need.
+"""
+
+
+def _verification_metadata(problem: OptimizationProblem) -> Mapping[str, Any]:
+    """The runtime verification metadata, or an empty mapping when the problem carries none."""
+    meta = problem.metadata.get(VERIFICATION_METADATA_KEY)
+    return meta if isinstance(meta, Mapping) else {}
+
+
+def _finite_number(value: Any) -> float | None:
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _verification_share(metadata: Mapping[str, Any]) -> float:
+    value = _finite_number(metadata.get("verification_share", VERIFICATION_SHARE))
+    return VERIFICATION_SHARE if value is None else min(1.0, max(0.0, value))
+
+
+def _evidence_from_metadata(problem: OptimizationProblem, result: OptimizationResult, problem_digest: str,
+                            digest: str) -> list[EvidenceItem]:
+    """Reference, analytical or lower-bound evidence declared by problem metadata, pinned to this result."""
+    plan = _verification_metadata(problem).get("evidence")
+    if not isinstance(plan, Mapping):
+        return []
+    method = plan.get("method")
+    if method not in ("reference", "analytical", "lower_bound"):
+        return []
+    values = plan.get("values")
+    if not isinstance(values, (list, tuple)) or len(values) != len(problem.objectives):
+        return []
+    producer = str(plan.get("producer") or "runtime metadata")
+    tolerance = _finite_number(plan.get("tolerance"))
+    if tolerance is not None and tolerance <= 0:
+        return []
+    source = str(plan.get("source") or "problem metadata")
+    derivation = str(plan.get("derivation") or source)
+    out: list[EvidenceItem] = []
+    for k, (objective, raw) in enumerate(zip(problem.objectives, values)):
+        value = _finite_number(raw)
+        if value is None:
+            return []
+        if method == "reference":
+            out.append(ReferenceSolution(id=f"metadata:reference:{k}:{objective.name}",
+                                         problem_digest=problem_digest, result_digest=digest, value=value,
+                                         source=source, tolerance=tolerance, objective=objective.name,
+                                         producer=producer))
+        elif method == "analytical":
+            out.append(AnalyticalOptimum(id=f"metadata:analytical:{k}:{objective.name}",
+                                         problem_digest=problem_digest, result_digest=digest, value=value,
+                                         derivation=derivation, objective=objective.name, producer=producer))
+        elif method == "lower_bound" and len(problem.objectives) == 1:
+            out.append(LowerBoundCertificate(id=f"metadata:lower-bound:{k}", problem_digest=problem_digest,
+                                             result_digest=digest, bound=value, derivation=derivation,
+                                             objective=objective.name, producer=producer))
+    return out
+
+
+def verification_evidence(problem: OptimizationProblem, result: OptimizationResult) -> list[EvidenceItem]:
+    """The evidence declared by ``problem`` metadata, pinned to ``result`` (public for non-runtime harnesses)."""
+    return _evidence_from_metadata(problem, result, problem.digest(), result_digest(result))
+
 
 Tools = ToolView | Mapping[str, Callable[..., Any]]
 Cancel = threading.Event | Callable[[], bool] | CancelPoint
@@ -155,7 +223,8 @@ class _Run:
         self.screen_cost = 1
         self.tokens = 0
         self.violations = 0
-        self.planning_cap = limits.max_evaluations - int(limits.max_evaluations * VERIFICATION_SHARE)
+        self.verification_share = _verification_share(_verification_metadata(problem))
+        self.planning_cap = limits.max_evaluations - int(limits.max_evaluations * self.verification_share)
 
     # ------------------------------------------------------------------------------------------------- bookkeeping
     def usage(self) -> BudgetUse:
@@ -366,7 +435,7 @@ class _Run:
 
     def alternates(self, result: OptimizationResult, remaining: int, attempt: int,
                    runs: list[AlternateRun]) -> list[EvidenceItem]:
-        """The evidence for the guard: alternate solvers to run, and the guard's own enumeration where it fits.
+        """The evidence for the guard: alternate solvers to run, the guard's own enumeration, and metadata evidence.
 
         Alternates come from every compatible solver except the candidate's
         own and those the run excluded for a dishonest report or a crash. The
@@ -410,6 +479,7 @@ class _Run:
             for k, (sid, allocation) in enumerate(plan)]
         if certify:
             evidence.append(EnumerationCertificate(id="enumeration", problem_digest=digest, result_digest=rdigest))
+        evidence.extend(_evidence_from_metadata(self.asked, result, digest, rdigest))
         return evidence
 
     def alternate(self, solver_id: str, share: int, seed: int, runs: list[AlternateRun]):

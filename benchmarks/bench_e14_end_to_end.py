@@ -221,6 +221,16 @@ def run_one(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMCont
     import bench_e14_agent_iteration as E
     import bench_e14_formulation as FM
     import bench_e14_solver_selection as S
+    if arm == "B-verify":
+        row = S.run_cell_b_verify(inst, seed, mode)
+        again = S.run_cell_b_verify(inst, seed, mode)
+        row["mode"] = mode
+        row["row_digest"] = C.row_digest(row)
+        again["mode"] = mode
+        row["replay"] = {"kind": "re-execution from the recorded seed", "equal":
+                         C.row_digest(again) == row["row_digest"], "differences": [], "integrity": []}
+        row["replay_wall_clock_s"] = again["wall_clock_s"]
+        return row
     if arm in ("A", "B"):
         row = S.run_cell(arm, inst, seed)
         again = S.run_cell(arm, inst, seed)
