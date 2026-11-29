@@ -20,6 +20,7 @@ import time
 from dataclasses import asdict
 from typing import Any, Callable, Mapping
 
+from orbitopt.agent.providers import BudgetExceededError
 from orbitopt.agent.tools import Caller, ToolError, ToolRegistry, ToolView, bind_problem
 from orbitopt.optimization import (MAX_ENUMERATION_POINTS, Budget, OptimizationProblem, OptimizationResult, ToolCall,
                                    validate_problem)
@@ -328,6 +329,8 @@ class _Run:
             started = time.perf_counter()
             try:
                 proposal = self.planner.propose(state)
+            except BudgetExceededError:
+                return StopReason.MAX_TOKENS
             except PlannerUnavailable:
                 return StopReason.PLANNER_FAILED
             self.tokens += proposal.tokens

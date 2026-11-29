@@ -93,9 +93,11 @@ LLM_PROTOCOL = {
                            for arm in ("C", "D", "E-LLM")},
                  "tokens": A.BUDGET.llm_tokens_max,
                  "counted": "every call made through the cell's provider: structured-output repairs, compiler "
-                            "repair rounds and planner iterations; a call past a cap is refused before it is made; "
-                            "the call whose tokens cross the budget makes the cell budget_exhausted and, for C, a "
-                            "failure"},
+                            "repair rounds and planner iterations; no call is ever made past a cap or past the "
+                            "token budget — every call is refused before it is sent unless its reservation fits: "
+                            "one token per two characters of the canonical request plus its max_tokens, against "
+                            "the budget left; a cell refused this way is budget_exhausted, typed by the cap that "
+                            "refused it"},
     "arm_C": {"max_tokens_per_reply": 8192, "points_per_reply": "at most 50", "feedback": "objective values, worst "
               "violation and the budget left", "stop": "the model's stop flag, or a cap", "scored": "the best "
               "evaluated point, feasible first; for two objectives the last 50 points"},
@@ -110,7 +112,8 @@ LLM_PROTOCOL = {
     "price_table": {"source": L.PRICE_SOURCE, "usd_per_mtok": L.PRICES_USD_PER_MTOK,
                     "basis": "peak (list) price; off-peak is half"},
     "hard_stop": "campaign-wide calls and estimated USD in <out>/llm_ledger.jsonl, reserved at a worst-case cost "
-                 "before every network call (--max-llm-calls, --max-llm-usd)",
+                 "before every network call (--max-llm-calls, --max-llm-usd) and reconciled against the settled "
+                 "amounts after the run (`reconcile`, cost_reconciliation.json)",
     "prompt_digests": _prompt_digests(),
 }
 """The provider arms' choices. A scored shard refuses a provider whose kind, model or base URL differ."""
@@ -118,7 +121,15 @@ LLM_PROTOCOL = {
 
 #: Every choice the spec leaves to the runner, fixed before the first scored run and digested into the freeze.
 PROTOCOL = {
-    "version": "e14-10-campaign/5",
+    "version": "e14-10-campaign/6",
+    "changes_from_v5": [
+        "strict budget enforcement (E14C-05): no provider call is made unless its reservation fits — the whole "
+        "canonical request at one token per two characters plus its max_tokens, against the cell's token budget "
+        "left — so no cell is ever bought past its token budget (v3's defect: 72 of 290 arm-C units over, worst "
+        "+19.7%); the runtime loop stops on the same refusal; every cell's scored run executes in its own "
+        "process and is killed at the wall-clock budget; and the ledger's reservations are reconciled against "
+        "the settled amounts after the run",
+    ],
     "changes_from_v4": [
         "E-rule and the new B-verify control use a per-class verification strategy instead of always asking for an "
         "alternate-solver check: KKT/primal-dual evidence for LP and convex QP, exhaustive enumeration for small "

@@ -43,7 +43,12 @@ To meter usage, pass `meter=UsageMeter(max_tokens=..., max_calls=...)` to
 any provider. The meter refuses a call that would go past `max_calls` before
 the call is made. It raises after the call whose tokens went past
 `max_tokens`; the error reports the overrun and keeps that call's response.
-Repair retries count as calls.
+Given `reserve_request` — a function from the request to a conservative
+token estimate of its whole context and its maximum reply — the meter also
+refuses, before sending, any call whose reservation no longer fits the token
+budget left, so a reserved meter never spends past `max_tokens`; the loop
+then stops on `BudgetExceededError` as on any other refusal. Repair retries
+count as calls.
 
 ## OpenAI-compatible endpoints
 

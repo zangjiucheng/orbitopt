@@ -19,7 +19,7 @@ import random
 from dataclasses import dataclass
 from typing import Iterable, Protocol, Sequence
 
-from orbitopt.agent.providers import ChatProvider, Message, ProviderError, StructuredOutputError
+from orbitopt.agent.providers import BudgetExceededError, ChatProvider, Message, ProviderError, StructuredOutputError
 from orbitopt.optimization import OptimizationProblem
 from orbitopt.optimization.classify import ProblemStructure
 from orbitopt.optimization.solvers import OptionSpec, SolverCapability
@@ -300,7 +300,8 @@ class LLMPlanner:
     ranges, the remaining budget (no wall clock, so a recorded cassette
     replays) and a summary of every earlier iteration. A reply that fails the
     schema twice becomes a malformed proposal, which the runtime records as a
-    violation. Any other provider failure raises ``PlannerUnavailable``.
+    violation. A budget refusal passes through for the loop to stop on; any other provider failure raises
+    ``PlannerUnavailable``.
     ``provider`` is the chat provider's ``name`` and ``model`` its model.
     """
 
@@ -321,6 +322,8 @@ class LLMPlanner:
                 temperature=self.temperature, seed=state.seed)
         except StructuredOutputError as exc:
             return Proposal(None, exc.usage.total, f"structured output failed: {'; '.join(exc.errors[:3])}")
+        except BudgetExceededError:
+            raise  # a budget refusal is a stop reason, not a planner failure
         except ProviderError as exc:
             raise PlannerUnavailable(f"{type(exc).__name__}: {exc}") from exc
         return Proposal(response.parsed, response.usage.total)

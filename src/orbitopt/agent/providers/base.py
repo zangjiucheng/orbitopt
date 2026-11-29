@@ -60,7 +60,11 @@ class BudgetExceededError(ProviderError):
     """A ``UsageMeter`` limit was reached.
 
     ``kind`` is ``"calls"`` or ``"tokens"``; ``overrun`` is ``used - limit``.
-    For a token overrun, ``response`` holds the call that crossed the limit.
+    It is raised before a call whose slot or reservation does not fit, so
+    that call is never sent, and after the response of the call that first
+    crossed ``max_tokens``; with a ``reserve_request`` set on the meter the
+    crossing can only mean the reservation was not conservative, which the
+    raise reports as a defect. ``response`` holds the crossing call.
     """
 
     def __init__(self, message: str, *, kind: str, limit: int, used: int,
@@ -287,28 +291,43 @@ class UsageMeter:
 
     ``before_call`` reserves a call slot and raises ``BudgetExceededError``
     before a call that would exceed ``max_calls`` (or when ``max_tokens`` is
-    already spent). ``record`` adds a call's usage and raises after the call
+    already spent). With ``reserve_request`` — a function from a request to
+    the caller's conservative token estimate of that request, its whole
+    context and its maximum reply together — a call is also refused before it
+    is sent when its reservation no longer fits the token budget left, so a
+    meter with a reservation never sends a request that could spend past
+    ``max_tokens``. ``record`` adds a call's usage and raises after the call
     whose tokens crossed ``max_tokens``, reporting the overrun. The meter is
     thread-safe; it supplies accounting, not policy.
     """
 
-    def __init__(self, *, max_tokens: int | None = None, max_calls: int | None = None):
+    def __init__(self, *, max_tokens: int | None = None, max_calls: int | None = None,
+                 reserve_request=None):
         self.max_tokens = max_tokens
         self.max_calls = max_calls
+        self.reserve_request = reserve_request
         self.calls = 0
         self.usage = Usage(0, 0, 0)
         self._lock = threading.Lock()
 
-    def before_call(self) -> None:
+    def before_call(self, request: ChatRequest | None = None) -> None:
         with self._lock:
             if self.max_calls is not None and self.calls >= self.max_calls:
                 raise BudgetExceededError(
                     f"call budget exhausted: {self.calls} of {self.max_calls} calls used",
                     kind="calls", limit=self.max_calls, used=self.calls + 1)
-            if self.max_tokens is not None and self.usage.total >= self.max_tokens:
-                raise BudgetExceededError(
-                    f"token budget exhausted: {self.usage.total} of {self.max_tokens} tokens used",
-                    kind="tokens", limit=self.max_tokens, used=self.usage.total)
+            if self.max_tokens is not None:
+                if self.usage.total >= self.max_tokens:
+                    raise BudgetExceededError(
+                        f"token budget exhausted: {self.usage.total} of {self.max_tokens} tokens used",
+                        kind="tokens", limit=self.max_tokens, used=self.usage.total)
+                if request is not None and self.reserve_request is not None:
+                    reserve = int(self.reserve_request(request))
+                    if self.usage.total + reserve > self.max_tokens:
+                        raise BudgetExceededError(
+                            f"token budget will not fit the next call: {self.usage.total} of "
+                            f"{self.max_tokens} tokens used, the request reserves up to {reserve} more",
+                            kind="tokens", limit=self.max_tokens, used=self.usage.total + reserve)
             self.calls += 1
 
     def record(self, usage: Usage, response: ProviderResponse | None = None) -> None:
@@ -358,7 +377,7 @@ class ChatProvider:
 
     def _send(self, request: ChatRequest) -> ProviderResponse:
         if self.meter is not None:
-            self.meter.before_call()
+            self.meter.before_call(request)
         response = self.complete(request)
         if self.meter is not None:
             self.meter.record(response.usage, response)

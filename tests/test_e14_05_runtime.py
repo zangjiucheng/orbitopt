@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from orbitopt.agent.providers import MockProvider, RecordingProvider, ReplayProvider
+from orbitopt.agent.providers import MockProvider, RecordingProvider, ReplayProvider, UsageMeter
 from orbitopt.agent.runtime import (
     FailureKind,
     LLMPlanner,
@@ -249,6 +249,20 @@ def test_token_budget_stops_the_llm_planner(limit):
     assert outcome.stop_reason is StopReason.MAX_TOKENS
     assert sum(tokens[:-1]) < limit <= sum(tokens) == outcome.trace.usage.tokens
     assert all(t > 0 for t in tokens)
+
+
+def test_a_reserving_meter_stops_the_llm_planner_before_the_budget_is_crossed():
+    """The strict token budget: a meter given a conservative reservation of each request refuses the call that
+    could no longer fit, so the run stops with ``max_tokens`` having spent no more than the budget — the plain
+    check above can only stop after the fact."""
+    always = {"action": "solve", "solver_id": "scipy.differential_evolution", "evaluations": 30}
+    provider = MockProvider([json.dumps(always)] * 50, meter=UsageMeter(
+        max_tokens=2000, reserve_request=lambda r: len(json.dumps(r.to_dict())) // 2 + r.max_tokens))
+    outcome = solve(counted_problem(max_evaluations=10_000), planner=LLMPlanner(provider),
+                    budget=Budget(max_tokens=2000, max_iterations=50), registry=counted_registry(),
+                    tools={"test.counted.v1": Counter()})
+    assert outcome.stop_reason is StopReason.MAX_TOKENS
+    assert 0 < provider.meter.usage.total == outcome.trace.usage.tokens <= 2000
 
 
 def test_wall_clock_budget_stops_a_slow_run():

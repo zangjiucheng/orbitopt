@@ -13,16 +13,24 @@ already there, sealed, and under the same digests, so a rerun only does what is 
     python benchmarks/bench_e14_end_to_end.py verify --out DIR           # re-hash every file the manifest names
     python benchmarks/bench_e14_end_to_end.py analyze --out DIR
     python benchmarks/bench_e14_end_to_end.py report --out DIR
+    python benchmarks/bench_e14_end_to_end.py reconcile --out DIR   # ledger reservations vs settled amounts
 
 The provider arms (C, D, E-LLM, E-adaptive and the formulation shard) run when the LLM_* variables configure a
-provider (``--env-file`` reads them from a file) and are ``not_run: no provider`` otherwise. Every model call is metered
-against the arm's per-cell call cap and the token budget, recorded in the cell's cassette under ``--runs``, and
-checked first against the campaign-wide hard stop (``--max-llm-calls``, ``--max-llm-usd``; ``e14_llm``). A rerun
-serves every call a cassette already holds, so it never pays for a call twice. ``--instances`` and ``--seeds`` may
+provider (``--env-file`` reads them from a file) and are ``not_run: no provider`` otherwise. Every model call is
+metered against the arm's per-cell call cap and the token budget — a call is refused before it is made unless its
+conservative reservation (the whole request plus its maximum reply) fits — recorded in the cell's cassette under
+``--runs``, and checked first against the campaign-wide hard stop (``--max-llm-calls``, ``--max-llm-usd``;
+``e14_llm``). A rerun serves every call a cassette already holds, so it never pays for a call twice, and
+``reconcile`` reports the ledger's reservations against the settled amounts. ``--instances`` and ``--seeds`` may
 narrow a tuning run:
 
     python benchmarks/bench_e14_end_to_end.py run --all --split tuning --arm D --seeds 1000 --out DIR \
         --env-file .env --max-llm-calls 40 --max-llm-usd 0.50
+
+Every cell's scored run executes in its own fresh python process (a ``cell`` subcommand of this very module, so
+it inherits no solver state of the runner's): the runner kills a child that outlives the cell's wall-clock budget
+(``e14_llm`` cassettes and the ledger keep what they hold), and the row records the timeout at the budget. No row
+can spend more wall clock than the budget, however deep the cell is stuck — in a solver, on the network, anywhere.
 
 Scored shards (split ``scoring``) refuse to run without a freeze whose spec, protocol and code digests match.
 ``analyze`` refuses rows from shards with different digests. ``--mode pipeline-smoke`` labels every row and every
@@ -35,6 +43,7 @@ import json
 import os
 import platform
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -135,11 +144,12 @@ PROPOSER_MAX_TOKENS = 8192
 
 def run_cell_c(inst, seed: int, provider, mode: str = "scored") -> dict:
     """Arm C (spec section 1): the model proposes points from the statement, with no solver, and reads back each
-    point's objective and violation. ``provider`` carries the cell's meter (``e14_llm.cell_meter``), which refuses a
-    call past the arm's call cap or the token budget; every call counts, repairs included.
+    point's objective and violation. ``provider`` carries the cell's meter (``e14_llm.cell_meter``), which refuses
+    a call before it is sent unless its reservation fits the arm's call cap and the token budget left; every call
+    counts, repairs included. No cell is ever bought past its token budget.
 
-    Scoring uses the catalogue callables on the best evaluated point (feasible first). A cell whose calls passed
-    the token budget is a failure, whatever its points: the answer was bought outside the budget."""
+    Scoring uses the catalogue callables on the best evaluated point (feasible first). A cell the meter refused
+    is ``budget_exhausted``, typed by the cap that refused it."""
     from orbitopt.agent.providers import BudgetExceededError, Message, ProviderError, StructuredOutputError
     budget = A.BUDGET.evaluations(inst.dimension)
     cap = ARM_CALLS["C"]
@@ -216,8 +226,34 @@ def compile_replies(inst) -> list:
 
 
 # ----------------------------------------------------------------------------------------------------- cells
-def run_one(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMContext | None = None,
-            adaptive=None) -> dict:
+WALL_GRACE_S = 5.0
+"""The only slack the wall-clock watchdog allows: time for a child that finished inside the budget to hand its
+row over. A child still working at the deadline is terminated, and a child that ignores the termination is
+killed; neither can push a row past the budget."""
+
+
+def timeout_row(arm, inst, seed, mode, budget_s) -> dict:
+    """The row of a cell its watchdog killed at the budget: a typed budget exhaustion at the budget, never a
+    silently over-budget cell."""
+    import bench_e14_formulation as FM
+    row = FM.not_run_row(arm, inst, seed, reason=None, mode=mode)
+    row.update({"status": "budget_exhausted", "stop": "budget_exhausted:wall_clock", "not_run": None,
+                "success": False, "feasible": False, "within_budget": True, "budget_typed": True,
+                "wall_clock_s": float(budget_s), "watchdog_killed": True})
+    row["row_digest"] = C.row_digest(row)
+    return row
+
+
+EXIT_HARD_STOP = 4
+"""The exit status of a walled child that met the campaign hard stop: the stop belongs to the campaign, not the
+cell, so the watchdog re-raises it in the parent instead of writing a row."""
+
+
+def cell_row(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMContext | None = None,
+             adaptive=None) -> dict:
+    """The scored run of one cell and nothing else: no watchdog, and no replay check outside the arm's own
+    runner. ``run_one`` wraps this with both; the ``cell`` subcommand runs exactly this, so the row a walled
+    child writes is the row of the run."""
     import bench_e14_agent_iteration as E
     import bench_e14_formulation as FM
     import bench_e14_solver_selection as S
@@ -232,15 +268,7 @@ def run_one(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMCont
         row["replay_wall_clock_s"] = again["wall_clock_s"]
         return row
     if arm in ("A", "B"):
-        row = S.run_cell(arm, inst, seed)
-        again = S.run_cell(arm, inst, seed)
-        row["mode"] = mode
-        row["row_digest"] = C.row_digest(row)
-        again["mode"] = mode
-        row["replay"] = {"kind": "re-execution from the recorded seed", "equal":
-                         C.row_digest(again) == row["row_digest"], "differences": [], "integrity": []}
-        row["replay_wall_clock_s"] = again["wall_clock_s"]
-        return row
+        return S.run_cell(arm, inst, seed)
     run_dir = runs_dir / arm / inst.id / f"seed-{seed}"
     if run_dir.exists():
         shutil.rmtree(run_dir)  # a half-written run of an interrupted shard; this shard owns the directory
@@ -255,7 +283,85 @@ def run_one(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMCont
     if mode == SMOKE:
         cassette.unlink(missing_ok=True)  # a mock's replies are not worth resuming
     caps = (CALL_CAPS[arm], A.BUDGET.llm_tokens_max)
-    row = provider_cell(arm, inst, seed, llm.cell(cassette, *caps), run_dir, mode, adaptive)
+    return provider_cell(arm, inst, seed, llm.cell(cassette, *caps), run_dir, mode, adaptive)
+
+
+def _walled(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMContext | None,
+            budget_s: float, adaptive=None) -> dict:
+    """Run ``cell_row`` in a fresh interpreter of this very module with the cell's wall-clock budget as a hard
+    deadline.
+
+    The child is the budget's independent process in the strictest sense: a separate interpreter, not a fork, so
+    it carries none of this parent's solver state, and however deep the cell is stuck — an evaluation, a solver
+    without a checkpoint, a provider call past its own timeout — the runner terminates it at the deadline and
+    kills it if it lingers. A cell cut this way is the timeout row; the cassettes and the ledger keep what they
+    hold, so a rerun resumes what was paid for. The row arrives through an atomically written file, so a row of
+    any size arrives whole; a ``CampaignHardStop`` in the child (exit ``EXIT_HARD_STOP``) stops the campaign here
+    as if it had been raised here, and any other death of the child is re-raised with what it said on stderr."""
+    argv = [sys.executable, str(Path(__file__).resolve()), "cell", "--arm", arm, "--inst", inst.id,
+            "--seed", str(seed), "--mode", mode, "--runs-dir", str(runs_dir)]
+    if adaptive is not None:  # the child runs the same cell: the config crosses as the dict the row records
+        argv += ["--adaptive", json.dumps(adaptive.to_dict())]
+    if llm is not None and llm.ledger is not None:  # the child buys its own calls on this campaign ledger
+        argv += ["--llm-out", str(llm.ledger.path.parent), "--max-llm-calls", str(llm.ledger.max_calls),
+                 "--max-llm-usd", str(llm.ledger.max_usd)]
+    work = Path(tempfile.mkdtemp(prefix="e14-cell-"))
+    row_path, err_path = work / "row.json", work / "stderr.txt"
+    argv += ["--row", str(row_path)]
+    try:
+        with err_path.open("wb") as err:
+            proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=err)
+            deadline = time.monotonic() + budget_s + WALL_GRACE_S
+            while proc.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.05)
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(2)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(5)
+                return timeout_row(arm, inst, seed, mode, budget_s)
+            status = proc.wait()
+        stderr = err_path.read_text(errors="replace")
+        if status == EXIT_HARD_STOP:
+            last = stderr.strip().splitlines()
+            raise L.CampaignHardStop(last[-1] if last else "hard stop in the walled cell")
+        if status != 0:
+            raise RuntimeError(f"the walled cell of {arm} {inst.id} seed {seed} died (exit {status}):\n"
+                               f"{stderr[-4000:]}")
+        return json.loads(row_path.read_text(encoding="utf-8"))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def run_one(arm: str, inst, seed: int, runs_dir: Path, mode: str, llm: L.LLMContext | None = None,
+            wall: float | None = None, adaptive=None) -> dict:
+    """One cell's scored row. With ``wall`` set the scored run is the watchdog's: a fresh process of this module
+    killed at that budget, so no row ever records more wall clock than the budget. What rides outside the budget
+    afterwards, in the caller, is only the checks: the A/B re-execution and the cassette replay."""
+    import bench_e14_formulation as FM
+    import bench_e14_solver_selection as S
+    if arm not in C.RULE_ARMS + C.VERIFY_ARMS and mode != SMOKE and llm is None:
+        return FM.not_run_row(arm, inst, seed, mode=mode)
+    row = (_walled(arm, inst, seed, runs_dir, mode, llm, wall, adaptive) if wall is not None
+           else cell_row(arm, inst, seed, runs_dir, mode, llm, adaptive))
+    if row.get("watchdog_killed"):
+        return row
+    if arm in ("A", "B"):
+        row["mode"] = mode
+        row["row_digest"] = C.row_digest(row)
+        again = S.run_cell(arm, inst, seed)
+        again["mode"] = mode
+        row["replay"] = {"kind": "re-execution from the recorded seed", "equal":
+                         C.row_digest(again) == row["row_digest"], "differences": [], "integrity": []}
+        row["replay_wall_clock_s"] = again["wall_clock_s"]
+        return row
+    if arm == "E-rule" or arm in C.VERIFY_ARMS:
+        return row  # these runners seal their row and replay inside the cell
+    run_dir = runs_dir / arm / inst.id / f"seed-{seed}"
+    cassette = run_dir.parent / f"seed-{seed}.cassette.jsonl"
+    caps = (CALL_CAPS[arm], A.BUDGET.llm_tokens_max)
     return with_replay(row, cassette, lambda provider: provider_cell(
         arm, inst, seed, provider, run_dir.with_name(run_dir.name + "-replay"), mode, adaptive), caps,
         cleanup=lambda: shutil.rmtree(run_dir, ignore_errors=True))
@@ -442,7 +548,7 @@ def fault_rows(inst, runs_dir: Path, grader: FaultGrader, work: Path) -> list[di
     """Every fault on every host of one instance: each rule arm's seed-0 point, and the stored optimum."""
     hosts = []
     for arm in C.RULE_ARMS:
-        row = run_one(arm, inst, 0, runs_dir / "fault-hosts", "scored")
+        row = run_one(arm, inst, 0, runs_dir / "fault-hosts", "scored", wall=A.BUDGET.wall_clock_s)
         point = row["x"] if row["x"] is not None else (row["front"] or [None])[0]
         if point is not None:
             hosts.append((arm, point, row["row_digest"]))
@@ -503,7 +609,7 @@ def run_shard(shard: dict, out: Path, runs_dir: Path, mode: str, freeze_path: Pa
             inst = P.by_id(inst_id)
             for seed in shard["seeds"]:
                 doc["rows"].append(C.jsonable(run_one(shard["arm"], inst, seed, runs_dir / shard["id"], mode,
-                                                      llm)))
+                                                      llm, A.BUDGET.wall_clock_s)))
     elif shard["kind"] == "faults":
         grader = FaultGrader()
         work = Path(tempfile.mkdtemp(prefix="e14-faults-"))
@@ -524,7 +630,7 @@ def run_shard(shard: dict, out: Path, runs_dir: Path, mode: str, freeze_path: Pa
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("plan", "freeze", "run", "collect", "verify", "analyze", "report"):
+    for name in ("plan", "freeze", "run", "collect", "verify", "analyze", "report", "reconcile"):
         p = sub.add_parser(name)
         p.add_argument("--out", type=Path, default=Path("e14-campaign"))
         p.add_argument("--freeze-path", type=Path, default=C.FREEZE_PATH)
@@ -553,7 +659,35 @@ def main(argv=None) -> int:
             p.add_argument("--allow-smoke", action="store_true")
         if name == "report":
             p.add_argument("--tables", type=Path, default=None)
+    p = sub.add_parser("cell", help="one walled cell, as run by the wall-clock watchdog in a fresh interpreter: "
+                                    "the scored run only, its row written atomically to --row")
+    p.add_argument("--arm", required=True)
+    p.add_argument("--inst", required=True)
+    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--mode", default="scored")
+    p.add_argument("--runs-dir", dest="runs_dir", type=Path, required=True)
+    p.add_argument("--row", type=Path, required=True)
+    p.add_argument("--llm-out", dest="llm_out", type=Path, default=None,
+                   help="rebuild the live provider context and its campaign ledger in this directory")
+    p.add_argument("--max-llm-calls", dest="max_llm_calls", type=int, default=None)
+    p.add_argument("--max-llm-usd", dest="max_llm_usd", type=float, default=None)
+    p.add_argument("--adaptive", default=None,
+                   help="the adaptive planner config as the JSON its to_dict writes (arm E-adaptive)")
     args = ap.parse_args(argv)
+    if args.cmd == "cell":  # the watchdog's child: the ledger and cassettes keep what it paid for, if it is killed
+        llm = (L.context_from_env(args.llm_out, args.max_llm_calls, args.max_llm_usd)
+               if args.llm_out is not None else None)
+        adaptive = None
+        if args.adaptive is not None:
+            from orbitopt.agent.runtime.adaptive import AdaptiveConfig
+            adaptive = AdaptiveConfig.from_dict(json.loads(args.adaptive))
+        try:
+            row = cell_row(args.arm, P.by_id(args.inst), args.seed, args.runs_dir, args.mode, llm, adaptive)
+        except L.CampaignHardStop as exc:
+            print(f"hard stop: {exc}", file=sys.stderr)
+            return EXIT_HARD_STOP
+        C.write_json_atomic(args.row, C.jsonable(row))
+        return 0
     if args.env_file is not None:
         from orbitopt.llm_env import load_env_file
         print(f"{args.env_file}: {len(load_env_file(args.env_file))} variables set", file=sys.stderr)
@@ -606,7 +740,23 @@ def main(argv=None) -> int:
                 return 3
             print(f"{s['id']}: {status} ({time.perf_counter() - t:.1f} s wall)", flush=True)
         if llm is not None:
+            rec = L.reconcile(llm.ledger.path)
             print(f"ledger totals {llm.ledger.totals()}", flush=True)
+            print(f"ledger reconciliation: reserved ${rec['reserved_usd']:.4f}, actual ${rec['settled_usd']:.4f} "
+                  f"over {rec['calls_settled']} settled calls, {rec['unsettled_reservations']} unsettled "
+                  f"reservations (${rec['unsettled_usd']:.4f}) still committed", flush=True)
+        return 0
+    if args.cmd == "reconcile":
+        if not (args.out / "llm_ledger.jsonl").exists():
+            print(f"no ledger at {args.out / 'llm_ledger.jsonl'}: the campaign made no model calls", file=sys.stderr)
+            return 2
+        report = L.reconcile(args.out / "llm_ledger.jsonl")
+        C.write_json_atomic(args.out / "cost_reconciliation.json", report)
+        print(json.dumps({k: report[k] for k in ("calls_settled", "reserved_usd", "settled_usd",
+                                                 "reserve_over_settled_usd", "calls_over_reserved",
+                                                 "max_call_over_reserved_usd", "unsettled_reservations",
+                                                 "unsettled_usd")}, indent=1))
+        print(f"wrote {args.out / 'cost_reconciliation.json'}")
         return 0
     if args.cmd == "collect":
         print(json.dumps(AN().collect(args.out, shards), indent=1))

@@ -151,14 +151,44 @@ def test_arm_d_stops_at_its_three_calls(tmp_path):
     assert row["compile_outcome"] == "budget_exhausted" and row["success"] is False
 
 
-def test_arm_c_bought_past_the_token_budget_is_a_failure(tmp_path):
+def test_a_call_that_cannot_afford_its_reservation_is_never_sent(tmp_path):
+    """The meter sees the request before the model does: a budget smaller than the whole request plus its
+    maximum reply refuses the call without sending it — the budget is never crossed, not even by one call."""
+    provider = MockProvider(["whatever"], meter=L.cell_meter(10, 10))
+    with pytest.raises(Exception) as caught:
+        provider.generate([Message("user", "x" * 200)], max_tokens=100)
+    assert type(caught.value).__name__ == "BudgetExceededError" and provider.requests == []
+    assert provider.meter.calls == 0 and provider.meter.usage.total == 0 and provider.meter.cut == "tokens"
+
+
+def test_no_call_ever_spends_a_cell_past_its_token_budget(tmp_path):
+    """Negative test for the defect campaign v3 recorded: with the reservation, no reply — of any size, in any
+    script — leaves a cell's metered tokens above the budget."""
+    from orbitopt.agent.providers import ProviderResponse
+    big = Usage(500, 500, 1000)
+    script = [ProviderResponse("{}", None, (), big, "mock", "stop", 0.0, "id")] * 10
+    provider = MockProvider(script, meter=L.cell_meter(10, 2000))
+    seen = []
+    for _ in range(10):
+        try:
+            provider.generate([Message("user", "ask")], max_tokens=100)
+        except Exception:
+            break
+        seen.append(provider.meter.usage.total)
+    assert seen and all(total <= 2000 for total in seen)
+    assert provider.meter.usage.total <= 2000 and provider.meter.cut == "tokens"
+
+
+def test_arm_c_is_refused_before_its_first_call_it_cannot_afford(tmp_path):
+    """A cell whose token budget cannot cover even one reserved call ends typed budget_exhausted with no call
+    bought: v3's defect — the same cell bought past the budget by the size of its last call — is impossible."""
     from e14_common import P
     optimum = json.dumps({"points": [[3.0, 1.0]], "stop": True})
     provider = cell([optimum], tmp_path / "c.jsonl", E2E.ARM_CALLS["C"], max_tokens=10)
     row = E2E.run_cell_c(P.by_id(INSTANCE), SEED, provider, mode="tuning")
-    assert row["llm_over_budget"] and row["stop"] == "budget_exhausted:llm_tokens"
-    assert row["n_evaluations"] == 0  # the optimum in the reply that crossed the budget is never scored
-    assert row["success"] is False and row["within_budget"] is False
+    assert row["llm_calls"] == 0 and not row["llm_over_budget"] and row["llm_cut"] == "tokens"
+    assert row["stop"] == "budget_exhausted:llm_tokens"
+    assert row["n_evaluations"] == 0 and row["success"] is False and row["within_budget"] is True
 
 
 def test_arm_c_stops_at_twenty_calls(tmp_path):
@@ -167,6 +197,43 @@ def test_arm_c_stops_at_twenty_calls(tmp_path):
                     E2E.ARM_CALLS["C"])
     row = E2E.run_cell_c(P.by_id(INSTANCE), SEED, provider, mode="tuning")
     assert row["llm_calls"] == 20 and row["stop"] == "budget_exhausted:llm_calls" and row["n_evaluations"] == 20
+
+
+# ------------------------------------------------------------------------------------------------ wall clock
+def test_the_wall_watchdog_kills_a_stuck_cell_at_its_budget(tmp_path, monkeypatch):
+    """Negative test for the wall-clock budget: a cell wedged anywhere — solver, network, anything — is cut as
+    its own process at the deadline, its row records the timeout at the budget, and the runner waits at most
+    the grace, not the cell. The budget is set below what a fresh interpreter needs to even start, so the cell
+    stands in for any wedged one; the grace is zero, so the runner waits only the deadline."""
+    import time
+    import e14_common as C
+    from e14_common import P
+    monkeypatch.setattr(E2E, "WALL_GRACE_S", 0.0)
+    started = time.monotonic()
+    row = E2E.run_one("B", P.by_id(INSTANCE), SEED, tmp_path, "scored", wall=0.0)
+    assert time.monotonic() - started < 20
+    assert row["status"] == "budget_exhausted" and row["stop"] == "budget_exhausted:wall_clock"
+    assert row["wall_clock_s"] == 0.0 and row["watchdog_killed"] is True and row["not_run"] is None
+    assert row["row_digest"] == C.row_digest(row)  # a timeout row is a sealed row, not a hole in the shard
+
+
+def test_a_cell_that_finishes_inside_its_wall_budget_keeps_its_own_row(tmp_path):
+    """The watchdog is not a tax: a cell that finishes inside its budget pays only its own row, replay check
+    included — the row arrives whole from the child, and the check itself rode outside the budget, in the caller."""
+    from e14_common import P
+    row = E2E.run_one("B", P.by_id(INSTANCE), SEED, tmp_path, "scored", wall=120.0)
+    assert not row.get("watchdog_killed") and row["mode"] == "scored"
+    assert row["feasible"] and row["error"] is None, row
+    assert row["replay"]["equal"] is True and row["wall_clock_s"] < 60.0
+
+
+def test_the_wall_watchdog_carries_a_campaign_hard_stop_out_of_the_child(deepseek, tmp_path):
+    """The stop is not a cell row: a campaign limit hit inside a walled child stops the campaign in the parent.
+    A zero-call ledger refuses the first call before it is sent, so the stop is the ledger's, not the network's."""
+    from e14_common import P
+    llm = L.context_from_env(tmp_path, 0, 10.0)
+    with pytest.raises(L.CampaignHardStop, match="hard stop"):
+        E2E.run_one("C", P.by_id(INSTANCE), SEED, tmp_path / "runs", "scored", llm, wall=60.0)
 
 
 # ------------------------------------------------------------------------------------------------ the ledger
@@ -198,6 +265,29 @@ def test_the_reservation_over_states_and_the_settlement_prices_the_usage(tmp_pat
     assert ledger.totals()["usd"] == pytest.approx((8_000 * 0.006 + 2_000 * 0.30 + 500 * 1.20) / 1e6)
     with pytest.raises(ValueError, match="no pinned price"):
         L.Ledger(tmp_path / "x.jsonl", max_calls=1, max_usd=1.0, model="some-model")
+
+
+def test_the_reconciliation_reports_reservations_against_actuals(tmp_path):
+    """The cost reconciliation the campaign owes: what every settled call was reserved against what it was
+    actually charged, the reservations a killed process left unsettled, and any call billed over its cap."""
+    from orbitopt.agent.providers import ProviderResponse
+    path = tmp_path / "llm_ledger.jsonl"
+    ledger = L.Ledger(path, max_calls=10, max_usd=1.0, model="deepseek-flash")
+    big = request(chars=40_000, max_tokens=4096)
+    rid = ledger.reserve(big)
+    ledger.settle(rid, ProviderResponse("{}", None, (), Usage(10_000, 500, 10_500, None, 8_000, 2_000),
+                                        "deepseek-flash", "stop", 0.1, "id"))
+    ledger.reserve(request())  # never settled: committed by a process that died
+    rec = L.reconcile(path)
+    assert rec["calls_settled"] == 1 and rec["unsettled_reservations"] == 1
+    assert rec["reserved_usd"] == pytest.approx(ledger.worst_case_usd(big))
+    assert rec["settled_usd"] == pytest.approx((8_000 * 0.006 + 2_000 * 0.30 + 500 * 1.20) / 1e6)
+    assert rec["reserve_over_settled_usd"] == pytest.approx(rec["reserved_usd"] - rec["settled_usd"])
+    assert rec["calls_over_reserved"] == 0 and rec["unsettled_usd"] > 0
+    assert rec["by_model"]["deepseek-flash"] == {"calls": 1, "reserved_usd": rec["reserved_usd"],
+                                                 "settled_usd": rec["settled_usd"]}
+    E2E.main(["reconcile", "--out", str(tmp_path)])
+    assert json.loads((tmp_path / "cost_reconciliation.json").read_text())["calls_settled"] == 1
 
 
 def test_limits_come_from_the_argument_then_the_environment_then_the_default():
@@ -249,9 +339,13 @@ def test_the_protocol_pins_the_caps_the_runner_enforces_and_the_price_it_charges
     assert C.PROTOCOL["llm_provider_env"][:4] == ["LLM_KIND", "LLM_MODEL", "LLM_BASE_URL", "LLM_API_KEY"]
 
 
-def test_the_committed_v4_freeze_is_sealed_and_holds_this_protocol():
-    """The protocol may not move after the freeze; the code digest is checked by every scored shard instead."""
+def test_the_committed_v5_freeze_is_sealed_and_the_live_protocol_postdates_it():
+    """v5's freeze is a historical artifact of the campaign that ran it: sealed and self-consistent, not equal
+    to the live protocol any more — /6 is the strict-budget enforcement that postdates that campaign."""
     import e14_common as C
     frozen = C.load_freeze(C.FREEZE_PATH)
     assert C.FREEZE_PATH.parent.name == "e14-v5" and frozen["protocol"]["version"] == "e14-10-campaign/5"
-    assert frozen["protocol_digest"] == C.protocol_digest() and frozen["spec_digest"] == C.SPEC.spec_digest()
+    assert frozen["protocol_digest"] == C.digest(frozen["protocol"])
+    assert frozen["spec_digest"] == C.SPEC.spec_digest()
+    assert C.PROTOCOL["version"] == "e14-10-campaign/6"
+    assert any("E14C-05" in line for line in C.PROTOCOL["changes_from_v5"])
