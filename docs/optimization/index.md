@@ -8,9 +8,11 @@ this IR and the agent runtime solves it with these solvers and this guard.
 | Page | |
 |---|---|
 | [Optimization IR](ir.md) | The problem and result documents, expressions, units, tolerances and digests. |
+| [Uncertainty-aware IR](uncertainty.md) | Uncertain parameters, uncertainty and ambiguity sets, risk operators, and which solver can take them. |
 | [Solvers](solvers.md) | The registry, what `classify` decides, each solver's capability and options, and the contract every adapter keeps. |
 | [Verification guard](verification.md) | The four statuses, the evidence that sets them, sealed runs and the fault matrix. |
 | [ADR optimization-0001](../adr/optimization-0001-optimization-ir.md) | Why the IR has this shape, and what IR 1.1 changed. |
+| [ADR optimization-0002](../adr/optimization-0002-uncertainty-aware-ir.md) | Why uncertainty wraps the deterministic problem instead of extending it. |
 
 ## Install
 
