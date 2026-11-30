@@ -1,0 +1,105 @@
+{
+ "provenance": {
+  "task": "E15C-04 surrogate failure recovery (#488)",
+  "case": "e15.heat-1d-phase",
+  "arm": "al-physics",
+  "fidelity": "fdm-fine",
+  "budget": 15,
+  "campaign_seed": 8,
+  "step": 8,
+  "protocol": "benchmarks/results/e15/e15_10_protocol.json",
+  "captured_from": "the surrogate fit the E15-10 campaign refused on 2026-11-27 (git 48920d4f)",
+  "note": "dataset.design and dataset.y exactly as GaussianProcess.fit received them, replayed through an identity window so the numbers below are the whole input. The design is the physics-feature coordinate box; its columns sit far from the unit cube, which is what walked the single L-BFGS-B restart into the likelihood penalty wall."
+ },
+ "window": {
+  "names": [
+   "feature-0",
+   "feature-1"
+  ],
+  "lower_si": [
+   0.0,
+   0.0
+  ],
+  "upper_si": [
+   1.0,
+   1.0
+  ],
+  "unit": [
+   "-",
+   "-"
+  ],
+  "integer": [
+   false,
+   false
+  ]
+ },
+ "requested": {
+  "restarts": 1,
+  "seed": 8
+ },
+ "expected_error": "no restart reached a finite marginal likelihood on 12 points",
+ "design": [
+  [
+   -23.94871589086166,
+   1.3989124068322416
+  ],
+  [
+   -23.92813464850815,
+   1.3790705536661074
+  ],
+  [
+   -23.909656423920993,
+   1.2189584992777924
+  ],
+  [
+   -23.911102876275965,
+   1.339203628424498
+  ],
+  [
+   -23.92910212273501,
+   1.3489651042605821
+  ],
+  [
+   -23.932105396949467,
+   1.3464551439489554
+  ],
+  [
+   -23.93073938633551,
+   1.3337497945519752
+  ],
+  [
+   -23.930627852140027,
+   1.3310786636033438
+  ],
+  [
+   -23.93147003832931,
+   1.3208771868477172
+  ],
+  [
+   -23.93247185523247,
+   1.3426832768099184
+  ],
+  [
+   -23.932705943392367,
+   1.3496973798600203
+  ],
+  [
+   -23.931774657296717,
+   1.3630568791046438
+  ]
+ ],
+ "y": [
+  333.3283262718187,
+  337.07936300153733,
+  338.96678257413373,
+  339.93956978108747,
+  336.5801439104386,
+  335.9765497246774,
+  336.1070377833272,
+  336.1006961341466,
+  335.8326302387719,
+  335.86684653084666,
+  335.89480316568364,
+  336.21285468977226
+ ]
+}

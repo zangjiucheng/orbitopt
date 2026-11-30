@@ -20,6 +20,14 @@ user confirms a cost ceiling the campaign runs every non-LLM arm and records
 ``llm-al`` as ``not_run`` with a worst-case reservation estimate built from the
 exact prompt of every call the adaptive hook would have scheduled.
 
+A cell's ``status`` says which of these outcomes it is: ``run`` reached a
+recommendation, ``not_run`` was gated before it started, ``fit_failed`` stopped at
+a surrogate that refused to fit (E15C-04), ``cell_error`` stopped for a reason this
+campaign does not model. Every arm summary reports the **completion rate** over the
+cells an arm was attempted on next to the regret *conditional* on completing, plus a
+penalized mean and a worst case that charge an incomplete cell the worst regret seen
+at that budget — mean regret alone rewards an arm for losing its hardest cells.
+
     # non-LLM arms + the LLM cost estimate (safe, no provider spend):
     PYTHONPATH=src python benchmarks/bench_e15_10_campaign.py \
         -o benchmarks/results/e15/e15_10_campaign.json
@@ -43,7 +51,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 import scipy
@@ -55,6 +63,7 @@ import e14_llm as L  # noqa: E402
 import e15_10_llm as E  # noqa: E402
 import orbitopt.science as sci  # noqa: E402
 from orbitopt.science.cases import heat_phase  # noqa: E402
+from orbitopt.science.errors import SurrogateFitError  # noqa: E402
 from orbitopt.science.physics_features import feature_set  # noqa: E402
 from orbitopt.science.surrogates import (StopPolicy, design_window, measure_ladder, run_autonomous,  # noqa: E402
                                          run_bo, sample_ladder)
@@ -92,28 +101,44 @@ def _truth(inputs: dict) -> float:
 
 def _row(arm: str, budget: int, seed: int, real_evals: int, regret: float, target: float, flops: float,
          wall: float, *, llm_calls: int = 0, llm_usd: float | None = None, status: str = "run",
-         stop_reason: str = "", extra: dict | None = None) -> dict:
+         stop_reason: str = "", events: Sequence = (), extra: dict | None = None) -> dict:
+    """One metric row; ``events`` carries what the surrogate recovery layer had to substitute (E15C-04)."""
     row = {"arm": arm, "budget": budget, "seed": seed, "real_evaluations": int(real_evals),
            "regret": float(regret), "hit": bool(regret <= target), "flops_spent": float(flops),
            "wall_s": float(wall), "llm_calls": int(llm_calls), "llm_cost_usd": llm_usd,
-           "status": status, "stop_reason": stop_reason}
+           "status": status, "stop_reason": stop_reason, "fit_recoveries": len(events)}
+    if events:
+        row["surrogate_events"] = [event.to_dict() for event in events]
     if extra:
         row.update(extra)
     return row
 
 
+def _failed_row(arm: str, budget: int, seed: int, began: float, exc: BaseException, status: str) -> dict:
+    """A cell that never reached a recommendation: recorded with its error, and no regret to average."""
+    return {"arm": arm, "budget": budget, "seed": seed, "real_evaluations": None, "regret": None,
+            "hit": False, "flops_spent": None, "wall_s": time.perf_counter() - began, "llm_calls": 0,
+            "llm_cost_usd": None, "fit_recoveries": 0, "status": status,
+            "stop_reason": f"{type(exc).__name__}: {exc}"[:200]}
+
+
 def run_cell(arm: str, budget: int, seed: int, proto: dict, costs: dict[str, float], window, optimum: float,
              provider_factory=None) -> dict:
-    """One cell, error-tolerantly: a crashed arm is a recorded cell result, never a dead campaign (E15-05 rule)."""
+    """One cell, error-tolerantly: a crashed arm is a recorded cell result, never a dead campaign (E15-05 rule).
+
+    A surrogate that refused to fit and was not recovered (a campaign run with
+    ``fit_recovery="raise"``, E15C-04) is recorded as its own ``fit_failed`` status
+    rather than lumped in with unexplained crashes, so the report can say how many
+    cells were lost to surrogate conditioning and how many to something else.
+    """
     began = time.perf_counter()
     try:
         return _run_cell(arm, budget, seed, proto, costs, window, optimum, provider_factory=provider_factory)
     except BaseException as exc:  # noqa: BLE001 - a cell that cannot run is a fact to record, not a verdict to hide
         if isinstance(exc, L.CampaignHardStop):  # the user's cost ceiling stops the campaign, not just the cell
             raise
-        return {"arm": arm, "budget": budget, "seed": seed, "real_evaluations": None, "regret": None,
-                "hit": False, "flops_spent": None, "wall_s": time.perf_counter() - began, "llm_calls": 0,
-                "llm_cost_usd": None, "status": "cell_error", "stop_reason": f"{type(exc).__name__}: {exc}"[:200]}
+        return _failed_row(arm, budget, seed, began, exc,
+                           "fit_failed" if isinstance(exc, SurrogateFitError) else "cell_error")
 
 
 def _run_cell(arm: str, budget: int, seed: int, proto: dict, costs: dict[str, float], window, optimum: float,
@@ -144,7 +169,8 @@ def _run_cell(arm: str, budget: int, seed: int, proto: dict, costs: dict[str, fl
                           candidates=control["candidates_per_step"], restarts=control["gp_restarts"],
                           design_points=design_points, max_steps=policy.max_steps)
         return _row(arm, budget, seed, campaign.evaluations_by_level[top], campaign.best_value - optimum, target,
-                    campaign.spent, time.perf_counter() - began, stop_reason=campaign.stop_reason)
+                    campaign.spent, time.perf_counter() - began, stop_reason=campaign.stop_reason,
+                    events=campaign.surrogate_events)
 
     if arm == "mf-bo":
         campaign = run_bo(case, window, dict(zip(model.fidelities, (10, 6, 4))), budget_flops, dict(costs),
@@ -152,7 +178,8 @@ def _run_cell(arm: str, budget: int, seed: int, proto: dict, costs: dict[str, fl
                           candidates=control["candidates_per_step"], restarts=control["gp_restarts"],
                           design_points=design_points, max_steps=policy.max_steps, exploit_penalty=1.0)
         return _row(arm, budget, seed, campaign.evaluations_by_level[top], campaign.best_value - optimum, target,
-                    campaign.spent, time.perf_counter() - began, stop_reason=campaign.stop_reason)
+                    campaign.spent, time.perf_counter() - began, stop_reason=campaign.stop_reason,
+                    events=campaign.surrogate_events)
 
     # The three active-learning arms share everything but their one ablated factor.
     featurizer = feature_set(CASE) if arm == "al-physics" else None
@@ -176,7 +203,7 @@ def _run_cell(arm: str, budget: int, seed: int, proto: dict, costs: dict[str, fl
         cost = L.llm_fields(meter)
         return _row(arm, budget, seed, campaign.top_evaluations, regret, target, campaign.spent,
                     time.perf_counter() - began, llm_calls=campaign.llm_calls, llm_usd=cost["cost_usd"],
-                    stop_reason=campaign.stop.reason,
+                     stop_reason=campaign.stop.reason, events=campaign.surrogate_events,
                     extra={"llm_proposals": campaign.llm_proposals, "llm_wins": campaign.llm_wins,
                            "llm_failures": campaign.llm_failures, "llm_wall_s": campaign.llm_wall_s,
                            "llm_tokens_in": cost["tokens_in"], "llm_tokens_out": cost["tokens_out"],
@@ -186,11 +213,13 @@ def _run_cell(arm: str, budget: int, seed: int, proto: dict, costs: dict[str, fl
         return _row(arm, budget, seed, campaign.top_evaluations, regret, target, campaign.spent,
                     time.perf_counter() - began, llm_calls=campaign.llm_calls, status="not_run",
                     stop_reason="LLM group gated: cost ceiling not confirmed",
+                    events=campaign.surrogate_events,
                     extra={"llm_proposals": campaign.llm_proposals, "llm_wins": campaign.llm_wins,
                            "llm_failures": campaign.llm_failures, "estimate_calls": estimate["calls"],
                            "estimate_usd_reserved": estimate["usd_reserved_total"], "_states": collector})
     return _row(arm, budget, seed, campaign.top_evaluations, regret, target, campaign.spent,
-                time.perf_counter() - began, stop_reason=campaign.stop.reason)
+                time.perf_counter() - began, stop_reason=campaign.stop.reason,
+                events=campaign.surrogate_events)
 
 
 # -------------------------------------------------------------------------------------------- statistics
@@ -232,14 +261,29 @@ def _clopper_pearson(hits: int, n: int, alpha: float = 0.05) -> tuple[float, flo
 
 
 def summarise(rows: list[dict]) -> dict:
-    """Per-arm summaries: medians on the endpoints, hit rate with its interval, LLM accounting."""
+    """Per-arm summaries: medians on the endpoints, hit rate with its interval, LLM accounting.
+
+    Regret is reported two ways, because one number cannot answer both questions
+    (E15C-04). ``mean_regret``, ``median_regret``, ``hit_rate`` and ``hit_ci`` are
+    **conditional on completion** — they describe the cells that reached a
+    recommendation. ``completion_rate`` says how many of the cells an arm was
+    *attempted* on did (a gated group is not an attempt, so ``not_run`` cells are
+    excluded from the denominator), and ``penalized_mean_regret`` /
+    ``worst_case_regret`` charge every attempted-but-incomplete cell the worst
+    regret observed at this budget anywhere in ``rows``. Quoting the conditional
+    mean without its completion rate is survivorship bias: an arm that loses its
+    hardest cells looks better than the one that finished them.
+    """
     by_arm: dict[str, list[dict]] = {}
     for row in rows:
         by_arm.setdefault(row["arm"], []).append(row)
+    penalty = max((r["regret"] for r in rows if r["status"] == "run"), default=None)
     out: dict[str, Any] = {}
     for arm, cells in sorted(by_arm.items()):
         run_cells = [c for c in cells if c["status"] == "run"]
+        attempted = [c for c in cells if c["status"] != "not_run"]
         regrets = [c["regret"] for c in run_cells]
+        charged = regrets + [penalty] * (len(attempted) - len(run_cells)) if penalty is not None else []
         evals = [c["real_evaluations"] for c in run_cells]
         flops = [c["flops_spent"] for c in run_cells]
         walls = [c["wall_s"] for c in run_cells]
@@ -247,13 +291,19 @@ def summarise(rows: list[dict]) -> dict:
         settled = [c["llm_cost_usd"] for c in cells if c.get("llm_cost_usd") is not None]
         reserved = [c["estimate_usd_reserved"] for c in cells if c.get("estimate_usd_reserved") is not None]
         calls = [c.get("estimate_calls") or 0 for c in cells]
-        out[arm] = {"n": len(cells), "n_run": len(run_cells),
+        out[arm] = {"n": len(cells), "n_run": len(run_cells), "n_attempted": len(attempted),
+                    "completion_rate": len(run_cells) / len(attempted) if attempted else None,
                     "median_real_evaluations": statistics.median(evals) if evals else None,
                     "mean_real_evaluations": statistics.fmean(evals) if evals else None,
                     "median_regret": statistics.median(regrets) if regrets else None,
                     "mean_regret": statistics.fmean(regrets) if regrets else None,
+                    "penalized_mean_regret": statistics.fmean(charged) if charged else None,
+                    "worst_case_regret": max(charged) if charged else None,
+                    "regret_penalty_used": penalty,
                     "hit_rate": hits / len(run_cells) if run_cells else None,
+                    "hit_rate_attempted": hits / len(attempted) if attempted else None,
                     "hit_ci": list(_clopper_pearson(hits, len(run_cells))),
+                    "fit_recoveries": int(sum(c.get("fit_recoveries") or 0 for c in cells)),
                     "median_flops": statistics.median(flops) if flops else None,
                     "median_wall_s": statistics.median(walls) if walls else None,
                     "mean_llm_calls": statistics.fmean([c["llm_calls"] for c in cells]),
@@ -277,9 +327,11 @@ def compare(rows: list[dict], proto: dict) -> dict:
         for budget in budgets:
             for metric in metrics:
                 diffs: list[float] = []
+                dropped = 0
                 for seed in seeds:
                     t, b = by_key.get((arm_t, budget, seed)), by_key.get((arm_b, budget, seed))
                     if t is None or b is None:
+                        dropped += 1  # a pair one arm never completed cannot be paired; disclosed, not hidden
                         continue
                     diff = b[metric] - t[metric]  # positive favours the treatment
                     if metric == "real_evaluations" and t["regret"] > b["regret"] + 1e-12:
@@ -290,7 +342,8 @@ def compare(rows: list[dict], proto: dict) -> dict:
                     "primary": comparison["primary"], "budget": budget, "metric": metric, "n": len(diffs),
                     "median_diff": statistics.median(diffs) if diffs else float("nan"),
                     "mean_diff": statistics.fmean(diffs) if diffs else float("nan"),
-                    "ci_median_diff": list(_bootstrap_median_ci(diffs)), "p_raw": _wilcoxon(diffs)}
+                    "ci_median_diff": list(_bootstrap_median_ci(diffs)), "p_raw": _wilcoxon(diffs),
+                    "pairs_dropped": dropped}
     for budget in budgets:
         for metric in metrics:
             keys = [k for k in raw if k[2] == budget and k[3] == metric]
@@ -337,28 +390,41 @@ def report(document: dict, meta: dict) -> str:
                   f"(single-call max {est['usd_reserved_max_single']:.4f} USD"
                   + (f", mean prompt {est['wire_chars_mean']:.0f} wire chars" if "wire_chars_mean" in est else "")
                   + "). This is the figure the user is asked to approve before the LLM group runs.", ""]
-    lines += ["## Arm summaries", ""]
+    lines += ["## Arm summaries", "",
+              "Regret is stated twice on purpose: *mean/median regret* averages only the cells that reached a "
+              "recommendation, so it always travels with the *completion* column it is conditional on; "
+              "*penalized mean* charges each attempted-but-incomplete cell the worst regret seen at that budget, "
+              "which is the number an arm cannot improve by failing on its hardest seeds. A gated group is not an "
+              "attempt. *fit rec.* counts surrogate fits the recovery layer had to substitute (E15C-04).", ""]
     for budget in document["budgets"]:
         lines += [f"### Budget {budget} top-rung evaluations", "",
-                  "| arm | n run | median real evals | mean regret (K) | hit rate [95% CP] | median flops | "
-                  "median wall (s) | mean LLM calls | LLM USD |",
-                  "| --- | --: | --: | --: | --: | --: | --: | --: | --: |"]
+                  "| arm | completed | median real evals | mean regret (K) | penalized mean (K) | worst case (K) | "
+                  "hit rate [95% CP] | median flops | median wall (s) | mean LLM calls | LLM USD | fit rec. |",
+                  "| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |"]
         for arm, s in document["summaries"][str(budget)].items():
             hit = "—" if s["hit_rate"] is None else (
                 f"{s['hit_rate']:.0%} [{s['hit_ci'][0]:.2f}, {s['hit_ci'][1]:.2f}]")
             usd = (f"{s['total_llm_cost_usd']:.4f}" if s["total_llm_cost_usd"]
                    else (f"~{s['llm_cost_usd_reserved_estimate']:.4f} (est.)"
                          if s["llm_cost_usd_reserved_estimate"] else "—"))
-            lines += [f"| `{arm}` | {s['n_run']}/{s['n']} | {s['median_real_evaluations'] if s['n_run'] else '—'} | "
-                      + (f"{s['mean_regret']:.3f}" if s["mean_regret"] is not None else "—") + f" | {hit} | "
+            done = "—" if s.get("completion_rate") is None else f"{s['completion_rate']:.0%}"
+            lines += [f"| `{arm}` | {s['n_run']}/{s.get('n_attempted', s['n'])} ({done}) | "
+                      + (f"{s['median_real_evaluations'] if s['n_run'] else '—'} | ")
+                      + (f"{s['mean_regret']:.3f}" if s["mean_regret"] is not None else "—") + " | "
+                      + (f"{s['penalized_mean_regret']:.3f}" if s.get("penalized_mean_regret") is not None else "—")
+                      + " | "
+                      + (f"{s['worst_case_regret']:.3f}" if s.get("worst_case_regret") is not None else "—") + " | "
+                      + f"{hit} | "
                       + (f"{s['median_flops']:.0f}" if s["median_flops"] is not None else "—") + " | "
                       + (f"{s['median_wall_s']:.2f}" if s["median_wall_s"] is not None else "—") + " | "
-                      + f"{s['mean_llm_calls']:.1f} | {usd} |"]
+                      + f"{s['mean_llm_calls']:.1f} | {usd} | {s.get('fit_recoveries', 0)} |"]
         lines += [""]
     lines += ["## Pre-registered comparisons", "",
               "Positive median difference favours the treatment (fewer real evaluations / lower regret, and a "
               "real-evaluation test never credits a treatment at worse regret). `hit ±` is the exact paired sign "
-              "count (treatment-only − baseline-only hits). Holm-adjusted p within each (budget, metric) family.",
+              "count (treatment-only − baseline-only hits). Holm-adjusted p within each (budget, metric) family. "
+              "These tests are paired, so a pair whose cell did not complete is dropped and counted below; the arm "
+              "summaries' penalized mean regret is the counterpart that keeps every attempted cell.",
               "", "| budget | metric | comparison | contribution | n | median diff | 95% CI | hit ± | p (Holm) | reject |",
               "| --: | --- | --- | --- | --: | --: | --: | --: | --: | :--: |"]
     for test in document["statistics"]["tests"]:
@@ -367,6 +433,12 @@ def report(document: dict, meta: dict) -> str:
                   f"{test['n']} | {test['median_diff']:.3f} | [{ci[0]:.3f}, {ci[1]:.3f}] | "
                   f"{test['hit_sign_count']['treatment_only']}-{test['hit_sign_count']['baseline_only']} | "
                   f"{test['p_holm']:.4f} | " + ("yes" if test["reject"] else "no") + " |"]
+    dropped = [(t["comparison"], t["budget"], t["metric"], t["pairs_dropped"])
+               for t in document["statistics"]["tests"] if t.get("pairs_dropped")]
+    if dropped:
+        lines += ["", "Paired observations dropped because a cell did not complete — the tests above are conditional "
+                  "on completion, so read them with the arm summaries' completion rate: "
+                  + ", ".join(f"`{c}` at budget {b} on {m}: {n}" for c, b, m, n in dropped) + "."]
     lines += ["", "## Verdict on the research question", "", document["verdict"], "", "## Deviations", "",
               *[f"- {d}" for d in proto["deviations"]], ""]
     return "\n".join(lines)

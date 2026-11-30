@@ -178,9 +178,72 @@ def test_summarise_reports_not_run_arms_as_untested_but_priced():
     rows = [_row("llm-al", 10, s, 8, 0.4, status="not_run", estimate=2) for s in range(10)]
     summary = C.summarise(rows)["llm-al"]
     assert summary["n"] == 10 and summary["n_run"] == 0
+    assert summary["completion_rate"] is None and summary["penalized_mean_regret"] is None
     assert summary["hit_rate"] is None and summary["mean_regret"] is None
     assert summary["llm_cost_usd_reserved_estimate"] == pytest.approx(0.02)
     assert summary["llm_calls_estimate"] == 20
+
+
+def _failed_row(arm, budget, seed, status="fit_failed"):
+    """The shape `run_cell` records for a cell that never reached a recommendation."""
+    row = _row(arm, budget, seed, 0, 0.0, status=status)
+    row.update({"real_evaluations": None, "regret": None, "hit": False, "flops_spent": None, "fit_recoveries": 0,
+                "stop_reason": "SurrogateFitError: test"})
+    return row
+
+
+def test_summarise_reports_completion_beside_the_regret_it_is_conditional_on():
+    """The E15C-04 rule: an arm that loses its hardest cells may not look better for having lost them."""
+    regrets = [0.1, 0.2, 0.3, 0.4, 3.0]
+    rows = [_row("al", 10, s, 8, regrets[s]) for s in range(5)]
+    rows += [_row("al-physics", 10, s, 8, regrets[s]) for s in range(4)] + [_failed_row("al-physics", 10, 4)]
+    summary = C.summarise(rows)
+    clean, dented = summary["al"], summary["al-physics"]
+    assert clean["completion_rate"] == 1.0 and clean["n_attempted"] == 5
+    assert dented["n_attempted"] == 5 and dented["completion_rate"] == pytest.approx(0.8)
+    assert dented["mean_regret"] == pytest.approx(0.25)  # conditional on completing: the lost cell is not averaged in
+    assert dented["penalized_mean_regret"] == pytest.approx(0.8)  # (0.1+0.2+0.3+0.4 + 3.0 penalty) / 5 attempted
+    assert dented["mean_regret"] < clean["mean_regret"]  # the conditional mean alone flatters the arm that lost a cell
+    assert dented["penalized_mean_regret"] > dented["mean_regret"]  # charging the loss moves it the other way
+    assert clean["penalized_mean_regret"] == clean["mean_regret"]  # an arm that lost nothing is charged nothing
+    assert dented["worst_case_regret"] == pytest.approx(3.0) == dented["regret_penalty_used"]
+    assert dented["hit_rate_attempted"] == pytest.approx(4 / 5) and dented["hit_rate"] == pytest.approx(1.0)
+
+
+def test_summarise_counts_the_fits_the_recovery_had_to_substitute():
+    rows = [_row("al", 10, s, 8, 0.4) for s in range(3)]
+    rows[0]["fit_recoveries"] = 2
+    rows[1]["fit_recoveries"] = 1
+    assert C.summarise(rows)["al"]["fit_recoveries"] == 3
+
+
+def test_a_refused_surrogate_fit_is_recorded_as_its_own_cell_status(monkeypatch):
+    """A surrogate that refused is a different fact from a crash, and neither kills the campaign."""
+    from orbitopt.science.errors import SurrogateFitError
+
+    def refuse(*_args, **_kwargs):
+        raise SurrogateFitError("no restart reached a finite marginal likelihood on 12 points")
+
+    monkeypatch.setattr(C, "_run_cell", refuse)
+    row = C.run_cell("al-physics", 15, 8, {}, {}, None, 0.0)
+    assert row["status"] == "fit_failed" and row["regret"] is None and row["real_evaluations"] is None
+    assert "SurrogateFitError" in row["stop_reason"]
+    assert C.summarise([row])["al-physics"]["completion_rate"] == 0.0
+
+    def crash(*_args, **_kwargs):
+        raise ZeroDivisionError("something this campaign does not model")
+
+    monkeypatch.setattr(C, "_run_cell", crash)
+    assert C.run_cell("al", 15, 8, {}, {}, None, 0.0)["status"] == "cell_error"
+
+
+def test_compare_discloses_the_pairs_it_had_to_drop():
+    proto = C.load_protocol()
+    rows = [_row("al", 10, s, 10, 0.4) for s in range(5)]
+    rows += [_row("llm-al", 10, s, 6, 0.4) for s in range(4)] + [_failed_row("llm-al", 10, 4)]
+    tests = {(t["comparison"], t["metric"]): t for t in C.compare(rows, proto)["tests"]}
+    t = tests[("llm-al vs al", "regret")]
+    assert t["n"] == 4 and t["pairs_dropped"] == 1  # the paired tests stay paired, and say what they lost
 
 
 def test_compare_drops_the_llm_row_when_the_gate_is_closed():

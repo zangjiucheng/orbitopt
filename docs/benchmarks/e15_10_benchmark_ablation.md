@@ -14,42 +14,44 @@ Pre-approval estimate: the adaptive hook would have scheduled **82 calls**; wors
 
 ## Arm summaries
 
+Regret is stated twice on purpose: *mean/median regret* averages only the cells that reached a recommendation, so it always travels with the *completion* column it is conditional on; *penalized mean* charges each attempted-but-incomplete cell the worst regret seen at that budget, which is the number an arm cannot improve by failing on its hardest seeds. A gated group is not an attempt. *fit rec.* counts surrogate fits the recovery layer had to substitute (E15C-04).
+
 ### Budget 10 top-rung evaluations
 
-| arm | n run | median real evals | mean regret (K) | hit rate [95% CP] | median flops | median wall (s) | mean LLM calls | LLM USD |
-| --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| `al` | 10/10 | 10.0 | 1.011 | 10% [0.00, 0.45] | 41040 | 1.20 | 0.0 | — |
-| `al-physics` | 10/10 | 10.0 | 2.289 | 0% [0.00, 0.31] | 41040 | 1.57 | 0.0 | — |
-| `fixed-doe` | 10/10 | 10.0 | 1.697 | 10% [0.00, 0.45] | 41040 | 0.02 | 0.0 | — |
-| `llm-al` | 0/10 | — | — | — | — | — | 1.4 | ~0.0104 (est.) |
-| `mf-bo` | 10/10 | 6.0 | 0.805 | 0% [0.00, 0.31] | 40984 | 23.98 | 0.0 | — |
-| `pure-bo` | 10/10 | 10.0 | 0.769 | 0% [0.00, 0.31] | 41040 | 0.99 | 0.0 | — |
+| arm | completed | median real evals | mean regret (K) | penalized mean (K) | worst case (K) | hit rate [95% CP] | median flops | median wall (s) | mean LLM calls | LLM USD | fit rec. |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| `al` | 10/10 (—) | 10.0 | 1.011 | — | — | 10% [0.00, 0.45] | 41040 | 1.20 | 0.0 | — | 0 |
+| `al-physics` | 10/10 (—) | 10.0 | 2.289 | — | — | 0% [0.00, 0.31] | 41040 | 1.57 | 0.0 | — | 0 |
+| `fixed-doe` | 10/10 (—) | 10.0 | 1.697 | — | — | 10% [0.00, 0.45] | 41040 | 0.02 | 0.0 | — | 0 |
+| `llm-al` | 0/10 (—) | — | — | — | — | — | — | — | 1.4 | ~0.0104 (est.) | 0 |
+| `mf-bo` | 10/10 (—) | 6.0 | 0.805 | — | — | 0% [0.00, 0.31] | 40984 | 23.98 | 0.0 | — | 0 |
+| `pure-bo` | 10/10 (—) | 10.0 | 0.769 | — | — | 0% [0.00, 0.31] | 41040 | 0.99 | 0.0 | — | 0 |
 
 ### Budget 15 top-rung evaluations
 
-| arm | n run | median real evals | mean regret (K) | hit rate [95% CP] | median flops | median wall (s) | mean LLM calls | LLM USD |
-| --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| `al` | 10/10 | 15.0 | 0.966 | 20% [0.03, 0.56] | 61560 | 1.24 | 0.0 | — |
-| `al-physics` | 9/10 | 12 | 2.116 | 11% [0.00, 0.48] | 49248 | 1.44 | 0.0 | — |
-| `fixed-doe` | 10/10 | 15.0 | 1.478 | 10% [0.00, 0.45] | 61560 | 0.02 | 0.0 | — |
-| `llm-al` | 0/10 | — | — | — | — | — | 3.2 | ~0.0243 (est.) |
-| `mf-bo` | 10/10 | 10.0 | 0.579 | 40% [0.12, 0.74] | 61496 | 22.06 | 0.0 | — |
-| `pure-bo` | 10/10 | 15.0 | 0.574 | 50% [0.19, 0.81] | 61560 | 1.26 | 0.0 | — |
+| arm | completed | median real evals | mean regret (K) | penalized mean (K) | worst case (K) | hit rate [95% CP] | median flops | median wall (s) | mean LLM calls | LLM USD | fit rec. |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| `al` | 10/10 (—) | 15.0 | 0.966 | — | — | 20% [0.03, 0.56] | 61560 | 1.24 | 0.0 | — | 0 |
+| `al-physics` | 9/10 (—) | 12 | 2.116 | — | — | 11% [0.00, 0.48] | 49248 | 1.44 | 0.0 | — | 0 |
+| `fixed-doe` | 10/10 (—) | 15.0 | 1.478 | — | — | 10% [0.00, 0.45] | 61560 | 0.02 | 0.0 | — | 0 |
+| `llm-al` | 0/10 (—) | — | — | — | — | — | — | — | 3.2 | ~0.0243 (est.) | 0 |
+| `mf-bo` | 10/10 (—) | 10.0 | 0.579 | — | — | 40% [0.12, 0.74] | 61496 | 22.06 | 0.0 | — | 0 |
+| `pure-bo` | 10/10 (—) | 15.0 | 0.574 | — | — | 50% [0.19, 0.81] | 61560 | 1.26 | 0.0 | — | 0 |
 
 ### Budget 30 top-rung evaluations
 
-| arm | n run | median real evals | mean regret (K) | hit rate [95% CP] | median flops | median wall (s) | mean LLM calls | LLM USD |
-| --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| `al` | 10/10 | 18.0 | 1.214 | 0% [0.00, 0.31] | 73872 | 1.02 | 0.0 | — |
-| `al-physics` | 10/10 | 12.0 | 2.514 | 0% [0.00, 0.31] | 49248 | 1.19 | 0.0 | — |
-| `fixed-doe` | 10/10 | 30.0 | 1.021 | 10% [0.00, 0.45] | 123120 | 0.03 | 0.0 | — |
-| `llm-al` | 0/10 | — | — | — | — | — | 3.6 | ~0.0274 (est.) |
-| `mf-bo` | 10/10 | 16.0 | 0.524 | 50% [0.19, 0.81] | 100896 | 39.59 | 0.0 | — |
-| `pure-bo` | 10/10 | 30.0 | 0.449 | 80% [0.44, 0.97] | 123120 | 2.62 | 0.0 | — |
+| arm | completed | median real evals | mean regret (K) | penalized mean (K) | worst case (K) | hit rate [95% CP] | median flops | median wall (s) | mean LLM calls | LLM USD | fit rec. |
+| --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| `al` | 10/10 (—) | 18.0 | 1.214 | — | — | 0% [0.00, 0.31] | 73872 | 1.02 | 0.0 | — | 0 |
+| `al-physics` | 10/10 (—) | 12.0 | 2.514 | — | — | 0% [0.00, 0.31] | 49248 | 1.19 | 0.0 | — | 0 |
+| `fixed-doe` | 10/10 (—) | 30.0 | 1.021 | — | — | 10% [0.00, 0.45] | 123120 | 0.03 | 0.0 | — | 0 |
+| `llm-al` | 0/10 (—) | — | — | — | — | — | — | — | 3.6 | ~0.0274 (est.) | 0 |
+| `mf-bo` | 10/10 (—) | 16.0 | 0.524 | — | — | 50% [0.19, 0.81] | 100896 | 39.59 | 0.0 | — | 0 |
+| `pure-bo` | 10/10 (—) | 30.0 | 0.449 | — | — | 80% [0.44, 0.97] | 123120 | 2.62 | 0.0 | — | 0 |
 
 ## Pre-registered comparisons
 
-Positive median difference favours the treatment (fewer real evaluations / lower regret, and a real-evaluation test never credits a treatment at worse regret). `hit ±` is the exact paired sign count (treatment-only − baseline-only hits). Holm-adjusted p within each (budget, metric) family.
+Positive median difference favours the treatment (fewer real evaluations / lower regret, and a real-evaluation test never credits a treatment at worse regret). `hit ±` is the exact paired sign count (treatment-only − baseline-only hits). Holm-adjusted p within each (budget, metric) family. These tests are paired, so a pair whose cell did not complete is dropped and counted below; the arm summaries' penalized mean regret is the counterpart that keeps every attempted cell.
 
 | budget | metric | comparison | contribution | n | median diff | 95% CI | hit ± | p (Holm) | reject |
 | --: | --- | --- | --- | --: | --: | --: | --: | --: | :--: |
