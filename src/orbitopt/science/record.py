@@ -241,7 +241,7 @@ def run_experiment(experiment: ExperimentCase, store: ArtifactStore, inputs: Map
     run = SimulationRun(model_id=model.model_id, contract_digest=model.digest, fidelity=fidelity, seed=int(seed),
                         inputs=tuple(recorded), outputs=outputs, cost=cost, provenance=provenance(),
                         reference_check=check)
-    blob = json.dumps(run.to_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
+    blob = json.dumps(run.to_dict(), sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return replace(run, run_id=store.put(blob))
 
 

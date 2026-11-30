@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/experiment-artifact-1.0.json",
+  "title": "orbitopt experiment artifact (benchmark campaign), Experiment Artifact Standard v1.0",
+  "description": "Version 1.0 of the Experiment Artifact Schema (E15C-07): a benchmark campaign artifact as written by orbitopt.science.artifact.write_artifact. The document is strict RFC 8259 JSON — no NaN/Infinity token can appear, because dumps_strict refuses it and loads_strict refuses to parse it; that rule lives in the serializer and the CI check, not here, since a JSON Schema cannot name a token that is not JSON. What this schema locks instead: the version fields, and the pairing rule — a nullable statistic is null together with an explicit typed status from $defs.status, never null alone. The first instance describes the E15-10 campaign document, format orbitopt-e15-10-campaign-1.1.",
+  "type": "object",
+  "required": ["schemaVersion", "format", "protocol", "arms", "budgets", "seeds", "optimum", "ladder_costs",
+               "rows", "summaries", "statistics", "llm_gate", "llm_estimate", "verdict", "environment"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "format": {"const": "orbitopt-e15-10-campaign-1.1"},
+    "protocol": {
+      "type": "object",
+      "description": "The frozen protocol this campaign ran under, as the campaign records it; the protocol itself is the orbitopt-e15-10-protocol-1.0 document.",
+      "required": ["protocol_id", "digest", "status", "frozen_utc"],
+      "additionalProperties": true,
+      "properties": {
+        "protocol_id": {"type": "string", "minLength": 1},
+        "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{8,64}$"},
+        "status": {"const": "frozen"},
+        "frozen_utc": {"type": "string"}
+      }
+    },
+    "arms": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "budgets": {"type": "array", "minItems": 1, "items": {"type": "integer", "exclusiveMinimum": 0}},
+    "seeds": {"type": "array", "minItems": 1, "items": {"type": "integer"}},
+    "optimum": {"type": "number"},
+    "ladder_costs": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "number", "exclusiveMinimum": 0}},
+    "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}},
+    "summaries": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/summary"}}
+    },
+    "statistics": {
+      "type": "object",
+      "required": ["tests", "alpha"],
+      "additionalProperties": false,
+      "properties": {
+        "tests": {"type": "array", "items": {"$ref": "#/$defs/test"}},
+        "alpha": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}
+      }
+    },
+    "llm_gate": {
+      "type": "object",
+      "required": ["state", "message"],
+      "additionalProperties": false,
+      "properties": {"state": {"type": "string"}, "message": {"type": "string"}}
+    },
+    "llm_estimate": {
+      "description": "The pre-approval cost estimate for the gated LLM arm, or null when the arm ran live.",
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["calls", "usd_reserved_total", "usd_reserved_max_single"],
+          "additionalProperties": true,
+          "properties": {
+            "calls": {"type": "integer", "minimum": 0},
+            "usd_reserved_total": {"type": "number", "minimum": 0},
+            "usd_reserved_max_single": {"type": "number", "minimum": 0}
+          }
+        }
+      ]
+    },
+    "verdict": {"type": "string"},
+    "environment": {"$ref": "#/$defs/environment"}
+  },
+  "$defs": {
+    "status": {
+      "enum": ["ok", "not_run", "fit_failed", "undefined"],
+      "description": "The Experiment Artifact Standard status of a nullable statistic: why the numbers in this object are finite or null. ok measured on data that ran; not_run the experiment producing it did not run; fit_failed the fit behind it did not converge; undefined mathematically undefined on the data at hand."
+    },
+    "interval": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "number"},
+      "description": "A finite [lower, upper] interval; an interval that could not be computed is null with a status, never [NaN, NaN]."
+    },
+    "row": {
+      "description": "One (arm, budget, seed) campaign cell. Its status is the cell's own enum: run measured and scored, not_run the arm was gated off, cell_error the cell crashed (the crash is the finding, recorded with stop_reason).",
+      "type": "object",
+      "required": ["arm", "budget", "seed", "status", "real_evaluations", "regret", "hit", "flops_spent",
+                   "wall_s", "llm_calls", "llm_cost_usd", "stop_reason"],
+      "additionalProperties": false,
+      "properties": {
+        "arm": {"type": "string", "minLength": 1},
+        "budget": {"type": "integer", "exclusiveMinimum": 0},
+        "seed": {"type": "integer"},
+        "status": {"enum": ["run", "not_run", "cell_error"]},
+        "real_evaluations": {"type": ["integer", "null"]},
+        "regret": {"type": ["number", "null"]},
+        "hit": {"type": "boolean"},
+        "flops_spent": {"type": ["number", "null"], "minimum": 0},
+        "wall_s": {"type": "number", "minimum": 0},
+        "llm_calls": {"type": "integer", "minimum": 0},
+        "llm_cost_usd": {"type": ["number", "null"], "minimum": 0},
+        "stop_reason": {"type": "string"},
+        "llm_proposals": {"type": "integer", "minimum": 0},
+        "llm_wins": {"type": "integer", "minimum": 0},
+        "llm_failures": {"type": "integer", "minimum": 0},
+        "llm_wall_s": {"type": "number", "minimum": 0},
+        "llm_tokens_in": {"type": "integer", "minimum": 0},
+        "llm_tokens_out": {"type": "integer", "minimum": 0},
+        "llm_priced": {"type": "boolean"},
+        "llm_cut": {"type": "integer", "minimum": 0},
+        "estimate_calls": {"type": "integer", "minimum": 0},
+        "estimate_usd_reserved": {"type": "number", "minimum": 0}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "run"}}},
+          "then": {"properties": {"real_evaluations": {"type": "integer"}, "regret": {"type": "number"}}}
+        }
+      ]
+    },
+    "summary": {
+      "description": "One arm's per-budget summary. Its status is ok when at least one cell ran, not_run otherwise; under not_run every endpoint statistic is null with that reason stated, not an implicit one.",
+      "type": "object",
+      "required": ["status", "n", "n_run", "median_real_evaluations", "mean_real_evaluations", "median_regret",
+                   "mean_regret", "hit_rate", "hit_ci", "median_flops", "median_wall_s", "mean_llm_calls",
+                   "total_llm_cost_usd", "llm_cost_usd_reserved_estimate", "llm_calls_estimate", "status_counts"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "n": {"type": "integer", "minimum": 1},
+        "n_run": {"type": "integer", "minimum": 0},
+        "median_real_evaluations": {"type": ["integer", "number", "null"]},
+        "mean_real_evaluations": {"type": ["number", "null"]},
+        "median_regret": {"type": ["number", "null"]},
+        "mean_regret": {"type": ["number", "null"]},
+        "hit_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "hit_ci": {"type": ["array", "null"], "items": {"type": "number"}},
+        "median_flops": {"type": ["number", "null"], "minimum": 0},
+        "median_wall_s": {"type": ["number", "null"], "minimum": 0},
+        "mean_llm_calls": {"type": "number", "minimum": 0},
+        "total_llm_cost_usd": {"type": "number", "minimum": 0},
+        "llm_cost_usd_reserved_estimate": {"type": ["number", "null"], "minimum": 0},
+        "llm_calls_estimate": {"type": ["integer", "null"], "minimum": 0},
+        "status_counts": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": {"enum": ["run", "not_run", "cell_error"]},
+          "additionalProperties": {"type": "integer", "minimum": 1}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "ok"}}},
+          "then": {"properties": {"hit_rate": {"type": "number"}, "hit_ci": {"$ref": "#/$defs/interval"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "not_run"}}},
+          "then": {
+            "properties": {
+              "hit_rate": {"type": "null"}, "hit_ci": {"type": "null"},
+              "median_real_evaluations": {"type": "null"}, "mean_real_evaluations": {"type": "null"},
+              "median_regret": {"type": "null"}, "mean_regret": {"type": "null"},
+              "median_flops": {"type": "null"}, "median_wall_s": {"type": "null"}
+            }
+          }
+        }
+      ]
+    },
+    "test": {
+      "description": "One pre-registered comparison at one budget and metric. Its status is ok when the paired differences exist and not_run when the gate kept the treatment arm from running (n 0); under not_run the difference statistics are null with that reason stated while p stays at the protocol's conservative 1.0.",
+      "type": "object",
+      "required": ["comparison", "contribution", "primary", "budget", "metric", "n", "status", "median_diff",
+                   "mean_diff", "ci_median_diff", "p_raw", "p_holm", "reject", "hit_sign_count"],
+      "additionalProperties": false,
+      "properties": {
+        "comparison": {"type": "string", "pattern": "^.+ vs .+$"},
+        "contribution": {"type": "string"},
+        "primary": {"type": "boolean"},
+        "budget": {"type": "integer", "exclusiveMinimum": 0},
+        "metric": {"enum": ["real_evaluations", "regret"]},
+        "n": {"type": "integer", "minimum": 0},
+        "status": {"$ref": "#/$defs/status"},
+        "median_diff": {"type": ["number", "null"]},
+        "mean_diff": {"type": ["number", "null"]},
+        "ci_median_diff": {"type": ["array", "null"], "items": {"type": "number"}},
+        "p_raw": {"type": "number", "minimum": 0, "maximum": 1},
+        "p_holm": {"type": "number", "minimum": 0, "maximum": 1},
+        "reject": {"type": "boolean"},
+        "hit_sign_count": {
+          "type": "object",
+          "required": ["treatment_only", "baseline_only"],
+          "additionalProperties": false,
+          "properties": {"treatment_only": {"type": "integer", "minimum": 0},
+                         "baseline_only": {"type": "integer", "minimum": 0}}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "ok"}}},
+          "then": {"properties": {"median_diff": {"type": "number"}, "mean_diff": {"type": "number"},
+                                  "ci_median_diff": {"$ref": "#/$defs/interval"}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "not_run"}}},
+          "then": {"properties": {"n": {"const": 0}, "median_diff": {"type": "null"}, "mean_diff": {"type": "null"},
+                                  "ci_median_diff": {"type": "null"}, "reject": {"const": false}}}
+        }
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "required": ["python", "numpy", "scipy", "revision", "total_seconds"],
+      "additionalProperties": false,
+      "properties": {
+        "python": {"type": "string"}, "numpy": {"type": "string"}, "scipy": {"type": "string"},
+        "revision": {"type": "string"}, "total_seconds": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}
