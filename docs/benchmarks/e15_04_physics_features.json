@@ -12,12 +12,12 @@
   "n": 40,
   "numpy": "2.5.5",
   "python": "3.13.18",
-  "revision": "48920d4",
+  "revision": "0217128",
   "scipy": "1.18.1",
   "seed": 20261129,
   "seeds_per_case": 3,
   "test_fraction": 0.25,
-  "total_seconds": 336.0,
+  "total_seconds": 384.0,
   "window_fraction": 0.25,
   "window_fractions": "0.25"
  },
@@ -96,11 +96,11 @@
     },
     "unit_of_independence": "one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points"
    },
-   "digest": "sha256:016e1c638a025a52a518ce6754d20fd71022248936f87afcf13a3973868936a9",
+   "digest": "sha256:33b36949aab1b18f7baa76809c14d6ce1d6e735aa519147180b0367c137b936d",
    "fidelity": "fdm-2nd",
    "folds": 5,
    "format": "orbitopt-physics-feature-study-1.1",
-   "markdown": "### Steady 1-D conduction, uniform source, 65-node FDM \u2014 `e15.heat-1d-steady`\n\nFidelity `fdm-2nd`, output `flux_left` (W/m^2), 40 shared design points per seed inside a window of fraction 0.25 around the reference's canonical inputs, seeds 20261129, 20261130, 20261131, 5-fold cross-validation inside a training pool held out from a 25% test set.\n\nBoth arms are fitted to the *same rows*: the physics arm is the raw sample re-expressed in the features below, never a second sample, so every difference below is a difference at the same sample size. The folds are shared too, fold for fold.\n\n#### The features\n\n| feature | kind | expression | dimension | why | provenance |\n| --- | --- | --- | --- | --- | --- |\n| `conduction_flux` | conservation | `k * (T0 - T1) / L` | W/m^2 | the conductive part of the steady one-dimensional balance: the flux the wall carries when the two faces are held at T0 and T1 and nothing is generated inside it | steady heat equation d/dx(k dT/dx) = -q integrated twice and superposed; verified against the contract's fdm-2nd fidelity to 1e-9 W/m^2 at the window's corners |\n| `generation_flux` | conservation | `q * L` | W/m^2 | the total heat generated per unit wall area, which the steady balance sends out through the two faces in proportions that depend only on the face temperatures; the flux is exactly half of it when the faces are equal | integral form of the same balance: flux_left + flux_right + q*L = 0; exact for every quadratic temperature profile the discretisation reproduces |\n\nThe target is fitted as `y` (dimension as declared: the contract's output as observed, neither scaled nor shifted); predictions are inverted back to W/m^2 before any error below is computed.\n\nNotes on this set: modelled on the left-wall flux rather than the contract's first output T_mid, because the flux is exactly linear in these two columns while the mid-plane temperature is not; the two features are the terms of one balance, so a violation of the balance shows up as a disagreement between them\n\n#### Accuracy, paired\n\nHeadline (E15C-06): over 15 paired runs \u2014 the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points \u2014 the mean fold-RMSE difference (physics \u2212 raw) is -72.66 W/m^2 [-82.95, -62.63] (bootstrap over runs), sign-flip p = 1.000e-04 \u2192 better. Per-point version over the same runs: mean -56.63 W/m^2 [-64.45, -49.13], p = 1.000e-04 \u2192 better.\n\nFor continuity with E15-04: pooled over 75 fold pairs the median difference (physics \u2212 raw) is -57.94 W/m^2, Wilcoxon p = 5.280e-14; pooled over 450 out-of-fold points the median absolute-error difference is -38.18 W/m^2, p = 4.650e-75. These pooled p-values treat every fold and point as independent and are reported as descriptive only \u2014 the grouped test above is the one to quote. The physics arm won 75 of 75 fold pairs on RMSE.\n\n| model | seed | CV RMSE raw | CV RMSE physics | fold \u0394 | fold p | OOF \\|err\\| \u0394 | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261129 | 84.92 | 0.08497 | -96.65 | 0.0625 | -40.08 | 1.863e-09 | 21.53 | 9.596e-04 | 4.727 | 4.584 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261129 | 121.6 | 16.21 | -60.17 | 0.0625 | -19.48 | 4.657e-08 | 33.49 | 0.5828 | 6.821 | 7.08 |\n| poly-ols(degree=2) | 20261129 | 90.14 | 4.055e-11 | -100.3 | 0.0625 | -39.71 | 1.863e-09 | 56.26 | 2.878e-11 | 0.07348 | 0.01178 |\n| poly-ridge(degree=3, ridge=0.001) | 20261129 | 100.1 | 6.3 | -53.69 | 0.0625 | -48.7 | 1.863e-09 | 75.05 | 1.893 | 0.02601 | 0.009867 |\n| poly-lasso(degree=3, lasso=0.01) | 20261129 | 61.95 | 0.01754 | -62.01 | 0.0625 | -43.27 | 1.863e-09 | 50.39 | 0.009059 | 20.85 | 0.4132 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261130 | 58.15 | 0.01814 | -50.83 | 0.0625 | -26.96 | 1.863e-09 | 22.51 | 0.01868 | 10.98 | 4.898 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261130 | 91.9 | 7.496 | -55.53 | 0.0625 | -52.78 | 1.863e-09 | 34.27 | 2.114 | 8.297 | 4.511 |\n| poly-ols(degree=2) | 20261130 | 117.6 | 4.444e-11 | -113.2 | 0.0625 | -64.66 | 1.863e-09 | 26.92 | 3.025e-11 | 0.04869 | 0.01316 |\n| poly-ridge(degree=3, ridge=0.001) | 20261130 | 116.9 | 5.151 | -87.04 | 0.0625 | -36.77 | 3.725e-09 | 38.04 | 6.187 | 0.03335 | 0.009225 |\n| poly-lasso(degree=3, lasso=0.01) | 20261130 | 60.15 | 0.01474 | -57.94 | 0.0625 | -40.54 | 1.863e-09 | 21.31 | 0.01347 | 22.63 | 0.1213 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261131 | 42.97 | 0.2356 | -23 | 0.0625 | -18.97 | 1.863e-09 | 34.85 | 9.891e-04 | 8.89 | 6.138 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261131 | 98 | 22.74 | -62.45 | 0.0625 | -26.23 | 5.588e-09 | 32.57 | 0.492 | 9.427 | 6.713 |\n| poly-ols(degree=2) | 20261131 | 48.18 | 4.511e-11 | -48.24 | 0.0625 | -37.24 | 1.863e-09 | 73.82 | 6.142e-11 | 0.0264 | 0.02158 |\n| poly-ridge(degree=3, ridge=0.001) | 20261131 | 108.7 | 13.3 | -96.55 | 0.0625 | -52.91 | 3.539e-08 | 88.74 | 2.283 | 0.01774 | 0.006013 |\n| poly-lasso(degree=3, lasso=0.01) | 20261131 | 51.92 | 0.01542 | -52.78 | 0.0625 | -35.05 | 1.863e-09 | 66.06 | 0.01218 | 17.97 | 0.3706 |\n\n#### Physical consistency of the predictions\n\nEvery constraint is asked of both arms by the same probe rows \u2014 the training designs \u2014 and scored in the output's unit. *explained* is the subset of violations a model's own 95 % interval spans: a model that says it is unsure where the physics is being broken is not the failure mode here.\n\n| constraint | kind | probes | raw violations | raw explained | physics violations | physics explained | worst residual raw | worst residual physics |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| wall-balance | conservation | 440 | 134 | 105 | 4 | 4 | 259.7 | 31.03 |\n| flux-falls-with-generation | monotonicity | 900 | 11 | 11 | 0 | 0 | 17.15 | 0 |\n\nWhat each constraint claims, and where that claim comes from:\n\n| constraint | kind | statement | provenance | tolerance |\n| --- | --- | --- | --- | --- |\n| wall-balance | conservation | at one design and the same design with T0 and T1 interchanged, the two left-wall fluxes sum to -q*L (W/m^2), because what leaves the left face of one is what enters the right face of the other, and the generation must leave somewhere | integral of the steady balance over the wall; measured on the contract's own simulator at the window's corners, residual 1.4e-10 W/m^2 | 1e-06 absolute + 0.01 relative |\n| flux-falls-with-generation | monotonicity | raising the volumetric source q at fixed L lowers the left-wall flux: more heat generated inside the wall leaves through the right face, so flux_left moves downwards | d flux_left / d q = -L/2 exactly; the window's smallest L is 0.75 m and a 5% step in q is 25 W/m^3, so the physics guarantees a drop of at least 9.38 W/m^2, and the 2.5 W/m^2 tolerance below is a quarter of that guarantee | 2.5 absolute + 0 relative |\n\nAcross the study: the raw arm violated 145 of 670 probes (29 not covered by its own interval), the physics arm 4 of 670 (0 unexplained).\n\n",
+   "markdown": "### Steady 1-D conduction, uniform source, 65-node FDM \u2014 `e15.heat-1d-steady`\n\nFidelity `fdm-2nd`, output `flux_left` (W/m^2), 40 shared design points per seed inside a window of fraction 0.25 around the reference's canonical inputs, seeds 20261129, 20261130, 20261131, 5-fold cross-validation inside a training pool held out from a 25% test set.\n\nBoth arms are fitted to the *same rows*: the physics arm is the raw sample re-expressed in the features below, never a second sample, so every difference below is a difference at the same sample size. The folds are shared too, fold for fold.\n\n#### The features\n\n| feature | kind | expression | dimension | why | provenance |\n| --- | --- | --- | --- | --- | --- |\n| `conduction_flux` | conservation | `k * (T0 - T1) / L` | W/m^2 | the conductive part of the steady one-dimensional balance: the flux the wall carries when the two faces are held at T0 and T1 and nothing is generated inside it | steady heat equation d/dx(k dT/dx) = -q integrated twice and superposed; verified against the contract's fdm-2nd fidelity to 1e-9 W/m^2 at the window's corners |\n| `generation_flux` | conservation | `q * L` | W/m^2 | the total heat generated per unit wall area, which the steady balance sends out through the two faces in proportions that depend only on the face temperatures; the flux is exactly half of it when the faces are equal | integral form of the same balance: flux_left + flux_right + q*L = 0; exact for every quadratic temperature profile the discretisation reproduces |\n\nThe target is fitted as `y` (dimension as declared: the contract's output as observed, neither scaled nor shifted); predictions are inverted back to W/m^2 before any error below is computed.\n\nNotes on this set: modelled on the left-wall flux rather than the contract's first output T_mid, because the flux is exactly linear in these two columns while the mid-plane temperature is not; the two features are the terms of one balance, so a violation of the balance shows up as a disagreement between them\n\n#### Accuracy, paired\n\nHeadline (E15C-06): over 15 paired runs \u2014 the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points \u2014 the mean fold-RMSE difference (physics \u2212 raw) is -72.66 W/m^2 [-82.95, -62.63] (bootstrap over runs), sign-flip p = 1.000e-04 \u2192 better. Per-point version over the same runs: mean -56.63 W/m^2 [-64.45, -49.13], p = 1.000e-04 \u2192 better.\n\nFor continuity with E15-04: pooled over 75 fold pairs the median difference (physics \u2212 raw) is -57.94 W/m^2, Wilcoxon p = 5.280e-14; pooled over 450 out-of-fold points the median absolute-error difference is -38.18 W/m^2, p = 4.650e-75. These pooled p-values treat every fold and point as independent and are reported as descriptive only \u2014 the grouped test above is the one to quote. The physics arm won 75 of 75 fold pairs on RMSE.\n\n| model | seed | CV RMSE raw | CV RMSE physics | fold \u0394 | fold p | OOF \\|err\\| \u0394 | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261129 | 84.92 | 0.08497 | -96.65 | 0.0625 | -40.08 | 1.863e-09 | 21.53 | 9.596e-04 | 9.325 | 5.035 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261129 | 121.6 | 16.21 | -60.17 | 0.0625 | -19.48 | 4.657e-08 | 33.49 | 0.5828 | 5.881 | 6.051 |\n| poly-ols(degree=2) | 20261129 | 90.14 | 4.055e-11 | -100.3 | 0.0625 | -39.71 | 1.863e-09 | 56.26 | 2.878e-11 | 0.05913 | 0.02742 |\n| poly-ridge(degree=3, ridge=0.001) | 20261129 | 100.1 | 6.3 | -53.69 | 0.0625 | -48.7 | 1.863e-09 | 75.05 | 1.893 | 0.04159 | 0.007837 |\n| poly-lasso(degree=3, lasso=0.01) | 20261129 | 61.95 | 0.01754 | -62.01 | 0.0625 | -43.27 | 1.863e-09 | 50.39 | 0.009059 | 16.95 | 0.5073 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261130 | 58.15 | 0.01814 | -50.83 | 0.0625 | -26.96 | 1.863e-09 | 22.51 | 0.01868 | 15.73 | 9.12 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261130 | 91.9 | 7.496 | -55.53 | 0.0625 | -52.78 | 1.863e-09 | 34.27 | 2.114 | 13.39 | 7.294 |\n| poly-ols(degree=2) | 20261130 | 117.6 | 4.444e-11 | -113.2 | 0.0625 | -64.66 | 1.863e-09 | 26.92 | 3.025e-11 | 0.1029 | 0.03337 |\n| poly-ridge(degree=3, ridge=0.001) | 20261130 | 116.9 | 5.151 | -87.04 | 0.0625 | -36.77 | 3.725e-09 | 38.04 | 6.187 | 0.1292 | 0.03746 |\n| poly-lasso(degree=3, lasso=0.01) | 20261130 | 60.15 | 0.01474 | -57.94 | 0.0625 | -40.54 | 1.863e-09 | 21.31 | 0.01347 | 15.88 | 0.1104 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261131 | 42.97 | 0.2356 | -23 | 0.0625 | -18.97 | 1.863e-09 | 34.85 | 9.891e-04 | 8.107 | 4.469 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261131 | 98 | 22.74 | -62.45 | 0.0625 | -26.23 | 5.588e-09 | 32.57 | 0.492 | 18.2 | 8.824 |\n| poly-ols(degree=2) | 20261131 | 48.18 | 4.511e-11 | -48.24 | 0.0625 | -37.24 | 1.863e-09 | 73.82 | 6.142e-11 | 0.08936 | 0.02635 |\n| poly-ridge(degree=3, ridge=0.001) | 20261131 | 108.7 | 13.3 | -96.55 | 0.0625 | -52.91 | 3.539e-08 | 88.74 | 2.283 | 0.05334 | 0.02075 |\n| poly-lasso(degree=3, lasso=0.01) | 20261131 | 51.92 | 0.01542 | -52.78 | 0.0625 | -35.05 | 1.863e-09 | 66.06 | 0.01218 | 26.7 | 0.2293 |\n\n#### Physical consistency of the predictions\n\nEvery constraint is asked of both arms by the same probe rows \u2014 the training designs \u2014 and scored in the output's unit. *explained* is the subset of violations a model's own 95 % interval spans: a model that says it is unsure where the physics is being broken is not the failure mode here.\n\n| constraint | kind | probes | raw violations | raw explained | physics violations | physics explained | worst residual raw | worst residual physics |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| wall-balance | conservation | 440 | 134 | 105 | 4 | 4 | 259.7 | 31.03 |\n| flux-falls-with-generation | monotonicity | 900 | 11 | 11 | 0 | 0 | 17.15 | 0 |\n\nWhat each constraint claims, and where that claim comes from:\n\n| constraint | kind | statement | provenance | tolerance |\n| --- | --- | --- | --- | --- |\n| wall-balance | conservation | at one design and the same design with T0 and T1 interchanged, the two left-wall fluxes sum to -q*L (W/m^2), because what leaves the left face of one is what enters the right face of the other, and the generation must leave somewhere | integral of the steady balance over the wall; measured on the contract's own simulator at the window's corners, residual 1.4e-10 W/m^2 | 1e-06 absolute + 0.01 relative |\n| flux-falls-with-generation | monotonicity | raising the volumetric source q at fixed L lowers the left-wall flux: more heat generated inside the wall leaves through the right face, so flux_left moves downwards | d flux_left / d q = -L/2 exactly; the window's smallest L is 0.75 m and a 5% step in q is 25 W/m^3, so the physics guarantees a drop of at least 9.38 W/m^2, and the 2.5 W/m^2 tolerance below is a quarter of that guarantee | 2.5 absolute + 0 relative |\n\nAcross the study: the raw arm violated 145 of 670 probes (29 not covered by its own interval), the physics arm 4 of 670 (0 unexplained).\n\n",
    "model_id": "e15.heat-1d-steady",
    "n": 40,
    "output": "flux_left",
@@ -222,7 +222,7 @@
        "output": "flux_left",
        "sampler": "latin-hypercube",
        "seed": 20261129,
-       "wall_time_s": 0.003313473891466856
+       "wall_time_s": 0.004316712380386889
       },
       "window": {
        "inputs": [
@@ -326,7 +326,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.584169727051631,
+        "fit_seconds": 5.0354626110056415,
         "fold_mae": [
          0.0013014570185987395,
          0.011642069706457647,
@@ -420,7 +420,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.727183253969997,
+        "fit_seconds": 9.325231245020404,
         "fold_mae": [
          34.377659408433225,
          82.57905442956441,
@@ -591,7 +591,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 7.080015552928671,
+        "fit_seconds": 6.051119362935424,
         "fold_mae": [
          0.294859428092271,
          5.490380236667651,
@@ -685,7 +685,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 6.820836934028193,
+        "fit_seconds": 5.881445673061535,
         "fold_mae": [
          41.561213627945904,
          31.773094325514606,
@@ -856,7 +856,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.011776149040088058,
+        "fit_seconds": 0.02741624996997416,
         "fold_mae": [
          3.713770032239457e-11,
          3.210113656374839e-11,
@@ -950,7 +950,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.07348105509299785,
+        "fit_seconds": 0.0591302749235183,
         "fold_mae": [
          34.54904247790898,
          75.60356990589494,
@@ -1133,7 +1133,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.00986699084751308,
+        "fit_seconds": 0.007836555130779743,
         "fold_mae": [
          2.4496772998967344,
          4.016371076994151,
@@ -1231,7 +1231,7 @@
           "worst_residual": 7.032557642634401
          }
         ],
-        "fit_seconds": 0.026014410075731575,
+        "fit_seconds": 0.04159269900992513,
         "fold_mae": [
          46.442563611496475,
          48.92518258938825,
@@ -1449,7 +1449,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.413151926943101,
+        "fit_seconds": 0.5072919048834592,
         "fold_mae": [
          0.010679736166631907,
          0.019154787636586217,
@@ -1541,7 +1541,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 20.85201261891052,
+        "fit_seconds": 16.94665919081308,
         "fold_mae": [
          49.67414969354055,
          51.53625369997375,
@@ -1745,7 +1745,7 @@
        38
       ]
      },
-     "wall_time_s": 46.40001870901324
+     "wall_time_s": 47.527342039044015
     },
     {
      "dataset": {
@@ -1801,7 +1801,7 @@
        "output": "flux_left",
        "sampler": "latin-hypercube",
        "seed": 20261130,
-       "wall_time_s": 0.0039233858697116375
+       "wall_time_s": 0.0033432500204071403
       },
       "window": {
        "inputs": [
@@ -1905,7 +1905,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.898415844072588,
+        "fit_seconds": 9.119544577784836,
         "fold_mae": [
          0.011856935398393867,
          0.0009502381468659374,
@@ -1999,7 +1999,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 10.983498689951375,
+        "fit_seconds": 15.734364653006196,
         "fold_mae": [
          24.198071760833926,
          42.89841612348669,
@@ -2170,7 +2170,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.511212297016755,
+        "fit_seconds": 7.29411546990741,
         "fold_mae": [
          2.356681363196619,
          3.625733523556884,
@@ -2264,7 +2264,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 8.297228498966433,
+        "fit_seconds": 13.39060181309469,
         "fold_mae": [
          48.0931628142059,
          91.03813818049294,
@@ -2435,7 +2435,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.013164412812329829,
+        "fit_seconds": 0.03337308298796415,
         "fold_mae": [
          3.642715758663447e-11,
          4.597685195525022e-11,
@@ -2529,7 +2529,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.048687304835766554,
+        "fit_seconds": 0.10294483101461083,
         "fold_mae": [
          67.18560240891448,
          47.16510787455811,
@@ -2712,7 +2712,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.009225291083566844,
+        "fit_seconds": 0.03745735401753336,
         "fold_mae": [
          2.291395699417052,
          5.692215250295495,
@@ -2810,7 +2810,7 @@
           "worst_residual": 3.9763360328779527
          }
         ],
-        "fit_seconds": 0.033347890828736126,
+        "fit_seconds": 0.1291500402148813,
         "fold_mae": [
          67.95172206416312,
          136.70189524699634,
@@ -3028,7 +3028,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.12127880903426558,
+        "fit_seconds": 0.11041760502848774,
         "fold_mae": [
          0.013077326033140935,
          0.012641113979422395,
@@ -3119,7 +3119,7 @@
           "worst_residual": 2.506695331140918
          }
         ],
-        "fit_seconds": 22.633142693899572,
+        "fit_seconds": 15.878178006969392,
         "fold_mae": [
          45.621999082961764,
          75.9198110940158,
@@ -3324,7 +3324,7 @@
        39
       ]
      },
-     "wall_time_s": 53.747458201949485
+     "wall_time_s": 64.73207420005929
     },
     {
      "dataset": {
@@ -3380,7 +3380,7 @@
        "output": "flux_left",
        "sampler": "latin-hypercube",
        "seed": 20261131,
-       "wall_time_s": 0.003686207695864141
+       "wall_time_s": 0.003255278686992824
       },
       "window": {
        "inputs": [
@@ -3484,7 +3484,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 6.138493380974978,
+        "fit_seconds": 4.468536633299664,
         "fold_mae": [
          0.22784630242944104,
          0.0091460513921362,
@@ -3578,7 +3578,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 8.889566704863682,
+        "fit_seconds": 8.107489988207817,
         "fold_mae": [
          33.791487111662036,
          14.588446475890478,
@@ -3749,7 +3749,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 6.712555713951588,
+        "fit_seconds": 8.823750108946115,
         "fold_mae": [
          21.844609221940214,
          3.0212316207325833,
@@ -3843,7 +3843,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 9.426729242084548,
+        "fit_seconds": 18.199609523871914,
         "fold_mae": [
          84.50963733222902,
          41.020824909958584,
@@ -4014,7 +4014,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.021578245796263218,
+        "fit_seconds": 0.02635409205686301,
         "fold_mae": [
          4.947272221518991e-11,
          4.096042024078391e-11,
@@ -4108,7 +4108,7 @@
           "worst_residual": 6.340678635405311
          }
         ],
-        "fit_seconds": 0.026399007998406887,
+        "fit_seconds": 0.08936354785691947,
         "fold_mae": [
          32.12207615243701,
          31.42445696415011,
@@ -4291,7 +4291,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.006012895028106868,
+        "fit_seconds": 0.02075116999913007,
         "fold_mae": [
          15.09112886902462,
          5.230072798518009,
@@ -4389,7 +4389,7 @@
           "worst_residual": 17.150185522969878
          }
         ],
-        "fit_seconds": 0.017739257076755166,
+        "fit_seconds": 0.05334293597843498,
         "fold_mae": [
          56.888557941178895,
          108.7462513336338,
@@ -4607,7 +4607,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.3706164450850338,
+        "fit_seconds": 0.22932744887657464,
         "fold_mae": [
          0.009734317224058486,
          0.008724379986939349,
@@ -4700,7 +4700,7 @@
           "worst_residual": 3.7766051016590154
          }
         ],
-        "fit_seconds": 17.970280782086775,
+        "fit_seconds": 26.695072816102766,
         "fold_mae": [
          27.889305204325467,
          52.27888104881587,
@@ -4901,7 +4901,7 @@
        38
       ]
      },
-     "wall_time_s": 51.63064280094113
+     "wall_time_s": 68.67333744000643
     }
    ],
    "schemaVersion": "1.1",
@@ -4919,13 +4919,13 @@
     "output": "flux_left",
     "sampler": "latin-hypercube",
     "seed": 20261129,
-    "wall_time_s": 0.003313473891466856
+    "wall_time_s": 0.004316712380386889
    },
-   "study_seconds": 152.089,
+   "study_seconds": 181.115,
    "test_fraction": 0.25,
    "title": "Steady 1-D conduction, uniform source, 65-node FDM",
    "unit": "W/m^2",
-   "wall_time_s": 151.77836691599805,
+   "wall_time_s": 180.93300262500998,
    "window": {
     "inputs": [
      {
@@ -5042,11 +5042,11 @@
     },
     "unit_of_independence": "one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points"
    },
-   "digest": "sha256:068285e12622fe82ca5188f1abb007872c77521fc28d55c6ab1f5382654d8a22",
+   "digest": "sha256:4cb411e6d1b1638000e89530b99004aef4c0421a5eac4250590d9e6e601c10ec",
    "fidelity": "trapezoid",
    "folds": 5,
    "format": "orbitopt-physics-feature-study-1.1",
-   "markdown": "### Composite quadrature of sin against the exact integral \u2014 `e15.quadrature-sine`\n\nFidelity `trapezoid`, output `integral` (1), 40 shared design points per seed inside a window of fraction 0.25 around the reference's canonical inputs, seeds 20261132, 20261133, 20261134, 5-fold cross-validation inside a training pool held out from a 25% test set.\n\nBoth arms are fitted to the *same rows*: the physics arm is the raw sample re-expressed in the features below, never a second sample, so every difference below is a difference at the same sample size. The folds are shared too, fold for fold.\n\n#### The features\n\n| feature | kind | expression | dimension | why | provenance |\n| --- | --- | --- | --- | --- | --- |\n| `exact_integral` | asymptotics | `cos(a) - cos(b)` | 1 | the n -> infinity limit of the composite trapezoid rule, which the fitted response must approach as n grows; every panel-count response is a perturbation of it | antiderivative of sin over [a, b]; the contract's own analytical reference is the same expression at its canonical inputs |\n| `maclaurin_correction` | asymptotics | `(cos(a) - cos(b)) * (b - a)^2 / n^2` | 1 | the leading discretisation error of the trapezoid rule is h^2/12 * (f'(b) - f'(a)), and for f = sin that is exactly -1/12 times this column, so the fitted response is the exact integral less this column over twelve plus O(n^-4) | Euler-Maclaurin summation formula, first correction term; residual against the contract's trapezoid fidelity is 1.2e-7 in absolute value over 40 random designs in the window |\n\nThe target is fitted as `y` (dimension as declared: the contract's output as observed, neither scaled nor shifted); predictions are inverted back to 1 before any error below is computed.\n\nNotes on this set: the window's b range straddles pi, so the integral is not monotone in b across the whole box; the monotonicity constraint says so and restricts itself to b <= pi instead of reporting a false violation\n\n#### Accuracy, paired\n\nHeadline (E15C-06): over 15 paired runs \u2014 the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points \u2014 the mean fold-RMSE difference (physics \u2212 raw) is -0.1146 1 [-0.1547, -0.07474] (bootstrap over runs), sign-flip p = 1.000e-04 \u2192 better. Per-point version over the same runs: mean -0.08718 1 [-0.117, -0.05687], p = 1.000e-04 \u2192 better.\n\nFor continuity with E15-04: pooled over 75 fold pairs the median difference (physics \u2212 raw) is -0.1064 1, Wilcoxon p = 5.280e-14; pooled over 450 out-of-fold points the median absolute-error difference is -0.04747 1, p = 5.529e-75. These pooled p-values treat every fold and point as independent and are reported as descriptive only \u2014 the grouped test above is the one to quote. The physics arm won 75 of 75 fold pairs on RMSE.\n\n| model | seed | CV RMSE raw | CV RMSE physics | fold \u0394 | fold p | OOF \\|err\\| \u0394 | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261132 | 0.01894 | 1.803e-05 | -0.005365 | 0.0625 | -0.004836 | 1.863e-09 | 0.008034 | 1.779e-06 | 4.199 | 3.586 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261132 | 0.06967 | 0.00424 | -0.02315 | 0.0625 | -0.0183 | 1.863e-08 | 0.08236 | 0.003123 | 7.53 | 4.496 |\n| poly-ols(degree=2) | 20261132 | 0.1181 | 4.287e-09 | -0.1044 | 0.0625 | -0.05906 | 1.863e-09 | 0.1526 | 3.471e-09 | 0.01415 | 0.01657 |\n| poly-ridge(degree=3, ridge=0.001) | 20261132 | 0.2566 | 0.006022 | -0.1711 | 0.0625 | -0.09969 | 1.863e-09 | 0.2216 | 0.01119 | 0.008805 | 0.008289 |\n| poly-lasso(degree=3, lasso=0.01) | 20261132 | 0.1619 | 0.01136 | -0.1372 | 0.0625 | -0.1098 | 5.588e-09 | 0.1792 | 0.01233 | 0.1494 | 0.009872 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261133 | 0.006864 | 6.530e-05 | -0.003612 | 0.0625 | -0.002942 | 1.863e-09 | 0.002175 | 2.351e-06 | 4.701 | 4.218 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261133 | 0.04139 | 0.00501 | -0.03893 | 0.0625 | -0.01925 | 3.725e-09 | 0.03891 | 4.909e-04 | 8.146 | 8.029 |\n| poly-ols(degree=2) | 20261133 | 0.1347 | 2.860e-09 | -0.121 | 0.0625 | -0.08858 | 1.863e-09 | 0.1582 | 4.977e-09 | 0.007262 | 0.009869 |\n| poly-ridge(degree=3, ridge=0.001) | 20261133 | 0.241 | 0.006942 | -0.2334 | 0.0625 | -0.07764 | 1.863e-09 | 0.2584 | 0.002988 | 0.008423 | 0.01014 |\n| poly-lasso(degree=3, lasso=0.01) | 20261133 | 0.1779 | 0.01067 | -0.1408 | 0.0625 | -0.141 | 1.863e-09 | 0.1862 | 0.009664 | 0.3404 | 0.03281 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261134 | 0.01709 | 3.484e-05 | -0.01714 | 0.0625 | -0.004222 | 3.725e-09 | 0.003473 | 1.012e-05 | 8.854 | 7.286 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261134 | 0.05844 | 0.001418 | -0.04771 | 0.0625 | -0.01657 | 1.863e-09 | 0.04241 | 0.00155 | 11.52 | 4.297 |\n| poly-ols(degree=2) | 20261134 | 0.1226 | 1.895e-09 | -0.1104 | 0.0625 | -0.06117 | 1.863e-09 | 0.09339 | 7.414e-09 | 0.009433 | 0.01228 |\n| poly-ridge(degree=3, ridge=0.001) | 20261134 | 0.2582 | 0.005498 | -0.1697 | 0.0625 | -0.091 | 3.725e-09 | 0.1341 | 0.004337 | 0.01098 | 0.01063 |\n| poly-lasso(degree=3, lasso=0.01) | 20261134 | 0.2234 | 0.01033 | -0.201 | 0.0625 | -0.1518 | 1.863e-09 | 0.1628 | 0.01193 | 0.3179 | 0.01153 |\n\n#### Physical consistency of the predictions\n\nEvery constraint is asked of both arms by the same probe rows \u2014 the training designs \u2014 and scored in the output's unit. *explained* is the subset of violations a model's own 95 % interval spans: a model that says it is unsure where the physics is being broken is not the failure mode here.\n\n| constraint | kind | probes | raw violations | raw explained | physics violations | physics explained | worst residual raw | worst residual physics |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| sine-amplitude-bound | bound | 900 | 3 | 3 | 0 | 0 | 0.09903 | 0 |\n| integral-grows-with-upper-limit | monotonicity | 470 | 0 | 0 | 0 | 0 | 0.00512 | 0 |\n| converges-to-exact-integral | asymptotics | 480 | 130 | 130 | 0 | 0 | 0.3104 | 0.002383 |\n\nWhat each constraint claims, and where that claim comes from:\n\n| constraint | kind | statement | provenance | tolerance |\n| --- | --- | --- | --- | --- |\n| sine-amplitude-bound | bound | |integral| <= |b - a|: the trapezoid sum weights node values by positive panel widths that sum to less than |b - a|, and |sin| never exceeds one | |sin| <= 1 and the trapezoid weights h*(1, 2, ..., 2, 1)/2 with h = (b - a)/n | 0 absolute + 0 relative |\n| integral-grows-with-upper-limit | monotonicity | raising the upper limit b while a is held fixed raises the integral, for b up to pi where the integrand is still positive; past pi the accumulated area turns back, so probes that cross pi are not asked | d/da..db of the exact integral is -cos(b), which is at least +0.707 over the window's b range; a 5% step in b is 0.0785 rad, so the guarantee is a rise of at least 0.055 and the tolerance is a quarter of it | 0.015 absolute + 0 relative |\n| converges-to-exact-integral | asymptotics | with a and b held, taking 16 more panels must land the prediction closer to cos(a) - cos(b) than it already was, because the trapezoid error is O(n^-2) and its sign is fixed by the endpoint derivatives over this window | composite trapezoid error -h^2/12 * (f'(b) - f'(a)) with O(h^4) remainder; the step is a sixteenth of the window's n range so the pair spans a real refinement. The absolute floor is 0.25% of the canonical integral: the relative tolerance alone is a fraction of how far the coarser prediction still sits from the limit, so it shrinks to nothing as a model gets accurate, and a residual of 5e-4 would be called a violation of a claim that is true to within rounding. Raw-arm residuals here run to 0.12, twenty times the floor | 0.005 absolute + 0.05 relative |\n\nAcross the study: the raw arm violated 133 of 925 probes (0 not covered by its own interval), the physics arm 0 of 925 (0 unexplained).\n\n",
+   "markdown": "### Composite quadrature of sin against the exact integral \u2014 `e15.quadrature-sine`\n\nFidelity `trapezoid`, output `integral` (1), 40 shared design points per seed inside a window of fraction 0.25 around the reference's canonical inputs, seeds 20261132, 20261133, 20261134, 5-fold cross-validation inside a training pool held out from a 25% test set.\n\nBoth arms are fitted to the *same rows*: the physics arm is the raw sample re-expressed in the features below, never a second sample, so every difference below is a difference at the same sample size. The folds are shared too, fold for fold.\n\n#### The features\n\n| feature | kind | expression | dimension | why | provenance |\n| --- | --- | --- | --- | --- | --- |\n| `exact_integral` | asymptotics | `cos(a) - cos(b)` | 1 | the n -> infinity limit of the composite trapezoid rule, which the fitted response must approach as n grows; every panel-count response is a perturbation of it | antiderivative of sin over [a, b]; the contract's own analytical reference is the same expression at its canonical inputs |\n| `maclaurin_correction` | asymptotics | `(cos(a) - cos(b)) * (b - a)^2 / n^2` | 1 | the leading discretisation error of the trapezoid rule is h^2/12 * (f'(b) - f'(a)), and for f = sin that is exactly -1/12 times this column, so the fitted response is the exact integral less this column over twelve plus O(n^-4) | Euler-Maclaurin summation formula, first correction term; residual against the contract's trapezoid fidelity is 1.2e-7 in absolute value over 40 random designs in the window |\n\nThe target is fitted as `y` (dimension as declared: the contract's output as observed, neither scaled nor shifted); predictions are inverted back to 1 before any error below is computed.\n\nNotes on this set: the window's b range straddles pi, so the integral is not monotone in b across the whole box; the monotonicity constraint says so and restricts itself to b <= pi instead of reporting a false violation\n\n#### Accuracy, paired\n\nHeadline (E15C-06): over 15 paired runs \u2014 the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points \u2014 the mean fold-RMSE difference (physics \u2212 raw) is -0.1146 1 [-0.1547, -0.07474] (bootstrap over runs), sign-flip p = 1.000e-04 \u2192 better. Per-point version over the same runs: mean -0.08718 1 [-0.117, -0.05687], p = 1.000e-04 \u2192 better.\n\nFor continuity with E15-04: pooled over 75 fold pairs the median difference (physics \u2212 raw) is -0.1064 1, Wilcoxon p = 5.280e-14; pooled over 450 out-of-fold points the median absolute-error difference is -0.04747 1, p = 5.529e-75. These pooled p-values treat every fold and point as independent and are reported as descriptive only \u2014 the grouped test above is the one to quote. The physics arm won 75 of 75 fold pairs on RMSE.\n\n| model | seed | CV RMSE raw | CV RMSE physics | fold \u0394 | fold p | OOF \\|err\\| \u0394 | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261132 | 0.01894 | 1.803e-05 | -0.005365 | 0.0625 | -0.004836 | 1.863e-09 | 0.008034 | 1.779e-06 | 3.563 | 4.756 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261132 | 0.06967 | 0.00424 | -0.02315 | 0.0625 | -0.0183 | 1.863e-08 | 0.08236 | 0.003123 | 13.96 | 7.479 |\n| poly-ols(degree=2) | 20261132 | 0.1181 | 4.287e-09 | -0.1044 | 0.0625 | -0.05906 | 1.863e-09 | 0.1526 | 3.471e-09 | 0.007096 | 0.008058 |\n| poly-ridge(degree=3, ridge=0.001) | 20261132 | 0.2566 | 0.006022 | -0.1711 | 0.0625 | -0.09969 | 1.863e-09 | 0.2216 | 0.01119 | 0.007492 | 0.007024 |\n| poly-lasso(degree=3, lasso=0.01) | 20261132 | 0.1619 | 0.01136 | -0.1372 | 0.0625 | -0.1098 | 5.588e-09 | 0.1792 | 0.01233 | 0.1323 | 0.009896 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261133 | 0.006864 | 6.530e-05 | -0.003612 | 0.0625 | -0.002942 | 1.863e-09 | 0.002175 | 2.351e-06 | 5.448 | 4.543 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261133 | 0.04139 | 0.00501 | -0.03893 | 0.0625 | -0.01925 | 3.725e-09 | 0.03891 | 4.909e-04 | 7.185 | 6.754 |\n| poly-ols(degree=2) | 20261133 | 0.1347 | 2.860e-09 | -0.121 | 0.0625 | -0.08858 | 1.863e-09 | 0.1582 | 4.977e-09 | 0.007098 | 0.007735 |\n| poly-ridge(degree=3, ridge=0.001) | 20261133 | 0.241 | 0.006942 | -0.2334 | 0.0625 | -0.07764 | 1.863e-09 | 0.2584 | 0.002988 | 0.007794 | 0.007504 |\n| poly-lasso(degree=3, lasso=0.01) | 20261133 | 0.1779 | 0.01067 | -0.1408 | 0.0625 | -0.141 | 1.863e-09 | 0.1862 | 0.009664 | 0.3774 | 0.008868 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261134 | 0.01709 | 3.484e-05 | -0.01714 | 0.0625 | -0.004222 | 3.725e-09 | 0.003473 | 1.012e-05 | 6.848 | 5.02 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261134 | 0.05844 | 0.001418 | -0.04771 | 0.0625 | -0.01657 | 1.863e-09 | 0.04241 | 0.00155 | 8.835 | 8.582 |\n| poly-ols(degree=2) | 20261134 | 0.1226 | 1.895e-09 | -0.1104 | 0.0625 | -0.06117 | 1.863e-09 | 0.09339 | 7.414e-09 | 0.009671 | 0.009795 |\n| poly-ridge(degree=3, ridge=0.001) | 20261134 | 0.2582 | 0.005498 | -0.1697 | 0.0625 | -0.091 | 3.725e-09 | 0.1341 | 0.004337 | 0.01136 | 0.0125 |\n| poly-lasso(degree=3, lasso=0.01) | 20261134 | 0.2234 | 0.01033 | -0.201 | 0.0625 | -0.1518 | 1.863e-09 | 0.1628 | 0.01193 | 0.5255 | 0.01206 |\n\n#### Physical consistency of the predictions\n\nEvery constraint is asked of both arms by the same probe rows \u2014 the training designs \u2014 and scored in the output's unit. *explained* is the subset of violations a model's own 95 % interval spans: a model that says it is unsure where the physics is being broken is not the failure mode here.\n\n| constraint | kind | probes | raw violations | raw explained | physics violations | physics explained | worst residual raw | worst residual physics |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| sine-amplitude-bound | bound | 900 | 3 | 3 | 0 | 0 | 0.09903 | 0 |\n| integral-grows-with-upper-limit | monotonicity | 470 | 0 | 0 | 0 | 0 | 0.00512 | 0 |\n| converges-to-exact-integral | asymptotics | 480 | 130 | 130 | 0 | 0 | 0.3104 | 0.002383 |\n\nWhat each constraint claims, and where that claim comes from:\n\n| constraint | kind | statement | provenance | tolerance |\n| --- | --- | --- | --- | --- |\n| sine-amplitude-bound | bound | |integral| <= |b - a|: the trapezoid sum weights node values by positive panel widths that sum to less than |b - a|, and |sin| never exceeds one | |sin| <= 1 and the trapezoid weights h*(1, 2, ..., 2, 1)/2 with h = (b - a)/n | 0 absolute + 0 relative |\n| integral-grows-with-upper-limit | monotonicity | raising the upper limit b while a is held fixed raises the integral, for b up to pi where the integrand is still positive; past pi the accumulated area turns back, so probes that cross pi are not asked | d/da..db of the exact integral is -cos(b), which is at least +0.707 over the window's b range; a 5% step in b is 0.0785 rad, so the guarantee is a rise of at least 0.055 and the tolerance is a quarter of it | 0.015 absolute + 0 relative |\n| converges-to-exact-integral | asymptotics | with a and b held, taking 16 more panels must land the prediction closer to cos(a) - cos(b) than it already was, because the trapezoid error is O(n^-2) and its sign is fixed by the endpoint derivatives over this window | composite trapezoid error -h^2/12 * (f'(b) - f'(a)) with O(h^4) remainder; the step is a sixteenth of the window's n range so the pair spans a real refinement. The absolute floor is 0.25% of the canonical integral: the relative tolerance alone is a fraction of how far the coarser prediction still sits from the limit, so it shrinks to nothing as a model gets accurate, and a residual of 5e-4 would be called a violation of a claim that is true to within rounding. Raw-arm residuals here run to 0.12, twenty times the floor | 0.005 absolute + 0.05 relative |\n\nAcross the study: the raw arm violated 133 of 925 probes (0 not covered by its own interval), the physics arm 0 of 925 (0 unexplained).\n\n",
    "model_id": "e15.quadrature-sine",
    "n": 40,
    "output": "integral",
@@ -5176,7 +5176,7 @@
        "output": "integral",
        "sampler": "latin-hypercube",
        "seed": 20261132,
-       "wall_time_s": 0.0018002474680542946
+       "wall_time_s": 0.0014446816639974713
       },
       "window": {
        "inputs": [
@@ -5279,7 +5279,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 3.5863418367225677,
+        "fit_seconds": 4.7557808379642665,
         "fold_mae": [
          4.923548737961747e-06,
          2.4455931731393044e-06,
@@ -5386,7 +5386,7 @@
           "worst_residual": 0.010628519717854501
          }
         ],
-        "fit_seconds": 4.1991753509500995,
+        "fit_seconds": 3.563027315074578,
         "fold_mae": [
          0.026990802850140726,
          0.0032598865707690696,
@@ -5568,7 +5568,7 @@
           "worst_residual": 1.506465338452223e-05
          }
         ],
-        "fit_seconds": 4.4961790380766615,
+        "fit_seconds": 7.478939375956543,
         "fold_mae": [
          0.0007378047998075898,
          0.00021523022008553458,
@@ -5675,7 +5675,7 @@
           "worst_residual": 0.035551821652993976
          }
         ],
-        "fit_seconds": 7.52983804687392,
+        "fit_seconds": 13.962621796992607,
         "fold_mae": [
          0.08661853223342797,
          0.014696122185942831,
@@ -5857,7 +5857,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.016568324994295835,
+        "fit_seconds": 0.008057962986640632,
         "fold_mae": [
          3.1992666756538077e-09,
          1.2600565405899526e-09,
@@ -5964,7 +5964,7 @@
           "worst_residual": 0.1502267328731004
          }
         ],
-        "fit_seconds": 0.01415074395481497,
+        "fit_seconds": 0.007095682201907039,
         "fold_mae": [
          0.07963255788092984,
          0.08192096982767316,
@@ -6149,7 +6149,7 @@
           "worst_residual": 0.002382854158448966
          }
         ],
-        "fit_seconds": 0.008289130753837526,
+        "fit_seconds": 0.00702443381305784,
         "fold_mae": [
          0.0032151136853923548,
          0.001788388624558564,
@@ -6260,7 +6260,7 @@
           "worst_residual": 0.1366002388926879
          }
         ],
-        "fit_seconds": 0.008804517914541066,
+        "fit_seconds": 0.007492102915421128,
         "fold_mae": [
          0.1478060317404795,
          0.17427778846981953,
@@ -6455,7 +6455,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.009871742106042802,
+        "fit_seconds": 0.009895901894196868,
         "fold_mae": [
          0.010004398739510673,
          0.00932767455486555,
@@ -6558,7 +6558,7 @@
           "worst_residual": 0.09872040579850516
          }
         ],
-        "fit_seconds": 0.1494087460450828,
+        "fit_seconds": 0.1323106939671561,
         "fold_mae": [
          0.16809139582122365,
          0.12573066941804675,
@@ -6720,7 +6720,7 @@
        38
       ]
      },
-     "wall_time_s": 20.398625592933968
+     "wall_time_s": 30.214083316968754
     },
     {
      "dataset": {
@@ -6776,7 +6776,7 @@
        "output": "integral",
        "sampler": "latin-hypercube",
        "seed": 20261133,
-       "wall_time_s": 0.001851612818427384
+       "wall_time_s": 0.0014784387312829494
       },
       "window": {
        "inputs": [
@@ -6879,7 +6879,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.217689577839337,
+        "fit_seconds": 4.542790197068825,
         "fold_mae": [
          6.486820039463409e-06,
          6.176840688191613e-07,
@@ -6986,7 +6986,7 @@
           "worst_residual": 0.0075811062491047965
          }
         ],
-        "fit_seconds": 4.701327329967171,
+        "fit_seconds": 5.448184695094824,
         "fold_mae": [
          0.008852958497223144,
          0.0018233772414308347,
@@ -7168,7 +7168,7 @@
           "worst_residual": 0.00011431327453625961
          }
         ],
-        "fit_seconds": 8.029386325972155,
+        "fit_seconds": 6.753909519058652,
         "fold_mae": [
          0.0008020446307485397,
          0.00044635927054444596,
@@ -7275,7 +7275,7 @@
           "worst_residual": 0.035996715556651626
          }
         ],
-        "fit_seconds": 8.145726929069497,
+        "fit_seconds": 7.184531431877986,
         "fold_mae": [
          0.03421392918687319,
          0.010891870202563733,
@@ -7457,7 +7457,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.009868886088952422,
+        "fit_seconds": 0.007735108025372028,
         "fold_mae": [
          2.131830423995895e-09,
          1.5988944427706524e-09,
@@ -7564,7 +7564,7 @@
           "worst_residual": 0.21765750820445295
          }
         ],
-        "fit_seconds": 0.007261776947416365,
+        "fit_seconds": 0.007098222034983337,
         "fold_mae": [
          0.15364744438653197,
          0.0656601893293229,
@@ -7749,7 +7749,7 @@
           "worst_residual": 0.0007918843066658798
          }
         ],
-        "fit_seconds": 0.010141324833966792,
+        "fit_seconds": 0.007503818953409791,
         "fold_mae": [
          0.003982747497126026,
          0.00304032943204526,
@@ -7860,7 +7860,7 @@
           "worst_residual": 0.3103878100824191
          }
         ],
-        "fit_seconds": 0.00842250813730061,
+        "fit_seconds": 0.007794093922711909,
         "fold_mae": [
          0.20879815917585876,
          0.16355549687457846,
@@ -8055,7 +8055,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.032810167875140905,
+        "fit_seconds": 0.008867762982845306,
         "fold_mae": [
          0.012670446810223548,
          0.008723320865453243,
@@ -8158,7 +8158,7 @@
           "worst_residual": 0.18503237723972576
          }
         ],
-        "fit_seconds": 0.340428389958106,
+        "fit_seconds": 0.3773641601437703,
         "fold_mae": [
          0.21789007823503115,
          0.09313591902573144,
@@ -8321,7 +8321,7 @@
        39
       ]
      },
-     "wall_time_s": 25.89078243810218
+     "wall_time_s": 24.668762188986875
     },
     {
      "dataset": {
@@ -8377,7 +8377,7 @@
        "output": "integral",
        "sampler": "latin-hypercube",
        "seed": 20261134,
-       "wall_time_s": 0.0025093270232900977
+       "wall_time_s": 0.0013163007097318769
       },
       "window": {
        "inputs": [
@@ -8480,7 +8480,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 7.286242019967176,
+        "fit_seconds": 5.0202444947790354,
         "fold_mae": [
          9.139224856624661e-07,
          4.637582088129477e-06,
@@ -8587,7 +8587,7 @@
           "worst_residual": 0.003950889597620577
          }
         ],
-        "fit_seconds": 8.8542573020095,
+        "fit_seconds": 6.848447893979028,
         "fold_mae": [
          0.005023568709948439,
          0.009959923944822128,
@@ -8769,7 +8769,7 @@
           "worst_residual": 0.0008041526996014348
          }
         ],
-        "fit_seconds": 4.296549230115488,
+        "fit_seconds": 8.581960691371933,
         "fold_mae": [
          0.00040164512843590683,
          0.0010231692337545988,
@@ -8876,7 +8876,7 @@
           "worst_residual": 0.047383366859933496
          }
         ],
-        "fit_seconds": 11.52089121483732,
+        "fit_seconds": 8.835049313027412,
         "fold_mae": [
          0.05136806858490695,
          0.018836123325176406,
@@ -9058,7 +9058,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.012277874979190528,
+        "fit_seconds": 0.009794695884920657,
         "fold_mae": [
          1.6046927953095036e-09,
          1.983220402716294e-09,
@@ -9165,7 +9165,7 @@
           "worst_residual": 0.24493190840649604
          }
         ],
-        "fit_seconds": 0.009433241910301149,
+        "fit_seconds": 0.009671228122897446,
         "fold_mae": [
          0.0982950692517065,
          0.12478645960232486,
@@ -9350,7 +9350,7 @@
           "worst_residual": 0.0021863002628710326
          }
         ],
-        "fit_seconds": 0.01063394092489034,
+        "fit_seconds": 0.012503046891652048,
         "fold_mae": [
          0.002979592063682359,
          0.007213514209774452,
@@ -9461,7 +9461,7 @@
           "worst_residual": 0.3006876476530169
          }
         ],
-        "fit_seconds": 0.010983833926729858,
+        "fit_seconds": 0.011357350973412395,
         "fold_mae": [
          0.27271382599745664,
          0.10543456031234788,
@@ -9656,7 +9656,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.011527004069648683,
+        "fit_seconds": 0.012056273990310729,
         "fold_mae": [
          0.011626499816277863,
          0.012061235781186416,
@@ -9759,7 +9759,7 @@
           "worst_residual": 0.18793244692396183
          }
         ],
-        "fit_seconds": 0.31785333796869963,
+        "fit_seconds": 0.5255440860055387,
         "fold_mae": [
          0.23245437845161998,
          0.1781204081154243,
@@ -9922,7 +9922,7 @@
        39
       ]
      },
-     "wall_time_s": 32.668412685976364
+     "wall_time_s": 30.124176659970544
     }
    ],
    "schemaVersion": "1.1",
@@ -9940,13 +9940,13 @@
     "output": "integral",
     "sampler": "latin-hypercube",
     "seed": 20261132,
-    "wall_time_s": 0.0018002474680542946
+    "wall_time_s": 0.0014446816639974713
    },
-   "study_seconds": 79.088,
+   "study_seconds": 85.229,
    "test_fraction": 0.25,
    "title": "Composite quadrature of sin against the exact integral",
    "unit": "1",
-   "wall_time_s": 78.95808551600203,
+   "wall_time_s": 85.00729962298647,
    "window": {
     "inputs": [
      {
@@ -10049,11 +10049,11 @@
     },
     "unit_of_independence": "one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points"
    },
-   "digest": "sha256:8219b141d2a8bdc2770091fe4535352cfdfbbb429ed725041e3b0259a806d19a",
+   "digest": "sha256:72302753d0a05f0ca2d3cbaf591c0eb2cf20af3382ca3c238de9a7c8884a395e",
    "fidelity": "dst-direct",
    "folds": 5,
    "format": "orbitopt-physics-feature-study-1.1",
-   "markdown": "### Manufactured Poisson solve on the unit square, direct DST \u2014 `e15.poisson-unit-square`\n\nFidelity `dst-direct`, output `u_center` (1), 40 shared design points per seed inside a window of fraction 0.25 around the reference's canonical inputs, seeds 20261135, 20261136, 20261137, 5-fold cross-validation inside a training pool held out from a 25% test set.\n\nBoth arms are fitted to the *same rows*: the physics arm is the raw sample re-expressed in the features below, never a second sample, so every difference below is a difference at the same sample size. The folds are shared too, fold for fold.\n\n#### The features\n\n| feature | kind | expression | dimension | why | provenance |\n| --- | --- | --- | --- | --- | --- |\n| `node_value` | symmetry | `1 if n is odd else cos(pi / (2 * (n + 1)))^2` | 1 | what the exact solution sin(pi*x) sin(pi*y) is worth at the node the output samples. With an odd n the grid is reflection-symmetric about the centre and has a node exactly on the peak, so that node is worth 1; with an even n the nearest nodes straddle the peak and are worth cos^2(pi*h/2) each. The output's sawtooth in n is this symmetry change, and this column carries it | the contract's own reference solution evaluated at the sampled node x = y = 0.5 (odd n) or x = y = 0.5 -+ h/2 (even n), with h = 1 / (n + 1) |\n| `h_squared` | asymptotics | `(1 / (n + 1))^2` | 1 | the second-order discretisation's own small parameter: the discrete solution differs from the manufactured one by this times a bounded factor, so with node_value fixing where the node sits this column fixes the rest | the measured defect is 0.82 * h^2 across the whole window to two significant figures, at both parities: the coefficient is the discrete eigenvalue's own O(h^2) error |\n\nThe target is fitted as `y` (dimension as declared: the contract's output as observed, neither scaled nor shifted); predictions are inverted back to 1 before any error below is computed.\n\nNotes on this set: the raw response is a sawtooth in n and no polynomial of it is honest; the parity of n is a symmetry property of the grid, which is why node_value is registered as a symmetry feature and the convergence constraint steps by two\n\n#### Accuracy, paired\n\nHeadline (E15C-06): over 15 paired runs \u2014 the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points \u2014 the mean fold-RMSE difference (physics \u2212 raw) is -8.840e-04 1 [-0.001197, -5.813e-04] (bootstrap over runs), sign-flip p = 6.000e-04 \u2192 better. Per-point version over the same runs: mean -7.362e-04 1 [-0.001055, -4.376e-04], p = 6.000e-04 \u2192 better.\n\nFor continuity with E15-04: pooled over 75 fold pairs the median difference (physics \u2212 raw) is -8.729e-04 1, Wilcoxon p = 2.697e-11; pooled over 450 out-of-fold points the median absolute-error difference is -5.929e-04 1, p = 5.302e-34. These pooled p-values treat every fold and point as independent and are reported as descriptive only \u2014 the grouped test above is the one to quote. The physics arm won 56 of 75 fold pairs on RMSE.\n\n| model | seed | CV RMSE raw | CV RMSE physics | fold \u0394 | fold p | OOF \\|err\\| \u0394 | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261135 | 4.621e-04 | 2.876e-08 | -3.947e-04 | 0.125 | 5.370e-09 | 0.05708 | 6.238e-04 | 2.823e-09 | 2.531 | 2.303 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261135 | 4.749e-04 | 2.045e-06 | -3.998e-04 | 0.125 | 5.317e-11 | 0.1204 | 6.490e-04 | 3.649e-10 | 1.908 | 3.553 |\n| poly-ols(degree=2) | 20261135 | 0.001502 | 2.142e-10 | -0.001536 | 0.0625 | -0.001299 | 1.729e-06 | 0.001303 | 3.867e-10 | 0.0137 | 0.02518 |\n| poly-ridge(degree=3, ridge=0.001) | 20261135 | 0.001463 | 8.632e-07 | -0.001526 | 0.0625 | -0.001237 | 1.729e-06 | 0.001318 | 7.046e-07 | 0.009797 | 0.01238 |\n| poly-lasso(degree=3, lasso=0.01) | 20261135 | 0.001465 | 0.001465 | 0 | \u2014 | 0 | \u2014 | 0.001159 | 0.001159 | 0.004656 | 0.008534 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261136 | 7.626e-04 | 1.108e-07 | -6.039e-04 | 0.125 | 4.045e-09 | 0.3709 | 3.887e-04 | 5.108e-09 | 3.974 | 3.448 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261136 | 7.888e-04 | 7.483e-06 | -6.239e-04 | 0.125 | 2.971e-11 | 0.3933 | 4.068e-04 | 1.023e-06 | 3.858 | 4.171 |\n| poly-ols(degree=2) | 20261136 | 0.001535 | 2.397e-10 | -0.001496 | 0.0625 | -0.001448 | 1.729e-06 | 0.001294 | 6.197e-11 | 0.006563 | 0.03538 |\n| poly-ridge(degree=3, ridge=0.001) | 20261136 | 0.001586 | 1.307e-06 | -0.001472 | 0.0625 | -0.001466 | 1.729e-06 | 0.001322 | 8.254e-07 | 0.005549 | 0.008279 |\n| poly-lasso(degree=3, lasso=0.01) | 20261136 | 0.001385 | 0.001385 | 0 | \u2014 | 0 | \u2014 | 0.001229 | 0.001229 | 0.005749 | 0.01138 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261137 | 9.533e-04 | 1.153e-07 | -8.729e-04 | 0.0625 | 2.073e-09 | 0.102 | 9.114e-12 | 1.523e-08 | 3.511 | 2.679 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261137 | 9.829e-04 | 2.646e-05 | -8.912e-04 | 0.0625 | 7.194e-14 | 0.08586 | 8.094e-12 | 9.812e-11 | 3.847 | 5.897 |\n| poly-ols(degree=2) | 20261137 | 0.00171 | 2.373e-10 | -0.001387 | 0.0625 | -0.00122 | 1.730e-06 | 0.001352 | 1.609e-10 | 0.006033 | 0.008519 |\n| poly-ridge(degree=3, ridge=0.001) | 20261137 | 0.001756 | 2.037e-06 | -0.00139 | 0.0625 | -0.001277 | 1.730e-06 | 0.001371 | 7.765e-07 | 0.005639 | 0.008317 |\n| poly-lasso(degree=3, lasso=0.01) | 20261137 | 0.001382 | 0.001382 | 0 | \u2014 | 0 | \u2014 | 0.001359 | 0.001359 | 0.004486 | 0.009502 |\n\nHeads-up on the test columns: up to 10 test rows per seed sit on a design point that is also in the training pool \u2014 distinct rows, same point, which an integer input sampled onto few levels does. Both arms are inflated by exactly that much, so the differences above stand while the absolute test numbers are optimistic.\n\n#### Physical consistency of the predictions\n\nEvery constraint is asked of both arms by the same probe rows \u2014 the training designs \u2014 and scored in the output's unit. *explained* is the subset of violations a model's own 95 % interval spans: a model that says it is unsure where the physics is being broken is not the failure mode here.\n\n| constraint | kind | probes | raw violations | raw explained | physics violations | physics explained | worst residual raw | worst residual physics |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| discrete-maximum-principle | bound | 900 | 0 | 0 | 0 | 0 | 0 | 0 |\n| converges-to-one | asymptotics | 760 | 43 | 43 | 0 | 0 | 2.432e-04 | 0 |\n\nWhat each constraint claims, and where that claim comes from:\n\n| constraint | kind | statement | provenance | tolerance |\n| --- | --- | --- | --- | --- |\n| discrete-maximum-principle | bound | 0 < u_center <= 1.002: the forcing is non-positive with zero Dirichlet data, so the discrete solution is positive by the maximum principle, and the node it samples cannot exceed the continuous maximum of 1 by more than the discretisation's own eigenvalue defect | discrete maximum principle for an M-matrix; the margin is measured, not guessed - the simulator's own worst value over the window is 1.00122 at the coarsest odd grid, against a bound of 1.002 | 0 absolute + 0 relative |\n| converges-to-one | asymptotics | adding two nodes must bring the centre value closer to 1 than it was. The step is two, not one, because one node changes which node is sampled and that is a different experiment; with the parity held the method is second-order and monotone | measured on the simulator over the window's grid levels: |u_center - 1| falls monotonically within each parity class, from 1.22e-3 at n = 25 to 5.14e-4 at n = 39 on the odd branch and from 2.63e-3 at n = 24 to 1.08e-3 at n = 38 on the even branch | 0 absolute + 0.25 relative |\n\nAcross the study: the raw arm violated 43 of 830 probes (0 not covered by its own interval), the physics arm 0 of 830 (0 unexplained).\n\n",
+   "markdown": "### Manufactured Poisson solve on the unit square, direct DST \u2014 `e15.poisson-unit-square`\n\nFidelity `dst-direct`, output `u_center` (1), 40 shared design points per seed inside a window of fraction 0.25 around the reference's canonical inputs, seeds 20261135, 20261136, 20261137, 5-fold cross-validation inside a training pool held out from a 25% test set.\n\nBoth arms are fitted to the *same rows*: the physics arm is the raw sample re-expressed in the features below, never a second sample, so every difference below is a difference at the same sample size. The folds are shared too, fold for fold.\n\n#### The features\n\n| feature | kind | expression | dimension | why | provenance |\n| --- | --- | --- | --- | --- | --- |\n| `node_value` | symmetry | `1 if n is odd else cos(pi / (2 * (n + 1)))^2` | 1 | what the exact solution sin(pi*x) sin(pi*y) is worth at the node the output samples. With an odd n the grid is reflection-symmetric about the centre and has a node exactly on the peak, so that node is worth 1; with an even n the nearest nodes straddle the peak and are worth cos^2(pi*h/2) each. The output's sawtooth in n is this symmetry change, and this column carries it | the contract's own reference solution evaluated at the sampled node x = y = 0.5 (odd n) or x = y = 0.5 -+ h/2 (even n), with h = 1 / (n + 1) |\n| `h_squared` | asymptotics | `(1 / (n + 1))^2` | 1 | the second-order discretisation's own small parameter: the discrete solution differs from the manufactured one by this times a bounded factor, so with node_value fixing where the node sits this column fixes the rest | the measured defect is 0.82 * h^2 across the whole window to two significant figures, at both parities: the coefficient is the discrete eigenvalue's own O(h^2) error |\n\nThe target is fitted as `y` (dimension as declared: the contract's output as observed, neither scaled nor shifted); predictions are inverted back to 1 before any error below is computed.\n\nNotes on this set: the raw response is a sawtooth in n and no polynomial of it is honest; the parity of n is a symmetry property of the grid, which is why node_value is registered as a symmetry feature and the convergence constraint steps by two\n\n#### Accuracy, paired\n\nHeadline (E15C-06): over 15 paired runs \u2014 the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points \u2014 the mean fold-RMSE difference (physics \u2212 raw) is -8.840e-04 1 [-0.001197, -5.813e-04] (bootstrap over runs), sign-flip p = 6.000e-04 \u2192 better. Per-point version over the same runs: mean -7.362e-04 1 [-0.001055, -4.376e-04], p = 6.000e-04 \u2192 better.\n\nFor continuity with E15-04: pooled over 75 fold pairs the median difference (physics \u2212 raw) is -8.729e-04 1, Wilcoxon p = 2.697e-11; pooled over 450 out-of-fold points the median absolute-error difference is -5.929e-04 1, p = 5.302e-34. These pooled p-values treat every fold and point as independent and are reported as descriptive only \u2014 the grouped test above is the one to quote. The physics arm won 56 of 75 fold pairs on RMSE.\n\n| model | seed | CV RMSE raw | CV RMSE physics | fold \u0394 | fold p | OOF \\|err\\| \u0394 | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261135 | 4.621e-04 | 2.876e-08 | -3.947e-04 | 0.125 | 5.370e-09 | 0.05708 | 6.238e-04 | 2.823e-09 | 3.905 | 2.856 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261135 | 4.749e-04 | 2.045e-06 | -3.998e-04 | 0.125 | 5.317e-11 | 0.1204 | 6.490e-04 | 3.649e-10 | 4.748 | 2.87 |\n| poly-ols(degree=2) | 20261135 | 0.001502 | 2.142e-10 | -0.001536 | 0.0625 | -0.001299 | 1.729e-06 | 0.001303 | 3.867e-10 | 0.005486 | 0.009384 |\n| poly-ridge(degree=3, ridge=0.001) | 20261135 | 0.001463 | 8.632e-07 | -0.001526 | 0.0625 | -0.001237 | 1.729e-06 | 0.001318 | 7.046e-07 | 0.005573 | 0.007871 |\n| poly-lasso(degree=3, lasso=0.01) | 20261135 | 0.001465 | 0.001465 | 0 | \u2014 | 0 | \u2014 | 0.001159 | 0.001159 | 0.004805 | 0.008325 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261136 | 7.626e-04 | 1.108e-07 | -6.039e-04 | 0.125 | 4.045e-09 | 0.3709 | 3.887e-04 | 5.108e-09 | 3.178 | 3.865 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261136 | 7.888e-04 | 7.483e-06 | -6.239e-04 | 0.125 | 2.971e-11 | 0.3933 | 4.068e-04 | 1.023e-06 | 3.706 | 3.686 |\n| poly-ols(degree=2) | 20261136 | 0.001535 | 2.397e-10 | -0.001496 | 0.0625 | -0.001448 | 1.729e-06 | 0.001294 | 6.197e-11 | 0.005749 | 0.008757 |\n| poly-ridge(degree=3, ridge=0.001) | 20261136 | 0.001586 | 1.307e-06 | -0.001472 | 0.0625 | -0.001466 | 1.729e-06 | 0.001322 | 8.254e-07 | 0.004796 | 0.01378 |\n| poly-lasso(degree=3, lasso=0.01) | 20261136 | 0.001385 | 0.001385 | 0 | \u2014 | 0 | \u2014 | 0.001229 | 0.001229 | 0.01035 | 0.01914 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261137 | 9.533e-04 | 1.153e-07 | -8.729e-04 | 0.0625 | 2.073e-09 | 0.102 | 9.114e-12 | 1.523e-08 | 4.961 | 2.873 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261137 | 9.829e-04 | 2.646e-05 | -8.912e-04 | 0.0625 | 7.194e-14 | 0.08586 | 8.094e-12 | 9.812e-11 | 4.137 | 5.181 |\n| poly-ols(degree=2) | 20261137 | 0.00171 | 2.373e-10 | -0.001387 | 0.0625 | -0.00122 | 1.730e-06 | 0.001352 | 1.609e-10 | 0.01445 | 0.0373 |\n| poly-ridge(degree=3, ridge=0.001) | 20261137 | 0.001756 | 2.037e-06 | -0.00139 | 0.0625 | -0.001277 | 1.730e-06 | 0.001371 | 7.765e-07 | 0.008615 | 0.008377 |\n| poly-lasso(degree=3, lasso=0.01) | 20261137 | 0.001382 | 0.001382 | 0 | \u2014 | 0 | \u2014 | 0.001359 | 0.001359 | 0.004797 | 0.02665 |\n\nHeads-up on the test columns: up to 10 test rows per seed sit on a design point that is also in the training pool \u2014 distinct rows, same point, which an integer input sampled onto few levels does. Both arms are inflated by exactly that much, so the differences above stand while the absolute test numbers are optimistic.\n\n#### Physical consistency of the predictions\n\nEvery constraint is asked of both arms by the same probe rows \u2014 the training designs \u2014 and scored in the output's unit. *explained* is the subset of violations a model's own 95 % interval spans: a model that says it is unsure where the physics is being broken is not the failure mode here.\n\n| constraint | kind | probes | raw violations | raw explained | physics violations | physics explained | worst residual raw | worst residual physics |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| discrete-maximum-principle | bound | 900 | 0 | 0 | 0 | 0 | 0 | 0 |\n| converges-to-one | asymptotics | 760 | 43 | 43 | 0 | 0 | 2.432e-04 | 0 |\n\nWhat each constraint claims, and where that claim comes from:\n\n| constraint | kind | statement | provenance | tolerance |\n| --- | --- | --- | --- | --- |\n| discrete-maximum-principle | bound | 0 < u_center <= 1.002: the forcing is non-positive with zero Dirichlet data, so the discrete solution is positive by the maximum principle, and the node it samples cannot exceed the continuous maximum of 1 by more than the discretisation's own eigenvalue defect | discrete maximum principle for an M-matrix; the margin is measured, not guessed - the simulator's own worst value over the window is 1.00122 at the coarsest odd grid, against a bound of 1.002 | 0 absolute + 0 relative |\n| converges-to-one | asymptotics | adding two nodes must bring the centre value closer to 1 than it was. The step is two, not one, because one node changes which node is sampled and that is a different experiment; with the parity held the method is second-order and monotone | measured on the simulator over the window's grid levels: |u_center - 1| falls monotonically within each parity class, from 1.22e-3 at n = 25 to 5.14e-4 at n = 39 on the odd branch and from 2.63e-3 at n = 24 to 1.08e-3 at n = 38 on the even branch | 0 absolute + 0.25 relative |\n\nAcross the study: the raw arm violated 43 of 830 probes (0 not covered by its own interval), the physics arm 0 of 830 (0 unexplained).\n\n",
    "model_id": "e15.poisson-unit-square",
    "n": 40,
    "output": "u_center",
@@ -10175,7 +10175,7 @@
        "output": "u_center",
        "sampler": "latin-hypercube",
        "seed": 20261135,
-       "wall_time_s": 1.0574705513427034
+       "wall_time_s": 2.437379643903114
       },
       "window": {
        "inputs": [
@@ -10251,7 +10251,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 2.3027111841365695,
+        "fit_seconds": 2.8557869230862707,
         "fold_mae": [
          1.404241537864929e-08,
          3.811990815597947e-09,
@@ -10345,7 +10345,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 2.531350440112874,
+        "fit_seconds": 3.9054144750116393,
         "fold_mae": [
          0.0004247729698580449,
          0.00019656967945811768,
@@ -10512,7 +10512,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 3.552833732916042,
+        "fit_seconds": 2.8703290018020198,
         "fold_mae": [
          5.258773316992501e-07,
          6.8598840681962274e-09,
@@ -10606,7 +10606,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 1.9075231850147247,
+        "fit_seconds": 4.747642602189444,
         "fold_mae": [
          0.00043869870053730997,
          0.0001996049361693101,
@@ -10773,7 +10773,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.02518168289680034,
+        "fit_seconds": 0.009383589960634708,
         "fold_mae": [
          9.204089342536766e-11,
          1.4456584077985704e-11,
@@ -10867,7 +10867,7 @@
           "worst_residual": 0.00023927857753414106
          }
         ],
-        "fit_seconds": 0.01369962003082037,
+        "fit_seconds": 0.005486007081344724,
         "fold_mae": [
          0.0015529730712198948,
          0.001205508266676647,
@@ -11032,7 +11032,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.012376541271805763,
+        "fit_seconds": 0.00787125388160348,
         "fold_mae": [
          7.364026370360044e-07,
          4.919536064259175e-07,
@@ -11130,7 +11130,7 @@
           "worst_residual": 0.00010300799049178799
          }
         ],
-        "fit_seconds": 0.009797001956030726,
+        "fit_seconds": 0.005572531023062766,
         "fold_mae": [
          0.001468216701873896,
          0.001161460414558187,
@@ -11296,7 +11296,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.008533868938684464,
+        "fit_seconds": 0.008325093076564372,
         "fold_mae": [
          0.0016077680673150518,
          0.001184806837465265,
@@ -11384,7 +11384,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.004656430915929377,
+        "fit_seconds": 0.004805234144441783,
         "fold_mae": [
          0.0016077680673150518,
          0.001184806837465265,
@@ -11540,7 +11540,7 @@
        39
       ]
      },
-     "wall_time_s": 11.658073405036703
+     "wall_time_s": 17.056053873966448
     },
     {
      "dataset": {
@@ -11596,7 +11596,7 @@
        "output": "u_center",
        "sampler": "latin-hypercube",
        "seed": 20261136,
-       "wall_time_s": 1.463957189465873
+       "wall_time_s": 1.216501469258219
       },
       "window": {
        "inputs": [
@@ -11672,7 +11672,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 3.4480630371253937,
+        "fit_seconds": 3.865190817974508,
         "fold_mae": [
          7.372663905306591e-09,
          6.310213814438488e-09,
@@ -11766,7 +11766,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 3.9737199920928106,
+        "fit_seconds": 3.1784285842441022,
         "fold_mae": [
          0.000246545301014367,
          1.9370061110635106e-12,
@@ -11933,7 +11933,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.170734608895145,
+        "fit_seconds": 3.6857624761760235,
         "fold_mae": [
          1.3238235415287866e-07,
          1.871964435314529e-10,
@@ -12027,7 +12027,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 3.8576938789337873,
+        "fit_seconds": 3.7060873130103573,
         "fold_mae": [
          0.0002548522822661085,
          1.1520377244759553e-11,
@@ -12194,7 +12194,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.03537955495994538,
+        "fit_seconds": 0.008757132105529308,
         "fold_mae": [
          1.0645349416786114e-10,
          2.395715847924862e-10,
@@ -12288,7 +12288,7 @@
           "worst_residual": 0.00010335516544290879
          }
         ],
-        "fit_seconds": 0.006563450093381107,
+        "fit_seconds": 0.00574932002928108,
         "fold_mae": [
          0.0012813853549850835,
          0.0014047674725107817,
@@ -12453,7 +12453,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.008279362926259637,
+        "fit_seconds": 0.01377823285292834,
         "fold_mae": [
          7.347281260246715e-07,
          1.1393135633068023e-06,
@@ -12551,7 +12551,7 @@
           "worst_residual": 0.00023873972594867787
          }
         ],
-        "fit_seconds": 0.005548573913984001,
+        "fit_seconds": 0.004796269931830466,
         "fold_mae": [
          0.0012375305254191948,
          0.0013859062626806657,
@@ -12717,7 +12717,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.011376215959899127,
+        "fit_seconds": 0.01913968799635768,
         "fold_mae": [
          0.001286059403565502,
          0.0013670854813575366,
@@ -12805,7 +12805,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.005748919909819961,
+        "fit_seconds": 0.010347286122851074,
         "fold_mae": [
          0.001286059403565502,
          0.0013670854813575366,
@@ -12961,7 +12961,7 @@
        38
       ]
      },
-     "wall_time_s": 17.30082245299127
+     "wall_time_s": 15.970665396074764
     },
     {
      "dataset": {
@@ -13017,7 +13017,7 @@
        "output": "u_center",
        "sampler": "latin-hypercube",
        "seed": 20261137,
-       "wall_time_s": 1.5431664274074137
+       "wall_time_s": 1.6419483158970252
       },
       "window": {
        "inputs": [
@@ -13093,7 +13093,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 2.678699419950135,
+        "fit_seconds": 2.8731423428980634,
         "fold_mae": [
          4.527096956567315e-09,
          1.0478949663550452e-07,
@@ -13187,7 +13187,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 3.510828177095391,
+        "fit_seconds": 4.960905527230352,
         "fold_mae": [
          0.0003787194208974369,
          0.0005436051114787918,
@@ -13354,7 +13354,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 5.897449245094322,
+        "fit_seconds": 5.181344001088291,
         "fold_mae": [
          5.247732063710467e-10,
          2.0275398405211753e-06,
@@ -13448,7 +13448,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 3.8472674501826987,
+        "fit_seconds": 4.136676265858114,
         "fold_mae": [
          0.0003905195186082085,
          0.0005640492937182643,
@@ -13615,7 +13615,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.008518729940988123,
+        "fit_seconds": 0.037304347031749785,
         "fold_mae": [
          1.7387889276558136e-10,
          1.1994473932593527e-10,
@@ -13709,7 +13709,7 @@
           "worst_residual": 0.00016831358728419676
          }
         ],
-        "fit_seconds": 0.0060332067077979445,
+        "fit_seconds": 0.014449485926888883,
         "fold_mae": [
          0.0013426602630002653,
          0.0011377497698483174,
@@ -13874,7 +13874,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.008316789171658456,
+        "fit_seconds": 0.008377480087801814,
         "fold_mae": [
          8.828039578430887e-07,
          5.655123322031071e-07,
@@ -13972,7 +13972,7 @@
           "worst_residual": 0.00024319574918529874
          }
         ],
-        "fit_seconds": 0.005638585076667368,
+        "fit_seconds": 0.008615205995738506,
         "fold_mae": [
          0.001346384668331239,
          0.0012375117613076896,
@@ -14138,7 +14138,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.009501958033069968,
+        "fit_seconds": 0.026652660919353366,
         "fold_mae": [
          0.0012535841218904165,
          0.0011422641501699544,
@@ -14226,7 +14226,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.004486191784963012,
+        "fit_seconds": 0.00479724386241287,
         "fold_mae": [
          0.0012535841218904165,
          0.0011422641501699544,
@@ -14382,7 +14382,7 @@
        39
       ]
      },
-     "wall_time_s": 17.81602229201235
+     "wall_time_s": 19.25088557403069
     }
    ],
    "schemaVersion": "1.1",
@@ -14400,13 +14400,13 @@
     "output": "u_center",
     "sampler": "latin-hypercube",
     "seed": 20261135,
-    "wall_time_s": 1.0574705513427034
+    "wall_time_s": 2.437379643903114
    },
-   "study_seconds": 46.913,
+   "study_seconds": 52.618,
    "test_fraction": 0.25,
    "title": "Manufactured Poisson solve on the unit square, direct DST",
    "unit": "1",
-   "wall_time_s": 46.775058045983315,
+   "wall_time_s": 52.277755602961406,
    "window": {
     "inputs": [
      {
@@ -14495,11 +14495,11 @@
     },
     "unit_of_independence": "one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points"
    },
-   "digest": "sha256:8802cad91f0af180beaaaa5fd2822c38cce5ee78f8337098dbe0e5f66d0e35fd",
+   "digest": "sha256:4f0b165b92c1b0561f1273f93678b704fbef3c5526ffb19a126400d6bd6f4d06",
    "fidelity": "polyfit-5",
    "folds": 5,
    "format": "orbitopt-physics-feature-study-1.1",
-   "markdown": "### Degree-5 metamodel for Hohmann delta-v, exact reference \u2014 `e15.surrogate-hohmann-dv`\n\nFidelity `polyfit-5`, output `dv_total` (km/s), 40 shared design points per seed inside a window of fraction 0.25 around the reference's canonical inputs, seeds 20261138, 20261139, 20261140, 5-fold cross-validation inside a training pool held out from a 25% test set.\n\nBoth arms are fitted to the *same rows*: the physics arm is the raw sample re-expressed in the features below, never a second sample, so every difference below is a difference at the same sample size. The folds are shared too, fold for fold.\n\n#### The features\n\n| feature | kind | expression | dimension | why | provenance |\n| --- | --- | --- | --- | --- | --- |\n| `log_ratio` | dimensionless-group | `log10(r2 / r1)` | 1 | the transfer is a function of the two radii only through their ratio once the speed scale is taken out, so the ratio - in log, because the physics is a power law in it and the window spans a factor two - is the whole design space | the contract's metamodel is itself a degree-5 polynomial in log10(r2/r1), and the Hohmann formula it stands in for is homogeneous of degree -1/2 in length |\n\nThe target is fitted as `dv_total / sqrt(mu / r1)` (dimension 1: dividing the total delta-v by the circular speed at the initial radius strips the problem's only remaining velocity scale, which leaves a number that depends on nothing but the ratio; fitted raw, the same response still carries a sqrt(1/r1) the design matrix cannot express); predictions are inverted back to km/s before any error below is computed.\n\nNotes on this set: one feature and one response scaling, taken from the problem's homogeneity: the metamodel is a function of the ratio alone once the circular speed is divided out, so any second input column would only be variance\n\n#### Accuracy, paired\n\nHeadline (E15C-06): over 15 paired runs \u2014 the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points \u2014 the mean fold-RMSE difference (physics \u2212 raw) is 0.008627 km/s [-0.001416, 0.01903] (bootstrap over runs), sign-flip p = 0.2467 \u2192 no difference at this sample size. Per-point version over the same runs: mean 0.007757 km/s [-0.001166, 0.01703], p = 0.2467 \u2192 no difference at this sample size.\n\nFor continuity with E15-04: pooled over 75 fold pairs the median difference (physics \u2212 raw) is -5.230e-04 km/s, Wilcoxon p = 0.1681; pooled over 450 out-of-fold points the median absolute-error difference is -1.265e-04 km/s, p = 1.891e-04. These pooled p-values treat every fold and point as independent and are reported as descriptive only \u2014 the grouped test above is the one to quote. The physics arm won 56 of 75 fold pairs on RMSE.\n\n| model | seed | CV RMSE raw | CV RMSE physics | fold \u0394 | fold p | OOF \\|err\\| \u0394 | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261138 | 8.222e-05 | 1.652e-05 | -4.386e-05 | 0.0625 | -1.653e-05 | 1.863e-08 | 4.148e-05 | 5.542e-07 | 8.408 | 4.229 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261138 | 0.005143 | 0.003982 | -0.001427 | 0.0625 | -6.458e-04 | 1.863e-09 | 0.004235 | 4.437e-04 | 4.507 | 2.408 |\n| poly-ols(degree=2) | 20261138 | 0.004042 | 0.00169 | -0.00181 | 0.0625 | -0.00147 | 2.552e-07 | 0.004141 | 9.634e-04 | 0.01216 | 0.01401 |\n| poly-ridge(degree=3, ridge=0.001) | 20261138 | 0.006438 | 0.005901 | -0.002923 | 0.3125 | -0.002235 | 5.055e-04 | 0.009449 | 0.002851 | 0.01181 | 0.01108 |\n| poly-lasso(degree=3, lasso=0.01) | 20261138 | 0.02544 | 0.07756 | 0.04512 | 0.0625 | 0.04379 | 8.009e-08 | 0.03515 | 0.09202 | 0.02604 | 0.00817 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261139 | 1.203e-04 | 4.317e-06 | -1.006e-04 | 0.0625 | -1.957e-05 | 1.863e-09 | 2.302e-05 | 9.987e-07 | 4.665 | 2.554 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261139 | 0.004046 | 0.001337 | -0.002368 | 0.0625 | -2.961e-04 | 1.863e-09 | 5.181e-04 | 7.126e-06 | 6.411 | 2.3 |\n| poly-ols(degree=2) | 20261139 | 0.00299 | 0.001204 | -0.001348 | 0.0625 | -0.001181 | 4.422e-06 | 0.003033 | 7.530e-04 | 0.03949 | 0.02342 |\n| poly-ridge(degree=3, ridge=0.001) | 20261139 | 0.00438 | 0.003738 | -0.002347 | 0.625 | -4.205e-04 | 0.1772 | 0.00404 | 0.001685 | 0.00654 | 0.008345 |\n| poly-lasso(degree=3, lasso=0.01) | 20261139 | 0.02854 | 0.07756 | 0.04422 | 0.0625 | 0.03898 | 5.974e-06 | 0.01643 | 0.075 | 0.01802 | 0.007553 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261140 | 9.409e-05 | 3.355e-06 | -3.571e-05 | 0.0625 | -1.980e-05 | 9.313e-09 | 4.928e-05 | 2.984e-06 | 5.702 | 3.999 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261140 | 0.004171 | 7.085e-04 | -8.886e-04 | 0.0625 | -4.450e-04 | 8.009e-08 | 0.001697 | 8.466e-05 | 8.239 | 2.948 |\n| poly-ols(degree=2) | 20261140 | 0.003373 | 0.001011 | -0.001673 | 0.0625 | -0.001824 | 3.856e-07 | 0.002933 | 7.564e-04 | 0.01829 | 0.02887 |\n| poly-ridge(degree=3, ridge=0.001) | 20261140 | 0.006674 | 0.003599 | -0.002493 | 0.1875 | -0.001835 | 0.01205 | 0.005666 | 0.002608 | 0.006343 | 0.009532 |\n| poly-lasso(degree=3, lasso=0.01) | 20261140 | 0.0254 | 0.07802 | 0.05888 | 0.0625 | 0.04279 | 1.639e-07 | 0.02595 | 0.07589 | 0.01127 | 0.008618 |\n\n#### Physical consistency of the predictions\n\nEvery constraint is asked of both arms by the same probe rows \u2014 the training designs \u2014 and scored in the output's unit. *explained* is the subset of violations a model's own 95 % interval spans: a model that says it is unsure where the physics is being broken is not the failure mode here.\n\n| constraint | kind | probes | raw violations | raw explained | physics violations | physics explained | worst residual raw | worst residual physics |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| self-similar-scaling | symmetry | 740 | 9 | 9 | 0 | 0 | 0.0589 | 5.840e-08 |\n| dv-grows-with-target-radius | monotonicity | 900 | 0 | 0 | 0 | 0 | 0 | 0 |\n\nWhat each constraint claims, and where that claim comes from:\n\n| constraint | kind | statement | provenance | tolerance |\n| --- | --- | --- | --- | --- |\n| self-similar-scaling | symmetry | scaling both radii by f multiplies the total delta-v by f^-1/2, because gravity plus two radii has no length scale of its own | homogeneity of the Hohmann formula; the simulator's own dimensionless answer is invariant to 4.3e-16 relative, so any drift a model reports here is the model's, not the problem's | 0 absolute + 0.01 relative |\n| dv-grows-with-target-radius | monotonicity | raising the target radius r2 at fixed r1 raises the total delta-v, up to r2/r1 = 11.5: the Hohmann cost peaks near a ratio of 11.94 and this window only reaches 7.89, but the probes check the ratio too so the claim is never tested past the peak | d dv_total / d r2 > 0 for r2/r1 below the maximum; a 5% step in r2 is 1054 km and the guaranteed rise over the window is 9.14e-3 km/s, of which the tolerance is a quarter | 0.0025 absolute + 0 relative |\n\nAcross the study: the raw arm violated 9 of 820 probes (0 not covered by its own interval), the physics arm 0 of 820 (0 unexplained).\n\n",
+   "markdown": "### Degree-5 metamodel for Hohmann delta-v, exact reference \u2014 `e15.surrogate-hohmann-dv`\n\nFidelity `polyfit-5`, output `dv_total` (km/s), 40 shared design points per seed inside a window of fraction 0.25 around the reference's canonical inputs, seeds 20261138, 20261139, 20261140, 5-fold cross-validation inside a training pool held out from a 25% test set.\n\nBoth arms are fitted to the *same rows*: the physics arm is the raw sample re-expressed in the features below, never a second sample, so every difference below is a difference at the same sample size. The folds are shared too, fold for fold.\n\n#### The features\n\n| feature | kind | expression | dimension | why | provenance |\n| --- | --- | --- | --- | --- | --- |\n| `log_ratio` | dimensionless-group | `log10(r2 / r1)` | 1 | the transfer is a function of the two radii only through their ratio once the speed scale is taken out, so the ratio - in log, because the physics is a power law in it and the window spans a factor two - is the whole design space | the contract's metamodel is itself a degree-5 polynomial in log10(r2/r1), and the Hohmann formula it stands in for is homogeneous of degree -1/2 in length |\n\nThe target is fitted as `dv_total / sqrt(mu / r1)` (dimension 1: dividing the total delta-v by the circular speed at the initial radius strips the problem's only remaining velocity scale, which leaves a number that depends on nothing but the ratio; fitted raw, the same response still carries a sqrt(1/r1) the design matrix cannot express); predictions are inverted back to km/s before any error below is computed.\n\nNotes on this set: one feature and one response scaling, taken from the problem's homogeneity: the metamodel is a function of the ratio alone once the circular speed is divided out, so any second input column would only be variance\n\n#### Accuracy, paired\n\nHeadline (E15C-06): over 15 paired runs \u2014 the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment \u2014 the grouped tests count runs, the pooled Wilcoxon counts their folds and points \u2014 the mean fold-RMSE difference (physics \u2212 raw) is 0.008627 km/s [-0.001416, 0.01903] (bootstrap over runs), sign-flip p = 0.2467 \u2192 no difference at this sample size. Per-point version over the same runs: mean 0.007757 km/s [-0.001166, 0.01703], p = 0.2467 \u2192 no difference at this sample size.\n\nFor continuity with E15-04: pooled over 75 fold pairs the median difference (physics \u2212 raw) is -5.230e-04 km/s, Wilcoxon p = 0.1681; pooled over 450 out-of-fold points the median absolute-error difference is -1.265e-04 km/s, p = 1.891e-04. These pooled p-values treat every fold and point as independent and are reported as descriptive only \u2014 the grouped test above is the one to quote. The physics arm won 56 of 75 fold pairs on RMSE.\n\n| model | seed | CV RMSE raw | CV RMSE physics | fold \u0394 | fold p | OOF \\|err\\| \u0394 | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261138 | 8.222e-05 | 1.652e-05 | -4.386e-05 | 0.0625 | -1.653e-05 | 1.863e-08 | 4.148e-05 | 5.542e-07 | 7.317 | 3.42 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261138 | 0.005143 | 0.003982 | -0.001427 | 0.0625 | -6.458e-04 | 1.863e-09 | 0.004235 | 4.437e-04 | 9.564 | 4.913 |\n| poly-ols(degree=2) | 20261138 | 0.004042 | 0.00169 | -0.00181 | 0.0625 | -0.00147 | 2.552e-07 | 0.004141 | 9.634e-04 | 0.0154 | 0.01137 |\n| poly-ridge(degree=3, ridge=0.001) | 20261138 | 0.006438 | 0.005901 | -0.002923 | 0.3125 | -0.002235 | 5.055e-04 | 0.009449 | 0.002851 | 0.01552 | 0.01413 |\n| poly-lasso(degree=3, lasso=0.01) | 20261138 | 0.02544 | 0.07756 | 0.04512 | 0.0625 | 0.04379 | 8.009e-08 | 0.03515 | 0.09202 | 0.02986 | 0.0145 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261139 | 1.203e-04 | 4.317e-06 | -1.006e-04 | 0.0625 | -1.957e-05 | 1.863e-09 | 2.302e-05 | 9.987e-07 | 4.375 | 3.086 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261139 | 0.004046 | 0.001337 | -0.002368 | 0.0625 | -2.961e-04 | 1.863e-09 | 5.181e-04 | 7.126e-06 | 5.129 | 3.757 |\n| poly-ols(degree=2) | 20261139 | 0.00299 | 0.001204 | -0.001348 | 0.0625 | -0.001181 | 4.422e-06 | 0.003033 | 7.530e-04 | 0.02331 | 0.006896 |\n| poly-ridge(degree=3, ridge=0.001) | 20261139 | 0.00438 | 0.003738 | -0.002347 | 0.625 | -4.205e-04 | 0.1772 | 0.00404 | 0.001685 | 0.005701 | 0.007079 |\n| poly-lasso(degree=3, lasso=0.01) | 20261139 | 0.02854 | 0.07756 | 0.04422 | 0.0625 | 0.03898 | 5.974e-06 | 0.01643 | 0.075 | 0.007977 | 0.006865 |\n| gp(kernel=rbf, restarts=3, all fitted) | 20261140 | 9.409e-05 | 3.355e-06 | -3.571e-05 | 0.0625 | -1.980e-05 | 9.313e-09 | 4.928e-05 | 2.984e-06 | 7.111 | 3.317 |\n| gp(kernel=matern32, restarts=3, all fitted) | 20261140 | 0.004171 | 7.085e-04 | -8.886e-04 | 0.0625 | -4.450e-04 | 8.009e-08 | 0.001697 | 8.466e-05 | 6.496 | 5.014 |\n| poly-ols(degree=2) | 20261140 | 0.003373 | 0.001011 | -0.001673 | 0.0625 | -0.001824 | 3.856e-07 | 0.002933 | 7.564e-04 | 0.00691 | 0.007796 |\n| poly-ridge(degree=3, ridge=0.001) | 20261140 | 0.006674 | 0.003599 | -0.002493 | 0.1875 | -0.001835 | 0.01205 | 0.005666 | 0.002608 | 0.009402 | 0.009245 |\n| poly-lasso(degree=3, lasso=0.01) | 20261140 | 0.0254 | 0.07802 | 0.05888 | 0.0625 | 0.04279 | 1.639e-07 | 0.02595 | 0.07589 | 0.01117 | 0.009704 |\n\n#### Physical consistency of the predictions\n\nEvery constraint is asked of both arms by the same probe rows \u2014 the training designs \u2014 and scored in the output's unit. *explained* is the subset of violations a model's own 95 % interval spans: a model that says it is unsure where the physics is being broken is not the failure mode here.\n\n| constraint | kind | probes | raw violations | raw explained | physics violations | physics explained | worst residual raw | worst residual physics |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| self-similar-scaling | symmetry | 740 | 9 | 9 | 0 | 0 | 0.0589 | 5.840e-08 |\n| dv-grows-with-target-radius | monotonicity | 900 | 0 | 0 | 0 | 0 | 0 | 0 |\n\nWhat each constraint claims, and where that claim comes from:\n\n| constraint | kind | statement | provenance | tolerance |\n| --- | --- | --- | --- | --- |\n| self-similar-scaling | symmetry | scaling both radii by f multiplies the total delta-v by f^-1/2, because gravity plus two radii has no length scale of its own | homogeneity of the Hohmann formula; the simulator's own dimensionless answer is invariant to 4.3e-16 relative, so any drift a model reports here is the model's, not the problem's | 0 absolute + 0.01 relative |\n| dv-grows-with-target-radius | monotonicity | raising the target radius r2 at fixed r1 raises the total delta-v, up to r2/r1 = 11.5: the Hohmann cost peaks near a ratio of 11.94 and this window only reaches 7.89, but the probes check the ratio too so the claim is never tested past the peak | d dv_total / d r2 > 0 for r2/r1 below the maximum; a 5% step in r2 is 1054 km and the guaranteed rise over the window is 9.14e-3 km/s, of which the tolerance is a quarter | 0.0025 absolute + 0 relative |\n\nAcross the study: the raw arm violated 9 of 820 probes (0 not covered by its own interval), the physics arm 0 of 820 (0 unexplained).\n\n",
    "model_id": "e15.surrogate-hohmann-dv",
    "n": 40,
    "output": "dv_total",
@@ -14612,7 +14612,7 @@
        "output": "dv_total",
        "sampler": "latin-hypercube",
        "seed": 20261138,
-       "wall_time_s": 0.0003780539846047759
+       "wall_time_s": 0.0003814531955868006
       },
       "window": {
        "inputs": [
@@ -14695,7 +14695,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.2290657489793375,
+        "fit_seconds": 3.4201061320491135,
         "fold_mae": [
          1.710739768238471e-05,
          5.776463130417279e-06,
@@ -14788,7 +14788,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 8.408115435042419,
+        "fit_seconds": 7.317236986011267,
         "fold_mae": [
          4.157529668476675e-05,
          6.778880581455778e-05,
@@ -14956,7 +14956,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 2.4077886529266834,
+        "fit_seconds": 4.912757345009595,
         "fold_mae": [
          0.0002118428553641305,
          0.0036305249805046458,
@@ -15049,7 +15049,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.506670165923424,
+        "fit_seconds": 9.563808736158535,
         "fold_mae": [
          0.001469631019686372,
          0.005514673207147454,
@@ -15217,7 +15217,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.014007589896209538,
+        "fit_seconds": 0.01137337798718363,
         "fold_mae": [
          0.001417431323101163,
          0.0015702270303318648,
@@ -15308,7 +15308,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.012164026033133268,
+        "fit_seconds": 0.01540431787725538,
         "fold_mae": [
          0.0029146014969979963,
          0.00463000789472412,
@@ -15476,7 +15476,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.011080893105827272,
+        "fit_seconds": 0.014131291885860264,
         "fold_mae": [
          0.0036024483663138853,
          0.0065235662257998595,
@@ -15568,7 +15568,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.011813556891866028,
+        "fit_seconds": 0.015518419910222292,
         "fold_mae": [
          0.007339534011968481,
          0.006496999540578585,
@@ -15740,7 +15740,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.008169693872332573,
+        "fit_seconds": 0.01450041914358735,
         "fold_mae": [
          0.06195539883193938,
          0.10246218929272126,
@@ -15830,7 +15830,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.02604154613800347,
+        "fit_seconds": 0.029864609125070274,
         "fold_mae": [
          0.0183597032874326,
          0.030429017451388447,
@@ -15989,7 +15989,7 @@
        39
       ]
      },
-     "wall_time_s": 20.05179619102273
+     "wall_time_s": 25.777983252890408
     },
     {
      "dataset": {
@@ -16045,7 +16045,7 @@
        "output": "dv_total",
        "sampler": "latin-hypercube",
        "seed": 20261139,
-       "wall_time_s": 0.0003962116315960884
+       "wall_time_s": 0.0004930690629407763
       },
       "window": {
        "inputs": [
@@ -16128,7 +16128,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 2.5540299519198015,
+        "fit_seconds": 3.0859825569204986,
         "fold_mae": [
          9.270477738058484e-07,
          2.742136073985435e-06,
@@ -16221,7 +16221,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 4.664509550086223,
+        "fit_seconds": 4.374856095644645,
         "fold_mae": [
          6.32123558415761e-06,
          0.00010150805797004558,
@@ -16389,7 +16389,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 2.2997739710845053,
+        "fit_seconds": 3.7572786591481417,
         "fold_mae": [
          5.9703642215266e-07,
          2.469214702482958e-05,
@@ -16482,7 +16482,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 6.411353130009957,
+        "fit_seconds": 5.128887914004736,
         "fold_mae": [
          0.00014045771778333402,
          0.0011189270171709786,
@@ -16650,7 +16650,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.023416860029101372,
+        "fit_seconds": 0.006895858910866082,
         "fold_mae": [
          0.0004997254178357539,
          0.0010259545181935021,
@@ -16741,7 +16741,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.039494414115324616,
+        "fit_seconds": 0.023312475997954607,
         "fold_mae": [
          0.0015524102412386813,
          0.0020764993965082614,
@@ -16909,7 +16909,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.008344754809513688,
+        "fit_seconds": 0.007078766939230263,
         "fold_mae": [
          0.001238164994699383,
          0.002515700332520169,
@@ -17001,7 +17001,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.006539883790537715,
+        "fit_seconds": 0.0057012110482901335,
         "fold_mae": [
          0.0030829503719416174,
          0.0018063111324129189,
@@ -17173,7 +17173,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.00755340710747987,
+        "fit_seconds": 0.006865474046207964,
         "fold_mae": [
          0.038398390863961206,
          0.04884395940809042,
@@ -17263,7 +17263,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.018019262002781034,
+        "fit_seconds": 0.007977387169376016,
         "fold_mae": [
          0.019458405326181927,
          0.013162824066724754,
@@ -17422,7 +17422,7 @@
        39
       ]
      },
-     "wall_time_s": 16.371304149972275
+     "wall_time_s": 16.778033272014
     },
     {
      "dataset": {
@@ -17478,7 +17478,7 @@
        "output": "dv_total",
        "sampler": "latin-hypercube",
        "seed": 20261140,
-       "wall_time_s": 0.0004102160455659032
+       "wall_time_s": 0.00029815430752933025
       },
       "window": {
        "inputs": [
@@ -17561,7 +17561,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 3.998578721890226,
+        "fit_seconds": 3.3173428701702505,
         "fold_mae": [
          1.2448379097899458e-06,
          1.8504940206831577e-06,
@@ -17654,7 +17654,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 5.701584381051362,
+        "fit_seconds": 7.110909093054943,
         "fold_mae": [
          2.6456774766610753e-05,
          2.3805103826379792e-05,
@@ -17822,7 +17822,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 2.9481422901153564,
+        "fit_seconds": 5.014013531152159,
         "fold_mae": [
          2.496266541622087e-08,
          3.7378994538039834e-05,
@@ -17915,7 +17915,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 8.2394776630681,
+        "fit_seconds": 6.496377520030364,
         "fold_mae": [
          0.0002380362406247579,
          0.00043524085006504026,
@@ -18083,7 +18083,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.028871703892946243,
+        "fit_seconds": 0.007795622921548784,
         "fold_mae": [
          0.0005252933677576029,
          0.0005024463904018303,
@@ -18174,7 +18174,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.018286996986716986,
+        "fit_seconds": 0.0069103880086913705,
         "fold_mae": [
          0.0020753852937561343,
          0.0015808523658179159,
@@ -18342,7 +18342,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.009531989926472306,
+        "fit_seconds": 0.00924470298923552,
         "fold_mae": [
          0.00095601543533023,
          0.001122369401629797,
@@ -18434,7 +18434,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.006343474145978689,
+        "fit_seconds": 0.009401597082614899,
         "fold_mae": [
          0.0027501614992465986,
          0.004384548104795123,
@@ -18606,7 +18606,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.008618170046247542,
+        "fit_seconds": 0.009703793097287416,
         "fold_mae": [
          0.042223270114352784,
          0.07636195559391212,
@@ -18696,7 +18696,7 @@
           "worst_residual": 0.0
          }
         ],
-        "fit_seconds": 0.011271721916273236,
+        "fit_seconds": 0.011173784034326673,
         "fold_mae": [
          0.018229139776056114,
          0.01841024992545126,
@@ -18855,7 +18855,7 @@
        39
       ]
      },
-     "wall_time_s": 21.358753814012744
+     "wall_time_s": 22.25519411091227
     }
    ],
    "schemaVersion": "1.1",
@@ -18873,13 +18873,13 @@
     "output": "dv_total",
     "sampler": "latin-hypercube",
     "seed": 20261138,
-    "wall_time_s": 0.0003780539846047759
+    "wall_time_s": 0.0003814531955868006
    },
-   "study_seconds": 57.922,
+   "study_seconds": 65.005,
    "test_fraction": 0.25,
    "title": "Degree-5 metamodel for Hohmann delta-v, exact reference",
    "unit": "km/s",
-   "wall_time_s": 57.782040246995166,
+   "wall_time_s": 64.81136478297412,
    "window": {
     "inputs": [
      {
