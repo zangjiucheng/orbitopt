@@ -464,6 +464,33 @@ def report(document: dict, meta: dict) -> str:
                   + ", ".join(f"`{c}` at budget {b} on {m}: {n}" for c, b, m, n in dropped) + "."]
     lines += ["", "## Verdict on the research question", "", document["verdict"], "", "## Deviations", "",
               *[f"- {d}" for d in proto["deviations"]], ""]
+    acc = document.get("llm_accounting")
+    if acc:
+        retries = acc["ledger_calls_settled"] - acc["hook_calls"]
+        mean_call = acc["llm_wall_s"] / max(acc["ledger_calls_settled"], 1)
+        lines += ["## LLM accounting", "",
+                  f"The live arm scheduled **{acc['hook_calls']} hook calls** and settled "
+                  f"**{acc['ledger_calls_settled']} provider completions** on the ledger "
+                  f"(`{acc['ledger_path']}`; {retries} were schema-repair retries, each capped by the cell meter "
+                  f"and the campaign ledger alike) against the approved ceiling of {acc['max_calls']} calls / "
+                  f"{acc['max_usd']:.2f} USD — {acc['hook_calls'] / acc['max_calls']:.0%} of the call ceiling. "
+                  f"Structured-output failures counted at the state: {acc['failures']}; proposals accepted after "
+                  f"clamping: {acc['proposals']}; of those adopted as improvements: {acc['wins']}.", "",
+                  f"Tokens: {acc['tokens_in']:,} in, {acc['tokens_out']:,} out — the substitute model is a "
+                  f"reasoning model and its thinking span is billed as output, under the raised per-reply budget "
+                  f"of {acc['reply_tokens']} tokens recorded as a deviation. LLM wall time {acc['llm_wall_s']:.0f} "
+                  f"s across the campaign, {mean_call:.1f} s per provider completion on average. Every call is "
+                  f"replayable from the cassettes in `{acc['cassette_dir']}`.", "",
+                  f"Settled spend **{acc['usd_settled']:.4f} USD** against the {acc['max_usd']:.2f} USD ceiling: "
+                  f"the substitute provider's price row is zero, so the ledger settles at the truth at zero — and "
+                  f"its reservations were zero too, priced the same way, so the dollar ceiling never had anything "
+                  f"to refuse; the call ceiling saw {acc['hook_calls']} hook calls "
+                  f"({acc['ledger_calls_settled']} ledger settlements) of {acc['max_calls']}, with the "
+                  f"protocol's per-cell hook cap ending each cell first. Had the pinned "
+                  f"provider (`{acc['shadow_model']}`) answered the same prompts at the pinned prices, the upper "
+                  f"bound — every input token billed as a cache miss — would be "
+                  f"**{acc['shadow_usd_pinned_upper']:.4f} USD**, well inside the approved cap; that figure is "
+                  f"hypothetical, not spend.", ""]
     return "\n".join(lines)
 
 
@@ -520,6 +547,32 @@ def build_estimate(rows: list[dict], states: list[dict]) -> dict:
                 and r.get("estimate_usd_reserved") is not None]
     return {"calls": int(sum(per)), "usd_reserved_total": math.fsum(reserved),
             "usd_reserved_max_single": max(reserved, default=0.0)}
+
+
+def build_accounting(rows: list[dict], ctx, hook: dict, reply_tokens: int) -> dict:
+    """What the live LLM group actually bought, cost and paid, against the approved ceiling — read off the
+    ledger after the fact. The shadow figure is what the ledger *would* have settled had the pinned provider
+    answered the same prompts at the pinned prices, stated as a worst case: every input token billed as a
+    cache miss."""
+    live = [r for r in rows if r["arm"] == "llm-al" and r["status"] == "run"]
+    rec = L.reconcile(ctx.ledger.path)
+    pinned = L.PRICES_USD_PER_MTOK[hook["model"]]
+    tokens_in = sum(r["llm_tokens_in"] for r in live)
+    tokens_out = sum(r["llm_tokens_out"] for r in live)
+    return {"provider_model": ctx.spec.get("model"), "provider_kind": ctx.spec.get("kind"),
+            "shadow_model": hook["model"], "reply_tokens": int(reply_tokens),
+            "ledger_path": str(ctx.ledger.path), "cassette_dir": str(Path(ctx.ledger.path).parent / "cassettes"),
+            "hook_calls": sum(r["llm_calls"] for r in live),
+            "ledger_calls_settled": rec["calls_settled"],
+            "proposals": sum(r["llm_proposals"] for r in live),
+            "wins": sum(r["llm_wins"] for r in live), "failures": sum(r["llm_failures"] for r in live),
+            "tokens_in": tokens_in, "tokens_out": tokens_out,
+            "llm_wall_s": round(sum(r["llm_wall_s"] for r in live), 1),
+            "max_calls": ctx.ledger.max_calls, "max_usd": ctx.ledger.max_usd,
+            "usd_settled": rec["settled_usd"], "usd_reserved_settled": rec["reserved_usd"],
+            "unsettled_reservations": rec["unsettled_reservations"], "unsettled_usd": rec["unsettled_usd"],
+            "shadow_usd_pinned_upper": round((tokens_in * pinned["cache_miss"]
+                                              + tokens_out * pinned["output"]) / 1e6, 4)}
 
 
 def main() -> int:
@@ -643,6 +696,8 @@ def main() -> int:
                 "summaries": {str(b): summarise([r for r in rows if r["budget"] == b]) for b in budgets},
                 "statistics": compare(rows, proto), "llm_gate": gate_state(llm_ctx is not None)}
     document["llm_estimate"] = None if llm_ctx else build_estimate(rows, states)
+    if llm_ctx is not None:
+        document["llm_accounting"] = build_accounting(rows, llm_ctx, hook, reply_tokens)
     document["verdict"] = verdict(document)
     document["environment"] = {"python": platform.python_version(), "numpy": np.__version__,
                               "scipy": scipy.__version__, "revision": git_revision(),

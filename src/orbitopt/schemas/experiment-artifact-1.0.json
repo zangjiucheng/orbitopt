@@ -64,6 +64,7 @@
       ]
     },
     "verdict": {"type": "string"},
+    "llm_accounting": {"$ref": "#/$defs/llm_accounting"},
     "environment": {"$ref": "#/$defs/environment"}
   },
   "$defs": {
@@ -230,6 +231,38 @@
                                   "ci_median_diff": {"type": "null"}, "reject": {"const": false}}}
         }
       ]
+    },
+    "llm_accounting": {
+      "description": "What the live LLM group bought, cost and paid, read off the ledger after the fact (E15C-01). The shadow figure is what the ledger would have settled had the pinned provider answered the same prompts at the pinned prices — an upper bound billing every input token as a cache miss, stated as a hypothetical, not spend.",
+      "type": "object",
+      "required": ["provider_model", "provider_kind", "shadow_model", "reply_tokens", "ledger_path",
+                   "cassette_dir", "hook_calls", "ledger_calls_settled", "proposals", "wins", "failures",
+                   "tokens_in", "tokens_out", "llm_wall_s", "max_calls", "max_usd", "usd_settled",
+                   "usd_reserved_settled", "unsettled_reservations", "unsettled_usd", "shadow_usd_pinned_upper"],
+      "additionalProperties": false,
+      "properties": {
+        "provider_model": {"type": "string"},
+        "provider_kind": {"type": "string"},
+        "shadow_model": {"type": "string"},
+        "reply_tokens": {"type": "integer", "exclusiveMinimum": 0},
+        "ledger_path": {"type": "string"},
+        "cassette_dir": {"type": "string"},
+        "hook_calls": {"type": "integer", "minimum": 0},
+        "ledger_calls_settled": {"type": "integer", "minimum": 0},
+        "proposals": {"type": "integer", "minimum": 0},
+        "wins": {"type": "integer", "minimum": 0},
+        "failures": {"type": "integer", "minimum": 0},
+        "tokens_in": {"type": "integer", "minimum": 0},
+        "tokens_out": {"type": "integer", "minimum": 0},
+        "llm_wall_s": {"type": "number", "minimum": 0},
+        "max_calls": {"type": "integer", "exclusiveMinimum": 0},
+        "max_usd": {"type": "number", "exclusiveMinimum": 0},
+        "usd_settled": {"type": "number", "minimum": 0},
+        "usd_reserved_settled": {"type": "number", "minimum": 0},
+        "unsettled_reservations": {"type": "integer", "minimum": 0},
+        "unsettled_usd": {"type": "number", "minimum": 0},
+        "shadow_usd_pinned_upper": {"type": "number", "minimum": 0}
+      }
     },
     "environment": {
       "type": "object",
