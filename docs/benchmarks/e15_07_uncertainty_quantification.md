@@ -1,19 +1,21 @@
 # E15-07 uncertainty quantification — measured results
 
-Run b49b045 on Python 3.12.3 (numpy 2.5.5, scipy 1.18.1), 33.6 s total: 5 cases, design 192, direct 1024, surrogate 8192, Sobol 512, coverage 30 replicates x 64 rows.
+Run 182fcd5 on Python 3.13.18 (numpy 2.5.5, scipy 1.18.1), 286.1 s total: 5 cases, design 192, direct 2048, surrogate 8192, Sobol 512, coverage 30 replicates x 64 rows.
 
 ## Every case
-| case | output | direct mean | direct 95% CI | surrogate bias (ref-se) | parameter var | surrogate var | surrogate share | coverage 68% | coverage 95% | surro coverage 68%/95% | model ranking | metamodel ranking | Spearman | max ST gap |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `e15.heat-1d-steady` | `T_mid` | 337.201 | [335.054, 339.347] | 0.909 | 1122 | 0.000291 | 0.000 | 67% | 90% | 67%/90% | T1, T0, L, k, q | T1, T0, L, k, q | 1.000 | 0.000 |
-| `e15.quadrature-sine` | `integral` | 1.13701 | [1.10082, 1.17319] | 0.243 | 0.3519 | 1.539e-08 | 0.000 | 70% | 97% | 70%/97% | a, b, n | a, b, n | 1.000 | 0.000 |
-| `e15.poisson-unit-square` | `u_center` | 0.999451 | [0.999368, 0.999534] | 2.13 | 1.812e-06 | 1.979e-14 | 0.000 | 67% | 90% | 67%/90% | n | n | 1.000 | 0.000 |
-| `e15.surrogate-hohmann-dv` | `dv_total` | 3.58147 | [3.56938, 3.59357] | -0.274 | 0.04137 | 4.955e-10 | 0.000 | 83% | 93% | 83%/93% | r1, r2 | r1, r2 | 1.000 | 0.000 |
-| `e15.ishigami` | `y` | 2.50495 | [2.47872, 2.53118] | -3.52 | 0.1879 | 2.884e-09 | 0.000 | 50% | 90% | 50%/90% | x2, x1, x3 | x2, x1, x3 | 1.000 | 0.000 |
+| case | output | direct mean | direct 95% CI | surrogate bias (ref-se) | parameter var | surrogate var | surrogate share | GP epist. var (mean) | coverage 68% | coverage 95% | surro coverage 68%/95% | model ranking | metamodel ranking | Spearman | max ST gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `e15.heat-1d-steady` | `T_mid` | 338.139 | [336.652, 339.626] | 0.0757 | 1122 | 0.0001573 | 0.000 | 1.284e-06 [exact-blocked, 72.9x] | 67% | 93% | 67%/93% | T1, T0, L, k, q | T1, T0, L, k, q | 1.000 | 0.000 |
+| `e15.quadrature-sine` | `integral` | 1.13919 | [1.11354, 1.16484] | 0.176 | 0.3519 | 2.585e-07 | 0.000 | 1.992e-09 [exact-blocked, 96.0x] | 73% | 97% | 73%/97% | a, b, n | a, b, n | 1.000 | 0.000 |
+| `e15.poisson-unit-square` | `u_center` | 0.999462 | [0.999404, 0.999521] | 2.64 | 1.812e-06 | 1.979e-14 | 0.000 | 1.277e-16 [exact-blocked, 492.3x] | 67% | 90% | 67%/90% | n | n | 1.000 | 0.000 |
+| `e15.surrogate-hohmann-dv` | `dv_total` | 3.57968 | [3.5712, 3.58816] | 0.0233 | 0.04137 | 4.97e-10 | 0.000 | 3.392e-12 [exact-blocked, 340.9x] | 83% | 97% | 83%/97% | r1, r2 | r1, r2 | 1.000 | 0.000 |
+| `e15.ishigami` | `y` | 2.48345 | [2.46473, 2.50217] | -2.68 | 0.1879 | 2.851e-09 | 0.000 | 1.945e-11 [exact-blocked, 174.1x] | 63% | 97% | 63%/97% | x2, x1, x3 | x2, x1, x3 | 1.000 | 0.000 |
+
+`GP epist. var (mean)` is the variance the GP posterior assigns to the propagated mean itself, `(1/n²)·1'K_post 1` — the epistemic errors at different evaluation nodes are correlated, so it shrinks far slower than the Monte Carlo term as `n` grows and never collapses to zero the way `total/n` does. The bracket gives how the quadratic form was summed (`exact-blocked` up to 16384 nodes, `subsampled-rows` above) and the amplification over the naive diagonal-over-n rule.
 
 ## Ishigami against the closed form
 
-Uniform on `[-pi, pi]^3`, 1,000,000 evaluations, 0.3 s of model time. The analytic mean is 3.5 and the analytic variance 13.8446; the Monte Carlo is 3.50277 (95% CI [3.49548, 3.51006]) for the mean, relative error 0.08%, and 13.8185 for the variance, relative error 0.19%.
+Uniform on `[-pi, pi]^3`, 1,000,000 evaluations, 1.6 s of model time. The analytic mean is 3.5 and the analytic variance 13.8446; the Monte Carlo is 3.50277 (95% CI [3.49548, 3.51006]) for the mean, relative error 0.08%, and 13.8185 for the variance, relative error 0.19%.
 
 The Saltelli design at n = 16,384 (bootstrap, 500 resamples) reproduces the closed-form ranking; every closed-form index lands inside its own interval:
 
@@ -27,25 +29,25 @@ Each study follows: the propagation with its variance split, the measured covera
 
 ## e15.heat-1d-steady — T_mid at fidelity fdm-2nd
 
-Specification: L ~ U(0.75, 1.25) m, k ~ U(7.5, 12.5) W/(m*K), q ~ U(750, 1250) W/m^3, T0 ~ U(225, 375) K, T1 ~ U(262.5, 437.5) K. One seeded run (seed base 20261129): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 6720 model evaluations in 1.1 s.
+Specification: L ~ U(0.75, 1.25) m, k ~ U(7.5, 12.5) W/(m*K), q ~ U(750, 1250) W/m^3, T0 ~ U(225, 375) K, T1 ~ U(262.5, 437.5) K. One seeded run (seed base 20261129): 192 LHS design points to fit the metamodel, 2048 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 7744 model evaluations in 21.2 s.
 
 ### Propagation: direct Monte Carlo against the metamodel
 
 | Estimator | mean | variance | s.e. of mean | CI 95% |
 |---|---|---|---|---|
-| direct (1024 evals) | 337.201 | 1227.99 | 1.1 | [335.054, 339.347] |
-| surrogate-accelerated (8192 rows) | 338.197 | 1121.51 (param 1121.51 + surrogate 0.000291) | 0.37 | [337.471, 338.922] |
+| direct (2048 evals) | 338.139 | 1178.73 | 0.759 | [336.652, 339.626] |
+| surrogate-accelerated (8192 rows) | 338.197 | 1121.62 (param 1121.62 + surrogate 0.000157331) | 0.37 (MC 0.37 + GP epistemic 0.00113) | [337.471, 338.922] |
 
-The metamodel's mean sits +0.996 from the direct mean — 0.9 direct standard errors (the direct mean itself is known to 1.1). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
+The metamodel's mean sits +0.0575 from the direct mean — 0.1 direct standard errors (the direct mean itself is known to 0.759). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
 
 ### Interval coverage, measured against the direct mean
 
-30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (337.201 ± 1.1).
+30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (338.139 ± 0.759).
 
 | level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |
 |---|---|---|---|---|
 | 68% | 67% | 67% | 16.1 | 16.1 |
-| 95% | 90% | 90% | 16.1 | 16.1 |
+| 95% | 93% | 93% | 16.1 | 16.1 |
 
 ### Sensitivity: Sobol indices from Saltelli's design
 
@@ -61,24 +63,24 @@ Model ranking (total, most influential first): T1, T0, L, k, q. Metamodel rankin
 
 ## e15.quadrature-sine — integral at fidelity trapezoid
 
-Specification: a ~ U(-2.5, 2.5) 1, b ~ U(2.35619, 3.92699) 1, n ~ U(48, 80) 1. One seeded run (seed base 20261130): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 5696 model evaluations in 0.6 s.
+Specification: a ~ U(-2.5, 2.5) 1, b ~ U(2.35619, 3.92699) 1, n ~ U(48, 80) 1. One seeded run (seed base 20261130): 192 LHS design points to fit the metamodel, 2048 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 6720 model evaluations in 16.7 s.
 
 ### Propagation: direct Monte Carlo against the metamodel
 
 | Estimator | mean | variance | s.e. of mean | CI 95% |
 |---|---|---|---|---|
-| direct (1024 evals) | 1.13701 | 0.348971 | 0.0185 | [1.10082, 1.17319] |
-| surrogate-accelerated (8192 rows) | 1.14148 | 0.351901 (param 0.351901 + surrogate 1.53863e-08) | 0.00655 | [1.12864, 1.15433] |
+| direct (2048 evals) | 1.13919 | 0.350696 | 0.0131 | [1.11354, 1.16484] |
+| surrogate-accelerated (8192 rows) | 1.1415 | 0.351881 (param 0.351881 + surrogate 2.5847e-07) | 0.00655 (MC 0.00655 + GP epistemic 4.46e-05) | [1.12865, 1.15434] |
 
-The metamodel's mean sits +0.00448 from the direct mean — 0.2 direct standard errors (the direct mean itself is known to 0.0185). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
+The metamodel's mean sits +0.00231 from the direct mean — 0.2 direct standard errors (the direct mean itself is known to 0.0131). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
 
 ### Interval coverage, measured against the direct mean
 
-30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (1.13701 ± 0.0185).
+30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (1.13919 ± 0.0131).
 
 | level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |
 |---|---|---|---|---|
-| 68% | 70% | 70% | 0.291 | 0.291 |
+| 68% | 73% | 73% | 0.291 | 0.291 |
 | 95% | 97% | 97% | 0.291 | 0.291 |
 
 ### Sensitivity: Sobol indices from Saltelli's design
@@ -93,20 +95,20 @@ Model ranking (total, most influential first): a, b, n. Metamodel ranking: a, b,
 
 ## e15.poisson-unit-square — u_center at fidelity dst-direct
 
-Specification: n ~ U(23.25, 38.75) 1. One seeded run (seed base 20261131): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 4672 model evaluations in 29.1 s.
+Specification: n ~ U(23.25, 38.75) 1. One seeded run (seed base 20261131): 192 LHS design points to fit the metamodel, 2048 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 5696 model evaluations in 218.8 s.
 
 ### Propagation: direct Monte Carlo against the metamodel
 
 | Estimator | mean | variance | s.e. of mean | CI 95% |
 |---|---|---|---|---|
-| direct (1024 evals) | 0.999451 | 1.84282e-06 | 4.24e-05 | [0.999368, 0.999534] |
-| surrogate-accelerated (8192 rows) | 0.999541 | 1.81208e-06 (param 1.81208e-06 + surrogate 1.97852e-14) | 1.49e-05 | [0.999512, 0.99957] |
+| direct (2048 evals) | 0.999462 | 1.82394e-06 | 2.98e-05 | [0.999404, 0.999521] |
+| surrogate-accelerated (8192 rows) | 0.999541 | 1.81208e-06 (param 1.81208e-06 + surrogate 1.97852e-14) | 1.49e-05 (MC 1.49e-05 + GP epistemic 1.13e-08) | [0.999512, 0.99957] |
 
-The metamodel's mean sits +9.02e-05 from the direct mean — 2.1 direct standard errors (the direct mean itself is known to 4.24e-05). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
+The metamodel's mean sits +7.89e-05 from the direct mean — 2.6 direct standard errors (the direct mean itself is known to 2.98e-05). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
 
 ### Interval coverage, measured against the direct mean
 
-30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (0.999451 ± 4.24e-05).
+30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (0.999462 ± 2.98e-05).
 
 | level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |
 |---|---|---|---|---|
@@ -123,25 +125,25 @@ Model ranking (total, most influential first): n. Metamodel ranking: n. Rank cor
 
 ## e15.surrogate-hohmann-dv — dv_total at fidelity polyfit-5
 
-Specification: r1 ~ U(6.678e+06, 8.3475e+06) km, r2 ~ U(3.1623e+07, 5.2705e+07) km. One seeded run (seed base 20261132): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 5184 model evaluations in 1.8 s.
+Specification: r1 ~ U(6.678e+06, 8.3475e+06) km, r2 ~ U(3.1623e+07, 5.2705e+07) km. One seeded run (seed base 20261132): 192 LHS design points to fit the metamodel, 2048 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 6208 model evaluations in 14.6 s.
 
 ### Propagation: direct Monte Carlo against the metamodel
 
 | Estimator | mean | variance | s.e. of mean | CI 95% |
 |---|---|---|---|---|
-| direct (1024 evals) | 3.58147 | 0.0390211 | 0.00617 | [3.56938, 3.59357] |
-| surrogate-accelerated (8192 rows) | 3.57978 | 0.0413676 (param 0.0413676 + surrogate 4.95524e-10) | 0.00225 | [3.57538, 3.58419] |
+| direct (2048 evals) | 3.57968 | 0.0383315 | 0.00433 | [3.5712, 3.58816] |
+| surrogate-accelerated (8192 rows) | 3.57978 | 0.0413676 (param 0.0413676 + surrogate 4.96995e-10) | 0.00225 (MC 0.00225 + GP epistemic 1.84e-06) | [3.57538, 3.58419] |
 
-The metamodel's mean sits -0.00169 from the direct mean — 0.3 direct standard errors (the direct mean itself is known to 0.00617). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
+The metamodel's mean sits +0.000101 from the direct mean — 0.0 direct standard errors (the direct mean itself is known to 0.00433). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
 
 ### Interval coverage, measured against the direct mean
 
-30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (3.58147 ± 0.00617).
+30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (3.57968 ± 0.00433).
 
 | level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |
 |---|---|---|---|---|
 | 68% | 83% | 83% | 0.099 | 0.099 |
-| 95% | 93% | 93% | 0.099 | 0.099 |
+| 95% | 97% | 97% | 0.099 | 0.099 |
 
 ### Sensitivity: Sobol indices from Saltelli's design
 
@@ -154,25 +156,25 @@ Model ranking (total, most influential first): r1, r2. Metamodel ranking: r1, r2
 
 ## e15.ishigami — y at fidelity closed-form
 
-Specification: x1 ~ U(0.75, 1.25) 1, x2 ~ U(0.375, 0.625) 1, x3 ~ U(-0.3125, -0.1875) 1. One seeded run (seed base 20261133): 192 LHS design points to fit the metamodel, 1024 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 5696 model evaluations in 0.6 s.
+Specification: x1 ~ U(0.75, 1.25) 1, x2 ~ U(0.375, 0.625) 1, x3 ~ U(-0.3125, -0.1875) 1. One seeded run (seed base 20261133): 192 LHS design points to fit the metamodel, 2048 evaluations for the direct propagation, 8192 through the metamodel, 30 coverage replicates of 64 rows, 512 Saltelli base rows for each Sobol table. Metamodel: gp(kernel=rbf, restarts=3, all fitted). 6720 model evaluations in 13.1 s.
 
 ### Propagation: direct Monte Carlo against the metamodel
 
 | Estimator | mean | variance | s.e. of mean | CI 95% |
 |---|---|---|---|---|
-| direct (1024 evals) | 2.50495 | 0.183371 | 0.0134 | [2.47872, 2.53118] |
-| surrogate-accelerated (8192 rows) | 2.45786 | 0.18791 (param 0.18791 + surrogate 2.88406e-09) | 0.00479 | [2.44847, 2.46724] |
+| direct (2048 evals) | 2.48345 | 0.186824 | 0.00955 | [2.46473, 2.50217] |
+| surrogate-accelerated (8192 rows) | 2.45786 | 0.187908 (param 0.187908 + surrogate 2.85079e-09) | 0.00479 (MC 0.00479 + GP epistemic 4.41e-06) | [2.44847, 2.46725] |
 
-The metamodel's mean sits -0.0471 from the direct mean — 3.5 direct standard errors (the direct mean itself is known to 0.0134). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
+The metamodel's mean sits -0.0256 from the direct mean — 2.7 direct standard errors (the direct mean itself is known to 0.00955). The surrogate's own share of the reported output variance is 0.0%; the rest is the inputs' spread, which no metamodel can shrink.
 
 ### Interval coverage, measured against the direct mean
 
-30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (2.50495 ± 0.0134).
+30 replicates of 64 rows each; an interval covers when it contains the large-sample direct mean (2.48345 ± 0.00955).
 
 | level | direct coverage | surrogate coverage | mean width (direct) | mean width (surrogate) |
 |---|---|---|---|---|
-| 68% | 50% | 50% | 0.214 | 0.214 |
-| 95% | 90% | 90% | 0.214 | 0.214 |
+| 68% | 63% | 63% | 0.214 | 0.214 |
+| 95% | 97% | 97% | 0.214 | 0.214 |
 
 ### Sensitivity: Sobol indices from Saltelli's design
 
