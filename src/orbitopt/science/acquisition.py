@@ -17,6 +17,9 @@ Three families, all on the same ``(mean, std)`` pair a Gaussian process returns:
   at all; a greedy, purely-exploiting cousin of EI.
 * :func:`upper_confidence_bound` — an optimism-bonus score ``beta * std - mean``
   where the tuning knob ``beta`` trades promise against uncertainty directly.
+* :func:`knowledge_gradient` — the one-step lookahead: the expected drop of the
+  *posterior mean* at the candidate below the incumbent, which is EI damped by
+  how little a single noisy observation can move that mean.
 
 Constraints are handled the way a constrained GP-Bayesian-optimisation loop
 handles them: a second surrogate is fitted to each residual and turned into a
@@ -40,11 +43,11 @@ from scipy.stats import norm
 
 __all__ = [
     "ACQUISITIONS", "equality_feasibility", "expected_constrained_improvement", "expected_improvement",
-    "inequality_feasibility", "probability_of_improvement", "acquisition", "upper_confidence_bound",
-    "constraint_feasibility",
+    "inequality_feasibility", "knowledge_gradient", "probability_of_improvement", "acquisition",
+    "upper_confidence_bound", "constraint_feasibility",
 ]
 
-ACQUISITIONS = ("ei", "pi", "ucb")
+ACQUISITIONS = ("ei", "pi", "ucb", "kg")
 """The base objective scores :func:`acquisition` knows, keyed by the option value a solver passes."""
 
 _MIN_STD = 1e-12
@@ -62,6 +65,20 @@ def _as_score(mean: np.ndarray | Sequence[float], std: np.ndarray | Sequence[flo
     return mean, std
 
 
+def _improvement(shift: np.ndarray, dispersion: np.ndarray) -> np.ndarray:
+    """``shift * Phi(z) + dispersion * phi(z)`` with ``z = shift / dispersion``, the shared EI/KG kernel.
+
+    A dispersion below ``_MIN_STD`` is the deterministic limit: the score is the
+    positive part of the shift, so a certain non-improvement scores zero rather
+    than a numerical artefact.
+    """
+    certain = dispersion <= _MIN_STD
+    smooth = np.where(certain, 1.0, dispersion)
+    value = shift * norm.cdf(shift / smooth) + smooth * norm.pdf(shift / smooth)
+    value = np.where(certain, np.maximum(shift, 0.0), value)
+    return np.where(np.isfinite(value), value, 0.0)
+
+
 def expected_improvement(mean: np.ndarray | Sequence[float], std: np.ndarray | Sequence[float] | None,
                          best: float, *, xi: float = 0.0) -> np.ndarray:
     """The expected improvement below ``best`` (minimisation sense) at each candidate.
@@ -74,15 +91,7 @@ def expected_improvement(mean: np.ndarray | Sequence[float], std: np.ndarray | S
     than a numerical artefact.
     """
     mean, std = _as_score(mean, std)
-    best = float(best)
-    xi = float(xi)
-    certain = std <= _MIN_STD
-    smooth = np.where(certain, 1.0, std)
-    margin = best - xi - mean
-    z = margin / smooth
-    ei = margin * norm.cdf(z) + smooth * norm.pdf(z)
-    ei = np.where(certain, np.maximum(margin, 0.0), ei)
-    return np.where(np.isfinite(ei), ei, 0.0)
+    return _improvement(float(best) - float(xi) - mean, std)
 
 
 def probability_of_improvement(mean: np.ndarray | Sequence[float], std: np.ndarray | Sequence[float] | None,
@@ -102,6 +111,37 @@ def probability_of_improvement(mean: np.ndarray | Sequence[float], std: np.ndarr
     return np.where(np.isfinite(prob), prob, 0.0)
 
 
+def knowledge_gradient(mean: np.ndarray | Sequence[float], std: np.ndarray | Sequence[float] | None,
+                       best: float, *, latent_std: np.ndarray | Sequence[float] | None = None) -> np.ndarray:
+    """The one-step knowledge gradient at each candidate: expected improvement of the *posterior mean*.
+
+    :func:`expected_improvement` scores the improvement of the raw observation a
+    purchase would return; the knowledge gradient scores the improvement of what
+    the purchase leaves behind, the posterior mean. One observation of a latent
+    value with posterior std ``s`` and predictive std ``sigma`` moves that mean by
+    a Gaussian with std ``s^2 / sigma`` (the regression weight ``s^2 / sigma^2``
+    times the observation's own scatter ``sigma``), so the score is EI evaluated
+    at the *shrunk* dispersion ``t = latent_std ** 2 / std``. A model with no
+    observation noise cannot tell the two apart, so ``t = std`` and this is EI
+    exactly; a noisy one discounts a promising-but-uncertain point, because the
+    single sample it buys says little about where the surface really sits.
+    """
+    mean, std = _as_score(mean, std)
+    if latent_std is None:
+        shift = float(best) - mean
+        return _improvement(shift, std)
+    latent = np.atleast_1d(np.asarray(latent_std, dtype=float))
+    if latent.shape != mean.shape:
+        latent = np.broadcast_to(latent, mean.shape).astype(float)
+    certain = std <= _MIN_STD
+    smooth = np.where(certain, 1.0, std)
+    shift = float(best) - mean
+    with np.errstate(divide="ignore", invalid="ignore"):
+        moved = np.where(smooth > 0.0, latent * latent / smooth, 0.0)
+    moved = np.minimum(moved, smooth)  # a cross term cannot exceed the predictive scatter
+    return _improvement(shift, np.where(certain, np.zeros_like(smooth), moved))
+
+
 def upper_confidence_bound(mean: np.ndarray | Sequence[float], std: np.ndarray | Sequence[float] | None,
                            *, beta: float = 2.0) -> np.ndarray:
     """The optimistic-bound score ``beta * std - mean`` for a minimisation surrogate.
@@ -117,12 +157,15 @@ def upper_confidence_bound(mean: np.ndarray | Sequence[float], std: np.ndarray |
 
 
 def acquisition(name: str, mean: np.ndarray | Sequence[float], std: np.ndarray | Sequence[float] | None,
-                *, best: float, beta: float = 2.0, xi: float = 0.0) -> np.ndarray:
-    """The named base score (``"ei"``, ``"pi"`` or ``"ucb"``) at each candidate; ``ValueError`` otherwise.
+                *, best: float, beta: float = 2.0, xi: float = 0.0,
+                latent_std: np.ndarray | Sequence[float] | None = None) -> np.ndarray:
+    """The named base score (``"ei"``, ``"pi"``, ``"ucb"`` or ``"kg"``) at each candidate; ``ValueError`` otherwise.
 
     ``best`` is the incumbent objective, minimisation sense; it is required for
-    EI and PI and ignored by UCB. ``beta`` tunes UCB and ``xi`` tunes the
-    exploration margin of EI and PI.
+    EI, PI and KG and ignored by UCB. ``beta`` tunes UCB and ``xi`` tunes the
+    exploration margin of EI and PI. ``latent_std`` is the model's response-surface
+    standard deviation where it distinguishes one (a Gaussian process does), and
+    only the knowledge gradient uses it.
     """
     key = str(name).lower()
     if key == "ei":
@@ -131,6 +174,8 @@ def acquisition(name: str, mean: np.ndarray | Sequence[float], std: np.ndarray |
         return probability_of_improvement(mean, std, best, xi=xi)
     if key == "ucb":
         return upper_confidence_bound(mean, std, beta=beta)
+    if key == "kg":
+        return knowledge_gradient(mean, std, best, latent_std=latent_std)
     raise ValueError(f"unknown acquisition {name!r}; expected one of {list(ACQUISITIONS)}")
 
 

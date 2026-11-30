@@ -31,11 +31,23 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.optimize import minimize
 
 from ..errors import SurrogateFitError
-from .base import Prediction, register_surrogate
+from .base import PosteriorMeanVariance, Prediction, register_surrogate
 from .design import DesignWindow, SurrogateDataset
 
 KERNELS = ("rbf", "matern32")
 """The kernels :class:`GaussianProcess` implements: squared exponential, and Matern with nu = 3/2."""
+
+POSTERIOR_BLOCK_ROWS = 2048
+"""Rows of node pairs the posterior-mean covariance sum accumulates at a time: bounds memory, not the value."""
+
+POSTERIOR_EXACT_MAX = 16384
+"""Node counts up to this get the exact blocked kernel sum; above it the row sum is subsampled."""
+
+POSTERIOR_SUBSAMPLE_ROWS = 1024
+"""Rows read (and weighted up) to estimate the kernel-matrix sum when the node set is larger than the exact cap."""
+
+POSTERIOR_TARGET_ENTRIES = 4_194_304
+"""Node-pair entries one kernel block may hold (32 MB of doubles): the block shrinks to fit a large node set."""
 
 LENGTH_SCALE_BOUNDS = (0.02, 5.0)
 """Fitted length scales are kept inside this interval, in design units on the unit cube."""
@@ -279,6 +291,108 @@ class GaussianProcessFit:
     def predict_si(self, inputs_si: np.ndarray) -> Prediction:
         """The same posterior at SI rows."""
         return self.predict(self.window.normalize(inputs_si))
+
+    def posterior_covariance(self, design: np.ndarray) -> np.ndarray:
+        """The full posterior covariance of the response surface at unit-cube rows, in output units.
+
+        ``(K_qq - K_qc C^-1 K_cq) + var(beta) * c c'`` scaled by ``y_scale^2``:
+        the kernel posterior plus the universal-kriging term for the unknown
+        constant mean, where ``c_i = 1 - 1' C^-1 k(x_i)`` is the kriging
+        correction :meth:`predict` applies. Its diagonal is ``latent_std^2``
+        and its quadratic form ``1' K 1 / n^2`` is the posterior variance of
+        the node mean — the term the point-wise spread divided by ``n`` misses.
+        """
+        query = np.atleast_2d(np.asarray(design, dtype=float))
+        cross = covariance(query, self.points, self.kernel, self.length_scale, self.signal_std)
+        solved = cho_solve(self.factor, cross.T, check_finite=False)
+        correction = 1.0 - np.sum(solved, axis=0)
+        prior = covariance(query, query, self.kernel, self.length_scale, self.signal_std)
+        return self.y_scale ** 2 * (prior - cross @ solved
+                                    + self.mean_variance * np.outer(correction, correction))
+
+    def posterior_covariance_si(self, inputs_si: np.ndarray) -> np.ndarray:
+        """``posterior_covariance`` at SI rows."""
+        return self.posterior_covariance(self.window.normalize(inputs_si))
+
+    def posterior_mean_variance_si(self, inputs_si: np.ndarray, *, block_rows: int = POSTERIOR_BLOCK_ROWS,
+                                  exact_max: int = POSTERIOR_EXACT_MAX,
+                                  subsample_rows: int = POSTERIOR_SUBSAMPLE_ROWS,
+                                  subsample_seed: int = 0) -> PosteriorMeanVariance:
+        """``(1' K_post 1) / n^2`` at SI rows, without ever holding the whole node matrix.
+
+        The quadratic form is the sum of the posterior covariance's row totals.
+        Each row total is the prior kernel row sum minus that row's training
+        solve and mean-correction — the large pieces cancel within the row, so
+        what varies across rows is small: summed exactly in row blocks up to
+        ``exact_max`` nodes, and estimated above that by reading
+        ``subsample_rows`` full rows and weighting them up, with the estimator's
+        standard error reported. The training solve and the diagonal average
+        scale as ``n`` and are exact either way. ``mean_latent_variance`` says
+        what the old diagonal-over-n rule would have used.
+        """
+        rows = np.atleast_2d(np.asarray(inputs_si, dtype=float))
+        if rows.shape[0] < 1:
+            raise SurrogateFitError("a posterior mean variance needs at least one node")
+        if block_rows < 1:
+            raise SurrogateFitError(f"the posterior covariance sum needs at least 1 row block, got {block_rows}")
+        if subsample_rows < 2:
+            raise SurrogateFitError(f"a subsampled covariance sum needs at least 2 rows, got {subsample_rows}")
+        design = self.window.normalize(rows)
+        n = int(design.shape[0])
+        effective_block = max(1, min(int(block_rows), POSTERIOR_TARGET_ENTRIES // n))
+        exact = n <= int(exact_max)
+        kernel_sum = 0.0
+        estimator_standard_error: float | None = None
+        cross_sum = np.zeros(self.points.shape[0])
+        quad_sum = 0.0
+        correction_sum = 0.0
+        correction_sq_sum = 0.0
+        for start in range(0, n, effective_block):
+            block = design[start:start + effective_block]
+            cross_sum, quad_sum, correction_sum, correction_sq_sum = self._posterior_cross_sums(
+                block, cross_sum, quad_sum, correction_sum, correction_sq_sum)
+            if exact:
+                kernel_sum += float(covariance(block, design, self.kernel, self.length_scale,
+                                              self.signal_std).sum())
+        solved_ones = cho_solve(self.factor, cross_sum, check_finite=False)
+        if exact:
+            quadratic = float(cross_sum @ solved_ones)
+            total = kernel_sum - quadratic + self.mean_variance * correction_sum ** 2
+        else:
+            rng = np.random.default_rng(int(subsample_seed))
+            picked = np.sort(rng.choice(n, size=min(int(subsample_rows), n), replace=False))
+            row_totals = np.empty(picked.size)
+            for start in range(0, picked.size, effective_block):
+                indices = picked[start:start + effective_block]
+                block = design[indices]
+                cross = covariance(block, self.points, self.kernel, self.length_scale, self.signal_std)
+                correction = 1.0 - np.sum(cho_solve(self.factor, cross.T, check_finite=False), axis=0)
+                row_totals[start:start + indices.size] = (covariance(block, design, self.kernel, self.length_scale,
+                                                                     self.signal_std).sum(axis=1)
+                                                          - cross @ solved_ones
+                                                          + self.mean_variance * correction * correction_sum)
+            b = int(picked.size)
+            total = n * float(row_totals.mean())
+            estimator_standard_error = n * math.sqrt(max((1.0 - b / n) * float(row_totals.var(ddof=1)) / b, 0.0))
+        variance = self.y_scale ** 2 * max(total, 0.0) / n ** 2
+        mean_latent = self.y_scale ** 2 * max(self.signal_std ** 2 - quad_sum / n
+                                              + self.mean_variance * correction_sq_sum / n, 0.0)
+        return PosteriorMeanVariance(n=n, variance=float(variance), mean_latent_variance=float(mean_latent),
+                                    method="exact-blocked" if exact else "subsampled-rows",
+                                    block_rows=int(effective_block),
+                                    subsample_rows=None if exact else int(min(subsample_rows, n)),
+                                    estimator_standard_error=estimator_standard_error)
+
+    def _posterior_cross_sums(self, block: np.ndarray, cross_sum: np.ndarray, quad_sum: float,
+                              correction_sum: float, correction_sq_sum: float):
+        """Accumulate one node block's training solve: ``K' 1``, the latent-variance deficit and the corrections."""
+        cross = covariance(block, self.points, self.kernel, self.length_scale, self.signal_std)
+        solved = cho_solve(self.factor, cross.T, check_finite=False)
+        correction = 1.0 - np.sum(solved, axis=0)
+        return (cross_sum + cross.sum(axis=0),
+                quad_sum + float(np.einsum("ij,ji->i", cross, solved).sum()),
+                correction_sum + float(correction.sum()),
+                correction_sq_sum + float(np.sum(correction * correction)))
 
     def hyperparameters(self) -> dict[str, Any]:
         """Fitted length scale per input, the amplitude and noise scales in target units, and the marginal likelihood."""

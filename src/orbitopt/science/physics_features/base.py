@@ -53,6 +53,17 @@ FEATURE_KINDS = frozenset({"dimensionless-group", "conservation", "symmetry", "a
 """The physical argument a feature rests on: a dimensionless group, a conserved balance, a symmetry, a
 known asymptotic limit, or a scaling law. Every registered feature declares one of these."""
 
+TARGET_KNOWLEDGE = ("none", "affine-encoding", "analytical-target")
+"""How much of the target's closed form a feature is allowed to contain, least-informed first (E15C-06).
+
+``"none"``: the feature is a physical quantity computable from the inputs alone, and a surrogate fitted
+on it must still learn the response map. ``"affine-encoding"``: the feature is still physical, but the
+exact target is a known affine function of the feature column, so a linear fit is an evaluation shortcut,
+not a learned model. ``"analytical-target"``: the feature expression evaluates the closed-form/analytical
+solution itself (an antiderivative, a reference-solution value). The level is a declaration; the
+mechanical check that backs it is :func:`orbitopt.science.physics_features.leakage.audit_feature_set`.
+"""
+
 TRANSFORM_MODES = frozenset({"ratio", "difference"})
 """How a :class:`ResponseTransform` combines target, offset and scale: ``ratio`` is ``y / scale``,
 ``difference`` is ``(y - offset) / scale``."""
@@ -82,6 +93,12 @@ class PhysicsFeature:
     Features are fitted on normalized design coordinates like any other input,
     so ``expression`` and ``dimension`` are what make a report auditable: the
     numbers in the report are meaningless without them.
+
+    ``target_knowledge`` is the feature's declared leakage level, one of
+    :data:`TARGET_KNOWLEDGE` (E15C-06): how much of the target's closed form the
+    expression itself contains. It is a declaration the author makes and the
+    leakage audit verifies, not a hint — generalization evaluations refuse
+    anything above ``"none"``.
     """
 
     name: str
@@ -91,12 +108,16 @@ class PhysicsFeature:
     rationale: str
     provenance: str
     apply: Callable[[Mapping[str, float]], float]
+    target_knowledge: str = "none"
 
     def __post_init__(self):
         _required_text(self.name, "name", f"feature {self.name!r}")
         if self.kind not in FEATURE_KINDS:
             raise PhysicsFeatureError(f"feature {self.name!r} has kind {self.kind!r}, not one of "
                                       f"{', '.join(sorted(FEATURE_KINDS))}")
+        if self.target_knowledge not in TARGET_KNOWLEDGE:
+            raise PhysicsFeatureError(f"feature {self.name!r} declares target knowledge "
+                                      f"{self.target_knowledge!r}, not one of {', '.join(TARGET_KNOWLEDGE)}")
         for field_name in ("expression", "dimension", "rationale", "provenance"):
             _required_text(getattr(self, field_name), field_name, f"feature {self.name!r}")
         if not callable(self.apply):
@@ -112,7 +133,8 @@ class PhysicsFeature:
     def to_dict(self) -> dict:
         """The feature's documentation, without the callable."""
         return {"name": self.name, "kind": self.kind, "expression": self.expression, "dimension": self.dimension,
-                "rationale": self.rationale, "provenance": self.provenance}
+                "rationale": self.rationale, "provenance": self.provenance,
+                "target_knowledge": self.target_knowledge}
 
 
 @dataclass(frozen=True)
@@ -220,6 +242,24 @@ class PhysicsFeatureSet:
         """The engineered column names, in fitting order."""
         return tuple(feature.name for feature in self.features)
 
+    @property
+    def target_knowledge(self) -> str:
+        """The worst target-knowledge level among the features: one leaking column poisons the set.
+
+        A set's generalization safety is a property of its worst feature, not its
+        average — the surrogate will use whichever column hands it the answer.
+        """
+        return max((feature.target_knowledge for feature in self.features), key=TARGET_KNOWLEDGE.index)
+
+    @property
+    def generalization_safe(self) -> bool:
+        """Whether every feature is plain physical quantity, ``"none"`` — the precondition of a leakage audit.
+
+        This is the *declaration*; :func:`orbitopt.science.physics_features.leakage.audit_feature_set`
+        checks it mechanically, and the generalization study runs the audit before it fits anything.
+        """
+        return self.target_knowledge == "none"
+
     def inputs_si(self, row: Sequence[float] | np.ndarray, names: Sequence[str]) -> dict[str, float]:
         """A raw design row, as the SI mapping the features are defined on."""
         values = np.asarray(row, dtype=float).reshape(-1)
@@ -267,10 +307,11 @@ class PhysicsFeatureSet:
         return Prediction(mean=mean, std=std)
 
     def document(self) -> dict:
-        """The set as it should appear in a report: features, transform, constraints, notes."""
+        """The set as it should appear in a report: features, transform, constraints, leakage level, notes."""
         return {"model_id": self.model_id, "output": self.output, "window_fraction": self.window_fraction,
                 "response": self.response.to_dict(), "features": [feature.to_dict() for feature in self.features],
                 "constraints": [constraint.to_dict() for constraint in self.constraints],
+                "target_knowledge": self.target_knowledge, "generalization_safe": self.generalization_safe,
                 "notes": self.notes}
 
 

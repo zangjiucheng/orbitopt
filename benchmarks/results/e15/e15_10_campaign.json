@@ -1,5 +1,6 @@
 {
-  "format": "orbitopt-e15-10-campaign-1.0",
+  "schemaVersion": "1.0",
+  "format": "orbitopt-e15-10-campaign-1.1",
   "protocol": {
     "protocol_id": "e15-10/v1",
     "digest": "sha256:3fca4ed9a6f2228f",
@@ -155,7 +156,9 @@
       "the task's multi-fidelity arm is realised as the E15-06 co-kriging arm (run_bo multi_fidelity=True) rather than an MF variant of the AL arm, so the MF ablation is a clean single-factor swap against pure-bo",
       "physics features enter at campaign level as the fitted surrogate's coordinates (featurized GP in the same loop), which is where the campaign can consume them; the E15-04 fit-quality comparison remains the fine-grained instrument",
       "E14C-03 adaptive invocation is realised as the stall-triggered hook (call when the loop is stuck, capped per cell), the same semantics the E15-08 page describes as the hook to add",
-      "one case, not several: the ladder case with an independent analytic truth and a registered feature set is the only contract that supports all six arms; per-protocol a single case is a single sample set and its verdicts stay local to it"
+      "one case, not several: the ladder case with an independent analytic truth and a registered feature set is the only contract that supports all six arms; per-protocol a single case is a single sample set and its verdicts stay local to it",
+      "RUN DEVIATION: the live provider is 'qwen3.8-flash-next' (kind openai_compat), not the protocol-pinned 'deepseek-flash' \u2014 the execution environment carries no credentials for the pinned provider; the ledger's 130-call and $1.50 hard stops bind the substitute all the same, and the self-hosted endpoint bills no per-token API price, so settled USD is the truth at zero",
+      "RUN DEVIATION: live per-reply budget 6000 tokens (protocol 400) and per-cell token budget 144000 \u2014 the live provider is a reasoning model whose thinking span alone exceeds the protocol's budget, which was pinned for a non-reasoning model; every protocol cap that binds what the arm buys (calls per cell, proposals per call) is unchanged"
     ]
   },
   "arms": [
@@ -254,16 +257,20 @@
       "regret": 0.980090372885968,
       "hit": false,
       "flops_spent": 41040.0,
-      "wall_s": 0.9032368699554354,
+      "wall_s": 54.18407193303574,
       "llm_calls": 2,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 2,
-      "estimate_usd_reserved": 0.0014841
+      "llm_wall_s": 49.388156141969375,
+      "llm_tokens_in": 1282,
+      "llm_tokens_out": 6470,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -343,16 +350,20 @@
       "regret": 0.9052506339534148,
       "hit": false,
       "flops_spent": 41040.0,
-      "wall_s": 1.3777157589793205,
+      "wall_s": 77.07725013396703,
       "llm_calls": 1,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 1,
-      "estimate_usd_reserved": 0.0007540499999999999
+      "llm_wall_s": 74.36943236202933,
+      "llm_tokens_in": 1472,
+      "llm_tokens_out": 11607,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -432,16 +443,20 @@
       "regret": 0.9700163294045865,
       "hit": false,
       "flops_spent": 41040.0,
-      "wall_s": 0.8628535800380632,
+      "wall_s": 1.5803891540272161,
       "llm_calls": 0,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
       "llm_proposals": 0,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 0,
-      "estimate_usd_reserved": 0.0
+      "llm_wall_s": 0.0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -518,19 +533,23 @@
       "budget": 10,
       "seed": 3,
       "real_evaluations": 10,
-      "regret": 0.6665680725063794,
-      "hit": false,
+      "regret": 0.47555136438688805,
+      "hit": true,
       "flops_spent": 41040.0,
-      "wall_s": 1.4502414329908788,
+      "wall_s": 119.30997648404445,
       "llm_calls": 2,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
-      "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 2,
-      "estimate_usd_reserved": 0.0014781
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
+      "llm_wins": 1,
+      "llm_failures": 1,
+      "llm_wall_s": 114.68755296105519,
+      "llm_tokens_in": 1886,
+      "llm_tokens_out": 17389,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -610,16 +629,20 @@
       "regret": 0.7762791289839583,
       "hit": false,
       "flops_spent": 41040.0,
-      "wall_s": 1.0663305870257318,
+      "wall_s": 69.80657688097563,
       "llm_calls": 2,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 2,
-      "estimate_usd_reserved": 0.00147795
+      "llm_wall_s": 65.81416039506439,
+      "llm_tokens_in": 1884,
+      "llm_tokens_out": 11080,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -699,16 +722,20 @@
       "regret": 1.1444456495114537,
       "hit": false,
       "flops_spent": 41040.0,
-      "wall_s": 0.7573763079708442,
+      "wall_s": 144.39190704596695,
       "llm_calls": 2,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 2,
-      "estimate_usd_reserved": 0.0014853000000000002
+      "llm_failures": 1,
+      "llm_wall_s": 140.64234019909054,
+      "llm_tokens_in": 2688,
+      "llm_tokens_out": 23142,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -788,16 +815,20 @@
       "regret": 0.8911523535698507,
       "hit": false,
       "flops_spent": 41040.0,
-      "wall_s": 1.8256435999646783,
+      "wall_s": 28.33177730697207,
       "llm_calls": 1,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 1,
-      "estimate_usd_reserved": 0.0007311
+      "llm_wall_s": 25.517066263011657,
+      "llm_tokens_in": 580,
+      "llm_tokens_out": 4228,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -877,16 +908,20 @@
       "regret": 0.7776149988314955,
       "hit": false,
       "flops_spent": 41040.0,
-      "wall_s": 0.7071512690745294,
+      "wall_s": 18.00603388203308,
       "llm_calls": 1,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 1,
-      "estimate_usd_reserved": 0.0007314
+      "llm_wall_s": 15.607638927991502,
+      "llm_tokens_in": 582,
+      "llm_tokens_out": 2601,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -966,16 +1001,20 @@
       "regret": 0.498707114772003,
       "hit": true,
       "flops_spent": 41040.0,
-      "wall_s": 2.034853908000514,
+      "wall_s": 60.56301857100334,
       "llm_calls": 1,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 1,
-      "estimate_usd_reserved": 0.0007542
+      "llm_wall_s": 57.42782293097116,
+      "llm_tokens_in": 1474,
+      "llm_tokens_out": 9419,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -1055,16 +1094,20 @@
       "regret": 2.5046796544207837,
       "hit": false,
       "flops_spent": 41040.0,
-      "wall_s": 2.0338254920206964,
+      "wall_s": 79.722055917955,
       "llm_calls": 2,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 2,
-      "estimate_usd_reserved": 0.0014856
+      "llm_wall_s": 75.74198385816999,
+      "llm_tokens_in": 1929,
+      "llm_tokens_out": 11767,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -1144,16 +1187,20 @@
       "regret": 0.980090372885968,
       "hit": false,
       "flops_spent": 61560.0,
-      "wall_s": 4.012851677951403,
+      "wall_s": 122.42067922500428,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 12,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.00230805
+      "llm_wall_s": 116.54489748203196,
+      "llm_tokens_in": 3234,
+      "llm_tokens_out": 17560,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -1230,19 +1277,23 @@
       "budget": 15,
       "seed": 1,
       "real_evaluations": 15,
-      "regret": 0.9052506339534148,
-      "hit": false,
+      "regret": 0.34470449447587725,
+      "hit": true,
       "flops_spent": 61560.0,
-      "wall_s": 2.512534625013359,
+      "wall_s": 56.18233654496726,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
-      "llm_wins": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 12,
+      "llm_wins": 1,
       "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.00230805
+      "llm_wall_s": 51.04429751797579,
+      "llm_tokens_in": 2427,
+      "llm_tokens_out": 8476,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -1322,16 +1373,20 @@
       "regret": 0.47172416816687246,
       "hit": true,
       "flops_spent": 49248.0,
-      "wall_s": 0.8929493270115927,
+      "wall_s": 137.49087428906932,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.0022389
+      "llm_failures": 2,
+      "llm_wall_s": 133.30601446295623,
+      "llm_tokens_in": 2716,
+      "llm_tokens_out": 22502,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -1411,16 +1466,20 @@
       "regret": 1.9037323413419927,
       "hit": false,
       "flops_spent": 57456.0,
-      "wall_s": 1.06115173001308,
+      "wall_s": 142.8587892500218,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.00228585
+      "llm_failures": 1,
+      "llm_wall_s": 136.57723721698858,
+      "llm_tokens_in": 3069,
+      "llm_tokens_out": 23341,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -1500,16 +1559,20 @@
       "regret": 1.4930195062728444,
       "hit": false,
       "flops_spent": 49248.0,
-      "wall_s": 0.8592206420144066,
+      "wall_s": 77.86175948102027,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 12,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.0022396499999999997
+      "llm_wall_s": 72.85110430489294,
+      "llm_tokens_in": 2808,
+      "llm_tokens_out": 12083,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -1589,16 +1652,20 @@
       "regret": 0.860570106703392,
       "hit": false,
       "flops_spent": 61560.0,
-      "wall_s": 1.409973592031747,
+      "wall_s": 136.086174570024,
       "llm_calls": 4,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 4,
-      "estimate_usd_reserved": 0.0030699
+      "llm_failures": 2,
+      "llm_wall_s": 131.7459011609899,
+      "llm_tokens_in": 2862,
+      "llm_tokens_out": 19251,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -1678,16 +1745,20 @@
       "regret": 1.2361469547162187,
       "hit": false,
       "flops_spent": 49248.0,
-      "wall_s": 1.195992661989294,
+      "wall_s": 104.96573693596292,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.0022392000000000002
+      "llm_failures": 1,
+      "llm_wall_s": 101.97863212402444,
+      "llm_tokens_in": 2718,
+      "llm_tokens_out": 17202,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -1767,16 +1838,20 @@
       "regret": 0.6884507728069025,
       "hit": false,
       "flops_spent": 61560.0,
-      "wall_s": 0.7802474939962849,
+      "wall_s": 96.94255036592949,
       "llm_calls": 4,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 4,
-      "estimate_usd_reserved": 0.0030242999999999997
+      "llm_failures": 2,
+      "llm_wall_s": 93.7331024579471,
+      "llm_tokens_in": 2642,
+      "llm_tokens_out": 16278,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -1856,30 +1931,73 @@
       "regret": 0.6251342052808582,
       "hit": false,
       "flops_spent": 61560.0,
-      "wall_s": 1.1778661760035902,
+      "wall_s": 157.17180014692713,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
       "llm_proposals": 0,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.0023301
+      "llm_failures": 3,
+      "llm_wall_s": 153.6201154999435,
+      "llm_tokens_in": 3280,
+      "llm_tokens_out": 24000,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
       "budget": 15,
       "seed": 8,
-      "real_evaluations": null,
-      "regret": null,
+      "real_evaluations": 12,
+      "regret": 2.123284633982337,
       "hit": false,
-      "flops_spent": null,
-      "wall_s": 1.0078870489960536,
+      "flops_spent": 49248.0,
+      "wall_s": 2.5780279679456726,
       "llm_calls": 0,
       "llm_cost_usd": null,
-      "status": "cell_error",
-      "stop_reason": "SurrogateFitError: gp(kernel=rbf, restarts=1, all fitted): no restart reached a finite marginal likelihood on 12 points"
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 1,
+      "surrogate_events": [
+        {
+          "stage": "fdm-fine",
+          "requested": "gp(kernel=rbf, restarts=1, all fitted)",
+          "kernel": "rbf",
+          "restarts": 1,
+          "points": 12,
+          "dimension": 2,
+          "policy": "regularized-gp",
+          "reason": "gp(kernel=rbf, restarts=1, all fitted): no restart reached a finite marginal likelihood on 12 points",
+          "step": 8,
+          "conditioning": {
+            "condition_number": 6.412082533605306,
+            "min_column_std": 0.009741801423623906,
+            "max_column_std": 0.04171696953584479,
+            "median_pairwise_distance": 0.028717453413349393,
+            "target_mean": 336.4904669838534,
+            "target_std": 1.5863745144493269
+          },
+          "fallback": {
+            "kernel": "rbf",
+            "length_scale": [
+              0.028717453413349393,
+              0.028717453413349393
+            ],
+            "signal_std": 1.0,
+            "noise_std": 0.05,
+            "jitter": 1e-10,
+            "mean": 0.3229022513743563,
+            "mean_variance": 0.2861571703725643,
+            "jitter_needed": false,
+            "log_marginal_likelihood": 2.3214768380689987,
+            "y_mean": 336.4904669838534,
+            "y_scale": 1.5863745144493269,
+            "n_points": 12
+          }
+        }
+      ]
     },
     {
       "arm": "fixed-doe",
@@ -1945,16 +2063,20 @@
       "regret": 0.49183722855502765,
       "hit": true,
       "flops_spent": 61560.0,
-      "wall_s": 1.1786362729035318,
+      "wall_s": 109.20124459802173,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "budget exhausted",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.0022623
+      "llm_failures": 1,
+      "llm_wall_s": 105.20059697004035,
+      "llm_tokens_in": 2600,
+      "llm_tokens_out": 15526,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2034,16 +2156,20 @@
       "regret": 0.8856078365445796,
       "hit": false,
       "flops_spent": 90288.0,
-      "wall_s": 1.798794214031659,
+      "wall_s": 112.0527228070423,
       "llm_calls": 4,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "uncertainty below threshold",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 4,
-      "estimate_usd_reserved": 0.0031085999999999996
+      "llm_failures": 2,
+      "llm_wall_s": 105.73163943190593,
+      "llm_tokens_in": 2980,
+      "llm_tokens_out": 16746,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2123,16 +2249,20 @@
       "regret": 1.4922258610576478,
       "hit": false,
       "flops_spent": 53352.0,
-      "wall_s": 0.9251243950566277,
+      "wall_s": 126.37456637306605,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.0022626
+      "llm_failures": 1,
+      "llm_wall_s": 122.50820361892693,
+      "llm_tokens_in": 2980,
+      "llm_tokens_out": 20096,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -2212,16 +2342,20 @@
       "regret": 0.7415825081484968,
       "hit": false,
       "flops_spent": 90288.0,
-      "wall_s": 1.5038551629986614,
+      "wall_s": 157.57724418491125,
       "llm_calls": 4,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "uncertainty below threshold",
+      "fit_recoveries": 0,
       "llm_proposals": 0,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 4,
-      "estimate_usd_reserved": 0.0030242999999999997
+      "llm_failures": 4,
+      "llm_wall_s": 151.8947160510579,
+      "llm_tokens_in": 2604,
+      "llm_tokens_out": 24000,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2301,16 +2435,20 @@
       "regret": 0.7885796555334537,
       "hit": false,
       "flops_spent": 77976.0,
-      "wall_s": 1.3273053750162944,
+      "wall_s": 139.4792781219585,
       "llm_calls": 4,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 4,
-      "estimate_usd_reserved": 0.0030944999999999996
+      "llm_failures": 3,
+      "llm_wall_s": 133.3993188450113,
+      "llm_tokens_in": 2956,
+      "llm_tokens_out": 19484,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2390,16 +2528,20 @@
       "regret": 1.3059284884393492,
       "hit": false,
       "flops_spent": 86184.0,
-      "wall_s": 1.4217938769143075,
+      "wall_s": 150.20169001596514,
       "llm_calls": 4,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 4,
-      "estimate_usd_reserved": 0.0030708
+      "llm_failures": 3,
+      "llm_wall_s": 143.97787145304028,
+      "llm_tokens_in": 2778,
+      "llm_tokens_out": 23363,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2479,16 +2621,20 @@
       "regret": 1.1854201714090777,
       "hit": false,
       "flops_spent": 69768.0,
-      "wall_s": 1.0549997029593214,
+      "wall_s": 137.64101525500882,
       "llm_calls": 4,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 4,
-      "estimate_usd_reserved": 0.0030312
+      "llm_failures": 2,
+      "llm_wall_s": 132.95494048995897,
+      "llm_tokens_in": 2674,
+      "llm_tokens_out": 18400,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2568,16 +2714,20 @@
       "regret": 1.5238228046584936,
       "hit": false,
       "flops_spent": 49248.0,
-      "wall_s": 0.6976417789701372,
+      "wall_s": 134.30942515900824,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 4,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.00224055
+      "llm_failures": 2,
+      "llm_wall_s": 130.46781182382256,
+      "llm_tokens_in": 2612,
+      "llm_tokens_out": 21608,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2657,16 +2807,20 @@
       "regret": 0.6884507728069025,
       "hit": false,
       "flops_spent": 77976.0,
-      "wall_s": 1.281838471069932,
+      "wall_s": 137.60856248810887,
       "llm_calls": 4,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 4,
-      "estimate_usd_reserved": 0.0031314
+      "llm_failures": 2,
+      "llm_wall_s": 131.5975567610003,
+      "llm_tokens_in": 3064,
+      "llm_tokens_out": 19441,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2746,16 +2900,20 @@
       "regret": 1.2954547795928875,
       "hit": false,
       "flops_spent": 49248.0,
-      "wall_s": 0.710997806978412,
+      "wall_s": 79.64938614307903,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 12,
       "llm_wins": 0,
       "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.00223815
+      "llm_wall_s": 74.64094949210994,
+      "llm_tokens_in": 2795,
+      "llm_tokens_out": 12448,
+      "llm_priced": true,
+      "llm_cut": null
     },
     {
       "arm": "al-physics",
@@ -2835,16 +2993,20 @@
       "regret": 2.2377951130974907,
       "hit": false,
       "flops_spent": 49248.0,
-      "wall_s": 0.6295025309082121,
+      "wall_s": 101.77200964605436,
       "llm_calls": 3,
-      "llm_cost_usd": null,
-      "status": "not_run",
-      "stop_reason": "LLM group gated: cost ceiling not confirmed",
-      "llm_proposals": 0,
+      "llm_cost_usd": 0.0,
+      "status": "run",
+      "stop_reason": "converged",
+      "fit_recoveries": 0,
+      "llm_proposals": 8,
       "llm_wins": 0,
-      "llm_failures": 0,
-      "estimate_calls": 3,
-      "estimate_usd_reserved": 0.00224085
+      "llm_failures": 1,
+      "llm_wall_s": 96.81708182988223,
+      "llm_tokens_in": 2733,
+      "llm_tokens_out": 17250,
+      "llm_priced": true,
+      "llm_cut": "calls"
     },
     {
       "arm": "al-physics",
@@ -2864,17 +3026,25 @@
   "summaries": {
     "10": {
       "al": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 10.0,
         "mean_real_evaluations": 10.0,
         "median_regret": 0.8982014937616327,
         "mean_regret": 1.0114804308839893,
+        "penalized_mean_regret": 1.0114804308839893,
+        "worst_case_regret": 2.5046796544207837,
+        "regret_penalty_used": 4.064183135319013,
         "hit_rate": 0.1,
+        "hit_rate_attempted": 0.1,
         "hit_ci": [
           0.0025285785444617848,
           0.4450161170281954
         ],
+        "fit_recoveries": 0,
         "median_flops": 41040.0,
         "median_wall_s": 1.1967000785516575,
         "mean_llm_calls": 0.0,
@@ -2886,17 +3056,25 @@
         }
       },
       "al-physics": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 10.0,
         "mean_real_evaluations": 10.0,
         "median_regret": 2.3910760801892366,
         "mean_regret": 2.288578121456817,
+        "penalized_mean_regret": 2.288578121456817,
+        "worst_case_regret": 4.064183135319013,
+        "regret_penalty_used": 4.064183135319013,
         "hit_rate": 0.0,
+        "hit_rate_attempted": 0.0,
         "hit_ci": [
           0.0,
           0.3084971078187607
         ],
+        "fit_recoveries": 0,
         "median_flops": 41040.0,
         "median_wall_s": 1.5680517644505017,
         "mean_llm_calls": 0.0,
@@ -2908,17 +3086,25 @@
         }
       },
       "fixed-doe": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 10.0,
         "mean_real_evaluations": 10.0,
         "median_regret": 1.9221908472643463,
         "mean_regret": 1.6966725956552693,
+        "penalized_mean_regret": 1.6966725956552693,
+        "worst_case_regret": 2.662940231345658,
+        "regret_penalty_used": 4.064183135319013,
         "hit_rate": 0.1,
+        "hit_rate_attempted": 0.1,
         "hit_ci": [
           0.0025285785444617848,
           0.4450161170281954
         ],
+        "fit_recoveries": 0,
         "median_flops": 41040.0,
         "median_wall_s": 0.015140995499677956,
         "mean_llm_calls": 0.0,
@@ -2930,39 +3116,55 @@
         }
       },
       "llm-al": {
+        "status": "ok",
         "n": 10,
-        "n_run": 0,
-        "median_real_evaluations": null,
-        "mean_real_evaluations": null,
-        "median_regret": null,
-        "mean_regret": null,
-        "hit_rate": null,
+        "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
+        "median_real_evaluations": 10.0,
+        "mean_real_evaluations": 10.0,
+        "median_regret": 0.8982014937616327,
+        "mean_regret": 0.9923787600720402,
+        "penalized_mean_regret": 0.9923787600720402,
+        "worst_case_regret": 2.5046796544207837,
+        "regret_penalty_used": 4.064183135319013,
+        "hit_rate": 0.2,
+        "hit_rate_attempted": 0.2,
         "hit_ci": [
-          NaN,
-          NaN
+          0.02521072632683336,
+          0.5560954623076415
         ],
-        "median_flops": null,
-        "median_wall_s": null,
+        "fit_recoveries": 0,
+        "median_flops": 41040.0,
+        "median_wall_s": 65.18479772598948,
         "mean_llm_calls": 1.4,
         "total_llm_cost_usd": 0.0,
-        "llm_cost_usd_reserved_estimate": 0.0103818,
-        "llm_calls_estimate": 14,
+        "llm_cost_usd_reserved_estimate": null,
+        "llm_calls_estimate": null,
         "status_counts": {
-          "not_run": 10
+          "run": 10
         }
       },
       "mf-bo": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 6.0,
         "mean_real_evaluations": 6.0,
         "median_regret": 0.7253337152532708,
         "mean_regret": 0.8053146411784894,
+        "penalized_mean_regret": 0.8053146411784894,
+        "worst_case_regret": 1.1530734493105115,
+        "regret_penalty_used": 4.064183135319013,
         "hit_rate": 0.0,
+        "hit_rate_attempted": 0.0,
         "hit_ci": [
           0.0,
           0.3084971078187607
         ],
+        "fit_recoveries": 0,
         "median_flops": 40984.0,
         "median_wall_s": 23.97715122299269,
         "mean_llm_calls": 0.0,
@@ -2974,17 +3176,25 @@
         }
       },
       "pure-bo": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 10.0,
         "mean_real_evaluations": 10.0,
         "median_regret": 0.7650025939013858,
         "mean_regret": 0.7693614632582353,
+        "penalized_mean_regret": 0.7693614632582353,
+        "worst_case_regret": 0.980090372885968,
+        "regret_penalty_used": 4.064183135319013,
         "hit_rate": 0.0,
+        "hit_rate_attempted": 0.0,
         "hit_ci": [
           0.0,
           0.3084971078187607
         ],
+        "fit_recoveries": 0,
         "median_flops": 41040.0,
         "median_wall_s": 0.9852682200144045,
         "mean_llm_calls": 0.0,
@@ -2998,17 +3208,25 @@
     },
     "15": {
       "al": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 15.0,
         "mean_real_evaluations": 14.0,
         "median_regret": 0.8829103703284034,
         "mean_regret": 0.9655956290683492,
+        "penalized_mean_regret": 0.9655956290683492,
+        "worst_case_regret": 1.9037323413419927,
+        "regret_penalty_used": 3.3251236062160388,
         "hit_rate": 0.2,
+        "hit_rate_attempted": 0.2,
         "hit_ci": [
           0.02521072632683336,
           0.5560954623076415
         ],
+        "fit_recoveries": 0,
         "median_flops": 61560.0,
         "median_wall_s": 1.242889174958691,
         "mean_llm_calls": 0.0,
@@ -3020,40 +3238,55 @@
         }
       },
       "al-physics": {
+        "status": "ok",
         "n": 10,
-        "n_run": 9,
-        "median_real_evaluations": 12,
-        "mean_real_evaluations": 12.333333333333334,
-        "median_regret": 2.045582339602788,
-        "mean_regret": 2.1160900956157698,
-        "hit_rate": 0.1111111111111111,
+        "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
+        "median_real_evaluations": 12.0,
+        "mean_real_evaluations": 12.3,
+        "median_regret": 2.0844334867925625,
+        "mean_regret": 2.1168095494524266,
+        "penalized_mean_regret": 2.1168095494524266,
+        "worst_case_regret": 3.3251236062160388,
+        "regret_penalty_used": 3.3251236062160388,
+        "hit_rate": 0.1,
+        "hit_rate_attempted": 0.1,
         "hit_ci": [
-          0.002809136746599214,
-          0.48249651491733697
+          0.0025285785444617848,
+          0.4450161170281954
         ],
+        "fit_recoveries": 1,
         "median_flops": 49248.0,
-        "median_wall_s": 1.4350615119328722,
+        "median_wall_s": 1.5427837024908513,
         "mean_llm_calls": 0.0,
         "total_llm_cost_usd": 0.0,
         "llm_cost_usd_reserved_estimate": null,
         "llm_calls_estimate": null,
         "status_counts": {
-          "run": 9,
-          "cell_error": 1
+          "run": 10
         }
       },
       "fixed-doe": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 15.0,
         "mean_real_evaluations": 15.0,
         "median_regret": 1.4500175528665409,
         "mean_regret": 1.4775457430608014,
+        "penalized_mean_regret": 1.4775457430608014,
+        "worst_case_regret": 2.3872170410576814,
+        "regret_penalty_used": 3.3251236062160388,
         "hit_rate": 0.1,
+        "hit_rate_attempted": 0.1,
         "hit_ci": [
           0.0025285785444617848,
           0.4450161170281954
         ],
+        "fit_recoveries": 0,
         "median_flops": 61560.0,
         "median_wall_s": 0.020758132450282574,
         "mean_llm_calls": 0.0,
@@ -3065,39 +3298,55 @@
         }
       },
       "llm-al": {
+        "status": "ok",
         "n": 10,
-        "n_run": 0,
-        "median_real_evaluations": null,
-        "mean_real_evaluations": null,
-        "median_regret": null,
-        "mean_regret": null,
-        "hit_rate": null,
+        "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
+        "median_real_evaluations": 15.0,
+        "mean_real_evaluations": 14.0,
+        "median_regret": 0.7745104397551472,
+        "mean_regret": 0.9095410151205954,
+        "penalized_mean_regret": 0.9095410151205954,
+        "worst_case_regret": 1.9037323413419927,
+        "regret_penalty_used": 3.3251236062160388,
+        "hit_rate": 0.3,
+        "hit_rate_attempted": 0.3,
         "hit_ci": [
-          NaN,
-          NaN
+          0.06673951117773447,
+          0.6524528500599973
         ],
-        "median_flops": null,
-        "median_wall_s": null,
+        "fit_recoveries": 0,
+        "median_flops": 61560.0,
+        "median_wall_s": 115.810961911513,
         "mean_llm_calls": 3.2,
         "total_llm_cost_usd": 0.0,
-        "llm_cost_usd_reserved_estimate": 0.0243063,
-        "llm_calls_estimate": 32,
+        "llm_cost_usd_reserved_estimate": null,
+        "llm_calls_estimate": null,
         "status_counts": {
-          "not_run": 10
+          "run": 10
         }
       },
       "mf-bo": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 10.0,
         "mean_real_evaluations": 10.0,
         "median_regret": 0.559377858173491,
         "mean_regret": 0.5793711100285577,
+        "penalized_mean_regret": 0.5793711100285577,
+        "worst_case_regret": 0.7534056455073141,
+        "regret_penalty_used": 3.3251236062160388,
         "hit_rate": 0.4,
+        "hit_rate_attempted": 0.4,
         "hit_ci": [
           0.12155225811982719,
           0.7376219233930549
         ],
+        "fit_recoveries": 0,
         "median_flops": 61496.0,
         "median_wall_s": 22.063449555484112,
         "mean_llm_calls": 0.0,
@@ -3109,17 +3358,25 @@
         }
       },
       "pure-bo": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 15.0,
         "mean_real_evaluations": 15.0,
         "median_regret": 0.5335208962948172,
         "mean_regret": 0.5735960568286032,
+        "penalized_mean_regret": 0.5735960568286032,
+        "worst_case_regret": 0.8093671804427345,
+        "regret_penalty_used": 3.3251236062160388,
         "hit_rate": 0.5,
+        "hit_rate_attempted": 0.5,
         "hit_ci": [
           0.18708602844739855,
           0.8129139715526015
         ],
+        "fit_recoveries": 0,
         "median_flops": 61560.0,
         "median_wall_s": 1.2570098579744808,
         "mean_llm_calls": 0.0,
@@ -3133,17 +3390,25 @@
     },
     "30": {
       "al": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 18.0,
         "mean_real_evaluations": 16.9,
         "median_regret": 1.2404374755009826,
         "mean_regret": 1.214486799128838,
+        "penalized_mean_regret": 1.214486799128838,
+        "worst_case_regret": 2.2377951130974907,
+        "regret_penalty_used": 4.121522858702178,
         "hit_rate": 0.0,
+        "hit_rate_attempted": 0.0,
         "hit_ci": [
           0.0,
           0.3084971078187607
         ],
+        "fit_recoveries": 0,
         "median_flops": 73872.0,
         "median_wall_s": 1.0164186629699543,
         "mean_llm_calls": 0.0,
@@ -3155,17 +3420,25 @@
         }
       },
       "al-physics": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 12.0,
         "mean_real_evaluations": 14.3,
         "median_regret": 2.382965531133948,
         "mean_regret": 2.513949726754839,
+        "penalized_mean_regret": 2.513949726754839,
+        "worst_case_regret": 4.121522858702178,
+        "regret_penalty_used": 4.121522858702178,
         "hit_rate": 0.0,
+        "hit_rate_attempted": 0.0,
         "hit_ci": [
           0.0,
           0.3084971078187607
         ],
+        "fit_recoveries": 0,
         "median_flops": 49248.0,
         "median_wall_s": 1.1871575824334286,
         "mean_llm_calls": 0.0,
@@ -3177,17 +3450,25 @@
         }
       },
       "fixed-doe": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 30.0,
         "mean_real_evaluations": 30.0,
         "median_regret": 0.9190378875755698,
         "mean_regret": 1.02060085172007,
+        "penalized_mean_regret": 1.02060085172007,
+        "worst_case_regret": 1.829162765435001,
+        "regret_penalty_used": 4.121522858702178,
         "hit_rate": 0.1,
+        "hit_rate_attempted": 0.1,
         "hit_ci": [
           0.0025285785444617848,
           0.4450161170281954
         ],
+        "fit_recoveries": 0,
         "median_flops": 123120.0,
         "median_wall_s": 0.027723973500542343,
         "mean_llm_calls": 0.0,
@@ -3199,39 +3480,55 @@
         }
       },
       "llm-al": {
+        "status": "ok",
         "n": 10,
-        "n_run": 0,
-        "median_real_evaluations": null,
-        "mean_real_evaluations": null,
-        "median_regret": null,
-        "mean_regret": null,
-        "hit_rate": null,
+        "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
+        "median_real_evaluations": 18.0,
+        "mean_real_evaluations": 16.9,
+        "median_regret": 1.2404374755009826,
+        "mean_regret": 1.214486799128838,
+        "penalized_mean_regret": 1.214486799128838,
+        "worst_case_regret": 2.2377951130974907,
+        "regret_penalty_used": 4.121522858702178,
+        "hit_rate": 0.0,
+        "hit_rate_attempted": 0.0,
         "hit_ci": [
-          NaN,
-          NaN
+          0.0,
+          0.3084971078187607
         ],
-        "median_flops": null,
-        "median_wall_s": null,
+        "fit_recoveries": 0,
+        "median_flops": 73872.0,
+        "median_wall_s": 135.95899382355856,
         "mean_llm_calls": 3.6,
         "total_llm_cost_usd": 0.0,
-        "llm_cost_usd_reserved_estimate": 0.027442949999999997,
-        "llm_calls_estimate": 36,
+        "llm_cost_usd_reserved_estimate": null,
+        "llm_calls_estimate": null,
         "status_counts": {
-          "not_run": 10
+          "run": 10
         }
       },
       "mf-bo": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 16.0,
         "mean_real_evaluations": 16.0,
         "median_regret": 0.5108971372066833,
         "mean_regret": 0.5244754909571043,
+        "penalized_mean_regret": 0.5244754909571043,
+        "worst_case_regret": 0.7226468566973381,
+        "regret_penalty_used": 4.121522858702178,
         "hit_rate": 0.5,
+        "hit_rate_attempted": 0.5,
         "hit_ci": [
           0.18708602844739855,
           0.8129139715526015
         ],
+        "fit_recoveries": 0,
         "median_flops": 100896.0,
         "median_wall_s": 39.592339824012015,
         "mean_llm_calls": 0.0,
@@ -3243,17 +3540,25 @@
         }
       },
       "pure-bo": {
+        "status": "ok",
         "n": 10,
         "n_run": 10,
+        "n_attempted": 10,
+        "completion_rate": 1.0,
         "median_real_evaluations": 30.0,
         "mean_real_evaluations": 30.0,
         "median_regret": 0.4555997729679859,
         "mean_regret": 0.4492696466144935,
+        "penalized_mean_regret": 0.4492696466144935,
+        "worst_case_regret": 0.621507306661158,
+        "regret_penalty_used": 4.121522858702178,
         "hit_rate": 0.8,
+        "hit_rate_attempted": 0.8,
         "hit_ci": [
           0.4439045376923585,
           0.9747892736731666
         ],
+        "fit_recoveries": 0,
         "median_flops": 123120.0,
         "median_wall_s": 2.616796995513141,
         "mean_llm_calls": 0.0,
@@ -3275,6 +3580,7 @@
         "budget": 10,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.0,
         "mean_diff": 0.0,
         "ci_median_diff": [
@@ -3282,6 +3588,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3295,18 +3602,20 @@
         "primary": true,
         "budget": 10,
         "metric": "real_evaluations",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": 0.0,
+        "mean_diff": 0.0,
         "ci_median_diff": [
-          NaN,
-          NaN
+          0.0,
+          0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
-          "treatment_only": 0,
+          "treatment_only": 1,
           "baseline_only": 0
         }
       },
@@ -3317,6 +3626,7 @@
         "budget": 10,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": 4.0,
         "mean_diff": 0.8,
         "ci_median_diff": [
@@ -3324,6 +3634,7 @@
           4.0
         ],
         "p_raw": 0.3125,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3338,6 +3649,7 @@
         "budget": 10,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.0,
         "mean_diff": 0.0,
         "ci_median_diff": [
@@ -3345,6 +3657,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3358,18 +3671,20 @@
         "primary": false,
         "budget": 10,
         "metric": "real_evaluations",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": 0.0,
+        "mean_diff": 0.0,
         "ci_median_diff": [
-          NaN,
-          NaN
+          0.0,
+          0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
-          "treatment_only": 0,
+          "treatment_only": 2,
           "baseline_only": 0
         }
       },
@@ -3380,6 +3695,7 @@
         "budget": 10,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.0,
         "mean_diff": 0.0,
         "ci_median_diff": [
@@ -3387,6 +3703,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3401,6 +3718,7 @@
         "budget": 10,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": -1.5117009375751138,
         "mean_diff": -1.2770976905728275,
         "ci_median_diff": [
@@ -3408,6 +3726,7 @@
           -0.5480725258573216
         ],
         "p_raw": 0.994140625,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3421,18 +3740,20 @@
         "primary": true,
         "budget": 10,
         "metric": "regret",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": 0.0,
+        "mean_diff": 0.019101670811949134,
         "ci_median_diff": [
-          NaN,
-          NaN
+          0.0,
+          0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
-          "treatment_only": 0,
+          "treatment_only": 1,
           "baseline_only": 0
         }
       },
@@ -3443,6 +3764,7 @@
         "budget": 10,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.022674282885901675,
         "mean_diff": -0.03595317792025412,
         "ci_median_diff": [
@@ -3450,6 +3772,7 @@
           0.17080147101995635
         ],
         "p_raw": 0.544921875,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3464,6 +3787,7 @@
         "budget": 10,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": -0.043100063793218624,
         "mean_diff": -0.24211896762575408,
         "ci_median_diff": [
@@ -3471,6 +3795,7 @@
           0.01902381699437683
         ],
         "p_raw": 0.9453125,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3484,18 +3809,20 @@
         "primary": false,
         "budget": 10,
         "metric": "regret",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": -0.043100063793218624,
+        "mean_diff": -0.22301729681380494,
         "ci_median_diff": [
-          NaN,
-          NaN
+          -0.22643084152878146,
+          0.05980949593399032
         ],
-        "p_raw": 1.0,
+        "p_raw": 0.849609375,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
-          "treatment_only": 0,
+          "treatment_only": 2,
           "baseline_only": 0
         }
       },
@@ -3506,6 +3833,7 @@
         "budget": 10,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": 1.0588687847856022,
         "mean_diff": 0.927311132397034,
         "ci_median_diff": [
@@ -3513,6 +3841,7 @@
           1.5845072436951568
         ],
         "p_raw": 0.005859375,
+        "pairs_dropped": 0,
         "p_holm": 0.03515625,
         "reject": true,
         "hit_sign_count": {
@@ -3526,14 +3855,16 @@
         "primary": true,
         "budget": 15,
         "metric": "real_evaluations",
-        "n": 9,
-        "median_diff": -2,
-        "mean_diff": -1.5555555555555556,
+        "n": 10,
+        "status": "ok",
+        "median_diff": -2.5,
+        "mean_diff": -1.7,
         "ci_median_diff": [
           -3.0,
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3547,18 +3878,20 @@
         "primary": true,
         "budget": 15,
         "metric": "real_evaluations",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": 0.0,
+        "mean_diff": 0.0,
         "ci_median_diff": [
-          NaN,
-          NaN
+          0.0,
+          0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
-          "treatment_only": 0,
+          "treatment_only": 1,
           "baseline_only": 0
         }
       },
@@ -3569,6 +3902,7 @@
         "budget": 15,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": 5.0,
         "mean_diff": 2.0,
         "ci_median_diff": [
@@ -3576,6 +3910,7 @@
           5.0
         ],
         "p_raw": 0.1611328125,
+        "pairs_dropped": 0,
         "p_holm": 0.966796875,
         "reject": false,
         "hit_sign_count": {
@@ -3590,6 +3925,7 @@
         "budget": 15,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.0,
         "mean_diff": -0.4,
         "ci_median_diff": [
@@ -3597,6 +3933,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3610,19 +3947,21 @@
         "primary": false,
         "budget": 15,
         "metric": "real_evaluations",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": 0.0,
+        "mean_diff": -0.4,
         "ci_median_diff": [
-          NaN,
-          NaN
+          -1.5,
+          0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
-          "treatment_only": 0,
-          "baseline_only": 0
+          "treatment_only": 1,
+          "baseline_only": 3
         }
       },
       {
@@ -3632,6 +3971,7 @@
         "budget": 15,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.0,
         "mean_diff": 0.0,
         "ci_median_diff": [
@@ -3639,6 +3979,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3652,14 +3993,16 @@
         "primary": true,
         "budget": 15,
         "metric": "regret",
-        "n": 9,
-        "median_diff": -1.1448386463528664,
-        "mean_diff": -1.1126654194599217,
+        "n": 10,
+        "status": "ok",
+        "median_diff": -1.3214945375271725,
+        "mean_diff": -1.1512139203840774,
         "ci_median_diff": [
-          -2.256212512658692,
+          -2.1859510423117285,
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3673,18 +4016,20 @@
         "primary": true,
         "budget": 15,
         "metric": "regret",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": 0.0,
+        "mean_diff": 0.056054613947753754,
         "ci_median_diff": [
-          NaN,
-          NaN
+          0.0,
+          0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
-          "treatment_only": 0,
+          "treatment_only": 1,
           "baseline_only": 0
         }
       },
@@ -3695,6 +4040,7 @@
         "budget": 15,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.03465461452958607,
         "mean_diff": -0.005775053199954527,
         "ci_median_diff": [
@@ -3702,6 +4048,7 @@
           0.06768592354472958
         ],
         "p_raw": 0.41015625,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3716,6 +4063,7 @@
         "budget": 15,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": -0.23167152332231922,
         "mean_diff": -0.3919995722397459,
         "ci_median_diff": [
@@ -3723,6 +4071,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3736,19 +4085,21 @@
         "primary": false,
         "budget": 15,
         "metric": "regret",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": -0.08881500838475631,
+        "mean_diff": -0.33594495829199217,
         "ci_median_diff": [
-          NaN,
-          NaN
+          -0.7155382378976753,
+          0.0
         ],
-        "p_raw": 1.0,
+        "p_raw": 0.9765625,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
-          "treatment_only": 0,
-          "baseline_only": 0
+          "treatment_only": 1,
+          "baseline_only": 3
         }
       },
       {
@@ -3758,6 +4109,7 @@
         "budget": 15,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.8260260815528966,
         "mean_diff": 0.9039496862321983,
         "ci_median_diff": [
@@ -3765,6 +4117,7 @@
           1.3230289586015545
         ],
         "p_raw": 0.001953125,
+        "pairs_dropped": 0,
         "p_holm": 0.01171875,
         "reject": true,
         "hit_sign_count": {
@@ -3779,6 +4132,7 @@
         "budget": 30,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": -2.0,
         "mean_diff": -3.4,
         "ci_median_diff": [
@@ -3786,6 +4140,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3799,14 +4154,16 @@
         "primary": true,
         "budget": 30,
         "metric": "real_evaluations",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": 0.0,
+        "mean_diff": 0.0,
         "ci_median_diff": [
-          NaN,
-          NaN
+          0.0,
+          0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3821,6 +4178,7 @@
         "budget": 30,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": -14.0,
         "mean_diff": -5.6,
         "ci_median_diff": [
@@ -3828,6 +4186,7 @@
           14.0
         ],
         "p_raw": 0.8837890625,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3842,6 +4201,7 @@
         "budget": 30,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": -12.0,
         "mean_diff": -13.1,
         "ci_median_diff": [
@@ -3849,6 +4209,7 @@
           -9.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3862,19 +4223,21 @@
         "primary": false,
         "budget": 30,
         "metric": "real_evaluations",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": -12.0,
+        "mean_diff": -13.1,
         "ci_median_diff": [
-          NaN,
-          NaN
+          -18.0,
+          -9.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
           "treatment_only": 0,
-          "baseline_only": 0
+          "baseline_only": 8
         }
       },
       {
@@ -3884,6 +4247,7 @@
         "budget": 30,
         "metric": "real_evaluations",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.0,
         "mean_diff": 0.0,
         "ci_median_diff": [
@@ -3891,6 +4255,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3905,6 +4270,7 @@
         "budget": 30,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": -1.2765461683846127,
         "mean_diff": -1.2994629276260015,
         "ci_median_diff": [
@@ -3912,6 +4278,7 @@
           0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3925,14 +4292,16 @@
         "primary": true,
         "budget": 30,
         "metric": "regret",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": 0.0,
+        "mean_diff": 0.0,
         "ci_median_diff": [
-          NaN,
-          NaN
+          0.0,
+          0.0
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3947,6 +4316,7 @@
         "budget": 30,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": -0.059300575922890175,
         "mean_diff": -0.07520584434261082,
         "ci_median_diff": [
@@ -3954,6 +4324,7 @@
           0.0029866546174162067
         ],
         "p_raw": 0.9755859375,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3968,6 +4339,7 @@
         "budget": 30,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": -0.8585686920811213,
         "mean_diff": -0.7652171525143444,
         "ci_median_diff": [
@@ -3975,6 +4347,7 @@
           -0.34994489744661905
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
@@ -3988,19 +4361,21 @@
         "primary": false,
         "budget": 30,
         "metric": "regret",
-        "n": 0,
-        "median_diff": NaN,
-        "mean_diff": NaN,
+        "n": 10,
+        "status": "ok",
+        "median_diff": -0.8585686920811213,
+        "mean_diff": -0.7652171525143444,
         "ci_median_diff": [
-          NaN,
-          NaN
+          -0.9931055320516862,
+          -0.34994489744661905
         ],
         "p_raw": 1.0,
+        "pairs_dropped": 0,
         "p_holm": 1.0,
         "reject": false,
         "hit_sign_count": {
           "treatment_only": 0,
-          "baseline_only": 0
+          "baseline_only": 8
         }
       },
       {
@@ -4010,6 +4385,7 @@
         "budget": 30,
         "metric": "regret",
         "n": 10,
+        "status": "ok",
         "median_diff": 0.41950452185278664,
         "mean_diff": 0.5713312051055766,
         "ci_median_diff": [
@@ -4017,6 +4393,7 @@
           1.0019272183470775
         ],
         "p_raw": 0.0009765625,
+        "pairs_dropped": 0,
         "p_holm": 0.005859375,
         "reject": true,
         "hit_sign_count": {
@@ -4028,27 +4405,39 @@
     "alpha": 0.05
   },
   "llm_gate": {
-    "state": "NOT RUN \u2014 awaiting user cost-ceiling confirmation.",
-    "message": "The acceptance names it: the LLM group runs only after the user confirms the ceiling. The proposed ceiling is 130 calls / 1.5 USD (10 seeds x 3 budgets x <=4 stall-triggered calls = 120 scheduled worst case, +10 headroom; worst-case reservation per call ~0.0085 USD at the pinned peak prices gives < $1.05, the ceiling rounds up with margin). Until it is confirmed, llm-al is recorded not_run with a worst-case reservation estimate built from every scheduled call's exact prompt, and H1 is reported as not tested."
+    "state": "LIVE \u2014 the LLM arm ran under the user-confirmed ceiling.",
+    "message": "The llm-al arm made live provider calls under the Ledger hard stop (Ledger: benchmarks/e14_llm.py Ledger); the tables carry settled usage, not estimates."
   },
-  "llm_estimate": {
-    "calls": 82,
-    "usd_reserved_total": 0.06213105,
-    "usd_reserved_max_single": 0.00082305,
-    "wire_chars_mean": 1728.841463414634,
-    "price_usd_per_mtok": {
-      "cache_hit": 0.006,
-      "cache_miss": 0.3,
-      "output": 1.2
-    },
-    "price_source": "https://api-docs.deepseek.com/quick_start/pricing, read 2026-11-28"
+  "llm_estimate": null,
+  "llm_accounting": {
+    "provider_model": "qwen3.8-flash-next",
+    "provider_kind": "openai_compat",
+    "shadow_model": "deepseek-flash",
+    "reply_tokens": 6000,
+    "ledger_path": "benchmarks/results/e15/llm_ledger.jsonl",
+    "cassette_dir": "benchmarks/results/e15/cassettes",
+    "hook_calls": 82,
+    "ledger_calls_settled": 100,
+    "proposals": 192,
+    "wins": 2,
+    "failures": 34,
+    "tokens_in": 70309,
+    "tokens_out": 466758,
+    "llm_wall_s": 2939.8,
+    "max_calls": 130,
+    "max_usd": 1.5,
+    "usd_settled": 0.0,
+    "usd_reserved_settled": 0.0,
+    "unsettled_reservations": 0,
+    "unsettled_usd": 0.0,
+    "shadow_usd_pinned_upper": 0.5812
   },
-  "verdict": "At budget 10 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict. At budget 15 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict. At budget 30 the LLM arm did not run, so H1 is **not tested** \u2014 no estimate is a verdict. Per the pre-registered decision rule the research question is answered by this llm-al vs al row on the primary endpoint per budget; the null (H0) stands wherever a test fails to reject. Ablation rows: al-physics vs al isolates the physics features, mf-bo vs pure-bo isolates multi-fidelity.",
+  "verdict": "At budget 10: llm-al vs al does not reject (Holm p 1.0000) \u2014 a **tie reported in full**, exactly the negative result the protocol promises to keep. At budget 15: llm-al vs al does not reject (Holm p 1.0000) \u2014 a **tie reported in full**, exactly the negative result the protocol promises to keep. At budget 30: llm-al vs al does not reject (Holm p 1.0000) \u2014 a **tie reported in full**, exactly the negative result the protocol promises to keep. Per the pre-registered decision rule the research question is answered by this llm-al vs al row on the primary endpoint per budget; the null (H0) stands wherever a test fails to reject. Ablation rows: al-physics vs al isolates the physics features, mf-bo vs pure-bo isolates multi-fidelity.",
   "environment": {
     "python": "3.13.18",
     "numpy": "2.5.5",
     "scipy": "1.18.1",
-    "revision": "7a10552",
-    "total_seconds": 1093.0
+    "revision": "8f69615",
+    "total_seconds": 0.0
   }
 }

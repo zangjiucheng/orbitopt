@@ -17,6 +17,7 @@ stops when one of three explicit criteria fires. The package needs `numpy` and
 | `DecisionRecord` | One auto-selected experiment: the point, the rung, EI, EIG, the score and its terms, the incumbent and posterior state after the purchase, and one sentence of rationale. |
 | `run_autonomous` | The loop: fit, score `(EI + info_weight × sqrt(EIG)) / cost^cost_power`, buy, record, and ask the policy whether to continue. Returns an `AutonomousCampaign` — the full decision trail, the stop that ended it, and a top-rung observation as recommendation. |
 | `selection_study` | The acceptance table: fixed DoE, pure BO and the campaign per seed at one shared top-rung evaluation count and flop budget, scored by regret against the case's truth. |
+| `AutonomousCampaign.surrogate_events` | One `SurrogateFitEvent` per fit that refused, each naming the step, what was asked for, how conditioned its data was, and what was fitted instead. Empty whenever the surrogate behaved. |
 
 ## How a decision is made
 
@@ -56,6 +57,24 @@ measured value of that hook is E15-08's open question, not its premise, and the
 scorer above is what a proposal would have to beat — the decision records are the
 baseline an LLM suggestion gets compared against, so a follow-up can add the hook
 without rewriting the accounting.
+
+## When a fit refuses
+
+A GP fit can fail: on a design whose points cluster, the RBF marginal likelihood
+has no finite optimum and `fit` raises `SurrogateFitError`. A campaign that stops
+there has lost a recommendation it could still have made, and — worse for a
+benchmark — a campaign that stops there and is dropped from the averages makes the
+arm look better for the seeds it failed on. So `run_autonomous` takes
+`fit_recovery`: `RECOVERY_RAISE` propagates the error to the caller, and the
+default `RECOVERY_FALLBACK` fits the regularized GP described in
+[Surrogates](surrogates.md) in its place and carries on. The substitution is
+never silent: it lands in `campaign.surrogate_events`, in `to_dict()`, and in the
+rendered campaign. Recovery is per fit, not sticky — the campaign asks the primary
+surrogate again at the next acquisition, which is why the record counts refusals
+rather than declaring a model changed — and the acquisition scores the fallback by
+its own uncertainty, which is wide away from the data. E15-10 runs with the default
+and reports, per arm and budget, how many cells completed, what the regret was
+conditional on completing, and how many of those fits had to be substituted.
 
 ## The equal-real-evaluation comparison
 
