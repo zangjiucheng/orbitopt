@@ -2,7 +2,7 @@
 
 40 Latin-hypercube points per case per seed in the window each feature set was derived over (fraction 0.25 of the distance from each contract's canonical inputs to its declared bounds), split 75%/25% into a training pool and an untouched test set, 5-fold cross-validation inside the pool only, 3 seeds per case. Both arms are the same rows: the raw arm is fitted in the contract's own inputs, the physics arm in the features registered for that output in `orbitopt.science.physics_features`, its target inverted back to the contract's unit before scoring. The 5 models are the default roster of `orbitopt.science.surrogates.default_models()`.
 
-Every difference is `physics - raw`, so a negative median means the physics arm was better. The p-values are two-sided Wilcoxon signed-rank tests over the pooled paired differences of all 5 models: per-fold for the cross-validated RMSE, per held-out point for the out-of-fold absolute error. *Violations* counts the probes across every model and seed whose residual exceeded the constraint's tolerance, and *unexplained* the subset the model's own 95 % interval did not span — a model that admits it is unsure where the physics is broken is a different failure from one that asserts it. Python 3.13.18, numpy 2.5.5, scipy 1.18.1, orbitopt from git c24bf14, seed base 20261129, total 206 s.
+Every difference is `physics - raw`, so a negative median means the physics arm was better. The p-values are two-sided Wilcoxon signed-rank tests over the pooled paired differences of all 5 models: per-fold for the cross-validated RMSE, per held-out point for the out-of-fold absolute error. *Violations* counts the probes across every model and seed whose residual exceeded the constraint's tolerance, and *unexplained* the subset the model's own 95 % interval did not span — a model that admits it is unsure where the physics is broken is a different failure from one that asserts it. Python 3.13.18, numpy 2.5.5, scipy 1.18.1, orbitopt from git 48920d4, seed base 20261129, total 336 s.
 
 ## The four cases at a glance
 
@@ -34,25 +34,27 @@ Notes on this set: modelled on the left-wall flux rather than the contract's fir
 
 #### Accuracy, paired
 
-Pooled over 75 fold pairs: median difference (physics − raw) -57.94 W/m^2, Wilcoxon p = 5.280e-14 → better. Pooled over 450 out-of-fold points: median absolute-error difference -38.18 W/m^2, p = 4.650e-75 → better. The physics arm won 75 of 75 fold pairs on RMSE.
+Headline (E15C-06): over 15 paired runs — the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment — the grouped tests count runs, the pooled Wilcoxon counts their folds and points — the mean fold-RMSE difference (physics − raw) is -72.66 W/m^2 [-82.95, -62.63] (bootstrap over runs), sign-flip p = 1.000e-04 → better. Per-point version over the same runs: mean -56.63 W/m^2 [-64.45, -49.13], p = 1.000e-04 → better.
+
+For continuity with E15-04: pooled over 75 fold pairs the median difference (physics − raw) is -57.94 W/m^2, Wilcoxon p = 5.280e-14; pooled over 450 out-of-fold points the median absolute-error difference is -38.18 W/m^2, p = 4.650e-75. These pooled p-values treat every fold and point as independent and are reported as descriptive only — the grouped test above is the one to quote. The physics arm won 75 of 75 fold pairs on RMSE.
 
 | model | seed | CV RMSE raw | CV RMSE physics | fold Δ | fold p | OOF \|err\| Δ | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261129 | 84.92 | 0.08497 | -96.65 | 0.0625 | -40.08 | 1.863e-09 | 21.53 | 9.596e-04 | 2.768 | 2.67 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261129 | 121.6 | 16.21 | -60.17 | 0.0625 | -19.48 | 4.657e-08 | 33.49 | 0.5828 | 3.242 | 2.12 |
-| poly-ols(degree=2) | 20261129 | 90.14 | 4.055e-11 | -100.3 | 0.0625 | -39.71 | 1.863e-09 | 56.26 | 2.878e-11 | 0.01034 | 0.008028 |
-| poly-ridge(degree=3, ridge=0.001) | 20261129 | 100.1 | 6.3 | -53.69 | 0.0625 | -48.7 | 1.863e-09 | 75.05 | 1.893 | 0.0184 | 0.01117 |
-| poly-lasso(degree=3, lasso=0.01) | 20261129 | 61.95 | 0.01754 | -62.01 | 0.0625 | -43.27 | 1.863e-09 | 50.39 | 0.009059 | 8.364 | 0.1773 |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261130 | 58.15 | 0.01814 | -50.83 | 0.0625 | -26.96 | 1.863e-09 | 22.51 | 0.01868 | 5.005 | 3.177 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261130 | 91.9 | 7.496 | -55.53 | 0.0625 | -52.78 | 1.863e-09 | 34.27 | 2.114 | 6.707 | 4.098 |
-| poly-ols(degree=2) | 20261130 | 117.6 | 4.444e-11 | -113.2 | 0.0625 | -64.66 | 1.863e-09 | 26.92 | 3.025e-11 | 0.013 | 0.009737 |
-| poly-ridge(degree=3, ridge=0.001) | 20261130 | 116.9 | 5.151 | -87.04 | 0.0625 | -36.77 | 3.725e-09 | 38.04 | 6.187 | 0.02641 | 0.01188 |
-| poly-lasso(degree=3, lasso=0.01) | 20261130 | 60.15 | 0.01474 | -57.94 | 0.0625 | -40.54 | 1.863e-09 | 21.31 | 0.01347 | 17.99 | 0.1992 |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261131 | 42.97 | 0.2356 | -23 | 0.0625 | -18.97 | 1.863e-09 | 34.85 | 9.891e-04 | 7.389 | 3.955 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261131 | 98 | 22.74 | -62.45 | 0.0625 | -26.23 | 5.588e-09 | 32.57 | 0.492 | 5.508 | 3.281 |
-| poly-ols(degree=2) | 20261131 | 48.18 | 4.511e-11 | -48.24 | 0.0625 | -37.24 | 1.863e-09 | 73.82 | 6.142e-11 | 0.01031 | 0.00816 |
-| poly-ridge(degree=3, ridge=0.001) | 20261131 | 108.7 | 13.3 | -96.55 | 0.0625 | -52.91 | 3.539e-08 | 88.74 | 2.283 | 0.01743 | 0.007558 |
-| poly-lasso(degree=3, lasso=0.01) | 20261131 | 51.92 | 0.01542 | -52.78 | 0.0625 | -35.05 | 1.863e-09 | 66.06 | 0.01218 | 9.365 | 0.06392 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261129 | 84.92 | 0.08497 | -96.65 | 0.0625 | -40.08 | 1.863e-09 | 21.53 | 9.596e-04 | 4.727 | 4.584 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261129 | 121.6 | 16.21 | -60.17 | 0.0625 | -19.48 | 4.657e-08 | 33.49 | 0.5828 | 6.821 | 7.08 |
+| poly-ols(degree=2) | 20261129 | 90.14 | 4.055e-11 | -100.3 | 0.0625 | -39.71 | 1.863e-09 | 56.26 | 2.878e-11 | 0.07348 | 0.01178 |
+| poly-ridge(degree=3, ridge=0.001) | 20261129 | 100.1 | 6.3 | -53.69 | 0.0625 | -48.7 | 1.863e-09 | 75.05 | 1.893 | 0.02601 | 0.009867 |
+| poly-lasso(degree=3, lasso=0.01) | 20261129 | 61.95 | 0.01754 | -62.01 | 0.0625 | -43.27 | 1.863e-09 | 50.39 | 0.009059 | 20.85 | 0.4132 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261130 | 58.15 | 0.01814 | -50.83 | 0.0625 | -26.96 | 1.863e-09 | 22.51 | 0.01868 | 10.98 | 4.898 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261130 | 91.9 | 7.496 | -55.53 | 0.0625 | -52.78 | 1.863e-09 | 34.27 | 2.114 | 8.297 | 4.511 |
+| poly-ols(degree=2) | 20261130 | 117.6 | 4.444e-11 | -113.2 | 0.0625 | -64.66 | 1.863e-09 | 26.92 | 3.025e-11 | 0.04869 | 0.01316 |
+| poly-ridge(degree=3, ridge=0.001) | 20261130 | 116.9 | 5.151 | -87.04 | 0.0625 | -36.77 | 3.725e-09 | 38.04 | 6.187 | 0.03335 | 0.009225 |
+| poly-lasso(degree=3, lasso=0.01) | 20261130 | 60.15 | 0.01474 | -57.94 | 0.0625 | -40.54 | 1.863e-09 | 21.31 | 0.01347 | 22.63 | 0.1213 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261131 | 42.97 | 0.2356 | -23 | 0.0625 | -18.97 | 1.863e-09 | 34.85 | 9.891e-04 | 8.89 | 6.138 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261131 | 98 | 22.74 | -62.45 | 0.0625 | -26.23 | 5.588e-09 | 32.57 | 0.492 | 9.427 | 6.713 |
+| poly-ols(degree=2) | 20261131 | 48.18 | 4.511e-11 | -48.24 | 0.0625 | -37.24 | 1.863e-09 | 73.82 | 6.142e-11 | 0.0264 | 0.02158 |
+| poly-ridge(degree=3, ridge=0.001) | 20261131 | 108.7 | 13.3 | -96.55 | 0.0625 | -52.91 | 3.539e-08 | 88.74 | 2.283 | 0.01774 | 0.006013 |
+| poly-lasso(degree=3, lasso=0.01) | 20261131 | 51.92 | 0.01542 | -52.78 | 0.0625 | -35.05 | 1.863e-09 | 66.06 | 0.01218 | 17.97 | 0.3706 |
 
 #### Physical consistency of the predictions
 
@@ -93,25 +95,27 @@ Notes on this set: the window's b range straddles pi, so the integral is not mon
 
 #### Accuracy, paired
 
-Pooled over 75 fold pairs: median difference (physics − raw) -0.1064 1, Wilcoxon p = 5.280e-14 → better. Pooled over 450 out-of-fold points: median absolute-error difference -0.04747 1, p = 5.529e-75 → better. The physics arm won 75 of 75 fold pairs on RMSE.
+Headline (E15C-06): over 15 paired runs — the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment — the grouped tests count runs, the pooled Wilcoxon counts their folds and points — the mean fold-RMSE difference (physics − raw) is -0.1146 1 [-0.1547, -0.07474] (bootstrap over runs), sign-flip p = 1.000e-04 → better. Per-point version over the same runs: mean -0.08718 1 [-0.117, -0.05687], p = 1.000e-04 → better.
+
+For continuity with E15-04: pooled over 75 fold pairs the median difference (physics − raw) is -0.1064 1, Wilcoxon p = 5.280e-14; pooled over 450 out-of-fold points the median absolute-error difference is -0.04747 1, p = 5.529e-75. These pooled p-values treat every fold and point as independent and are reported as descriptive only — the grouped test above is the one to quote. The physics arm won 75 of 75 fold pairs on RMSE.
 
 | model | seed | CV RMSE raw | CV RMSE physics | fold Δ | fold p | OOF \|err\| Δ | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261132 | 0.01894 | 1.803e-05 | -0.005365 | 0.0625 | -0.004836 | 1.863e-09 | 0.008034 | 1.779e-06 | 2.099 | 1.863 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261132 | 0.06967 | 0.00424 | -0.02315 | 0.0625 | -0.0183 | 1.863e-08 | 0.08236 | 0.003123 | 3.198 | 2.312 |
-| poly-ols(degree=2) | 20261132 | 0.1181 | 4.287e-09 | -0.1044 | 0.0625 | -0.05906 | 1.863e-09 | 0.1526 | 3.471e-09 | 0.006986 | 0.007505 |
-| poly-ridge(degree=3, ridge=0.001) | 20261132 | 0.2566 | 0.006022 | -0.1711 | 0.0625 | -0.09969 | 1.863e-09 | 0.2216 | 0.01119 | 0.006827 | 0.006749 |
-| poly-lasso(degree=3, lasso=0.01) | 20261132 | 0.1619 | 0.01136 | -0.1372 | 0.0625 | -0.1098 | 5.588e-09 | 0.1792 | 0.01233 | 0.08677 | 0.006237 |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261133 | 0.006864 | 6.530e-05 | -0.003612 | 0.0625 | -0.002942 | 1.863e-09 | 0.002175 | 2.351e-06 | 3.172 | 3.94 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261133 | 0.04139 | 0.00501 | -0.03893 | 0.0625 | -0.01925 | 3.725e-09 | 0.03891 | 4.909e-04 | 10.55 | 4.746 |
-| poly-ols(degree=2) | 20261133 | 0.1347 | 2.860e-09 | -0.121 | 0.0625 | -0.08858 | 1.863e-09 | 0.1582 | 4.977e-09 | 0.008752 | 0.008961 |
-| poly-ridge(degree=3, ridge=0.001) | 20261133 | 0.241 | 0.006942 | -0.2334 | 0.0625 | -0.07764 | 1.863e-09 | 0.2584 | 0.002988 | 0.01012 | 0.005126 |
-| poly-lasso(degree=3, lasso=0.01) | 20261133 | 0.1779 | 0.01067 | -0.1408 | 0.0625 | -0.141 | 1.863e-09 | 0.1862 | 0.009664 | 0.1362 | 0.008597 |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261134 | 0.01709 | 3.484e-05 | -0.01714 | 0.0625 | -0.004222 | 3.725e-09 | 0.003473 | 1.012e-05 | 3.628 | 2.659 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261134 | 0.05844 | 0.001418 | -0.04771 | 0.0625 | -0.01657 | 1.863e-09 | 0.04241 | 0.00155 | 3.455 | 3.251 |
-| poly-ols(degree=2) | 20261134 | 0.1226 | 1.895e-09 | -0.1104 | 0.0625 | -0.06117 | 1.863e-09 | 0.09339 | 7.414e-09 | 0.01354 | 0.009446 |
-| poly-ridge(degree=3, ridge=0.001) | 20261134 | 0.2582 | 0.005498 | -0.1697 | 0.0625 | -0.091 | 3.725e-09 | 0.1341 | 0.004337 | 0.00852 | 0.006384 |
-| poly-lasso(degree=3, lasso=0.01) | 20261134 | 0.2234 | 0.01033 | -0.201 | 0.0625 | -0.1518 | 1.863e-09 | 0.1628 | 0.01193 | 0.2325 | 0.008366 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261132 | 0.01894 | 1.803e-05 | -0.005365 | 0.0625 | -0.004836 | 1.863e-09 | 0.008034 | 1.779e-06 | 4.199 | 3.586 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261132 | 0.06967 | 0.00424 | -0.02315 | 0.0625 | -0.0183 | 1.863e-08 | 0.08236 | 0.003123 | 7.53 | 4.496 |
+| poly-ols(degree=2) | 20261132 | 0.1181 | 4.287e-09 | -0.1044 | 0.0625 | -0.05906 | 1.863e-09 | 0.1526 | 3.471e-09 | 0.01415 | 0.01657 |
+| poly-ridge(degree=3, ridge=0.001) | 20261132 | 0.2566 | 0.006022 | -0.1711 | 0.0625 | -0.09969 | 1.863e-09 | 0.2216 | 0.01119 | 0.008805 | 0.008289 |
+| poly-lasso(degree=3, lasso=0.01) | 20261132 | 0.1619 | 0.01136 | -0.1372 | 0.0625 | -0.1098 | 5.588e-09 | 0.1792 | 0.01233 | 0.1494 | 0.009872 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261133 | 0.006864 | 6.530e-05 | -0.003612 | 0.0625 | -0.002942 | 1.863e-09 | 0.002175 | 2.351e-06 | 4.701 | 4.218 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261133 | 0.04139 | 0.00501 | -0.03893 | 0.0625 | -0.01925 | 3.725e-09 | 0.03891 | 4.909e-04 | 8.146 | 8.029 |
+| poly-ols(degree=2) | 20261133 | 0.1347 | 2.860e-09 | -0.121 | 0.0625 | -0.08858 | 1.863e-09 | 0.1582 | 4.977e-09 | 0.007262 | 0.009869 |
+| poly-ridge(degree=3, ridge=0.001) | 20261133 | 0.241 | 0.006942 | -0.2334 | 0.0625 | -0.07764 | 1.863e-09 | 0.2584 | 0.002988 | 0.008423 | 0.01014 |
+| poly-lasso(degree=3, lasso=0.01) | 20261133 | 0.1779 | 0.01067 | -0.1408 | 0.0625 | -0.141 | 1.863e-09 | 0.1862 | 0.009664 | 0.3404 | 0.03281 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261134 | 0.01709 | 3.484e-05 | -0.01714 | 0.0625 | -0.004222 | 3.725e-09 | 0.003473 | 1.012e-05 | 8.854 | 7.286 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261134 | 0.05844 | 0.001418 | -0.04771 | 0.0625 | -0.01657 | 1.863e-09 | 0.04241 | 0.00155 | 11.52 | 4.297 |
+| poly-ols(degree=2) | 20261134 | 0.1226 | 1.895e-09 | -0.1104 | 0.0625 | -0.06117 | 1.863e-09 | 0.09339 | 7.414e-09 | 0.009433 | 0.01228 |
+| poly-ridge(degree=3, ridge=0.001) | 20261134 | 0.2582 | 0.005498 | -0.1697 | 0.0625 | -0.091 | 3.725e-09 | 0.1341 | 0.004337 | 0.01098 | 0.01063 |
+| poly-lasso(degree=3, lasso=0.01) | 20261134 | 0.2234 | 0.01033 | -0.201 | 0.0625 | -0.1518 | 1.863e-09 | 0.1628 | 0.01193 | 0.3179 | 0.01153 |
 
 #### Physical consistency of the predictions
 
@@ -154,25 +158,27 @@ Notes on this set: the raw response is a sawtooth in n and no polynomial of it i
 
 #### Accuracy, paired
 
-Pooled over 75 fold pairs: median difference (physics − raw) -8.729e-04 1, Wilcoxon p = 2.697e-11 → better. Pooled over 450 out-of-fold points: median absolute-error difference -5.929e-04 1, p = 5.302e-34 → better. The physics arm won 56 of 75 fold pairs on RMSE.
+Headline (E15C-06): over 15 paired runs — the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment — the grouped tests count runs, the pooled Wilcoxon counts their folds and points — the mean fold-RMSE difference (physics − raw) is -8.840e-04 1 [-0.001197, -5.813e-04] (bootstrap over runs), sign-flip p = 6.000e-04 → better. Per-point version over the same runs: mean -7.362e-04 1 [-0.001055, -4.376e-04], p = 6.000e-04 → better.
+
+For continuity with E15-04: pooled over 75 fold pairs the median difference (physics − raw) is -8.729e-04 1, Wilcoxon p = 2.697e-11; pooled over 450 out-of-fold points the median absolute-error difference is -5.929e-04 1, p = 5.302e-34. These pooled p-values treat every fold and point as independent and are reported as descriptive only — the grouped test above is the one to quote. The physics arm won 56 of 75 fold pairs on RMSE.
 
 | model | seed | CV RMSE raw | CV RMSE physics | fold Δ | fold p | OOF \|err\| Δ | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261135 | 4.621e-04 | 2.876e-08 | -3.947e-04 | 0.125 | 5.370e-09 | 0.05708 | 6.238e-04 | 2.823e-09 | 2.311 | 2.29 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261135 | 4.749e-04 | 2.045e-06 | -3.998e-04 | 0.125 | 5.317e-11 | 0.1204 | 6.490e-04 | 3.649e-10 | 2.18 | 3.488 |
-| poly-ols(degree=2) | 20261135 | 0.001502 | 2.142e-10 | -0.001536 | 0.0625 | -0.001299 | 1.729e-06 | 0.001303 | 3.867e-10 | 0.02213 | 0.03238 |
-| poly-ridge(degree=3, ridge=0.001) | 20261135 | 0.001463 | 8.632e-07 | -0.001526 | 0.0625 | -0.001237 | 1.729e-06 | 0.001318 | 7.046e-07 | 0.01109 | 0.006888 |
-| poly-lasso(degree=3, lasso=0.01) | 20261135 | 0.001465 | 0.001465 | 0 | — | 0 | — | 0.001159 | 0.001159 | 0.005644 | 0.005955 |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261136 | 7.626e-04 | 1.108e-07 | -6.039e-04 | 0.125 | 4.045e-09 | 0.3709 | 3.887e-04 | 5.108e-09 | 2.892 | 1.722 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261136 | 7.888e-04 | 7.483e-06 | -6.239e-04 | 0.125 | 2.971e-11 | 0.3933 | 4.068e-04 | 1.023e-06 | 1.634 | 2.601 |
-| poly-ols(degree=2) | 20261136 | 0.001535 | 2.397e-10 | -0.001496 | 0.0625 | -0.001448 | 1.729e-06 | 0.001294 | 6.197e-11 | 0.01546 | 0.02837 |
-| poly-ridge(degree=3, ridge=0.001) | 20261136 | 0.001586 | 1.307e-06 | -0.001472 | 0.0625 | -0.001466 | 1.729e-06 | 0.001322 | 8.254e-07 | 0.008218 | 0.006121 |
-| poly-lasso(degree=3, lasso=0.01) | 20261136 | 0.001385 | 0.001385 | 0 | — | 0 | — | 0.001229 | 0.001229 | 0.0027 | 0.004419 |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261137 | 9.533e-04 | 1.153e-07 | -8.729e-04 | 0.0625 | 2.073e-09 | 0.102 | 9.114e-12 | 1.523e-08 | 1.747 | 1.318 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261137 | 9.829e-04 | 2.646e-05 | -8.912e-04 | 0.0625 | 7.194e-14 | 0.08586 | 8.094e-12 | 9.812e-11 | 1.791 | 1.9 |
-| poly-ols(degree=2) | 20261137 | 0.00171 | 2.373e-10 | -0.001387 | 0.0625 | -0.00122 | 1.730e-06 | 0.001352 | 1.609e-10 | 0.007935 | 0.01043 |
-| poly-ridge(degree=3, ridge=0.001) | 20261137 | 0.001756 | 2.037e-06 | -0.00139 | 0.0625 | -0.001277 | 1.730e-06 | 0.001371 | 7.765e-07 | 0.01285 | 0.01267 |
-| poly-lasso(degree=3, lasso=0.01) | 20261137 | 0.001382 | 0.001382 | 0 | — | 0 | — | 0.001359 | 0.001359 | 0.009041 | 0.004992 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261135 | 4.621e-04 | 2.876e-08 | -3.947e-04 | 0.125 | 5.370e-09 | 0.05708 | 6.238e-04 | 2.823e-09 | 2.531 | 2.303 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261135 | 4.749e-04 | 2.045e-06 | -3.998e-04 | 0.125 | 5.317e-11 | 0.1204 | 6.490e-04 | 3.649e-10 | 1.908 | 3.553 |
+| poly-ols(degree=2) | 20261135 | 0.001502 | 2.142e-10 | -0.001536 | 0.0625 | -0.001299 | 1.729e-06 | 0.001303 | 3.867e-10 | 0.0137 | 0.02518 |
+| poly-ridge(degree=3, ridge=0.001) | 20261135 | 0.001463 | 8.632e-07 | -0.001526 | 0.0625 | -0.001237 | 1.729e-06 | 0.001318 | 7.046e-07 | 0.009797 | 0.01238 |
+| poly-lasso(degree=3, lasso=0.01) | 20261135 | 0.001465 | 0.001465 | 0 | — | 0 | — | 0.001159 | 0.001159 | 0.004656 | 0.008534 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261136 | 7.626e-04 | 1.108e-07 | -6.039e-04 | 0.125 | 4.045e-09 | 0.3709 | 3.887e-04 | 5.108e-09 | 3.974 | 3.448 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261136 | 7.888e-04 | 7.483e-06 | -6.239e-04 | 0.125 | 2.971e-11 | 0.3933 | 4.068e-04 | 1.023e-06 | 3.858 | 4.171 |
+| poly-ols(degree=2) | 20261136 | 0.001535 | 2.397e-10 | -0.001496 | 0.0625 | -0.001448 | 1.729e-06 | 0.001294 | 6.197e-11 | 0.006563 | 0.03538 |
+| poly-ridge(degree=3, ridge=0.001) | 20261136 | 0.001586 | 1.307e-06 | -0.001472 | 0.0625 | -0.001466 | 1.729e-06 | 0.001322 | 8.254e-07 | 0.005549 | 0.008279 |
+| poly-lasso(degree=3, lasso=0.01) | 20261136 | 0.001385 | 0.001385 | 0 | — | 0 | — | 0.001229 | 0.001229 | 0.005749 | 0.01138 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261137 | 9.533e-04 | 1.153e-07 | -8.729e-04 | 0.0625 | 2.073e-09 | 0.102 | 9.114e-12 | 1.523e-08 | 3.511 | 2.679 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261137 | 9.829e-04 | 2.646e-05 | -8.912e-04 | 0.0625 | 7.194e-14 | 0.08586 | 8.094e-12 | 9.812e-11 | 3.847 | 5.897 |
+| poly-ols(degree=2) | 20261137 | 0.00171 | 2.373e-10 | -0.001387 | 0.0625 | -0.00122 | 1.730e-06 | 0.001352 | 1.609e-10 | 0.006033 | 0.008519 |
+| poly-ridge(degree=3, ridge=0.001) | 20261137 | 0.001756 | 2.037e-06 | -0.00139 | 0.0625 | -0.001277 | 1.730e-06 | 0.001371 | 7.765e-07 | 0.005639 | 0.008317 |
+| poly-lasso(degree=3, lasso=0.01) | 20261137 | 0.001382 | 0.001382 | 0 | — | 0 | — | 0.001359 | 0.001359 | 0.004486 | 0.009502 |
 
 Heads-up on the test columns: up to 10 test rows per seed sit on a design point that is also in the training pool — distinct rows, same point, which an integer input sampled onto few levels does. Both arms are inflated by exactly that much, so the differences above stand while the absolute test numbers are optimistic.
 
@@ -214,25 +220,27 @@ Notes on this set: one feature and one response scaling, taken from the problem'
 
 #### Accuracy, paired
 
-Pooled over 75 fold pairs: median difference (physics − raw) -5.230e-04 km/s, Wilcoxon p = 0.1681 → no difference at this sample size. Pooled over 450 out-of-fold points: median absolute-error difference -1.265e-04 km/s, p = 1.891e-04 → better. The physics arm won 56 of 75 fold pairs on RMSE.
+Headline (E15C-06): over 15 paired runs — the unit of independence is one paired run: one model, one seed, one shared master sample and fold assignment — the grouped tests count runs, the pooled Wilcoxon counts their folds and points — the mean fold-RMSE difference (physics − raw) is 0.008627 km/s [-0.001416, 0.01903] (bootstrap over runs), sign-flip p = 0.2467 → no difference at this sample size. Per-point version over the same runs: mean 0.007757 km/s [-0.001166, 0.01703], p = 0.2467 → no difference at this sample size.
+
+For continuity with E15-04: pooled over 75 fold pairs the median difference (physics − raw) is -5.230e-04 km/s, Wilcoxon p = 0.1681; pooled over 450 out-of-fold points the median absolute-error difference is -1.265e-04 km/s, p = 1.891e-04. These pooled p-values treat every fold and point as independent and are reported as descriptive only — the grouped test above is the one to quote. The physics arm won 56 of 75 fold pairs on RMSE.
 
 | model | seed | CV RMSE raw | CV RMSE physics | fold Δ | fold p | OOF \|err\| Δ | OOF p | test RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261138 | 8.222e-05 | 1.652e-05 | -4.386e-05 | 0.0625 | -1.653e-05 | 1.863e-08 | 4.148e-05 | 5.542e-07 | 3.014 | 2.334 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261138 | 0.005143 | 0.003982 | -0.001427 | 0.0625 | -6.458e-04 | 1.863e-09 | 0.004235 | 4.437e-04 | 6.518 | 3.543 |
-| poly-ols(degree=2) | 20261138 | 0.004042 | 0.00169 | -0.00181 | 0.0625 | -0.00147 | 2.552e-07 | 0.004141 | 9.634e-04 | 0.00669 | 0.007225 |
-| poly-ridge(degree=3, ridge=0.001) | 20261138 | 0.006438 | 0.005901 | -0.002923 | 0.3125 | -0.002235 | 5.055e-04 | 0.009449 | 0.002851 | 0.006901 | 0.005806 |
-| poly-lasso(degree=3, lasso=0.01) | 20261138 | 0.02544 | 0.07756 | 0.04512 | 0.0625 | 0.04379 | 8.009e-08 | 0.03515 | 0.09202 | 0.02591 | 0.007562 |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261139 | 1.203e-04 | 4.317e-06 | -1.006e-04 | 0.0625 | -1.957e-05 | 1.863e-09 | 2.302e-05 | 9.987e-07 | 3.617 | 1.968 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261139 | 0.004046 | 0.001337 | -0.002368 | 0.0625 | -2.961e-04 | 1.863e-09 | 5.181e-04 | 7.126e-06 | 4.538 | 1.673 |
-| poly-ols(degree=2) | 20261139 | 0.00299 | 0.001204 | -0.001348 | 0.0625 | -0.001181 | 4.422e-06 | 0.003033 | 7.530e-04 | 0.01311 | 0.01312 |
-| poly-ridge(degree=3, ridge=0.001) | 20261139 | 0.00438 | 0.003738 | -0.002347 | 0.625 | -4.205e-04 | 0.1772 | 0.00404 | 0.001685 | 0.01137 | 0.01338 |
-| poly-lasso(degree=3, lasso=0.01) | 20261139 | 0.02854 | 0.07756 | 0.04422 | 0.0625 | 0.03898 | 5.974e-06 | 0.01643 | 0.075 | 0.01259 | 0.004995 |
-| gp(kernel=rbf, restarts=3, all fitted) | 20261140 | 9.409e-05 | 3.355e-06 | -3.571e-05 | 0.0625 | -1.980e-05 | 9.313e-09 | 4.928e-05 | 2.984e-06 | 3.921 | 2.734 |
-| gp(kernel=matern32, restarts=3, all fitted) | 20261140 | 0.004171 | 7.085e-04 | -8.886e-04 | 0.0625 | -4.450e-04 | 8.009e-08 | 0.001697 | 8.466e-05 | 3.234 | 2.263 |
-| poly-ols(degree=2) | 20261140 | 0.003373 | 0.001011 | -0.001673 | 0.0625 | -0.001824 | 3.856e-07 | 0.002933 | 7.564e-04 | 0.01212 | 0.01473 |
-| poly-ridge(degree=3, ridge=0.001) | 20261140 | 0.006674 | 0.003599 | -0.002493 | 0.1875 | -0.001835 | 0.01205 | 0.005666 | 0.002608 | 0.01144 | 0.009649 |
-| poly-lasso(degree=3, lasso=0.01) | 20261140 | 0.0254 | 0.07802 | 0.05888 | 0.0625 | 0.04279 | 1.639e-07 | 0.02595 | 0.07589 | 0.00615 | 0.005026 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261138 | 8.222e-05 | 1.652e-05 | -4.386e-05 | 0.0625 | -1.653e-05 | 1.863e-08 | 4.148e-05 | 5.542e-07 | 8.408 | 4.229 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261138 | 0.005143 | 0.003982 | -0.001427 | 0.0625 | -6.458e-04 | 1.863e-09 | 0.004235 | 4.437e-04 | 4.507 | 2.408 |
+| poly-ols(degree=2) | 20261138 | 0.004042 | 0.00169 | -0.00181 | 0.0625 | -0.00147 | 2.552e-07 | 0.004141 | 9.634e-04 | 0.01216 | 0.01401 |
+| poly-ridge(degree=3, ridge=0.001) | 20261138 | 0.006438 | 0.005901 | -0.002923 | 0.3125 | -0.002235 | 5.055e-04 | 0.009449 | 0.002851 | 0.01181 | 0.01108 |
+| poly-lasso(degree=3, lasso=0.01) | 20261138 | 0.02544 | 0.07756 | 0.04512 | 0.0625 | 0.04379 | 8.009e-08 | 0.03515 | 0.09202 | 0.02604 | 0.00817 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261139 | 1.203e-04 | 4.317e-06 | -1.006e-04 | 0.0625 | -1.957e-05 | 1.863e-09 | 2.302e-05 | 9.987e-07 | 4.665 | 2.554 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261139 | 0.004046 | 0.001337 | -0.002368 | 0.0625 | -2.961e-04 | 1.863e-09 | 5.181e-04 | 7.126e-06 | 6.411 | 2.3 |
+| poly-ols(degree=2) | 20261139 | 0.00299 | 0.001204 | -0.001348 | 0.0625 | -0.001181 | 4.422e-06 | 0.003033 | 7.530e-04 | 0.03949 | 0.02342 |
+| poly-ridge(degree=3, ridge=0.001) | 20261139 | 0.00438 | 0.003738 | -0.002347 | 0.625 | -4.205e-04 | 0.1772 | 0.00404 | 0.001685 | 0.00654 | 0.008345 |
+| poly-lasso(degree=3, lasso=0.01) | 20261139 | 0.02854 | 0.07756 | 0.04422 | 0.0625 | 0.03898 | 5.974e-06 | 0.01643 | 0.075 | 0.01802 | 0.007553 |
+| gp(kernel=rbf, restarts=3, all fitted) | 20261140 | 9.409e-05 | 3.355e-06 | -3.571e-05 | 0.0625 | -1.980e-05 | 9.313e-09 | 4.928e-05 | 2.984e-06 | 5.702 | 3.999 |
+| gp(kernel=matern32, restarts=3, all fitted) | 20261140 | 0.004171 | 7.085e-04 | -8.886e-04 | 0.0625 | -4.450e-04 | 8.009e-08 | 0.001697 | 8.466e-05 | 8.239 | 2.948 |
+| poly-ols(degree=2) | 20261140 | 0.003373 | 0.001011 | -0.001673 | 0.0625 | -0.001824 | 3.856e-07 | 0.002933 | 7.564e-04 | 0.01829 | 0.02887 |
+| poly-ridge(degree=3, ridge=0.001) | 20261140 | 0.006674 | 0.003599 | -0.002493 | 0.1875 | -0.001835 | 0.01205 | 0.005666 | 0.002608 | 0.006343 | 0.009532 |
+| poly-lasso(degree=3, lasso=0.01) | 20261140 | 0.0254 | 0.07802 | 0.05888 | 0.0625 | 0.04279 | 1.639e-07 | 0.02595 | 0.07589 | 0.01127 | 0.008618 |
 
 #### Physical consistency of the predictions
 
