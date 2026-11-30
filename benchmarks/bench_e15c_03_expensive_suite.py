@@ -302,11 +302,22 @@ def collect(paths: list[Path]) -> dict:
     document["summary"] = summarise(rows)
     document["statistics"] = compare(rows)
     document["rows"] = rows
-    document["environment"] = dict(head["environment"], shards=[str(p) for p in paths])
+    document["environment"] = dict(head["environment"], shards=[str(p) for p in paths],
+                                   total_seconds=max(float(d["environment"]["total_seconds"]) for d in docs),
+                                   shard_wall_s=[float(d["environment"]["total_seconds"]) for d in docs])
     estimates = [d["llm_estimate"] for d in docs if d.get("llm_estimate")]
-    if estimates and len(estimates) == len(docs):
-        document["llm_estimate"] = {key: sum(float(e[key]) for e in estimates)
-                                   for key in estimates[0] if isinstance(estimates[0][key], (int, float))}
+    if len(estimates) == len(docs):
+        if len({json.dumps(e["price_usd_per_mtok"], sort_keys=True) + str(e["price_source"])
+                for e in estimates}) != 1:
+            raise SystemExit("shards disagree on the LLM price source")
+        per_call = [call for e in estimates for call in e["per_call"]]
+        document["llm_estimate"] = {
+            "calls": sum(int(e["calls"]) for e in estimates),
+            "usd_reserved_total": sum(float(e["usd_reserved_total"]) for e in estimates),
+            "usd_reserved_max_single": max(float(e["usd_reserved_max_single"]) for e in estimates),
+            "wire_chars_mean": statistics.fmean([call["wire_chars"] for call in per_call]),
+            "per_call": per_call, "price_usd_per_mtok": head["llm_estimate"]["price_usd_per_mtok"],
+            "price_source": head["llm_estimate"]["price_source"]}
     document["verdict"] = verdict(document)
     return document
 
@@ -432,8 +443,10 @@ def report(document: dict) -> str:
               f"optimum {document['optimum']:.4f} K, hit threshold {document['target_regret_K']} K; stop "
               f"policy and per-step settings as in E15-10. Environment: Python {document['environment']['python']}"
               f", numpy {document['environment']['numpy']}, scipy {document['environment']['scipy']}, orbitopt "
-              f"{document['environment']['revision']}; total campaign wall "
-              f"{document['environment']['total_seconds']:.0f} s.", "",
+              f"{document['environment']['revision']}; campaign wall "
+              f"{document['environment']['total_seconds']:.0f} s"
+              + (" (slowest shard; shards ran in parallel)"
+                 if "shard_wall_s" in document["environment"] else "") + ".", "",
               "## Per-arm, per-budget summary (means of the cost columns, medians of regret and wall)", "",
               "| budget | arm | n | top evals | evals by rung | regret (med) | hit rate | sim s | surrogate s "
               "| planner s | wall s (med) |", "|---|---|---|---|---|---|---|---|---|---|---|"]

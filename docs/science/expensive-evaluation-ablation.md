@@ -123,3 +123,35 @@ estimate, the E14C-08 v4 statistics table — are in
 the script resumes completed cells and rebuilds every figure from the same
 seeds, so the live `llm-al` group can be added the moment the cost ceiling is
 confirmed.
+
+## The expensive follow-up: `e15c.heat-2d-steady` (E15C-03)
+
+The regime E15-10 could not test — a top rung with real wall-clock cost — is now
+the suite `e15c.heat-2d-steady`: steady 2-D conduction, heterogeneous
+conductivity, conservative five-point FDM with a fresh sparse LU per evaluation
+on a 16 / 64 / 128 ladder, closed-form manufactured reference, and **billed
+wall-clock milliseconds** as the one currency every arm spends. Measured cost
+separation (billed ms per evaluation, `measure_ladder`): 2.5 / 34.9 / 208.1 —
+13.7x and 6.0x between adjacent rungs, 82x across the ladder, so budgets
+E in {20, 40, 80} are equal *total simulation cost* in the strict sense.
+
+The campaign (six seeds; harness `benchmarks/bench_e15c_03_expensive_suite.py`,
+artifact `benchmarks/results/e15c/e15c_03_expensive_suite.md`) answers the
+question with a measured negative under this ladder:
+
+- Under equal billed compute, neither `mf-bo` nor `llm-al` beats `pure-bo`; no
+  declared test rejects. `pure-bo` vs `fixed-doe` is 0.0156 raw (not after
+  Holm) at every budget, as expected from the E15-10 direction.
+- The reason is now visible in the cost breakdown the harness records: CoKriging
+  refits put `mf-bo` at 173–368 s of surrogate time per cell against 3–6 s of
+  billed simulation, so its wall-clock loss to `pure-bo` is −296 to −350 s
+  (all p_holm 1.000). The ladder *does* buy cheap evaluations (median 13.7 top
+  evals at E = 80 against `pure-bo`'s 75) — but at this dimensionality the GP
+  overhead swamps the saving, matching E15-10's "cheaper, not better" finding
+  and now explaining it in milliseconds.
+- `llm-al` ran shadowed exactly as here: the identical AL path, priced
+  pre-approval only (36 calls, worst case 0.028 USD), regret identical to `al`.
+
+The cost-ceiling rule from the section above is untouched: this suite makes the
+simulation side of the comparison honest, it does not license paying for LLM
+calls.
