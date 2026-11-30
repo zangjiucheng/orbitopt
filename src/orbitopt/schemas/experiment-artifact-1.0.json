@@ -64,6 +64,7 @@
       ]
     },
     "verdict": {"type": "string"},
+    "llm_accounting": {"$ref": "#/$defs/llm_accounting"},
     "environment": {"$ref": "#/$defs/environment"}
   },
   "$defs": {
@@ -77,7 +78,7 @@
       "description": "A finite [lower, upper] interval; an interval that could not be computed is null with a status, never [NaN, NaN]."
     },
     "row": {
-      "description": "One (arm, budget, seed) campaign cell. Its status is the cell's own enum: run measured and scored, not_run the arm was gated off, cell_error the cell crashed (the crash is the finding, recorded with stop_reason).",
+      "description": "One (arm, budget, seed) campaign cell. Its status is the cell's own enum: run measured and scored, not_run the arm was gated off, fit_failed it stopped at a surrogate that refused to fit (E15C-04), cell_error the cell crashed (the crash is the finding, recorded with stop_reason).",
       "type": "object",
       "required": ["arm", "budget", "seed", "status", "real_evaluations", "regret", "hit", "flops_spent",
                    "wall_s", "llm_calls", "llm_cost_usd", "stop_reason"],
@@ -86,7 +87,7 @@
         "arm": {"type": "string", "minLength": 1},
         "budget": {"type": "integer", "exclusiveMinimum": 0},
         "seed": {"type": "integer"},
-        "status": {"enum": ["run", "not_run", "cell_error"]},
+        "status": {"enum": ["run", "not_run", "fit_failed", "cell_error"]},
         "real_evaluations": {"type": ["integer", "null"]},
         "regret": {"type": ["number", "null"]},
         "hit": {"type": "boolean"},
@@ -102,9 +103,11 @@
         "llm_tokens_in": {"type": "integer", "minimum": 0},
         "llm_tokens_out": {"type": "integer", "minimum": 0},
         "llm_priced": {"type": "boolean"},
-        "llm_cut": {"type": "integer", "minimum": 0},
+        "llm_cut": {"type": ["string", "null"]},
         "estimate_calls": {"type": "integer", "minimum": 0},
-        "estimate_usd_reserved": {"type": "number", "minimum": 0}
+        "estimate_usd_reserved": {"type": "number", "minimum": 0},
+        "fit_recoveries": {"type": "integer", "minimum": 0},
+        "surrogate_events": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fit_event"}}
       },
       "allOf": [
         {
@@ -112,6 +115,26 @@
           "then": {"properties": {"real_evaluations": {"type": "integer"}, "regret": {"type": "number"}}}
         }
       ]
+    },
+    "fit_event": {
+      "description": "One surrogate fit that failed and what the recovery layer did about it (E15C-04): the conditioning facts the failure turned on, and the substitute that was fitted (null under the raise policy).",
+      "type": "object",
+      "required": ["stage", "requested", "kernel", "restarts", "points", "dimension", "policy", "reason",
+                   "step", "conditioning", "fallback"],
+      "additionalProperties": false,
+      "properties": {
+        "stage": {"type": "string"},
+        "requested": {"type": "string"},
+        "kernel": {"type": "string"},
+        "restarts": {"type": "integer", "minimum": 0},
+        "points": {"type": "integer", "minimum": 0},
+        "dimension": {"type": "integer", "minimum": 0},
+        "policy": {"type": "string"},
+        "reason": {"type": "string"},
+        "step": {"type": ["integer", "null"]},
+        "conditioning": {"type": "object", "additionalProperties": {"type": "number"}},
+        "fallback": {"type": ["object", "null"], "additionalProperties": true}
+      }
     },
     "summary": {
       "description": "One arm's per-budget summary. Its status is ok when at least one cell ran, not_run otherwise; under not_run every endpoint statistic is null with that reason stated, not an implicit one.",
@@ -138,9 +161,16 @@
         "llm_calls_estimate": {"type": ["integer", "null"], "minimum": 0},
         "status_counts": {
           "type": "object", "minProperties": 1,
-          "propertyNames": {"enum": ["run", "not_run", "cell_error"]},
+          "propertyNames": {"enum": ["run", "not_run", "fit_failed", "cell_error"]},
           "additionalProperties": {"type": "integer", "minimum": 1}
-        }
+        },
+        "n_attempted": {"type": "integer", "minimum": 0},
+        "completion_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "penalized_mean_regret": {"type": ["number", "null"]},
+        "worst_case_regret": {"type": ["number", "null"]},
+        "regret_penalty_used": {"type": ["number", "null"]},
+        "hit_rate_attempted": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "fit_recoveries": {"type": "integer", "minimum": 0}
       },
       "allOf": [
         {
@@ -186,7 +216,8 @@
           "additionalProperties": false,
           "properties": {"treatment_only": {"type": "integer", "minimum": 0},
                          "baseline_only": {"type": "integer", "minimum": 0}}
-        }
+        },
+        "pairs_dropped": {"type": "integer", "minimum": 0}
       },
       "allOf": [
         {
@@ -200,6 +231,38 @@
                                   "ci_median_diff": {"type": "null"}, "reject": {"const": false}}}
         }
       ]
+    },
+    "llm_accounting": {
+      "description": "What the live LLM group bought, cost and paid, read off the ledger after the fact (E15C-01). The shadow figure is what the ledger would have settled had the pinned provider answered the same prompts at the pinned prices — an upper bound billing every input token as a cache miss, stated as a hypothetical, not spend.",
+      "type": "object",
+      "required": ["provider_model", "provider_kind", "shadow_model", "reply_tokens", "ledger_path",
+                   "cassette_dir", "hook_calls", "ledger_calls_settled", "proposals", "wins", "failures",
+                   "tokens_in", "tokens_out", "llm_wall_s", "max_calls", "max_usd", "usd_settled",
+                   "usd_reserved_settled", "unsettled_reservations", "unsettled_usd", "shadow_usd_pinned_upper"],
+      "additionalProperties": false,
+      "properties": {
+        "provider_model": {"type": "string"},
+        "provider_kind": {"type": "string"},
+        "shadow_model": {"type": "string"},
+        "reply_tokens": {"type": "integer", "exclusiveMinimum": 0},
+        "ledger_path": {"type": "string"},
+        "cassette_dir": {"type": "string"},
+        "hook_calls": {"type": "integer", "minimum": 0},
+        "ledger_calls_settled": {"type": "integer", "minimum": 0},
+        "proposals": {"type": "integer", "minimum": 0},
+        "wins": {"type": "integer", "minimum": 0},
+        "failures": {"type": "integer", "minimum": 0},
+        "tokens_in": {"type": "integer", "minimum": 0},
+        "tokens_out": {"type": "integer", "minimum": 0},
+        "llm_wall_s": {"type": "number", "minimum": 0},
+        "max_calls": {"type": "integer", "exclusiveMinimum": 0},
+        "max_usd": {"type": "number", "exclusiveMinimum": 0},
+        "usd_settled": {"type": "number", "minimum": 0},
+        "usd_reserved_settled": {"type": "number", "minimum": 0},
+        "unsettled_reservations": {"type": "integer", "minimum": 0},
+        "unsettled_usd": {"type": "number", "minimum": 0},
+        "shadow_usd_pinned_upper": {"type": "number", "minimum": 0}
+      }
     },
     "environment": {
       "type": "object",

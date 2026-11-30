@@ -31,8 +31,11 @@ PRICE_SOURCE = "https://api-docs.deepseek.com/quick_start/pricing, read 2026-11-
 PRICES_USD_PER_MTOK = {
     "deepseek-flash": {"cache_hit": 0.006, "cache_miss": 0.30, "output": 1.20},
     "deepseek-v4-pro": {"cache_hit": 0.044, "cache_miss": 1.32, "output": 3.96},
+    "qwen3.8-flash-next": {"cache_hit": 0.0, "cache_miss": 0.0, "output": 0.0},
 }
-"""DeepSeek's list (peak) prices. Off-peak prices are half; a cost here is the peak, so it never under-states."""
+"""DeepSeek's list (peak) prices. Off-peak prices are half; a cost here is the peak, so it never under-states.
+The ``qwen3.8-flash-next`` row is the self-hosted vLLM endpoint (E15C-01): a served in-house model bills nothing
+per token, so its settled cost is the truth at zero while the ledger's call cap and the token accounting bind."""
 
 DEFAULT_MAX_CALLS = 40
 DEFAULT_MAX_USD = 0.50

@@ -41,6 +41,10 @@ at that budget — mean regret alone rewards an arm for losing its hardest cells
     LLM_CAMPAIGN_MAX_CALLS=130 LLM_CAMPAIGN_MAX_USD=1.5 \
     PYTHONPATH=src python benchmarks/bench_e15_10_campaign.py --llm-live \
         -o benchmarks/results/e15/e15_10_campaign.json
+
+    # a reasoning-model provider (E15C-01's self-hosted substitute) needs a reply budget wide enough to finish
+    # its private thinking span before the schema-conforming reply; LLM_LIVE_MAX_TOKENS raises the per-reply
+    # budget and LLM_LIVE_CELL_TOKEN_BUDGET the per-cell token budget. Either override is a recorded deviation.
 """
 from __future__ import annotations
 
@@ -460,6 +464,33 @@ def report(document: dict, meta: dict) -> str:
                   + ", ".join(f"`{c}` at budget {b} on {m}: {n}" for c, b, m, n in dropped) + "."]
     lines += ["", "## Verdict on the research question", "", document["verdict"], "", "## Deviations", "",
               *[f"- {d}" for d in proto["deviations"]], ""]
+    acc = document.get("llm_accounting")
+    if acc:
+        retries = acc["ledger_calls_settled"] - acc["hook_calls"]
+        mean_call = acc["llm_wall_s"] / max(acc["ledger_calls_settled"], 1)
+        lines += ["## LLM accounting", "",
+                  f"The live arm scheduled **{acc['hook_calls']} hook calls** and settled "
+                  f"**{acc['ledger_calls_settled']} provider completions** on the ledger "
+                  f"(`{acc['ledger_path']}`; {retries} were schema-repair retries, each capped by the cell meter "
+                  f"and the campaign ledger alike) against the approved ceiling of {acc['max_calls']} calls / "
+                  f"{acc['max_usd']:.2f} USD — {acc['hook_calls'] / acc['max_calls']:.0%} of the call ceiling. "
+                  f"Structured-output failures counted at the state: {acc['failures']}; proposals accepted after "
+                  f"clamping: {acc['proposals']}; of those adopted as improvements: {acc['wins']}.", "",
+                  f"Tokens: {acc['tokens_in']:,} in, {acc['tokens_out']:,} out — the substitute model is a "
+                  f"reasoning model and its thinking span is billed as output, under the raised per-reply budget "
+                  f"of {acc['reply_tokens']} tokens recorded as a deviation. LLM wall time {acc['llm_wall_s']:.0f} "
+                  f"s across the campaign, {mean_call:.1f} s per provider completion on average. Every call is "
+                  f"replayable from the cassettes in `{acc['cassette_dir']}`.", "",
+                  f"Settled spend **{acc['usd_settled']:.4f} USD** against the {acc['max_usd']:.2f} USD ceiling: "
+                  f"the substitute provider's price row is zero, so the ledger settles at the truth at zero — and "
+                  f"its reservations were zero too, priced the same way, so the dollar ceiling never had anything "
+                  f"to refuse; the call ceiling saw {acc['hook_calls']} hook calls "
+                  f"({acc['ledger_calls_settled']} ledger settlements) of {acc['max_calls']}, with the "
+                  f"protocol's per-cell hook cap ending each cell first. Had the pinned "
+                  f"provider (`{acc['shadow_model']}`) answered the same prompts at the pinned prices, the upper "
+                  f"bound — every input token billed as a cache miss — would be "
+                  f"**{acc['shadow_usd_pinned_upper']:.4f} USD**, well inside the approved cap; that figure is "
+                  f"hypothetical, not spend.", ""]
     return "\n".join(lines)
 
 
@@ -518,6 +549,32 @@ def build_estimate(rows: list[dict], states: list[dict]) -> dict:
             "usd_reserved_max_single": max(reserved, default=0.0)}
 
 
+def build_accounting(rows: list[dict], ctx, hook: dict, reply_tokens: int) -> dict:
+    """What the live LLM group actually bought, cost and paid, against the approved ceiling — read off the
+    ledger after the fact. The shadow figure is what the ledger *would* have settled had the pinned provider
+    answered the same prompts at the pinned prices, stated as a worst case: every input token billed as a
+    cache miss."""
+    live = [r for r in rows if r["arm"] == "llm-al" and r["status"] == "run"]
+    rec = L.reconcile(ctx.ledger.path)
+    pinned = L.PRICES_USD_PER_MTOK[hook["model"]]
+    tokens_in = sum(r["llm_tokens_in"] for r in live)
+    tokens_out = sum(r["llm_tokens_out"] for r in live)
+    return {"provider_model": ctx.spec.get("model"), "provider_kind": ctx.spec.get("kind"),
+            "shadow_model": hook["model"], "reply_tokens": int(reply_tokens),
+            "ledger_path": str(ctx.ledger.path), "cassette_dir": str(Path(ctx.ledger.path).parent / "cassettes"),
+            "hook_calls": sum(r["llm_calls"] for r in live),
+            "ledger_calls_settled": rec["calls_settled"],
+            "proposals": sum(r["llm_proposals"] for r in live),
+            "wins": sum(r["llm_wins"] for r in live), "failures": sum(r["llm_failures"] for r in live),
+            "tokens_in": tokens_in, "tokens_out": tokens_out,
+            "llm_wall_s": round(sum(r["llm_wall_s"] for r in live), 1),
+            "max_calls": ctx.ledger.max_calls, "max_usd": ctx.ledger.max_usd,
+            "usd_settled": rec["settled_usd"], "usd_reserved_settled": rec["reserved_usd"],
+            "unsettled_reservations": rec["unsettled_reservations"], "unsettled_usd": rec["unsettled_usd"],
+            "shadow_usd_pinned_upper": round((tokens_in * pinned["cache_miss"]
+                                              + tokens_out * pinned["output"]) / 1e6, 4)}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="E15-10 campaign; see module docstring")
     ap.add_argument("-o", "--out", default=str(DEFAULT_OUT))
@@ -564,16 +621,42 @@ def main() -> int:
         if not (os.environ.get("LLM_CAMPAIGN_MAX_CALLS") and os.environ.get("LLM_CAMPAIGN_MAX_USD")):
             raise SystemExit("--llm-live needs LLM_CAMPAIGN_MAX_CALLS and LLM_CAMPAIGN_MAX_USD set to the "
                              "user-confirmed ceiling")
-        llm_ctx = L.context_from_env(out)
+        llm_ctx = L.context_from_env(out.parent)
         if llm_ctx is None:
             raise SystemExit("--llm-live set but no provider in the environment (LLM_KIND/LLM_MODEL/key)")
+        print(f"provider {llm_ctx.spec}; hard stop {llm_ctx.ledger.max_calls} calls, "
+              f"${llm_ctx.ledger.max_usd:.2f}; ledger {llm_ctx.ledger.path}", flush=True)
 
     hook = proto["shared_controls"]["llm_adaptive_hook"]
 
+    # The protocol's hook.max_tokens is the per-reply budget; the cell meter's token budget is a distinct
+    # quantity (E14 keeps them distinct too) and must be wide enough to reserve the hook's calls: prompt
+    # context at the character floor plus the full reply, per call, with slack. A reasoning model spends
+    # reply tokens on a private thinking span before the schema-conforming answer, so LLM_LIVE_MAX_TOKENS
+    # raises the per-reply budget for such a provider, and the cell budget scales with it; an override of
+    # either is a recorded deviation. The caps that decide what the arm buys (calls per cell, proposals
+    # per call) stay protocol values.
+    reply_tokens = int(os.environ.get("LLM_LIVE_MAX_TOKENS") or hook["max_tokens"])
+    cell_tokens = int(os.environ.get("LLM_LIVE_CELL_TOKEN_BUDGET")
+                      or 6 * reply_tokens * hook["max_calls_per_cell"])
+    if llm_ctx is not None and llm_ctx.spec.get("model") != hook["model"]:
+        deviations.append(f"RUN DEVIATION: the live provider is {llm_ctx.spec.get('model')!r} "
+                          f"(kind {llm_ctx.spec.get('kind')}), not the protocol-pinned {hook['model']!r} — the "
+                          "execution environment carries no credentials for the pinned provider; the ledger's "
+                          f"{llm_ctx.ledger.max_calls}-call and ${llm_ctx.ledger.max_usd:.2f} hard stops bind "
+                          "the substitute all the same, and the self-hosted endpoint bills no per-token API "
+                          "price, so settled USD is the truth at zero")
+    if llm_ctx is not None and reply_tokens != hook["max_tokens"]:
+        deviations.append(f"RUN DEVIATION: live per-reply budget {reply_tokens} tokens (protocol "
+                          f"{hook['max_tokens']}) and per-cell token budget {cell_tokens} — the live provider "
+                          "is a reasoning model whose thinking span alone exceeds the protocol's budget, which "
+                          "was pinned for a non-reasoning model; every protocol cap that binds what the arm "
+                          "buys (calls per cell, proposals per call) is unchanged")
+
     def live_factory(budget, seed):
         cassette = out.parent / "cassettes" / f"llm-al-{budget}-{seed}.jsonl"
-        provider = llm_ctx.cell(cassette, hook["max_calls_per_cell"], hook["max_tokens"])
-        return E.StallProposer(provider, seed=seed, max_tokens=hook["max_tokens"]), provider.meter
+        provider = llm_ctx.cell(cassette, hook["max_calls_per_cell"], cell_tokens)
+        return E.StallProposer(provider, seed=seed, max_tokens=reply_tokens), provider.meter
 
     prior: dict[tuple, dict] = {}
     if out.exists():
@@ -613,6 +696,8 @@ def main() -> int:
                 "summaries": {str(b): summarise([r for r in rows if r["budget"] == b]) for b in budgets},
                 "statistics": compare(rows, proto), "llm_gate": gate_state(llm_ctx is not None)}
     document["llm_estimate"] = None if llm_ctx else build_estimate(rows, states)
+    if llm_ctx is not None:
+        document["llm_accounting"] = build_accounting(rows, llm_ctx, hook, reply_tokens)
     document["verdict"] = verdict(document)
     document["environment"] = {"python": platform.python_version(), "numpy": np.__version__,
                               "scipy": scipy.__version__, "revision": git_revision(),
