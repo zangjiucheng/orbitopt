@@ -156,6 +156,19 @@ def test_an_arm_that_buys_more_evaluations_loses_the_evaluation_test():
 
 
 # ------------------------------------------------------------------------------------------------- driver
+def test_cross_check_names_the_arms_whose_cells_a_second_machine_moved():
+    def artifact(regrets):
+        return {"rows": [{"arm": arm, "budget": 10, "seed": 0, "regret": regret, "status": "run"}
+                        for arm, regret in regrets.items()]}
+
+    here = artifact({"al": 1.0, "al-physics": 2.0, "pure-bo": 0.5})
+    other = artifact({"al": 1.0, "al-physics": 2.5, "pure-bo": 0.5})
+    out = C.cross_check(here["rows"], other)
+    assert out["cells"] == 3 and out["moved"] == 1
+    assert out["by_arm"]["al-physics"]["moved"] == 1 and out["by_arm"]["al"]["moved"] == 0
+    assert out["max_abs_regret_gap_K"] == pytest.approx(0.5)
+
+
 def test_the_driver_writes_a_document_whose_report_agrees_with_it(monkeypatch, tmp_path):
     out = tmp_path / "ablation.json"
     argv = ["bench", "-o", str(out), "--seeds", "0", "--budgets", "10", "--arms", "fixed-doe,pure-bo",
@@ -167,7 +180,7 @@ def test_the_driver_writes_a_document_whose_report_agrees_with_it(monkeypatch, t
     assert [row["arm"] for row in document["rows"]] == ["fixed-doe", "pure-bo"]
     assert document["budgets"] == [10] and document["seeds"] == [0]
     assert "restricted to budgets" in " ".join(document["deviations"])
-    assert document["diagnostics"] == []
+    assert document["diagnostics"] == [] and document["cross_check"] is None
     assert document["reproduction"]["cells"] == 2 and document["reproduction"]["mismatches"] == []
     markdown = out.with_suffix(".md").read_text()
     assert "`fixed-doe`" in markdown and "`pure-bo`" in markdown

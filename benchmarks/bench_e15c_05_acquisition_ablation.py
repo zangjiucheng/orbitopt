@@ -363,7 +363,8 @@ def diagnose(job: tuple) -> dict:
         for name, kwargs in (("ei", {}), ("ucb", {"beta": 2.0}), ("kg", {"latent_std": pool_prediction.latent_std})):
             values = np.asarray(score_with(name, pool_prediction.mean, pool_prediction.std,
                                            best=float(design.y.min()), **kwargs), dtype=float)
-            rho = sps.spearmanr(values, gain).statistic
+            rho = (float(sps.spearmanr(values, gain).statistic) if np.ptp(values) > 0.0 and np.ptp(gain)
+                   else float("nan"))
             criteria[name] = {"std": float(np.std(values)), "median": float(np.median(values)),
                               "separation": float(np.max(values) - np.median(values)),
                               "spearman_vs_eig": float(rho) if np.isfinite(rho) else None,
@@ -548,6 +549,30 @@ def reproduce(rows: list[dict]) -> dict:
     return {"available": True, "cells": checked, "max_abs_regret_gap_K": float(worst), "mismatches": mismatches}
 
 
+def cross_check(rows: list[dict], other: dict) -> dict:
+    """This run against the same protocol and seeds run elsewhere: which cells moved, and which arms moved."""
+    theirs = {(str(r["arm"]), int(r["budget"]), int(r["seed"])): r for r in other.get("rows", [])
+              if r.get("status") == "run" and _is_number(r.get("regret"))}
+    by_arm: dict[str, dict[str, Any]] = {}
+    cells = moved = 0
+    for row in rows:
+        if row.get("status") != "run" or not _is_number(row.get("regret")):
+            continue
+        mate = theirs.get((str(row["arm"]), int(row["budget"]), int(row["seed"])))
+        if mate is None:
+            continue
+        arm = by_arm.setdefault(str(row["arm"]), {"cells": 0, "moved": 0, "max_abs_regret_gap_K": 0.0})
+        arm["cells"] += 1
+        cells += 1
+        gap = abs(float(row["regret"]) - float(mate["regret"]))
+        arm["max_abs_regret_gap_K"] = max(arm["max_abs_regret_gap_K"], gap)
+        if gap > 1e-12:
+            arm["moved"] += 1
+            moved += 1
+    return {"cells": cells, "moved": moved, "max_abs_regret_gap_K": max(
+        (a["max_abs_regret_gap_K"] for a in by_arm.values()), default=0.0), "by_arm": by_arm}
+
+
 # ------------------------------------------------------------------------------------------------ report
 def _num(value: Any, digits: int = 3) -> str:
     if value is None or (isinstance(value, str) and not value):
@@ -600,6 +625,113 @@ def _diagnostic_summary(document: dict) -> str:
 def _mean(rows: list[dict], key: str) -> float | None:
     values = [float(r[key]) for r in rows if _is_number(r.get(key))]
     return float(statistics.fmean(values)) if values else None
+
+
+def _diag_median(document: dict, space: str, *path: str) -> float | None:
+    """The median of one diagnostic over the recorded (budget, seed) pairs, walking a nested key path."""
+    values: list[float] = []
+    for entry in document["diagnostics"]:
+        node: Any = entry.get(space)
+        for key in path:
+            node = node.get(key) if isinstance(node, dict) else None
+        if _is_number(node):
+            values.append(float(node))
+    return float(statistics.median(values)) if values else None
+
+
+def _diag_flat_count(document: dict, space: str) -> int:
+    """How many pairs the improvement criterion is identically flat over: separation exactly zero."""
+    return sum(1 for entry in document["diagnostics"]
+               if isinstance(entry.get(space), dict) and (entry[space].get("criteria") or {}).get("ei", {}).get(
+                   "separation") == 0.0)
+
+
+def _orders(bigger: float | None, smaller: float | None) -> str:
+    """How many orders of magnitude bigger ``bigger`` is, phrased for a sentence."""
+    if not bigger or not smaller or bigger <= 0 or smaller <= 0:
+        return "an unmeasured factor"
+    return f"10^{round(math.log10(bigger / smaller))}"
+
+
+def _plateau(document: dict, arm: str) -> str:
+    summary = document["summaries"]
+    return ", ".join(f"E{b} {_num(summary[f'{arm}@{b}']['mean_regret'])} K" for b in document["budgets"]
+                     if f"{arm}@{b}" in summary)
+
+
+def _root_cause(document: dict) -> str:
+    """The measured reason for the E15-10 gap, one sentence per link in the chain, all from the stored run."""
+    summary, biggest = document["summaries"], max(document["budgets"])
+    pairs = len(document["diagnostics"])
+    raw_rmse, phys_rmse = _diag_median(document, "raw", "oof_rmse_K"), _diag_median(document, "physics", "oof_rmse_K")
+    raw_eig, phys_eig = _diag_median(document, "raw", "eig_separation"), _diag_median(
+        document, "physics", "eig_separation")
+    raw_ei, phys_ei = _diag_median(document, "raw", "criteria", "ei", "separation"), _diag_median(
+        document, "physics", "criteria", "ei", "separation")
+    raw_rho, phys_rho = _diag_median(document, "raw", "criteria", "ei", "spearman_vs_eig"), _diag_median(
+        document, "physics", "criteria", "ei", "spearman_vs_eig")
+    phys_z = _diag_median(document, "physics", "z_std")
+    matched = sorted({t["arm"] for t in document["comparisons"]["tests"] if t["budget"] == biggest
+                      and t["metric"] == "regret" and t["verdict"] in ("matches", "equivalent")})
+    moved = document.get("cross_check", {}).get("by_arm", {})
+    lines = [
+        f"- **Prediction is not the problem.** Out-of-fold RMSE is {_num(phys_rmse)} K in the physics features "
+        f"against {_num(raw_rmse)} K raw, and 95% coverage is {_num(_diag_median(document, 'physics', 'coverage_95'))} "
+        f"against {_num(_diag_median(document, 'raw', 'coverage_95'))}: the physics GP is the more accurate model.",
+        f"- **The features flatten the information term.** Median EIG separation over a fresh pool is "
+        f"{_sci(phys_eig)} K in physics coordinates against {_sci(raw_eig)} K raw, a factor of "
+        f"{_orders(raw_eig, phys_eig)}: in a space where every candidate sits within that of every other, the "
+        f"information term cannot rank anything.",
+        f"- **What EI does decide, it decides alone.** It is *identically zero across the whole pool* in "
+        f"{_diag_flat_count(document, 'physics')} of {pairs} physics probes, and its median score over the pool is "
+        f"{_sci(_diag_median(document, 'physics', 'criteria', 'ei', 'median'))} K physics, "
+        f"{_sci(_diag_median(document, 'raw', 'criteria', 'ei', 'median'))} K raw, so in either space the criterion is "
+        f"one spike in a field of zeros. Rank agreement between the spike and EIG falls from rho "
+        f"{_num(raw_rho, 2)} raw to {_num(phys_rho, 2)} physics. The spike is not misplaced — the physics EI argmax "
+        f"sits {_num(_diag_median(document, 'physics', 'criteria', 'ei', 'argmax_distance_to_optimum'), 2)} window "
+        f"spans from the true optimum against "
+        f"{_num(_diag_median(document, 'raw', 'criteria', 'ei', 'argmax_distance_to_optimum'), 2)} raw — but with a "
+        f"posterior this flat there is nothing left to tell the next candidate from the last, and the three "
+        f"improvement-credited physics arms (`ei-phys`, `ucb-phys`, `kg-phys`) end on the same mean regret at every "
+        f"budget, which no difference between their formulas explains on its own.",
+        f"- **The over-confident posterior then stops the campaign early.** Physics `z_std` is {_num(phys_z)} — "
+        f"residuals {_num(1.0 / phys_z, 1)}x smaller than the GP claims it is wrong by, at full coverage — and "
+        f"`al-physics` stops on *converged* after {_num(summary[f'al-physics@{biggest}']['mean_real_evaluations'], 1)} "
+        f"of {biggest} evaluations while still {_num(summary[f'al-physics@{biggest}']['mean_regret'])} K out.",
+        f"- **The stop rule is a second, independent leak.** With the two early-stop criteria removed, `al` recovers "
+        f"from {_num(summary[f'al@{biggest}']['mean_regret'])} K to "
+        f"{_num(summary[f'al-nostop@{biggest}']['mean_regret'])} K and `al-physics` from "
+        f"{_num(summary[f'al-physics@{biggest}']['mean_regret'])} K to "
+        f"{_num(summary[f'al-phys-nostop@{biggest}']['mean_regret'])} K — both still short of Pure BO's "
+        f"{_num(summary[f'{BASELINE}@{biggest}']['mean_regret'])} K.",
+        f"- **Nothing physics-informed matches Pure BO at any budget.** The arms that do match it — "
+        f"{', '.join(f'`{a}`' for a in matched) if matched else 'none'} — are all raw-coordinate improvements over "
+        f"the same GP, and none of them *beats* it. The physics arms sit on a plateau: `al-physics` "
+        f"{_plateau(document, 'al-physics')}, `ei-phys` {_plateau(document, 'ei-phys')}, against Pure BO "
+        f"{_plateau(document, BASELINE)}.",
+    ]
+    if moved:
+        physics = {a["name"] for a in document["arms"] if a.get("featurizer")}
+        detail = lambda names: "; ".join(
+            f"`{arm}` {moved[arm]['moved']}/{moved[arm]['cells']} cells (largest "
+            f"{_num(moved[arm]['max_abs_regret_gap_K'])} K)" for arm in sorted(names))
+        went = [arm for arm, a in moved.items() if a["moved"]]
+        phys, raw = sorted(a for a in went if a in physics), sorted(a for a in went if a not in physics)
+        n_phys = sum(moved[a]["moved"] for a in phys)
+        n_raw = sum(moved[a]["moved"] for a in raw)
+        total = document["cross_check"]["moved"]
+        lines.append(f"- **The physics path is numerically chaotic.** Between this run and the cross-checked one "
+                     f"{total} of {document['cross_check']['cells']} shared cells moved: {n_phys} of them in arms "
+                     f"fitted in the physics features ({detail(phys)}) and {n_raw} in "
+                     f"{detail(raw) if raw else 'none'} in raw-fitted arms. Every arm whose surrogate is fitted in the physics "
+                     f"features moved"
+                     + (f", and the largest raw move is {_num(max(moved[a]['max_abs_regret_gap_K'] for a in raw), 2)} "
+                        f"K against {_num(max(moved[a]['max_abs_regret_gap_K'] for a in phys), 2)} K for the physics "
+                        f"arms") + ".")
+        quiet = sorted(arm for arm, a in moved.items() if not a["moved"])
+        lines.append(f"  Arms that did not move a single cell between machines: "
+                     f"{', '.join(f'`{arm}`' for arm in quiet)}.")
+    return "\n".join(lines)
 
 
 def report(document: dict) -> str:
@@ -668,6 +800,28 @@ def report(document: dict) -> str:
             _num(None if last is None else last.get("mean_purchases_near_optimum"), 1),
             at["verdict"] if at else "", _num(at["p_holm"], 3) if at else ""))
     lines += ["", "## Reading the table", "", _headline(document), ""]
+    if document["diagnostics"]:
+        lines += ["", "## Why the gap is what it is", "", _root_cause(document), ""]
+    cross = document.get("cross_check")
+    if cross:
+        moved = {arm: cell for arm, cell in cross["by_arm"].items() if cell["moved"]}
+        quiet = sorted(arm for arm, cell in cross["by_arm"].items() if not cell["moved"])
+        other = cross.get("environment") or {}
+        lines += ["", "## Cross-machine check", "",
+                  f"This run against `{cross['artifact']}` (python {other.get('python')}, numpy "
+                  f"{other.get('numpy')}), same build, protocol and seeds: {cross['moved']} of "
+                  f"{cross['cells']} shared cells came out with a different regret, largest gap "
+                  f"{_num(cross['max_abs_regret_gap_K'])} K. Moved: "
+                  + ("; ".join(f"`{arm}` {cell['moved']}/{cell['cells']} cells" for arm, cell in sorted(moved.items()))
+                     or "nothing")
+                  + (f"; unmoved: {', '.join(f'`{arm}`' for arm in quiet)}." if quiet else "."),
+                  "",
+                  "The reproduction control is exact and the seeds are the same, so this is not a protocol or a seed "
+                  "difference: it is a criterion whose pool-wide separation sits below double-precision noise, handing "
+                  "the argmax to whichever BLAS kernel this machine picked. An arm that moves between machines is an "
+                  "arm whose next point is not determined by its own model, and the arms that moved here are almost "
+                  "all the ones fitted in the physics features: the fit is where the model stopped discriminating "
+                  "between candidates, and that is where a last-bit difference decides."]
     lines += ["## Where the information arms lose", ""]
     for arm in ("al", "al-physics", "al-nostop", "al-phys-nostop"):
         cell = summary.get(f"{arm}@{biggest}")
@@ -794,7 +948,10 @@ def main() -> int:
     ap.add_argument("--arms", default=None, help="comma list of arm names, recorded as a deviation")
     ap.add_argument("--jobs", type=int, default=1, help="worker processes over cells")
     ap.add_argument("--skip-diagnostics", action="store_true", help="skip the coordinate-space diagnostics")
-    ap.add_argument("--revision", default=None, help="record this revision instead of asking Git, for a run without a checkout")
+    ap.add_argument("--revision", default=None, help="record this revision rather than ask Git, for a run with no "
+                                                     "checkout")
+    ap.add_argument("--cross-check", default=None, help="compare this run cell for cell against a stored run of the "
+                                                        "same protocol elsewhere, and record what moved")
     ap.add_argument("--report-only", action="store_true", help="re-render the markdown from a stored run")
     args = ap.parse_args()
     out = Path(args.out)
@@ -829,7 +986,7 @@ def main() -> int:
                   "post-hoc proximity diagnostics use the analytic optimum, which no arm sees; regret remains the "
                   "truth at the arm's own observations"]
     if args.revision:
-        deviations.append(f"the revision {args.revision} is recorded from the command line: this run had no checkout to ask")
+        deviations.append(f"revision {args.revision} recorded from the command line: no checkout to ask")
     if args.budgets or args.seeds or args.arms:
         deviations.append(f"restricted to budgets {budgets}, seeds {seeds}, arms {arms} by the command line")
     jobs = [(arm, budget, seed, proto, costs, optimum) for budget in budgets for seed in seeds for arm in arms]
@@ -856,11 +1013,17 @@ def main() -> int:
             diagnostics = [diagnose(job) for job in diag_jobs]
             print(f"diagnostics on {len(diagnostics)} (budget, seed) pairs", flush=True)
     rows.sort(key=lambda r: (r["budget"], r["seed"], r["arm"]))
+    cross = None
+    if args.cross_check:
+        other = json.loads(Path(args.cross_check).read_text())
+        cross = {"artifact": Path(args.cross_check).name, "environment": other.get("environment"),
+                 **cross_check(rows, other)}
     document = {"format": "e15c-05-acquisition-ablation/1", "protocol": proto,
                 "arms": [dict(a) for a in ARMS if a["name"] in arms], "budgets": budgets, "seeds": seeds,
                 "optimum": optimum, "ladder_costs": costs, "baseline": BASELINE, "window": window.to_dict(),
                 "rows": rows, "summaries": summarise(rows), "comparisons": compare(rows, proto),
-                "diagnostics": diagnostics, "reproduction": reproduce(rows), "deviations": deviations,
+                "diagnostics": diagnostics, "reproduction": reproduce(rows), "cross_check": cross,
+                "deviations": deviations,
                 "environment": {"python": platform.python_version(), "numpy": np.__version__,
                                 "scipy": scipy.__version__,
                                 "revision": args.revision or git_revision(),

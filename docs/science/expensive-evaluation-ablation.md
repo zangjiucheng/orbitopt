@@ -123,3 +123,43 @@ estimate, the E14C-08 v4 statistics table — are in
 the script resumes completed cells and rebuilds every figure from the same
 seeds, so the live `llm-al` group can be added the moment the cost ceiling is
 confirmed.
+## The acquisition follow-up (E15C-05)
+
+The two losses above were measured but not attributed: the E15-10 table says
+`al` and `al-physics` lose, not why. The follow-up ablation
+([acquisition ablation report](../benchmarks/e15c_05_acquisition_ablation.md))
+re-runs the frozen protocol with 16 arms that vary one factor at a time — the
+acquisition objective, the coordinate space the surrogate is fitted in, and the
+stop rule — over the same three budgets and ten seeds, and compares every arm to
+`pure-bo` with the same exact paired Wilcoxon, Holm adjustment and a 0.05 K
+equivalence margin. Four things come out of it.
+
+- **It is not prediction.** The physics GP is the *more* accurate model
+  (out-of-fold RMSE 0.004 K against 0.281 K raw, 95% coverage 1.000 against
+  0.917). What it is bad at is ranking candidates: median EIG separation over a
+  fresh pool collapses from 1.6e-5 K raw to 9.9e-14 K in physics coordinates, a
+  factor of 10^8, so the information term has nothing left to prefer.
+- **The stop rule is a separate leak.** Removing the two early-stop criteria and
+  keeping everything else fixed moves `al` from 1.214 K to 0.784 K mean regret
+  and `al-physics` from 2.514 K to 2.070 K at E = 30 — both still short of Pure
+  BO's 0.449 K, so over-confidence explains the *early* exit, not the whole gap.
+- **No physics-informed acquisition matches Pure BO at any budget.** The four
+  arms that do match it (`ei-raw`, `kg-raw`, `hyb-const`, `hyb-anneal`) are
+  raw-coordinate improvements over the same GP, and none of them beats it: their
+  best median paired difference is 0.000 K, never positive.
+- **The physics arms are numerically chaotic.** The same build on a second
+  machine rerouted 30 of 474 shared cells, 29 of them in physics-fitted arms
+  (largest gap 2.89 K) and none of the raw improvement arms moved at all. An arm
+  whose next point depends on the BLAS kernel is not a deterministic optimiser.
+
+The report also carries a coordinate-space diagnostic (one probe per budget and
+seed: out-of-fold error, calibration, EIG and EI spread, and how far each
+criterion's pick sits from the known optimum) and a reproduction control against
+the frozen E15-10 artifact: 119 shared cells, largest regret gap 0.0 K.
+
+```bash
+PYTHONPATH=src python benchmarks/bench_e15c_05_acquisition_ablation.py \
+    -o benchmarks/results/e15c/e15c_05_acquisition_ablation.json \
+    --markdown docs/benchmarks/e15c_05_acquisition_ablation.md --jobs 4 \
+    --cross-check benchmarks/results/e15c/e15c_05_acquisition_ablation_xhost.json
+```

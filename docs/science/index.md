@@ -28,7 +28,11 @@ starter cases against the recorded surrogate benchmark. Follow the
 The [expensive-evaluation ablation](../benchmarks/e15_10_benchmark_ablation.md)
 compares five measured methods on the three-mesh conduction case. The
 LLM-assisted arm is recorded as `not_run`, so its effect on evaluation
-cost remains unmeasured.
+cost remains unmeasured. Its follow-up, the
+[acquisition ablation](../benchmarks/e15c_05_acquisition_ablation.md), traces
+why the information-driven arms lost: the physics features improved prediction
+and destroyed the ranking signal, and the early-stop rule was a second,
+independent leak.
 
 ## From Python
 
