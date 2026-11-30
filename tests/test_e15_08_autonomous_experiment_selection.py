@@ -131,6 +131,36 @@ def test_every_decision_record_names_the_point_the_rung_and_its_expected_informa
     assert campaign.stop.step == 4  # the fourth decision was refused by the step cap
 
 
+def test_the_objective_score_is_a_switch_and_the_record_names_it(window, experiment):
+    """The same loop, scored by three different objectives: each says so on its own records."""
+    for name in ("ei", "ucb", "kg"):
+        campaign = run_autonomous(experiment, window, {"fdm-fine": 3}, 5 * FLOPS["fdm-fine"], FLOPS, seed=2,
+                                  objective=name, candidates=12, probe_points=24, stop=StopPolicy(max_steps=2))
+        assert campaign.policy["objective"] == name
+        assert name.upper() in campaign.decisions[0].rationale
+    with pytest.raises(SurrogateError):
+        run_autonomous(experiment, window, {"fdm-fine": 3}, 5 * FLOPS["fdm-fine"], FLOPS, objective="ivis")
+
+
+def test_a_scheduled_knob_is_read_at_every_step_and_reaches_the_score(window, experiment):
+    """A weight written as a schedule is asked once per step, and each record divides by that step's value."""
+    seen: list[int] = []
+
+    def weight(step: int) -> float:
+        seen.append(step)
+        return 1.0 / step
+
+    campaign = run_autonomous(experiment, window, {"fdm-fine": 3}, 6 * FLOPS["fdm-fine"], FLOPS, seed=3,
+                              objective="ucb", beta=lambda step: 4.0 / step, info_weight=weight,
+                              candidates=12, probe_points=24, stop=StopPolicy(max_steps=3))
+    assert seen == [1, 2, 3]
+    assert campaign.policy["info_weight"] == "scheduled" and campaign.policy["beta"] == "scheduled"
+    for step, record in enumerate(campaign.decisions, start=1):
+        assert f"{1.0 / step:g} * sqrt(EIG" in record.rationale
+        assert record.score == pytest.approx((record.improvement + record.information_std / step)
+                                             / record.rung_cost ** 0.5, rel=1e-9)
+
+
 def test_the_campaign_never_spends_past_its_budget(window, experiment):
     campaign = run_autonomous(experiment, window, {"fdm-coarse": 2, "fdm-mid": 2, "fdm-fine": 2},
                               8 * FLOPS["fdm-fine"], FLOPS, seed=2, stop=StopPolicy(max_steps=40),

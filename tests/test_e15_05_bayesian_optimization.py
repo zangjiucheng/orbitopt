@@ -31,8 +31,8 @@ from orbitopt.optimization.result import Termination
 from orbitopt.optimization.solvers import BayesianOptimizationSolver, default_registry
 from orbitopt.optimization.verification.guard import verify_result
 from orbitopt.science.acquisition import (ACQUISITIONS, acquisition, constraint_feasibility, equality_feasibility,
-                                          expected_improvement, inequality_feasibility, probability_of_improvement,
-                                          upper_confidence_bound)
+                                          expected_improvement, inequality_feasibility, knowledge_gradient,
+                                          probability_of_improvement, upper_confidence_bound)
 
 _SQRT = math.sqrt(2.0)
 
@@ -100,9 +100,41 @@ def test_acquisition_dispatch_covers_every_named_score():
     assert acquisition("ei", [0.0], [1.0], best=1.0)[0] == pytest.approx(expected_improvement([0.0], [1.0], 1.0)[0])
     assert acquisition("UCB", [0.0], [1.0], best=1.0, beta=3.0)[0] == pytest.approx(
         upper_confidence_bound([0.0], [1.0], beta=3.0)[0])
-    assert set(ACQUISITIONS) == {"ei", "pi", "ucb"}
+    assert acquisition("kg", [0.0], [1.0], best=1.0, latent_std=[0.5])[0] == pytest.approx(
+        knowledge_gradient([0.0], [1.0], 1.0, latent_std=[0.5])[0])
+    assert set(ACQUISITIONS) == {"ei", "pi", "ucb", "kg"}
     with pytest.raises(ValueError):
         acquisition("nope", [0.0], [1.0], best=1.0)
+
+
+def test_the_knowledge_gradient_is_ei_when_one_observation_pins_the_surface():
+    """No observation noise means no distinction: the mean update is the whole story."""
+    mean, std, best = [330.0, 332.0, 328.5], [2.0, 1.0, 3.0], 331.0
+    assert knowledge_gradient(mean, std, best, latent_std=std) == pytest.approx(expected_improvement(mean, std, best))
+    assert knowledge_gradient(mean, std, best) == pytest.approx(expected_improvement(mean, std, best))
+
+
+def test_the_knowledge_gradient_discounts_a_point_that_a_noisy_sample_cannot_resolve():
+    """Equal EI, different knowledge: at the incumbent, only the low-noise point can move the mean."""
+    mean, std, best = [331.0, 331.0], [1.0, 1.0], 331.0
+    resolved = knowledge_gradient(mean, std, best, latent_std=[0.9, 0.1])
+    assert resolved[0] < expected_improvement(mean, std, best)[0]
+    assert resolved[1] == pytest.approx(expected_improvement([331.0], [0.01], 331.0)[0], rel=1e-9)
+    assert resolved[1] < 0.02 * resolved[0]
+    assert np.all(resolved <= expected_improvement(mean, std, best) + 1e-12)
+
+
+def test_the_knowledge_gradient_is_the_expected_mean_update_it_claims():
+    """Simulate the purchase the score describes and average what it leaves behind."""
+    mean = np.array([330.0, 332.0, 328.5])
+    std = np.array([2.0, 1.0, 3.0])
+    latent = np.array([0.4, 0.9, 0.2])
+    draw = np.random.default_rng(0)
+    surface = mean + draw.normal(0.0, latent, size=(200_000, mean.size))
+    observed = surface + draw.normal(0.0, np.sqrt(std ** 2 - latent ** 2), size=(200_000, mean.size))
+    updated = mean + (latent ** 2 / std ** 2) * (observed - mean)
+    sampled = np.maximum(0.0, 331.0 - updated).mean(axis=0)
+    assert knowledge_gradient(mean, std, 331.0, latent_std=latent) == pytest.approx(sampled, rel=0.05)
 
 
 # ------------------------------------------------------------------------------------------------------ solver
