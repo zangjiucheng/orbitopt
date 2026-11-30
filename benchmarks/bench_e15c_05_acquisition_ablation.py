@@ -794,6 +794,7 @@ def main() -> int:
     ap.add_argument("--arms", default=None, help="comma list of arm names, recorded as a deviation")
     ap.add_argument("--jobs", type=int, default=1, help="worker processes over cells")
     ap.add_argument("--skip-diagnostics", action="store_true", help="skip the coordinate-space diagnostics")
+    ap.add_argument("--revision", default=None, help="record this revision instead of asking Git, for a run without a checkout")
     ap.add_argument("--report-only", action="store_true", help="re-render the markdown from a stored run")
     args = ap.parse_args()
     out = Path(args.out)
@@ -827,6 +828,8 @@ def main() -> int:
                   f"coordinate diagnostics use the leading {DIAG_POINTS} master rows, which every arm starts from",
                   "post-hoc proximity diagnostics use the analytic optimum, which no arm sees; regret remains the "
                   "truth at the arm's own observations"]
+    if args.revision:
+        deviations.append(f"the revision {args.revision} is recorded from the command line: this run had no checkout to ask")
     if args.budgets or args.seeds or args.arms:
         deviations.append(f"restricted to budgets {budgets}, seeds {seeds}, arms {arms} by the command line")
     jobs = [(arm, budget, seed, proto, costs, optimum) for budget in budgets for seed in seeds for arm in arms]
@@ -859,7 +862,8 @@ def main() -> int:
                 "rows": rows, "summaries": summarise(rows), "comparisons": compare(rows, proto),
                 "diagnostics": diagnostics, "reproduction": reproduce(rows), "deviations": deviations,
                 "environment": {"python": platform.python_version(), "numpy": np.__version__,
-                                "scipy": scipy.__version__, "revision": git_revision(),
+                                "scipy": scipy.__version__,
+                                "revision": args.revision or git_revision(),
                                 "total_seconds": time.perf_counter() - began, "jobs": int(args.jobs),
                                 "platform": platform.platform()}}
     out.parent.mkdir(parents=True, exist_ok=True)
