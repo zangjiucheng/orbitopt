@@ -31,11 +31,18 @@ PRICE_SOURCE = "https://api-docs.deepseek.com/quick_start/pricing, read 2026-11-
 PRICES_USD_PER_MTOK = {
     "deepseek-flash": {"cache_hit": 0.006, "cache_miss": 0.30, "output": 1.20},
     "deepseek-v4-pro": {"cache_hit": 0.044, "cache_miss": 1.32, "output": 3.96},
+}
+"""DeepSeek's list (peak) prices. Off-peak prices are half; a cost here is the peak, so it never under-states."""
+
+SELF_HOSTED_PRICES_USD_PER_MTOK = {
     "qwen3.8-flash-next": {"cache_hit": 0.0, "cache_miss": 0.0, "output": 0.0},
 }
-"""DeepSeek's list (peak) prices. Off-peak prices are half; a cost here is the peak, so it never under-states.
-The ``qwen3.8-flash-next`` row is the self-hosted vLLM endpoint (E15C-01): a served in-house model bills nothing
-per token, so its settled cost is the truth at zero while the ledger's call cap and the token accounting bind."""
+"""The self-hosted vLLM endpoint (E15C-01): a served in-house model bills nothing per token, so its settled cost is
+the truth at zero while the ledger's call cap and the token accounting bind. Kept apart from
+``PRICES_USD_PER_MTOK`` because the E14 protocol digests that table, and an E15 provider must not move the E14
+freeze."""
+
+_PRICES = {**PRICES_USD_PER_MTOK, **SELF_HOSTED_PRICES_USD_PER_MTOK}
 
 DEFAULT_MAX_CALLS = 40
 DEFAULT_MAX_USD = 0.50
@@ -61,7 +68,7 @@ class CampaignHardStop(BaseException):
 
 def cost_usd(usage, model: str | None) -> float | None:
     """The list price of one call's usage, or None when the model has no pinned price."""
-    price = PRICES_USD_PER_MTOK.get(model or "")
+    price = _PRICES.get(model or "")
     if price is None:
         return None
     hit = usage.cache_hit_tokens or 0
@@ -87,7 +94,7 @@ class Ledger:
     """
 
     def __init__(self, path: Path, *, max_calls: int, max_usd: float, model: str):
-        if model not in PRICES_USD_PER_MTOK:
+        if model not in _PRICES:
             raise ValueError(f"no pinned price for model {model!r}: the hard stop cannot estimate spend")
         self.path, self.max_calls, self.max_usd, self.model = Path(path), max_calls, max_usd, model
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -139,7 +146,7 @@ class Ledger:
         return self._locked()
 
     def worst_case_usd(self, request) -> float:
-        price = PRICES_USD_PER_MTOK[self.model]
+        price = _PRICES[self.model]
         prompt = len(json.dumps(request.to_dict())) / CHARS_PER_TOKEN_FLOOR
         return (prompt * price["cache_miss"] + request.max_tokens * price["output"]) / 1e6
 
