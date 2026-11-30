@@ -13,6 +13,10 @@ ladder, over the protocol's seeds, with the ablations split out:
     llm-al       al plus the stall-triggered LLM proposer    (the LLM ablation)
     al-physics   al fitted in physics-feature coordinates    (the physics-feature ablation)
 
+The artifact is written under the Experiment Artifact Standard (E15C-07):
+strict RFC 8259 JSON validated against ``experiment-artifact-1.0.json`` —
+an unmeasured statistic is ``null`` paired with a status, never a ``NaN`` token.
+
 Regret is the analytic truth at each arm's best *top-rung observation* minus the
 analytic optimum — never a surrogate mean. Every budget keeps its own verdict;
 nothing is spliced across budgets (E14C-08 v4). The LLM arm is gated: until the
@@ -54,6 +58,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e14_llm as L  # noqa: E402
 import e15_10_llm as E  # noqa: E402
 import orbitopt.science as sci  # noqa: E402
+from orbitopt.science import artifact as A  # noqa: E402
 from orbitopt.science.cases import heat_phase  # noqa: E402
 from orbitopt.science.physics_features import feature_set  # noqa: E402
 from orbitopt.science.surrogates import (StopPolicy, design_window, measure_ladder, run_autonomous,  # noqa: E402
@@ -205,9 +210,15 @@ def _wilcoxon(diffs: list[float]) -> float:
         return 1.0
 
 
-def _bootstrap_median_ci(diffs: list[float], resamples: int = 10000, seed: int = 1410) -> tuple[float, float]:
+def _bootstrap_median_ci(diffs: list, resamples: int = 10000, seed: int = 1410) -> tuple:
+    """The paired-bootstrap 95% CI of the median difference; ``(None, None)`` when there are no pairs.
+
+    An interval over zero rows is undefined, and the standard (E15C-07)
+    records undefined as ``null`` with a status, not as ``NaN`` — a token
+    strict JSON parsers reject.
+    """
     if not diffs:
-        return (float("nan"), float("nan"))
+        return (None, None)
     rng = np.random.default_rng(seed)
     arr = np.asarray(diffs, dtype=float)
     medians = np.median(arr[rng.integers(0, len(arr), size=(resamples, len(arr)))], axis=1)
@@ -223,9 +234,10 @@ def _holm(pvals: dict[str, float]) -> dict[str, float]:
     return adjusted
 
 
-def _clopper_pearson(hits: int, n: int, alpha: float = 0.05) -> tuple[float, float]:
+def _clopper_pearson(hits: int, n: int, alpha: float = 0.05) -> tuple:
+    """The exact 95% hit-rate interval; ``(None, None)`` when nothing ran (undefined on zero rows)."""
     if n == 0:
-        return (float("nan"), float("nan"))
+        return (None, None)
     lo = 0.0 if hits == 0 else float(sps.beta.ppf(alpha / 2, hits, n - hits + 1))
     hi = 1.0 if hits == n else float(sps.beta.ppf(1 - alpha / 2, hits + 1, n - hits))
     return lo, hi
@@ -247,13 +259,15 @@ def summarise(rows: list[dict]) -> dict:
         settled = [c["llm_cost_usd"] for c in cells if c.get("llm_cost_usd") is not None]
         reserved = [c["estimate_usd_reserved"] for c in cells if c.get("estimate_usd_reserved") is not None]
         calls = [c.get("estimate_calls") or 0 for c in cells]
-        out[arm] = {"n": len(cells), "n_run": len(run_cells),
+        ci = _clopper_pearson(hits, len(run_cells))
+        out[arm] = {"status": "ok" if run_cells else "not_run",
+                    "n": len(cells), "n_run": len(run_cells),
                     "median_real_evaluations": statistics.median(evals) if evals else None,
                     "mean_real_evaluations": statistics.fmean(evals) if evals else None,
                     "median_regret": statistics.median(regrets) if regrets else None,
                     "mean_regret": statistics.fmean(regrets) if regrets else None,
                     "hit_rate": hits / len(run_cells) if run_cells else None,
-                    "hit_ci": list(_clopper_pearson(hits, len(run_cells))),
+                    "hit_ci": None if ci[0] is None else list(ci),
                     "median_flops": statistics.median(flops) if flops else None,
                     "median_wall_s": statistics.median(walls) if walls else None,
                     "mean_llm_calls": statistics.fmean([c["llm_calls"] for c in cells]),
@@ -288,16 +302,19 @@ def compare(rows: list[dict], proto: dict) -> dict:
                 raw[(arm_t, arm_b, budget, metric)] = {
                     "comparison": f"{arm_t} vs {arm_b}", "contribution": comparison["contribution"],
                     "primary": comparison["primary"], "budget": budget, "metric": metric, "n": len(diffs),
-                    "median_diff": statistics.median(diffs) if diffs else float("nan"),
-                    "mean_diff": statistics.fmean(diffs) if diffs else float("nan"),
-                    "ci_median_diff": list(_bootstrap_median_ci(diffs)), "p_raw": _wilcoxon(diffs)}
+                    "status": "ok" if diffs else "not_run",
+                    "median_diff": statistics.median(diffs) if diffs else None,
+                    "mean_diff": statistics.fmean(diffs) if diffs else None,
+                    "ci_median_diff": None if not diffs else list(_bootstrap_median_ci(diffs)),
+                    "p_raw": _wilcoxon(diffs)}
     for budget in budgets:
         for metric in metrics:
             keys = [k for k in raw if k[2] == budget and k[3] == metric]
             adjusted = _holm({k: raw[k]["p_raw"] for k in keys})
             for k in keys:
                 raw[k]["p_holm"] = adjusted[k]
-                raw[k]["reject"] = bool(adjusted[k] < alpha and raw[k]["median_diff"] > 0)
+                raw[k]["reject"] = bool(adjusted[k] < alpha and raw[k]["median_diff"] is not None
+                                        and raw[k]["median_diff"] > 0)
     tests = sorted(raw.values(), key=lambda t: (t["budget"], t["metric"], not t["primary"], t["comparison"]))
     for test in tests:
         hits = {(r["arm"], r["budget"], r["seed"]): r for r in rows if r["status"] == "run"}
@@ -363,8 +380,10 @@ def report(document: dict, meta: dict) -> str:
               "| --: | --- | --- | --- | --: | --: | --: | --: | --: | :--: |"]
     for test in document["statistics"]["tests"]:
         ci = test["ci_median_diff"]
+        md = "—" if test["median_diff"] is None else f"{test['median_diff']:.3f}"
+        ci_text = "—" if ci is None else f"[{ci[0]:.3f}, {ci[1]:.3f}]"
         lines += [f"| {test['budget']} | {test['metric']} | {test['comparison']} | {test['contribution']} | "
-                  f"{test['n']} | {test['median_diff']:.3f} | [{ci[0]:.3f}, {ci[1]:.3f}] | "
+                  f"{test['n']} | {md} | {ci_text} | "
                   f"{test['hit_sign_count']['treatment_only']}-{test['hit_sign_count']['baseline_only']} | "
                   f"{test['p_holm']:.4f} | " + ("yes" if test["reject"] else "no") + " |"]
     lines += ["", "## Verdict on the research question", "", document["verdict"], "", "## Deviations", "",
@@ -512,7 +531,7 @@ def main() -> int:
     total_seconds = time.perf_counter() - began
 
     proto["deviations"] = deviations
-    document = {"format": "orbitopt-e15-10-campaign-1.0",
+    document = {"schemaVersion": A.ARTIFACT_SCHEMA_VERSION, "format": A.CAMPAIGN_FORMAT,
                 "protocol": {k: proto[k] for k in ("protocol_id", "digest", "status", "frozen_utc",
                                                     "research_question", "case", "arms", "comparisons",
                                                     "statistics", "metrics", "decision_rule", "shared_controls",
@@ -526,7 +545,9 @@ def main() -> int:
     document["environment"] = {"python": platform.python_version(), "numpy": np.__version__,
                               "scipy": scipy.__version__, "revision": git_revision(),
                               "total_seconds": round(total_seconds, 1)}
-    out.write_text(json.dumps(document, indent=2, sort_keys=False) + "\n")
+    # The Experiment Artifact Standard (E15C-07): validate, then write strict
+    # JSON (allow_nan=False) — a violation raises here, over no previous artifact.
+    A.write_artifact(out, document)
     markdown = report(document, {"python": document["environment"]["python"], "numpy": np.__version__,
                                  "scipy": scipy.__version__, "revision": document["environment"]["revision"],
                                  "total_seconds": total_seconds, "costs": costs})

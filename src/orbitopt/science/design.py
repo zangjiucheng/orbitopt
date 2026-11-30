@@ -247,7 +247,7 @@ def store_design(design: InitialDesign, store: ArtifactStore) -> InitialDesign:
     problems = design.validate()
     if problems:
         raise MalformedDesignError("design does not match scientific-design-1.0", problems)
-    blob = json.dumps(design.to_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
+    blob = json.dumps(design.to_dict(), sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return replace(design, design_id=store.put(blob))
 
 

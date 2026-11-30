@@ -17,6 +17,9 @@ Importing this package registers the starter cases.
 from __future__ import annotations
 
 from . import cases  # noqa: F401 -- importing registers the starter cases
+from .artifact import (ARTIFACT_SCHEMA, ARTIFACT_SCHEMA_VERSION, ARTIFACT_STATUSES, ArtifactFormatError,
+                       CAMPAIGN_FORMAT, CAMPAIGN_SCHEMAS, dumps_strict, ensure_strict, loads_strict, read_artifact,
+                       to_strict, validate_artifact, write_artifact)
 from .contract import (IOField, MODEL_SCHEMA_VERSION, ReferenceSolution, SimulationModel, Tolerance,
                        canonical_digest, check_domain, coerce_input, parse_model, parse_unit, to_si,
                        validate_contract)
@@ -98,8 +101,10 @@ def __dir__():
     return sorted(__all__) + ["acquisition", "physics_features", "surrogates", "uq"]
 
 
-__all__ = ["Agreement", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cost", "CostEstimate", "Design",
-           "DesignError", "DesignPoint", "DesignSweep", "Evaluation", "ExperimentCase", "FidelityMismatchError",
+__all__ = ["Agreement", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION", "ARTIFACT_STATUSES", "ArtifactFormatError",
+           "CAMPAIGN_FORMAT", "CAMPAIGN_SCHEMAS", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cost",
+           "CostEstimate", "Design", "DesignError", "DesignPoint", "DesignSweep", "Evaluation", "ExperimentCase",
+           "FidelityMismatchError",
            "GivenInput", "IOField", "InitialDesign", "MalformedDesignError", "MalformedRecordError", "MAX_POINTS",
            "MODEL_SCHEMA_VERSION", "OutputValue", "PhysicsFeatureError", "REGISTRY", "ReferenceCheck",
            "ReferenceDisagreementError", "ReferenceSolution", "RUN_SCHEMA_VERSION", "SAMPLERS",
@@ -107,7 +112,10 @@ __all__ = ["Agreement", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cos
            "SimulationModel", "SimulationRun", "SpaceFillingMetrics", "SurrogateError", "SurrogateFitError",
            "Tolerance", "UnitMismatchError", "UnknownCaseError", "UnknownFeatureSetError", "UnknownSurrogateError",
            "adaptive", "adaptive_pool_size", "canonical_digest", "case", "check_domain", "check_reference",
-           "coerce_input", "default_points", "evaluate_design", "l2_discrepancy", "latin_hypercube", "list_cases",
-           "load_design", "load_run", "min_distance", "parse_model", "parse_unit", "plan_initial_design", "provenance",
-           "register", "run_experiment", "sobol", "space_filling_metrics", "store_design", "stratified", "timed",
-           "to_si", "uniform", "validate_contract", "validate_sampler"] + list(_SURROGATES) + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ)
+           "coerce_input", "default_points", "dumps_strict", "ensure_strict", "evaluate_design", "l2_discrepancy",
+           "latin_hypercube", "list_cases", "load_design", "load_run", "loads_strict", "min_distance", "parse_model",
+           "parse_unit",
+           "plan_initial_design", "provenance", "read_artifact", "register", "run_experiment", "sobol",
+           "space_filling_metrics", "store_design", "stratified", "timed", "to_si", "to_strict", "uniform",
+           "validate_artifact", "validate_contract", "validate_sampler", "write_artifact"] + list(_SURROGATES) \
+          + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ)
