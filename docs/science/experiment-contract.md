@@ -92,3 +92,9 @@ independent reproduction needs no orbitopt at all.
 | `e15.quadrature-sine` | Composite trapezoid / Simpson on `[a, b]` | `cos a − cos b` | tolerance sized to the trapezoid error |
 | `e15.poisson-unit-square` | Five-point Laplacian, direct DST, n = 31 | `u = sin(πx) sin(πy)`, u_center = 1 | tolerance carries the O(h²) error |
 | `e15.surrogate-hohmann-dv` | Degree-5 metamodel of Hohmann Δv | Exact vis-viva, 3.8926 km/s | records the surrogate's real fit error |
+| `e15.fin-radiative` | Conservative FVM of a convective–radiative fin, n = 120 / 480 | Shooting DOP853 on the same ODE boundary problem, tip 0.22661, base flux 3.85385 | tolerance sized to the coarse-grid discretisation error |
+
+`e15.fin-radiative` was added by E15C-06 as the suite's first case **without** a
+closed-form answer — the point of its reference check is precisely that the only
+independent verification available is a different discretisation of the same
+boundary-value problem, not a formula.

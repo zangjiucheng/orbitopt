@@ -28,8 +28,8 @@ from .design import (DesignPoint, DesignSweep, InitialDesign, SamplingBudget, de
                      load_design, plan_initial_design, store_design)
 from .errors import (ContractError, DesignError, FidelityMismatchError, MalformedDesignError, MalformedRecordError,
                      PhysicsFeatureError, ReferenceDisagreementError, SamplingBudgetExceededError, ScienceError,
-                     SurrogateError, SurrogateFitError, UnitMismatchError, UnknownCaseError, UnknownFeatureSetError,
-                     UnknownSurrogateError)
+                     StatsError, SurrogateError, SurrogateFitError, UnitMismatchError, UnknownCaseError,
+                     UnknownFeatureSetError, UnknownSurrogateError)
 from .record import (RUN_SCHEMA_VERSION, Agreement, GivenInput, OutputValue, ReferenceCheck, SimulationRun,
                      check_reference, load_run, provenance, run_experiment)
 from .registry import REGISTRY, Evaluation, ExperimentCase, case, cases as list_cases, register
@@ -58,13 +58,22 @@ _SURROGATES = ("CALIBRATION_LEVELS", "AutonomousCampaign", "BoCampaign", "BoStep
 
 _PHYSICS_FEATURES = ("AsymptoticConvergenceConstraint", "ArmResult", "BoundConstraint", "COMPARISON_FORMAT",
                      "COMPARISON_SCHEMA_VERSION", "CONSTRAINT_KINDS", "ConservationBalanceConstraint",
-                     "ConstraintCheck", "ConstraintProbe", "FEATURE_KINDS", "FEATURE_SETS", "FeatureRun",
-                     "FeatureStudy", "IDENTITY_RESPONSE", "INTERVAL_LEVEL", "MonotonicityConstraint", "PHYSICS_ARM",
+                     "ConstraintCheck", "ConstraintProbe", "EXTRAPOLATION", "FEATURE_KINDS", "FEATURE_SETS",
+                     "FeatureRun", "FeatureStudy", "GENERALIZATION_FORMAT", "GENERALIZATION_SCHEMA_VERSION",
+                     "GeneralizationStudy", "IDENTITY_RESPONSE", "INTERPOLATION", "INTERVAL_LEVEL",
+                     "LEAKAGE_RESIDUAL_RELATIVE", "LeakageAudit", "MonotonicityConstraint", "PHYSICS_ARM",
                      "PairedModel", "PairedSample", "PhysicalConstraint", "PhysicsFeature", "PhysicsFeatureSet",
-                     "RAW_ARM", "ResponseTransform", "ScaleInvarianceConstraint", "TRANSFORM_MODES",
-                     "check_constraint", "check_constraints", "feature_set", "feature_study", "feature_window",
-                     "featurize", "list_feature_sets", "register_feature_set")
+                     "RAW_ARM", "RegimeResult", "ResponseTransform", "ScaleInvarianceConstraint", "TARGET_KNOWLEDGE",
+                     "TRANSFORM_MODES", "UNIT_OF_INDEPENDENCE", "affine_residual_relative", "audit_feature_set",
+                     "check_constraint", "check_constraints", "extrapolation_study", "feature_set", "feature_study",
+                     "feature_window", "featurize", "generalization_feature_set", "list_feature_sets",
+                     "register_feature_set")
 """Re-exported lazily, like the surrogates: physics features import the surrogate layer they are scored with."""
+
+
+_STATS = ("BOOTSTRAP_RESAMPLES", "DEFAULT_TEST_SEED", "GROUPED_METHOD", "GroupedPaired",
+          "SIGN_FLIP_REPLICATES", "grouped_paired_test", "holm_adjust")
+"""Re-exported lazily: the grouped statistics import numpy, the contract does not."""
 
 
 _ACQUISITION = ("ACQUISITIONS", "acquisition", "constraint_feasibility", "equality_feasibility",
@@ -97,11 +106,14 @@ def __getattr__(name: str):
     if name == "uq" or name in _UQ:
         module = importlib.import_module(".uq", __name__)
         return module if name == "uq" else getattr(module, name)
+    if name == "stats" or name in _STATS:
+        module = importlib.import_module(".stats", __name__)
+        return module if name == "stats" else getattr(module, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__():
-    return sorted(__all__) + ["acquisition", "physics_features", "surrogates", "uq"]
+    return sorted(__all__) + ["acquisition", "physics_features", "stats", "surrogates", "uq"]
 
 
 __all__ = ["Agreement", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION", "ARTIFACT_STATUSES", "ArtifactFormatError",
@@ -121,4 +133,4 @@ __all__ = ["Agreement", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION", "ARTIFACT_
            "plan_initial_design", "provenance", "read_artifact", "register", "run_experiment", "sobol",
            "space_filling_metrics", "store_design", "stratified", "timed", "to_si", "to_strict", "uniform",
            "validate_artifact", "validate_contract", "validate_sampler", "write_artifact"] + list(_SURROGATES) \
-          + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ)
+          + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ) + list(_STATS)

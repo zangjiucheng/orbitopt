@@ -1,0 +1,2343 @@
+{
+ "format": "orbitopt-e15c-06-generalization-1.0",
+ "run": {
+  "admitted": [
+   "e15.fin-radiative",
+   "e15.surrogate-hohmann-dv"
+  ],
+  "audit_n": 96,
+  "audits": [
+   {
+    "declared_target_knowledge": "none",
+    "generalization_admissible": true,
+    "leakage_free": true,
+    "model_id": "e15.fin-radiative",
+    "n_rows": 96,
+    "output": "tip_temperature",
+    "per_feature_residuals": {
+     "effective_m": 0.516703942253301,
+     "film_m": 0.3050416455991152,
+     "radiation_share": 0.999092109381896
+    },
+    "refusal_reason": "",
+    "residual_relative": 0.0803169003180694,
+    "threshold": 0.02
+   },
+   {
+    "declared_target_knowledge": "analytical-target",
+    "generalization_admissible": false,
+    "leakage_free": false,
+    "model_id": "e15.heat-1d-phase",
+    "n_rows": 96,
+    "output": "T_mid",
+    "per_feature_residuals": {
+     "phase_modulation": 0.7693069325708115,
+     "uniform_source_mid_T": 0.1330972993174266
+    },
+    "refusal_reason": "e15.heat-1d-phase declares target knowledge 'analytical-target'; a set encoding the target's closed form cannot carry a generalization evaluation",
+    "residual_relative": 2.636107278005918e-14,
+    "threshold": 0.02
+   },
+   {
+    "declared_target_knowledge": "affine-encoding",
+    "generalization_admissible": false,
+    "leakage_free": false,
+    "model_id": "e15.heat-1d-steady",
+    "n_rows": 96,
+    "output": "flux_left",
+    "per_feature_residuals": {
+     "conduction_flux": 0.13771269289833024,
+     "generation_flux": 0.9916135559619182
+    },
+    "refusal_reason": "e15.heat-1d-steady declares target knowledge 'affine-encoding'; a set encoding the target's closed form cannot carry a generalization evaluation",
+    "residual_relative": 5.574012811773581e-14,
+    "threshold": 0.02
+   },
+   {
+    "declared_target_knowledge": "analytical-target",
+    "generalization_admissible": false,
+    "leakage_free": false,
+    "model_id": "e15.poisson-unit-square",
+    "n_rows": 96,
+    "output": "u_center",
+    "per_feature_residuals": {
+     "h_squared": 0.9927509316123027,
+     "node_value": 0.1739957730736721
+    },
+    "refusal_reason": "e15.poisson-unit-square declares target knowledge 'analytical-target'; a set encoding the target's closed form cannot carry a generalization evaluation",
+    "residual_relative": 0.00024499988141067207,
+    "threshold": 0.02
+   },
+   {
+    "declared_target_knowledge": "analytical-target",
+    "generalization_admissible": false,
+    "leakage_free": false,
+    "model_id": "e15.quadrature-sine",
+    "n_rows": 96,
+    "output": "integral",
+    "per_feature_residuals": {
+     "exact_integral": 0.000335236287467698,
+     "maclaurin_correction": 0.8292134090712999
+    },
+    "refusal_reason": "e15.quadrature-sine declares target knowledge 'analytical-target'; a set encoding the target's closed form cannot carry a generalization evaluation",
+    "residual_relative": 1.4631520381680965e-08,
+    "threshold": 0.02
+   },
+   {
+    "declared_target_knowledge": "none",
+    "generalization_admissible": true,
+    "leakage_free": true,
+    "model_id": "e15.surrogate-hohmann-dv",
+    "n_rows": 96,
+    "output": "dv_total",
+    "per_feature_residuals": {
+     "log_ratio": 0.12241235894558052
+    },
+    "refusal_reason": "",
+    "residual_relative": 0.12241235894558052,
+    "threshold": 0.02
+   }
+  ],
+  "cases": [
+   "e15.fin-radiative",
+   "e15.surrogate-hohmann-dv"
+  ],
+  "models": 5,
+  "n": 64,
+  "numpy": "2.5.5",
+  "python": "3.13.18",
+  "refused": [
+   "e15.heat-1d-phase",
+   "e15.heat-1d-steady",
+   "e15.poisson-unit-square",
+   "e15.quadrature-sine"
+  ],
+  "revision": "48920d4",
+  "scipy": "1.18.1",
+  "seed": 20261129,
+  "seeds_per_case": 2,
+  "test_n": 48,
+  "threshold": 0.02,
+  "total_seconds": 86.5
+ },
+ "studies": [
+  {
+   "digest": "sha256:9d5212418369f345b1ce8c115820f22efed247a25030a89eff2d15c78515028f",
+   "fidelity": "fvm-2nd",
+   "format": "orbitopt-physics-generalization-1.0",
+   "leakage_audit": {
+    "declared_target_knowledge": "none",
+    "generalization_admissible": true,
+    "leakage_free": true,
+    "model_id": "e15.fin-radiative",
+    "n_rows": 64,
+    "output": "tip_temperature",
+    "per_feature_residuals": {
+     "effective_m": 0.4759998540579695,
+     "film_m": 0.31242079109826687,
+     "radiation_share": 0.9995418137336068
+    },
+    "refusal_reason": "",
+    "residual_relative": 0.07680455712821807,
+    "threshold": 0.02
+   },
+   "markdown": "### Straight fin with temperature-dependent conductivity radiating to deep space \u2014 `e15.fin-radiative`\n\nFitted inside a fraction 0.25 window of the declared box (64 designs, `fvm-2nd`, seed 20261129); scored on 48 fresh designs per regime. Leakage audit: affine residual 0.077 of the target spread against a ceiling of 0.02 \u2014 admissible.\n\n| regime | kind | raw RMSE | physics RMSE | phys/raw | raw violations | physics violations |\n| --- | --- | --- | --- | --- | --- | --- |\n| train-window | interpolation | 0.003051 | 0.003242 | 1.063 | 0 / 480 | 0 / 480 |\n| full-box | extrapolation | 3.588 | 1.562 | 0.435 | 228 / 480 | 189 / 480 |\n| shift-beta-low | extrapolation | 0.01087 | 0.004121 | 0.379 | 0 / 480 | 0 / 480 |\n| shift-beta-high | extrapolation | 0.01071 | 0.006347 | 0.593 | 0 / 480 | 0 / 480 |\n| shift-radiation-low | extrapolation | 0.006639 | 0.01013 | 1.525 | 0 / 480 | 0 / 480 |\n| shift-radiation-high | extrapolation | 0.00532 | 0.006261 | 1.177 | 0 / 480 | 0 / 480 |\n| shift-fin_parameter-low | extrapolation | 0.0595 | 0.04611 | 0.775 | 1 / 480 | 1 / 480 |\n| shift-fin_parameter-high | extrapolation | 0.01518 | 0.01092 | 0.719 | 36 / 480 | 3 / 480 |\n",
+   "model_id": "e15.fin-radiative",
+   "output": "tip_temperature",
+   "physics": {
+    "constraints": [
+     {
+      "kind": "bound",
+      "name": "tip-bounded-by-base",
+      "provenance": "discrete maximum principle for the conservative FVM with a positive loss law (k = 1 + beta*theta > 0, theta + R*theta^4 strictly increasing in theta > 0); measured extremes over 300 window designs at fvm-2nd: 0.0171 up to 0.9755",
+      "statement": "0 < tip_temperature <= 1: the base is held at 1 and every point of the fin loses heat to a sink at 0, so the discrete maximum principle puts the maximum at the base; the lower bound is the discrete minimum principle",
+      "tolerance_absolute": 0.0,
+      "tolerance_relative": 0.0
+     },
+     {
+      "kind": "monotonicity",
+      "name": "tip-falls-with-fin-parameter",
+      "provenance": "d tip / d M^2 < 0 by maximum-principle coupling (the larger-M^2 solution is a sub-solution); measured on the contract's own fvm-2nd fidelity over the full box, a 5% step in fin_parameter moves the tip down by at least 4.83e-4 at every design probed, and the 1.2e-4 tolerance below is a quarter of that guarantee",
+      "statement": "raising M^2 at fixed beta and R lowers the tip temperature: more surface loss per unit conduction cools the tip further, for every conductivity and radiation level in the window",
+      "tolerance_absolute": 0.00012,
+      "tolerance_relative": 0.0
+     }
+    ],
+    "features": [
+     {
+      "dimension": "1",
+      "expression": "sqrt(fin_parameter * (1 + radiation))",
+      "kind": "scaling",
+      "name": "effective_m",
+      "provenance": "linearisation of the exact loss law at the Dirichlet temperature; the tip response over the window collapses to a single abscissa against this column more tightly than against any raw input, measured on 256 window designs at the contract's fvm-2nd fidelity",
+      "rationale": "the fin wavenumber with the surface loss law frozen at the base temperature: the loss per unit area is M^2*(theta + R*theta^4), which at theta = 1 is M^2*(1 + R) per unit theta, so the exponential decay length of a long fin is 1 / sqrt(M^2 (1 + R)) whatever the conductivity does",
+      "target_knowledge": "none"
+     },
+     {
+      "dimension": "1",
+      "expression": "radiation / (1 + radiation)",
+      "kind": "dimensionless-group",
+      "name": "radiation_share",
+      "provenance": "share of the dominant term in M^2*(theta + R*theta^4) at theta = 1; measured as the second column needed to flatten the tip response family \u2014 with it, the residual spread across the window is a fraction of what either raw input alone leaves",
+      "rationale": "the fraction of the base-temperature surface loss carried by the radiation term: it is 0 when the fin convects alone (the textbook straight fin, where the response is exactly cosh-based) and tends to 1 as the loss turns radiative, so it separates the regimes the single decay length of effective_m averages over",
+      "target_knowledge": "none"
+     },
+     {
+      "dimension": "1",
+      "expression": "sqrt(fin_parameter * (1 + 0.5 * radiation) / (1 + 0.5 * beta))",
+      "kind": "scaling",
+      "name": "film_m",
+      "provenance": "linearisation of the exact loss law and conductivity at the film temperature, a bijection of the raw inputs; 5-fold cross-validation on 128 window designs at fvm-2nd puts the three-column fit at or below the raw three inputs for every arm (GP rbf 1.5e-6 vs 1.6e-6, GP matern32 5.6e-5 vs 1.0e-4, poly-OLS 2.4e-4 vs 2.8e-4 out-of-fold RMSE)",
+      "rationale": "the same decay wavenumber linearised at the mean film temperature theta = 1/2 instead of the base: the loss slope is 1 + 4*R*theta^3 = 1 + 0.5*R and the conductivity 1 + 0.5*beta there, so the gap to effective_m IS the nonlinearity \u2014 the two abscissae bracket the true decay length and the fit interpolates between the brackets rather than extrapolating past one",
+      "target_knowledge": "none"
+     }
+    ],
+    "generalization_safe": true,
+    "model_id": "e15.fin-radiative",
+    "notes": "the set built to be audited: no closed form exists for this response, so the target-knowledge declaration here is as close to vacuous as a physics feature can be, and the leakage gate it must pass is the mechanical one. The three columns are a bijection of the three inputs; the declared bounds are the declared window (0.05-2.5, 0.1-8.0, 0.5-40.0)",
+    "output": "tip_temperature",
+    "response": {
+     "dimension": "as declared",
+     "expression": "y",
+     "mode": "ratio",
+     "name": "identity",
+     "provenance": "the contract's own output field",
+     "rationale": "the contract's output as observed, neither scaled nor shifted"
+    },
+    "target_knowledge": "none",
+    "window_fraction": 0.25
+   },
+   "regimes": [
+    {
+     "description": "the training window itself: the interpolation baseline the extrapolation rows are read against",
+     "failure": null,
+     "kind": "interpolation",
+     "n_rows": 48,
+     "name": "train-window",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 3.0100941916960303e-06,
+       "raw_rmse": 1.2544444414997109e-06
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 5.7979090432329934e-05,
+       "raw_rmse": 0.00010626993126389913
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.00017172996114873045,
+       "raw_rmse": 0.00021445667665154246
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.0006008677696069742,
+       "raw_rmse": 0.0005998856550218521
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.015378340824075252,
+       "raw_rmse": 0.014335548080265124
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.002781100145017466,
+      "rmse": 0.003242385547890996,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.0024447782837981,
+      "rmse": 0.0030514829575287836,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 1.062560595297184,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "the contract's full declared box: every input beyond the training face at once, corners included",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "full-box",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.18216614303067885,
+       "raw_rmse": 0.25059368058895426
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.1892559697681152,
+       "raw_rmse": 0.19769182698281598
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.8915119228263894,
+       "raw_rmse": 1.7863033103221482
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 6.2237887089514565,
+       "raw_rmse": 15.341528576645775
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.3233453171336386,
+       "raw_rmse": 0.3642169110690186
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 189,
+      "mae": 0.8177440536181685,
+      "rmse": 1.5620136123420556,
+      "unexplained_violations": 67
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 228,
+      "mae": 2.343937577340925,
+      "rmse": 3.5880668611217423,
+      "unexplained_violations": 113
+     },
+     "rmse_ratio": 0.43533570382066994,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.05,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 2.5
+       },
+       {
+        "integer": false,
+        "lower_si": 0.1,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 8.0
+       },
+       {
+        "integer": false,
+        "lower_si": 0.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 40.0
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a beta band one training width wide, touching the declared lower bound and extrapolating downwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-beta-low",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 7.674582970943554e-05,
+       "raw_rmse": 6.895358333468123e-05
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.001919157895803914,
+       "raw_rmse": 0.005468417782122876
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0011137002957063652,
+       "raw_rmse": 0.0006391397051016774
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.002757191401457194,
+       "raw_rmse": 0.010858133754089425
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.014738617476159828,
+       "raw_rmse": 0.03731779206582548
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.0029430776729086547,
+      "rmse": 0.004121082579767348,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.009628593402390041,
+      "rmse": 0.010870487378094828,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.379107434324588,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.20000000000000018,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 0.6000000000000001
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a beta band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-beta-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 5.255192322823843e-05,
+       "raw_rmse": 4.1534280372472125e-05
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.001950486875313692,
+       "raw_rmse": 0.004638989736386285
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.000689684897020368,
+       "raw_rmse": 0.0008596481692144252
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.0036906275897277047,
+       "raw_rmse": 0.00853319934385126
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.0253534328157479,
+       "raw_rmse": 0.039474329183998805
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.004728972484678016,
+      "rmse": 0.006347356820207581,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.008897020354204881,
+      "rmse": 0.010709540142764649,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.5926824808155602,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 1.0,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.4
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a radiation band one training width wide, touching the declared lower bound and extrapolating downwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-radiation-low",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.000532416130738945,
+       "raw_rmse": 0.00012257417739667729
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.009801487853889861,
+       "raw_rmse": 0.0039031556405880333
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.00356986184077913,
+       "raw_rmse": 0.0005396605566445859
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.006716897545144111,
+       "raw_rmse": 0.005786057409048322
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.030021601828990777,
+       "raw_rmse": 0.022845866608646792
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.007798269652477504,
+      "rmse": 0.010128453039908563,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.004822372307534078,
+      "rmse": 0.006639462878464883,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 1.5254928335784856,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 0.375,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.125
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a radiation band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-radiation-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.00013300479701999,
+       "raw_rmse": 5.472110390506291e-05
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.0027042645180337015,
+       "raw_rmse": 0.002486296805716847
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0011195626199115185,
+       "raw_rmse": 0.0006200369123750517
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.0032954080187113438,
+       "raw_rmse": 0.005223656578856953
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.02405504003855415,
+       "raw_rmse": 0.018213499478880776
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.005237539273610468,
+      "rmse": 0.00626145599844614,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.004383220953964329,
+      "rmse": 0.005319642175946939,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 1.177044581449043,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 1.875,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 2.625
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a fin_parameter band one training width wide, touching the declared lower bound and extrapolating downwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-fin_parameter-low",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.0025741991440491278,
+       "raw_rmse": 0.009328119385534753
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.08455781572106957,
+       "raw_rmse": 0.09648830203554326
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.003926174498277366,
+       "raw_rmse": 0.02713455589005244
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.034527735978425296,
+       "raw_rmse": 0.048555000343738795
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.104981428154235,
+       "raw_rmse": 0.11598002954113831
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 1,
+      "mae": 0.036377261604947767,
+      "rmse": 0.046113470699211276,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 1,
+      "mae": 0.047197553097626466,
+      "rmse": 0.05949720143920152,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.7750527685967432,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 1.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 4.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a fin_parameter band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-fin_parameter-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.0001443311853048138,
+       "raw_rmse": 0.0008510756299765128
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.014021820242080048,
+       "raw_rmse": 0.020405421410182832
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0032165943655495565,
+       "raw_rmse": 0.012995946601774921
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.014372223140785538,
+       "raw_rmse": 0.031077470368939986
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.022823878207350944,
+       "raw_rmse": 0.010571823090152886
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 3,
+      "mae": 0.008305719191194123,
+      "rmse": 0.010915769428214182,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 36,
+      "mae": 0.01159047128852075,
+      "rmse": 0.015180347420205426,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.719072437939399,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 7.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 10.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    }
+   ],
+   "schemaVersion": "1.0",
+   "seed": 20261129,
+   "study_seconds": 27.594,
+   "test_n": 48,
+   "title": "Straight fin with temperature-dependent conductivity radiating to deep space",
+   "train_n": 64,
+   "train_window": {
+    "inputs": [
+     {
+      "integer": false,
+      "lower_si": 0.6000000000000001,
+      "name": "beta",
+      "unit": "1",
+      "upper_si": 1.0
+     },
+     {
+      "integer": false,
+      "lower_si": 1.125,
+      "name": "radiation",
+      "unit": "1",
+      "upper_si": 1.875
+     },
+     {
+      "integer": false,
+      "lower_si": 4.5,
+      "name": "fin_parameter",
+      "unit": "1",
+      "upper_si": 7.5
+     }
+    ],
+    "model_id": "e15.fin-radiative"
+   },
+   "unit": "1",
+   "unit_of_independence": "one regime scored by one model: every number below is a fitted-model mean over that roster and violations summed over constraints",
+   "wall_time_s": 27.577514498028904
+  },
+  {
+   "digest": "sha256:546eb7d0aa3576ba2b92be0add4fc634305ac3910a2a26ade6292d93279f44bf",
+   "fidelity": "fvm-2nd",
+   "format": "orbitopt-physics-generalization-1.0",
+   "leakage_audit": {
+    "declared_target_knowledge": "none",
+    "generalization_admissible": true,
+    "leakage_free": true,
+    "model_id": "e15.fin-radiative",
+    "n_rows": 64,
+    "output": "tip_temperature",
+    "per_feature_residuals": {
+     "effective_m": 0.48927630494149527,
+     "film_m": 0.2865780820026851,
+     "radiation_share": 0.9913260685379488
+    },
+    "refusal_reason": "",
+    "residual_relative": 0.08580949423138891,
+    "threshold": 0.02
+   },
+   "markdown": "### Straight fin with temperature-dependent conductivity radiating to deep space \u2014 `e15.fin-radiative`\n\nFitted inside a fraction 0.25 window of the declared box (64 designs, `fvm-2nd`, seed 20261130); scored on 48 fresh designs per regime. Leakage audit: affine residual 0.086 of the target spread against a ceiling of 0.02 \u2014 admissible.\n\n| regime | kind | raw RMSE | physics RMSE | phys/raw | raw violations | physics violations |\n| --- | --- | --- | --- | --- | --- | --- |\n| train-window | interpolation | 0.003566 | 0.003372 | 0.945 | 0 / 480 | 0 / 480 |\n| full-box | extrapolation | 3.477 | 1.264 | 0.363 | 214 / 480 | 199 / 480 |\n| shift-beta-low | extrapolation | 0.008494 | 0.004289 | 0.505 | 0 / 480 | 0 / 480 |\n| shift-beta-high | extrapolation | 0.008411 | 0.005652 | 0.672 | 0 / 480 | 0 / 480 |\n| shift-radiation-low | extrapolation | 0.006329 | 0.01256 | 1.984 | 0 / 480 | 0 / 480 |\n| shift-radiation-high | extrapolation | 0.004344 | 0.00646 | 1.487 | 0 / 480 | 0 / 480 |\n| shift-fin_parameter-low | extrapolation | 0.06072 | 0.04057 | 0.668 | 0 / 480 | 0 / 480 |\n| shift-fin_parameter-high | extrapolation | 0.01614 | 0.01026 | 0.636 | 38 / 480 | 3 / 480 |\n",
+   "model_id": "e15.fin-radiative",
+   "output": "tip_temperature",
+   "physics": {
+    "constraints": [
+     {
+      "kind": "bound",
+      "name": "tip-bounded-by-base",
+      "provenance": "discrete maximum principle for the conservative FVM with a positive loss law (k = 1 + beta*theta > 0, theta + R*theta^4 strictly increasing in theta > 0); measured extremes over 300 window designs at fvm-2nd: 0.0171 up to 0.9755",
+      "statement": "0 < tip_temperature <= 1: the base is held at 1 and every point of the fin loses heat to a sink at 0, so the discrete maximum principle puts the maximum at the base; the lower bound is the discrete minimum principle",
+      "tolerance_absolute": 0.0,
+      "tolerance_relative": 0.0
+     },
+     {
+      "kind": "monotonicity",
+      "name": "tip-falls-with-fin-parameter",
+      "provenance": "d tip / d M^2 < 0 by maximum-principle coupling (the larger-M^2 solution is a sub-solution); measured on the contract's own fvm-2nd fidelity over the full box, a 5% step in fin_parameter moves the tip down by at least 4.83e-4 at every design probed, and the 1.2e-4 tolerance below is a quarter of that guarantee",
+      "statement": "raising M^2 at fixed beta and R lowers the tip temperature: more surface loss per unit conduction cools the tip further, for every conductivity and radiation level in the window",
+      "tolerance_absolute": 0.00012,
+      "tolerance_relative": 0.0
+     }
+    ],
+    "features": [
+     {
+      "dimension": "1",
+      "expression": "sqrt(fin_parameter * (1 + radiation))",
+      "kind": "scaling",
+      "name": "effective_m",
+      "provenance": "linearisation of the exact loss law at the Dirichlet temperature; the tip response over the window collapses to a single abscissa against this column more tightly than against any raw input, measured on 256 window designs at the contract's fvm-2nd fidelity",
+      "rationale": "the fin wavenumber with the surface loss law frozen at the base temperature: the loss per unit area is M^2*(theta + R*theta^4), which at theta = 1 is M^2*(1 + R) per unit theta, so the exponential decay length of a long fin is 1 / sqrt(M^2 (1 + R)) whatever the conductivity does",
+      "target_knowledge": "none"
+     },
+     {
+      "dimension": "1",
+      "expression": "radiation / (1 + radiation)",
+      "kind": "dimensionless-group",
+      "name": "radiation_share",
+      "provenance": "share of the dominant term in M^2*(theta + R*theta^4) at theta = 1; measured as the second column needed to flatten the tip response family \u2014 with it, the residual spread across the window is a fraction of what either raw input alone leaves",
+      "rationale": "the fraction of the base-temperature surface loss carried by the radiation term: it is 0 when the fin convects alone (the textbook straight fin, where the response is exactly cosh-based) and tends to 1 as the loss turns radiative, so it separates the regimes the single decay length of effective_m averages over",
+      "target_knowledge": "none"
+     },
+     {
+      "dimension": "1",
+      "expression": "sqrt(fin_parameter * (1 + 0.5 * radiation) / (1 + 0.5 * beta))",
+      "kind": "scaling",
+      "name": "film_m",
+      "provenance": "linearisation of the exact loss law and conductivity at the film temperature, a bijection of the raw inputs; 5-fold cross-validation on 128 window designs at fvm-2nd puts the three-column fit at or below the raw three inputs for every arm (GP rbf 1.5e-6 vs 1.6e-6, GP matern32 5.6e-5 vs 1.0e-4, poly-OLS 2.4e-4 vs 2.8e-4 out-of-fold RMSE)",
+      "rationale": "the same decay wavenumber linearised at the mean film temperature theta = 1/2 instead of the base: the loss slope is 1 + 4*R*theta^3 = 1 + 0.5*R and the conductivity 1 + 0.5*beta there, so the gap to effective_m IS the nonlinearity \u2014 the two abscissae bracket the true decay length and the fit interpolates between the brackets rather than extrapolating past one",
+      "target_knowledge": "none"
+     }
+    ],
+    "generalization_safe": true,
+    "model_id": "e15.fin-radiative",
+    "notes": "the set built to be audited: no closed form exists for this response, so the target-knowledge declaration here is as close to vacuous as a physics feature can be, and the leakage gate it must pass is the mechanical one. The three columns are a bijection of the three inputs; the declared bounds are the declared window (0.05-2.5, 0.1-8.0, 0.5-40.0)",
+    "output": "tip_temperature",
+    "response": {
+     "dimension": "as declared",
+     "expression": "y",
+     "mode": "ratio",
+     "name": "identity",
+     "provenance": "the contract's own output field",
+     "rationale": "the contract's output as observed, neither scaled nor shifted"
+    },
+    "target_knowledge": "none",
+    "window_fraction": 0.25
+   },
+   "regimes": [
+    {
+     "description": "the training window itself: the interpolation baseline the extrapolation rows are read against",
+     "failure": null,
+     "kind": "interpolation",
+     "n_rows": 48,
+     "name": "train-window",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 3.2242973336483594e-06,
+       "raw_rmse": 6.11330580692283e-06
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.0004270938464964018,
+       "raw_rmse": 0.00040931483700599986
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.00036573467880910966,
+       "raw_rmse": 0.00025670299089126773
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.001143502438691334,
+       "raw_rmse": 0.0007055865053179317
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.014919057371006577,
+       "raw_rmse": 0.01645469023611883
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.002647075587162239,
+      "rmse": 0.003371722526467414,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.0029135887650553124,
+      "rmse": 0.0035664815750281907,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.9453918253988913,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "the contract's full declared box: every input beyond the training face at once, corners included",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "full-box",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.20927349550360572,
+       "raw_rmse": 0.22879515487430277
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.19037833114599623,
+       "raw_rmse": 0.1976279343038679
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.8307665801565577,
+       "raw_rmse": 1.8036456831036907
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 4.768130045150584,
+       "raw_rmse": 14.760883650309184
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.32121912166659156,
+       "raw_rmse": 0.39550527992695467
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 199,
+      "mae": 0.6512123079775818,
+      "rmse": 1.263953514724667,
+      "unexplained_violations": 57
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 214,
+      "mae": 2.3016859279056865,
+      "rmse": 3.4772915405036002,
+      "unexplained_violations": 120
+     },
+     "rmse_ratio": 0.3634879330657487,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.05,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 2.5
+       },
+       {
+        "integer": false,
+        "lower_si": 0.1,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 8.0
+       },
+       {
+        "integer": false,
+        "lower_si": 0.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 40.0
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a beta band one training width wide, touching the declared lower bound and extrapolating downwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-beta-low",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 8.03870308957455e-05,
+       "raw_rmse": 0.00012469958016061064
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.0015487634660215433,
+       "raw_rmse": 0.005463973329499382
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0020806028894849514,
+       "raw_rmse": 0.0004942590291594337
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.002399665184326988,
+       "raw_rmse": 0.002959600684982219
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.015333797079093424,
+       "raw_rmse": 0.033425507436382694
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.0031900548699288337,
+      "rmse": 0.00428864312996453,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.0075792070600013235,
+      "rmse": 0.008493608012036868,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.504925954186584,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.20000000000000018,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 0.6000000000000001
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a beta band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-beta-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 3.116253614246987e-05,
+       "raw_rmse": 0.00012020468341384177
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.0012102506853726783,
+       "raw_rmse": 0.004129103044750076
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0007768119507138673,
+       "raw_rmse": 0.001411413886503622
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.0033947779981440764,
+       "raw_rmse": 0.0020440540856224406
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.022847603730506153,
+       "raw_rmse": 0.034349915705207054
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.004124069767948868,
+      "rmse": 0.0056521213801758495,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.007087501022814411,
+      "rmse": 0.008410938281099407,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.6719965349022929,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 1.0,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.4
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a radiation band one training width wide, touching the declared lower bound and extrapolating downwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-radiation-low",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.0007449147091177486,
+       "raw_rmse": 0.0002654979699408205
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.010878514507258921,
+       "raw_rmse": 0.005203445376170739
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.005235538085945602,
+       "raw_rmse": 0.0007672498827176412
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.01570891773085382,
+       "raw_rmse": 0.002467532731187831
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.030219941695846967,
+       "raw_rmse": 0.022939918995674928
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.009458553261597055,
+      "rmse": 0.01255756534580461,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.004439222804016697,
+      "rmse": 0.006328728991138392,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 1.9842160034641954,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 0.375,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.125
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a radiation band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-radiation-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.0001260775944216314,
+       "raw_rmse": 4.439941718867453e-05
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.0032029333778146427,
+       "raw_rmse": 0.002318818949205168
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0013763383613995242,
+       "raw_rmse": 0.0009391647362904455
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.002363431902456665,
+       "raw_rmse": 0.0018210911932088746
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.025228827371821833,
+       "raw_rmse": 0.01659860305580787
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.005536869108881478,
+      "rmse": 0.006459521721582859,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.0036432065305097966,
+      "rmse": 0.004344415470340206,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 1.4868563482665762,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 1.875,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 2.625
+       },
+       {
+        "integer": false,
+        "lower_si": 4.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 7.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a fin_parameter band one training width wide, touching the declared lower bound and extrapolating downwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-fin_parameter-low",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.002484957614819501,
+       "raw_rmse": 0.017308551306199703
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.07384134276184955,
+       "raw_rmse": 0.09261477613683312
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0035377275712943548,
+       "raw_rmse": 0.02797860693374048
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.022598797822057693,
+       "raw_rmse": 0.056079668688586694
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.10038947531371269,
+       "raw_rmse": 0.10963440546732062
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.032384132740587025,
+      "rmse": 0.04057046021674675,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 0,
+      "mae": 0.04773698571002148,
+      "rmse": 0.060723201706536126,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.6681212300500259,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 1.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 4.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    },
+    {
+     "description": "a fin_parameter band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-fin_parameter-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.00019927688204320523,
+       "raw_rmse": 0.000601521077244017
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.01325168127878433,
+       "raw_rmse": 0.019988751166073283
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.003171908533872354,
+       "raw_rmse": 0.01298922671782231
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.013896059160442238,
+       "raw_rmse": 0.03802472216185072
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.020800747204288407,
+       "raw_rmse": 0.009080158228758479
+      }
+     ],
+     "physics": {
+      "constraint_probes": 480,
+      "constraint_violations": 3,
+      "mae": 0.007930787236000847,
+      "rmse": 0.010263934611886108,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 480,
+      "constraint_violations": 38,
+      "mae": 0.012449595469052738,
+      "rmse": 0.016136875870349763,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 0.6360546300504969,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 0.6000000000000001,
+        "name": "beta",
+        "unit": "1",
+        "upper_si": 1.0
+       },
+       {
+        "integer": false,
+        "lower_si": 1.125,
+        "name": "radiation",
+        "unit": "1",
+        "upper_si": 1.875
+       },
+       {
+        "integer": false,
+        "lower_si": 7.5,
+        "name": "fin_parameter",
+        "unit": "1",
+        "upper_si": 10.5
+       }
+      ],
+      "model_id": "e15.fin-radiative"
+     }
+    }
+   ],
+   "schemaVersion": "1.0",
+   "seed": 20261130,
+   "study_seconds": 33.698,
+   "test_n": 48,
+   "title": "Straight fin with temperature-dependent conductivity radiating to deep space",
+   "train_n": 64,
+   "train_window": {
+    "inputs": [
+     {
+      "integer": false,
+      "lower_si": 0.6000000000000001,
+      "name": "beta",
+      "unit": "1",
+      "upper_si": 1.0
+     },
+     {
+      "integer": false,
+      "lower_si": 1.125,
+      "name": "radiation",
+      "unit": "1",
+      "upper_si": 1.875
+     },
+     {
+      "integer": false,
+      "lower_si": 4.5,
+      "name": "fin_parameter",
+      "unit": "1",
+      "upper_si": 7.5
+     }
+    ],
+    "model_id": "e15.fin-radiative"
+   },
+   "unit": "1",
+   "unit_of_independence": "one regime scored by one model: every number below is a fitted-model mean over that roster and violations summed over constraints",
+   "wall_time_s": 33.68436986906454
+  },
+  {
+   "digest": "sha256:70e2ea981d8318af3f7e18f9a70f6cc7a1b8b7dec2605d271c0b4d01b5b6b080",
+   "fidelity": "polyfit-5",
+   "format": "orbitopt-physics-generalization-1.0",
+   "leakage_audit": {
+    "declared_target_knowledge": "none",
+    "generalization_admissible": true,
+    "leakage_free": true,
+    "model_id": "e15.surrogate-hohmann-dv",
+    "n_rows": 64,
+    "output": "dv_total",
+    "per_feature_residuals": {
+     "log_ratio": 0.1105093318593432
+    },
+    "refusal_reason": "",
+    "residual_relative": 0.1105093318593432,
+    "threshold": 0.02
+   },
+   "markdown": "### Degree-5 metamodel for Hohmann delta-v, exact reference \u2014 `e15.surrogate-hohmann-dv`\n\nFitted inside a fraction 0.25 window of the declared box (64 designs, `polyfit-5`, seed 20261131); scored on 48 fresh designs per regime. Leakage audit: affine residual 0.111 of the target spread against a ceiling of 0.02 \u2014 admissible.\n\n| regime | kind | raw RMSE | physics RMSE | phys/raw | raw violations | physics violations |\n| --- | --- | --- | --- | --- | --- | --- |\n| train-window | interpolation | 0.007591 | 0.0182 | 2.398 | 4 / 445 | 0 / 445 |\n| full-box | extrapolation | n/a | n/a | \u2014 | n/a | n/a |\n| shift-r1-high | extrapolation | 0.03757 | 0.03569 | 0.950 | 107 / 440 | 0 / 440 |\n| shift-r2-low | extrapolation | n/a | n/a | \u2014 | n/a | n/a |\n| shift-r2-high | extrapolation | 0.07584 | 0.03526 | 0.465 | 166 / 445 | 5 / 445 |\n\nNot scorable \u2014 full-box: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 55.82.\nNot scorable \u2014 shift-r2-low: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 1.909.\n",
+   "model_id": "e15.surrogate-hohmann-dv",
+   "output": "dv_total",
+   "physics": {
+    "constraints": [
+     {
+      "kind": "symmetry",
+      "name": "self-similar-scaling",
+      "provenance": "homogeneity of the Hohmann formula; the simulator's own dimensionless answer is invariant to 4.3e-16 relative, so any drift a model reports here is the model's, not the problem's",
+      "statement": "scaling both radii by f multiplies the total delta-v by f^-1/2, because gravity plus two radii has no length scale of its own",
+      "tolerance_absolute": 0.0,
+      "tolerance_relative": 0.01
+     },
+     {
+      "kind": "monotonicity",
+      "name": "dv-grows-with-target-radius",
+      "provenance": "d dv_total / d r2 > 0 for r2/r1 below the maximum; a 5% step in r2 is 1054 km and the guaranteed rise over the window is 9.14e-3 km/s, of which the tolerance is a quarter",
+      "statement": "raising the target radius r2 at fixed r1 raises the total delta-v, up to r2/r1 = 11.5: the Hohmann cost peaks near a ratio of 11.94 and this window only reaches 7.89, but the probes check the ratio too so the claim is never tested past the peak",
+      "tolerance_absolute": 0.0025,
+      "tolerance_relative": 0.0
+     }
+    ],
+    "features": [
+     {
+      "dimension": "1",
+      "expression": "log10(r2 / r1)",
+      "kind": "dimensionless-group",
+      "name": "log_ratio",
+      "provenance": "the contract's metamodel is itself a degree-5 polynomial in log10(r2/r1), and the Hohmann formula it stands in for is homogeneous of degree -1/2 in length",
+      "rationale": "the transfer is a function of the two radii only through their ratio once the speed scale is taken out, so the ratio - in log, because the physics is a power law in it and the window spans a factor two - is the whole design space",
+      "target_knowledge": "none"
+     }
+    ],
+    "generalization_safe": true,
+    "model_id": "e15.surrogate-hohmann-dv",
+    "notes": "one feature and one response scaling, taken from the problem's homogeneity: the metamodel is a function of the ratio alone once the circular speed is divided out, so any second input column would only be variance",
+    "output": "dv_total",
+    "response": {
+     "dimension": "1",
+     "expression": "dv_total / sqrt(mu / r1)",
+     "mode": "ratio",
+     "name": "dv_over_circular_speed",
+     "provenance": "vis-viva: every speed in a two-body transfer built on r1 is circular_speed(r1) times a function of r2/r1; measured drift of the dimensionless value under a 10% uniform scaling of both radii is 4.3e-16 relative on the contract's own fidelity",
+     "rationale": "dividing the total delta-v by the circular speed at the initial radius strips the problem's only remaining velocity scale, which leaves a number that depends on nothing but the ratio; fitted raw, the same response still carries a sqrt(1/r1) the design matrix cannot express"
+    },
+    "target_knowledge": "none",
+    "window_fraction": 0.25
+   },
+   "regimes": [
+    {
+     "description": "the training window itself: the interpolation baseline the extrapolation rows are read against",
+     "failure": null,
+     "kind": "interpolation",
+     "n_rows": 48,
+     "name": "train-window",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 4.076734712249434e-06,
+       "raw_rmse": 8.317399638002953e-06
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.000989727136697141,
+       "raw_rmse": 0.0022419485267385366
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0010149319185925648,
+       "raw_rmse": 0.0028916825069926185
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.004039187565887118,
+       "raw_rmse": 0.002779020638722585
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.0849686315144891,
+       "raw_rmse": 0.030032129108855454
+      }
+     ],
+     "physics": {
+      "constraint_probes": 445,
+      "constraint_violations": 0,
+      "mae": 0.014251938893788382,
+      "rmse": 0.018203310974075636,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 445,
+      "constraint_violations": 4,
+      "mae": 0.005388167464939896,
+      "rmse": 0.0075906196361894395,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 2.398132411653005,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 6678000.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 8347500.0
+       },
+       {
+        "integer": false,
+        "lower_si": 31623000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 52705000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    },
+    {
+     "description": "the contract's full declared box: every input beyond the training face at once, corners included",
+     "failure": "surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 55.82",
+     "kind": "extrapolation",
+     "n_rows": 0,
+     "name": "full-box",
+     "per_model": [],
+     "physics": {
+      "constraint_probes": 0,
+      "constraint_violations": 0,
+      "mae": null,
+      "rmse": null,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 0,
+      "constraint_violations": 0,
+      "mae": null,
+      "rmse": null,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": null,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 6678000.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 42164000.0
+       },
+       {
+        "integer": false,
+        "lower_si": 13356000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 843280000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    },
+    {
+     "description": "a r1 band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-r1-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 5.753218621652481e-05,
+       "raw_rmse": 0.0011157893177288077
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.01069588608088376,
+       "raw_rmse": 0.03825543375592323
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.004117188475584085,
+       "raw_rmse": 0.022245668224948043
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.015649920842795796,
+       "raw_rmse": 0.0754550919205716
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.1479237108234614,
+       "raw_rmse": 0.05076771167058013
+      }
+     ],
+     "physics": {
+      "constraint_probes": 440,
+      "constraint_violations": 0,
+      "mae": 0.02684083546728413,
+      "rmse": 0.03568884768178831,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 440,
+      "constraint_violations": 107,
+      "mae": 0.02864105772365605,
+      "rmse": 0.03756793897795037,
+      "unexplained_violations": 36
+     },
+     "rmse_ratio": 0.9499815175576987,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 8347500.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 10017000.0
+       },
+       {
+        "integer": false,
+        "lower_si": 31623000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 52705000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    },
+    {
+     "description": "a r2 band one training width wide, touching the declared lower bound and extrapolating downwards, all other inputs held inside the training range",
+     "failure": "surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 1.909",
+     "kind": "extrapolation",
+     "n_rows": 0,
+     "name": "shift-r2-low",
+     "per_model": [],
+     "physics": {
+      "constraint_probes": 0,
+      "constraint_violations": 0,
+      "mae": null,
+      "rmse": null,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 0,
+      "constraint_violations": 0,
+      "mae": null,
+      "rmse": null,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": null,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 6678000.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 8347500.0
+       },
+       {
+        "integer": false,
+        "lower_si": 13356000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 31623000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    },
+    {
+     "description": "a r2 band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-r2-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.00024860419838113724,
+       "raw_rmse": 0.027153889969349348
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.00599646448922206,
+       "raw_rmse": 0.012364306241622165
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.011670638447308508,
+       "raw_rmse": 0.10616691760816521
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.03921015501486592,
+       "raw_rmse": 0.1038418541031407
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.11916960005714568,
+       "raw_rmse": 0.12967364287572883
+      }
+     ],
+     "physics": {
+      "constraint_probes": 445,
+      "constraint_violations": 5,
+      "mae": 0.03208685649677555,
+      "rmse": 0.03525909244138466,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 445,
+      "constraint_violations": 166,
+      "mae": 0.06129124289508623,
+      "rmse": 0.07584012215960126,
+      "unexplained_violations": 51
+     },
+     "rmse_ratio": 0.46491344472235796,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 6678000.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 8347500.0
+       },
+       {
+        "integer": false,
+        "lower_si": 52705000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 73787000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    }
+   ],
+   "schemaVersion": "1.0",
+   "seed": 20261131,
+   "study_seconds": 15.307,
+   "test_n": 48,
+   "title": "Degree-5 metamodel for Hohmann delta-v, exact reference",
+   "train_n": 64,
+   "train_window": {
+    "inputs": [
+     {
+      "integer": false,
+      "lower_si": 6678000.0,
+      "name": "r1",
+      "unit": "km",
+      "upper_si": 8347500.0
+     },
+     {
+      "integer": false,
+      "lower_si": 31623000.0,
+      "name": "r2",
+      "unit": "km",
+      "upper_si": 52705000.0
+     }
+    ],
+    "model_id": "e15.surrogate-hohmann-dv"
+   },
+   "unit": "km/s",
+   "unit_of_independence": "one regime scored by one model: every number below is a fitted-model mean over that roster and violations summed over constraints",
+   "wall_time_s": 15.296679760911502
+  },
+  {
+   "digest": "sha256:a55de57a1b04adf36236db9417b04b3fc2098147543bf80d94dc16ecef87ebbb",
+   "fidelity": "polyfit-5",
+   "format": "orbitopt-physics-generalization-1.0",
+   "leakage_audit": {
+    "declared_target_knowledge": "none",
+    "generalization_admissible": true,
+    "leakage_free": true,
+    "model_id": "e15.surrogate-hohmann-dv",
+    "n_rows": 64,
+    "output": "dv_total",
+    "per_feature_residuals": {
+     "log_ratio": 0.1180813659568991
+    },
+    "refusal_reason": "",
+    "residual_relative": 0.1180813659568991,
+    "threshold": 0.02
+   },
+   "markdown": "### Degree-5 metamodel for Hohmann delta-v, exact reference \u2014 `e15.surrogate-hohmann-dv`\n\nFitted inside a fraction 0.25 window of the declared box (64 designs, `polyfit-5`, seed 20261132); scored on 48 fresh designs per regime. Leakage audit: affine residual 0.118 of the target spread against a ceiling of 0.02 \u2014 admissible.\n\n| regime | kind | raw RMSE | physics RMSE | phys/raw | raw violations | physics violations |\n| --- | --- | --- | --- | --- | --- | --- |\n| train-window | interpolation | 0.005457 | 0.01521 | 2.788 | 5 / 440 | 0 / 440 |\n| full-box | extrapolation | n/a | n/a | \u2014 | n/a | n/a |\n| shift-r1-high | extrapolation | 0.03735 | 0.03052 | 0.817 | 94 / 440 | 0 / 440 |\n| shift-r2-low | extrapolation | n/a | n/a | \u2014 | n/a | n/a |\n| shift-r2-high | extrapolation | 0.07976 | 0.03251 | 0.408 | 177 / 440 | 6 / 440 |\n\nNot scorable \u2014 full-box: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 41.1.\nNot scorable \u2014 shift-r2-low: surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 1.967.\n",
+   "model_id": "e15.surrogate-hohmann-dv",
+   "output": "dv_total",
+   "physics": {
+    "constraints": [
+     {
+      "kind": "symmetry",
+      "name": "self-similar-scaling",
+      "provenance": "homogeneity of the Hohmann formula; the simulator's own dimensionless answer is invariant to 4.3e-16 relative, so any drift a model reports here is the model's, not the problem's",
+      "statement": "scaling both radii by f multiplies the total delta-v by f^-1/2, because gravity plus two radii has no length scale of its own",
+      "tolerance_absolute": 0.0,
+      "tolerance_relative": 0.01
+     },
+     {
+      "kind": "monotonicity",
+      "name": "dv-grows-with-target-radius",
+      "provenance": "d dv_total / d r2 > 0 for r2/r1 below the maximum; a 5% step in r2 is 1054 km and the guaranteed rise over the window is 9.14e-3 km/s, of which the tolerance is a quarter",
+      "statement": "raising the target radius r2 at fixed r1 raises the total delta-v, up to r2/r1 = 11.5: the Hohmann cost peaks near a ratio of 11.94 and this window only reaches 7.89, but the probes check the ratio too so the claim is never tested past the peak",
+      "tolerance_absolute": 0.0025,
+      "tolerance_relative": 0.0
+     }
+    ],
+    "features": [
+     {
+      "dimension": "1",
+      "expression": "log10(r2 / r1)",
+      "kind": "dimensionless-group",
+      "name": "log_ratio",
+      "provenance": "the contract's metamodel is itself a degree-5 polynomial in log10(r2/r1), and the Hohmann formula it stands in for is homogeneous of degree -1/2 in length",
+      "rationale": "the transfer is a function of the two radii only through their ratio once the speed scale is taken out, so the ratio - in log, because the physics is a power law in it and the window spans a factor two - is the whole design space",
+      "target_knowledge": "none"
+     }
+    ],
+    "generalization_safe": true,
+    "model_id": "e15.surrogate-hohmann-dv",
+    "notes": "one feature and one response scaling, taken from the problem's homogeneity: the metamodel is a function of the ratio alone once the circular speed is divided out, so any second input column would only be variance",
+    "output": "dv_total",
+    "response": {
+     "dimension": "1",
+     "expression": "dv_total / sqrt(mu / r1)",
+     "mode": "ratio",
+     "name": "dv_over_circular_speed",
+     "provenance": "vis-viva: every speed in a two-body transfer built on r1 is circular_speed(r1) times a function of r2/r1; measured drift of the dimensionless value under a 10% uniform scaling of both radii is 4.3e-16 relative on the contract's own fidelity",
+     "rationale": "dividing the total delta-v by the circular speed at the initial radius strips the problem's only remaining velocity scale, which leaves a number that depends on nothing but the ratio; fitted raw, the same response still carries a sqrt(1/r1) the design matrix cannot express"
+    },
+    "target_knowledge": "none",
+    "window_fraction": 0.25
+   },
+   "regimes": [
+    {
+     "description": "the training window itself: the interpolation baseline the extrapolation rows are read against",
+     "failure": null,
+     "kind": "interpolation",
+     "n_rows": 48,
+     "name": "train-window",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 1.0323996899076747e-06,
+       "raw_rmse": 8.050689930801449e-06
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 4.5029811923169375e-05,
+       "raw_rmse": 0.0005579185049669531
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.0007690286855327457,
+       "raw_rmse": 0.0025927668495825777
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.0024478745156272757,
+       "raw_rmse": 0.0031291722499152143
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.07280731723707509,
+       "raw_rmse": 0.020998012718895218
+      }
+     ],
+     "physics": {
+      "constraint_probes": 440,
+      "constraint_violations": 0,
+      "mae": 0.012635055399516999,
+      "rmse": 0.015214056529969638,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 440,
+      "constraint_violations": 5,
+      "mae": 0.004212209149668943,
+      "rmse": 0.005457184202658153,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": 2.787894995840343,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 6678000.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 8347500.0
+       },
+       {
+        "integer": false,
+        "lower_si": 31623000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 52705000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    },
+    {
+     "description": "the contract's full declared box: every input beyond the training face at once, corners included",
+     "failure": "surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 41.1",
+     "kind": "extrapolation",
+     "n_rows": 0,
+     "name": "full-box",
+     "per_model": [],
+     "physics": {
+      "constraint_probes": 0,
+      "constraint_violations": 0,
+      "mae": null,
+      "rmse": null,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 0,
+      "constraint_violations": 0,
+      "mae": null,
+      "rmse": null,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": null,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 6678000.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 42164000.0
+       },
+       {
+        "integer": false,
+        "lower_si": 13356000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 843280000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    },
+    {
+     "description": "a r1 band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-r1-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 3.5272558037516136e-05,
+       "raw_rmse": 0.003054685347323632
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.005101892176280075,
+       "raw_rmse": 0.02628002858361458
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.003170884048128945,
+       "raw_rmse": 0.013183980550229237
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.012050727760443695,
+       "raw_rmse": 0.08441200335533677
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.13225191924748303,
+       "raw_rmse": 0.05983378019366075
+      }
+     ],
+     "physics": {
+      "constraint_probes": 440,
+      "constraint_violations": 0,
+      "mae": 0.022210647790340068,
+      "rmse": 0.03052213915807465,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 440,
+      "constraint_violations": 94,
+      "mae": 0.029286935613746796,
+      "rmse": 0.037352895606033,
+      "unexplained_violations": 38
+     },
+     "rmse_ratio": 0.8171291318348265,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 8347500.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 10017000.0
+       },
+       {
+        "integer": false,
+        "lower_si": 31623000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 52705000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    },
+    {
+     "description": "a r2 band one training width wide, touching the declared lower bound and extrapolating downwards, all other inputs held inside the training range",
+     "failure": "surrogate-hohmann-dv is fitted for r2/r1 in [2.0, 20.0], got 1.967",
+     "kind": "extrapolation",
+     "n_rows": 0,
+     "name": "shift-r2-low",
+     "per_model": [],
+     "physics": {
+      "constraint_probes": 0,
+      "constraint_violations": 0,
+      "mae": null,
+      "rmse": null,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 0,
+      "constraint_violations": 0,
+      "mae": null,
+      "rmse": null,
+      "unexplained_violations": 0
+     },
+     "rmse_ratio": null,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 6678000.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 8347500.0
+       },
+       {
+        "integer": false,
+        "lower_si": 13356000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 31623000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    },
+    {
+     "description": "a r2 band one training width wide, touching the declared upper bound and extrapolating upwards, all other inputs held inside the training range",
+     "failure": null,
+     "kind": "extrapolation",
+     "n_rows": 48,
+     "name": "shift-r2-high",
+     "per_model": [
+      {
+       "model": "gp(kernel=rbf, restarts=3, all fitted)",
+       "physics_rmse": 0.00039306846121956764,
+       "raw_rmse": 0.028671371688396338
+      },
+      {
+       "model": "gp(kernel=matern32, restarts=3, all fitted)",
+       "physics_rmse": 0.007181636041964437,
+       "raw_rmse": 0.012495267744133431
+      },
+      {
+       "model": "poly-ols(degree=2)",
+       "physics_rmse": 0.013132062086080197,
+       "raw_rmse": 0.10808043525998264
+      },
+      {
+       "model": "poly-ridge(degree=3, ridge=0.001)",
+       "physics_rmse": 0.04416680536489826,
+       "raw_rmse": 0.10953317649651673
+      },
+      {
+       "model": "poly-lasso(degree=3, lasso=0.01)",
+       "physics_rmse": 0.09766027456696821,
+       "raw_rmse": 0.13999491911800052
+      }
+     ],
+     "physics": {
+      "constraint_probes": 440,
+      "constraint_violations": 6,
+      "mae": 0.028820949473741746,
+      "rmse": 0.032506769304226135,
+      "unexplained_violations": 0
+     },
+     "raw": {
+      "constraint_probes": 440,
+      "constraint_violations": 177,
+      "mae": 0.06440277290764992,
+      "rmse": 0.07975503406140594,
+      "unexplained_violations": 51
+     },
+     "rmse_ratio": 0.40758266467792037,
+     "window": {
+      "inputs": [
+       {
+        "integer": false,
+        "lower_si": 6678000.0,
+        "name": "r1",
+        "unit": "km",
+        "upper_si": 8347500.0
+       },
+       {
+        "integer": false,
+        "lower_si": 52705000.0,
+        "name": "r2",
+        "unit": "km",
+        "upper_si": 73787000.0
+       }
+      ],
+      "model_id": "e15.surrogate-hohmann-dv"
+     }
+    }
+   ],
+   "schemaVersion": "1.0",
+   "seed": 20261132,
+   "study_seconds": 9.908,
+   "test_n": 48,
+   "title": "Degree-5 metamodel for Hohmann delta-v, exact reference",
+   "train_n": 64,
+   "train_window": {
+    "inputs": [
+     {
+      "integer": false,
+      "lower_si": 6678000.0,
+      "name": "r1",
+      "unit": "km",
+      "upper_si": 8347500.0
+     },
+     {
+      "integer": false,
+      "lower_si": 31623000.0,
+      "name": "r2",
+      "unit": "km",
+      "upper_si": 52705000.0
+     }
+    ],
+    "model_id": "e15.surrogate-hohmann-dv"
+   },
+   "unit": "km/s",
+   "unit_of_independence": "one regime scored by one model: every number below is a fitted-model mean over that roster and violations summed over constraints",
+   "wall_time_s": 9.896941441926174
+  }
+ ]
+}

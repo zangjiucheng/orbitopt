@@ -1,11 +1,19 @@
-"""The registered physics feature sets: one per E15-01 starter case (E15-04).
+"""The registered physics feature sets: one per case with a physics argument.
 
 Each set below states, in its own registration, what the physics of that case
 makes cheap for a metamodel, and what any model of it must not contradict. The
-four are deliberately different kinds of argument — an exact superposition, a
-known discrete limit with its error term, a manufactured solution sampled on a
-grid whose symmetry changes with the node count, and a self-similar two-body
-manoeuvre — so the registry is exercised by more than one shape of claim.
+original four are deliberately different kinds of argument — an exact
+superposition, a known discrete limit with its error term, a manufactured
+solution sampled on a grid whose symmetry changes with the node count, and a
+self-similar two-body manoeuvre — so the registry is exercised by more than one
+shape of claim.
+
+Every feature also declares a ``target_knowledge`` level (E15C-06): how much of
+the target's closed form the expression itself contains. Quadrature, phase and
+Poisson encode the analytical answer in their columns and heat encodes the
+exact flux balance; only the Hohmann ratio and the fin's three groups are plain
+physical quantities, and only those sets are admissible for a generalization
+evaluation — see :mod:`orbitopt.science.physics_features.leakage`.
 
 The window each set was derived over is recorded with it, and the bounds any of
 them takes are the bounds of the box the raw window maps into, so widening the
@@ -16,6 +24,7 @@ from __future__ import annotations
 
 import math
 
+from ..cases.fin_radiative import BETA_HI, BETA_LO, FIN_PARAMETER_HI, FIN_PARAMETER_LO, RADIATION_HI, RADIATION_LO
 from ..cases.heat_phase import BOUNDARY_T0_K, BOUNDARY_T1_K, LENGTH_M
 from ..cases.surrogate import MU_EARTH
 from ..errors import PhysicsFeatureError
@@ -45,6 +54,7 @@ _HEAT_CONDUCTION = PhysicsFeature(
     provenance="steady heat equation d/dx(k dT/dx) = -q integrated twice and superposed; verified against "
                "the contract's fdm-2nd fidelity to 1e-9 W/m^2 at the window's corners",
     apply=lambda inputs: float(inputs["k"]) * (float(inputs["T0"]) - float(inputs["T1"])) / float(inputs["L"]),
+    target_knowledge="affine-encoding",
 )
 _HEAT_GENERATION = PhysicsFeature(
     name="generation_flux",
@@ -57,6 +67,7 @@ _HEAT_GENERATION = PhysicsFeature(
     provenance="integral form of the same balance: flux_left + flux_right + q*L = 0; exact for every "
                "quadratic temperature profile the discretisation reproduces",
     apply=lambda inputs: float(inputs["q"]) * float(inputs["L"]),
+    target_knowledge="affine-encoding",
 )
 _HEAT_BALANCE = ConservationBalanceConstraint(
     name="wall-balance",
@@ -96,6 +107,7 @@ _QUAD_EXACT = PhysicsFeature(
     provenance="antiderivative of sin over [a, b]; the contract's own analytical reference is the same "
                "expression at its canonical inputs",
     apply=lambda inputs: math.cos(float(inputs["a"])) - math.cos(float(inputs["b"])),
+    target_knowledge="analytical-target",
 )
 _QUAD_CORRECTION = PhysicsFeature(
     name="maclaurin_correction",
@@ -109,6 +121,7 @@ _QUAD_CORRECTION = PhysicsFeature(
                "trapezoid fidelity is 1.2e-7 in absolute value over 40 random designs in the window",
     apply=lambda inputs: (math.cos(float(inputs["a"])) - math.cos(float(inputs["b"])))
     * (float(inputs["b"]) - float(inputs["a"])) ** 2 / float(inputs["n"]) ** 2,
+    target_knowledge="analytical-target",
 )
 _QUAD_BOUND = BoundConstraint(
     name="sine-amplitude-bound",
@@ -168,6 +181,7 @@ _POISSON_NODE = PhysicsFeature(
                "x = y = 0.5 -+ h/2 (even n), with h = 1 / (n + 1)",
     apply=lambda inputs: 1.0 if int(round(float(inputs["n"]))) % 2 else math.cos(
         _PI / (2.0 * (int(round(float(inputs["n"]))) + 1))) ** 2,
+    target_knowledge="analytical-target",
 )
 _POISSON_H2 = PhysicsFeature(
     name="h_squared",
@@ -180,6 +194,7 @@ _POISSON_H2 = PhysicsFeature(
     provenance="the measured defect is 0.82 * h^2 across the whole window to two significant figures, at both "
                "parities: the coefficient is the discrete eigenvalue's own O(h^2) error",
     apply=lambda inputs: 1.0 / (int(round(float(inputs["n"]))) + 1) ** 2,
+    target_knowledge="affine-encoding",
 )
 _POISSON_BOUND = BoundConstraint(
     name="discrete-maximum-principle",
@@ -222,6 +237,7 @@ _HOHMANN_RATIO = PhysicsFeature(
     provenance="the contract's metamodel is itself a degree-5 polynomial in log10(r2/r1), and the Hohmann "
                "formula it stands in for is homogeneous of degree -1/2 in length",
     apply=lambda inputs: math.log10(float(inputs["r2"]) / float(inputs["r1"])),
+    target_knowledge="none",
 )
 _HOHMANN_RESPONSE = ResponseTransform(
     name="dv_over_circular_speed",
@@ -324,6 +340,7 @@ _PHASE_UNIFORM = PhysicsFeature(
                "contract's own closed-form reference, exact at the window's interior",
     apply=lambda inputs: BOUNDARY_T0_K + (BOUNDARY_T1_K - BOUNDARY_T0_K) / 2.0
     + float(inputs["q0"]) * LENGTH_M ** 2 / (8.0 * float(inputs["k"])),
+    target_knowledge="analytical-target",
 )
 _PHASE_MODULATION = PhysicsFeature(
     name="phase_modulation",
@@ -338,6 +355,7 @@ _PHASE_MODULATION = PhysicsFeature(
                "verified against the contract's analytic reference to 6e-14 K over 2000 random window designs",
     apply=lambda inputs: -float(inputs["q0"]) * float(inputs["a"]) * LENGTH_M ** 2
     * math.sin(float(inputs["phi"])) / (2.0 * math.pi ** 2 * float(inputs["k"])),
+    target_knowledge="analytical-target",
 )
 
 register_feature_set(PhysicsFeatureSet(
@@ -352,4 +370,95 @@ register_feature_set(PhysicsFeatureSet(
           "difference scheme's discretisation error left to model. No physical constraint is registered "
           "because the exact split already pins the surface; a bound or monotonicity claim would only "
           "restate the closed form",
+))
+
+# e15.fin-radiative (E15C-06): the generalization benchmark's feature set. No closed form exists for this
+# response, so neither can any feature encode one: all three columns are physical quantities computable at any
+# design from the inputs alone, and the affine-leakage audit measures the share of the target spread they
+# leave unexplained (docs/benchmarks/e15c_06_generalization.json).
+_FIN_EFFECTIVE_M = PhysicsFeature(
+    name="effective_m",
+    kind="scaling",
+    expression="sqrt(fin_parameter * (1 + radiation))",
+    dimension="1",
+    rationale="the fin wavenumber with the surface loss law frozen at the base temperature: the loss per unit "
+              "area is M^2*(theta + R*theta^4), which at theta = 1 is M^2*(1 + R) per unit theta, so the "
+              "exponential decay length of a long fin is 1 / sqrt(M^2 (1 + R)) whatever the conductivity does",
+    provenance="linearisation of the exact loss law at the Dirichlet temperature; the tip response over the "
+               "window collapses to a single abscissa against this column more tightly than against any raw "
+               "input, measured on 256 window designs at the contract's fvm-2nd fidelity",
+    apply=lambda inputs: math.sqrt(float(inputs["fin_parameter"]) * (1.0 + float(inputs["radiation"]))),
+    target_knowledge="none",
+)
+_FIN_RADIATION_SHARE = PhysicsFeature(
+    name="radiation_share",
+    kind="dimensionless-group",
+    expression="radiation / (1 + radiation)",
+    dimension="1",
+    rationale="the fraction of the base-temperature surface loss carried by the radiation term: it is 0 when "
+              "the fin convects alone (the textbook straight fin, where the response is exactly cosh-based) "
+              "and tends to 1 as the loss turns radiative, so it separates the regimes the single decay "
+              "length of effective_m averages over",
+    provenance="share of the dominant term in M^2*(theta + R*theta^4) at theta = 1; measured as the second "
+               "column needed to flatten the tip response family — with it, the residual spread across the "
+               "window is a fraction of what either raw input alone leaves",
+    apply=lambda inputs: float(inputs["radiation"]) / (1.0 + float(inputs["radiation"])),
+    target_knowledge="none",
+)
+_FIN_FILM_M = PhysicsFeature(
+    name="film_m",
+    kind="scaling",
+    expression="sqrt(fin_parameter * (1 + 0.5 * radiation) / (1 + 0.5 * beta))",
+    dimension="1",
+    rationale="the same decay wavenumber linearised at the mean film temperature theta = 1/2 instead of the "
+              "base: the loss slope is 1 + 4*R*theta^3 = 1 + 0.5*R and the conductivity 1 + 0.5*beta there, "
+              "so the gap to effective_m IS the nonlinearity — the two abscissae bracket the true decay "
+              "length and the fit interpolates between the brackets rather than extrapolating past one",
+    provenance="linearisation of the exact loss law and conductivity at the film temperature, a bijection of "
+               "the raw inputs; 5-fold cross-validation on 128 window designs at fvm-2nd puts the three-column fit "
+               "at or below the raw three inputs for every arm (GP rbf 1.5e-6 vs 1.6e-6, GP matern32 "
+               "5.6e-5 vs 1.0e-4, poly-OLS 2.4e-4 vs 2.8e-4 out-of-fold RMSE)",
+    apply=lambda inputs: math.sqrt(float(inputs["fin_parameter"]) * (1.0 + 0.5 * float(inputs["radiation"]))
+                                   / (1.0 + 0.5 * float(inputs["beta"]))),
+    target_knowledge="none",
+)
+_FIN_TIP_BOUND = BoundConstraint(
+    name="tip-bounded-by-base",
+    statement="0 < tip_temperature <= 1: the base is held at 1 and every point of the fin loses heat to a "
+              "sink at 0, so the discrete maximum principle puts the maximum at the base; the lower bound is "
+              "the discrete minimum principle",
+    provenance="discrete maximum principle for the conservative FVM with a positive loss law (k = 1 + "
+               "beta*theta > 0, theta + R*theta^4 strictly increasing in theta > 0); measured extremes over "
+               "300 window designs at fvm-2nd: 0.0171 up to 0.9755",
+    tolerance_absolute=0.0,
+    tolerance_relative=0.0,
+    lower=lambda inputs: 0.0,
+    upper=lambda inputs: 1.0,
+)
+_FIN_TIP_MONOTONICITY = MonotonicityConstraint(
+    name="tip-falls-with-fin-parameter",
+    statement="raising M^2 at fixed beta and R lowers the tip temperature: more surface loss per unit "
+              "conduction cools the tip further, for every conductivity and radiation level in the window",
+    provenance="d tip / d M^2 < 0 by maximum-principle coupling (the larger-M^2 solution is a sub-solution); "
+               "measured on the contract's own fvm-2nd fidelity over the full box, a 5% step in fin_parameter "
+               "moves the tip down by at least 4.83e-4 at every design probed, and the 1.2e-4 tolerance below "
+               "is a quarter of that guarantee",
+    tolerance_absolute=1.2e-4,
+    column="fin_parameter",
+    direction=-1,
+    delta_fraction=0.05,
+)
+
+register_feature_set(PhysicsFeatureSet(
+    model_id="e15.fin-radiative",
+    output="tip_temperature",
+    window_fraction=0.25,
+    features=(_FIN_EFFECTIVE_M, _FIN_RADIATION_SHARE, _FIN_FILM_M),
+    constraints=(_FIN_TIP_BOUND, _FIN_TIP_MONOTONICITY),
+    response=IDENTITY_RESPONSE,
+    notes="the set built to be audited: no closed form exists for this response, so the target-knowledge "
+          "declaration here is as close to vacuous as a physics feature can be, and the leakage gate it must "
+          "pass is the mechanical one. The three columns are a bijection of the three inputs; the declared "
+          "bounds are the declared window "
+          f"({BETA_LO}-{BETA_HI}, {RADIATION_LO}-{RADIATION_HI}, {FIN_PARAMETER_LO}-{FIN_PARAMETER_HI})",
 ))
