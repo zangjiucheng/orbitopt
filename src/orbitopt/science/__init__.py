@@ -68,9 +68,10 @@ _ACQUISITION = ("ACQUISITIONS", "acquisition", "constraint_feasibility", "equali
 """Re-exported lazily, like the surrogates: acquisition functions import the same numpy/scipy stack."""
 
 _UQ = ("CoverageMeasurement", "DEFAULT_COVERAGE_REPLICATES", "DEFAULT_COVERAGE_ROWS", "DISTRIBUTION_KINDS",
-       "IID_SAMPLER", "InputDistribution", "InputUncertainty", "MonteCarloEstimate", "QUANTILE_LEVELS",
-       "RankingAgreement", "SALTELLI_SAMPLER", "SobolIndices", "SurrogateEstimate", "SurrogateVarianceSplit",
-       "UQStudy", "UQ_STUDY_FORMAT", "UQ_STUDY_SCHEMA_VERSION", "case_model", "conform_rows", "measure_coverage",
+       "IID_SAMPLER", "InputDistribution", "InputUncertainty", "MonteCarloEstimate", "PosteriorMeanVariance",
+       "QUANTILE_LEVELS", "RankingAgreement", "SALTELLI_SAMPLER", "SobolIndices", "SurrogateEstimate",
+       "SurrogateVarianceSplit", "UQStudy", "UQ_STUDY_FORMAT", "UQ_STUDY_SCHEMA_VERSION", "case_model",
+       "conform_rows", "measure_coverage", "posterior_mean_variance",
        "propagate_direct", "propagate_surrogate", "saltelli_matrices", "sample_rows", "sobol_sensitivity",
        "surrogate_model", "truncated_normal_window", "uncertainty_for_case", "uniform_window", "uq_study")
 """Re-exported lazily, like the surrogates: uncertainty quantification imports the surrogate layer it scores against."""

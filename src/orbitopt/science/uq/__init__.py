@@ -17,16 +17,17 @@ from __future__ import annotations
 from .distributions import (DISTRIBUTION_KINDS, IID_SAMPLER, SALTELLI_SAMPLER, InputDistribution, InputUncertainty,
                             conform_rows, saltelli_matrices, sample_rows, truncated_normal_window,
                             uncertainty_for_case, uniform_window)
-from .propagate import (DEFAULT_BOOTSTRAP, QUANTILE_LEVELS, MonteCarloEstimate, SurrogateEstimate,
-                        SurrogateVarianceSplit, propagate_direct, propagate_surrogate)
+from .propagate import (DEFAULT_BOOTSTRAP, QUANTILE_LEVELS, MonteCarloEstimate, PosteriorMeanVariance,
+                        SurrogateEstimate, SurrogateVarianceSplit, posterior_mean_variance, propagate_direct,
+                        propagate_surrogate)
 from .sensitivity import Model, SobolIndices, case_model, sobol_sensitivity, surrogate_model
 from .study import (DEFAULT_COVERAGE_REPLICATES, DEFAULT_COVERAGE_ROWS, UQ_STUDY_FORMAT, UQ_STUDY_SCHEMA_VERSION,
                     CoverageMeasurement, RankingAgreement, UQStudy, measure_coverage, uq_study)
 
 __all__ = ["CoverageMeasurement", "DEFAULT_BOOTSTRAP", "DEFAULT_COVERAGE_REPLICATES", "DEFAULT_COVERAGE_ROWS",
            "DISTRIBUTION_KINDS", "IID_SAMPLER", "InputDistribution", "InputUncertainty", "Model",
-           "MonteCarloEstimate", "QUANTILE_LEVELS", "RankingAgreement", "SALTELLI_SAMPLER", "SobolIndices",
-           "SurrogateEstimate", "SurrogateVarianceSplit", "UQStudy", "UQ_STUDY_FORMAT", "UQ_STUDY_SCHEMA_VERSION",
-           "case_model", "conform_rows", "measure_coverage", "propagate_direct", "propagate_surrogate",
-           "saltelli_matrices", "sample_rows", "sobol_sensitivity", "surrogate_model", "truncated_normal_window",
-           "uncertainty_for_case", "uniform_window", "uq_study"]
+           "MonteCarloEstimate", "PosteriorMeanVariance", "QUANTILE_LEVELS", "RankingAgreement", "SALTELLI_SAMPLER",
+           "SobolIndices", "SurrogateEstimate", "SurrogateVarianceSplit", "UQStudy", "UQ_STUDY_FORMAT",
+           "UQ_STUDY_SCHEMA_VERSION", "case_model", "conform_rows", "measure_coverage", "posterior_mean_variance",
+           "propagate_direct", "propagate_surrogate", "saltelli_matrices", "sample_rows", "sobol_sensitivity",
+           "surrogate_model", "truncated_normal_window", "uncertainty_for_case", "uniform_window", "uq_study"]

@@ -51,6 +51,11 @@ def fitted():
     return GaussianProcess(kernel="rbf").fit(dataset)
 
 
+def _pmv_matrix_form(fitted, rows: np.ndarray) -> float:
+    """``1' K_post 1 / n^2`` straight from the full posterior covariance matrix, the reference for the blocked sum."""
+    return float(fitted.posterior_covariance_si(rows).sum()) / rows.shape[0] ** 2
+
+
 def _nodes(n: int, seed: int = 7) -> np.ndarray:
     experiment = sci.case(ISHIGAMI)
     unc = uniform_window(_ishigami_window())
@@ -75,7 +80,7 @@ class TestPosteriorCovariance:
         matrix = fitted.posterior_covariance_si(rows)
         eigenvalues, eigenvectors = np.linalg.eigh(matrix)
         rng = np.random.default_rng(0)
-        draws = prediction.mean + (eigenvectors * np.sqrt(np.clip(eigenvalues, 0.0, None))) @ rng.normal(
+        draws = prediction.mean[:, None] + (eigenvectors * np.sqrt(np.clip(eigenvalues, 0.0, None))) @ rng.normal(
             size=(128, 400))
         across = np.sqrt(draws.mean(axis=0).var(ddof=1))
         reported = math.sqrt(fitted.posterior_mean_variance_si(rows).variance)
@@ -93,20 +98,28 @@ class TestEpistemicMeanVariance:
         rows = _nodes(512, seed=5)
         pmv = short.posterior_mean_variance_si(rows)
         assert pmv.method == "exact-blocked"
-        assert pmv.variance == pytest.approx(pmv.mean_latent_variance / 512, rel=0.05), \
+        assert pmv.variance >= pmv.mean_latent_variance / 512, \
             "uncorrelated epistemic errors must reproduce the old 1/n split, not undercut it"
+        assert pmv.variance == pytest.approx(_pmv_matrix_form(short, rows), rel=1e-9), \
+            "the blocked sum must equal the full-matrix quadratic form node for node"
 
     def test_fully_correlated_limit_keeps_the_mean_uncertainty_at_full_size(self, fitted):
         """Long length scales couple every node to one shared surface: the mean's posterior variance is the
         full posterior spread, not that spread divided by n."""
         experiment = sci.case(ISHIGAMI)
         dataset = sample_design(experiment, _ishigami_window(), n=64, seed=0, output="y")
+        short = GaussianProcess(kernel="rbf", length_scale=0.02, signal_std=1.0, noise_std=0.5).fit(
+            dataset.subset(np.arange(64)))
         smooth = GaussianProcess(kernel="rbf", length_scale=4.0, signal_std=1.0, noise_std=0.5).fit(
             dataset.subset(np.arange(64)))
         rows = _nodes(512, seed=5)
         pmv = smooth.posterior_mean_variance_si(rows)
-        assert pmv.variance >= 0.5 * pmv.mean_latent_variance, \
-            "coupled nodes must keep a full-size mean uncertainty, not a /n one"
+        loose = short.posterior_mean_variance_si(rows)
+        assert pmv.correlation_amplification > 50.0, \
+            f"coupled nodes amplified the mean's uncertainty only {pmv.correlation_amplification:.1f}x over 1/n"
+        assert pmv.correlation_amplification > 5.0 * loose.correlation_amplification, \
+            "a length scale that spans the box must couple the nodes far more than one that does not"
+        assert pmv.variance == pytest.approx(_pmv_matrix_form(smooth, rows), rel=1e-9)
 
     def test_growing_the_node_sample_does_not_collapse_the_epistemic_term(self, fitted):
         """The acceptance property: more evaluation nodes shrink the Monte Carlo part, not the GP's
@@ -149,8 +162,9 @@ class TestPropagationSplitReportsTheSplit:
         naive = math.sqrt(split.total_variance / split.n)
         assert split.standard_error > naive, \
             "the corrected s.e. must not be smaller than the independent-error s.e. it replaces"
-        assert split.mc_mean_variance == pytest.approx(split.total_variance / split.n, rel=0.01), \
-            "the Monte Carlo part is the old split divided by n"
+        assert split.mc_mean_variance == pytest.approx(
+            (split.total_variance - split.posterior.mean_latent_variance) / split.n), \
+            "the Monte Carlo part is the total spread minus the posterior's own diagonal, over n"
         assert split.standard_error ** 2 == pytest.approx(split.mc_mean_variance + split.epistemic_mean_variance)
         document = json.dumps(split.to_dict(), allow_nan=False)
         assert "epistemic_mean_variance" in document and "posterior_covariance" in document

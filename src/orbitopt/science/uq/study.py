@@ -40,14 +40,14 @@ from ..surrogates.base import CALIBRATION_LEVELS, Surrogate
 from ..surrogates.design import DatasetSource, DesignWindow, design_window, sample_design, split_dataset
 from ..surrogates.gp import GaussianProcess
 from .distributions import InputUncertainty, conform_rows, sample_rows, uncertainty_for_case, uniform_window
-from .propagate import (DEFAULT_BOOTSTRAP, MonteCarloEstimate, SurrogateEstimate, propagate_direct,
-                        propagate_surrogate)
+from .propagate import (DEFAULT_BOOTSTRAP, MonteCarloEstimate, SurrogateEstimate, SurrogateVarianceSplit,
+                        posterior_mean_variance, propagate_direct, propagate_surrogate)
 from .sensitivity import Model, SobolIndices, case_model, sobol_sensitivity, surrogate_model
 
-UQ_STUDY_FORMAT = "orbitopt-uq-study-1.0"
+UQ_STUDY_FORMAT = "orbitopt-uq-study-1.1"
 """The ``format`` tag of a UQ study document: named and versioned, but not schema-validated."""
 
-UQ_STUDY_SCHEMA_VERSION = "1.0"
+UQ_STUDY_SCHEMA_VERSION = "1.1"
 
 
 def _without_timing(node):
@@ -195,7 +195,8 @@ def measure_coverage(experiment: ExperimentCase, uncertainty: InputUncertainty,
 
     Each replicate draws its own seeded sample, forms a normal interval for the
     mean at every level (direct: from its own sample variance; surrogate: from
-    the fitted model's full spread), and counts a hit when the reference mean
+    the fitted model's full spread, and from its posterior covariance of the
+    mean when the model offers one), and counts a hit when the reference mean
     lands inside. ``fitted`` may be anything with ``predict_si``; without it
     only the direct half is measured.
     """
@@ -229,10 +230,10 @@ def measure_coverage(experiment: ExperimentCase, uncertainty: InputUncertainty,
                 direct_hits[index] += 1
         if fitted is not None:
             prediction = fitted.predict_si(rows_si)
-            total = float(prediction.mean.var(ddof=1) + np.mean(prediction.std ** 2))
-            surrogate_widths.append(2.0 * _z(max(levels)) * math.sqrt(total / int(rows)))
-            standard_error = math.sqrt(total / int(rows))
-            mean = float(prediction.mean.mean())
+            split = SurrogateVarianceSplit.from_prediction(prediction, posterior_mean_variance(fitted, rows_si))
+            standard_error = split.standard_error
+            surrogate_widths.append(2.0 * _z(max(levels)) * standard_error)
+            mean = split.mean
             for index, level in enumerate(levels):
                 if abs(reference_mean - mean) <= _z(level) * standard_error:
                     surrogate_hits[index] += 1
@@ -364,9 +365,13 @@ def _study_markdown(study: UQStudy) -> str:
     direct, surrogate = study.direct, study.surrogate
     lines.append(f"| direct ({direct.n} evals) | {direct.mean:.6g} | {direct.variance:.6g} | "
                  f"{direct.standard_error:.3g} | [{direct.mean_ci[0]:.6g}, {direct.mean_ci[1]:.6g}] |")
+    epistemic_se = None if split.epistemic_mean_variance is None else math.sqrt(split.epistemic_mean_variance)
     lines.append(f"| surrogate-accelerated ({split.n} rows) | {split.mean:.6g} | {split.total_variance:.6g} "
                  f"(param {split.parameter_variance:.6g} + surrogate {split.surrogate_variance:.6g}) | "
-                 f"{split.standard_error:.3g} | [{surrogate.mean_interval(level)[0]:.6g}, "
+                 f"{split.standard_error:.3g}"
+                 + ("" if epistemic_se is None else
+                    f" (MC {math.sqrt(split.mc_mean_variance):.3g} + GP epistemic {epistemic_se:.3g})")
+                 + f" | [{surrogate.mean_interval(level)[0]:.6g}, "
                  f"{surrogate.mean_interval(level)[1]:.6g}] |")
     bias = surrogate.bias_vs_direct
     lines += ["",
