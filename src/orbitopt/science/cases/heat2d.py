@@ -21,8 +21,8 @@ varies the coefficient contrast, and with it the fill-in of the factorisation:
 a real cost knob that leaves the truth at the checked point untouched.
 
 The point of this case is the cost regime E15-10 lacked: its top rung is a
-fifty-thousand-unknown sparse factorisation measured in tens of milliseconds,
-three to four orders of magnitude above the coarse rung, where the
+fifty-thousand-unknown sparse factorisation measured in hundreds of
+milliseconds, some seventy times the coarse rung, where the
 ``e15.heat-1d-phase`` ladder's whole run fit inside a millisecond and GP
 fitting dominated the campaign wall clock. The tolerance on the checked outputs
 is sized to the coarsest rung's ``O(h^2)`` error at the worst inputs of the
@@ -56,8 +56,8 @@ K0_W_M_K = 5.0
 LADDER_NODES = {"fdm-coarse": 16, "fdm-mid": 64, "fdm-fine": 128}
 """Cells per side per rung: fidelity is the mesh; measured wall cost rises super-linearly with it."""
 
-TOLERANCE_K = 8.0
-"""Absolute tolerance on the checked outputs: the coarse (16-cell) rung's window-worst error, 7.63 K."""
+TOLERANCE_K = 4.0
+"""Absolute tolerance on the checked outputs: ~1.5x the coarse (16-cell) rung's window-worst error, 2.75 K."""
 
 
 def coefficient(x, y, b: float):
@@ -96,11 +96,12 @@ def _assemble(n: int, b_het: float) -> sparse.csc_matrix:
     e = coefficient((np.arange(1, n) + 0.5)[:, None] * h, x[None, :], b_het) / h ** 2
     s = coefficient(x[:, None], (np.arange(1, n) - 0.5)[None, :] * h, b_het) / h ** 2
     nn = coefficient(x[:, None], (np.arange(1, n) + 0.5)[None, :] * h, b_het) / h ** 2
-    # Wall nodes sit a whole half-step from their face, doubling those face conductances.
-    w[0, :] *= 2.0
-    e[-1, :] *= 2.0
-    s[:, 0] *= 2.0
-    nn[:, -1] *= 2.0
+    # The walls are grid lines (nodes at i*h, walls at 0 and 1), so the wall-adjacent faces carry
+    # the conductance evaluated AT THE WALL, one full step from the node — not the half-step doubling.
+    w[0, :] = coefficient(np.zeros(m), x, b_het) / h ** 2
+    e[-1, :] = coefficient(np.ones(m), x, b_het) / h ** 2
+    s[:, 0] = coefficient(x, np.zeros(m), b_het) / h ** 2
+    nn[:, -1] = coefficient(x, np.ones(m), b_het) / h ** 2
     diag = w + e + s + nn
     idx = np.arange(m * m).reshape(m, m)
 
@@ -120,17 +121,17 @@ def _assemble(n: int, b_het: float) -> sparse.csc_matrix:
 
 
 def _boundary_terms(n: int, b_het: float, t_wall: float) -> np.ndarray:
-    """The Dirichlet rhs contribution: wall nodes at x, y = 0 and 1, faces half a step inside."""
+    """The Dirichlet rhs contribution: the wall sits on the grid line, one step from its node."""
     m = n - 1
     h = 1.0 / n
     x = np.arange(1, n) * h
-    west_east = 2.0 * t_wall * coefficient(np.array([0.5, n - 0.5])[:, None] * h, x[None, :], b_het) / h ** 2
-    south_north = 2.0 * t_wall * coefficient(x[:, None], np.array([0.5, n - 0.5])[None, :] * h, b_het) / h ** 2
     rhs = np.zeros(m * m)
-    rhs[:m] += west_east[0]
-    rhs[-m:] += west_east[1]
-    rhs[::m] += south_north[:, 0]
-    rhs[m - 1::m] += south_north[:, 1]
+    west_east = t_wall * coefficient(np.zeros(m), x, b_het) / h ** 2   # k(1, y) = k(0, y) for this field
+    south_north = t_wall * coefficient(x, np.zeros(m), b_het) / h ** 2  # sin(0) = sin(2 pi) = 0: both walls K0
+    rhs[:m] += west_east
+    rhs[-m:] += west_east
+    rhs[::m] += south_north
+    rhs[m - 1::m] += south_north
     return rhs
 
 
@@ -146,9 +147,13 @@ def evaluate(inputs: dict, fidelity: str) -> Evaluation:
     rhs = source_field(x[:, None], x[None, :], a, b_amp, b_het).ravel() + _boundary_terms(n, b_het, t_wall)
     field = splu(_assemble(n, b_het)).solve(rhs).reshape(m, m)
     c = n // 2 - 1
+    # The area mean needs the wall values too: composite trapezoid over the full grid,
+    # boundary rows and columns carrying t_wall (the four corners contribute one t_wall*h^2 in total).
+    edges = 0.5 * (field[0, :].sum() + field[-1, :].sum() + field[:, 0].sum() + field[:, -1].sum())
+    t_mean = float((field.sum() + edges + t_wall) * h ** 2)
     flux_left = -float(coefficient(0.0, (c + 1) * h, b_het)) * (-3.0 * t_wall + 4.0 * field[0, c]
                                                                 - field[1, c]) / (2.0 * h)
-    return Evaluation({"T_center": float(field[c, c]), "T_mean": float(field.mean()), "flux_left": flux_left},
+    return Evaluation({"T_center": float(field[c, c]), "T_mean": t_mean, "flux_left": flux_left},
                       ComputeMeasure("grid_points", float(m * m)))
 
 
