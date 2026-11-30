@@ -41,6 +41,10 @@ at that budget — mean regret alone rewards an arm for losing its hardest cells
     LLM_CAMPAIGN_MAX_CALLS=130 LLM_CAMPAIGN_MAX_USD=1.5 \
     PYTHONPATH=src python benchmarks/bench_e15_10_campaign.py --llm-live \
         -o benchmarks/results/e15/e15_10_campaign.json
+
+    # a reasoning-model provider (E15C-01's self-hosted substitute) needs a reply budget wide enough to finish
+    # its private thinking span before the schema-conforming reply; LLM_LIVE_MAX_TOKENS raises the per-reply
+    # budget and LLM_LIVE_CELL_TOKEN_BUDGET the per-cell token budget. Either override is a recorded deviation.
 """
 from __future__ import annotations
 
@@ -564,16 +568,42 @@ def main() -> int:
         if not (os.environ.get("LLM_CAMPAIGN_MAX_CALLS") and os.environ.get("LLM_CAMPAIGN_MAX_USD")):
             raise SystemExit("--llm-live needs LLM_CAMPAIGN_MAX_CALLS and LLM_CAMPAIGN_MAX_USD set to the "
                              "user-confirmed ceiling")
-        llm_ctx = L.context_from_env(out)
+        llm_ctx = L.context_from_env(out.parent)
         if llm_ctx is None:
             raise SystemExit("--llm-live set but no provider in the environment (LLM_KIND/LLM_MODEL/key)")
+        print(f"provider {llm_ctx.spec}; hard stop {llm_ctx.ledger.max_calls} calls, "
+              f"${llm_ctx.ledger.max_usd:.2f}; ledger {llm_ctx.ledger.path}", flush=True)
 
     hook = proto["shared_controls"]["llm_adaptive_hook"]
 
+    # The protocol's hook.max_tokens is the per-reply budget; the cell meter's token budget is a distinct
+    # quantity (E14 keeps them distinct too) and must be wide enough to reserve the hook's calls: prompt
+    # context at the character floor plus the full reply, per call, with slack. A reasoning model spends
+    # reply tokens on a private thinking span before the schema-conforming answer, so LLM_LIVE_MAX_TOKENS
+    # raises the per-reply budget for such a provider, and the cell budget scales with it; an override of
+    # either is a recorded deviation. The caps that decide what the arm buys (calls per cell, proposals
+    # per call) stay protocol values.
+    reply_tokens = int(os.environ.get("LLM_LIVE_MAX_TOKENS") or hook["max_tokens"])
+    cell_tokens = int(os.environ.get("LLM_LIVE_CELL_TOKEN_BUDGET")
+                      or 6 * reply_tokens * hook["max_calls_per_cell"])
+    if llm_ctx is not None and llm_ctx.spec.get("model") != hook["model"]:
+        deviations.append(f"RUN DEVIATION: the live provider is {llm_ctx.spec.get('model')!r} "
+                          f"(kind {llm_ctx.spec.get('kind')}), not the protocol-pinned {hook['model']!r} — the "
+                          "execution environment carries no credentials for the pinned provider; the ledger's "
+                          f"{llm_ctx.ledger.max_calls}-call and ${llm_ctx.ledger.max_usd:.2f} hard stops bind "
+                          "the substitute all the same, and the self-hosted endpoint bills no per-token API "
+                          "price, so settled USD is the truth at zero")
+    if llm_ctx is not None and reply_tokens != hook["max_tokens"]:
+        deviations.append(f"RUN DEVIATION: live per-reply budget {reply_tokens} tokens (protocol "
+                          f"{hook['max_tokens']}) and per-cell token budget {cell_tokens} — the live provider "
+                          "is a reasoning model whose thinking span alone exceeds the protocol's budget, which "
+                          "was pinned for a non-reasoning model; every protocol cap that binds what the arm "
+                          "buys (calls per cell, proposals per call) is unchanged")
+
     def live_factory(budget, seed):
         cassette = out.parent / "cassettes" / f"llm-al-{budget}-{seed}.jsonl"
-        provider = llm_ctx.cell(cassette, hook["max_calls_per_cell"], hook["max_tokens"])
-        return E.StallProposer(provider, seed=seed, max_tokens=hook["max_tokens"]), provider.meter
+        provider = llm_ctx.cell(cassette, hook["max_calls_per_cell"], cell_tokens)
+        return E.StallProposer(provider, seed=seed, max_tokens=reply_tokens), provider.meter
 
     prior: dict[tuple, dict] = {}
     if out.exists():
