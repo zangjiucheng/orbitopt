@@ -59,6 +59,7 @@ from ..registry import ExperimentCase
 from .design import DesignWindow, SurrogateDataset, design_window
 from .gp import GaussianProcess, GaussianProcessFit, covariance
 from .mf import CoKrigingFit, expected_improvement, measure_ladder, run_bo, sample_ladder
+from .recovery import RECOVERY_FALLBACK, SurrogateFitEvent, fit_with_recovery
 
 __all__ = ["AutonomousCampaign", "DecisionRecord", "SelectionStudy", "SelectionStudyRow", "StopDecision",
            "StopPolicy", "expected_information_gain", "run_autonomous", "selection_study"]
@@ -326,7 +327,9 @@ class AutonomousCampaign:
     The recommendation is the best *observation* made at the top rung, in the
     same shape as the E15-05/06 campaigns, so all arms of a comparison are
     scored identically. ``policy`` records the stop policy the run answered to;
-    ``stop`` says which criterion actually fired.
+    ``stop`` says which criterion actually fired. ``surrogate_events`` holds every
+    fit that failed and what the recovery policy substituted for it, so a report
+    can say what fraction of its campaigns finished on a fallback surrogate.
     """
 
     model_id: str
@@ -347,6 +350,7 @@ class AutonomousCampaign:
     llm_wins: int = 0
     llm_failures: int = 0
     llm_wall_s: float = 0.0
+    surrogate_events: tuple[SurrogateFitEvent, ...] = ()
 
     @property
     def best_value(self) -> float:
@@ -373,7 +377,8 @@ class AutonomousCampaign:
                 "recommendation": dict(self.recommendation), "data_scale": float(self.data_scale),
                 "llm_calls": int(self.llm_calls), "llm_proposals": int(self.llm_proposals),
                 "llm_wins": int(self.llm_wins), "llm_failures": int(self.llm_failures),
-                "llm_wall_s": float(self.llm_wall_s)}
+                "llm_wall_s": float(self.llm_wall_s),
+                "surrogate_events": [event.to_dict() for event in self.surrogate_events]}
 
     def markdown(self) -> str:
         """The decision log as a report table, plus the stop verdict and the recommendation."""
@@ -396,6 +401,15 @@ class AutonomousCampaign:
                   + f" ({self.recommendation['provenance']})."]
         if self.decisions:
             lines += ["", f"The rationale of the last decision, in full: {self.decisions[-1].rationale}"]
+        if self.surrogate_events:
+            lines += ["", "Surrogate fits that refused, and what the recovery used instead:"]
+            for event in self.surrogate_events:
+                lines.append(f"* step {event.step}, {event.stage}: {event.reason} → {event.policy}, "
+                             + ("no substitute fitted" if event.fallback is None else
+                                f"{event.fallback['kernel']} at length scale "
+                                f"{event.fallback['length_scale'][0]:.3g}, amplitude "
+                                f"{event.fallback['signal_std']:g}, noise floor "
+                                f"{event.fallback['noise_std']:g}"))
         return "\n".join(lines)
 
 
@@ -422,7 +436,7 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
                    proposer: Callable[[Mapping[str, Any]], Sequence[Mapping[str, float]] | None]
                    | None = None,
                    propose_after: int = 2, propose_every: int = 2,
-                   propose_cap: int = 8) -> AutonomousCampaign:
+                   propose_cap: int = 8, fit_recovery: str = RECOVERY_FALLBACK) -> AutonomousCampaign:
     """Run the autonomous campaign: decide, record, buy, repeat, until a stop criterion says enough.
 
     ``initial`` names the nested leading rows per rung the campaign starts with
@@ -464,6 +478,14 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
     counted (``llm_failures``) and never kill a campaign; the proposer is
     timed into ``llm_wall_s``, and calls, proposals and wins are tallied on
     the campaign.
+
+    ``fit_recovery`` is what a refused surrogate fit leads to — see
+    :mod:`orbitopt.science.surrogates.recovery`. The default refits that rung on a
+    pinned, optimizer-free Gaussian process and records a
+    :class:`~orbitopt.science.surrogates.recovery.SurrogateFitEvent`, so a campaign
+    whose surrogate degenerates still finishes and says so; ``"raise"`` lets the
+    ``SurrogateFitError`` propagate to the caller instead. Either way the fitted
+    surrogate stays untouched, so no completed campaign's numbers move.
     """
     policy = StopPolicy() if stop is None else stop
     model = experiment.contract
@@ -530,11 +552,21 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
     last_proposal: int | None = None
     latent_fits: list[GaussianProcessFit | None] = [None] * len(levels)
     link_rhos: dict[int, float] = {}
+    fit_events: list[SurrogateFitEvent] = []
+    step = 0
 
     def invalidate_from(position: int) -> None:
         for index in range(position, len(latent_fits)):
             latent_fits[index] = None
             link_rhos.pop(index, None)
+
+    def recovered(position: int, dataset: SurrogateDataset, model_seed: int) -> GaussianProcessFit:
+        fit, event = fit_with_recovery(dataset, restarts=restarts, seed=model_seed, policy=fit_recovery,
+                                       stage=levels[position] if position == 0 else f"latent {position}",
+                                       step=int(step))
+        if event is not None:
+            fit_events.append(event)
+        return fit
 
     def ensure_fits() -> None:
         datasets = [fit_dataset(ledgers[level]) for level in levels]
@@ -542,7 +574,7 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
             if latent_fits[position] is not None:
                 continue
             if position == 0:
-                latent_fits[0] = GaussianProcess(restarts=restarts, seed=seed).fit(datasets[0])
+                latent_fits[0] = recovered(0, datasets[0], seed)
                 continue
             column = np.array([1.0])
             for rung in range(1, position):
@@ -555,7 +587,7 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
             residual = SurrogateDataset(window=window, x_si=datasets[position].x_si,
                                         y=datasets[position].y - rho * mu_low, indices=datasets[position].indices,
                                         source=datasets[position].source)
-            latent_fits[position] = GaussianProcess(restarts=restarts, seed=seed + position).fit(residual)
+            latent_fits[position] = recovered(position, residual, seed + position)
 
     def top_prediction(pool_unit: np.ndarray):
         ensure_fits()
@@ -585,7 +617,6 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
 
     decisions: list[DecisionRecord] = []
     stalled = 0
-    step = 0
     stop_decision = StopDecision(STOP_BUDGET, 0, {"spent": float(spent), "budget": float(budget),
                                                  "cheapest_rung_cost": float(cheapest)})
     while True:
@@ -695,12 +726,13 @@ def run_autonomous(experiment: ExperimentCase, window: DesignWindow, initial: Ma
                 "candidates": int(candidates), "probe_points": int(probe_points),
                 "objective_credit": bool(objective_credit),
                 "featurizer": featurizer.model_id if featurizer is not None else None,
+                "fit_recovery": fit_recovery,
                 "proposer": None if proposer is None else {"after": int(propose_after),
                                                            "every": int(propose_every),
                                                            "cap": int(propose_cap)}},
         stop=stop_decision, recommendation=recommendation, data_scale=data_scale,
         llm_calls=llm_calls, llm_proposals=llm_proposals, llm_wins=llm_wins, llm_failures=llm_failures,
-        llm_wall_s=float(llm_wall))
+        llm_wall_s=float(llm_wall), surrogate_events=tuple(fit_events))
 
 
 # ------------------------------------------------------------------ the equal-real-evaluation study

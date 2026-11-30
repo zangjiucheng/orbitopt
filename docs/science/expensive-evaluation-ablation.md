@@ -113,9 +113,18 @@ What the run *does* answer, per budget and with the numbers on the table:
   two features reconstruct the analytic `T_mid` to 6e-14, the featurized GP was
   worse at every budget (mean regret 2.1–2.5 K, −1.1 to −1.5 K vs plain `al`):
   absorbing the known physics left the surrogate blind to the discretisation
-  residual the optimiser actually needs. One featurized cell also crashed the
-  GP fit (`al-physics`, E = 15, seed 8) — recorded as `cell_error`, excluded
-  from the paired tests (n = 9), not hidden.
+  residual the optimiser actually needs. One featurized cell also refused its GP
+  fit (`al-physics`, E = 15, seed 8 — no restart reached a finite marginal
+  likelihood on 12 points). This run recorded it as `cell_error` and dropped it
+  from the paired tests (n = 9), not hidden; the recovery layer that failure
+  motivated now substitutes a regularized GP and finishes the cell, so a re-run
+  scores it instead of losing it.
+
+Every mean regret here is conditional on a cell reaching a recommendation, which
+is why the report prints the completion count beside it, and prints a penalized
+mean that charges each attempted-but-incomplete cell the worst regret seen at that
+budget: an arm cannot improve its standing by failing on its hardest seeds
+(E15C-04).
 
 The instruments — the frozen protocol JSON, the stall proposer, the shadow-run
 estimate, the E14C-08 v4 statistics table — are in
