@@ -1,6 +1,6 @@
 """The E15-01 starter cases, registered into the experiment registry on import.
 
-Six models, six independent references: steady 1-D conduction (closed-form
+Seven models, seven independent references: steady 1-D conduction (closed-form
 cubic), quadrature of sin (exact antiderivative), a manufactured Poisson solve
 (exact sinusoid), a Hohmann metamodel (exact vis-viva), a mesh-refinement
 fidelity ladder (closed-form conduction with a phase-shifted source), and the
@@ -11,6 +11,6 @@ available.
 
 from __future__ import annotations
 
-from . import heat, heat_phase, ishigami, poisson, quadrature, surrogate
+from . import heat, heat_phase, heat2d, ishigami, poisson, quadrature, surrogate
 
-__all__ = ["heat", "heat_phase", "ishigami", "poisson", "quadrature", "surrogate"]
+__all__ = ["heat", "heat_phase", "heat2d", "ishigami", "poisson", "quadrature", "surrogate"]
