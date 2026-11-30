@@ -31,6 +31,8 @@ from orbitopt.science.surrogates import design_window, sample_design
 
 DEFAULT_OUT = Path("docs/benchmarks/e15c_06_generalization.json")
 DEFAULT_CASES = ("e15.fin-radiative", "e15.surrogate-hohmann-dv")
+AUDIT_SEED = 17
+"""The leakage audit's design seed: fixed, independent of ``--seed``, so every run audits the same rows."""
 
 
 def leakage_table() -> list[dict]:
@@ -45,7 +47,7 @@ def leakage_table() -> list[dict]:
 
 
 def _design(case, window, features):
-    rows = sample_design(case, window, 96, seed=17, output=features.output)
+    rows = sample_design(case, window, 96, seed=AUDIT_SEED, output=features.output)
     return rows.x_si, rows.y
 
 
@@ -99,7 +101,7 @@ def regime_rows(studies: list[dict]) -> list[str]:
 def report(audits: list[dict], studies: list[dict], meta: dict) -> str:
     lines = ["# E15C-06 generalization and extrapolation: leakage-audited features, scored outside their window", "",
              f"Every registered feature set is first audited ({meta['audit_n']} rows drawn from each set's own "
-             f"window, seed {meta['seed']} + 17): a least-squares affine fit from the set's columns to its fitted "
+             f"window, seed {AUDIT_SEED}): a least-squares affine fit from the set's columns to its fitted "
              f"target must leave at least {meta['threshold']:g} of the target's spread unexplained before the set "
              "is allowed near a generalization evaluation; the declaration in the set is checked, not trusted. "
              "The sets the gate admits are then studied: the "
