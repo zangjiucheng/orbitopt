@@ -66,7 +66,7 @@ _PHYSICS_FEATURES = ("AsymptoticConvergenceConstraint", "ArmResult", "BoundConst
 
 _ACQUISITION = ("ACQUISITIONS", "acquisition", "constraint_feasibility", "equality_feasibility",
                 "expected_constrained_improvement", "expected_improvement", "inequality_feasibility",
-                "probability_of_improvement", "upper_confidence_bound")
+                "knowledge_gradient", "probability_of_improvement", "upper_confidence_bound")
 """Re-exported lazily, like the surrogates: acquisition functions import the same numpy/scipy stack."""
 
 _UQ = ("CoverageMeasurement", "DEFAULT_COVERAGE_REPLICATES", "DEFAULT_COVERAGE_ROWS", "DISTRIBUTION_KINDS",
