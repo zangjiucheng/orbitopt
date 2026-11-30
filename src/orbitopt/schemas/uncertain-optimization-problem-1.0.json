@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/uncertain-optimization-problem-1.0.json",
+  "title": "orbitopt uncertainty-aware optimization problem (IR)",
+  "description": "Dict form of orbitopt.optimization.UncertainProblem (E16-01, ADR optimization-0002): a deterministic Optimization IR document (schema optimization-problem-1.1.json) plus an uncertainty section that states which of its parameters vary (uncertain parameters xi), how they vary (a probability distribution, an uncertainty set U, or both), which set or ambiguity set P a robust or distributionally robust operator ranges over, and which declarative operator each objective and constraint is scored by (expectation, worst case, CVaR, mean-variance, chance, distributionally robust expectation). The embedded problem keeps its own schemaVersion and is checked by its own schema. This schema checks structure only: types, required fields and enumerations. Value rules (every uncertain parameter names a declared parameter and carries a model, per-kind distribution and set fields, interval order, positive scales, alpha and epsilon ranges, operator and expression agreement, referenced set names) are enforced by orbitopt.optimization.validate_uncertain_problem, which reports one specific error code per violation.",
+  "type": "object",
+  "required": ["schemaVersion", "problem"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "problem": {
+      "type": "object",
+      "description": "The deterministic Optimization IR document this problem is scored from. Its parameters hold the nominal value of every uncertain quantity; the uncertainty section states how each one varies. Checked against the optimization-problem schema its own schemaVersion names."
+    },
+    "uncertainty": {"$ref": "#/$defs/uncertainty"}
+  },
+  "$defs": {
+    "number": {"type": "number"},
+    "optionalNumber": {"type": ["number", "null"]},
+    "numbers": {"type": "array", "items": {"$ref": "#/$defs/number"}},
+    "optionalNumbers": {"type": ["array", "null"], "items": {"$ref": "#/$defs/number"}},
+    "names": {"type": "array", "items": {"type": "string"}, "description": "Uncertain parameter names, in the order the vectors beside them are given."},
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parameters": {"type": "array", "items": {"$ref": "#/$defs/uncertainParameter"}},
+        "sets": {"type": "array", "items": {"$ref": "#/$defs/uncertaintySet"}},
+        "ambiguity_sets": {"type": "array", "items": {"$ref": "#/$defs/ambiguitySet"}},
+        "objective_operators": {"type": "array", "items": {"$ref": "#/$defs/operator"}},
+        "constraint_operators": {"type": "array", "items": {"$ref": "#/$defs/operator"}}
+      }
+    },
+    "uncertainParameter": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "description": "Names a parameter of the embedded problem; its unit and nominal value come from there."},
+        "distribution": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/distribution"}],
+                         "description": "The probability law of this parameter, or null when it is only ever ranged over by a set or an ambiguity set."}
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["uniform", "normal", "truncated-normal", "lognormal", "exponential", "empirical"]},
+        "lower": {"$ref": "#/$defs/optionalNumber", "description": "Lower support bound, in the parameter's unit (uniform, truncated-normal)."},
+        "upper": {"$ref": "#/$defs/optionalNumber", "description": "Upper support bound, in the parameter's unit (uniform, truncated-normal)."},
+        "mean": {"$ref": "#/$defs/optionalNumber", "description": "Mean of the untruncated normal, in the parameter's unit (normal, truncated-normal)."},
+        "sd": {"$ref": "#/$defs/optionalNumber", "description": "Standard deviation of the untruncated normal, in the parameter's unit (normal, truncated-normal)."},
+        "median": {"$ref": "#/$defs/optionalNumber", "description": "Median of the lognormal, in the parameter's unit."},
+        "sigma_log": {"$ref": "#/$defs/optionalNumber", "description": "Standard deviation of the logarithm, dimensionless (lognormal)."},
+        "rate": {"$ref": "#/$defs/optionalNumber", "description": "Rate of the exponential, in the inverse of the parameter's unit."},
+        "samples": {"$ref": "#/$defs/optionalNumbers", "description": "Observed values of an empirical law, in the parameter's unit."},
+        "weights": {"$ref": "#/$defs/optionalNumbers", "description": "One positive weight per empirical sample; null weights them equally."}
+      }
+    },
+    "uncertaintySet": {
+      "type": "object",
+      "required": ["name", "kind", "names"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "kind": {"enum": ["interval", "ellipsoid", "norm-budget"]},
+        "names": {"$ref": "#/$defs/names", "description": "The uncertain parameters this set ranges over."},
+        "center": {"$ref": "#/$defs/optionalNumbers", "description": "Centre in the parameters' units; null uses each parameter's nominal value. Aligned with names."},
+        "lower": {"$ref": "#/$defs/optionalNumbers", "description": "Per-axis lower bounds (interval), in the parameters' units."},
+        "upper": {"$ref": "#/$defs/optionalNumbers", "description": "Per-axis upper bounds (interval), in the parameters' units."},
+        "weights": {"$ref": "#/$defs/optionalNumbers", "description": "Per-axis positive scales: an ellipsoid's axis scales, a norm-budget set's gauge (ellipsoid, norm-budget)."},
+        "radius": {"$ref": "#/$defs/optionalNumber", "description": "Radius of an ellipsoid or a norm-budget set, in the scaled units."},
+        "norm": {"enum": ["l1", "l2", "linf", null], "description": "The norm a norm-budget set bounds (norm-budget)."},
+        "gamma": {"type": ["integer", "null"], "description": "How many axes may reach the bound at once (norm-budget); null means all of them."}
+      }
+    },
+    "ambiguitySet": {
+      "type": "object",
+      "required": ["name", "kind", "names"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "kind": {"enum": ["moment", "wasserstein", "total-variation"]},
+        "names": {"$ref": "#/$defs/names", "description": "The uncertain parameters this set ranges over."},
+        "mean": {"$ref": "#/$defs/optionalNumbers", "description": "Mean every law in a moment set shares, in the parameters' units."},
+        "sd": {"$ref": "#/$defs/optionalNumbers", "description": "Diagonal standard deviation every law in a moment set shares, in the parameters' units."},
+        "moments": {"enum": ["first", "second", null], "description": "How much a moment set fixes: the mean only, or the mean and the covariance too."},
+        "mean_radius": {"$ref": "#/$defs/optionalNumber", "description": "How far a law's mean may move (moment), in the parameters' units."},
+        "cov_radius": {"$ref": "#/$defs/optionalNumber", "description": "How far a law's covariance may move, as a fraction of the declared covariance (moment, second moments)."},
+        "reference": {"type": ["array", "null"], "items": {"$ref": "#/$defs/distribution"},
+                      "description": "One empirical distribution per axis, aligned with names: the law a wasserstein or total-variation ball is centred on."},
+        "radius": {"$ref": "#/$defs/optionalNumber", "description": "The radius of a wasserstein or total-variation ball; scaled units, or a probability for total variation."},
+        "support": {"type": ["string", "null"], "description": "An uncertainty set every law in the set is confined to; null leaves the support unconstrained."}
+      }
+    },
+    "operator": {
+      "type": "object",
+      "required": ["name", "operator"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "description": "The objective or constraint this operator scores."},
+        "operator": {"enum": ["identity", "expectation", "worst_case", "cvar", "mean_variance", "chance", "dro_expectation"]},
+        "alpha": {"$ref": "#/$defs/optionalNumber", "description": "The CVaR level, in (0, 1)."},
+        "epsilon": {"$ref": "#/$defs/optionalNumber", "description": "The tolerated violation probability of a chance constraint, in (0, 1)."},
+        "risk_aversion": {"$ref": "#/$defs/optionalNumber", "description": "The variance penalty of a mean-variance objective, in the inverse unit of the objective's own numeric scale."},
+        "set": {"type": ["string", "null"], "description": "The uncertainty set a worst-case operator ranges over."},
+        "ambiguity": {"type": ["string", "null"], "description": "The ambiguity set a distributionally robust operator ranges over."}
+      }
+    }
+  }
+}
