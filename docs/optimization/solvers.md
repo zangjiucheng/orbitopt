@@ -74,6 +74,7 @@ promise a derivative where an argument reaches a domain boundary:
 | `pygmo.nsga2` | anything, several objectives | yes | bounds only | yes | `none` |
 | `orbitopt.enumeration` | anything, one objective, every variable finite-domain, at most 2^20 points | yes | yes, with equalities | yes (a finite domain) | `exhaustive` |
 | `orbitopt.saa` | an [uncertain problem](uncertainty.md) one expectation or mean-variance scores | no | yes, averaged, with equalities | yes | `first_order` |
+| `orbitopt.robust-surrogate` | an [uncertain problem](uncertainty.md) one expectation, worst-case or CVaR operator scores | no | yes, averaged, with equalities | yes | `none` |
 
 `SolverCapability` carries these columns plus `needs_gradients`, `is_global`,
 `deterministic_given_seed`, `iteration_cap` (the backend has its own
@@ -110,6 +111,7 @@ against the same specs and loosens only the options marked `tolerance`.
 | `pygmo.nsga2` | `population` 8-1000 (a multiple of 4); `cr` [0, 0.99]; `eta_c` [1, 99]; `m` [0, 1]; `eta_m` [1, 99] |
 | `orbitopt.enumeration` | `max_points` 1 to 2^20, an integer: a lower cap for one solve |
 | `orbitopt.saa` | **`gap_target`** [1e-6, 1], default 0.02; `samples` 8-200000, default 64; `validation_samples` 8-200000, default 256; `batches` 1-32, default 4; `confidence` [0.5, 0.999], default 0.95; `method` `monte-carlo`/`latin-hypercube`/`sobol`; `antithetic`; `crn`; `inner` `slsqp`/`differential-evolution`; `adaptive`; `growth` 2-8, default 2; `max_samples` 8-1000000, default 8192 |
+| `orbitopt.robust-surrogate` | `n_initial` 0-4096, default 0 (auto); `pool_size` 0-1000000, default 0 (auto); `xi_samples` 8-2048, default 32; `adversarial_samples` 8-4096, default 64; `validation_samples` 32-4096, default 128; `confidence` [0.5, 0.999], default 0.95; `beta` [0, 50], default 2.0; `kernel` `rbf`/`matern32`; `restarts` 1-20, default 3; `recovery_policy` `regularized-gp`/`raise`; `max_evaluations_if_unbounded` 8-1000000, default 200 |
 
 `compatible` ranks the capable solvers from least to most general by
 `max_form`, constraint, equality and integer support, `is_global`, whether
@@ -254,7 +256,8 @@ evaluations and returns 1458, the optimum. Differential evolution with seed
 A solver that needs the uncertainty section says so with
 `requires_uncertainty=True`, and `compatible` keeps it out of a deterministic
 problem's list: there it has nothing to average. `orbitopt.saa` is the first
-such solver. `solve` takes the `UncertainProblem` wrapper itself, validates it,
+such solver, and `orbitopt.robust-surrogate` the second, for operators a sampler
+cannot afford. `solve` takes the `UncertainProblem` wrapper itself, validates it,
 and returns an `SaaResult`, which extends `OptimizationResult` with what a
 statistical answer owes: `in_sample_objective`, `expected_objective` and its
 confidence interval from a validation sample the fit never saw, `lower_bound`

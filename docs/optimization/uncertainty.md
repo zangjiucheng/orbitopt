@@ -179,10 +179,12 @@ in it asks nothing of a backend, so every capability accepts it and a
 deterministic document routes through the same call.
 
 The ids name real backends now. `orbitopt.saa` implements `expectation` and
-`mean_variance`, nothing else; below is what it does with them. A `worst_case`
-or `dro_expectation` problem routes past it with `rejection` naming the class,
-and no solver yet implements those — E16-04's robust-MIP layer is where
-`worst_case` lands.
+`mean_variance`, nothing else; below is what it does with them.
+`orbitopt.robust-surrogate` implements `expectation`, `worst_case` and `cvar` on
+a Gaussian process over design and uncertainty jointly, also below. A
+`worst_case` problem routes past SAA with `rejection` naming the class and onto
+the surrogate solver. Only `dro_expectation` has no solver yet: it ranges over a
+set of laws, which neither of these two does.
 
 ## Sampling the mean: `orbitopt.saa`
 
@@ -232,3 +234,59 @@ instead of the average SAA takes, and a problem with no uncertainty at all are
 each `Termination.ERROR` with the class named. A deterministic objective under
 an uncertain constraint is not a refusal — there is nothing to average in it, so
 its out-of-sample estimate is itself, with an interval of width zero.
+
+## Defending against the posterior: `orbitopt.robust-surrogate`
+
+A problem whose every evaluation is a simulation cannot afford SAA's hundreds of
+scenarios per step. `orbitopt.robust-surrogate` is the expensive-simulation
+answer to the same operators: one Gaussian process fitted over the joint space
+of `x` and `xi`, spending one true evaluation per step on the joint point the
+posterior says is most useful, under the operator the objective declares.
+
+```python
+from orbitopt.optimization import parse_uncertain_problem
+from orbitopt.optimization.solvers import RobustSurrogateSolver
+
+result = RobustSurrogateSolver().solve(parse_uncertain_problem(data), seed=7,
+                                       options={"xi_samples": 32, "beta": 2.0})
+print(result.x, result.worst_case_objective, result.aleatoric_std, result.epistemic_std)
+```
+
+An `expectation` objective is scored by the expected improvement of the
+node-mean posterior: the mean over `xi_samples` fixed nodes, with its variance
+from `posterior_mean_variance_si`, so the correlation between the nodes is
+accounted for rather than averaged away. A `worst_case` objective runs a minimax
+search: the acquisition is the highest upper confidence bound (`mean + beta *
+std`) the posterior reaches over `adversarial_samples` points of the named set —
+interval corners first, ellipsoid and norm-budget points drawn uniformly on the
+set — minimised over the design. A `cvar` objective draws joint posterior
+samples over the nodes, scores the empirical tail average of each draw, and
+subtracts `beta` times their spread, so the exploration bonus sits on the risk
+measure.
+
+The budget counts true evaluations like every other solver: the initial design,
+one per acquisition step, and the `validation_samples` independent rows that
+report the answer are all charged, so `max_evaluations` bounds the run exactly.
+That parity is what makes a comparison against a deterministic twin at the same
+cap a like-for-like one.
+
+Two uncertainties, kept apart. The scatter of the true objective over the
+validation rows is aleatoric — the problem's own, reported as `aleatoric_std`
+with the risk estimate's interval; `expected_objective`, `worst_case_objective`
+and `cvar_objective` carry all three views where the model gives a law or a set
+to view them through. The width of the fitted posterior for the reported
+statistic is epistemic — the model's, reported as `epistemic_std`, from the
+corrected posterior covariance: the node-mean variance under `expectation`, the
+spread of the posterior CVaR draws under `cvar`, the latent standard deviation
+at the adversarial node under `worst_case`. Doubling the budget shrinks the
+epistemic one and leaves the aleatoric one where the problem put it, and a run
+never trusts the surrogate for a reported number: the statistics are validated
+on rows the fit never steered toward.
+
+Fits go through `fit_with_recovery` (E15C-04): the default `recovery_policy`
+regularises a refused fit and records the event in `recovery_events`; `raise`
+lets the refusal end the run as `Termination.ERROR`. Refusals of the wrapper
+come back as results naming the gap: an objective scored by `mean_variance`,
+`chance` or `dro_expectation`, an unbacked `worst_case` set, a law-less
+`expectation` or `cvar`, any declared ambiguity set, or a constraint scored by
+more than the average the solver takes of it.
