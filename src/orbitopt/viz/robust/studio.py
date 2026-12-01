@@ -41,6 +41,10 @@ DEFAULT_SAMPLES = 384
 DEFAULT_SALTELLI = 64
 DEFAULT_BUDGET = 20000
 REPLAY_TOL = 1e-6
+ROBUST_REQUIRED = ("solver_converged", "constraints_satisfied")
+"""What the robust side must earn to read ``passed``: the solver converged on a design its own uncertainty
+model records as feasible. ``independently_verified`` and ``optimality_certified`` are graded and shown as
+their own badges, never folded into this verdict."""
 
 
 def run_experiment(root: str | Path, name: str, problem_doc: Mapping[str, Any], spec: Mapping[str, Any], *,
@@ -241,13 +245,16 @@ def import_sealed_run(run_dir: str | Path, root: str | Path) -> dict[str, Any]:
 
 
 def verify_robust_artifact(run_dir: str | Path, wrapper_digest: str | None = None) -> dict[str, Any]:
-    """Re-grade a robust sealed run from its bytes: digests re-computed, statuses reported.
+    """Re-grade a robust sealed run from its bytes: digests re-computed, then the guard's verdict rule.
 
     The deterministic guard is defined over deterministic problems, so the
     wrapper-digest artifact gets its own equivalent check here: every file
-    digest, the manifest's own digest, both pinned digests, and the solver's
-    recorded statuses — a modified or truncated directory reports
-    ``tampered``, never ``passed``.
+    digest, the manifest's own digest and both pinned digests — a modified or
+    truncated directory reports ``tampered``, never ``passed``. An intact run
+    is then graded by ``decide`` over ``ROBUST_REQUIRED``: a solver that did
+    not converge, or a recorded worst-case cost its design does not score at
+    its own recorded scenario, never reads ``passed``. ``grades`` holds all
+    four statuses so the badges show each claim apart.
     """
     from ...optimization.result import OptimizationResult
     from ...optimization.uncertainty import parse_uncertain_problem
@@ -276,17 +283,24 @@ def verify_robust_artifact(run_dir: str | Path, wrapper_digest: str | None = Non
     if wrapper_digest is not None and manifest.get("problem_digest") != wrapper_digest:
         return verdict("the manifest's problem digest does not name this experiment's uncertainty model")
     try:
-        parse_uncertain_problem(docs["problem.json"])
+        wrapper = parse_uncertain_problem(docs["problem.json"])
         parsed = OptimizationResult.from_dict(docs["result.json"])
     except Exception as exc:
         return verdict(f"the sealed documents do not parse: {exc!r}")
     from ...optimization.verification.evidence import result_digest
+    from ...optimization.verification.report import Outcome, decide
 
     if manifest.get("result_digest") != result_digest(parsed):
         return verdict("result.json does not match the manifest's result digest")
-    return {"verdict": "passed", "manifest_digest": file_digest(manifest_bytes),
-            "verdict_note": "artifact digests recomputed; the robust solver's recorded scenarios stand behind "
-                            "the worst cases", "solver_id": parsed.solver_id,
+    grades, findings = _robust_grades(wrapper, parsed)
+    outcome = decide(grades, ROBUST_REQUIRED, tuple(findings))
+    note = "; ".join([f.message for f in findings if f.fatal] +
+                     [grades[name].reason for name in ROBUST_REQUIRED if grades[name].outcome is not Outcome.PASSED])
+    return {"verdict": outcome.value, "manifest_digest": file_digest(manifest_bytes),
+            "verdict_note": note or "artifact digests recomputed; the robust solver converged on a design it "
+                                    "records as feasible, and its worst-case cost re-evaluates",
+            "grades": {name: {"outcome": s.outcome.value, "reason": s.reason} for name, s in grades.items()},
+            "solver_id": parsed.solver_id,
             "termination": parsed.termination.value, "message": parsed.message,
             "x": dict(parsed.x), "objective_values": dict(parsed.objective_values),
             "constraint_residuals": dict(parsed.constraint_residuals),
@@ -295,6 +309,64 @@ def verify_robust_artifact(run_dir: str | Path, wrapper_digest: str | None = Non
                          "optimality_certified": bool(parsed.optimality_certified),
                          "solver_converged": bool(parsed.solver_converged)},
             "evidence": parsed.to_dict()["evidence"]}
+
+
+def _robust_grades(wrapper: Any, result: Any) -> tuple[dict[str, Any], list[Any]]:
+    """The four statuses of a robust result, and the findings behind them, as the guard would word them.
+
+    ``solver_converged`` comes from the termination alone. The other three are
+    the robust solver's claims: an unclaimed one is not assessed, and an
+    optimality certificate on a run that did not converge contradicts itself.
+    The recorded worst-case cost is re-evaluated at its recorded scenario.
+    """
+    from ...optimization.result import Termination
+    from ...optimization.verification.report import Finding, FindingCode, Outcome, StatusOutcome
+
+    findings: list[Finding] = []
+    converged = result.termination is Termination.CONVERGED
+    if converged:
+        grades = {"solver_converged": StatusOutcome(Outcome.PASSED, "the solver reports termination 'converged'")}
+    else:
+        reason = f"not converged: termination is {result.termination.value!r}"
+        findings.append(Finding(FindingCode.NOT_CONVERGED, "/termination", reason))
+        grades = {"solver_converged": StatusOutcome(Outcome.FAILED, reason)}
+    for name in ("constraints_satisfied", "independently_verified", "optimality_certified"):
+        if not getattr(result, name):
+            grades[name] = StatusOutcome(Outcome.NOT_ASSESSED, f"the robust solver does not claim {name}")
+        elif name == "optimality_certified" and not converged:
+            message = "an optimality certificate on a run that did not converge"
+            findings.append(Finding(FindingCode.CLAIM_CONTRADICTED, "/optimality_certified", message))
+            grades[name] = StatusOutcome(Outcome.FAILED, message)
+        else:
+            grades[name] = StatusOutcome(Outcome.PASSED, f"claimed by {result.solver_id}")
+    findings.extend(_unattained_cost(wrapper, result))
+    return grades, findings
+
+
+def _unattained_cost(wrapper: Any, result: Any) -> list[Any]:
+    """A fatal finding when the recorded worst-case cost is not what the design scores at its recorded scenario."""
+    import dataclasses
+
+    from ...optimization.verification.report import Finding, FindingCode
+
+    name = _objective_name(wrapper.problem)
+    scenario = next((dict((item.data or {}).get("scenarios", {}).get(f"objective/{name}") or {})
+                     for item in result.evidence if item.kind == "analytical"), None)
+    claimed = result.objective_values.get(name)
+    if not scenario or claimed is None or not result.x:
+        return []
+    inner = wrapper.problem
+    variant = dataclasses.replace(inner, parameters=tuple(
+        dataclasses.replace(p, value=float(scenario[p.name])) if p.name in scenario else p for p in inner.parameters))
+    try:
+        scored = float(variant.evaluate(dict(result.x)).objectives[name])
+    except Exception as exc:
+        return [Finding(FindingCode.NOT_EVALUABLE, f"/objective_values/{name}", f"cannot re-evaluate: {exc!r}")]
+    if abs(float(claimed) - scored) > inner.verification.objective_rtol * max(1.0, abs(scored)):
+        return [Finding(FindingCode.OBJECTIVE_MISMATCH, f"/objective_values/{name}",
+                        f"the recorded worst-case {name} {float(claimed):.6g} is not what the design scores at its "
+                        f"recorded scenario ({scored:.6g})")]
+    return []
 
 
 def canonical_bytes(document: Mapping[str, Any]) -> bytes:

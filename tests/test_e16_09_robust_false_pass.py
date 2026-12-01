@@ -71,11 +71,15 @@ def test_worst_case_quadratic_loss_reaches_its_analytic_optimum(tmp_path):
 
 
 def test_worst_case_exponential_exposure_reaches_its_analytic_optimum():
-    """For x >= 0 the worst k in [-1, 1] is 1, so the robust cost (x-4)^2 + e*x is least at x = 4 - e/2."""
+    """For x >= 0 the worst k in [-1, 1] is 1, so the robust cost (x-4)^2 + e*x is least at x = 4 - e/2.
+
+    The loop stops on a value gap of ``cut_tol * (1 + |f|)``, about 1e-6 here, and this minimum is smooth
+    with curvature 2, so the design is pinned only to about sqrt(1e-6) = 1e-3 while its cost is pinned tight.
+    """
     result = solve(EXPOSURE_DOC, EXPOSURE_WORST, budget=Budget(max_evaluations=studio.DEFAULT_BUDGET))
     x_star = 4.0 - math.e / 2.0
     assert result.termination is Termination.CONVERGED, result.message
-    assert result.x["x"] == pytest.approx(x_star, abs=1e-4)
+    assert result.x["x"] == pytest.approx(x_star, abs=2e-3)
     assert result.objective_values["cost"] == pytest.approx((x_star - 4.0) ** 2 + math.e * x_star, rel=1e-6)
     assert result.optimality_certified and result.independently_verified
 
