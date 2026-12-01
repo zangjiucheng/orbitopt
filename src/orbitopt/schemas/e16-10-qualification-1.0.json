@@ -1,0 +1,670 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/e16-10-qualification-1.0.json",
+  "title": "orbitopt E16-10 robust-stack qualification campaign",
+  "description": "Machine-readable output of the E16-10 benchmark qualification (task #501): a pre-registered suite of uncertain-optimization problems spanning all five E16 classes across standard mathematics, thermal engineering design and resource allocation. Each row is one problem-seed run: the deterministic nominal baseline and the uncertainty-aware arm it is compared against, each independently graded by the E16-08 verifier under the nominal and the distribution-shifted test regime (the E16-08 artifact itself is committed beside it, digest-recorded here). The tests array holds the E15C-06 grouped sign-flip tests of arm-minus-baseline differences with one Holm-adjusted family; every unmeasured statistic is null paired with a status, per the Experiment Artifact Standard.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "format",
+    "created",
+    "protocol",
+    "environment",
+    "seeds",
+    "regimes",
+    "rows",
+    "tests",
+    "costs",
+    "verdict"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "format": {
+      "const": "orbitopt-e16-10-qualification-1.0"
+    },
+    "created": {
+      "type": "string",
+      "description": "UTC timestamp of this run, ISO 8601 to the second."
+    },
+    "protocol": {
+      "type": "object",
+      "required": [
+        "name",
+        "status",
+        "alpha",
+        "seeds",
+        "regimes",
+        "verifier",
+        "permutation",
+        "unit_of_independence",
+        "digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "const": "frozen"
+        },
+        "alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2
+        },
+        "regimes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "nominal",
+              "shifted"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "verifier": {
+          "type": "object",
+          "required": [
+            "n_samples",
+            "method",
+            "confidence",
+            "bootstrap_replicates",
+            "seed_base"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "n_samples": {
+              "type": "integer",
+              "minimum": 4
+            },
+            "method": {
+              "enum": [
+                "monte-carlo",
+                "latin-hypercube",
+                "sobol"
+              ]
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0.5,
+              "exclusiveMaximum": 1
+            },
+            "bootstrap_replicates": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "seed_base": {
+              "type": "integer"
+            }
+          }
+        },
+        "solver_budgets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "permutation": {
+          "type": "object",
+          "required": [
+            "sign_flip_replicates",
+            "bootstrap_resamples",
+            "seed"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "sign_flip_replicates": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bootstrap_resamples": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "seed": {
+              "type": "integer"
+            }
+          }
+        },
+        "unit_of_independence": {
+          "type": "string"
+        },
+        "headline_family": {
+          "type": "string"
+        },
+        "robustness_family": {
+          "type": "string"
+        },
+        "sign_convention": {
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "python",
+        "platform",
+        "orbitopt",
+        "numpy",
+        "scipy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "orbitopt": {
+          "type": "string"
+        },
+        "numpy": {
+          "type": "string"
+        },
+        "scipy": {
+          "type": "string"
+        }
+      }
+    },
+    "seeds": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 2
+    },
+    "regimes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "nominal",
+          "shifted"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "problem_id",
+          "domain",
+          "e16_class",
+          "seed",
+          "baseline",
+          "solver"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "problem_id": {
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "standard-math",
+              "thermal-design",
+              "resource-allocation"
+            ]
+          },
+          "e16_class": {
+            "enum": [
+              "expectation-saa",
+              "robust-convex",
+              "cvar-chance",
+              "surrogate-robust",
+              "dro"
+            ]
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "baseline": {
+            "$ref": "#/$defs/arm"
+          },
+          "solver": {
+            "$ref": "#/$defs/arm"
+          }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "family",
+          "problem_id",
+          "domain",
+          "e16_class",
+          "regime",
+          "metric",
+          "n_groups",
+          "n_observations",
+          "mean",
+          "median",
+          "ci_low",
+          "ci_high",
+          "wins",
+          "losses",
+          "ties",
+          "p_raw",
+          "p_holm",
+          "method",
+          "verdict"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "family": {
+            "enum": [
+              "headline",
+              "robustness"
+            ]
+          },
+          "problem_id": {
+            "type": "string"
+          },
+          "domain": {
+            "enum": [
+              "standard-math",
+              "thermal-design",
+              "resource-allocation"
+            ]
+          },
+          "e16_class": {
+            "enum": [
+              "expectation-saa",
+              "robust-convex",
+              "cvar-chance",
+              "surrogate-robust",
+              "dro"
+            ]
+          },
+          "regime": {
+            "enum": [
+              "nominal",
+              "shifted"
+            ]
+          },
+          "metric": {
+            "enum": [
+              "objective",
+              "feasibility",
+              "worstcase",
+              "margin",
+              "chance_upper"
+            ]
+          },
+          "n_groups": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "n_observations": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "mean": {
+            "type": "number"
+          },
+          "median": {
+            "type": "number"
+          },
+          "ci_low": {
+            "type": "number"
+          },
+          "ci_high": {
+            "type": "number"
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "losses": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "p_raw": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "p_holm": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "method": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "better",
+              "worse",
+              "no difference at this sample size"
+            ]
+          }
+        }
+      }
+    },
+    "costs": {
+      "type": "object",
+      "required": [
+        "by_class",
+        "totals"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by_class": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "runs",
+              "solve_baseline_s",
+              "solve_arm_s",
+              "verify_s"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "runs": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "solve_baseline_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "solve_arm_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "verify_s": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "totals": {
+          "type": "object",
+          "required": [
+            "runs",
+            "solve_s",
+            "verify_s"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "runs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "solve_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "verify_s": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": [
+        "arm_verdicts",
+        "headline_significant",
+        "headline_tests",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "arm_verdicts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "headline_significant": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "headline_tests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{8,64}$"
+    },
+    "arm": {
+      "type": "object",
+      "required": [
+        "x",
+        "solver_id",
+        "termination",
+        "solve_s",
+        "audits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "solver_id": {
+          "type": "string"
+        },
+        "termination": {
+          "type": "string"
+        },
+        "solve_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "audits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "regime",
+              "verdict",
+              "objective",
+              "objective_status",
+              "feasibility",
+              "feasibility_status",
+              "cvar",
+              "cvar_status",
+              "worstcase",
+              "worstcase_status",
+              "margin",
+              "margin_status",
+              "chance_upper",
+              "chance_status",
+              "evaluation_failures",
+              "cube_digest",
+              "artifact_digest",
+              "path",
+              "verify_s"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "regime": {
+                "enum": [
+                  "nominal",
+                  "shifted"
+                ]
+              },
+              "verdict": {
+                "enum": [
+                  "qualified",
+                  "falsified",
+                  "rejected",
+                  "inconclusive",
+                  "not_assessed"
+                ]
+              },
+              "objective": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "objective_status": {
+                "enum": [
+                  "ok",
+                  "not_run",
+                  "undefined"
+                ]
+              },
+              "feasibility": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "feasibility_status": {
+                "enum": [
+                  "ok",
+                  "not_run",
+                  "undefined"
+                ]
+              },
+              "cvar": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cvar_status": {
+                "enum": [
+                  "ok",
+                  "not_run",
+                  "undefined"
+                ]
+              },
+              "worstcase": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "worstcase_status": {
+                "enum": [
+                  "ok",
+                  "falsified",
+                  "not_run",
+                  "undefined"
+                ]
+              },
+              "chance_upper": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "chance_status": {
+                "enum": [
+                  "ok",
+                  "rejected",
+                  "inconclusive",
+                  "falsified",
+                  "not_run",
+                  "undefined"
+                ]
+              },
+              "evaluation_failures": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cube_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "artifact_digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "path": {
+                "type": "string"
+              },
+              "verify_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "margin": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "margin_status": {
+                "enum": [
+                  "ok",
+                  "falsified",
+                  "not_run",
+                  "undefined"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
