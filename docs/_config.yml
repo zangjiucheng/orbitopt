@@ -165,6 +165,8 @@ defaults:
     values: { title: "Solvers", parent: "Optimization", nav_order: 2 }
   - scope: { path: "optimization/verification.md" }
     values: { title: "Verification guard", parent: "Optimization", nav_order: 3 }
+  - scope: { path: "optimization/statistical-verification.md" }
+    values: { title: "Statistical verification", parent: "Optimization", nav_order: 3.5 }
   - scope: { path: "adr/optimization-0001-optimization-ir.md" }
     values: { title: "ADR optimization-0001 · IR", parent: "Optimization", nav_order: 4 }
 
