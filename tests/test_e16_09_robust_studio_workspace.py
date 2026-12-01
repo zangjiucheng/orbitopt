@@ -61,7 +61,7 @@ def test_before_a_problem_the_page_shows_defaults_a_disabled_run_and_an_empty_st
     assert ws.criterion.currentText() == "Expectation" and ws.alpha.value() == 0.9
     assert (ws.samples.value(), ws.budget.value(), ws.seed.value()) == (384, 20000, 0) and ws.name.text()
     # nothing to run, replay or export yet, and the page says why
-    assert not ws.run_button.isEnabled() and "Load a problem" in ws.run_button.toolTip()
+    assert not ws.run_button.isEnabled() and "Load the example" in ws.run_button.toolTip()
     assert not ws.replay_button.isEnabled() and not ws.export_button.isEnabled()
     assert ws.import_button.isEnabled() and ws.reload_button.isEnabled()
     assert ws.results.currentWidget() is ws.empty_state and "No experiments" in ws.empty_state.text()
@@ -102,3 +102,49 @@ def test_run_replay_and_panels_smoke(workspace, qapp):
     assert _settle(qapp, ws, lambda: "replay" in ws.status.text() and "replaying" not in ws.status.text(),
                    seconds=120.0), ws.status.text()
     assert "reproduced" in ws.status.text()
+
+
+def test_the_bundled_example_is_valid_ir_and_loads_ready_to_run(workspace, qapp):
+    """Load example fills the page from the packaged wrapped document: only its uncertain parameters are
+    ticked, at its bounds, under its criterion, and Run is enabled with no file dialog."""
+    import json
+    from importlib import resources
+
+    from orbitopt.optimization.uncertainty import parse_uncertain_problem
+    from orbitopt.viz.robust.workspace import EXAMPLE
+
+    document = json.loads(resources.files("orbitopt").joinpath("data", "robust", EXAMPLE).read_text())
+    assert parse_uncertain_problem(document).xi_names == ("p1", "p2")   # the schema and the E16-01 value rules
+    ws = workspace
+    assert not ws.run_button.isEnabled()
+    ws.example_button.click()
+    assert ws.run_button.isEnabled() and "two suppliers" in ws.problem_label.text().lower()
+    assert "Worst case" in ws.problem_label.text()          # the description says which criteria run
+    rows = {ws.parameters.cellWidget(r, 0).text(): (ws.parameters.cellWidget(r, 0).isChecked(),
+                                                    ws.parameters.cellWidget(r, 2).text(),
+                                                    ws.parameters.cellWidget(r, 3).text())
+            for r in range(ws.parameters.rowCount())}
+    assert rows == {"p1": (True, "2.5", "4.5"), "p2": (True, "2.8", "3.6")}
+    assert ws.criterion.currentData() == "expectation"
+
+
+@pytest.mark.parametrize("criterion", ["expectation", "worst-case"])
+def test_the_example_runs_to_a_verified_pair_that_moves_off_the_cheap_quote(workspace, qapp, criterion):
+    """Both runnable criteria buy 2 t spot and 8 t on contract (the quotes alone say 6 and 4), both sides
+    pass the guard, and the robust plan has the lower mean and the lower 95% CVaR on common samples."""
+    ws = workspace
+    ws.load_example()
+    ws.criterion.setCurrentIndex(ws.criterion.findData(criterion))
+    ws.samples.setValue(128)
+    ws.run_button.click()
+    assert _settle(qapp, ws, lambda: ws.history.count() == 1 and ws._thread is None), ws.status.text()
+    view = ws._view
+    assert view["deterministic"]["x"] == pytest.approx({"x1": 6.0, "x2": 4.0}, abs=1e-6)
+    assert view["robust"]["x"] == pytest.approx({"x1": 2.0, "x2": 8.0}, abs=1e-6)
+    assert view["robust"]["termination"] == "converged"
+    badges = {ws.table_badges.item(r, 0).text(): ws.table_badges.item(r, 1).text()
+              for r in range(ws.table_badges.rowCount())}
+    assert badges["deterministic"] == badges["robust"] == "PASSED" and "FAILED" not in badges.values()
+    designs = view["validation"]["designs"]
+    assert designs["robust"]["mean"] < designs["deterministic"]["mean"]
+    assert designs["robust"]["cvar95"] < designs["deterministic"]["cvar95"]

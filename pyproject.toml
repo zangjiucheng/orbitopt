@@ -96,7 +96,9 @@ where = ["src"]
 # .py files, and both orbitopt.scene_format and orbitopt.viz.scene_renderer
 # load these at runtime via importlib.resources.
 # data/scenes: the precomputed built-in missions (scripts/precompute_scenes.py).
+# data/robust: the Robust Studio's "Load example" problem (orbitopt.viz.robust.workspace).
 orbitopt = ["schemas/*.json", "data/*.yaml", "data/scenes/*.json.gz", "data/scenes/manifest.json",
+            "data/robust/*.json",
             "data/flightlab/scenarios/*.yaml", "data/flightlab/vehicles/*.yaml",
             "data/flightlab/aero/*.yaml",
             "data/flightlab/parity/*.yaml",

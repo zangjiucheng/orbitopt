@@ -14,6 +14,7 @@ score before it writes anything.
 """
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 from typing import Any
@@ -56,7 +57,9 @@ _QSS = WORKSPACE_QSS + f"""
 #robustWorkspace, #robustColumn {{ background: {BG_VOID}; }}
 QListWidget#robustHistory {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
 """
-_NO_PROBLEM = "No problem loaded. Load a problem document to set up and run the pair."
+EXAMPLE = "two-supplier-sourcing.json"
+"""The bundled example in ``orbitopt/data/robust``: a wrapped uncertain IR 1.0 document."""
+_NO_PROBLEM = "No problem loaded. Load the example, or a problem document of your own, to set up and run the pair."
 _NO_HISTORY = ("No experiments in this folder yet.\n\n"
                "Load a problem and run the pair, or import a sealed experiment.")
 _NO_SELECTION = "Select an experiment above to see its distributions, Pareto pair, worst cases and verification."
@@ -274,10 +277,18 @@ class RobustWorkspace(QWidget):
         col.addWidget(self._folder_row())
 
         col.addWidget(_header("Problem"))
+        problem_row = QHBoxLayout()
+        self.example_button = QPushButton("Load example")
+        self.example_button.setToolTip("Two suppliers, uncertain prices: a small problem that runs in about a second")
+        self.example_button.clicked.connect(self.load_example)
         self.problem_button = QPushButton("Load problem (.json)…")
         self.problem_button.clicked.connect(self._load_problem)
-        col.addWidget(self.problem_button, alignment=Qt.AlignLeft)
+        problem_row.addWidget(self.example_button)
+        problem_row.addWidget(self.problem_button)
+        problem_row.addStretch(1)
+        col.addLayout(problem_row)
         self.problem_label = QLabel(_NO_PROBLEM)
+        self.problem_label.setTextFormat(Qt.RichText)
         self.problem_label.setWordWrap(True)
         self.problem_label.setStyleSheet(f"color: {INK_MUTED}")
         col.addWidget(self.problem_label)
@@ -463,33 +474,56 @@ class RobustWorkspace(QWidget):
         except (OSError, ValueError, KeyError) as exc:
             QMessageBox.warning(self, "Problem", f"cannot read the problem: {exc}")
 
+    def load_example(self) -> None:
+        """Load the bundled example (two suppliers, uncertain prices): ready to run, no file dialog."""
+        from importlib import resources
+
+        text = resources.files("orbitopt").joinpath("data", "robust", EXAMPLE).read_text(encoding="utf-8")
+        self.set_problem(json.loads(text), fallback_label=EXAMPLE)
+        self.name.setText("two-supplier sourcing")
+
     def set_problem(self, document: dict[str, Any], fallback_label: str = "loaded problem") -> None:
         """Accept a plain problem document (or a wrapped one), fill the parameter table, and make it
-        the document the next run is built from. Tests drive this directly; the button feeds it."""
+        the document the next run is built from. A wrapped document's uncertainty section picks the
+        uncertain parameters, their uniform bounds and the criterion; a plain one gets the defaults.
+        Tests drive this directly; the buttons feed it."""
         problem = document["problem"] if "problem" in document else document
         if "variables" not in problem:
             raise ValueError("no variables in this problem document")
+        uncertainty = document.get("uncertainty") if "problem" in document else None
         self._problem_doc = problem
-        self.problem_label.setText(problem.get("title", fallback_label))
+        title = problem.get("title") or fallback_label
+        description = problem.get("description", "")
+        self.problem_label.setText(f"<b>{html.escape(title)}</b>"
+                                   + (f"<br>{html.escape(description)}" if description else ""))
+        laws = {p["name"]: p.get("distribution") or {} for p in uncertainty.get("parameters", [])} \
+            if uncertainty else None
         self._fill_parameters([(p.get("name", "?"), float(p.get("value", 0.0)))
-                               for p in problem.get("parameters", [])])
+                               for p in problem.get("parameters", [])], laws)
+        operator = next(iter((uncertainty or {}).get("objective_operators") or []), {}).get("operator")
+        criterion = next((key for key, c in _criteria_keys().items() if c["operator"] == operator), None)
+        if criterion is not None:
+            self.criterion.setCurrentIndex(self.criterion.findData(criterion))
         self._sync()
 
-    def _fill_parameters(self, parameters: list[tuple[str, float]]) -> None:
+    def _fill_parameters(self, parameters: list[tuple[str, float]],
+                         laws: dict[str, dict[str, Any]] | None = None) -> None:
+        """One row per parameter; with ``laws`` (a wrapped document's), only those are ticked, at their bounds."""
         from orbitopt.viz.robust.config import LAWS, default_distribution
 
         self.parameters.setRowCount(len(parameters))
         for row, (name, value) in enumerate(parameters):
             check = QCheckBox(name)
-            check.setChecked(True)
+            check.setChecked(laws is None or name in laws)
             self.parameters.setCellWidget(row, 0, check)
             law = QComboBox()
             law.addItems(list(LAWS))
             law.setCurrentText("uniform")
             self.parameters.setCellWidget(row, 1, law)
-            defaults = default_distribution(value)
-            self.parameters.setCellWidget(row, 2, QLineEdit(f"{defaults['lower']:.6g}"))
-            self.parameters.setCellWidget(row, 3, QLineEdit(f"{defaults['upper']:.6g}"))
+            given = (laws or {}).get(name, {})
+            bounds = given if given.get("kind") == "uniform" else default_distribution(value)
+            self.parameters.setCellWidget(row, 2, QLineEdit(f"{float(bounds['lower']):.6g}"))
+            self.parameters.setCellWidget(row, 3, QLineEdit(f"{float(bounds['upper']):.6g}"))
 
     def _on_criterion(self, _index: int) -> None:
         from orbitopt.viz.robust.config import RISK_CRITERIA

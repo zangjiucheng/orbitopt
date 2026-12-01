@@ -425,7 +425,7 @@ Refusals are results with the operator named: `worst_case`,
 
 ## The Robust Optimization Studio
 
-`orbitopt.viz.robust` (Science Workspace → **Robust**) turns this stack into an
+`orbitopt.viz.robust` (the **Robust** workspace in Mission Control's top bar) turns this stack into an
 end-to-end experiment: pick a problem document, tick the uncertain parameters
 with their laws and bounds, choose a risk criterion — expectation, worst case,
 CVaR, chance, DRO — and the studio runs the pair. A deterministic baseline
@@ -446,3 +446,14 @@ experiments or bare sealed runs between machines, grading every import through
 the same guard that wrote it. Tampering a sealed file flips its verdict; an
 unscoreable criterion (CVaR on the objective today) refuses before anything is
 written.
+
+To try it, click **Load example** in the page's Problem section, then **Run the
+pair**. The example (`src/orbitopt/data/robust/two-supplier-sourcing.json`, a
+wrapped IR 1.0 document) buys at least 10 t from a spot supplier quoted at 3.0
+per t whose price runs from 2.5 to 4.5, and a contract supplier quoted at 3.2
+whose price runs from 2.8 to 3.6. On the quotes the deterministic plan buys 6 t
+spot and 4 t on contract. Under **Expectation** or **Worst case** the robust
+plan buys 2 t spot and 8 t on contract, with a lower mean cost and a lower 95%
+CVaR on the shared validation samples. Each run takes about a second. The page
+cannot run Mean-variance (it sends no risk aversion), CVaR, chance constraints
+or DRO on it yet.

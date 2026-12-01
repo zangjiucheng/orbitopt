@@ -187,6 +187,13 @@ def test_a_criterion_no_merged_solver_scores_refuses_before_writing(tmp_path):
     assert not list(target.glob("loss*"))
 
 
+def test_the_cdf_of_a_large_sample_reaches_one():
+    """Above 256 values the CDF is drawn on a subsample; each point keeps its rank in the full sample."""
+    summary = analysis.tail_summary([float(v) for v in range(384)])
+    assert summary["cdf"]["p"][-1] == pytest.approx(1.0) and len(summary["cdf"]["x"]) == 256
+    assert summary["cdf"]["p"][0] == pytest.approx(1 / 384)
+
+
 def test_analysis_read_models_render_from_stored_bytes(tmp_path):
     view = studio.run_experiment(tmp_path, "loss panels", LOSS_DOC,
                                  {"criterion": "expectation", "uncertain": [{"name": "d1"}, {"name": "d2"}]},

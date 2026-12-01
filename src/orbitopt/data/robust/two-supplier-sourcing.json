@@ -1,0 +1,115 @@
+{
+  "problem": {
+    "budget": {
+      "max_evaluations": null,
+      "max_iterations": null,
+      "max_tokens": null,
+      "max_wall_s": null
+    },
+    "constraints": [
+      {
+        "description": "tonnes needed",
+        "expression": "x1 + x2",
+        "locked": true,
+        "name": "need",
+        "origin": "user",
+        "rhs": 10.0,
+        "sense": ">=",
+        "unit": ""
+      }
+    ],
+    "description": "Buy at least 10 t of feedstock from a spot supplier (up to 6 t, quoted 3.0 per t, but spot prices run anywhere from 2.5 to 4.5) and a contract supplier (up to 8 t, quoted 3.2 per t, range 2.8 to 3.6). Planned on the quotes, the spot supplier is cheaper, so the deterministic plan buys 6 t spot and 4 t on contract. Under Expectation or Worst case the robust plan moves to 2 t spot and 8 t on contract: about 0.8 more at the quoted prices, for a lower mean cost and a much lower tail. Run it with Expectation or Worst case; Mean-variance, CVaR, chance constraints and distributionally robust criteria do not run from this page yet.",
+    "id": "robust-example-two-supplier-sourcing",
+    "metadata": {},
+    "objectives": [
+      {
+        "description": "purchase cost",
+        "expression": "p1*x1 + p2*x2",
+        "name": "cost",
+        "origin": "user",
+        "sense": "minimize",
+        "unit": ""
+      }
+    ],
+    "parameters": [
+      {
+        "description": "spot price per tonne (quoted)",
+        "name": "p1",
+        "unit": "",
+        "value": 3.0
+      },
+      {
+        "description": "contract price per tonne (quoted)",
+        "name": "p2",
+        "unit": "",
+        "value": 3.2
+      }
+    ],
+    "schemaVersion": "1.1",
+    "title": "Example: two suppliers, uncertain prices",
+    "variables": [
+      {
+        "choices": [],
+        "description": "tonnes bought on the spot market",
+        "initial": null,
+        "kind": "continuous",
+        "lower": 0.0,
+        "name": "x1",
+        "unit": "",
+        "upper": 6.0
+      },
+      {
+        "choices": [],
+        "description": "tonnes bought on contract",
+        "initial": null,
+        "kind": "continuous",
+        "lower": 0.0,
+        "name": "x2",
+        "unit": "",
+        "upper": 8.0
+      }
+    ],
+    "verification": {
+      "constraint_tol": 1e-06,
+      "independent_methods": [
+        "analytical",
+        "reference_solution",
+        "alternate_solver"
+      ],
+      "objective_rtol": 1e-06,
+      "optimality_gap": 0.0001,
+      "required": [
+        "solver_converged",
+        "constraints_satisfied",
+        "independently_verified"
+      ]
+    }
+  },
+  "schemaVersion": "1.0",
+  "uncertainty": {
+    "objective_operators": [
+      {
+        "name": "cost",
+        "operator": "expectation"
+      }
+    ],
+    "parameters": [
+      {
+        "distribution": {
+          "kind": "uniform",
+          "lower": 2.5,
+          "upper": 4.5
+        },
+        "name": "p1"
+      },
+      {
+        "distribution": {
+          "kind": "uniform",
+          "lower": 2.8,
+          "upper": 3.6
+        },
+        "name": "p2"
+      }
+    ]
+  }
+}

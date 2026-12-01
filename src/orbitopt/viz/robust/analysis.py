@@ -30,7 +30,8 @@ def tail_summary(values: list[float], alphas: tuple[float, ...] = ALPHAS, bins: 
     mean = float(data.mean())
     sd = float(data.std(ddof=1)) if data.size > 1 else 0.0
     counts, edges = np.histogram(data, bins=min(int(bins), max(1, int(math.sqrt(data.size)))))
-    grid = data if data.size <= 256 else data[np.linspace(0, data.size - 1, 256).astype(int)]
+    ranks = np.arange(data.size) if data.size <= 256 else np.linspace(0, data.size - 1, 256).astype(int)
+    grid = data[ranks]
     tails = {}
     for alpha in alphas:
         var = float(np.quantile(data, float(alpha)))
@@ -39,8 +40,7 @@ def tail_summary(values: list[float], alphas: tuple[float, ...] = ALPHAS, bins: 
                             "tail_count": int(tail.size)}
     return {"count": int(data.size), "mean": mean, "sd": sd, "min": float(data.min()), "max": float(data.max()),
             "tails": tails, "histogram": {"edges": [float(e) for e in edges], "counts": [int(c) for c in counts]},
-            "cdf": {"x": [float(v) for v in grid], "p": [float((i + 1) / data.size)
-                                                         for i in range(grid.size)]}}
+            "cdf": {"x": [float(v) for v in grid], "p": [float((r + 1) / data.size) for r in ranks]}}
 
 
 def compare_summaries(det: Mapping[str, Any], rob: Mapping[str, Any], alpha: float = 0.95) -> dict[str, Any]:
