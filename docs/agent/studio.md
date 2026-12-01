@@ -49,12 +49,16 @@ the active model and planner above both tabs.
 
 ## Replay a science case
 
-From a repository checkout, open **Optimize → Science**, select a case and
-click **Replay**. Choose an input and a surrogate model to inspect the
-simulator curve, held-out evaluations, prediction interval and acquisition
-scores. The tables show recorded benchmark scores and replay agreement.
+From a repository checkout, open **Optimize → Science**. The selected case
+replays automatically. Click **Replay** to run it again. Choose an input and
+model to inspect the simulator curve, held-out evaluations, prediction
+interval and acquisition scores. The tables show recorded benchmark scores.
+Surrogate fits can vary across numerical library builds. If the badge shows
+**Record differs**, hover over the digest line to see which values changed.
 See [Scientific experimentation](../science/index.md) for the case and
 model references.
+
+[![Science replay showing the conduction case, surrogate predictions and acquisition scores](../assets/optimization-studio-science.png)](../assets/optimization-studio-science.png)
 
 ## Compile
 

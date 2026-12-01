@@ -9,6 +9,7 @@ this IR and the agent runtime solves it with these solvers and this guard.
 |---|---|
 | [Optimization IR](ir.md) | The problem and result documents, expressions, units, tolerances and digests. |
 | [Uncertainty-aware IR](uncertainty.md) | Uncertain parameters, uncertainty and ambiguity sets, risk operators, and which solver can take them. |
+| [Robust Studio](uncertainty.md#the-robust-optimization-studio) | Run the bundled sourcing example and compare nominal and robust designs on shared samples. |
 | [Solvers](solvers.md) | The registry, what `classify` decides, each solver's capability and options, and the contract every adapter keeps. |
 | [Verification guard](verification.md) | The four statuses, the evidence that sets them, sealed runs and the fault matrix. |
 | [Independent statistical verification](statistical-verification.md) | Out-of-sample audit of solutions to uncertain problems: adversarial falsification, confidence bounds and strict-JSON artifacts. |

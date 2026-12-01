@@ -425,16 +425,21 @@ Refusals are results with the operator named: `worst_case`,
 
 ## The Robust Optimization Studio
 
-`orbitopt.viz.robust` (the **Robust** workspace in Mission Control's top bar) turns this stack into an
-end-to-end experiment: pick a problem document, tick the uncertain parameters
-with their laws and bounds, choose a risk criterion — expectation, worst case,
-CVaR, chance, DRO — and the studio runs the pair. A deterministic baseline
-solves the named nominals and seals through the E15C-07 artifact chain
-(`AlternateSolverCheck` evidence); the robust side seals the same wrapper
-digest, and a fixed validation sample set scores both designs out of sample
-into `validation.json`, so histograms, empirical CDFs, VaR/CVaR tails, the
-nominal-vs-CVaR Pareto panel, worst-case scenario rows and a Saltelli
-attribution all read from stored bytes only.
+Open **Robust** in Mission Control. Click **Load example**, leave the criterion
+on **Expectation**, and click **Run the pair**. The bundled two-supplier
+example compares a nominal purchase of 6 t spot and 4 t on contract with
+a robust purchase of 2 t spot and 8 t on contract. Both **Expectation** and
+**Worst case** give the robust plan a lower mean cost and 95% CVaR on the
+shared validation samples.
+
+[![Robust Studio comparing the cost distributions and tail metrics of the two supplier plans](../assets/robust-studio-sourcing.png)](../assets/robust-studio-sourcing.png)
+
+Use **Load problem (.json)…** for your own problem and review the uncertain
+parameters, laws, bounds and criterion before running. **Show advanced**
+opens the sample count, solver budget, seed and experiment folder. The
+results show distributions, a nominal-versus-CVaR Pareto plot, worst-case
+samples, sensitivity and verification. The sourcing example supports
+**Expectation** and **Worst case**.
 
 Everything the UI offers is the same Python: `config.wrapped_document` folds a
 UI spec into the IR 1.0 wrapper (and refuses what the IR would refuse),
@@ -447,15 +452,6 @@ the same guard that wrote it. Tampering a sealed file flips its verdict; an
 unscoreable criterion (CVaR on the objective today) refuses before anything is
 written.
 
-To try it, click **Load example** in the page's Problem section, then **Run the
-pair**. The example (`src/orbitopt/data/robust/two-supplier-sourcing.json`, a
-wrapped IR 1.0 document) buys at least 10 t from a spot supplier quoted at 3.0
-per t whose price runs from 2.5 to 4.5, and a contract supplier quoted at 3.2
-whose price runs from 2.8 to 3.6. On the quotes the deterministic plan buys 6 t
-spot and 4 t on contract. Under **Expectation** or **Worst case** the robust
-plan buys 2 t spot and 8 t on contract, with a lower mean cost and a lower 95%
-CVaR on the shared validation samples. Each run takes about a second. Validation
-samples, solver budget, seed and the experiment folder sit under **Show
-advanced**. The page
-cannot run Mean-variance (it sends no risk aversion), CVaR, chance constraints
-or DRO on it yet.
+The [E16 qualification report](../benchmarks/e16_10_robust_qualification.md)
+compares solver outcomes under nominal and shifted distributions using the
+[independent statistical verifier](statistical-verification.md).

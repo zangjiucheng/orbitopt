@@ -35,6 +35,10 @@ why the information-driven arms lost: the physics features improved prediction
 and destroyed the ranking signal, and the early-stop rule was a second,
 independent leak.
 
+The [E15C generalization benchmark](../benchmarks/e15c_06_generalization.md)
+compares leakage-audited feature sets on in-window, full-domain and shifted
+samples.
+
 ## From Python
 
 ```python
