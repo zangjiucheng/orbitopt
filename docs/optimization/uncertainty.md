@@ -181,8 +181,8 @@ deterministic document routes through the same call.
 The ids name real backends now. `orbitopt.saa` implements `expectation` and
 `mean_variance`, nothing else; below is what it does with them. A `worst_case`
 or `dro_expectation` problem routes past it with `rejection` naming the class:
-`worst_case` lands in the robust counterpart below, and no backend implements
-`dro_expectation` yet.
+`worst_case` lands in the robust counterpart below, and `dro_expectation` lands
+in the DRO backend at the end.
 
 ## Sampling the mean: `orbitopt.saa`
 
@@ -259,3 +259,63 @@ sol.x, sol.objective_values          # the robust optimum, at declared numerics
 sol.scenarios["objective/cost"]      # xi*(x*) in each axis' declared unit
 sol.certified, sol.independently_verified
 ```
+
+
+## Hedging the law: `orbitopt.dro`
+
+E16-07 implemented the `dro_expectation` class as the registry solver
+`orbitopt.dro` (`orbitopt.optimization.dro`). It minimises
+`sup_{P in P} E_P[f(x, xi)]` over an atom grid: each axis is discretised at the
+empirical samples, or at equal-weight quantile grids of `atoms_per_axis` points
+for a parametric law, and the joint grid is thinned by mass-merging to at most
+`max_atoms` points. Support declared as an `interval` clips the grid. Over that
+grid every ambiguity family the IR models has a tractable convex dual, solved
+exactly:
+
+- a `wasserstein` ball is the Kantorovich transport LP over pair weights, and
+  its dual value `radius * beta + E[max_a (f_a - beta * D(a, ref))]` is reported
+  next to the LP marginals;
+- a `total-variation` ball is an LP in the perturbed law and its positive and
+  negative parts, certified by the same LP duality gap;
+- a `moment` ball with `moments: "first"` is an LP over the law's weights, and
+  with `moments: "second"` a simplex program solved by SLSQP — first-order
+  only, so it is reported with `duality_gap: None` and never certified;
+- a KL or chi-square divergence is not in the IR, and enters through
+  `kernel_ambiguity`, the way a polyhedral set enters the robust counterpart:
+  `solve_dro(up, kernel_ambiguity={"ball": FDivBall.kl(names, radius, (law,))})`
+  replaces the set the operator names.
+
+```python
+from orbitopt.optimization import FDivBall, solve_dro
+
+sol = solve_dro(up)                # every ambiguity set as declared
+sol = solve_dro(up, kernel_ambiguity={"ball": FDivBall.kl(("d",), 0.2, (law,))})
+sol.x, sol.worst_case_objective    # the minimised supremum, at declared numerics
+sol.duality_gap, sol.optimality_certified
+sol.items[0].divergence            # KL/TV/mean-deviation actually attained
+```
+
+Both are the dual
+  `min_lambda lambda * radius + lambda * E[phi^*((f - eta)/lambda)] + eta`
+  solved over its two variables — in closed form for KL, by L-BFGS for chi2 —
+  and certified.
+
+The outer problem minimises the worst-case value over `x` by SLSQP; the score
+reported is always the worst-case value at the returned point, and the
+empirical/mean objective under the plain law comes back separately. Radii must
+be positive, and a `dro_expectation` equality constraint is refused — split it
+into two inequalities.
+
+The limits are the sanity checks: at `radius` 0 the worst case is the plain
+expectation, and a radius large enough to move all mass onto one atom saturates
+at `max_a f_a`, the worst-case-robust answer, so DRO interpolates between SAA
+and robust optimisation as the radius grows.
+
+`concentration_radius` turns a sample into radii a `confidence`-level guarantee
+would cover — DKW for Wasserstein, Hoeffding over quantile bins for total
+variation, Hoeffding plus a chi-square spread inflation for a moment set — and
+refuses KL, whose ball around a continuous truth contains no finite sample.
+`cross_validate_radius` is the empirical half: it refits at each candidate
+radius on half the reference rows and scores the point on the other half, and
+`best_radius` picks the smallest out-of-sample mean, or CVaR at `tail_level`
+with `criterion="tail"`.

@@ -95,17 +95,19 @@ _CLASSIFY = ("Form", "ProblemClass", "ProblemStructure", "classify", "linear_coe
 _SOLVERS = ("CONVERGENCE_MEANINGS", "OptionSpec", "Solver", "SolverCapability", "SolverRegistry", "default_registry")
 _ROBUST = ("CounterpartPlan", "RobustCounterpartSolver", "RobustSolution", "RobustUnsupportedError",
            "SOLVER_ID", "build_robust_counterpart", "solve_robust")
+_DRO = ("DroItem", "DroSolver", "DROSolution", "DroUnsupportedError", "FDivBall", "RadiusCurve",
+        "concentration_radius", "cross_validate_radius", "solve_dro")
 _VERIFICATION = ("AlternateSolverCheck", "AnalyticalOptimum", "Finding", "FindingCode", "LowerBoundCertificate",
                  "ReferenceSolution", "StatusOutcome", "VerificationReport", "compare_formulations", "result_digest",
                  "seal_run", "verify_result", "verify_run")
-__all__ += list(_CLASSIFY) + list(_SOLVERS) + list(_VERIFICATION) + list(_ROBUST)
+__all__ += list(_CLASSIFY) + list(_SOLVERS) + list(_VERIFICATION) + list(_ROBUST) + list(_DRO)
 
 
 def __getattr__(name):
     import importlib
 
     for module, names in ((".classify", _CLASSIFY), (".solvers", _SOLVERS), (".verification", _VERIFICATION),
-                          (".robust", _ROBUST)):
+                          (".robust", _ROBUST), (".dro", _DRO)):
         if name in names:
             return getattr(importlib.import_module(module, __name__), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

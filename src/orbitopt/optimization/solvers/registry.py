@@ -96,11 +96,12 @@ class SolverRegistry:
 def default_registry() -> SolverRegistry:
     """A registry of every built-in solver, including those whose backend is not installed.
 
-    The robust counterpart is imported inside the function: it depends on the
-    registry's own module-level machinery, so a module-level import would be a
-    cycle.
+    The robust counterpart and the DRO solver are imported inside the function:
+    they depend on the registry's own module-level machinery, so a module-level
+    import would be a cycle.
     """
+    from ..dro import DroSolver
     from ..robust import RobustCounterpartSolver
     return SolverRegistry([HighsSolver(), SlsqpSolver(), LbfgsbSolver(), DifferentialEvolutionSolver(),
                            CmaEsSolver(), BayesianOptimizationSolver(), Nsga2Solver(), SaaSolver(),
-                           EnumerationSolver(), RobustCounterpartSolver()])
+                           EnumerationSolver(), RobustCounterpartSolver(), DroSolver()])
