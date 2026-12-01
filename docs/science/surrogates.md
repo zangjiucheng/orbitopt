@@ -191,7 +191,8 @@ reference comparison rendered verbatim from
 re-runs the selected study with its recorded parameters and seed and compares
 every reproduced number against the record — measured times excepted, because
 those are what a replay cannot repeat. The badge reads *reproduced record* or
-*record differs* and the digest line shows both hashes, so "the display
+*record differs* and the digest line shows both hashes and how many fields
+differ, with every differing value in its tooltip, so "the display
 matches the experiment record" is something the tab demonstrates rather than
 asserts.
 

@@ -99,6 +99,45 @@ def stylesheet() -> str:
     return css
 
 
+INK_DISABLED = "#4a4a4a"
+
+WORKSPACE_QSS = f"""
+QScrollArea {{ border: none; background: transparent; }}
+QLabel {{ background: transparent; }}
+QTextBrowser, QTableWidget, QComboBox, QComboBox QAbstractItemView, QPlainTextEdit, QLineEdit, QAbstractSpinBox {{
+    background: {PANEL}; color: {INK_SECONDARY}; border: 1px solid {HAIRLINE};
+    selection-background-color: {PANEL_RAISED}; selection-color: {ACCENT};
+}}
+QPlainTextEdit, QLineEdit, QAbstractSpinBox {{ color: {INK_PRIMARY}; padding: 4px; }}
+QComboBox:disabled, QLineEdit:disabled, QAbstractSpinBox:disabled, QCheckBox:disabled {{ color: {INK_MUTED}; }}
+QCheckBox {{ color: {INK_SECONDARY}; background: transparent; }}
+QCheckBox::indicator {{ width: 11px; height: 11px; border: 1px solid {INK_MUTED}; background: {PANEL}; }}
+QCheckBox::indicator:checked {{ background: {INK_PRIMARY}; border-color: {INK_PRIMARY}; }}
+QHeaderView {{ background: {PANEL_RAISED}; }}
+QHeaderView::section {{ background: {PANEL_RAISED}; color: {INK_MUTED}; border: none;
+    border-bottom: 1px solid {HAIRLINE}; padding: 3px 6px; }}
+QTableCornerButton::section {{ background: {PANEL_RAISED}; border: none; }}
+QTableWidget {{ gridline-color: {HAIRLINE}; }}
+QScrollBar:horizontal {{ background: {PANEL}; height: 8px; }}
+QScrollBar::handle:horizontal {{ background: {HAIRLINE}; min-width: 24px; }}
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0px; }}
+QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: none; }}
+QTabWidget::pane {{ border: 1px solid {HAIRLINE}; background: {PANEL}; }}
+QTabBar::tab {{ background: {PANEL}; color: {INK_MUTED}; padding: 5px 12px; border: none; }}
+QTabBar::tab:selected {{ color: {ACCENT}; border-bottom: 2px solid {ACCENT}; }}
+QPushButton:disabled {{ color: {INK_DISABLED}; border-color: {SURFACE_HOVER}; }}
+QPushButton#primaryAction {{ color: {INK_PRIMARY}; border-color: {INK_SECONDARY}; }}
+QPushButton#primaryAction:disabled {{ color: {INK_DISABLED}; border-color: {SURFACE_HOVER}; }}
+QLabel#emptyState {{ color: {INK_MUTED}; font-size: 13px; }}
+"""
+"""The dark form, table and tab styling the Optimize and Robust workspaces both set on themselves.
+
+Scoped to those pages (not :data:`STYLESHEET`) so the 3D view's inspector
+and the Flight tab keep their own widgets. A workspace root sets this plus
+its own rules, and paints its page background ``BG_VOID`` by object name:
+``QScrollArea.setWidget`` turns on ``autoFillBackground``, so a scrolled page
+with no background rule paints the platform's light window colour."""
+
 STYLESHEET = f"""
 * {{
     font-family: {FONT_SANS};

@@ -21,13 +21,11 @@ from typing import Any
 from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
-    QAbstractItemView,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
-    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -39,19 +37,35 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QSpinBox,
     QSplitter,
+    QStackedWidget,
     QTableWidget,
-    QTableWidgetItem,
     QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from orbitopt.viz.charts import _CachedChart, _font, nice_ticks
-from orbitopt.viz.theme import HAIRLINE, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL_RAISED
+from orbitopt.viz.theme import (BG_VOID, HAIRLINE, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL, PANEL_RAISED,
+                                WORKSPACE_QSS)
+from orbitopt.viz.ui_kit import ElidedLabel, data_table, fill_table
 
 _DET = QColor(INK_MUTED)
 _ROB = QColor(INK_PRIMARY)
 _GRID = QColor(HAIRLINE)
+_QSS = WORKSPACE_QSS + f"""
+#robustWorkspace, #robustColumn {{ background: {BG_VOID}; }}
+QListWidget#robustHistory {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
+"""
+_NO_PROBLEM = "No problem loaded. Load a problem document to set up and run the pair."
+_NO_HISTORY = ("No experiments in this folder yet.\n\n"
+               "Load a problem and run the pair, or import a sealed experiment.")
+_NO_SELECTION = "Select an experiment above to see its distributions, Pareto pair, worst cases and verification."
+
+
+def _header(text: str) -> QLabel:
+    label = QLabel(text)
+    label.setObjectName("sectionHeader")
+    return label
 
 
 class _Worker(QObject):
@@ -212,10 +226,19 @@ def _labelled_axes(p: QPainter, rect: QRectF, title: str, xlabel: str, lo_x: flo
 
 
 class RobustWorkspace(QWidget):
-    """The Robust Studio page: config on the left, history and panels on the right."""
+    """The Robust Studio page: config on the left, history and panels on the right.
+
+    Three facts drive every enabled and empty state, in :meth:`_sync`: is a
+    problem loaded, is a worker running, is an experiment open. Run needs a
+    problem and no worker; Replay and Export need an experiment and no worker;
+    the panels show only for an open experiment, an empty-state note otherwise.
+    """
 
     def __init__(self, settings=None, parent=None, root=None):
         super().__init__(parent)
+        self.setObjectName("robustWorkspace")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setStyleSheet(_QSS)
         self._settings = settings
         self._root = Path(root) if root is not None else Path(
             str((settings.value("robust/root") if settings else None)
@@ -232,39 +255,62 @@ class RobustWorkspace(QWidget):
         outer = QHBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         splitter = QSplitter(Qt.Horizontal)
+        splitter.setObjectName("mainSplitter")
+        splitter.setChildrenCollapsible(False)
         outer.addWidget(splitter)
         splitter.addWidget(self._build_config())
         splitter.addWidget(self._build_center())
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([330, 900])
+        splitter.setSizes([400, 900])
 
     def _build_config(self) -> QWidget:
-        box = QGroupBox("Run configuration")
-        form = QFormLayout(box)
-        form.addRow("Experiment folder", self._folder_row())
+        column = QWidget()
+        column.setObjectName("robustColumn")
+        col = QVBoxLayout(column)
+        col.setContentsMargins(12, 4, 12, 12)
+        col.setSpacing(8)
+        col.addWidget(_header("Experiment folder"))
+        col.addWidget(self._folder_row())
+
+        col.addWidget(_header("Problem"))
         self.problem_button = QPushButton("Load problem (.json)…")
         self.problem_button.clicked.connect(self._load_problem)
-        self.problem_label = QLabel("no problem loaded")
+        col.addWidget(self.problem_button, alignment=Qt.AlignLeft)
+        self.problem_label = QLabel(_NO_PROBLEM)
         self.problem_label.setWordWrap(True)
         self.problem_label.setStyleSheet(f"color: {INK_MUTED}")
-        form.addRow(self.problem_button, self.problem_label)
+        col.addWidget(self.problem_label)
+
+        col.addWidget(_header("Uncertain parameters"))
         self.parameters = QTableWidget(0, 4)
         self.parameters.setHorizontalHeaderLabels(["uncertain", "law", "lower", "upper"])
-        self.parameters.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        header = self.parameters.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.Stretch)
+        for column_index, width in ((1, 124), (2, 64), (3, 64)):  # cell widgets: content sizing cannot see them
+            header.setSectionResizeMode(column_index, QHeaderView.Fixed)
+            header.resizeSection(column_index, width)
+        header.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.parameters.verticalHeader().setVisible(False)
         self.parameters.setMinimumHeight(140)
-        form.addRow("Parameters", self.parameters)
+        col.addWidget(self.parameters)
+
+        form = QFormLayout()  # one form, so every field starts at one x; the section headers span it
+        form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        form.setLabelAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        col.addLayout(form)
+        form.addRow(_header("Risk"))
         self.criterion = QComboBox()
         for key in _criteria_keys():
             self.criterion.addItem(_criteria_keys()[key]["label"], key)
         self.criterion.currentIndexChanged.connect(self._on_criterion)
-        form.addRow("Risk criterion", self.criterion)
+        form.addRow("Criterion", self.criterion)
         self.alpha = QDoubleSpinBox()
         self.alpha.setRange(0.5, 0.999)
         self.alpha.setSingleStep(0.05)
         self.alpha.setValue(0.9)
-        form.addRow("Risk level (alpha)", self.alpha)
+        form.addRow("Level (alpha)", self.alpha)
+        form.addRow(_header("Run"))
         self.name = QLineEdit("robust experiment")
         form.addRow("Name", self.name)
         self.samples = QSpinBox()
@@ -279,89 +325,129 @@ class RobustWorkspace(QWidget):
         self.seed.setRange(0, 999999)
         form.addRow("Seed", self.seed)
         self.run_button = QPushButton("Run the pair")
+        self.run_button.setObjectName("primaryAction")
         self.run_button.clicked.connect(self._run)
+        col.addWidget(self.run_button)
         self.status = QLabel("")
         self.status.setWordWrap(True)
         self.status.setStyleSheet(f"color: {INK_SECONDARY}")
-        form.addRow(self.run_button)
-        form.addRow(self.status)
+        col.addWidget(self.status)
+        col.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
-        scroll.setWidget(box)
-        scroll.setMinimumWidth(300)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setWidget(column)
+        scroll.setMinimumWidth(340)
         return scroll
 
     def _folder_row(self) -> QWidget:
         row = QWidget()
         layout = QHBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)
-        self.folder_label = QLabel(str(self._root))
+        self.folder_label = ElidedLabel(mode=Qt.ElideMiddle)  # the folder's own name stays in view
         self.folder_label.setStyleSheet(f"color: {INK_MUTED}")
+        self._show_folder()
         button = QPushButton("Choose…")
         button.clicked.connect(self._choose_folder)
         layout.addWidget(self.folder_label, 1)
         layout.addWidget(button)
         return row
 
+    def _show_folder(self) -> None:
+        self.folder_label.setText(str(self._root))
+        self.folder_label.setToolTip(str(self._root))
+
     def _build_center(self) -> QWidget:
         panel = QWidget()
         layout = QVBoxLayout(panel)
+        layout.setContentsMargins(12, 4, 12, 12)
         toolbar = QHBoxLayout()
-        for label, slot in (("Reload history", self._refresh_history), ("Replay", self._replay),
-                            ("Export…", self._export), ("Import…", self._import)):
-            button = QPushButton(label)
-            button.clicked.connect(slot)
-            toolbar.addWidget(button)
+        toolbar.addWidget(_header("Experiments"))
         toolbar.addStretch(1)
+        self.reload_button, self.replay_button, self.export_button, self.import_button = (
+            self._tool(label, tip, slot, toolbar) for label, tip, slot in (
+                ("Reload history", "List the sealed experiments in the experiment folder again",
+                 self._refresh_history),
+                ("Replay", "Re-derive both stored answers of the open experiment", self._replay),
+                ("Export…", "Copy the open experiment to a folder", self._export),
+                ("Import…", "Bring a sealed experiment or run folder into the experiment folder", self._import)))
         layout.addLayout(toolbar)
         self.history = QListWidget()
-        self.history.setMaximumHeight(110)
+        self.history.setObjectName("robustHistory")
         self.history.currentItemChanged.connect(lambda *_a: self._show_selected())
         layout.addWidget(self.history)
         self.tabs = QTabWidget()
         distributions = QWidget()
         distribution_layout = QHBoxLayout(distributions)
         charts = QSplitter(Qt.Horizontal)
+        charts.setObjectName("mainSplitter")
         self.histogram = _HistogramChart()
         self.cdf = _CdfChart()
         charts.addWidget(self.histogram)
         charts.addWidget(self.cdf)
         distribution_layout.addWidget(charts, 3)
-        self.table_tails = self._make_table(["metric", "deterministic", "robust", "delta"])
+        self.table_tails = data_table(["metric", "deterministic", "robust", "delta"])
         distribution_layout.addWidget(self.table_tails, 1)
         self.tabs.addTab(distributions, "Distributions")
         self.pareto = _ParetoChart()
         self.tabs.addTab(self.pareto, "Pareto")
-        self.table_worst = self._make_table(["item", "axis", "worst", "nominal", "deviation"])
+        self.table_worst = data_table(["item", "axis", "worst", "nominal", "deviation"])
         self.tabs.addTab(self.table_worst, "Worst cases")
         sensitivity_page = QWidget()
         sensitivity_layout = QVBoxLayout(sensitivity_page)
-        self.table_sensitivity = self._make_table(["axis", "score"])
+        self.table_sensitivity = data_table(["axis", "score"])
         self.sensitivity_note = QLabel("")
         self.sensitivity_note.setWordWrap(True)
         self.sensitivity_note.setStyleSheet(f"color: {INK_MUTED}")
         sensitivity_layout.addWidget(self.table_sensitivity, 1)
         sensitivity_layout.addWidget(self.sensitivity_note)
         self.tabs.addTab(sensitivity_page, "Sensitivity")
-        self.table_badges = self._make_table(["run", "verdict", "manifest digest", "note"])
+        self.table_badges = data_table(["run", "verdict", "manifest digest", "note"])
         self.tabs.addTab(self.table_badges, "Verification")
-        layout.addWidget(self.tabs, 1)
+        self.empty_state = QLabel(_NO_HISTORY)
+        self.empty_state.setObjectName("emptyState")
+        self.empty_state.setAlignment(Qt.AlignCenter)
+        self.empty_state.setWordWrap(True)
+        self.results = QStackedWidget()  # the empty-state note, or the open experiment's panels
+        self.results.addWidget(self.empty_state)
+        self.results.addWidget(self.tabs)
+        layout.addWidget(self.results, 1)
         return panel
 
-    def _make_table(self, columns: list[str]) -> QTableWidget:
-        table = QTableWidget(0, len(columns))
-        table.setHorizontalHeaderLabels(columns)
-        table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-        table.verticalHeader().setVisible(False)
-        table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        return table
+    @staticmethod
+    def _tool(label: str, tip: str, slot, toolbar: QHBoxLayout) -> QPushButton:
+        button = QPushButton(label)
+        button.setToolTip(tip)
+        button.clicked.connect(slot)
+        toolbar.addWidget(button)
+        return button
+
+    def _sync(self) -> None:
+        """Every enabled and empty state, from the three facts the class docstring names."""
+        busy = self._thread is not None
+        has_problem = self._problem_doc is not None
+        has_view = self._view is not None
+        self.run_button.setEnabled(has_problem and not busy)
+        self.run_button.setToolTip("" if has_problem else _NO_PROBLEM)
+        self.parameters.setEnabled(has_problem)
+        for button in (self.replay_button, self.export_button):
+            button.setEnabled(has_view and not busy)
+        for button in (self.reload_button, self.import_button):
+            button.setEnabled(not busy)
+        count = self.history.count()
+        self.history.setVisible(count > 0)
+        if count:  # as tall as its rows, up to four; a scroll bar past that
+            self.history.setFixedHeight(min(count, 4) * self.history.sizeHintForRow(0)
+                                        + 2 * self.history.frameWidth() + 4)
+        self.empty_state.setText(_NO_SELECTION if self.history.count() else _NO_HISTORY)
+        self.results.setCurrentWidget(self.tabs if has_view else self.empty_state)
 
     # ------------------------------------------------------------------ config
     def _choose_folder(self) -> None:
         chosen = QFileDialog.getExistingDirectory(self, "Experiment folder", str(self._root))
         if chosen:
             self._root = Path(chosen)
-            self.folder_label.setText(str(self._root))
+            self._show_folder()
             if self._settings is not None:
                 self._settings.setValue("robust/root", str(self._root))
             self._refresh_history()
@@ -387,6 +473,7 @@ class RobustWorkspace(QWidget):
         self.problem_label.setText(problem.get("title", fallback_label))
         self._fill_parameters([(p.get("name", "?"), float(p.get("value", 0.0)))
                                for p in problem.get("parameters", [])])
+        self._sync()
 
     def _fill_parameters(self, parameters: list[tuple[str, float]]) -> None:
         from orbitopt.viz.robust.config import LAWS, default_distribution
@@ -443,7 +530,6 @@ class RobustWorkspace(QWidget):
         if not spec["uncertain"]:
             self.status.setText("tick at least one uncertain parameter")
             return
-        self.run_button.setEnabled(False)
         self.status.setText("solving, validating and sealing…")
         from orbitopt.viz.robust.studio import run_experiment
 
@@ -453,12 +539,10 @@ class RobustWorkspace(QWidget):
                     self._after_run, self._after_failure)
 
     def _after_run(self, view: dict[str, Any]) -> None:
-        self.run_button.setEnabled(True)
         self.status.setText(f"sealed {view['directory']}")
         self._refresh_history(select=view["directory"])
 
     def _after_failure(self, message: str) -> None:
-        self.run_button.setEnabled(True)
         self.status.setText(message)
 
     def _replay(self) -> None:
@@ -520,10 +604,12 @@ class RobustWorkspace(QWidget):
         self._worker.failed.connect(self._thread.quit)
         self._thread.finished.connect(self._forget_thread)
         self._thread.start()
+        self._sync()
 
     def _forget_thread(self) -> None:
         self._thread = None
         self._worker = None
+        self._sync()
 
     # ------------------------------------------------------------------ history
     def _refresh_history(self, select: str | None = None) -> None:
@@ -547,17 +633,16 @@ class RobustWorkspace(QWidget):
     def _show_selected(self) -> None:
         item = self.history.currentItem()
         self._view = None
-        if item is None:
-            return
-        from orbitopt.viz.robust.studio import load_experiment
+        if item is not None:
+            from orbitopt.viz.robust.studio import load_experiment
 
-        try:
-            view = load_experiment(item.data(Qt.UserRole))
-        except (OSError, ValueError) as exc:
-            self.status.setText(f"cannot open this experiment: {exc}")
-            return
-        self._view = view
-        self._render(view)
+            try:
+                self._view = load_experiment(item.data(Qt.UserRole))
+            except (OSError, ValueError) as exc:
+                self.status.setText(f"cannot open this experiment: {exc}")
+            else:
+                self._render(self._view)
+        self._sync()
 
     def _render(self, view: dict[str, Any]) -> None:
         from orbitopt.viz.robust import analysis
@@ -575,28 +660,22 @@ class RobustWorkspace(QWidget):
             tails = [[key, _fmt(compare[key]["deterministic"]), _fmt(compare[key]["robust"]),
                       _fmt(compare[key]["delta"], True)] for key in ("mean", "sd", "var", "cvar")]
             tails.append(["count", str(det.get("count", 0)), str(rob.get("count", 0)), ""])
-        self._fill_table(self.table_tails, tails)
+        fill_table(self.table_tails, tails)
         pair = analysis.pareto_points(view)
         self.pareto.set_data(pair["points"], pair["sense"])
         worst = analysis.worst_case_rows(view.get("robust") or {}, view.get("nominals") or {})
-        self._fill_table(self.table_worst,
+        fill_table(self.table_worst,
                          [[row["item"], row["axis"], _fmt(row["worst"]),
                            "" if row["nominal"] is None else _fmt(row["nominal"]),
                            "" if row["deviation"] is None else _fmt(row["deviation"], True)]
                           for row in worst])
         sensitivity = analysis.sensitivity_rows(validation)
-        self._fill_table(self.table_sensitivity, [[row["axis"], _fmt(row["score"], True)]
+        fill_table(self.table_sensitivity, [[row["axis"], _fmt(row["score"], True)]
                                                   for row in sensitivity["rows"]])
         self.sensitivity_note.setText(f"{sensitivity['method']}: {sensitivity['note']}")
-        self._fill_table(self.table_badges,
+        fill_table(self.table_badges,
                          [[b["run"], b["verdict"].upper(), b["digest"], b["note"]]
                           for b in analysis.verification_badges(view)])
-
-    def _fill_table(self, table: QTableWidget, rows: list[list[str]]) -> None:
-        table.setRowCount(len(rows))
-        for r, row in enumerate(rows):
-            for c, text in enumerate(row):
-                table.setItem(r, c, QTableWidgetItem(text))
 
     def shutdown(self) -> None:
         """Stop the page's worker before the window closes."""

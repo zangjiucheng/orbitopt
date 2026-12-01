@@ -52,8 +52,8 @@ from orbitopt.viz.optimize.session import Action, Phase, StudioSession
 from orbitopt.viz.optimize.settings import OptimizationSettings
 from orbitopt.viz.optimize.views import (OUTCOME_BADGE, RUN_STATUS_BADGE, RUN_STATUS_TEXT, STATUS_LABELS, RunView,
                                          final_claim, problem_html, report_document, report_html)
-from orbitopt.viz.theme import (ACCENT, BG_VOID, DANGER, HAIRLINE, INFO, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL,
-                                PANEL_RAISED, SUCCESS, WARNING)
+from orbitopt.viz.theme import (BG_VOID, DANGER, HAIRLINE, INFO, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL,
+                                SUCCESS, WARNING, WORKSPACE_QSS)
 from orbitopt.viz.ui_kit import MetricRow, StatusBadge
 
 __all__ = ["ConvergenceChart", "OptimizationWorkspace"]
@@ -66,29 +66,9 @@ SENSES = {"objectives": ("minimize", "maximize"), "constraints": ("<=", ">=", "=
 _CLAIMED_STATUSES = ("verified", "unverified_best")
 """The two end statuses whose badge word is replaced by the verification claim (E14C-04); a run cut
 short (cancelled, budget) keeps the stop word because the stop matters more than any partial claim."""
-_QSS = f"""
-#optimizeWorkspace, #optimizeColumn, #optimizeSettings {{ background: {BG_VOID}; }}
+_QSS = WORKSPACE_QSS + f"""
+#optimizeWorkspace, #optimizeColumn, #optimizeSettings, #sciencePanel {{ background: {BG_VOID}; }}
 #optimizeViewport {{ background: {BG_VOID}; }}
-#optimizeWorkspace QLabel {{ background: transparent; }}
-QScrollArea {{ border: none; background: transparent; }}
-QTextBrowser, QTableWidget, QComboBox, QComboBox QAbstractItemView, QPlainTextEdit, QLineEdit {{
-    background: {PANEL}; color: {INK_SECONDARY}; border: 1px solid {HAIRLINE};
-    selection-background-color: {PANEL_RAISED}; selection-color: {ACCENT};
-}}
-QPlainTextEdit, QLineEdit {{ color: {INK_PRIMARY}; padding: 4px; }}
-QHeaderView::section {{ background: {PANEL_RAISED}; color: {INK_MUTED}; border: none;
-    border-bottom: 1px solid {HAIRLINE}; padding: 3px 6px; }}
-QTableWidget {{ gridline-color: {HAIRLINE}; }}
-QScrollBar:horizontal {{ background: {PANEL}; height: 8px; }}
-QScrollBar::handle:horizontal {{ background: {HAIRLINE}; min-width: 24px; }}
-QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0px; }}
-QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{ background: none; }}
-QTabWidget::pane {{ border: 1px solid {HAIRLINE}; background: {PANEL}; }}
-QTabBar::tab {{ background: {PANEL}; color: {INK_MUTED}; padding: 5px 12px; border: none; }}
-QTabBar::tab:selected {{ color: {ACCENT}; border-bottom: 2px solid {ACCENT}; }}
-QPushButton:disabled {{ color: #4a4a4a; border-color: #1f1f1f; }}
-QPushButton#primaryAction {{ color: {INK_PRIMARY}; border-color: {INK_SECONDARY}; }}
-QPushButton#primaryAction:disabled {{ color: #4a4a4a; border-color: #1f1f1f; }}
 QWidget#mathCard {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
 #optimizePages::pane {{ border: none; border-top: 1px solid {HAIRLINE}; background: {BG_VOID}; }}
 QLabel#optimizeBanner {{ padding: 6px 12px; border-bottom: 1px solid {HAIRLINE}; background: {PANEL}; }}

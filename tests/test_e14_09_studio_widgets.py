@@ -32,6 +32,20 @@ def workspace(tmp_path):
     CAPTURE["finish"](app, ws)
 
 
+def test_the_science_tab_paints_on_the_app_black(workspace):
+    """The Science page sits in a scroll area, which fills its page with the platform's (light) window colour
+    unless the workspace style names the page: the light strip this guards against."""
+    from PySide6.QtGui import QColor
+
+    app, ws = workspace
+    ws.pages.setCurrentIndex(2)  # showing the tab starts its first replay
+    CAPTURE["pump"](app, lambda: ws.science_page._replayed is not None and ws.science_page._thread is None, 180.0)
+    image = ws.grab().toImage()
+    values = [QColor(image.pixel(x, y)).lightness()
+              for x in range(0, image.width(), 9) for y in range(0, image.height(), 9)]
+    assert sum(value > 200 for value in values) / len(values) < 0.03
+
+
 @pytest.mark.parametrize("name", list(CAPTURE["STATES"]))
 def test_every_state_renders(workspace, name):
     app, ws = workspace

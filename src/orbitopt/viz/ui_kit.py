@@ -1,6 +1,6 @@
 """Small reusable chrome widgets shared by the pixel-mission-control UI.
 
-Kept as one module (not one file per widget) because there are only two of
+Kept as one module (not one file per widget) because there are only a few of
 them and they're each a handful of lines -- this project's existing
 convention is a few cohesive modules (icons.py bundles a dozen icon
 functions the same way), not one file per tiny class.
@@ -8,8 +8,17 @@ functions the same way), not one file per tiny class.
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QColor, QPainter
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QWidget
+from PySide6.QtGui import QColor, QPainter, QPalette
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QSizePolicy,
+    QTableWidget,
+    QTableWidgetItem,
+    QWidget,
+)
 
 from orbitopt.viz.theme import DANGER, INFO, INK_MUTED, SUCCESS, WARNING
 
@@ -114,3 +123,57 @@ class MetricRow(QWidget):
         self._value.setText(value)
         if unit is not None:
             self._unit.setText(unit)
+
+
+class ElidedLabel(QLabel):
+    """One line that elides (at ``mode``) instead of widening its page; ``text()`` keeps the whole line."""
+
+    def __init__(self, text: str = "", mode: Qt.TextElideMode = Qt.ElideRight, parent=None):
+        super().__init__(text, parent)
+        self._mode = mode
+        self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+
+    def paintEvent(self, _event) -> None:
+        p = QPainter(self)
+        rect = self.contentsRect()
+        p.setPen(self.palette().color(QPalette.WindowText))
+        p.drawText(rect, Qt.AlignLeft | Qt.AlignVCenter, self.fontMetrics().elidedText(self.text(), self._mode,
+                                                                                      rect.width()))
+        p.end()
+
+
+def data_table(columns: list[str] | tuple[str, ...]) -> QTableWidget:
+    """A read-only table whose columns size to their content; the free width stays empty, not one wide column."""
+    table = QTableWidget(0, len(columns))
+    table.setHorizontalHeaderLabels(list(columns))
+    table.verticalHeader().setVisible(False)
+    table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+    header = table.horizontalHeader()
+    header.setSectionResizeMode(QHeaderView.ResizeToContents)
+    header.setStretchLastSection(False)
+    header.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+    return table
+
+
+def _is_number(text: str) -> bool:
+    try:
+        float(text.replace("−", "-"))
+    except ValueError:
+        return False
+    return True
+
+
+def fill_table(table: QTableWidget, rows: list[list[str]]) -> None:
+    """Fill ``table`` with text rows: numbers right-aligned, a column whose first row is a number headed right."""
+    table.setRowCount(len(rows))
+    for r, row in enumerate(rows):
+        for c, text in enumerate(row):
+            item = QTableWidgetItem(text)
+            if _is_number(text):
+                item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            table.setItem(r, c, item)
+    for c in range(table.columnCount()):
+        header = table.horizontalHeaderItem(c)
+        if header is not None:
+            numeric = bool(rows) and c < len(rows[0]) and _is_number(rows[0][c])
+            header.setTextAlignment((Qt.AlignRight if numeric else Qt.AlignLeft) | Qt.AlignVCenter)

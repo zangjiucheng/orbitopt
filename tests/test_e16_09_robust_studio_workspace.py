@@ -42,6 +42,37 @@ def _settle(qapp, ws, predicate, seconds=90.0):
     return False
 
 
+def _light_fraction(widget) -> float:
+    """Share of sampled pixels near white: text is a sliver, a light form or table is a block."""
+    from PySide6.QtGui import QColor
+
+    image = widget.grab().toImage()
+    values = [QColor(image.pixel(x, y)).lightness()
+              for x in range(0, image.width(), 9) for y in range(0, image.height(), 9)]
+    return sum(value > 200 for value in values) / len(values)
+
+
+def test_before_a_problem_the_page_shows_defaults_a_disabled_run_and_an_empty_state(workspace, qapp):
+    ws = workspace
+    ws.resize(1300, 800)
+    ws.show()
+    qapp.processEvents()
+    # every knob holds its default rather than reading blank
+    assert ws.criterion.currentText() == "Expectation" and ws.alpha.value() == 0.9
+    assert (ws.samples.value(), ws.budget.value(), ws.seed.value()) == (384, 20000, 0) and ws.name.text()
+    # nothing to run, replay or export yet, and the page says why
+    assert not ws.run_button.isEnabled() and "Load a problem" in ws.run_button.toolTip()
+    assert not ws.replay_button.isEnabled() and not ws.export_button.isEnabled()
+    assert ws.import_button.isEnabled() and ws.reload_button.isEnabled()
+    assert ws.results.currentWidget() is ws.empty_state and "No experiments" in ws.empty_state.text()
+    assert not ws.history.isVisible()
+    # the page is dark: no light form, table or tab strip on the black app
+    assert _light_fraction(ws) < 0.03
+
+    ws.set_problem(LOSS_DOC)
+    assert ws.run_button.isEnabled() and ws.parameters.rowCount() == 2
+
+
 def test_run_replay_and_panels_smoke(workspace, qapp):
     ws = workspace
     ws.set_problem(LOSS_DOC)
@@ -54,6 +85,7 @@ def test_run_replay_and_panels_smoke(workspace, qapp):
     assert _settle(qapp, ws, lambda: ws.history.count() == 1 and ws._thread is None), ws.status.text()
     assert "sealed" in ws.status.text()
     assert ws._view is not None
+    assert ws.results.currentWidget() is ws.tabs and ws.replay_button.isEnabled()
 
     # The pair opened itself: tails row per moment, one badge per side, both passed, and no guard check failed.
     assert ws.table_tails.rowCount() == 5

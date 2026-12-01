@@ -22,14 +22,12 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import (
-    QAbstractItemView,
     QComboBox,
+    QGridLayout,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QPushButton,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -37,7 +35,7 @@ from PySide6.QtWidgets import (
 from orbitopt.viz.charts import _CachedChart, _font, nice_ticks
 from orbitopt.viz.optimize import science
 from orbitopt.viz.theme import HAIRLINE, INK_MUTED, INK_PRIMARY, INFO, SUCCESS, WARNING
-from orbitopt.viz.ui_kit import MetricRow, StatusBadge
+from orbitopt.viz.ui_kit import ElidedLabel, MetricRow, StatusBadge, data_table, fill_table
 
 __all__ = ["AcquisitionChart", "ScienceChart", "SciencePanel"]
 
@@ -70,15 +68,17 @@ def _muted(text: str) -> QLabel:
     return label
 
 
-def _table(columns: tuple[str, ...], height: int) -> QTableWidget:
-    table = QTableWidget(0, len(columns))
-    table.setHorizontalHeaderLabels(list(columns))
-    table.verticalHeader().setVisible(False)
-    table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-    table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
-    table.horizontalHeader().setStretchLastSection(True)
-    table.setMinimumHeight(height)
-    return table
+def _caption(text: str) -> QLabel:
+    label = QLabel(text.upper())
+    label.setObjectName("viewLabel")
+    return label
+
+
+def _fit_rows(table: QTableWidget) -> None:
+    """Show every row: the page scrolls, so a table never needs a scroll bar of its own."""
+    table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    rows = sum(table.rowHeight(r) for r in range(table.rowCount()))
+    table.setFixedHeight(table.horizontalHeader().sizeHint().height() + rows + 2 * table.frameWidth())
 
 
 # --------------------------------------------------------------------------------------------- the charts
@@ -93,7 +93,7 @@ class ScienceChart(_CachedChart):
     drawn so a reader cannot mistake it for a measurement.
     """
 
-    MARGINS = (66, 46, 18, 34)
+    MARGINS = (66, 60, 18, 34)  # top: the title line and two legend rows sit above the plot
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -201,20 +201,21 @@ class ScienceChart(_CachedChart):
                    (QPen(QColor(_TRUTH), 1.6), "line", "real simulator (slice)"),
                    (QPen(QColor(_MODEL), 1.6, Qt.DashLine), "line", "surrogate mean (dashed)"),
                    (QPen(Qt.NoPen), _tint(_MODEL, 45), "surrogate 95% interval"))
-        column_width = max(160.0, (self.width() - 24) / 3)
+        # Row one is the real evaluations, row two the surrogate; columns as wide as the longest entry.
+        column_width = 14 + max(p.fontMetrics().horizontalAdvance(text) for *_, text in entries) + 24
         for i, (pen, swatch, text) in enumerate(entries):
-            x, y = 12 + column_width * (i % 3), 26 + 12 * (i // 3)
+            x, y = 12 + column_width * (i % 3), 24 + 14 * (i // 3)
             p.setPen(pen)
             if swatch == "line":
-                p.drawLine(QPointF(x - 2, y + 6), QPointF(x + 10, y + 6))
+                p.drawLine(QPointF(x - 2, y + 7), QPointF(x + 10, y + 7))
+            elif i == len(entries) - 1:  # the interval: a band swatch, the band's own tint
+                p.setBrush(QBrush(swatch))
+                p.drawRect(QRectF(x - 2, y + 3, 12, 8))
             else:
-                if swatch is None:
-                    p.setBrush(Qt.NoBrush)
-                else:
-                    p.setBrush(QBrush(swatch))
-                p.drawEllipse(QPointF(x + 4, y + 6), 3.5, 3.5)
+                p.setBrush(Qt.NoBrush if swatch is None else QBrush(swatch))
+                p.drawEllipse(QPointF(x + 4, y + 7), 3.5, 3.5)
             p.setPen(QColor(INK_MUTED))
-            p.drawText(QRectF(x + 14, y, column_width - 14, 12), Qt.AlignLeft | Qt.AlignVCenter, text)
+            p.drawText(QRectF(x + 14, y, column_width - 14, 14), Qt.AlignLeft | Qt.AlignVCenter, text)
 
 
 class AcquisitionChart(_CachedChart):
@@ -226,14 +227,24 @@ class AcquisitionChart(_CachedChart):
     """
 
     MARGINS = (66, 24, 18, 34)
+    _PLOT_HEIGHT = 150
+    _NOTE_HEIGHT = 44  # a title and one line: no plot to draw, so no plot-sized void
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setMinimumHeight(150)
         self._slice: science.CaseSlice | None = None
+        self.set_slice(None)
+
+    @property
+    def flat(self) -> bool:
+        """No slice yet, or expected improvement zero everywhere on it: the panel shrinks to a note."""
+        return self._slice is None or max(row.acq for row in self._slice.rows) <= 0.0
 
     def set_slice(self, sliced: science.CaseSlice | None) -> None:
         self._slice = sliced
+        height = self._NOTE_HEIGHT if self.flat else self._PLOT_HEIGHT
+        self.setMinimumHeight(height)
+        self.setMaximumHeight(height if self.flat else 16_777_215)  # QWIDGETSIZE_MAX
         self.invalidate()
 
     def paint_static(self, p: QPainter) -> None:
@@ -243,16 +254,18 @@ class AcquisitionChart(_CachedChart):
         title = (f"Acquisition — expected improvement to minimise ({self._slice.model_label})"
                  if self._slice else "Acquisition — expected improvement")
         p.drawText(QRectF(8, 2, self.width() - 16, 16), Qt.AlignLeft | Qt.AlignVCenter, title)
-        if self._slice is None:
-            self._empty(p, "Replay a case first")
+        if self.flat:
+            p.setFont(_font(9))
+            p.setPen(QColor(INK_MUTED))
+            note = ("Replay a case first" if self._slice is None else
+                    "Flat: the fitted model sees nothing worth asking about on this slice (EI = 0 everywhere)")
+            p.drawText(QRectF(8, 20, self.width() - 16, 18), Qt.AlignLeft | Qt.AlignVCenter, note)
             return
         sliced = self._slice
         scale = sliced.si_scale or 1.0
         xs = [row.x_si / scale for row in sliced.rows]
         acq = [row.acq for row in sliced.rows]
         hi_y = max(acq)
-        if hi_y <= 0.0:
-            self._empty(p, "The fitted model sees nothing worth asking about on this slice (EI = 0 everywhere)")
         p.setPen(QPen(QColor(HAIRLINE), 1))
         p.setBrush(Qt.NoBrush)
         p.drawRect(rect)
@@ -264,23 +277,22 @@ class AcquisitionChart(_CachedChart):
         def py(v: float) -> float:
             return rect.bottom() - rect.height() * v / (hi_y or 1.0)
 
-        if hi_y > 0.0:
-            area = QPainterPath()
-            area.moveTo(px(xs[0]), py(0.0))
-            for x, v in zip(xs, acq):
-                area.lineTo(px(x), py(v))
-            area.lineTo(px(xs[-1]), py(0.0))
-            area.closeSubpath()
-            p.setPen(Qt.NoPen)
-            p.setBrush(QBrush(_tint(_ACQ, 50)))
-            p.drawPath(area)
-            p.setPen(QPen(QColor(_ACQ), 1.6))
-            p.setBrush(Qt.NoBrush)
-            p.drawPolyline(QPolygonF([QPointF(px(x), py(v)) for x, v in zip(xs, acq)]))
-            p.setFont(_font(8.5))
-            p.setPen(QColor(INK_MUTED))
-            p.drawText(QRectF(0, py(hi_y) - 8, self.MARGINS[0] - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
-                       f"{hi_y:.3g}")
+        area = QPainterPath()
+        area.moveTo(px(xs[0]), py(0.0))
+        for x, v in zip(xs, acq):
+            area.lineTo(px(x), py(v))
+        area.lineTo(px(xs[-1]), py(0.0))
+        area.closeSubpath()
+        p.setPen(Qt.NoPen)
+        p.setBrush(QBrush(_tint(_ACQ, 50)))
+        p.drawPath(area)
+        p.setPen(QPen(QColor(_ACQ), 1.6))
+        p.setBrush(Qt.NoBrush)
+        p.drawPolyline(QPolygonF([QPointF(px(x), py(v)) for x, v in zip(xs, acq)]))
+        p.setFont(_font(8.5))
+        p.setPen(QColor(INK_MUTED))
+        p.drawText(QRectF(0, py(hi_y) - 8, self.MARGINS[0] - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
+                   f"{hi_y:.3g}")
         for xv in nice_ticks(lo_x, hi_x, 5):
             p.setPen(QColor(INK_MUTED))
             p.drawText(QRectF(px(xv) - 34, rect.bottom() + 4, 68, 14), Qt.AlignCenter, f"{xv:.4g}")
@@ -324,18 +336,18 @@ class SciencePanel(QWidget):
         outer.setSpacing(8)
 
         bar = QHBoxLayout()
-        bar.addWidget(QLabel("Case"))
+        bar.addWidget(_caption("Case"))
         self.case_combo = QComboBox()
         self.case_combo.addItems([f"{r.model_id} — {r.title}" for r in self._records])
         self.case_combo.setToolTip("One of the four E15-01 starter cases")
         self.case_combo.currentIndexChanged.connect(self._on_case)
         bar.addWidget(self.case_combo, 1)
-        bar.addWidget(QLabel("Input"))
+        bar.addWidget(_caption("Input"))
         self.input_combo = QComboBox()
         self.input_combo.setToolTip("The input swept in the slice (the others are held at the window centre)")
         self.input_combo.currentIndexChanged.connect(self._on_slice_choice)
         bar.addWidget(self.input_combo)
-        bar.addWidget(QLabel("Model"))
+        bar.addWidget(_caption("Model"))
         self.model_combo = QComboBox()
         self.model_combo.setToolTip("The recorded model refitted for the slice's prediction and acquisition")
         self.model_combo.currentIndexChanged.connect(self._on_slice_choice)
@@ -353,11 +365,16 @@ class SciencePanel(QWidget):
         self.meters = {name: MetricRow(name) for name in
                        ("Fidelity", "Output", "Seed", "Points", "Folds", "Train / Test", "Evals spent",
                         "Replay wall")}
-        meters = QHBoxLayout()
-        for meter in self.meters.values():
-            meters.addWidget(meter)
+        meters = QGridLayout()  # two rows of four, each label beside its value; spare width goes right
+        meters.setHorizontalSpacing(32)
+        meters.setVerticalSpacing(4)
+        for i, meter in enumerate(self.meters.values()):
+            meter.setMinimumWidth(180)
+            meters.addWidget(meter, i // 4, i % 4)
+        meters.setColumnStretch(4, 1)
         outer.addLayout(meters)
-        self.digest_label = _muted("")
+        self.digest_label = ElidedLabel()  # one line: both digests and a count; the differences on hover
+        self.digest_label.setStyleSheet(f"color: {INK_MUTED};")
         outer.addWidget(self.digest_label)
 
         self.chart = ScienceChart()
@@ -366,12 +383,12 @@ class SciencePanel(QWidget):
         outer.addWidget(self.acq_chart, 2)
 
         outer.addWidget(_header("Scorecard — from the record: cross-validation and held-out test (E15-03)"))
-        self.score_table = _table(("model", "CV RMSE", "CV R²", "test RMSE", "test R²", "cov. 95% (test)",
-                                   "z std (test)", "fit (s)"), 130)
+        self.score_table = data_table(("model", "CV RMSE", "CV R²", "test RMSE", "test R²", "cov. 95% (test)",
+                                       "z std (test)", "fit (s)"))
         outer.addWidget(self.score_table)
         outer.addWidget(_header("Against the independent reference — surrogate and simulator named apart"))
-        self.reference_table = _table(("model", "surrogate mean", "surrogate σ", "simulator", "reference",
-                                       "surrogate − reference", "tolerance", "within"), 130)
+        self.reference_table = data_table(("model", "surrogate mean", "surrogate σ", "simulator", "reference",
+                                           "surrogate − reference", "tolerance", "within"))
         outer.addWidget(self.reference_table)
         outer.addWidget(_muted(
             "Tables show the committed experiment record as stored. Points, the solid truth curve and the "
@@ -412,7 +429,7 @@ class SciencePanel(QWidget):
         self._fill_tables(record)
         self._fill_meters(record)
         self.badge.set_state("idle", "not replayed")
-        self.digest_label.setText("")
+        self._show_digest("")
         if not self._auto:  # before the first show, showEvent starts it: a hidden tab spends nothing
             self._start_replay()
 
@@ -446,10 +463,17 @@ class SciencePanel(QWidget):
         self._replayed = replayed
         self.badge.set_state("verified" if replayed.matches_record else "warning",
                              "reproduced record" if replayed.matches_record else "record differs")
-        self.digest_label.setText(
-            f"record {replayed.record_digest[:22]}… · replay {replayed.digest[:22]}…"
-            + ("" if replayed.matches_record else " · first differences: "
-               + "; ".join(replayed.mismatch_paths[:3])))
+        digests = f"record {replayed.record_digest[:22]}… · replay {replayed.digest[:22]}…"
+        if replayed.matches_record:
+            self._show_digest(f"{digests} · identical",
+                              f"record {replayed.record_digest}\nreplay {replayed.digest}")
+        else:
+            paths = replayed.mismatch_paths
+            first = paths[0].split(": record ")[0] if paths else "—"
+            shown = list(paths[:12]) + ([f"… and {len(paths) - 12} more"] if len(paths) > 12 else [])
+            self._show_digest(f"{digests} · {len(paths)} difference{'s' * (len(paths) != 1)}, first {first}"
+                              " (hover for the values)",
+                              f"record {replayed.record_digest}\nreplay {replayed.digest}\n\n" + "\n".join(shown))
         self.meters["Train / Test"].set_value(f"{replayed.train_count} / {replayed.test_count}")
         self.meters["Replay wall"].set_value(f"{replayed.wall_time_s:.2f}", "s")
         self._show_slice()
@@ -459,7 +483,7 @@ class SciencePanel(QWidget):
         self.replay_button.setEnabled(True)
         self.case_combo.setEnabled(True)
         self.badge.set_state("failed", "replay failed")
-        self.digest_label.setText(message)
+        self._show_digest(message.splitlines()[0] if message else "", message)
 
     def _show_slice(self) -> None:
         if self._replayed is None:
@@ -470,6 +494,10 @@ class SciencePanel(QWidget):
         self.acq_chart.set_slice(sliced)
 
     # --------------------------------------------------------------------------------------------- fills
+    def _show_digest(self, line: str, detail: str = "") -> None:
+        self.digest_label.setText(line)
+        self.digest_label.setToolTip(detail)
+
     def _fill_meters(self, record: science.CaseRecord) -> None:
         params, source = record.params, record.source
         self.meters["Fidelity"].set_value(record.fidelity)
@@ -482,27 +510,20 @@ class SciencePanel(QWidget):
         self.meters["Replay wall"].set_value("—")
 
     def _fill_tables(self, record: science.CaseRecord) -> None:
-        rows = record.scorecard()
-        self.score_table.setRowCount(len(rows))
-        for i, row in enumerate(rows):
-            if row.failure is not None:
-                texts = [row.model, f"fit failed: {row.failure}"] + ["—"] * 6
-            else:
-                texts = [row.model, _fmt(row.cv_rmse), _fmt(row.cv_r2), _fmt(row.test_rmse), _fmt(row.test_r2),
-                         _fmt(row.coverage_95), _fmt(row.z_std), _fmt(row.fit_seconds)]
-            for column, text in enumerate(texts):
-                self.score_table.setItem(i, column, QTableWidgetItem(text))
+        fill_table(self.score_table, [
+            [row.model, f"fit failed: {row.failure}"] + ["—"] * 6 if row.failure is not None else
+            [row.model, _fmt(row.cv_rmse), _fmt(row.cv_r2), _fmt(row.test_rmse), _fmt(row.test_r2),
+             _fmt(row.coverage_95), _fmt(row.z_std), _fmt(row.fit_seconds)]
+            for row in record.scorecard()])
         refs = record.reference_rows()
-        self.reference_table.setRowCount(len(refs))
+        fill_table(self.reference_table, [
+            [row.model, "not comparable"] + ["—"] * 6 if row.reference is None else
+            [row.model, _fmt(row.surrogate_mean), _fmt(row.surrogate_std), _fmt(row.simulator),
+             _fmt(row.reference), _fmt(row.difference), _fmt(row.tolerance),
+             "—" if row.passed is None else ("yes" if row.passed else "no")]
+            for row in refs])
         for i, row in enumerate(refs):
-            if row.reference is None:
-                texts = [row.model, "not comparable"] + ["—"] * 6
-            else:
-                texts = [row.model, _fmt(row.surrogate_mean), _fmt(row.surrogate_std), _fmt(row.simulator),
-                         _fmt(row.reference), _fmt(row.difference), _fmt(row.tolerance),
-                         "—" if row.passed is None else ("yes" if row.passed else "no")]
-            for column, text in enumerate(texts):
-                item = QTableWidgetItem(text)
-                if column == 7 and row.passed is not None:
-                    item.setForeground(QColor(SUCCESS if row.passed else WARNING))
-                self.reference_table.setItem(i, column, item)
+            if row.reference is not None and row.passed is not None:
+                self.reference_table.item(i, 7).setForeground(QColor(SUCCESS if row.passed else WARNING))
+        _fit_rows(self.score_table)
+        _fit_rows(self.reference_table)

@@ -158,6 +158,7 @@ def test_widget_replays_its_case_and_shows_surrogate_apart_from_truth(local_reco
 
     panel = SciencePanel(local_record)
     assert panel._thread is None  # a panel nobody has seen spends nothing
+    assert panel.acq_chart.maximumHeight() < 60  # no slice yet: a one-line note, not a plot-sized void
     panel.show()  # showing it fires the first case's replay, like opening the tab does
     record = local_records[0]
     assert [panel.score_table.item(i, 0).text() for i in range(5)] == [r.model for r in record.scorecard()]
@@ -178,4 +179,15 @@ def test_widget_replays_its_case_and_shows_surrogate_apart_from_truth(local_reco
     panel.input_combo.setCurrentIndex(1 % panel.input_combo.count())
     app.processEvents()
     assert panel.acq_chart._slice.input == panel.input_combo.currentText()
+    # a replay that differs: one line with both digests, the count and the first field; every value on hover
+    import dataclasses
+
+    differs = dataclasses.replace(panel._replayed, matches_record=False,
+                                  mismatch_paths=("a.b: record 1, replay 2", "c: record 3, replay 4"))
+    panel._on_replayed((panel.record, differs))
+    line = panel.digest_label.text()
+    assert "\n" not in line and "record sha256:" in line and "2 differences, first a.b" in line
+    assert "a.b: record 1, replay 2" in panel.digest_label.toolTip()
+    assert "c: record 3, replay 4" in panel.digest_label.toolTip()
+    assert panel.badge._label.text() == "RECORD DIFFERS"
     panel.shutdown()
