@@ -454,6 +454,8 @@ per t whose price runs from 2.5 to 4.5, and a contract supplier quoted at 3.2
 whose price runs from 2.8 to 3.6. On the quotes the deterministic plan buys 6 t
 spot and 4 t on contract. Under **Expectation** or **Worst case** the robust
 plan buys 2 t spot and 8 t on contract, with a lower mean cost and a lower 95%
-CVaR on the shared validation samples. Each run takes about a second. The page
+CVaR on the shared validation samples. Each run takes about a second. Validation
+samples, solver budget, seed and the experiment folder sit under **Show
+advanced**. The page
 cannot run Mean-variance (it sends no risk aversion), CVaR, chance constraints
 or DRO on it yet.

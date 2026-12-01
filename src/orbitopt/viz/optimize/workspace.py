@@ -55,7 +55,7 @@ from orbitopt.viz.optimize.views import (OUTCOME_BADGE, RUN_STATUS_BADGE, RUN_ST
                                          final_claim, problem_html, report_document, report_html)
 from orbitopt.viz.theme import (BG_VOID, DANGER, HAIRLINE, INFO, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL,
                                 SUCCESS, WARNING, WORKSPACE_QSS)
-from orbitopt.viz.ui_kit import MetricRow, StatusBadge
+from orbitopt.viz.ui_kit import MetricRow, StatusBadge, mark_next_step
 
 __all__ = ["ConvergenceChart", "OptimizationWorkspace"]
 
@@ -771,8 +771,16 @@ class OptimizationWorkspace(QWidget):
             self._render_problem()
             self._render_ir()
             self._render_run()
+            self._render_next_step()
         finally:
             self._filling = False
+
+    def _render_next_step(self) -> None:
+        """One primary button: the step that moves this problem forward (answer, run, confirm, compile)."""
+        s = self.session
+        steps = ((self.answer_button, s.phase is Phase.CLARIFYING), (self.run_button, s.can(Action.RUN)),
+                 (self.confirm_button, s.can(Action.CONFIRM)), (self.compile_button, s.can(Action.COMPILE)))
+        mark_next_step([b for b, _ in steps], next((b for b, ready in steps if ready), None))
 
     def _render_header(self) -> None:
         s = self.session
@@ -831,7 +839,8 @@ class OptimizationWorkspace(QWidget):
         if s.phase is Phase.REPLAY and s.replay_result is not None:
             return "Showing the problem the replayed run solved. Edit it to start a new experiment from it."
         if cv is None:
-            return "Not compiled yet." if s.draft is None else "Written by hand: no compiler involved."
+            return ("Not compiled yet. Pick an example above or describe your problem, then Compile."
+                    if s.draft is None else "Written by hand: no compiler involved.")
         title = {"compile": ("Accepted", SUCCESS), "needs_clarification": ("Needs clarification", WARNING),
                  "unsupported": ("Unsupported", DANGER), "rejected_unauthorized_change":
                  ("Rejected: unauthorised change to a locked item", DANGER), "compile_failed":

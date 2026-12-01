@@ -353,6 +353,7 @@ class SciencePanel(QWidget):
         self.model_combo.currentIndexChanged.connect(self._on_slice_choice)
         bar.addWidget(self.model_combo)
         self.replay_button = QPushButton("Replay")
+        self.replay_button.setObjectName("primaryAction")   # the page's one action
         self.replay_button.setToolTip("Re-run the recorded study with its recorded parameters and seed, and "
                                       "compare every reproduced number against the record")
         self.replay_button.clicked.connect(self._start_replay)

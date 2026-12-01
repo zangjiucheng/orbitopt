@@ -177,3 +177,17 @@ def fill_table(table: QTableWidget, rows: list[list[str]]) -> None:
         if header is not None:
             numeric = bool(rows) and c < len(rows[0]) and _is_number(rows[0][c])
             header.setTextAlignment((Qt.AlignRight if numeric else Qt.AlignLeft) | Qt.AlignVCenter)
+
+
+def mark_next_step(buttons, current) -> None:
+    """Give ``current`` (one of ``buttons``, or ``None``) the page's single primary style.
+
+    The style is the ``primaryAction`` object name (``theme.WORKSPACE_QSS``);
+    moving it re-polishes only the buttons whose name changed.
+    """
+    for button in buttons:
+        name = "primaryAction" if button is current else ""
+        if button.objectName() != name:
+            button.setObjectName(name)
+            button.style().unpolish(button)
+            button.style().polish(button)

@@ -69,8 +69,16 @@ def test_before_a_problem_the_page_shows_defaults_a_disabled_run_and_an_empty_st
     # the page is dark: no light form, table or tab strip on the black app
     assert _light_fraction(ws) < 0.03
 
+    # the first step is the one primary button; the knobs a first run leaves alone are folded away
+    assert ws.example_button.objectName() == "primaryAction" and ws.run_button.objectName() != "primaryAction"
+    assert not ws.samples.isVisible() and not ws.seed.isVisible() and not ws.folder_label.isVisible()
+    ws.advanced_button.click()
+    assert ws.samples.isVisible() and ws.budget.isVisible() and ws.folder_label.isVisible()
+    assert not ws.alpha.isEnabled()                       # the level only reaches CVaR
+
     ws.set_problem(LOSS_DOC)
     assert ws.run_button.isEnabled() and ws.parameters.rowCount() == 2
+    assert ws.run_button.objectName() == "primaryAction" and ws.example_button.objectName() != "primaryAction"
 
 
 def test_run_replay_and_panels_smoke(workspace, qapp):

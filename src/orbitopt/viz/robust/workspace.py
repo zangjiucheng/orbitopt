@@ -48,7 +48,7 @@ from PySide6.QtWidgets import (
 from orbitopt.viz.charts import _CachedChart, _font, nice_ticks
 from orbitopt.viz.theme import (BG_VOID, HAIRLINE, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL, PANEL_RAISED,
                                 WORKSPACE_QSS)
-from orbitopt.viz.ui_kit import ElidedLabel, data_table, fill_table
+from orbitopt.viz.ui_kit import ElidedLabel, data_table, fill_table, mark_next_step
 
 _DET = QColor(INK_MUTED)
 _ROB = QColor(INK_PRIMARY)
@@ -61,7 +61,8 @@ EXAMPLE = "two-supplier-sourcing.json"
 """The bundled example in ``orbitopt/data/robust``: a wrapped uncertain IR 1.0 document."""
 _NO_PROBLEM = "No problem loaded. Load the example, or a problem document of your own, to set up and run the pair."
 _NO_HISTORY = ("No experiments in this folder yet.\n\n"
-               "Load a problem and run the pair, or import a sealed experiment.")
+               "Click Load example on the left, then Run the pair.\n"
+               "Or load a problem of your own, or import a sealed experiment.")
 _NO_SELECTION = "Select an experiment above to see its distributions, Pareto pair, worst cases and verification."
 
 
@@ -268,14 +269,13 @@ class RobustWorkspace(QWidget):
         splitter.setSizes([400, 900])
 
     def _build_config(self) -> QWidget:
+        """Top to bottom in the order a first run takes: the problem, what is uncertain, the risk, Run.
+        The knobs a first run leaves alone (samples, budget, seed, folder) fold away under Advanced."""
         column = QWidget()
         column.setObjectName("robustColumn")
         col = QVBoxLayout(column)
         col.setContentsMargins(12, 4, 12, 12)
         col.setSpacing(8)
-        col.addWidget(_header("Experiment folder"))
-        col.addWidget(self._folder_row())
-
         col.addWidget(_header("Problem"))
         problem_row = QHBoxLayout()
         self.example_button = QPushButton("Load example")
@@ -312,8 +312,9 @@ class RobustWorkspace(QWidget):
         col.addLayout(form)
         form.addRow(_header("Risk"))
         self.criterion = QComboBox()
-        for key in _criteria_keys():
-            self.criterion.addItem(_criteria_keys()[key]["label"], key)
+        for key, info in _criteria_keys().items():   # a criterion no merged solver scores says so up front
+            self.criterion.addItem(info["label"] + ("" if info["status"] == "available" else
+                                                    f" ({info['status']})"), key)
         self.criterion.currentIndexChanged.connect(self._on_criterion)
         form.addRow("Criterion", self.criterion)
         self.alpha = QDoubleSpinBox()
@@ -324,6 +325,17 @@ class RobustWorkspace(QWidget):
         form.addRow(_header("Run"))
         self.name = QLineEdit("robust experiment")
         form.addRow("Name", self.name)
+        self.run_button = QPushButton("Run the pair")
+        self.run_button.clicked.connect(self._run)
+        form.addRow(self.run_button)
+        self.status = QLabel("")
+        self.status.setWordWrap(True)
+        self.status.setStyleSheet(f"color: {INK_SECONDARY}")
+        form.addRow(self.status)
+        self.advanced_button = QPushButton("Show advanced")
+        self.advanced_button.setCheckable(True)
+        self.advanced_button.setToolTip("Validation samples, solver budget, seed and the experiment folder")
+        form.addRow(self.advanced_button, QWidget())   # label column: the button keeps its own width
         self.samples = QSpinBox()
         self.samples.setRange(32, 8192)
         self.samples.setValue(384)
@@ -335,14 +347,18 @@ class RobustWorkspace(QWidget):
         self.seed = QSpinBox()
         self.seed.setRange(0, 999999)
         form.addRow("Seed", self.seed)
-        self.run_button = QPushButton("Run the pair")
-        self.run_button.setObjectName("primaryAction")
-        self.run_button.clicked.connect(self._run)
-        col.addWidget(self.run_button)
-        self.status = QLabel("")
-        self.status.setWordWrap(True)
-        self.status.setStyleSheet(f"color: {INK_SECONDARY}")
-        col.addWidget(self.status)
+        folder = self._folder_row()
+        form.addRow("Experiment folder", folder)
+        advanced = (self.samples, self.budget, self.seed, folder)
+
+        def show_advanced(on: bool) -> None:
+            self.advanced_button.setText("Hide advanced" if on else "Show advanced")
+            for widget in advanced:
+                form.setRowVisible(widget, on)
+
+        self.advanced_button.toggled.connect(show_advanced)
+        show_advanced(False)
+        self._on_criterion(0)
         col.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -440,6 +456,7 @@ class RobustWorkspace(QWidget):
         has_view = self._view is not None
         self.run_button.setEnabled(has_problem and not busy)
         self.run_button.setToolTip("" if has_problem else _NO_PROBLEM)
+        mark_next_step((self.example_button, self.run_button), self.run_button if has_problem else self.example_button)
         self.parameters.setEnabled(has_problem)
         for button in (self.replay_button, self.export_button):
             button.setEnabled(has_view and not busy)
@@ -494,7 +511,7 @@ class RobustWorkspace(QWidget):
         self._problem_doc = problem
         title = problem.get("title") or fallback_label
         description = problem.get("description", "")
-        self.problem_label.setText(f"<b>{html.escape(title)}</b>"
+        self.problem_label.setText(f"<b style='color:{INK_PRIMARY}'>{html.escape(title)}</b>"
                                    + (f"<br>{html.escape(description)}" if description else ""))
         laws = {p["name"]: p.get("distribution") or {} for p in uncertainty.get("parameters", [])} \
             if uncertainty else None
@@ -528,8 +545,10 @@ class RobustWorkspace(QWidget):
     def _on_criterion(self, _index: int) -> None:
         from orbitopt.viz.robust.config import RISK_CRITERIA
 
-        status = RISK_CRITERIA[self.criterion.currentData()]["status"]
+        key = self.criterion.currentData()
+        status = RISK_CRITERIA[key]["status"]
         self.criterion.setToolTip("" if status == "available" else status)
+        self.alpha.setEnabled(key == "cvar")   # the level lands on CVaR only (config.uncertainty_section)
 
     def _spec(self) -> dict[str, Any]:
         uncertain = []

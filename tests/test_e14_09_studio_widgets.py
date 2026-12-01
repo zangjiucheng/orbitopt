@@ -116,6 +116,20 @@ def test_settings_open_from_the_connection_strip_not_a_tab(workspace):
     assert not ws.settings_button.isEnabled()
 
 
+@pytest.mark.parametrize("name, primary", [("idle", "Compile"), ("clarification", "Answer and compile"),
+                                           ("editing-error", "Recompile (revision)"),
+                                           ("finished-verified", "Run")])
+def test_one_primary_button_marks_the_next_step(workspace, name, primary):
+    """The Experiment page styles exactly one button as primary: the step that moves the problem on."""
+    from PySide6.QtWidgets import QPushButton
+
+    app, ws = workspace
+    CAPTURE["STATES"][name][0](app, ws)
+    app.processEvents()
+    marked = [b.text() for b in ws.pages.widget(0).findChildren(QPushButton) if b.objectName() == "primaryAction"]
+    assert marked == [primary]
+
+
 def test_model_settings_validate_and_restore_without_storing_credentials(workspace, tmp_path):
     app, ws = workspace
     ws.settings_button.click()
