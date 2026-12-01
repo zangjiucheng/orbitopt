@@ -64,14 +64,15 @@ from typing import Any, Callable, Mapping, Sequence
 
 from ..classify import Form, ProblemStructure, classify
 from ..errors import InvalidProblemError
-from ..expressions import Expression, ExpressionError, EvaluationError, ToolCall
-from ..problem import Budget, OptimizationProblem, Parameter
+from ..expressions import EvaluationError
+from ..problem import Budget, OptimizationProblem
 from ..result import Evidence, Termination
 from ..uncertainty import (Operator, UncertainProblem, UncertaintyCapability, UncertaintyClass,
                            classify_uncertainty, validate_uncertain_problem)
 from .base import (BudgetExhausted, OptionSpec, Point, SolverCapability, Space, band_fraction, backend_missing,
                    require_valid_options, require_valid)
 from .scipy_solvers import DEFAULT_SLSQP_FTOL
+from .stochastic import EvaluationCounter, UncertaintySampler, operators_by_name, reads_uncertainty, spread
 
 DEFAULT_SAMPLES = 64
 DEFAULT_VALIDATION_SAMPLES = 256
@@ -164,25 +165,6 @@ class SaaResult:
     rounds: tuple[SaaRound, ...] = ()
 
 
-class _Counter:
-    """The evaluation budget of one SAA run, counted in problem evaluations."""
-
-    def __init__(self, budget: Budget, started: float):
-        self.count = 0
-        self.failures = 0
-        self.last_failure = ""
-        self.max_evaluations = budget.max_evaluations
-        self.deadline = None if budget.max_wall_s is None else started + budget.max_wall_s
-
-    def spend(self, n: int) -> None:
-        if self.max_evaluations is not None and self.count + n > self.max_evaluations:
-            raise BudgetExhausted(Termination.MAX_EVALUATIONS,
-                                  f"evaluation budget of {self.max_evaluations} exhausted")
-        if self.deadline is not None and time.perf_counter() >= self.deadline:
-            raise BudgetExhausted(Termination.TIMEOUT, "wall-clock budget exhausted")
-        self.count += n
-
-
 class _FitFailure(Exception):
     """Raised out of a backend's objective when a sampled evaluation is undefined at that point."""
 
@@ -212,100 +194,6 @@ class _Plan:
         return min(self.growth * n, self.max_samples)
 
 
-class _Sampler:
-    """The uncertain axes of one problem, sampled through the E16-02 kernel.
-
-    Every axis becomes a kernel random variable stated in the unit the embedded
-    problem's parameter declares, over the law the uncertainty section gives it,
-    so the inverse CDFs, the support windows and the column layout stay the
-    registry's. The one IR law kind the kernel has no class for, ``exponential``,
-    is inverted here from the same uniforms.
-    """
-
-    def __init__(self, wrapper: UncertainProblem, inner: OptimizationProblem):
-        from orbitopt.uncertainty import (Empirical, LogNormal, Normal, RandomVariable, TruncatedNormal,
-                                          UncertaintyError, UncertaintyRegistry, Uniform)
-
-        self.names = list(wrapper.xi_names)
-        parameters = {p.name: p for p in inner.parameters}
-        registry, self.exponential = UncertaintyRegistry(), {}
-        for item in wrapper.uncertainty.parameters:
-            parameter = parameters.get(item.name)
-            if parameter is None:
-                raise UncertaintyError(f"uncertain parameter {item.name!r} is not a parameter of the problem")
-            if item.distribution is None:
-                raise UncertaintyError(f"uncertain parameter {item.name!r} carries no law to sample")
-            law = item.distribution
-            if law.kind == "exponential":
-                self.exponential[item.name] = float(law.rate)
-                continue
-            build = {"uniform": lambda: Uniform(lower=law.lower, upper=law.upper),
-                     "normal": lambda: Normal(mu=law.mean, sigma=law.sd),
-                     "truncated-normal": lambda: TruncatedNormal(mu=law.mean, sigma=law.sd, lower=law.lower,
-                                                                 upper=law.upper),
-                     "lognormal": lambda: LogNormal(mu=math.log(law.median), sigma=law.sigma_log),
-                     "empirical": lambda: Empirical(values=law.samples, weights=law.weights)}.get(law.kind)
-            if build is None:
-                raise UncertaintyError(f"law kind {law.kind!r} is not one SAA can sample")
-            registry.register_variable(RandomVariable(name=item.name, unit=parameter.unit, distribution=build()))
-        self.registry = registry
-        self.dims = len(self.names)
-
-    def cube(self, seed: int, n: int, method: str, antithetic: bool) -> Any:
-        """``n`` rows of the unit cube for this problem's axes, mirrored in pairs when asked."""
-        from orbitopt.uncertainty import unit_cube
-
-        u = unit_cube(int(n), self.dims, int(seed), method)
-        if antithetic:
-            u = u.copy()
-            u[1::2] = 1.0 - u[1::2]
-        return u
-
-    def values(self, u: Any) -> Any:
-        """Declared-unit xi rows for a cube block, in :attr:`names` order."""
-        import numpy as np
-
-        if not self.exponential:
-            return self.registry.sample_uniforms(self.names, u)
-        columns = []
-        for i, name in enumerate(self.names):
-            rate = self.exponential.get(name)
-            columns.append(-np.log1p(-u[:, i]) / rate if rate is not None
-                           else self.registry.sample_uniforms([name], u[:, i:i + 1])[:, 0])
-        return np.column_stack(columns)
-
-    def variants(self, inner: OptimizationProblem, u: Any) -> tuple[OptimizationProblem, ...]:
-        """One copy of ``inner`` per drawn xi, with that draw in its parameter: what one evaluation reads."""
-        return tuple(replace(inner, parameters=_with_values(inner.parameters, self.names, row))
-                     for row in self.values(u))
-
-    def validate(self, inner: OptimizationProblem, x: Mapping[str, float], seed: int, n: int,
-                 confidence: float, tools: Mapping[str, Callable[..., Any]] | None,
-                 counter: _Counter) -> tuple[float, Any] | None:
-        """The point's expected objective on ``n`` independent rows, and its interval; ``None`` if all failed.
-
-        The plain Monte Carlo rows are drawn from their own stream, never
-        reused by the fit, so this is an unbiased estimate of the quantity the
-        optimisation was after.
-        """
-        from scipy.stats import t
-
-        values, failed = [], 0
-        for variant in self.variants(inner, self.cube(seed, n, VALIDATION_METHOD, False)):
-            counter.spend(1)
-            try:
-                ev = variant.evaluate(x, tools)
-            except EvaluationError:
-                failed += 1
-                continue
-            values.append(float(ev.objectives[inner.objectives[0].name]))
-        if not values:
-            return None
-        mean, sd = _spread(values)
-        margin = 0.0 if len(values) < 2 else float(t.ppf((1.0 + confidence) / 2.0, len(values) - 1)) * sd \
-            / math.sqrt(len(values))
-        counter.failures += failed
-        return mean, (mean - margin, mean + margin)
 
 
 class _Fit:
@@ -321,7 +209,7 @@ class _Fit:
 
     def __init__(self, inner: OptimizationProblem, space: Space, variants: tuple[OptimizationProblem, ...],
                  operators: Mapping[str, Operator], tools: Mapping[str, Callable[..., Any]] | None,
-                 counter: _Counter):
+                 counter: EvaluationCounter):
         self.inner, self.space, self.tools, self.counter = inner, space, tools, counter
         self.variants = variants
         self.n = len(variants)
@@ -458,10 +346,10 @@ class SaaSolver:
         except ValueError as exc:
             raise ValueError(f"{capability.solver_id}: {exc}") from None
         space = Space.of(inner)
-        operators = _operators_by_name(wrapper)
-        counter = _Counter(budget, started)
+        operators = operators_by_name(wrapper)
+        counter = EvaluationCounter(budget, started)
         try:
-            sampler = _Sampler(wrapper, inner)
+            sampler = UncertaintySampler(wrapper, inner, label="SAA")
         except Exception as exc:  # noqa: BLE001 - a law this solver cannot sample is an honest ERROR result
             return _refused(inner, capability, structure, budget, seed, options, started,
                             f"{type(exc).__name__}: {exc}")
@@ -505,7 +393,7 @@ class SaaSolver:
         objective = wrapper.problem.objectives[0]
         operator = scored.get(objective.name) if isinstance(objective.name, str) else None
         if operator not in ("expectation", "mean_variance"):
-            if operator is None and not (_reads_uncertainty(objective) & set(wrapper.xi_names)):
+            if operator is None and not (reads_uncertainty(objective) & set(wrapper.xi_names)):
                 return None
             return (f"{self.CAPABILITY.solver_id} minimises an expected objective, and {objective.name!r} is scored "
                     f"by {operator or 'nothing'}")
@@ -516,35 +404,14 @@ class SaaSolver:
         return self.UNCERTAINTY.rejection(classify_uncertainty(wrapper))
 
 
-def _reads_uncertainty(item: Any) -> frozenset[str]:
-    """The names an objective or constraint reads, so a missing operator can be judged against them."""
-    expression = getattr(item, "expression", None)
-    sources = list(expression.args.values()) if isinstance(expression, ToolCall) else [expression]
-    found: set[str] = set()
-    for source in sources:
-        try:
-            found |= set(Expression(source).names) if isinstance(source, str) else set(source.names)
-        except (ExpressionError, AttributeError):
-            pass  # the IR validation reports a syntax problem; there is no need to repeat it
-    return frozenset(found)
 
 
-def _with_values(parameters: tuple[Parameter, ...], names: Sequence[str],
-                 row: Sequence[float]) -> tuple[Parameter, ...]:
-    values = dict(zip(names, row))
-    return tuple(replace(p, value=float(values[p.name])) if p.name in values else p for p in parameters)
 
 
-def _operators_by_name(wrapper: UncertainProblem) -> dict[str, Operator]:
-    """The operator scoring each objective or constraint, by the item's name."""
-    model = wrapper.uncertainty
-    out = {o.name: o for o in model.constraint_operators}
-    out.update({o.name: o for o in model.objective_operators})
-    return out
 
 
-def _replicate(inner: OptimizationProblem, space: Space, sampler: _Sampler, operators: Mapping[str, Operator],
-               tools: Mapping[str, Callable[..., Any]] | None, counter: _Counter, plan: _Plan, seed: int, n: int,
+def _replicate(inner: OptimizationProblem, space: Space, sampler: UncertaintySampler, operators: Mapping[str, Operator],
+               tools: Mapping[str, Callable[..., Any]] | None, counter: EvaluationCounter, plan: _Plan, seed: int, n: int,
                x0: Mapping[str, float] | None,
                round_index: int) -> tuple[list[SaaBatch], Termination | None, list[str]]:
     """Every batch of one round at sample size ``n``, the batches that completed, and why the round ended.
@@ -630,12 +497,6 @@ def _mean_variance(values: Sequence[float]) -> tuple[float, float]:
     return mean, math.fsum((v - mean) ** 2 for v in values) / len(values)
 
 
-def _spread(values: Sequence[float]) -> tuple[float, float]:
-    """The mean of ``values`` and their standard deviation over one degree of freedom; 0.0 for one value."""
-    mean = math.fsum(values) / len(values)
-    if len(values) < 2:
-        return mean, 0.0
-    return mean, math.sqrt(math.fsum((v - mean) ** 2 for v in values) / (len(values) - 1))
 
 
 def _t_multiplier(dof: int, level: float) -> float:
@@ -667,8 +528,8 @@ class _Bounds:
 def _bounds_of(batches: Sequence[SaaBatch], level: float) -> _Bounds:
     """In-sample optima give the lower bound, out-of-sample values the upper, each with a Student-t margin."""
     multiplier = _t_multiplier(len(batches) - 1, level)
-    in_mean, in_sd = _spread([b.in_sample_objective for b in batches])
-    out_mean, out_sd = _spread([b.out_of_sample_objective for b in batches])
+    in_mean, in_sd = spread([b.in_sample_objective for b in batches])
+    out_mean, out_sd = spread([b.out_of_sample_objective for b in batches])
     standard_error = math.sqrt(len(batches))
     half_in, half_out = multiplier * in_sd / standard_error, multiplier * out_sd / standard_error
     gap = max(0.0, (out_mean + half_out) - (in_mean - half_in))
