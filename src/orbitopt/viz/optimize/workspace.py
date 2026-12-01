@@ -25,6 +25,7 @@ from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
+    QDialog,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -67,11 +68,12 @@ _CLAIMED_STATUSES = ("verified", "unverified_best")
 """The two end statuses whose badge word is replaced by the verification claim (E14C-04); a run cut
 short (cancelled, budget) keeps the stop word because the stop matters more than any partial claim."""
 _QSS = WORKSPACE_QSS + f"""
-#optimizeWorkspace, #optimizeColumn, #optimizeSettings, #sciencePanel {{ background: {BG_VOID}; }}
+#optimizeWorkspace, #optimizeColumn, #optimizeSettings, #optimizeSettingsDialog, #sciencePanel {{ background: {BG_VOID}; }}
 #optimizeViewport {{ background: {BG_VOID}; }}
 QWidget#mathCard {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
 #optimizePages::pane {{ border: none; border-top: 1px solid {HAIRLINE}; background: {BG_VOID}; }}
-QLabel#optimizeBanner {{ padding: 6px 12px; border-bottom: 1px solid {HAIRLINE}; background: {PANEL}; }}
+#optimizeBannerRow {{ border-bottom: 1px solid {HAIRLINE}; background: {PANEL}; }}
+QLabel#optimizeBanner {{ padding: 6px 12px; background: {PANEL}; }}
 QLabel#optimizeBanner[offline="true"] {{ color: {WARNING}; }}
 QLabel#optimizeBanner[offline="false"] {{ color: {INK_SECONDARY}; }}
 """
@@ -302,11 +304,7 @@ class OptimizationWorkspace(QWidget):
             outer.addWidget(self.hint_label, 1)
             return
         self.session = session or StudioSession()
-        self.banner = QLabel()
-        self.banner.setObjectName("optimizeBanner")
-        self.banner.setTextFormat(Qt.PlainText)
-        self.banner.setWordWrap(True)
-        outer.addWidget(self.banner)
+        outer.addWidget(self._build_banner())
         self.pages = QTabWidget()
         self.pages.setObjectName("optimizePages")
         outer.addWidget(self.pages, 1)
@@ -325,9 +323,9 @@ class OptimizationWorkspace(QWidget):
         splitter.setStretchFactor(1, 1)
         splitter.setStretchFactor(2, 1)
         work.addWidget(splitter, 1)
-        self.settings_page = OptimizationSettings(self.session, settings)
+        self.settings_page = OptimizationSettings(self.session, settings)   # restores the saved connection now
+        self.settings_dialog = self._build_settings_dialog()
         self.pages.addTab(workspace, "Experiment")
-        self.pages.addTab(self._scroll(self.settings_page), "Settings")
         self.pages.addTab(self._science_tab(), "Science")
         self._filling = False
         self.session.subscribe(self.refresh)
@@ -345,6 +343,51 @@ class OptimizationWorkspace(QWidget):
         return area
 
     # ---------------------------------------------------------------------------------------------- layout
+    def _build_banner(self) -> QWidget:
+        """The connection strip: which model and planner the next job uses, and the way to change them."""
+        from orbitopt.viz import icons
+
+        strip = QWidget()
+        strip.setObjectName("optimizeBannerRow")
+        strip.setAttribute(Qt.WA_StyledBackground, True)
+        row = QHBoxLayout(strip)
+        row.setContentsMargins(0, 0, 8, 0)
+        row.setSpacing(8)
+        self.banner = QLabel()
+        self.banner.setObjectName("optimizeBanner")
+        self.banner.setTextFormat(Qt.PlainText)
+        self.banner.setWordWrap(True)
+        row.addWidget(self.banner, 1)
+        self.settings_button = _button("Settings…", "Model provider, model ID, timeout and solver planner")
+        self.settings_button.setIcon(icons.gear_icon())
+        self.settings_button.clicked.connect(self.open_settings)
+        row.addWidget(self.settings_button)
+        return strip
+
+    def _build_settings_dialog(self) -> QDialog:
+        """The settings page in a dialog of its own, built once (it applies the saved connection on start)."""
+        from orbitopt.viz.theme import stylesheet
+
+        dialog = QDialog(self)
+        dialog.setObjectName("optimizeSettingsDialog")
+        dialog.setWindowTitle("Optimize settings")
+        dialog.setModal(True)
+        dialog.setStyleSheet(stylesheet() + _QSS)   # a top-level window does not inherit the app's stylesheet
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(0, 0, 20, 16)
+        layout.addWidget(self.settings_page, 1)
+        close = _button("Close", "Close the settings; applied settings stay applied")
+        close.clicked.connect(dialog.close)
+        layout.addWidget(close, alignment=Qt.AlignRight)
+        dialog.resize(660, 390)
+        return dialog
+
+    def open_settings(self) -> None:
+        """Show the model and planner settings (the gear on the connection strip, or the command palette)."""
+        self.settings_dialog.show()
+        self.settings_dialog.raise_()
+        self.settings_dialog.activateWindow()
+
     def _build_header(self) -> QWidget:
         bar = QWidget()
         row = QHBoxLayout(bar)
@@ -747,7 +790,7 @@ class OptimizationWorkspace(QWidget):
         self.phase_badge.set_state(PHASE_BADGE[s.phase], text)
         self.message_label.setText(_esc(s.error) if s.error else "")
         idle = s.phase not in (Phase.COMPILING, Phase.RUNNING, Phase.REPLAYING)
-        for widget in (self.settings_page, self.open_button, self.reset_button):
+        for widget in (self.settings_page, self.settings_button, self.open_button, self.reset_button):
             widget.setEnabled(idle)
 
     def _render_problem(self) -> None:

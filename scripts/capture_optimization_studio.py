@@ -78,8 +78,7 @@ def idle(app, ws) -> None:
 
 
 def settings(app, ws) -> None:
-    ws.pages.setCurrentIndex(1)
-    ws.resize(960, 430)
+    ws.open_settings()
     ws.settings_page.provider_combo.setCurrentIndex(ws.settings_page.provider_combo.findData("local"))
 
 
@@ -207,7 +206,7 @@ def main(argv=None) -> int:
             driver(app, ws)
             app.processEvents()
             path = args.out / f"optimization-studio-{name}.png"
-            ws.grab().save(str(path))
+            (ws.settings_dialog if ws.settings_dialog.isVisible() else ws).grab().save(str(path))
             print(f"{name:20s} phase={ws.session.phase.value:20s} -> {path}")
             finish(app, ws)
     return 0

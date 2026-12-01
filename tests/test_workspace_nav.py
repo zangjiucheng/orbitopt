@@ -157,6 +157,16 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         qapp.processEvents()
         assert window.center_stack.currentWidget() is window.vehicle_page and not window.left_stack.isHidden()
 
+        # the Optimize settings are a palette destination: the page opens with its settings dialog up
+        window._open_palette()
+        window.palette.query.setText("optimize settings")
+        assert window.palette.results.item(0).text().startswith("SETTINGS")
+        window.palette._activate()
+        qapp.processEvents()
+        assert window.center_stack.currentWidget() is window.optimize_host
+        assert window.optimize_workspace.settings_dialog.isVisible()
+        window.optimize_workspace.settings_dialog.close()
+
         bar.buttons["missions"].click()
         qapp.processEvents()
         assert sidebar.mode == sidebar.MISSIONS and window.center_stack.currentIndex() == 0

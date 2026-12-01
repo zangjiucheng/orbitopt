@@ -38,7 +38,7 @@ def test_the_science_tab_paints_on_the_app_black(workspace):
     from PySide6.QtGui import QColor
 
     app, ws = workspace
-    ws.pages.setCurrentIndex(2)  # showing the tab starts its first replay
+    ws.pages.setCurrentIndex(1)  # the Science tab; showing it starts its first replay
     CAPTURE["pump"](app, lambda: ws.science_page._replayed is not None and ws.science_page._thread is None, 180.0)
     image = ws.grab().toImage()
     values = [QColor(image.pixel(x, y)).lightness()
@@ -101,9 +101,24 @@ def test_a_cancelled_run_replays_equal_from_the_ui(workspace):
     assert ws.session.replay_result.equal and _badge(ws.replay_badge) == "EQUAL"
 
 
+def test_settings_open_from_the_connection_strip_not_a_tab(workspace):
+    """The page tabs are the work (Experiment, Science); the connection settings open in a dialog from the
+    Settings… button on the provider strip, which a running job disables."""
+    app, ws = workspace
+    assert [ws.pages.tabText(i) for i in range(ws.pages.count())] == ["Experiment", "Science"]
+    assert ws.settings_button.isVisible() and not ws.settings_dialog.isVisible()
+    assert ws.settings_button.parentWidget() is ws.banner.parentWidget()
+    ws.settings_button.click()
+    app.processEvents()
+    assert ws.settings_dialog.isVisible() and ws.settings_page.apply_button.isVisible()
+    ws.settings_dialog.close()
+    CAPTURE["running"](app, ws)
+    assert not ws.settings_button.isEnabled()
+
+
 def test_model_settings_validate_and_restore_without_storing_credentials(workspace, tmp_path):
     app, ws = workspace
-    ws.pages.setCurrentIndex(1)
+    ws.settings_button.click()
     page = ws.settings_page
     page.provider_combo.setCurrentIndex(page.provider_combo.findData("openai_compat"))
     page.model.setText("test-model")

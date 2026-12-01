@@ -28,7 +28,9 @@ the install hint and the missing modules. Mission Control imports nothing
 from `orbitopt.agent` until the page first opens, and no LLM SDK is ever
 imported.
 
-Open **Optimize → Settings** to select a provider and a solver planner.
+Click **Settings…** on the connection strip at the top of the Optimize page
+(or search *Optimize settings* with Ctrl/Cmd+K) to select a provider and a
+solver planner.
 **Offline mock** compiles bundled examples or a JSON replies file loaded in
 **Experiment**. **Environment (LLM_*)** uses the same
 [variables as the CLI](providers.md#configuration-from-the-environment).
@@ -41,9 +43,9 @@ connection details and planner locally without saving credentials.
 
 The **Rule-based** planner selects solvers without model calls. Choose
 **LLM** to use the selected provider for that step too. The banner shows
-the active model and planner in both pages.
+the active model and planner above both tabs.
 
-[![The Optimize Settings page with local server fields and the solver planner](../assets/optimization-studio-settings.png)](../assets/optimization-studio-settings.png)
+[![The Optimize settings dialog with local server fields and the solver planner](../assets/optimization-studio-settings.png)](../assets/optimization-studio-settings.png)
 
 ## Replay a science case
 

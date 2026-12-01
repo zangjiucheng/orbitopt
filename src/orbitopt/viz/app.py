@@ -1502,6 +1502,8 @@ class MissionControlWindow(QMainWindow):
                      (VEHICLES, "Vehicles", "vehicle catalog"), (COMPARE, "Compare", "two runs side by side"),
                      (OPTIMIZE, "Optimize", "natural-language optimization"),
                      (ROBUST, "Robust", "uncertainty-aware run pairs"))]
+        items.append(PaletteItem("Settings", "Optimize settings", "model provider, model ID, solver planner",
+                                 self._palette_optimize_settings))
         sb = self.sidebar
         for i in range(sb.mission_list.count()):
             row = sb.mission_list.item(i)
@@ -1515,6 +1517,11 @@ class MissionControlWindow(QMainWindow):
 
     def _open_palette(self) -> None:
         self.palette.open_with(self._palette_items())
+
+    def _palette_optimize_settings(self) -> None:
+        self.workspace_bar.buttons[OPTIMIZE].click()
+        if self.optimize_workspace is not None and self.optimize_workspace.session is not None:
+            self.optimize_workspace.open_settings()
 
     def _palette_mission(self, row: int) -> None:
         self.workspace_bar.buttons[MISSIONS].click()
