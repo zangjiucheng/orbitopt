@@ -53,7 +53,7 @@ def test_workspace_bar_emits_and_mirrors(qapp):
     bar = WorkspaceBar()
     seen = []
     bar.workspace_changed.connect(seen.append)
-    assert [k for k, _l, _t in WORKSPACES] == ["missions", "runs", "vehicles", "compare", "optimize"]
+    assert [k for k, _l, _t in WORKSPACES] == ["missions", "runs", "vehicles", "compare", "optimize", "robust"]
     bar.buttons["missions"].setChecked(True)
     bar.buttons["runs"].click()
     assert seen == ["missions", "runs"] and bar.workspace == "runs"

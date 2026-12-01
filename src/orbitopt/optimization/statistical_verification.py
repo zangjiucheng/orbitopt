@@ -1,0 +1,1067 @@
+"""Independent statistical verification of uncertainty-aware solutions (E16-08).
+
+An E16 solver reports a design and, depending on the solver, its own sample
+statistics, a fitted surrogate, or a dual certificate. None of that is
+evidence: the samples were chosen to fit, the surrogate was tuned where the
+solver looked, and a dual certificate only binds if every premise behind it
+holds. This module audits a solution *independently*: it draws its own seeded
+out-of-sample scenarios from the laws the problem itself declares, scores the
+candidate against the embedded deterministic problem — the reference
+simulator — through ``evaluate`` alone, and searches the declared uncertainty
+sets adversarially for counterexamples. It reads no solver state, no surrogate
+and no internal sample, so a solver cannot pass it by construction.
+
+Three kinds of evidence are kept apart, because they mean different things:
+
+* **Numerical falsification** — a concrete scenario where the solution fails:
+  a drawn or adversarially found ``xi`` that breaks a hard constraint, a
+  recorded worst case the adversary beats, a claimed value the simulator
+  contradicts at a searched point. One counterexample refutes, forever, and
+  the trace carrying it is written into the artifact.
+* **Statistical certificates** — finite-sample bounds from the independent
+  sample: a Clopper-Pearson interval on a violation probability, a Student-t
+  and bootstrap interval on an expected objective, a bootstrap interval on a
+  CVaR or mean-variance plug-in, a Hoeffding interval when a value range is
+  declared. They certify at a stated confidence and sample size and can say
+  ``inconclusive``; they never certify a tail bound for free.
+* **Analytical certificates** — what the solver claims (a duality gap, a KKT
+  system, a dual LP bound). This verifier records them and names them; a
+  sampler can neither confirm nor refute one. Only the guard's deterministic
+  certificates (``optimization.verification.certificates``) check such things.
+
+Verdicts: ``falsified`` (a trace exists), else ``rejected`` (an independent
+bound contradicts a claim or the declared risk level), else ``inconclusive``
+(the sample cannot decide), else ``qualified``; ``not_assessed`` when nothing
+ran. Each check in the report carries the tier and the sample size behind it.
+
+Artifacts follow the Experiment Artifact Standard (E15C-07): strict RFC 8259
+JSON — ``NaN``/``Infinity`` never leave the writer and are refused by the
+reader — an unmeasured statistic is ``null`` paired with a status, and the
+document declares its ``schemaVersion`` and validates against
+``statistical-verification-1.0.json`` before it is written. The writer reuses
+the sealed-run canonicalization (``canonical_json``), so artifact digests are
+byte-stable the same way sealed runs are.
+
+Every random choice comes from ``options.seed``, and the drawn unit cube's
+digest is recorded, so one verification run reproduces exactly and a reader
+can tell whose samples are whose. Sampling uses the E16-02 kernel through the
+same IR-law mapping the SAA solver uses; independence here is statistical —
+its own seed, its own cube, its own stream — not a promise about source code.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Mapping, Sequence
+
+from .errors import InvalidProblemError
+from .expressions import EvaluationError
+from .problem import OptimizationProblem, schema_errors, tolerance_scale
+from .uncertainty import UncertainProblem, UncertaintySet, validate_uncertain_problem
+from .verification.artifact import canonical_json, file_digest
+
+VERIFICATION_SCHEMA_VERSION = "1.0"
+VERIFICATION_SCHEMA = "statistical-verification-1.0.json"
+VERIFICATION_FORMAT = "orbitopt-statistical-verification-1.0"
+
+VERIFICATION_VERDICTS = ("qualified", "falsified", "rejected", "inconclusive", "not_assessed")
+VERIFICATION_TIERS = ("numerical_falsification", "statistical_certificate", "analytical_certificate")
+VERIFICATION_STATUSES = ("ok", "falsified", "rejected", "inconclusive", "not_run", "undefined", "recorded")
+"""Check statuses: the E15C-07 pairings (``ok``/``not_run``/``undefined``) plus the three verdict
+statuses a check can earn and ``recorded`` for an analytical certificate this verifier stores but
+cannot test."""
+
+DEFAULT_SAMPLES = 512
+DEFAULT_BOOTSTRAP_REPLICATES = 2000
+DEFAULT_CONFIDENCE = 0.95
+DEFAULT_TRACES_MAX = 8
+DEFAULT_ADVERSARIAL_SAMPLES = 32
+DEFAULT_CVAR_ALPHA = 0.95
+
+
+def _number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def _strict(value: Any) -> Any:
+    """A JSON-safe copy: a non-finite float becomes ``None``, a tuple becomes a list."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, Mapping):
+        return {str(k): _strict(v) for k, v in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_strict(v) for v in value]
+    return value
+
+
+@dataclass(frozen=True)
+class StatisticalOptions:
+    """What one independent audit spends and how it reads the evidence.
+
+    ``method`` is an E16-02 cube method; plain Monte Carlo keeps the sample
+    iid, which is the assumption every bound here states. ``value_range`` is a
+    declared almost-sure bound on the objective's minimisation value: with it
+    the mean's Hoeffding interval is valid, without it that field is
+    ``null``/``undefined``. ``cvar_alpha`` asks for a CVaR certificate even
+    when the problem scores its objective another way.
+    """
+
+    n_samples: int = DEFAULT_SAMPLES
+    method: str = "monte-carlo"
+    seed: int = 20261201
+    confidence: float = DEFAULT_CONFIDENCE
+    bootstrap_replicates: int = DEFAULT_BOOTSTRAP_REPLICATES
+    cvar_alpha: float | None = None
+    value_range: tuple[float, float] | None = None
+    adversarial_samples: int = DEFAULT_ADVERSARIAL_SAMPLES
+    traces_max: int = DEFAULT_TRACES_MAX
+
+    def __post_init__(self):
+        if self.n_samples < 4:
+            raise ValueError(f"n_samples must be at least 4, got {self.n_samples}")
+        if self.method not in ("monte-carlo", "latin-hypercube", "sobol"):
+            raise ValueError(f"unknown sampling method {self.method!r}")
+        if not 0.5 <= self.confidence < 1.0:
+            raise ValueError(f"confidence must lie in [0.5, 1), got {self.confidence}")
+        if self.bootstrap_replicates < 2:
+            raise ValueError(f"bootstrap_replicates must be at least 2, got {self.bootstrap_replicates}")
+        if self.cvar_alpha is not None and not 0.0 < self.cvar_alpha < 1.0:
+            raise ValueError(f"cvar_alpha must lie in (0, 1), got {self.cvar_alpha}")
+        if self.value_range is not None and not (self.value_range[0] < self.value_range[1]):
+            raise ValueError(f"value_range must be an increasing pair, got {self.value_range!r}")
+        if self.adversarial_samples < 1 or self.traces_max < 1:
+            raise ValueError("adversarial_samples and traces_max must be positive")
+
+
+@dataclass(frozen=True)
+class SolutionClaims:
+    """What the solver asserted about its own answer, as far as it is recorded.
+
+    Every field is optional: an absent claim is not checked and never
+    fabricated. ``worst_case`` is keyed ``"objective/<name>"`` or
+    ``"constraint/<name>"``, the same item keys the robust counterpart uses.
+    ``analytical`` carries whatever certificate the solver produced; it is
+    recorded in the artifact with tier ``analytical_certificate`` and is
+    never the basis of a verdict.
+    """
+
+    expected_objective: float | None = None
+    in_sample_objective: float | None = None
+    cvar: float | None = None
+    worst_case: Mapping[str, float] = field(default_factory=dict)
+    violation_probability: Mapping[str, float] = field(default_factory=dict)
+    analytical: Mapping[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class CandidateSolution:
+    """The audited design and the claims its producer made about it."""
+
+    x: Mapping[str, float]
+    solver_id: str = "unknown"
+    claims: SolutionClaims = field(default_factory=SolutionClaims)
+
+
+def candidate_from_result(result: Any) -> CandidateSolution:
+    """A candidate read off a solver result by field name, never by solver class.
+
+    Recognises the shared result fields plus the optional statistical fields
+    a solver may expose (``expected_objective``, ``in_sample_objective``,
+    ``cvar``, ``worst_case``) and records ``optimality_certificate`` evidence
+    as an analytical claim. A result exposing none of these is still audited:
+    it simply arrives with no claims, and the verifier grades the design
+    against the problem alone.
+    """
+
+    def read(name: str, default: Any = None) -> Any:
+        if isinstance(result, Mapping):
+            return result.get(name, default)
+        return getattr(result, name, default)
+
+    claims = SolutionClaims(expected_objective=_number_or_none(read("expected_objective")),
+                            in_sample_objective=_number_or_none(read("in_sample_objective")),
+                            cvar=_number_or_none(read("cvar")),
+                            worst_case=dict(read("worst_case") or {}))
+    evidence = tuple(read("evidence") or ())
+    analytical: dict[str, Any] = {}
+    for item in evidence:
+        kind = item.get("kind") if isinstance(item, Mapping) else getattr(item, "kind", None)
+        data = item.get("data") if isinstance(item, Mapping) else getattr(item, "data", None)
+        if kind == "optimality_certificate" and isinstance(data, Mapping):
+            analytical["optimality_certificate"] = dict(data)
+    claims = SolutionClaims(claims.expected_objective, claims.in_sample_objective, claims.cvar,
+                            claims.worst_case, analytical=analytical)
+    return CandidateSolution(x=dict(read("x") or {}), solver_id=str(read("solver_id") or "unknown"),
+                             claims=claims)
+
+
+_CLAIM_FIELDS = tuple(SolutionClaims.__dataclass_fields__.values())
+
+
+def _number_or_none(value: Any) -> float | None:
+    return float(value) if _number(value) else None
+
+
+@dataclass(frozen=True)
+class FalsificationTrace:
+    """One scenario under which the solution demonstrably fails, and where it came from."""
+
+    source: str
+    draw: int | None
+    xi: Mapping[str, float]
+    residuals: Mapping[str, float]
+    violation: float
+    objective: float | None
+    note: str
+
+    def to_dict(self) -> dict:
+        return _strict({"source": self.source, "draw": self.draw, "xi": dict(self.xi),
+                        "residuals": dict(self.residuals), "violation": self.violation,
+                        "objective": self.objective, "note": self.note})
+
+
+@dataclass(frozen=True)
+class StatisticalVerificationReport:
+    """The audit's answer: one verdict, one record per check, the traces, the certificates."""
+
+    status: str
+    problem_digest: str
+    digest: str
+    solver_id: str
+    x: Mapping[str, float]
+    options: dict[str, Any]
+    sampling: dict[str, Any]
+    checks: tuple[dict[str, Any], ...]
+    certificates: dict[str, Any]
+    traces: tuple[FalsificationTrace, ...]
+    findings: tuple[dict[str, str], ...]
+    claims: dict[str, Any]
+    wall_time_s: float
+
+    def to_dict(self) -> dict:
+        """The strict-JSON artifact document: sorted-key ready, every ``null`` carries its status."""
+        return _strict({
+            "schemaVersion": VERIFICATION_SCHEMA_VERSION, "format": VERIFICATION_FORMAT,
+            "status": self.status, "problem_digest": self.problem_digest, "digest": self.digest,
+            "solver_id": self.solver_id, "x": dict(self.x), "options": self.options,
+            "sampling": self.sampling, "checks": [dict(c) for c in self.checks],
+            "certificates": self.certificates,
+            "falsification_traces": [t.to_dict() for t in self.traces], "findings": [dict(f) for f in self.findings],
+            "claims_recorded": self.claims, "wall_time_s": self.wall_time_s})
+
+    def write_artifact(self, path: str | Path) -> str:
+        """Validate, refuse any non-finite value, write canonical strict JSON; return the file digest."""
+        document = self.to_dict()
+        errors = schema_errors(document, VERIFICATION_SCHEMA)
+        if errors:
+            raise ValueError(f"artifact violates {VERIFICATION_SCHEMA}: "
+                             + "; ".join(f"{e.path}: {e.message}" for e in errors))
+        data = canonical_json(document)
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        return file_digest(data)
+
+
+def read_verification_artifact(path: str | Path) -> dict:
+    """Load a written artifact: a bare ``NaN``/``Infinity`` token or a schema violation raises ``ValueError``."""
+    text = Path(path).read_text(encoding="utf-8")
+
+    def reject(token: str) -> Any:
+        raise ValueError(f"strict JSON refuses the token {token!r}")
+
+    document = json.loads(text, parse_constant=reject)
+    errors = schema_errors(document, VERIFICATION_SCHEMA)
+    if errors:
+        raise ValueError(f"artifact violates {VERIFICATION_SCHEMA}: "
+                         + "; ".join(f"{e.path}: {e.message}" for e in errors))
+    return document
+
+
+class _Law:
+    """The declared laws, sampled through the E16-02 kernel from this verifier's own seed.
+
+    The IR law -> kernel variable mapping mirrors ``solvers/saa.py``: every
+    axis becomes a random variable stated in the unit the embedded parameter
+    declares, and the one IR kind the kernel lacks, ``exponential``, is
+    inverted from the same uniforms. A parameter the uncertainty section names
+    without a law — legal under a pure ``worst_case`` contract — simply has no
+    column in the sample.
+    """
+
+    def __init__(self, wrapper: UncertainProblem):
+        from orbitopt.uncertainty import (Empirical, LogNormal, Normal, RandomVariable, TruncatedNormal, Uniform,
+                                          UncertaintyError, UncertaintyRegistry)
+
+        self.names: list[str] = []
+        self.exponential: dict[str, float] = {}
+        parameters = {p.name: p for p in wrapper.problem.parameters}
+        registry = UncertaintyRegistry()
+        for item in wrapper.uncertainty.parameters:
+            parameter = parameters.get(item.name)
+            if parameter is None:
+                raise UncertaintyError(f"uncertain parameter {item.name!r} is not a parameter of the problem")
+            law = item.distribution
+            if law is None:
+                continue
+            if law.kind == "exponential":
+                self.exponential[item.name] = float(law.rate)
+                self.names.append(item.name)
+                continue
+            if law.kind == "uniform":
+                distribution = Uniform(lower=law.lower, upper=law.upper)
+            elif law.kind == "normal":
+                distribution = Normal(mu=law.mean, sigma=law.sd)
+            elif law.kind == "truncated-normal":
+                distribution = TruncatedNormal(mu=law.mean, sigma=law.sd, lower=law.lower, upper=law.upper)
+            elif law.kind == "lognormal":
+                distribution = LogNormal(mu=math.log(law.median), sigma=law.sigma_log)
+            elif law.kind == "empirical":
+                distribution = Empirical(values=law.samples, weights=law.weights)
+            else:
+                raise UncertaintyError(f"law kind {law.kind!r} is not one the verifier can sample")
+            registry.register_variable(RandomVariable(name=item.name, unit=parameter.unit,
+                                                     distribution=distribution))
+            self.names.append(item.name)
+        self.registry = registry
+        self.dims = len(self.names)
+        self.lawless = [p.name for p in wrapper.uncertainty.parameters if p.name not in set(self.names)]
+
+    def draw(self, seed: int, n: int, method: str) -> Any:
+        """``n`` rows of declared-unit xi in :attr:`names` order, from an independent cube."""
+        import numpy as np
+
+        from orbitopt.uncertainty import unit_cube
+
+        u = unit_cube(int(n), self.dims, int(seed), method)
+        if not self.exponential:
+            return self.registry.sample_uniforms(self.names, u), u
+        columns = []
+        for i, name in enumerate(self.names):
+            rate = self.exponential.get(name)
+            columns.append(-np.log1p(-u[:, i]) / rate if rate is not None
+                           else self.registry.sample_uniforms([name], u[:, i:i + 1])[:, 0])
+        return np.column_stack(columns), u
+
+
+def _variants(inner: OptimizationProblem, names: Sequence[str], rows: Any) -> tuple[OptimizationProblem, ...]:
+    from dataclasses import replace
+
+    out = []
+    for row in rows:
+        values = dict(zip(names, (float(v) for v in row)))
+        parameters = tuple(replace(p, value=values[p.name]) if p.name in values else p
+                           for p in inner.parameters)
+        out.append(replace(inner, parameters=parameters))
+    return tuple(out)
+
+
+class _Audit:
+    """One audit's mutable interior: the drawn scores and everything computed from them."""
+
+    def __init__(self, wrapper: UncertainProblem, candidate: CandidateSolution, options: StatisticalOptions,
+                 tools: Mapping[str, Callable[..., Any]] | None):
+        self.up, self.candidate, self.options, self.tools = wrapper, candidate, options, tools
+        self.inner = wrapper.problem
+        self.objective = self.inner.objectives[0]
+        self.sign = -1.0 if self.objective.sense == "maximize" else 1.0
+        self.tol = self.inner.verification.constraint_tol
+        self.evaluations = 0
+        self.failures = 0
+        self.nominal_only = False
+        self.checks: list[dict[str, Any]] = []
+        self.certificates: dict[str, Any] = {}
+        self.traces: list[FalsificationTrace] = []
+        self.findings: list[dict[str, str]] = []
+        self.drawn: list[dict[str, float]] = []
+        self.values: list[float] = []
+        self.margin: dict[str, list[float]] = {c.name: [] for c in self.inner.constraints}
+        self.violates: list[bool] = []
+        self.feasible_draws = 0
+        self.xi_names = list(wrapper.xi_names)
+
+    def add_check(self, check_id: str, tier: str, target: str, status: str, **numbers: Any) -> dict[str, Any]:
+        check = {"id": check_id, "tier": tier, "target": target, "status": status, **_strict(numbers)}
+        self.checks.append(check)
+        return check
+
+    def finding(self, code: str, message: str) -> None:
+        self.findings.append({"code": code, "message": message})
+
+    def trace(self, source: str, draw: int | None, xi: Mapping[str, float], residuals: Mapping[str, float],
+              violation: float, objective: float | None, note: str) -> None:
+        if len(self.traces) < self.options.traces_max:
+            self.traces.append(FalsificationTrace(source, draw, dict(xi), dict(residuals), violation, objective,
+                                                  note))
+
+    def sample_scores(self, law: _Law) -> None:
+        """Score every drawn scenario once through ``evaluate``: values in minimisation sense, margins per constraint."""
+        rows, cube = law.draw(self.options.seed, self.options.n_samples, self.options.method)
+        self.cube_digest = "sha256:" + hashlib.sha256(cube.astype(">f8").tobytes()).hexdigest()
+        for i, (row, variant) in enumerate(zip(rows, _variants(self.inner, law.names, rows))):
+            xi = {name: float(row[j]) for j, name in enumerate(law.names)}
+            self.drawn.append(xi)
+            try:
+                ev = variant.evaluate(self.candidate.x, self.tools)
+                residuals = {name: float(ev.residuals[name]) for name in self.margin}
+                value = self.sign * float(ev.objectives[self.objective.name])
+            except (EvaluationError, KeyError, TypeError, ValueError):
+                self.failures += 1
+                self.violates.append(True)
+                for column in self.margin.values():
+                    column.append(math.inf)
+                self.trace("evaluation-failed", i, xi, {}, math.inf, None,
+                           "the reference simulator raised for this scenario; counted as a violation")
+                continue
+            self.evaluations += 1
+            self.values.append(value)
+            violated = False
+            for c in self.inner.constraints:
+                scale = max(c.allowance(self.tol), tolerance_scale(c.rhs) * 1e-12)
+                margin = c.violation(residuals[c.name]) / scale
+                self.margin[c.name].append(margin)
+                violated = violated or margin > 1.0
+            self.violates.append(violated)
+            self.feasible_draws += int(not violated)
+
+    def xi_at(self, i: int) -> dict[str, float]:
+        return dict(self.drawn[i]) if i < len(self.drawn) else {}
+
+
+@dataclass(frozen=True)
+class _CP:
+    """A Clopper-Pearson interval on a binomial proportion."""
+
+    k: int
+    n: int
+    lower: float
+    upper: float
+
+
+def _clopper_pearson(k: int, n: int, confidence: float) -> _CP:
+    from scipy.stats import beta
+
+    alpha = 1.0 - confidence
+    lower = 0.0 if k == 0 else float(beta.ppf(alpha / 2.0, k, n - k + 1))
+    upper = 1.0 if k == n else float(beta.ppf(1.0 - alpha / 2.0, k + 1, n - k))
+    return _CP(k, n, lower, upper)
+
+
+def _t_interval(values: Sequence[float], confidence: float) -> tuple[float, float, float]:
+    """The mean and its two-sided Student-t interval; degenerate to the point for one value."""
+    import numpy as np
+    from scipy.stats import t
+
+    n = len(values)
+    mean = float(np.mean(values))
+    if n < 2:
+        return mean, mean, mean
+    sd = float(np.std(values, ddof=1))
+    margin = float(t.ppf((1.0 + confidence) / 2.0, n - 1)) * sd / math.sqrt(n)
+    return mean, mean - margin, mean + margin
+
+
+def _bootstrap_interval(values: Sequence[float], statistic: Callable[[Any], float], confidence: float,
+                        replicates: int, seed: int) -> tuple[float, float] | None:
+    """A percentile bootstrap interval for ``statistic`` of a resample; ``None`` when the sample is empty."""
+    import numpy as np
+
+    data = np.asarray(values, dtype=float)
+    if data.size == 0 or not np.all(np.isfinite(data)):
+        return None
+    rng = np.random.default_rng(seed)
+    indices = rng.integers(0, data.size, size=(int(replicates), data.size))
+    draws = np.array([statistic(data[row]) for row in indices], dtype=float)
+    draws = draws[np.isfinite(draws)]
+    if draws.size < 2:
+        return None
+    lo, hi = (1.0 - confidence) / 2.0, 1.0 - (1.0 - confidence) / 2.0
+    return float(np.quantile(draws, lo)), float(np.quantile(draws, hi))
+
+
+def _hoeffding_interval(values: Sequence[float], confidence: float,
+                        value_range: tuple[float, float] | None) -> tuple[float, float] | None:
+    if value_range is None or not values:
+        return None
+    a, b = value_range
+    half = (b - a) * math.sqrt(math.log(2.0 / (1.0 - confidence)) / (2.0 * len(values)))
+    mean = sum(values) / len(values)
+    return mean - half, mean + half
+
+
+def _tail_mean(values: Any, alpha: float) -> float:
+    """The mean of the worst ``1 - alpha`` fraction, minimisation sense: the CVaR plug-in."""
+    import numpy as np
+
+    if values.size == 0:
+        return math.nan
+    ordered = np.sort(values)[::-1]
+    count = max(1, math.ceil((1.0 - alpha) * values.size))
+    return float(np.mean(ordered[:count]))
+
+
+def _kernel_set_of(up: UncertainProblem, ir_set: UncertaintySet) -> tuple[Any, list[float], list[float]]:
+    """``(kernel set, declared centres, declared per-axis deviations)`` for an IR set.
+
+    The construction mirrors ``optimization/robust.py``'s counterpart kernel:
+    an interval is a budgeted box, an ellipsoid or l2 ball is a diagonal-shape
+    ellipsoid, an l-inf budget is a budgeted set, an l1 budget is the
+    Bertsimas-Sim set itself. Deviations carry each axis' declared unit.
+    """
+    from orbitopt.uncertainty.sets import BudgetedSet, EllipsoidalSet, UncertaintyError
+
+    nominal = {p.name: float(p.value) for p in up.problem.parameters}
+    scales = {p.name: _unit_scale(p.unit) for p in up.problem.parameters}
+    names = list(ir_set.names)
+    if ir_set.kind == "interval":
+        centre = [(float(lo) + float(hi)) / 2.0 for lo, hi in zip(ir_set.lower, ir_set.upper)]
+        dev = [(float(hi) - float(lo)) / 2.0 for lo, hi in zip(ir_set.lower, ir_set.upper)]
+    else:
+        centre = [float(c) if c is not None else float(nominal[n]) for n, c in zip(names, ir_set.center or ())] \
+            if ir_set.center is not None else [float(nominal[n]) for n in names]
+        weights = list(ir_set.weights) if ir_set.weights is not None else None
+        dev = [float(ir_set.radius) * (weights[i] if weights else scales[names[i]]) for i in range(len(names))]
+    if ir_set.kind == "interval":
+        return BudgetedSet(centre=tuple(centre), radius=tuple(dev), gamma=float(len(names))), centre, dev
+    if ir_set.kind == "ellipsoid" or (ir_set.kind == "norm-budget" and ir_set.norm == "l2" and ir_set.gamma is None):
+        shape = tuple(tuple(dev[i] * dev[j] if i == j else 0.0 for j in range(len(names)))
+                      for i in range(len(names)))
+        return EllipsoidalSet(centre=tuple(centre), shape=shape), centre, dev
+    if ir_set.kind == "norm-budget" and ir_set.norm in ("linf", "l1"):
+        return BudgetedSet(centre=tuple(centre), radius=tuple(dev),
+                           gamma=float(ir_set.gamma if ir_set.gamma is not None else len(names))), centre, dev
+    raise UncertaintyError(f"uncertainty set {ir_set.name!r} (kind {ir_set.kind!r}) has no verifier adversary")
+
+
+def _unit_scale(unit: str) -> float:
+    from .units import parse_unit
+
+    return parse_unit(unit).scale
+
+
+class _Adversary:
+    """A pattern-search maximiser over one declared set, using only ``evaluate`` and set membership.
+
+    It starts from the centre, the axis ends, the kernel's support points along
+    random directions and set samples, then sweeps coordinate steps that only
+    accept feasible improvements. It is a falsifier, not a prover: finding a
+    violation settles the matter, failing to find one only bounds what this
+    search saw, which the check records as ``search-based`` with the spend.
+    """
+
+    def __init__(self, audit: _Audit, ir_set: UncertaintySet):
+        self.audit = audit
+        self.kernel, self.centre, self.dev = _kernel_set_of(audit.up, ir_set)
+        import numpy as np
+
+        self.names = list(ir_set.names)
+        self.centre_np = np.asarray(self.centre, dtype=float)
+        self.dev_np = np.asarray(self.dev, dtype=float)
+        self.evaluations = 0
+        self.limit = 4000
+
+    def score(self, xi: Any) -> float:
+        """What the adversary maximises: constraint violation margin, or minimisation-sense value."""
+        return self.scores(xi)[self.target_key]
+
+    def search(self, maximize_value: bool) -> tuple[float, Any, int]:
+        """``(best score, best xi as float list, evaluations spent)`` maximising this target over the set."""
+        import numpy as np
+
+        self.target_key = "value" if maximize_value else "margin"
+        starts = [self.centre_np]
+        starts += [self.kernel.worst_case(direction) for direction in self._directions()]
+        starts += [np.asarray(row, dtype=float) for row in self.kernel.sample(self.audit.options.adversarial_samples,
+                                                                             self.audit.options.seed)]
+        best_score, best_xi = -math.inf, None
+        try:
+            for start in starts:
+                xi = np.asarray(start, dtype=float)
+                if not self.kernel.contains(xi):
+                    continue
+                score = self.score(xi)
+                if score > best_score:
+                    best_score, best_xi = score, xi
+                scale = 0.5
+                while scale > 1e-4:
+                    improved = False
+                    for axis in range(self.kernel.dimension):
+                        if self.dev_np[axis] == 0.0:
+                            continue
+                        for sign in (1.0, -1.0):
+                            step = xi.copy()
+                            step[axis] += sign * scale * self.dev_np[axis]
+                            if not self.kernel.contains(step):
+                                continue
+                            candidate = self.score(step)
+                            if candidate > score + 1e-12:
+                                score, xi, improved = candidate, step, True
+                    if not improved:
+                        scale *= 0.5
+                if score > best_score:
+                    best_score, best_xi = score, xi
+        except _AdversaryBudget:
+            pass  # the cap stops the search; what it found so far still stands, the spend records the rest
+        return best_score, best_xi, self.evaluations
+
+    def _directions(self, count: int = 8) -> list[Any]:
+        import numpy as np
+
+        rng = np.random.default_rng(self.audit.options.seed + 31)
+        signs = np.sign(rng.standard_normal((count, self.kernel.dimension)))
+        return [[float(v) if v != 0.0 else 1.0 for v in row] for row in signs]
+
+    def scores(self, xi: Any) -> dict[str, float]:
+        """Both adversary readings at one scenario: the objective's minimisation value and the max margin."""
+        from dataclasses import replace
+
+        inner = self.audit.inner
+        values = dict(zip(self.names, (float(v) for v in xi)))
+        parameters = tuple(replace(p, value=values[p.name]) if p.name in values else p
+                           for p in inner.parameters)
+        variant = replace(inner, parameters=parameters)
+        if self.evaluations >= self.limit:
+            raise _AdversaryBudget()
+        try:
+            ev = variant.evaluate(self.audit.candidate.x, self.audit.tools)
+        except (EvaluationError, KeyError, TypeError, ValueError):
+            self.evaluations += 1
+            return {"value": math.inf, "margin": math.inf}
+        self.evaluations += 1
+        value = self.audit.sign * float(ev.objectives[self.audit.objective.name])
+        margin = -math.inf
+        for c in inner.constraints:
+            residual = float(ev.residuals[c.name])
+            scale = max(c.allowance(self.audit.tol), tolerance_scale(c.rhs) * 1e-12)
+            margin = max(margin, abs(residual) / scale if c.sense == "==" else c.violation(residual) / scale)
+        return {"value": value, "margin": margin if margin > -math.inf else 0.0}
+
+
+class _AdversaryBudget(Exception):
+    """The adversarial search stopped at its evaluation cap: what it reports bounds the search, not the set."""
+
+
+def _objective_operator(up: UncertainProblem) -> Any:
+    return up.operator_for("objective", up.problem.objectives[0].name) if isinstance(up.problem.objectives[0].name,
+                                                                                      str) else None
+
+
+def verify_solution(uncertain_problem: UncertainProblem | Mapping[str, Any], solution: CandidateSolution
+                    | Mapping[str, Any], *, options: StatisticalOptions | None = None,
+                    tools: Mapping[str, Callable[..., Any]] | None = None) -> StatisticalVerificationReport:
+    """Audit one solution against its problem's own laws and sets, independently of whoever produced it.
+
+    ``uncertain_problem`` is an :class:`UncertainProblem` or its wrapper
+    document; ``solution`` is a :class:`CandidateSolution` or any result that
+    ``candidate_from_result`` reads. The audit always runs the reference
+    simulator on its own seeded sample; checks the applicable operators —
+    hard, expected, chance, CVaR, worst case; and matches the solver's claims
+    against the independent numbers. Never raises for a solver-side problem:
+    an invalid candidate yields a ``not_assessed`` report with the finding.
+    """
+    started = time.perf_counter()
+    options = options or StatisticalOptions()
+    up = uncertain_problem if isinstance(uncertain_problem, UncertainProblem) \
+        else UncertainProblem.from_dict(uncertain_problem)
+    errors = validate_uncertain_problem(up)
+    if errors:
+        raise InvalidProblemError(errors)
+    candidate = solution if isinstance(solution, CandidateSolution) else candidate_from_result(solution)
+    audit = _Audit(up, candidate, options, tools)
+    return _run_audit(audit, started)
+
+
+def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
+    inner = audit.inner
+    x = audit.candidate.x
+    missing = [v.name for v in inner.variables if v.name not in x or not _number(x[v.name])]
+    if missing:
+        audit.finding("invalid_candidate", f"the candidate carries no finite value for {missing}")
+        return _finish(audit, "not_assessed", started, {})
+    out_of_domain = [v.name for v in inner.variables if v.domain_violations(x[v.name], audit.tol)]
+    if out_of_domain:
+        audit.trace("candidate", None, {}, {}, math.inf, None,
+                    f"the design itself lies outside the domain of {out_of_domain}")
+        audit.add_check("candidate:domain", "numerical_falsification", "design", "falsified",
+                        detail="the design violates its own variable bounds; every scenario inherits this")
+        return _finish(audit, "falsified", started, {})
+
+    operators = {"objective": _objective_operator(audit.up)}
+    constraint_operators = {c.name: audit.up.operator_for("constraint", c.name) for c in inner.constraints}
+    needs_law = _needs_sampling(audit.up, operators["objective"], constraint_operators)
+    law: _Law | None = None
+    if needs_law:
+        try:
+            law = _Law(audit.up)
+        except Exception as exc:  # noqa: BLE001 - an unsamplable law is honest evidence, not a crash
+            audit.finding("sampling_unavailable", f"{type(exc).__name__}: {exc}")
+    if law is not None and law.dims:
+        audit.sample_scores(law)
+    elif needs_law:
+        audit.finding("sampling_unavailable", "the uncertainty section names no samplable law; "
+                                              "the sampled checks did not run")
+    sampling = {"n_samples": audit.options.n_samples if (law is not None and law.dims) else 0,
+                "method": audit.options.method, "seed": audit.options.seed,
+                "cube_digest": getattr(audit, "cube_digest", None),
+                "cube_status": "ok" if hasattr(audit, "cube_digest") else "not_run",
+                "simulator_evaluations": audit.evaluations, "evaluation_failures": audit.failures,
+                "independence": "the verifier drew its own cube; no solver sample, surrogate or fit state was read"}
+    if law is not None and law.dims:
+        _scored_checks(audit, operators["objective"], constraint_operators)
+    else:
+        _nominal_checks(audit)
+    _hard_checks(audit, constraint_operators)
+    _worst_case_checks(audit, operators["objective"], constraint_operators)
+    _claim_checks(audit, operators["objective"], sampling)
+    _analytical_record(audit)
+    status = _decide(audit)
+    return _finish(audit, status, started, sampling)
+
+
+def _nominal_checks(audit: _Audit) -> None:
+    """No sample ran (a pure set or identity contract, or no samplable law): score the design at nominal xi.
+
+    The one nominal scenario is the weakest evidence there is — never a
+    certificate — but a design that breaks a hard constraint even at nominal
+    is refuted outright, and the sampled certificates are written as
+    ``not_run`` with the reason, per the null-plus-status discipline.
+    """
+    nominal_xi = {}
+    for p in audit.up.uncertainty.parameters:
+        declared = next((q for q in audit.inner.parameters if q.name == p.name), None)
+        if declared is not None:
+            nominal_xi[p.name] = float(declared.value)
+    try:
+        ev = audit.inner.evaluate(audit.candidate.x, audit.tools)
+    except (EvaluationError, KeyError, TypeError, ValueError) as exc:
+        audit.failures += 1
+        audit.trace("nominal", None, nominal_xi, {}, math.inf, None,
+                    f"the reference simulator raised at the nominal scenario: {type(exc).__name__}: {exc}")
+        audit.add_check("nominal:evaluation", "numerical_falsification", "design", "falsified",
+                        detail="the design cannot even be scored at the nominal scenario")
+        nominal_value = None
+    else:
+        audit.evaluations += 1
+        nominal_value = audit.sign * float(ev.objectives[audit.objective.name])
+        for c in audit.inner.constraints:
+            scale = max(c.allowance(audit.tol), tolerance_scale(c.rhs) * 1e-12)
+            margin = c.violation(float(ev.residuals[c.name])) / scale
+            audit.margin[c.name].append(margin)
+    audit.drawn.append(nominal_xi)
+    audit.nominal_only = True
+    audit.certificates["feasibility_probability"] = {
+        "status": "not_run",
+        "detail": "no scenario was sampled: the contract scores by set or identity, so only the nominal and "
+                  "adversarial checks ran"}
+    audit.certificates["expected_objective"] = {
+        "status": "not_run", "nominal_value": nominal_value,
+        "detail": "the objective carries no samplable law, so no expectation was estimated; the value at the "
+                  "nominal scenario is recorded for reference only"}
+
+
+def _needs_sampling(up: UncertainProblem, objective_operator: Any, constraint_operators: Mapping[str, Any]) -> bool:
+    sampling = {"expectation", "cvar", "mean_variance", "chance", "dro_expectation"}
+    if objective_operator is not None and objective_operator.operator in sampling:
+        return True
+    if any(op is not None and op.operator in sampling for op in constraint_operators.values()):
+        return True
+    return bool(up.uncertainty.parameters) and objective_operator is None
+
+
+def _scored_checks(audit: _Audit, objective_operator: Any,
+                   constraint_operators: Mapping[str, Any]) -> None:
+    """Every statistic that needs the sample: satisfaction probability, expectation, chance, CVaR."""
+    n = len(audit.violates)
+    if n == 0:
+        return
+    confidence = audit.options.confidence
+    if audit.failures:
+        audit.add_check("failures:evaluation", "numerical_falsification", "design", "falsified",
+                        failed_draws=audit.failures, n=n,
+                        detail=f"the reference simulator raised for {audit.failures} of {n} drawn scenarios; a "
+                               "scenario the design cannot be scored under is a scenario it fails")
+    any_violation = sum(audit.violates)
+    cp = _clopper_pearson(any_violation, n, confidence)
+    audit.certificates["feasibility_probability"] = {
+        "status": "ok", "estimate": (n - any_violation) / n, "clopper_pearson": [cp.lower, cp.upper],
+        "n": n, "confidence": confidence, "violating_draws": any_violation,
+        "method": "Clopper-Pearson exact binomial interval on the draw-infeasible count"}
+    audit.add_check("feasibility", "statistical_certificate", "all constraints", "ok",
+                    satisfaction_interval=[cp.lower, cp.upper], n=n, confidence=confidence)
+
+    values = audit.values
+    if values:
+        mean, lo, hi = _t_interval(values, confidence)
+        boot = _bootstrap_interval(values, lambda d: float(sum(d) / len(d)), confidence,
+                                   audit.options.bootstrap_replicates, audit.options.seed + 77)
+        hoff = _hoeffding_interval(values, confidence, audit.options.value_range)
+        audit.certificates["expected_objective"] = {
+            "status": "ok", "sense": "minimisation", "estimate": mean, "t_interval": [lo, hi],
+            "bootstrap_interval": list(boot) if boot else None,
+            "bootstrap_status": "ok" if boot else "not_run",
+            "hoeffding_interval": list(hoff) if hoff else None,
+            "hoeffding_status": "ok" if hoff else "undefined",
+            "n": len(values), "confidence": confidence,
+            "method": "unbiased out-of-sample mean; Student-t, percentile bootstrap and, when a value range is "
+                      "declared, Hoeffding intervals"}
+        audit.add_check("expectation:objective", "statistical_certificate", f"objective/{audit.objective.name}",
+                        "ok", estimate=mean, interval=[lo, hi], n=len(values), confidence=confidence)
+        alpha = objective_operator.alpha if objective_operator is not None and objective_operator.operator == "cvar" \
+            else audit.options.cvar_alpha
+        if alpha is not None:
+            import numpy as np
+
+            data = np.asarray(values, dtype=float)
+            estimate = _tail_mean(data, float(alpha))
+            tail = _bootstrap_interval(values, lambda d: _tail_mean(d, float(alpha)), confidence,
+                                       audit.options.bootstrap_replicates, audit.options.seed + 91)
+            audit.certificates["cvar"] = {"status": "ok", "sense": "minimisation", "alpha": float(alpha),
+                                          "estimate": estimate, "bootstrap_interval": list(tail) if tail else None,
+                                          "bootstrap_status": "ok" if tail else "not_run", "n": len(values),
+                                          "confidence": confidence,
+                                          "method": f"plug-in CVaR at alpha={float(alpha):g} over the independent "
+                                                    "sample, percentile bootstrap interval"}
+            audit.add_check("cvar:objective", "statistical_certificate", f"objective/{audit.objective.name}", "ok",
+                            estimate=estimate, interval=list(tail) if tail else None, alpha=float(alpha),
+                            n=len(values), confidence=confidence)
+    else:
+        audit.certificates["expected_objective"] = {
+            "status": "not_run",
+            "detail": "the simulator produced no scored scenario; the expectation was not estimated"}
+
+    for c in audit.inner.constraints:
+        operator = constraint_operators.get(c.name)
+        column = [m for m in audit.margin[c.name]]
+        finite = [m for m in column if math.isfinite(m)]
+        k = sum(1 for m in column if not math.isfinite(m) or m > 1.0)
+        cp = _clopper_pearson(k, len(column), confidence)
+        entry: dict[str, Any] = {"status": "ok", "violating_draws": k, "n": len(column),
+                                 "violation_probability_interval": [cp.lower, cp.upper], "confidence": confidence,
+                                 "mean_margin": (sum(finite) / len(finite)) if finite else None,
+                                 "mean_margin_status": "ok" if finite else "undefined",
+                                 "method": "Clopper-Pearson exact binomial interval on the violating-draw count"}
+        if operator is not None and operator.operator == "chance":
+            epsilon = float(operator.epsilon)
+            status = "ok" if cp.upper <= epsilon else ("rejected" if cp.lower > epsilon else "inconclusive")
+            entry["epsilon"] = epsilon
+            audit.certificates[f"chance:{c.name}"] = entry
+            audit.add_check(f"chance:{c.name}", "statistical_certificate", f"constraint/{c.name}", status,
+                            epsilon=epsilon, violation_interval=[cp.lower, cp.upper], n=len(column))
+        elif operator is not None and operator.operator == "expectation":
+            if finite and len(finite) == len(column):
+                mean, lo, hi = _t_interval(finite, confidence)
+                entry["mean_violation_interval"] = [lo, hi]
+                status = "ok" if hi <= 1.0 else ("rejected" if lo > 1.0 else "inconclusive")
+                audit.add_check(f"expectation:{c.name}", "statistical_certificate", f"constraint/{c.name}", status,
+                                interval=[lo, hi], n=len(finite))
+            else:
+                status = "falsified"
+                audit.add_check(f"expectation:{c.name}", "statistical_certificate", f"constraint/{c.name}",
+                                "falsified", detail="the simulator raised for at least one drawn scenario")
+            audit.certificates[f"expectation:{c.name}"] = entry
+        else:
+            audit.certificates.setdefault(f"violation:{c.name}", entry)
+
+
+def _hard_checks(audit: _Audit, constraint_operators: Mapping[str, Any]) -> None:
+    """Any draw that breaks a hard (non-chance, non-worst-case, non-expectation) constraint is a falsification."""
+    for c in audit.inner.constraints:
+        operator = constraint_operators.get(c.name)
+        if operator is not None and operator.operator in ("chance", "worst_case", "expectation", "cvar"):
+            continue
+        column = audit.margin.get(c.name) or []
+        if not column:
+            continue
+        bad = [i for i, m in enumerate(column) if not math.isfinite(m) or m > 1.0]
+        if bad:
+            for i in bad[:audit.options.traces_max]:
+                audit.trace("nominal" if audit.nominal_only else "sampled", i, audit.xi_at(i),
+                            {c.name: column[i]}, column[i], None,
+                            f"scenario {i} breaks hard constraint {c.name!r}")
+            audit.add_check(f"hard:{c.name}", "numerical_falsification", f"constraint/{c.name}", "falsified",
+                            violating_draws=len(bad), detail="a constraint without a chance, worst-case or "
+                                                             "expectation operator must hold under every "
+                                                             "scenario; a drawn scenario broke it")
+        else:
+            audit.add_check(f"hard:{c.name}", "numerical_falsification", f"constraint/{c.name}", "ok",
+                            detail="no drawn scenario broke the hard constraint (falsification search, not proof)")
+
+
+def _worst_case_checks(audit: _Audit, objective_operator: Any, constraint_operators: Mapping[str, Any]) -> None:
+    """Adversarial search over every declared set: a found violation, or a beaten claim, falsifies."""
+    targets: list[tuple[str, str, Any, bool]] = []
+    for c in audit.inner.constraints:
+        operator = constraint_operators.get(c.name)
+        if operator is not None and operator.operator == "worst_case":
+            targets.append(("constraint", c.name, operator, False))
+    if objective_operator is not None and objective_operator.operator == "worst_case":
+        targets.append(("objective", audit.objective.name, objective_operator, True))
+    for key, claim in (audit.candidate.claims.worst_case or {}).items():
+        kind, _, name = key.partition("/")
+        if kind in ("objective", "constraint") and not any(t[0] == kind and t[1] == name for t in targets):
+            targets.append((kind, name, None, kind == "objective"))
+    for kind, name, operator, maximize_value in targets:
+        ir_set = audit.up.uncertainty.set_named(operator.set) if operator is not None and operator.set else None
+        if ir_set is None:
+            ir_set = next(iter(audit.up.uncertainty.sets), None)
+        if ir_set is None:
+            audit.add_check(f"worst_case:{kind}/{name}", "numerical_falsification", f"{kind}/{name}", "not_run",
+                            detail="no uncertainty set is declared to search")
+            continue
+        try:
+            adversary = _Adversary(audit, ir_set)
+            score, xi, spent = adversary.search(maximize_value)
+        except Exception as exc:  # noqa: BLE001 - an adversary that cannot run is an honest not_run
+            audit.add_check(f"worst_case:{kind}/{name}", "numerical_falsification", f"{kind}/{name}", "not_run",
+                            detail=f"the adversary could not run on this set: {type(exc).__name__}: {exc}")
+            continue
+        if not math.isfinite(score) and xi is None:
+            audit.add_check(f"worst_case:{kind}/{name}", "numerical_falsification", f"{kind}/{name}", "not_run",
+                            detail="no starting point of the adversary was feasible or scoreable")
+            continue
+        audit.evaluations += spent
+        claim = (audit.candidate.claims.worst_case or {}).get(f"{kind}/{name}")
+        status, detail = "ok", "search found no worse scenario than the audit's own worst reading"
+        if kind == "constraint" and score > 1.0:
+            status = "falsified"
+            detail = ("the adversary found a set-feasible scenario violating the worst-case constraint by "
+                      f"{score:.3g} allowance(s)")
+            audit.trace("adversarial", None, dict(zip(adversary.names, (float(v) for v in xi))),
+                        {name: score}, score, None, detail)
+        elif kind == "objective" and _number(claim) \
+                and score > float(claim) + audit.inner.verification.objective_rtol * max(1.0, abs(float(claim))):
+            status = "falsified"
+            detail = f"the adversary reached minimisation value {score:.6g}, worse than the claimed worst case " \
+                     f"{float(claim):.6g}"
+            audit.trace("adversarial", None, dict(zip(adversary.names, (float(v) for v in xi))),
+                        {name: score}, None, float(claim), detail)
+        elif _number(claim) and kind == "constraint" and score > float(claim) + 1e-9:
+            status = "falsified"
+            detail = (f"the adversary reached violation margin {score:.3g}, worse than the claimed worst case "
+                      f"{float(claim):.3g}")
+            audit.trace("adversarial", None, dict(zip(adversary.names, (float(v) for v in xi))),
+                        {name: score}, score, None, detail)
+        audit.certificates[f"worst_case:{kind}/{name}"] = {
+            "status": "falsified" if status == "falsified" else "ok", "search": "pattern search over declared set",
+            "set": ir_set.name, "set_kind": ir_set.kind, "adversary_score": score if math.isfinite(score) else None,
+            "adversary_score_status": "ok" if math.isfinite(score) else "undefined",
+            "scenario": dict(zip(adversary.names, (float(v) for v in xi))) if xi is not None else None,
+            "evaluations": spent,
+            "method": "search-based falsification: a violation found refutes; none found bounds only this search"}
+        audit.add_check(f"worst_case:{kind}/{name}", "numerical_falsification", f"{kind}/{name}", status,
+                        set=ir_set.name, adversary_score=score if math.isfinite(score) else None,
+                        evaluations=spent, detail=detail)
+
+
+def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str, Any]) -> None:
+    """The solver's stated numbers matched against the independent certificates."""
+    claims = audit.candidate.claims
+    confidence = audit.options.confidence
+    certificate = audit.certificates.get("expected_objective")
+    certificate = certificate if certificate is not None and certificate.get("status") == "ok" else None
+    if claims.expected_objective is not None and certificate is None:
+        audit.add_check("claim:expected_objective", "statistical_certificate", "objective", "not_run",
+                        claim=float(claims.expected_objective),
+                        detail="no independent expectation was estimated, so the claim could not be tested")
+    if claims.expected_objective is not None and certificate is not None:
+        claim = float(claims.expected_objective)
+        lo, hi = certificate["t_interval"]
+        status = "ok" if lo <= claim <= hi else "rejected"
+        detail = (f"claimed expected objective {claim:.6g} lies inside the independent {confidence:g}-level "
+                  f"interval [{lo:.6g}, {hi:.6g}]" if status == "ok" else
+                  f"claimed expected objective {claim:.6g} lies outside the independent {confidence:g}-level "
+                  f"interval [{lo:.6g}, {hi:.6g}]: the claim is over-optimistic or the fit is overfit")
+        audit.add_check("claim:expected_objective", "statistical_certificate", "objective", status,
+                        claim=claim, interval=[lo, hi], n=certificate["n"], detail=detail)
+    if claims.in_sample_objective is not None and certificate is not None:
+        claim = float(claims.in_sample_objective)
+        lo, _hi = certificate["t_interval"]
+        gap = certificate["estimate"] - claim
+        if claim < lo:
+            code = "surrogate_overfit" if gap > 0 else "in_sample_pessimism"
+            audit.finding(code, f"the claimed in-sample value {claim:.6g} beats the independent estimate "
+                                f"{certificate['estimate']:.6g} by {gap:.6g}: the fit sample flattered the design")
+        audit.add_check("claim:in_sample_objective", "statistical_certificate", "objective", "ok",
+                        claim=claim, independent_estimate=certificate["estimate"], gap=gap,
+                        detail="in-sample optimism is expected; a large gap is recorded as a finding, not a "
+                               "verdict")
+    cvar_certificate = audit.certificates.get("cvar")
+    if claims.cvar is not None and cvar_certificate is not None and cvar_certificate["bootstrap_interval"]:
+        claim = float(claims.cvar)
+        lo, hi = cvar_certificate["bootstrap_interval"]
+        status = "ok" if lo <= claim <= hi else "rejected"
+        audit.add_check("claim:cvar", "statistical_certificate", "objective", status, claim=claim,
+                        interval=[lo, hi], detail=f"claimed CVaR {claim:.6g} versus bootstrap interval "
+                                                 f"[{lo:.6g}, {hi:.6g}]")
+    for name, claim in (claims.violation_probability or {}).items():
+        certificate = audit.certificates.get(f"chance:{name}") or audit.certificates.get(f"violation:{name}")
+        if certificate is None or not _number(claim):
+            continue
+        lo, hi = certificate["violation_probability_interval"]
+        status = "ok" if lo <= float(claim) <= hi else "rejected"
+        audit.add_check(f"claim:violation_probability:{name}", "statistical_certificate", f"constraint/{name}",
+                        status, claim=float(claim), interval=[lo, hi],
+                        detail=f"claimed violation probability {float(claim):.4g} versus Clopper-Pearson "
+                               f"[{lo:.4g}, {hi:.4g}]")
+
+
+def _analytical_record(audit: _Audit) -> None:
+    analytical = audit.candidate.claims.analytical or {}
+    if not analytical:
+        audit.certificates["analytical_certificate"] = {"status": "undefined",
+                                                        "detail": "the solution carries no analytical certificate"}
+        return
+    audit.certificates["analytical_certificate"] = {"status": "recorded", "tier": "analytical_certificate",
+                                                    "content": _strict(dict(analytical)),
+                                                    "detail": "recorded as claimed: a sampler can neither confirm "
+                                                              "nor refute a dual or KKT certificate; only the "
+                                                              "guard's deterministic certificates check one"}
+
+
+def _decide(audit: _Audit) -> str:
+    statuses = [c["status"] for c in audit.checks if c["status"] not in ("not_run", "undefined", "recorded")]
+    if not statuses:
+        return "not_assessed"
+    if "falsified" in statuses:
+        return "falsified"
+    if "rejected" in statuses:
+        return "rejected"
+    if "inconclusive" in statuses:
+        return "inconclusive"
+    return "qualified"
+
+
+def _finish(audit: _Audit, status: str, started: float, sampling: Mapping[str, Any]) -> StatisticalVerificationReport:
+    claims = audit.candidate.claims
+    sampling = {"n_samples": 0, "method": audit.options.method, "seed": audit.options.seed,
+                "cube_digest": getattr(audit, "cube_digest", None),
+                "cube_status": "ok" if hasattr(audit, "cube_digest") else "not_run",
+                "simulator_evaluations": audit.evaluations, "evaluation_failures": audit.failures,
+                "independence": "the verifier drew its own cube; no solver sample, surrogate or fit state was "
+                                "read", **dict(sampling)}
+    sampling["simulator_evaluations"] = audit.evaluations
+    sampling["evaluation_failures"] = audit.failures
+    return StatisticalVerificationReport(
+        status=status, problem_digest=audit.up.problem_digest(), digest=audit.up.digest(),
+        solver_id=audit.candidate.solver_id, x=dict(audit.candidate.x),
+        options=_strict({"n_samples": audit.options.n_samples, "method": audit.options.method,
+                         "seed": audit.options.seed, "confidence": audit.options.confidence,
+                         "bootstrap_replicates": audit.options.bootstrap_replicates,
+                         "cvar_alpha": audit.options.cvar_alpha,
+                         "value_range": list(audit.options.value_range) if audit.options.value_range else None,
+                         "adversarial_samples": audit.options.adversarial_samples,
+                         "traces_max": audit.options.traces_max}),
+        sampling=dict(sampling), checks=tuple(audit.checks), certificates=audit.certificates,
+        traces=tuple(audit.traces), findings=tuple(audit.findings),
+        claims=_strict({"expected_objective": claims.expected_objective, "in_sample_objective":
+                        claims.in_sample_objective, "cvar": claims.cvar, "worst_case": dict(claims.worst_case),
+                        "violation_probability": dict(claims.violation_probability),
+                        "analytical": dict(claims.analytical),
+                        "status": "ok" if any(getattr(claims, f.name) not in (None, {}, ())
+                                              for f in _CLAIM_FIELDS) else "not_run"}),
+        wall_time_s=time.perf_counter() - started)

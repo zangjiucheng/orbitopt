@@ -165,3 +165,10 @@ Two 1.1 rules change what an unchanged 1.0 document means:
   1.1 digest therefore differs from the digest the same document had under
   1.0, and the test suite pins the 1.1 value. Digests still round every number
   to 12 significant digits, so they agree across machines.
+
+## Uncertainty
+
+An uncertainty-aware problem is this document under a `problem` key, plus a
+section naming what varies and how each objective and constraint is scored under
+it. The deterministic document, its digest and its sealed artifacts do not
+change: see [Uncertainty-aware IR](uncertainty.md) and ADR optimization-0002.

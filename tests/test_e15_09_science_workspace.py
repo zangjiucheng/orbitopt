@@ -156,7 +156,9 @@ def test_widget_replays_its_case_and_shows_surrogate_apart_from_truth(local_reco
     app = QApplication.instance() or QApplication([])
     from orbitopt.viz.optimize.science_view import SciencePanel
 
-    panel = SciencePanel(local_record)  # constructing it fires the first case's replay, like the tab does
+    panel = SciencePanel(local_record)
+    assert panel._thread is None  # a panel nobody has seen spends nothing
+    panel.show()  # showing it fires the first case's replay, like opening the tab does
     record = local_records[0]
     assert [panel.score_table.item(i, 0).text() for i in range(5)] == [r.model for r in record.scorecard()]
     assert panel.score_table.item(0, 1).text() == f"{record.scorecard()[0].cv_rmse:.4g}"

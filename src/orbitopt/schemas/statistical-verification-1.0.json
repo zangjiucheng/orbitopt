@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/statistical-verification-1.0.json",
+  "title": "orbitopt independent statistical verification report",
+  "description": "Machine-readable output of an independent statistical audit (task #499, E16-08): one verdict for a candidate solution against the embedded reference simulator, with the finite-sample certificates behind it, the falsification traces found against it, and the analytical certificates it records but cannot test. Strict JSON per the Experiment Artifact Standard: no NaN or Infinity token appears, and every unmeasured statistic is null paired with a status. Deterministic apart from wall_time_s; sampling records the seed and the digest of the unit cube actually drawn.",
+  "type": "object",
+  "required": ["schemaVersion", "format", "status", "problem_digest", "digest", "solver_id", "x", "options",
+               "sampling", "checks", "certificates", "falsification_traces", "findings", "claims_recorded",
+               "wall_time_s"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "format": { "const": "orbitopt-statistical-verification-1.0" },
+    "status": { "enum": ["qualified", "falsified", "rejected", "inconclusive", "not_assessed"],
+                "description": "falsified = a trace refutes the solution; rejected = an independent bound contradicts a claim or the declared risk level; inconclusive = the sample cannot decide; qualified = every applicable check passed; not_assessed = nothing gradeable ran." },
+    "problem_digest": { "$ref": "#/$defs/digest", "description": "Digest of the embedded deterministic problem: the reference simulator actually run." },
+    "digest": { "$ref": "#/$defs/digest", "description": "Digest of the whole uncertain contract, uncertainty section included." },
+    "solver_id": { "type": "string", "description": "Whoever produced the candidate, as recorded; never an input to any verdict." },
+    "x": { "type": "object", "additionalProperties": { "type": "number" }, "description": "The design audited, in declared variable units." },
+    "options": {
+      "type": "object",
+      "required": ["n_samples", "method", "seed", "confidence"],
+      "properties": {
+        "n_samples": { "type": "integer", "minimum": 4 },
+        "method": { "enum": ["monte-carlo", "latin-hypercube", "sobol"] },
+        "seed": { "type": "integer" },
+        "confidence": { "type": "number", "minimum": 0.5, "exclusiveMaximum": 1 },
+        "bootstrap_replicates": { "type": "integer", "minimum": 2 },
+        "cvar_alpha": { "type": ["number", "null"], "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "value_range": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "adversarial_samples": { "type": "integer", "minimum": 1 },
+        "traces_max": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "sampling": {
+      "type": "object",
+      "required": ["n_samples", "method", "seed", "cube_status"],
+      "properties": {
+        "n_samples": { "type": "integer", "minimum": 0 },
+        "method": { "type": "string" },
+        "seed": { "type": "integer" },
+        "cube_digest": { "type": ["string", "null"], "description": "sha256 of the unit cube actually drawn, big-endian float64 bytes; null exactly when no cube was drawn." },
+        "cube_status": { "enum": ["ok", "not_run"] },
+        "simulator_evaluations": { "type": "integer", "minimum": 0 },
+        "evaluation_failures": { "type": "integer", "minimum": 0 },
+        "independence": { "type": "string" }
+      }
+    },
+    "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } },
+    "certificates": { "type": "object", "description": "Every finite-sample certificate computed, keyed by statistic; an unmeasured statistic is null paired with its status." },
+    "falsification_traces": { "type": "array", "items": { "$ref": "#/$defs/trace" },
+                              "description": "Concrete scenarios under which the solution fails, with the source of each." },
+    "findings": { "type": "array", "items": { "type": "object", "required": ["code", "message"],
+                                              "properties": { "code": { "type": "string" },
+                                                             "message": { "type": "string" } } } },
+    "claims_recorded": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["ok", "not_run"], "description": "ok = the solution carried at least one claim; not_run = it carried none, and the audit graded the design against the problem alone." },
+        "expected_objective": { "type": ["number", "null"] },
+        "in_sample_objective": { "type": ["number", "null"] },
+        "cvar": { "type": ["number", "null"] },
+        "worst_case": { "type": "object" },
+        "violation_probability": { "type": "object" },
+        "analytical": { "type": "object" }
+      }
+    },
+    "wall_time_s": { "type": "number", "minimum": 0 }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "tier": {
+      "enum": ["numerical_falsification", "statistical_certificate", "analytical_certificate"],
+      "description": "The kind of evidence a check carries: a counterexample, a finite-sample bound, or a claimed analytical certificate this verifier records but can neither confirm nor refute."
+    },
+    "checkStatus": {
+      "enum": ["ok", "falsified", "rejected", "inconclusive", "not_run", "undefined", "recorded"],
+      "description": "ok/not_run/undefined follow the Experiment Artifact Standard null-pairing; falsified/rejected/inconclusive are verdict statuses a check can earn; recorded marks an analytical certificate stored but untestable here."
+    },
+    "check": {
+      "type": "object",
+      "required": ["id", "tier", "target", "status"],
+      "properties": {
+        "id": { "type": "string" },
+        "tier": { "$ref": "#/$defs/tier" },
+        "target": { "type": "string", "description": "The item graded: objective/<name>, constraint/<name>, design, or all constraints." },
+        "status": { "$ref": "#/$defs/checkStatus" },
+        "detail": { "type": "string" },
+        "interval": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "required": ["source", "draw", "xi", "residuals", "violation", "objective", "note"],
+      "properties": {
+        "source": { "enum": ["sampled", "nominal", "adversarial", "candidate", "evaluation-failed"],
+                    "description": "How the failing scenario was produced: a drawn sample, the nominal scenario, the adversarial search, the design's own domain, or a simulator failure." },
+        "draw": { "type": ["integer", "null"], "description": "The drawn row index; null for non-sample sources." },
+        "xi": { "type": "object", "additionalProperties": { "type": "number" }, "description": "The uncertain-parameter values of the failing scenario, in declared units." },
+        "residuals": { "type": "object", "additionalProperties": { "type": ["number", "null"] } },
+        "violation": { "type": ["number", "null"], "description": "Violation in units of the constraint allowance; null when the trace records a simulator failure." },
+        "objective": { "type": ["number", "null"], "description": "Claimed or achieved objective reading relevant to the trace, minimisation sense." },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

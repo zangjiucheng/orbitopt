@@ -560,10 +560,11 @@ def test_a_multi_objective_result_carries_a_feasible_non_dominated_front():
 # --------------------------------------------------------------------------------------------- registry contract
 def test_compatible_is_ranked_most_specialised_first():
     assert [s.capability.solver_id for s in REGISTRY.compatible(to_ir(by_id("lp-wyndor-d2")))] == [
-        "scipy.highs", "scipy.slsqp", "scipy.differential_evolution"]
+        "scipy.highs", "scipy.slsqp", "scipy.differential_evolution", "scipy.bayesian_optimization"]
     box = [s.capability.solver_id for s in REGISTRY.compatible(to_ir(by_id("rosenbrock-d5")))]
     assert box == ["scipy.lbfgsb", "scipy.slsqp"] + (["cma.cma_es"] if REGISTRY.get("cma.cma_es").capability.available
-                                                     else []) + ["scipy.differential_evolution"]
+                                                     else []) + ["scipy.differential_evolution",
+                                                                 "scipy.bayesian_optimization"]  # evaluation_cap: last
     assert SolverRegistry(reversed([REGISTRY.get(c.solver_id) for c in REGISTRY.capabilities()])).compatible(
         to_ir(by_id("rosenbrock-d5"))) == REGISTRY.compatible(to_ir(by_id("rosenbrock-d5")))
 
@@ -587,7 +588,8 @@ def test_every_option_declares_its_type_range_and_tolerance_flag():
                   for name, spec in c.options.items() if spec.tolerance}
     assert tolerances == {("scipy.highs", "mip_rel_gap"), ("scipy.slsqp", "ftol"), ("scipy.lbfgsb", "ftol"),
                           ("scipy.lbfgsb", "gtol"), ("scipy.differential_evolution", "tol"),
-                          ("cma.cma_es", "tolfun"), ("cma.cma_es", "tolx")}
+                          ("cma.cma_es", "tolfun"), ("cma.cma_es", "tolx"), ("orbitopt.saa", "gap_target"),
+                          ("robust-counterpart", "cut_tol")}
     for c in REGISTRY.capabilities():
         for name, spec in c.options.items():
             assert spec.kind in (bool, int, float, str), (c.solver_id, name)

@@ -52,6 +52,11 @@ if _log and _root:
 '''
 
 
+INSTALL_METADATA = (".egg-info", ".dist-info")
+"""``pip install -e .`` writes ``src/orbitopt.egg-info``, where the runtime reads its version. That is the install's
+metadata (gitignored), not a file of the tree the digest seals, so the scope check skips it."""
+
+
 def source_of(path: Path) -> Path:
     """A cached ``__pycache__/<name>.cpython-XY.pyc`` stands for the source file it was compiled from."""
     if "__pycache__" in path.parts:
@@ -79,7 +84,7 @@ def reads(tmp_path_factory):
     for line in log.read_text().splitlines():
         pid, _, raw = line.partition(" ")
         path = source_of(Path(raw))
-        if path.is_file():
+        if path.is_file() and not any(part.endswith(INSTALL_METADATA) for part in path.parts):
             pids.add(pid)
             files.add(path.resolve().relative_to(C.REPO.resolve()).as_posix())
     return pids, files
