@@ -180,9 +180,9 @@ deterministic document routes through the same call.
 
 The ids name real backends now. `orbitopt.saa` implements `expectation` and
 `mean_variance`, nothing else; below is what it does with them. A `worst_case`
-or `dro_expectation` problem routes past it with `rejection` naming the class,
-and no solver yet implements those — E16-04's robust-MIP layer is where
-`worst_case` lands.
+or `dro_expectation` problem routes past it with `rejection` naming the class:
+`worst_case` lands in the robust counterpart below, and no backend implements
+`dro_expectation` yet.
 
 ## Sampling the mean: `orbitopt.saa`
 
@@ -232,3 +232,30 @@ instead of the average SAA takes, and a problem with no uncertainty at all are
 each `Termination.ERROR` with the class named. A deterministic objective under
 an uncertain constraint is not a refusal — there is nothing to average in it, so
 its out-of-sample estimate is itself, with an interval of width zero.
+
+## The worst-case backend: `robust-counterpart`
+
+E16-04 implemented the `worst_case` class as the registry solver
+`robust-counterpart` (`orbitopt.optimization.robust`). An attacked item affine
+in `x` and multi-affine in the axes dualizes in closed form over the sets above
+— interval and budgeted to LP rows, ellipsoidal to a second-order cone,
+polyhedral (via `kernel_sets`, which the IR itself does not model) by LP
+duality — so `solve_robust` minimizes the exact finite counterpart instead of
+sampling. A worst-case item with no closed-form dual but convex in `x` goes to
+an outer-approximation loop: the LP master carries the closed-form rows plus one
+linear cut per scenario the oracle visited, and its optimum, with the true
+worst case found, bounds the robust optimum from below and above, so the
+reported gap is a certificate. Every answer exposes the worst-case realization
+`xi*` of each attacked item in its solution and re-checks it adversarially
+through `evaluate` alone before claiming `independently_verified`; the LP path
+also reports the HiGHS marginals and a strong-duality gap, and the conic path
+certifies the KKT system.
+
+```python
+from orbitopt.optimization import solve_robust
+
+sol = solve_robust(up)              # up attacks every item worst_case
+sol.x, sol.objective_values          # the robust optimum, at declared numerics
+sol.scenarios["objective/cost"]      # xi*(x*) in each axis' declared unit
+sol.certified, sol.independently_verified
+```
