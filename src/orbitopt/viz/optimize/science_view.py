@@ -413,7 +413,8 @@ class SciencePanel(QWidget):
         self._fill_meters(record)
         self.badge.set_state("idle", "not replayed")
         self.digest_label.setText("")
-        self._start_replay()
+        if not self._auto:  # before the first show, showEvent starts it: a hidden tab spends nothing
+            self._start_replay()
 
     def _on_slice_choice(self, _index: int) -> None:
         if self._replayed is not None:
