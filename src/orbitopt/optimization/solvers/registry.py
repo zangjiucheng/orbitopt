@@ -19,6 +19,7 @@ from .bayesian import BayesianOptimizationSolver
 from .cma_solvers import CmaEsSolver
 from .enumeration import EnumerationSolver
 from .pygmo_solvers import Nsga2Solver
+from .risk import RiskSolver
 from .robust_surrogate import RobustSurrogateSolver
 from .saa import SaaSolver
 from .scipy_solvers import DifferentialEvolutionSolver, HighsSolver, LbfgsbSolver, SlsqpSolver
@@ -104,5 +105,5 @@ def default_registry() -> SolverRegistry:
     from ..dro import DroSolver
     from ..robust import RobustCounterpartSolver
     return SolverRegistry([HighsSolver(), SlsqpSolver(), LbfgsbSolver(), DifferentialEvolutionSolver(),
-                           CmaEsSolver(), BayesianOptimizationSolver(), Nsga2Solver(), SaaSolver(),
+                           CmaEsSolver(), BayesianOptimizationSolver(), Nsga2Solver(), SaaSolver(), RiskSolver(),
                            RobustSurrogateSolver(), EnumerationSolver(), RobustCounterpartSolver(), DroSolver()])
