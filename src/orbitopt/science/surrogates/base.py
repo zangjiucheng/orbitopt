@@ -20,6 +20,7 @@ imported; :func:`register_surrogate` is the extension point.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Callable, Protocol, Sequence, runtime_checkable
 
@@ -84,6 +85,86 @@ class Prediction:
             raise SurrogateError("this prediction carries no uncertainty, so it has no interval")
         z = float(norm.ppf(0.5 + level / 2.0))
         return self.mean - z * self.std, self.mean + z * self.std
+
+
+@dataclass(frozen=True)
+class PosteriorMeanVariance:
+    """The posterior variance of the sample mean ``(1/n) sum f(x_i)``, from the full posterior covariance.
+
+    A fitted surrogate that distinguishes its response-surface uncertainty from
+    independent observation noise can answer what the posterior says about the
+    mean at a fixed set of evaluation nodes — not just the per-point spread.
+    ``variance`` is ``(1/n^2) 1' K_post 1`` in the output's units: the
+    epistemic variance of that mean, correlated across nodes included.
+    ``mean_latent_variance`` is ``trace(K_post) / n``, the average per-point
+    latent variance; their ratio times ``n`` is ``correlation_amplification``,
+    how much the node correlations inflate the mean's uncertainty past the
+    naive diagonal-over-n rule. ``method`` says how the sum was computed
+    (``exact-blocked``, or ``subsampled-rows`` for a large node set), and
+    ``estimator_standard_error`` accompanies the variance only when the sum
+    was estimated from subsampled rows.
+    """
+
+    n: int
+    variance: float
+    mean_latent_variance: float
+    method: str
+    block_rows: int
+    subsample_rows: int | None
+    estimator_standard_error: float | None
+
+    def __post_init__(self):
+        if self.n < 1:
+            raise SurrogateError(f"a posterior mean variance needs at least one node, got {self.n}")
+        if not math.isfinite(self.variance) or self.variance < 0.0:
+            raise SurrogateError("the posterior variance of a mean is finite and non-negative")
+        if not math.isfinite(self.mean_latent_variance) or self.mean_latent_variance < 0.0:
+            raise SurrogateError("the mean latent variance is finite and non-negative")
+        if self.variance > self.mean_latent_variance + 1e-9 * max(1.0, self.mean_latent_variance):
+            raise SurrogateError("the variance of the mean cannot exceed the mean of the point variances")
+        if (self.method == "subsampled-rows") != (self.subsample_rows is not None):
+            raise SurrogateError("only a subsampled row sum reports how many rows it read")
+        if self.estimator_standard_error is not None and (not math.isfinite(self.estimator_standard_error)
+                                                          or self.estimator_standard_error < 0.0):
+            raise SurrogateError("an estimator standard error is finite and non-negative")
+        if self.method == "subsampled-rows" and self.estimator_standard_error is None:
+            raise SurrogateError("a subsampled covariance sum must report its estimator standard error")
+
+    @property
+    def diagonal_mean_variance(self) -> float:
+        """``mean_latent_variance / n``: the variance of the mean if nodes were independent."""
+        return self.mean_latent_variance / self.n
+
+    @property
+    def correlation_amplification(self) -> float:
+        """``variance / diagonal_mean_variance``: 1.0 for independent nodes, up to ``n`` when fully coupled."""
+        diagonal = self.diagonal_mean_variance
+        if diagonal <= 0.0:
+            return 1.0 if self.variance <= 0.0 else float("inf")
+        return self.variance / diagonal
+
+    def to_dict(self) -> dict:
+        amplification = self.correlation_amplification
+        return {"n": self.n, "variance": self.variance, "mean_latent_variance": self.mean_latent_variance,
+                "method": self.method, "block_rows": self.block_rows, "subsample_rows": self.subsample_rows,
+                "estimator_standard_error": self.estimator_standard_error,
+                "diagonal_mean_variance": self.diagonal_mean_variance,
+                "correlation_amplification": amplification if math.isfinite(amplification) else None}
+
+
+@runtime_checkable
+class SupportsPosteriorCovariance(Protocol):
+    """A fitted surrogate that can report the posterior covariance of its surface at given nodes.
+
+    A Gaussian process can: its errors across nodes are correlated by the
+    kernel, so the variance of a quadrature or Monte Carlo mean over the
+    nodes is not the sum of the point variances divided by ``n``. A model
+    without this method is scored with the diagonal rule, explicitly flagged.
+    """
+
+    def posterior_mean_variance_si(self, inputs_si: np.ndarray) -> PosteriorMeanVariance:
+        """``PosteriorMeanVariance`` of the mean of ``f`` over the SI rows."""
+        ...
 
 
 @runtime_checkable

@@ -1,0 +1,200 @@
+{"id": "2e22555c78be469492333b266667706e", "op": "reserve", "usd": 0.0, "utc": 1796060518.9232368}
+{"attempts": 1, "calls": 1, "id": "2e22555c78be469492333b266667706e", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2762, "usd": 0.0, "utc": 1796060535.1107118}
+{"id": "ad035696401f4f3f9d53e5825bbf9766", "op": "reserve", "usd": 0.0, "utc": 1796060537.2894218}
+{"attempts": 1, "calls": 1, "id": "ad035696401f4f3f9d53e5825bbf9766", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4990, "usd": 0.0, "utc": 1796060570.4372993}
+{"id": "64bf3ef601994aa8b694f79d448d2f5d", "op": "reserve", "usd": 0.0, "utc": 1796060572.8216581}
+{"attempts": 1, "calls": 1, "id": "64bf3ef601994aa8b694f79d448d2f5d", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6709, "usd": 0.0, "utc": 1796060613.6708891}
+{"id": "98750aba6713407ab576faf8019c80d6", "op": "reserve", "usd": 0.0, "utc": 1796060613.6771662}
+{"attempts": 1, "calls": 1, "id": "98750aba6713407ab576faf8019c80d6", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6370, "usd": 0.0, "utc": 1796060647.1666348}
+{"id": "093bcb89402748ffaddb3fd3afa729d1", "op": "reserve", "usd": 0.0, "utc": 1796060651.9887788}
+{"attempts": 1, "calls": 1, "id": "093bcb89402748ffaddb3fd3afa729d1", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6582, "usd": 0.0, "utc": 1796060694.120569}
+{"id": "26e58cd0e0474b7285f78597de30f570", "op": "reserve", "usd": 0.0, "utc": 1796060694.1292856}
+{"attempts": 1, "calls": 1, "id": "26e58cd0e0474b7285f78597de30f570", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6636, "usd": 0.0, "utc": 1796060730.0016694}
+{"id": "4c99c3e294984b9c94506ed0f7964bc8", "op": "reserve", "usd": 0.0, "utc": 1796060730.8206642}
+{"attempts": 1, "calls": 1, "id": "4c99c3e294984b9c94506ed0f7964bc8", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6057, "usd": 0.0, "utc": 1796060767.3691604}
+{"id": "bd74f648e1284a18ba421fd969d12479", "op": "reserve", "usd": 0.0, "utc": 1796060771.2584455}
+{"attempts": 1, "calls": 1, "id": "bd74f648e1284a18ba421fd969d12479", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6581, "usd": 0.0, "utc": 1796060806.852252}
+{"id": "e8c2b8ba658f47bf888b8ec5358a8679", "op": "reserve", "usd": 0.0, "utc": 1796060806.8574574}
+{"attempts": 1, "calls": 1, "id": "e8c2b8ba658f47bf888b8ec5358a8679", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3059, "usd": 0.0, "utc": 1796060821.0809536}
+{"id": "30af6fda721c43c397215c5749c50cb4", "op": "reserve", "usd": 0.0, "utc": 1796060821.962204}
+{"attempts": 1, "calls": 1, "id": "30af6fda721c43c397215c5749c50cb4", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3324, "usd": 0.0, "utc": 1796060837.8910143}
+{"id": "498ec6044a394b45a86ad9b9a4d7d327", "op": "reserve", "usd": 0.0, "utc": 1796060840.9158773}
+{"attempts": 1, "calls": 1, "id": "498ec6044a394b45a86ad9b9a4d7d327", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6580, "usd": 0.0, "utc": 1796060879.1625836}
+{"id": "3cab409e854a437ca0b31375d5d79e4b", "op": "reserve", "usd": 0.0, "utc": 1796060879.1701393}
+{"attempts": 1, "calls": 1, "id": "3cab409e854a437ca0b31375d5d79e4b", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6634, "usd": 0.0, "utc": 1796060914.6635354}
+{"id": "d655a64b61124b1e963dbf581a5ef0ea", "op": "reserve", "usd": 0.0, "utc": 1796060915.9187088}
+{"attempts": 1, "calls": 1, "id": "d655a64b61124b1e963dbf581a5ef0ea", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6710, "usd": 0.0, "utc": 1796060949.6277585}
+{"id": "a4b6e2c7388044659568689dcd88684d", "op": "reserve", "usd": 0.0, "utc": 1796060949.636591}
+{"attempts": 1, "calls": 1, "id": "a4b6e2c7388044659568689dcd88684d", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 5906, "usd": 0.0, "utc": 1796060982.7574472}
+{"id": "c3533f4c717946c193aa18bce8213afd", "op": "reserve", "usd": 0.0, "utc": 1796060984.940068}
+{"attempts": 1, "calls": 1, "id": "c3533f4c717946c193aa18bce8213afd", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4808, "usd": 0.0, "utc": 1796061010.4098744}
+{"id": "faa8ef851baf4f82801e086c885f8e2f", "op": "reserve", "usd": 0.0, "utc": 1796061012.9404032}
+{"attempts": 1, "calls": 1, "id": "faa8ef851baf4f82801e086c885f8e2f", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3183, "usd": 0.0, "utc": 1796061028.5251648}
+{"id": "c6ca8541566e41cbab233aa68983109b", "op": "reserve", "usd": 0.0, "utc": 1796061032.6847024}
+{"attempts": 1, "calls": 1, "id": "c6ca8541566e41cbab233aa68983109b", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6710, "usd": 0.0, "utc": 1796061068.2791662}
+{"id": "5e43360545aa43cc98f674a37d196cc9", "op": "reserve", "usd": 0.0, "utc": 1796061068.2874696}
+{"attempts": 1, "calls": 1, "id": "5e43360545aa43cc98f674a37d196cc9", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4183, "usd": 0.0, "utc": 1796061090.100757}
+{"id": "5c8fcc7bb6f342258bedcc48a2d8da85", "op": "reserve", "usd": 0.0, "utc": 1796061091.624201}
+{"attempts": 1, "calls": 1, "id": "5c8fcc7bb6f342258bedcc48a2d8da85", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6583, "usd": 0.0, "utc": 1796061132.4991722}
+{"id": "b4e8ced158684e1792e8b8bc26285495", "op": "reserve", "usd": 0.0, "utc": 1796061132.5352259}
+{"attempts": 1, "calls": 1, "id": "b4e8ced158684e1792e8b8bc26285495", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2549, "usd": 0.0, "utc": 1796061143.9991653}
+{"id": "58eb131b8679485ab20f9ae0ff05aae7", "op": "reserve", "usd": 0.0, "utc": 1796061146.2414825}
+{"attempts": 1, "calls": 1, "id": "58eb131b8679485ab20f9ae0ff05aae7", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4564, "usd": 0.0, "utc": 1796061169.5529842}
+{"id": "6b8f469a4e8c4a539dec5dbcebd1ae44", "op": "reserve", "usd": 0.0, "utc": 1796061173.0577219}
+{"attempts": 1, "calls": 1, "id": "6b8f469a4e8c4a539dec5dbcebd1ae44", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3610, "usd": 0.0, "utc": 1796061191.336504}
+{"id": "a447317828174043964dee8a2988ce7e", "op": "reserve", "usd": 0.0, "utc": 1796061191.8746486}
+{"attempts": 1, "calls": 1, "id": "a447317828174043964dee8a2988ce7e", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6795, "usd": 0.0, "utc": 1796061234.6959734}
+{"id": "daa35dcbe4d04308b85a0e40f2cffa73", "op": "reserve", "usd": 0.0, "utc": 1796061234.715272}
+{"attempts": 1, "calls": 1, "id": "daa35dcbe4d04308b85a0e40f2cffa73", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3913, "usd": 0.0, "utc": 1796061255.9422066}
+{"id": "dd21fa3254c6466aa1e10b9679405f46", "op": "reserve", "usd": 0.0, "utc": 1796061257.0349479}
+{"attempts": 1, "calls": 1, "id": "dd21fa3254c6466aa1e10b9679405f46", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6476, "usd": 0.0, "utc": 1796061291.1685853}
+{"id": "7655701ed8604fff8320080ca5bf9078", "op": "reserve", "usd": 0.0, "utc": 1796061295.3659496}
+{"attempts": 1, "calls": 1, "id": "7655701ed8604fff8320080ca5bf9078", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4493, "usd": 0.0, "utc": 1796061318.0923607}
+{"id": "07f94d97fd844792b64d6aaebe8bb96b", "op": "reserve", "usd": 0.0, "utc": 1796061318.8945506}
+{"attempts": 1, "calls": 1, "id": "07f94d97fd844792b64d6aaebe8bb96b", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3495, "usd": 0.0, "utc": 1796061334.9085853}
+{"id": "e006f757b77541879a1d60672d1dcca4", "op": "reserve", "usd": 0.0, "utc": 1796061335.836177}
+{"attempts": 1, "calls": 1, "id": "e006f757b77541879a1d60672d1dcca4", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2915, "usd": 0.0, "utc": 1796061348.077441}
+{"id": "90f70a039b364d33a30dea548363d3d9", "op": "reserve", "usd": 0.0, "utc": 1796061350.3056}
+{"attempts": 1, "calls": 1, "id": "90f70a039b364d33a30dea548363d3d9", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 5080, "usd": 0.0, "utc": 1796061377.331428}
+{"id": "905137466cc744bc988d1035f097e73b", "op": "reserve", "usd": 0.0, "utc": 1796061378.6122246}
+{"attempts": 1, "calls": 1, "id": "905137466cc744bc988d1035f097e73b", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6666, "usd": 0.0, "utc": 1796061414.6684906}
+{"id": "8af26d3dc609467f935e01cfd9bc7c82", "op": "reserve", "usd": 0.0, "utc": 1796061414.675647}
+{"attempts": 1, "calls": 1, "id": "8af26d3dc609467f935e01cfd9bc7c82", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6720, "usd": 0.0, "utc": 1796061449.8034308}
+{"id": "7d0300130ef849eb95ff8726906fa471", "op": "reserve", "usd": 0.0, "utc": 1796061450.2046719}
+{"attempts": 1, "calls": 1, "id": "7d0300130ef849eb95ff8726906fa471", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6752, "usd": 0.0, "utc": 1796061485.1560864}
+{"id": "707cbadf872c40f9a60cff9b8c3f7fa7", "op": "reserve", "usd": 0.0, "utc": 1796061489.7073286}
+{"attempts": 1, "calls": 1, "id": "707cbadf872c40f9a60cff9b8c3f7fa7", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6062, "usd": 0.0, "utc": 1796061524.2148461}
+{"id": "3bc386cbde634beba7494c075d6a0a1f", "op": "reserve", "usd": 0.0, "utc": 1796061524.8769984}
+{"attempts": 1, "calls": 1, "id": "3bc386cbde634beba7494c075d6a0a1f", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6754, "usd": 0.0, "utc": 1796061556.2318766}
+{"id": "ca925954ebf8447f831f18e05015384a", "op": "reserve", "usd": 0.0, "utc": 1796061556.239268}
+{"attempts": 1, "calls": 1, "id": "ca925954ebf8447f831f18e05015384a", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6755, "usd": 0.0, "utc": 1796061590.8301792}
+{"id": "4b64205c7eb743e4befb1241c663faf7", "op": "reserve", "usd": 0.0, "utc": 1796061592.1636934}
+{"attempts": 1, "calls": 1, "id": "4b64205c7eb743e4befb1241c663faf7", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6839, "usd": 0.0, "utc": 1796061628.1829622}
+{"id": "849e7dad3cae4c1f8622904362bf936a", "op": "reserve", "usd": 0.0, "utc": 1796061630.6869779}
+{"attempts": 1, "calls": 1, "id": "849e7dad3cae4c1f8622904362bf936a", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4103, "usd": 0.0, "utc": 1796061651.44741}
+{"id": "06d0e37e6965475085651e16b8ad4b6f", "op": "reserve", "usd": 0.0, "utc": 1796061652.4621623}
+{"attempts": 1, "calls": 1, "id": "06d0e37e6965475085651e16b8ad4b6f", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2386, "usd": 0.0, "utc": 1796061663.0254886}
+{"id": "4376a6e80f8c4ea1ac0919434aa58705", "op": "reserve", "usd": 0.0, "utc": 1796061664.4605324}
+{"attempts": 1, "calls": 1, "id": "4376a6e80f8c4ea1ac0919434aa58705", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6753, "usd": 0.0, "utc": 1796061700.8555174}
+{"id": "14d4ad3156494c69944b3110f58ca8e6", "op": "reserve", "usd": 0.0, "utc": 1796061700.8652275}
+{"attempts": 1, "calls": 1, "id": "14d4ad3156494c69944b3110f58ca8e6", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 1649, "usd": 0.0, "utc": 1796061705.88429}
+{"id": "25b3a9db4e0548f58004bffad04159d2", "op": "reserve", "usd": 0.0, "utc": 1796061709.0127037}
+{"attempts": 1, "calls": 1, "id": "25b3a9db4e0548f58004bffad04159d2", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6624, "usd": 0.0, "utc": 1796061754.70675}
+{"id": "21a98c4b56bc4eeaa1445ecdbb5893eb", "op": "reserve", "usd": 0.0, "utc": 1796061754.7146308}
+{"attempts": 1, "calls": 1, "id": "21a98c4b56bc4eeaa1445ecdbb5893eb", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3355, "usd": 0.0, "utc": 1796061774.1154554}
+{"id": "389b65ff5f5e434c8451278402e66bda", "op": "reserve", "usd": 0.0, "utc": 1796061775.288365}
+{"attempts": 1, "calls": 1, "id": "389b65ff5f5e434c8451278402e66bda", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6753, "usd": 0.0, "utc": 1796061814.1926806}
+{"id": "961e29e42ca44652ac16a81d54ed2d19", "op": "reserve", "usd": 0.0, "utc": 1796061814.1991868}
+{"attempts": 1, "calls": 1, "id": "961e29e42ca44652ac16a81d54ed2d19", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 5381, "usd": 0.0, "utc": 1796061841.8681314}
+{"id": "29f8443adc5f484ca85c660fb6027198", "op": "reserve", "usd": 0.0, "utc": 1796061843.794024}
+{"attempts": 1, "calls": 1, "id": "29f8443adc5f484ca85c660fb6027198", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2335, "usd": 0.0, "utc": 1796061854.4055998}
+{"id": "bb1958fd125a48a9864e86467559b869", "op": "reserve", "usd": 0.0, "utc": 1796061854.9886858}
+{"attempts": 1, "calls": 1, "id": "bb1958fd125a48a9864e86467559b869", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6666, "usd": 0.0, "utc": 1796061890.96272}
+{"id": "1be22f3a28b94166bbb982abd764bbe4", "op": "reserve", "usd": 0.0, "utc": 1796061890.967095}
+{"attempts": 1, "calls": 1, "id": "1be22f3a28b94166bbb982abd764bbe4", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4167, "usd": 0.0, "utc": 1796061911.137206}
+{"id": "d040364c26fe474ea633b93fe508a147", "op": "reserve", "usd": 0.0, "utc": 1796061911.9645245}
+{"attempts": 1, "calls": 1, "id": "d040364c26fe474ea633b93fe508a147", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6752, "usd": 0.0, "utc": 1796061947.1100905}
+{"id": "9d802903ad714347879247994f77c10b", "op": "reserve", "usd": 0.0, "utc": 1796061948.902572}
+{"attempts": 1, "calls": 1, "id": "9d802903ad714347879247994f77c10b", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6580, "usd": 0.0, "utc": 1796061984.2026856}
+{"id": "b78b231d3cb24ae7885aa4741a3de405", "op": "reserve", "usd": 0.0, "utc": 1796061984.2082953}
+{"attempts": 1, "calls": 1, "id": "b78b231d3cb24ae7885aa4741a3de405", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 1749, "usd": 0.0, "utc": 1796061991.3690522}
+{"id": "95a6a24dd36f4d7ea07173c996a54009", "op": "reserve", "usd": 0.0, "utc": 1796061992.2827222}
+{"attempts": 1, "calls": 1, "id": "95a6a24dd36f4d7ea07173c996a54009", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3838, "usd": 0.0, "utc": 1796062011.5868926}
+{"id": "2e53017e0d064407a86fdacae0095b0a", "op": "reserve", "usd": 0.0, "utc": 1796062011.939878}
+{"attempts": 1, "calls": 1, "id": "2e53017e0d064407a86fdacae0095b0a", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6753, "usd": 0.0, "utc": 1796062043.8450143}
+{"id": "526dda8e1aed4f2ca9a36740e9b29e68", "op": "reserve", "usd": 0.0, "utc": 1796062046.9594777}
+{"attempts": 1, "calls": 1, "id": "526dda8e1aed4f2ca9a36740e9b29e68", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6750, "usd": 0.0, "utc": 1796062090.1829245}
+{"id": "6ce0b8b5c76f42b482d4923c7ed483c7", "op": "reserve", "usd": 0.0, "utc": 1796062090.18995}
+{"attempts": 1, "calls": 1, "id": "6ce0b8b5c76f42b482d4923c7ed483c7", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6804, "usd": 0.0, "utc": 1796062126.6065676}
+{"id": "aa86eb977a474044bf5540761deb701c", "op": "reserve", "usd": 0.0, "utc": 1796062127.4226816}
+{"attempts": 1, "calls": 1, "id": "aa86eb977a474044bf5540761deb701c", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6836, "usd": 0.0, "utc": 1796062164.2153673}
+{"id": "886a88a1c6cf417ab55e32d357afb5cc", "op": "reserve", "usd": 0.0, "utc": 1796062164.219096}
+{"attempts": 1, "calls": 1, "id": "886a88a1c6cf417ab55e32d357afb5cc", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6890, "usd": 0.0, "utc": 1796062201.3451388}
+{"id": "4d12c106b178479cb9321cf68ad2030a", "op": "reserve", "usd": 0.0, "utc": 1796062205.8212574}
+{"attempts": 1, "calls": 1, "id": "4d12c106b178479cb9321cf68ad2030a", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6578, "usd": 0.0, "utc": 1796062243.1433728}
+{"id": "0d294f0ece414416835640b0f4eea5dc", "op": "reserve", "usd": 0.0, "utc": 1796062243.147944}
+{"attempts": 1, "calls": 1, "id": "0d294f0ece414416835640b0f4eea5dc", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 1689, "usd": 0.0, "utc": 1796062249.7200568}
+{"id": "e30a21c5a227400e86716e616b1eaafc", "op": "reserve", "usd": 0.0, "utc": 1796062250.1398745}
+{"attempts": 1, "calls": 1, "id": "e30a21c5a227400e86716e616b1eaafc", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6668, "usd": 0.0, "utc": 1796062294.9943802}
+{"id": "f3b3c5b52df8468caa867f1b94ad9b82", "op": "reserve", "usd": 0.0, "utc": 1796062295.004828}
+{"attempts": 1, "calls": 1, "id": "f3b3c5b52df8468caa867f1b94ad9b82", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3191, "usd": 0.0, "utc": 1796062311.4027328}
+{"id": "aeb6d4dff49349f2a34ebecbd832ac5f", "op": "reserve", "usd": 0.0, "utc": 1796062315.9096773}
+{"attempts": 1, "calls": 1, "id": "aeb6d4dff49349f2a34ebecbd832ac5f", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6667, "usd": 0.0, "utc": 1796062356.2975457}
+{"id": "b9b7e1c24efe45b7b2dba7a04cceb39c", "op": "reserve", "usd": 0.0, "utc": 1796062356.3021977}
+{"attempts": 1, "calls": 1, "id": "b9b7e1c24efe45b7b2dba7a04cceb39c", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2498, "usd": 0.0, "utc": 1796062367.850166}
+{"id": "b275729be5b04fbcac294850a9ef8a54", "op": "reserve", "usd": 0.0, "utc": 1796062368.17513}
+{"attempts": 1, "calls": 1, "id": "b275729be5b04fbcac294850a9ef8a54", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3722, "usd": 0.0, "utc": 1796062386.0074806}
+{"id": "5451af5dbefb4002ae03c3512de9ee3c", "op": "reserve", "usd": 0.0, "utc": 1796062386.6732965}
+{"attempts": 1, "calls": 1, "id": "5451af5dbefb4002ae03c3512de9ee3c", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6839, "usd": 0.0, "utc": 1796062422.5436122}
+{"id": "203e6cac2cf6464aa9cfeb135e800d3d", "op": "reserve", "usd": 0.0, "utc": 1796062427.6484845}
+{"attempts": 1, "calls": 1, "id": "203e6cac2cf6464aa9cfeb135e800d3d", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3929, "usd": 0.0, "utc": 1796062447.2578762}
+{"id": "2ba5da3814e0470ea2b2ebc447f2e7fa", "op": "reserve", "usd": 0.0, "utc": 1796062448.3367488}
+{"attempts": 1, "calls": 1, "id": "2ba5da3814e0470ea2b2ebc447f2e7fa", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 5501, "usd": 0.0, "utc": 1796062476.745511}
+{"id": "d1ebc22651924da4ad63814992337d13", "op": "reserve", "usd": 0.0, "utc": 1796062477.3224838}
+{"attempts": 1, "calls": 1, "id": "d1ebc22651924da4ad63814992337d13", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6796, "usd": 0.0, "utc": 1796062516.6130214}
+{"id": "c2d1ed99073346d5a70c1dba9d0f9b0c", "op": "reserve", "usd": 0.0, "utc": 1796062516.623265}
+{"attempts": 1, "calls": 1, "id": "c2d1ed99073346d5a70c1dba9d0f9b0c", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6850, "usd": 0.0, "utc": 1796062551.7453034}
+{"id": "bb547fd62c5c4ea89b414335684d231c", "op": "reserve", "usd": 0.0, "utc": 1796062553.5979815}
+{"attempts": 1, "calls": 1, "id": "bb547fd62c5c4ea89b414335684d231c", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6581, "usd": 0.0, "utc": 1796062595.3592768}
+{"id": "512a1dd673fb48efa88878f453ace5fa", "op": "reserve", "usd": 0.0, "utc": 1796062595.3662128}
+{"attempts": 1, "calls": 1, "id": "512a1dd673fb48efa88878f453ace5fa", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6635, "usd": 0.0, "utc": 1796062632.125944}
+{"id": "d37d2e3fd9544f4ab5ecbe649939ab83", "op": "reserve", "usd": 0.0, "utc": 1796062632.503661}
+{"attempts": 1, "calls": 1, "id": "d37d2e3fd9544f4ab5ecbe649939ab83", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6667, "usd": 0.0, "utc": 1796062668.9121194}
+{"id": "ce5e38f2b06b4da19ef0293e26062e10", "op": "reserve", "usd": 0.0, "utc": 1796062668.9173114}
+{"attempts": 1, "calls": 1, "id": "ce5e38f2b06b4da19ef0293e26062e10", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6721, "usd": 0.0, "utc": 1796062705.819711}
+{"id": "6a3948211fa64afea8e23a489a17ffe6", "op": "reserve", "usd": 0.0, "utc": 1796062712.4935489}
+{"attempts": 1, "calls": 1, "id": "6a3948211fa64afea8e23a489a17ffe6", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6669, "usd": 0.0, "utc": 1796062749.697912}
+{"id": "df0c833c7e084e81b395a2edc8bd2ad2", "op": "reserve", "usd": 0.0, "utc": 1796062749.7026148}
+{"attempts": 1, "calls": 1, "id": "df0c833c7e084e81b395a2edc8bd2ad2", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6723, "usd": 0.0, "utc": 1796062786.2565835}
+{"id": "d4cacbd9772d4d158758877f5ea7bfce", "op": "reserve", "usd": 0.0, "utc": 1796062786.9542532}
+{"attempts": 1, "calls": 1, "id": "d4cacbd9772d4d158758877f5ea7bfce", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6755, "usd": 0.0, "utc": 1796062836.6793876}
+{"id": "6aa47e1916c842fbad9908b7079f3337", "op": "reserve", "usd": 0.0, "utc": 1796062836.6875494}
+{"attempts": 1, "calls": 1, "id": "6aa47e1916c842fbad9908b7079f3337", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2293, "usd": 0.0, "utc": 1796062846.5264177}
+{"id": "aae8d7bb01344c02b1c2062fd0a28597", "op": "reserve", "usd": 0.0, "utc": 1796062850.6830943}
+{"attempts": 1, "calls": 1, "id": "aae8d7bb01344c02b1c2062fd0a28597", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6581, "usd": 0.0, "utc": 1796062887.711841}
+{"id": "2e693bf7f2524e3ea90c34e219484c10", "op": "reserve", "usd": 0.0, "utc": 1796062887.7231345}
+{"attempts": 1, "calls": 1, "id": "2e693bf7f2524e3ea90c34e219484c10", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 5998, "usd": 0.0, "utc": 1796062919.0372756}
+{"id": "cc1b36fdd068421991c34b2704d58046", "op": "reserve", "usd": 0.0, "utc": 1796062920.5049427}
+{"attempts": 1, "calls": 1, "id": "cc1b36fdd068421991c34b2704d58046", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6754, "usd": 0.0, "utc": 1796062951.9904785}
+{"id": "e7986b2a7e334996a1b8809a0c17c9df", "op": "reserve", "usd": 0.0, "utc": 1796062951.993921}
+{"attempts": 1, "calls": 1, "id": "e7986b2a7e334996a1b8809a0c17c9df", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6808, "usd": 0.0, "utc": 1796062995.9070535}
+{"id": "356056982fe64dd081d86f1fa40ae8af", "op": "reserve", "usd": 0.0, "utc": 1796063000.936489}
+{"attempts": 1, "calls": 1, "id": "356056982fe64dd081d86f1fa40ae8af", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6580, "usd": 0.0, "utc": 1796063044.2594147}
+{"id": "356ee37e57a34226991d7b7aab7c8292", "op": "reserve", "usd": 0.0, "utc": 1796063044.263114}
+{"attempts": 1, "calls": 1, "id": "356ee37e57a34226991d7b7aab7c8292", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2061, "usd": 0.0, "utc": 1796063055.4986393}
+{"id": "af61e45050704a25aee0abefc1f30dca", "op": "reserve", "usd": 0.0, "utc": 1796063055.888987}
+{"attempts": 1, "calls": 1, "id": "af61e45050704a25aee0abefc1f30dca", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 5639, "usd": 0.0, "utc": 1796063096.242996}
+{"id": "f431f6ed31ee4fd8bde7975f664224bf", "op": "reserve", "usd": 0.0, "utc": 1796063097.150681}
+{"attempts": 1, "calls": 1, "id": "f431f6ed31ee4fd8bde7975f664224bf", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6794, "usd": 0.0, "utc": 1796063135.1336343}
+{"id": "4c65eb28b7dd4e7bab9da7cec1268b21", "op": "reserve", "usd": 0.0, "utc": 1796063138.405753}
+{"attempts": 1, "calls": 1, "id": "4c65eb28b7dd4e7bab9da7cec1268b21", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6583, "usd": 0.0, "utc": 1796063175.6111376}
+{"id": "7a1cb791e31749f3bfc7e2c3ad3735ea", "op": "reserve", "usd": 0.0, "utc": 1796063175.629662}
+{"attempts": 1, "calls": 1, "id": "7a1cb791e31749f3bfc7e2c3ad3735ea", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4245, "usd": 0.0, "utc": 1796063198.1303778}
+{"id": "b11114dafd8f4377aed16f3c29ed351a", "op": "reserve", "usd": 0.0, "utc": 1796063199.17234}
+{"attempts": 1, "calls": 1, "id": "b11114dafd8f4377aed16f3c29ed351a", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6669, "usd": 0.0, "utc": 1796063232.6725125}
+{"id": "695092c5352f479d851537a456219f3b", "op": "reserve", "usd": 0.0, "utc": 1796063232.6800158}
+{"attempts": 1, "calls": 1, "id": "695092c5352f479d851537a456219f3b", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6723, "usd": 0.0, "utc": 1796063269.859888}
+{"id": "5e032cc351f84798bd87576247af7cef", "op": "reserve", "usd": 0.0, "utc": 1796063273.0846932}
+{"attempts": 1, "calls": 1, "id": "5e032cc351f84798bd87576247af7cef", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6580, "usd": 0.0, "utc": 1796063309.7263916}
+{"id": "e2708a82aa3544b08d62612dd83b56b5", "op": "reserve", "usd": 0.0, "utc": 1796063309.73811}
+{"attempts": 1, "calls": 1, "id": "e2708a82aa3544b08d62612dd83b56b5", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4519, "usd": 0.0, "utc": 1796063340.1717806}
+{"id": "43a61314d98d462fb893c36849601d07", "op": "reserve", "usd": 0.0, "utc": 1796063342.1718998}
+{"attempts": 1, "calls": 1, "id": "43a61314d98d462fb893c36849601d07", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 4438, "usd": 0.0, "utc": 1796063368.2578998}
+{"id": "6da087f570e7497ba54e2a53a39f0ac3", "op": "reserve", "usd": 0.0, "utc": 1796063369.8069458}
+{"attempts": 1, "calls": 1, "id": "6da087f570e7497ba54e2a53a39f0ac3", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6968, "usd": 0.0, "utc": 1796063408.1449628}
+{"id": "c5e126e628414dee87c5ac4d9217ba50", "op": "reserve", "usd": 0.0, "utc": 1796063411.1911554}
+{"attempts": 1, "calls": 1, "id": "c5e126e628414dee87c5ac4d9217ba50", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 1419, "usd": 0.0, "utc": 1796063416.3107874}
+{"id": "1818041aa9864537b5bd15a992cdf545", "op": "reserve", "usd": 0.0, "utc": 1796063417.7865267}
+{"attempts": 1, "calls": 1, "id": "1818041aa9864537b5bd15a992cdf545", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3834, "usd": 0.0, "utc": 1796063437.0077076}
+{"id": "0a53c7c3c0f646bf917e9141b2f4b10c", "op": "reserve", "usd": 0.0, "utc": 1796063437.60951}
+{"attempts": 1, "calls": 1, "id": "0a53c7c3c0f646bf917e9141b2f4b10c", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6750, "usd": 0.0, "utc": 1796063473.4622526}
+{"id": "c1ac44191ed246adb94dd5768225017f", "op": "reserve", "usd": 0.0, "utc": 1796063473.472262}
+{"attempts": 1, "calls": 1, "id": "c1ac44191ed246adb94dd5768225017f", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3240, "usd": 0.0, "utc": 1796063487.840265}
+{"id": "45b6685f7d8143e5b2f7c7540c2b1926", "op": "reserve", "usd": 0.0, "utc": 1796063490.6133912}
+{"attempts": 1, "calls": 1, "id": "45b6685f7d8143e5b2f7c7540c2b1926", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 3827, "usd": 0.0, "utc": 1796063509.7356677}
+{"id": "984cdec06a6d489e8e62b92e91c29774", "op": "reserve", "usd": 0.0, "utc": 1796063511.5889792}
+{"attempts": 1, "calls": 1, "id": "984cdec06a6d489e8e62b92e91c29774", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6670, "usd": 0.0, "utc": 1796063545.4904566}
+{"id": "127a9fa959084bee9ad7e5aa7dbc47fe", "op": "reserve", "usd": 0.0, "utc": 1796063545.5216727}
+{"attempts": 1, "calls": 1, "id": "127a9fa959084bee9ad7e5aa7dbc47fe", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 2730, "usd": 0.0, "utc": 1796063557.0795481}
+{"id": "21a6fc14a35b4aa2a4c548ed1d0dce81", "op": "reserve", "usd": 0.0, "utc": 1796063557.6465082}
+{"attempts": 1, "calls": 1, "id": "21a6fc14a35b4aa2a4c548ed1d0dce81", "model": "qwen3.8-flash-next", "op": "settle", "tokens": 6756, "usd": 0.0, "utc": 1796063589.7789054}

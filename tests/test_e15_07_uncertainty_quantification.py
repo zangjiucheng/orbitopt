@@ -266,7 +266,7 @@ class TestStudy:
                          n_direct=384, n_surrogate=384, sobol_n=64, sobol_bootstrap=100,
                          coverage_replicates=20, coverage_rows=48, seed=2)
         assert moved.digest() != study.digest()
-        assert "orbitopt-uq-study-1.0" in document
+        assert "orbitopt-uq-study-1.1" in document
 
     def test_markdown_reports_the_four_acceptance_numbers(self, study: UQStudy):
         rendered = study.markdown()

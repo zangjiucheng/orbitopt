@@ -45,6 +45,7 @@ from ..registry import ExperimentCase
 from .base import Prediction
 from .design import LHS_SAMPLER, DatasetSource, DesignWindow, SurrogateDataset, design_window
 from .gp import GaussianProcess, GaussianProcessFit, covariance
+from .recovery import RECOVERY_FALLBACK, SurrogateFitEvent, fit_with_recovery
 
 __all__ = ["BoCampaign", "BoStep", "CoKriging", "CoKrigingFit", "FidelityReport", "MultiFidelityDataset",
            "MultiFidelityStudy", "MultiPrediction", "acquisition_score", "expected_improvement",
@@ -440,7 +441,12 @@ class BoStep:
 
 @dataclass(frozen=True)
 class BoCampaign:
-    """A finished budgeted optimisation: every step, the spent budget, and the top-rung recommendation."""
+    """A finished budgeted optimisation: every step, the spent budget, and the top-rung recommendation.
+
+    ``surrogate_events`` holds every rung fit that refused and what the recovery
+    policy substituted (E15C-04), so a study can report how much of its spend sat
+    behind a fallback surrogate.
+    """
 
     model_id: str
     output: str
@@ -454,6 +460,7 @@ class BoCampaign:
     evaluations_by_level: Mapping[str, int]
     recommendation: Mapping[str, Any]
     stop_reason: str
+    surrogate_events: tuple[SurrogateFitEvent, ...] = ()
 
     @property
     def best_value(self) -> float:
@@ -471,7 +478,8 @@ class BoCampaign:
                 "initial_by_level": {k: int(v) for k, v in self.initial_by_level.items()},
                 "steps": [step.to_dict() for step in self.steps],
                 "evaluations_by_level": {k: int(v) for k, v in self.evaluations_by_level.items()},
-                "recommendation": dict(self.recommendation), "stop_reason": self.stop_reason}
+                "recommendation": dict(self.recommendation), "stop_reason": self.stop_reason,
+                "surrogate_events": [event.to_dict() for event in self.surrogate_events]}
 
 
 class _RungLedger:
@@ -526,7 +534,7 @@ def run_bo(experiment: ExperimentCase, window: DesignWindow, points_by_level: Ma
            budget: float, level_cost: Mapping[str, float], seed: int = 0, multi_fidelity: bool = True,
            output: str | None = None, cost_power: float = 0.5, candidates: int = 256,
            max_steps: int = 128, restarts: int = 2, design_points: int | None = None,
-           exploit_penalty: float = 0.0) -> BoCampaign:
+           exploit_penalty: float = 0.0, fit_recovery: str = RECOVERY_FALLBACK) -> BoCampaign:
     """Spend ``budget`` (in the evaluator's own compute units) minimising ``output`` over ``window``.
 
     Both arms start from the same seeded LHS at the top rung (``points_by_level``
@@ -553,6 +561,12 @@ def run_bo(experiment: ExperimentCase, window: DesignWindow, points_by_level: Ma
     the chain from rung ``j`` up (a lower rung's data changes nothing above until
     the link itself or a link below it is refitted), so a purchase at the top of a
     three-rung ladder refits one GP, not three.
+
+    ``fit_recovery`` decides what a refused rung fit leads to, exactly as in
+    :func:`~orbitopt.science.surrogates.active.run_autonomous`: by default the rung
+    is refitted on the pinned regularized Gaussian process and the event is
+    recorded on the campaign, so one degenerate rung cannot take a budgeted study
+    down; ``"raise"`` propagates the ``SurrogateFitError`` instead.
     """
     model = experiment.contract
     if not points_by_level:
@@ -580,19 +594,28 @@ def run_bo(experiment: ExperimentCase, window: DesignWindow, points_by_level: Ma
     incumbent = ledgers[top].best[1]
     chain: list[GaussianProcessFit | None] = [None] * len(ladder.levels)
     chain_rhos: dict[int, float] = {}
+    fit_events: list[SurrogateFitEvent] = []
 
     def invalidate_from(position: int) -> None:
         for index in range(position, len(chain)):
             chain[index] = None
             chain_rhos.pop(index, None)
 
-    def predictions(pool_unit: np.ndarray) -> MultiPrediction:
+    def recovered(position: int, dataset: SurrogateDataset, model_seed: int, at_step: int) -> GaussianProcessFit:
+        fit, event = fit_with_recovery(dataset, restarts=restarts, seed=model_seed, policy=fit_recovery,
+                                       stage=ladder.levels[position] if position == 0 else f"latent {position}",
+                                       step=int(at_step))
+        if event is not None:
+            fit_events.append(event)
+        return fit
+
+    def predictions(pool_unit: np.ndarray, at_step: int) -> MultiPrediction:
         datasets = [ledgers[level].dataset() for level in ladder.levels]
         for position, dataset in enumerate(datasets):
             if chain[position] is not None:
                 continue
             if position == 0:
-                chain[0] = GaussianProcess(restarts=restarts, seed=seed).fit(dataset)
+                chain[0] = recovered(0, dataset, seed, at_step)
                 continue
             column = np.array([1.0])
             for rung in range(1, position):
@@ -604,7 +627,7 @@ def run_bo(experiment: ExperimentCase, window: DesignWindow, points_by_level: Ma
             chain_rhos[position] = rho
             residual = SurrogateDataset(window=window, x_si=dataset.x_si, y=dataset.y - rho * mu_low,
                                         indices=dataset.indices, source=dataset.source)
-            chain[position] = GaussianProcess(restarts=restarts, seed=seed + position).fit(residual)
+            chain[position] = recovered(position, residual, seed + position, at_step)
         fit = CoKrigingFit(window=window, levels=ladder.levels, low_fit=chain[0],
                            rhos=tuple(chain_rhos[position] for position in range(1, len(chain))),
                            delta_fits=tuple(chain[1:]),
@@ -623,7 +646,7 @@ def run_bo(experiment: ExperimentCase, window: DesignWindow, points_by_level: Ma
                                                  ladder.levels.index(name)))
         pool = window.denormalize(LatinHypercube(d=window.dimension, seed=int(seed * 10007 + step)).random(
             int(candidates)))
-        predicted = predictions(window.normalize(pool))
+        predicted = predictions(window.normalize(pool), step)
         top_prediction = predicted.prediction(top)
         score = expected_improvement(top_prediction.mean, top_prediction.std, incumbent)
         if exploit_penalty:
@@ -647,7 +670,7 @@ def run_bo(experiment: ExperimentCase, window: DesignWindow, points_by_level: Ma
         model_id=model.model_id, output=output, multi_fidelity=multi_fidelity, seed=int(seed),
         budget=float(budget), spent=float(spent), levels=ladder.levels, initial_by_level=dict(points_by_level),
         steps=tuple(steps), evaluations_by_level={level: len(ledgers[level].y) for level in ladder.levels},
-        recommendation=recommendation, stop_reason=stop_reason)
+        recommendation=recommendation, stop_reason=stop_reason, surrogate_events=tuple(fit_events))
 
 
 # ------------------------------------------------------------------ measured ladder report

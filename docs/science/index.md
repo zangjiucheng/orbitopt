@@ -18,6 +18,7 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 | [Uncertainty quantification](uncertainty.md) | Propagating input distributions through a case, splitting surrogate from parameter variance, measured coverage, cross-checked Sobol. |
 | [Autonomous experiment selection](autonomous-experiment-selection.md) | The campaign that chooses the next experiment by gain, information and cost, stops on its own criteria, and records every decision. |
 | [Expensive-evaluation ablation](expensive-evaluation-ablation.md) | The pre-registered six-arm ablation of the E15 question itself — and the cost gate that holds the LLM arm until its ceiling is confirmed. |
+| [Experiment Artifact Standard](experiment-artifact-standard.md) | Strict RFC 8259 artifacts, `null` paired with a status, the serializer that enforces it, and the CI check. |
 
 ## Replay and benchmark results
 
@@ -28,7 +29,11 @@ starter cases against the recorded surrogate benchmark. Follow the
 The [expensive-evaluation ablation](../benchmarks/e15_10_benchmark_ablation.md)
 compares five measured methods on the three-mesh conduction case. The
 LLM-assisted arm is recorded as `not_run`, so its effect on evaluation
-cost remains unmeasured.
+cost remains unmeasured. Its follow-up, the
+[acquisition ablation](../benchmarks/e15c_05_acquisition_ablation.md), traces
+why the information-driven arms lost: the physics features improved prediction
+and destroyed the ranking signal, and the early-stop rule was a second,
+independent leak.
 
 ## From Python
 

@@ -1,0 +1,3324 @@
+{
+ "format": "orbitopt-e15c-03-1.0",
+ "protocol_digest": "sha256:0219b09d30c8d326",
+ "case": "e15c.heat-2d-steady",
+ "case_revision": "Steady 2-D conduction with a heterogeneous conductivity on an FDM mesh ladder (E15C-03 case).",
+ "ladder_nodes": {
+  "fdm-coarse": 16,
+  "fdm-mid": 64,
+  "fdm-fine": 128
+ },
+ "ladder_costs": {
+  "fdm-coarse": 2.547582029365003,
+  "fdm-mid": 34.89831602200866,
+  "fdm-fine": 208.11852894257754
+ },
+ "ladder_wall_s": {
+  "fdm-coarse": 0.0026519359089434147,
+  "fdm-mid": 0.033593544038012624,
+  "fdm-fine": 0.1884010520298034
+ },
+ "ladder_errors": {
+  "fdm-coarse": {
+   "worst": 4.252716023010862,
+   "reference_passed": true
+  },
+  "fdm-mid": {
+   "worst": 0.26460703594898405,
+   "reference_passed": true
+  },
+  "fdm-fine": {
+   "worst": 0.06577659730942287,
+   "reference_passed": true
+  }
+ },
+ "optimum": 328.75,
+ "optimum_inputs": {
+  "T_wall": 280.0,
+  "A": 600.0,
+  "B": 11.25,
+  "b": 0.375
+ },
+ "target_regret_K": 1.5,
+ "window": {
+  "names": [
+   "T_wall",
+   "A",
+   "B",
+   "b"
+  ],
+  "lower_si": [
+   280.0,
+   600.0,
+   11.25,
+   0.22499999999999998
+  ],
+  "upper_si": [
+   320.0,
+   1000.0,
+   18.75,
+   0.375
+  ]
+ },
+ "arms": [
+  "fixed-doe",
+  "pure-bo",
+  "mf-bo",
+  "al",
+  "llm-al"
+ ],
+ "budgets": [
+  20,
+  40,
+  80
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "ladder_costs_by_shard": {
+  "e15c_shard0.json": {
+   "fdm-coarse": 2.547582029365003,
+   "fdm-mid": 34.89831602200866,
+   "fdm-fine": 208.11852894257754
+  },
+  "e15c_shard1.json": {
+   "fdm-coarse": 2.188376965932548,
+   "fdm-mid": 29.690781026147306,
+   "fdm-fine": 180.8572500012815
+  },
+  "e15c_shard2.json": {
+   "fdm-coarse": 2.4798710364848375,
+   "fdm-mid": 25.41828795801848,
+   "fdm-fine": 124.16049395687878
+  },
+  "e15c_shard3.json": {
+   "fdm-coarse": 2.588823903352022,
+   "fdm-mid": 20.150071941316128,
+   "fdm-fine": 136.50322705507278
+  },
+  "e15c_shard4.json": {
+   "fdm-coarse": 1.6576549969613552,
+   "fdm-mid": 21.89665602054447,
+   "fdm-fine": 184.98432508204132
+  },
+  "e15c_shard5.json": {
+   "fdm-coarse": 1.9252230413258076,
+   "fdm-mid": 33.46532199066132,
+   "fdm-fine": 185.5355789884925
+  }
+ },
+ "deviations": [
+  "COLLECTED from 6 single-seed shards (e15c_shard0.json, e15c_shard1.json, e15c_shard2.json, e15c_shard3.json, e15c_shard4.json, e15c_shard5.json); each shard measured its own ladder, and the merged statistics are identical to a sequential run of the same grid because every cell is independent"
+ ],
+ "summary": {
+  "fixed-doe": {
+   "by_budget": {
+    "20": {
+     "n": 6,
+     "median_regret": 8.729129999161927,
+     "mean_regret": 9.030765642184624,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 20.0,
+     "mean_evaluations_by_level": {
+      "fdm-coarse": 0.0,
+      "fdm-fine": 20.0,
+      "fdm-mid": 0.0
+     },
+     "mean_sim_s": 3.289658426093714,
+     "mean_surrogate_s": 0.0,
+     "mean_planner_s": 0.0021957060865436993,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 3.244876599521376
+    },
+    "40": {
+     "n": 6,
+     "median_regret": 10.929608275361318,
+     "mean_regret": 11.200108593863726,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 40.0,
+     "mean_evaluations_by_level": {
+      "fdm-coarse": 0.0,
+      "fdm-fine": 40.0,
+      "fdm-mid": 0.0
+     },
+     "mean_sim_s": 11.928331899243252,
+     "mean_surrogate_s": 0.0,
+     "mean_planner_s": 0.0035255339462310076,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 8.688099956547376
+    },
+    "80": {
+     "n": 6,
+     "median_regret": 7.350025489921734,
+     "mean_regret": 7.345137530259905,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 80.0,
+     "mean_evaluations_by_level": {
+      "fdm-coarse": 0.0,
+      "fdm-fine": 80.0,
+      "fdm-mid": 0.0
+     },
+     "mean_sim_s": 15.79202442142802,
+     "mean_surrogate_s": 0.0,
+     "mean_planner_s": 0.005042776407208294,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 16.743657561542932
+    }
+   },
+   "status_counts": {
+    "run": 18
+   }
+  },
+  "pure-bo": {
+   "by_budget": {
+    "20": {
+     "n": 6,
+     "median_regret": 2.230527550588363,
+     "mean_regret": 2.1144708199041418,
+     "hit_rate": 0.3333333333333333,
+     "hit_ci": [
+      0.043271868292741676,
+      0.7772219044964879
+     ],
+     "mean_top_evaluations": 17.666666666666668,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 17.666666666666668
+     },
+     "mean_sim_s": 3.4178762508478635,
+     "mean_surrogate_s": 9.290793591062538,
+     "mean_planner_s": 0.07296008527434121,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 14.106762827548664
+    },
+    "40": {
+     "n": 6,
+     "median_regret": 2.0067831831518106,
+     "mean_regret": 1.9075122100496553,
+     "hit_rate": 0.3333333333333333,
+     "hit_ci": [
+      0.043271868292741676,
+      0.7772219044964879
+     ],
+     "mean_top_evaluations": 26.833333333333332,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 26.833333333333332
+     },
+     "mean_sim_s": 6.756151390106727,
+     "mean_surrogate_s": 22.644383196001098,
+     "mean_planner_s": 0.16419439039115483,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 31.511061388009693
+    },
+    "80": {
+     "n": 6,
+     "median_regret": 1.124410528873625,
+     "mean_regret": 1.2066152238847678,
+     "hit_rate": 0.8333333333333334,
+     "hit_ci": [
+      0.35876542100232517,
+      0.9957892554855106
+     ],
+     "mean_top_evaluations": 75.0,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 75.0
+     },
+     "mean_sim_s": 13.55074894806603,
+     "mean_surrogate_s": 54.785373666731175,
+     "mean_planner_s": 0.4150035898783244,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 71.08023032703204
+    }
+   },
+   "status_counts": {
+    "run": 18
+   }
+  },
+  "mf-bo": {
+   "by_budget": {
+    "20": {
+     "n": 6,
+     "median_regret": 2.997526769447319,
+     "mean_regret": 2.9394925262814127,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 9.5,
+     "mean_evaluations_by_level": {
+      "fdm-coarse": 73.83333333333333,
+      "fdm-fine": 9.5,
+      "fdm-mid": 22.833333333333332
+     },
+     "mean_sim_s": 3.422691070397074,
+     "mean_surrogate_s": 173.32768620205266,
+     "mean_planner_s": 2.3651704148505814,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 189.88141025201185
+    },
+    "40": {
+     "n": 6,
+     "median_regret": 2.0022387131269,
+     "mean_regret": 1.9244789131937996,
+     "hit_rate": 0.3333333333333333,
+     "hit_ci": [
+      0.043271868292741676,
+      0.7772219044964879
+     ],
+     "mean_top_evaluations": 14.666666666666666,
+     "mean_evaluations_by_level": {
+      "fdm-coarse": 103.66666666666667,
+      "fdm-fine": 14.666666666666666,
+      "fdm-mid": 29.666666666666668
+     },
+     "mean_sim_s": 5.941247420851141,
+     "mean_surrogate_s": 368.30542455706745,
+     "mean_planner_s": 5.589815114217345,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 380.4142235319596
+    },
+    "80": {
+     "n": 6,
+     "median_regret": 2.496303217229581,
+     "mean_regret": 2.4177955745093507,
+     "hit_rate": 0.16666666666666666,
+     "hit_ci": [
+      0.00421074451448947,
+      0.6412345789976748
+     ],
+     "mean_top_evaluations": 13.666666666666666,
+     "mean_evaluations_by_level": {
+      "fdm-coarse": 105.5,
+      "fdm-fine": 13.666666666666666,
+      "fdm-mid": 28.833333333333332
+     },
+     "mean_sim_s": 5.708926099507759,
+     "mean_surrogate_s": 324.90492042939877,
+     "mean_planner_s": 4.963525143122145,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 371.4854841985507
+    }
+   },
+   "status_counts": {
+    "run": 18
+   }
+  },
+  "al": {
+   "by_budget": {
+    "20": {
+     "n": 6,
+     "median_regret": 7.103034891989637,
+     "mean_regret": 11.022184745561626,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 10.833333333333334,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 10.833333333333334
+     },
+     "mean_sim_s": 3.3651536546919183,
+     "mean_surrogate_s": 5.375230606237892,
+     "mean_planner_s": 0.12101460188083972,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 9.212781657988671
+    },
+    "40": {
+     "n": 6,
+     "median_regret": 7.300579706203422,
+     "mean_regret": 7.379402533765746,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 15.166666666666666,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 15.166666666666666
+     },
+     "mean_sim_s": 3.8227312462210343,
+     "mean_surrogate_s": 7.279981009972592,
+     "mean_planner_s": 0.13891455511717746,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 10.049267043475993
+    },
+    "80": {
+     "n": 6,
+     "median_regret": 5.042103201135774,
+     "mean_regret": 6.990043367157881,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 14.5,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 14.5
+     },
+     "mean_sim_s": 2.741791666504772,
+     "mean_surrogate_s": 5.3136213647279265,
+     "mean_planner_s": 0.10306317392193402,
+     "mean_llm_s": 0.0,
+     "median_wall_s": 7.8241651124553755
+    }
+   },
+   "status_counts": {
+    "run": 18
+   }
+  },
+  "llm-al": {
+   "by_budget": {
+    "20": {
+     "n": 6,
+     "median_regret": 6.169876100470219,
+     "mean_regret": 10.711131815055154,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 12.666666666666666,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 12.666666666666666
+     },
+     "mean_sim_s": 3.673687041232673,
+     "mean_surrogate_s": 5.5139160844458575,
+     "mean_planner_s": 0.10938213183544576,
+     "mean_llm_s": 1.8733670003712177e-05,
+     "median_wall_s": 9.108399694028776
+    },
+    "40": {
+     "n": 6,
+     "median_regret": 7.300579706203422,
+     "mean_regret": 7.379402533765746,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 15.166666666666666,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 15.166666666666666
+     },
+     "mean_sim_s": 3.4030127830337733,
+     "mean_surrogate_s": 7.823429717915133,
+     "mean_planner_s": 0.14317715457097316,
+     "mean_llm_s": 1.2677667352060476e-05,
+     "median_wall_s": 10.552230744971894
+    },
+    "80": {
+     "n": 6,
+     "median_regret": 5.042103201135774,
+     "mean_regret": 6.990043367157881,
+     "hit_rate": 0.0,
+     "hit_ci": [
+      0.0,
+      0.45925812643990044
+     ],
+     "mean_top_evaluations": 14.5,
+     "mean_evaluations_by_level": {
+      "fdm-fine": 14.5
+     },
+     "mean_sim_s": 2.408662185674378,
+     "mean_surrogate_s": 5.238426376813247,
+     "mean_planner_s": 0.10114876766844343,
+     "mean_llm_s": 8.677986140052477e-06,
+     "median_wall_s": 7.447410968947224
+    }
+   },
+   "status_counts": {
+    "run": 18
+   }
+  }
+ },
+ "statistics": {
+  "tests": [
+   {
+    "comparison": "llm-al vs al",
+    "contribution": "LLM assistance beats plain active learning",
+    "budget": 20,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": 0.0,
+    "mean_diff": 0.3110529305064726,
+    "ci_median_diff": [
+     0.0,
+     0.9331587915194177
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "mf-bo vs pure-bo",
+    "contribution": "multi-fidelity beats single-fidelity BO",
+    "budget": 20,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": -0.7669992188589561,
+    "mean_diff": -0.8250217063772709,
+    "ci_median_diff": [
+     -1.236488092382416,
+     -0.4715778078904407
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "pure-bo vs fixed-doe",
+    "contribution": "adaptivity beats a static design",
+    "budget": 20,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": 7.538560631783099,
+    "mean_diff": 6.916294822280482,
+    "ci_median_diff": [
+     3.9627746560527157,
+     9.247549179005631
+    ],
+    "p_raw": 0.015625,
+    "p_holm": 0.09375,
+    "reject": false
+   },
+   {
+    "comparison": "llm-al vs al",
+    "contribution": "LLM assistance beats plain active learning",
+    "budget": 20,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": -0.5954911990556866,
+    "mean_diff": -0.4356051283733298,
+    "ci_median_diff": [
+     -1.0925553070264868,
+     0.3812311209621839
+    ],
+    "p_raw": 0.921875,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "mf-bo vs pure-bo",
+    "contribution": "multi-fidelity beats single-fidelity BO",
+    "budget": 20,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": -174.81303185102297,
+    "mean_diff": -166.33391776011558,
+    "ci_median_diff": [
+     -192.89480813394766,
+     -131.29391329537611
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "pure-bo vs fixed-doe",
+    "contribution": "adaptivity beats a static design",
+    "budget": 20,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": -10.86061132652685,
+    "mean_diff": -9.489775795004485,
+    "ci_median_diff": [
+     -11.792110355512705,
+     -5.816605702973902
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "llm-al vs al",
+    "contribution": "LLM assistance beats plain active learning",
+    "budget": 40,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": 0.0,
+    "mean_diff": 0.0,
+    "ci_median_diff": [
+     0.0,
+     0.0
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "mf-bo vs pure-bo",
+    "contribution": "multi-fidelity beats single-fidelity BO",
+    "budget": 40,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": 0.11329169022448582,
+    "mean_diff": -0.01696670314414443,
+    "ci_median_diff": [
+     -1.1356494827843733,
+     0.9714576831274542
+    ],
+    "p_raw": 0.5,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "pure-bo vs fixed-doe",
+    "contribution": "adaptivity beats a static design",
+    "budget": 40,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": 9.176564447861637,
+    "mean_diff": 9.292596383814072,
+    "ci_median_diff": [
+     5.9342499451153685,
+     12.76697475846521
+    ],
+    "p_raw": 0.015625,
+    "p_holm": 0.09375,
+    "reject": false
+   },
+   {
+    "comparison": "llm-al vs al",
+    "contribution": "LLM assistance beats plain active learning",
+    "budget": 40,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": 0.2734228754998185,
+    "mean_diff": -0.12800552187642703,
+    "ci_median_diff": [
+     -2.517679369018879,
+     1.8602399278897792
+    ],
+    "p_raw": 0.578125,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "mf-bo vs pure-bo",
+    "contribution": "multi-fidelity beats single-fidelity BO",
+    "budget": 40,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": -348.8428618584876,
+    "mean_diff": -350.27175811563694,
+    "ci_median_diff": [
+     -410.27218447299674,
+     -291.70022801542655
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "pure-bo vs fixed-doe",
+    "contribution": "adaptivity beats a static design",
+    "budget": 40,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": -22.919939871993847,
+    "mean_diff": -17.632871543309495,
+    "ci_median_diff": [
+     -24.78907292697113,
+     -5.189601830963511
+    ],
+    "p_raw": 0.984375,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "llm-al vs al",
+    "contribution": "LLM assistance beats plain active learning",
+    "budget": 80,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": 0.0,
+    "mean_diff": 0.0,
+    "ci_median_diff": [
+     0.0,
+     0.0
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "mf-bo vs pure-bo",
+    "contribution": "multi-fidelity beats single-fidelity BO",
+    "budget": 80,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": -1.157970044282365,
+    "mean_diff": -1.211180350624583,
+    "ci_median_diff": [
+     -2.0410388576335663,
+     -0.43453214995781764
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "pure-bo vs fixed-doe",
+    "contribution": "adaptivity beats a static design",
+    "budget": 80,
+    "metric": "regret",
+    "n": 6,
+    "median_diff": 6.387585411195374,
+    "mean_diff": 6.138522306375137,
+    "ci_median_diff": [
+     2.7789912003527775,
+     9.248990307577259
+    ],
+    "p_raw": 0.015625,
+    "p_holm": 0.09375,
+    "reject": false
+   },
+   {
+    "comparison": "llm-al vs al",
+    "contribution": "LLM assistance beats plain active learning",
+    "budget": 80,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": 0.33795871055917814,
+    "mean_diff": 0.41023019701242447,
+    "ci_median_diff": [
+     -0.35161460150266066,
+     1.244346481980756
+    ],
+    "p_raw": 0.15625,
+    "p_holm": 0.78125,
+    "reject": false
+   },
+   {
+    "comparison": "mf-bo vs pure-bo",
+    "contribution": "multi-fidelity beats single-fidelity BO",
+    "budget": 80,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": -296.4947385774576,
+    "mean_diff": -266.82624546735315,
+    "ci_median_diff": [
+     -327.1400277935318,
+     -176.84397003107006
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   },
+   {
+    "comparison": "pure-bo vs fixed-doe",
+    "contribution": "adaptivity beats a static design",
+    "budget": 80,
+    "metric": "wall_s",
+    "n": 6,
+    "median_diff": -53.936087239009794,
+    "mean_diff": -52.9540590068403,
+    "ci_median_diff": [
+     -64.97394765348872,
+     -39.95214212802239
+    ],
+    "p_raw": 1.0,
+    "p_holm": 1.0,
+    "reject": false
+   }
+  ],
+  "alpha": 0.05
+ },
+ "rows": [
+  {
+   "arm": "fixed-doe",
+   "budget": 20,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "top_evaluations": 20,
+   "regret": 9.489939016848268,
+   "hit": false,
+   "sim_s": 3.3473299788311124,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0022420581663027406,
+   "wall_s": 3.349572036997415,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 20,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 22
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 22
+   },
+   "top_evaluations": 22,
+   "regret": 1.1426876639854413,
+   "hit": true,
+   "sim_s": 4.19144864322152,
+   "surrogate_s": 10.258358674123883,
+   "llm_s": 0.0,
+   "planner_s": 0.12922563264146447,
+   "wall_s": 14.579032949986868,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 20,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-coarse": 79,
+    "fdm-mid": 31,
+    "fdm-fine": 13
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 79,
+    "fdm-mid": 31,
+    "fdm-fine": 13
+   },
+   "top_evaluations": 13,
+   "regret": 2.5319236782261214,
+   "hit": false,
+   "sim_s": 4.161207853350788,
+   "surrogate_s": 181.3263932163827,
+   "llm_s": 0.0,
+   "planner_s": 2.877245076233521,
+   "wall_s": 188.36484614596702,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 20,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 13
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 13
+   },
+   "top_evaluations": 13,
+   "regret": 5.105340887903765,
+   "hit": false,
+   "sim_s": 4.096010599168949,
+   "surrogate_s": 5.70105674106162,
+   "llm_s": 0.0,
+   "planner_s": 0.257996394764632,
+   "wall_s": 10.055063734995201,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 20,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 16
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 16
+   },
+   "top_evaluations": 16,
+   "regret": 5.105340887903765,
+   "hit": false,
+   "sim_s": 3.9336584580596536,
+   "surrogate_s": 5.3225211527897045,
+   "llm_s": 1.733703538775444e-05,
+   "planner_s": 0.17865622020326555,
+   "wall_s": 9.434853168088011,
+   "llm_calls": 3,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 3
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 40,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "top_evaluations": 40,
+   "regret": 12.349732935474776,
+   "hit": false,
+   "sim_s": 7.997508848900907,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0030600581085309386,
+   "wall_s": 8.000568907009438,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 40,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 37
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 37
+   },
+   "top_evaluations": 37,
+   "regret": 1.1426876639854413,
+   "hit": true,
+   "sim_s": 8.186945234425366,
+   "surrogate_s": 23.454901460907422,
+   "llm_s": 0.0,
+   "planner_s": 0.18468528660014272,
+   "wall_s": 31.82653198193293,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 40,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 98,
+    "fdm-mid": 34,
+    "fdm-fine": 16
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 98,
+    "fdm-mid": 34,
+    "fdm-fine": 16
+   },
+   "top_evaluations": 16,
+   "regret": 2.6128309905172955,
+   "hit": false,
+   "sim_s": 6.416702376678586,
+   "surrogate_s": 361.7755998878274,
+   "llm_s": 0.0,
+   "planner_s": 5.914648482459597,
+   "wall_s": 374.1069507469656,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 40,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 8.567087190719576,
+   "hit": false,
+   "sim_s": 3.374144208151847,
+   "surrogate_s": 6.050026430049911,
+   "llm_s": 0.0,
+   "planner_s": 0.12101359781809151,
+   "wall_s": 9.54518423601985,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 40,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 8.567087190719576,
+   "hit": false,
+   "sim_s": 3.6452576542505994,
+   "surrogate_s": 7.383833658997901,
+   "llm_s": 8.230912499129772e-06,
+   "planner_s": 0.16616013483144343,
+   "wall_s": 11.195259678992443,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 80,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "top_evaluations": 80,
+   "regret": 5.697542387382896,
+   "hit": false,
+   "sim_s": 18.941679731942713,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.006131695001386106,
+   "wall_s": 18.9478114269441,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 80,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 82
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 82
+   },
+   "top_evaluations": 82,
+   "regret": 0.9375538527355616,
+   "hit": true,
+   "sim_s": 16.555996903800406,
+   "surrogate_s": 57.66723556595389,
+   "llm_s": 0.0,
+   "planner_s": 0.5330866372678429,
+   "wall_s": 74.75631910702214,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 80,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 111,
+    "fdm-mid": 22,
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 111,
+    "fdm-mid": 22,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 2.7108916192867696,
+   "hit": false,
+   "sim_s": 5.114404033636674,
+   "surrogate_s": 343.5134126221528,
+   "llm_s": 0.0,
+   "planner_s": 5.346613402245566,
+   "wall_s": 353.97443005803507,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 80,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 5.105340887903765,
+   "hit": false,
+   "sim_s": 4.716572510893457,
+   "surrogate_s": 5.839156132075004,
+   "llm_s": 0.0,
+   "planner_s": 0.13756951701361686,
+   "wall_s": 10.693298159982078,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 80,
+   "seed": 0,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 5.105340887903765,
+   "hit": false,
+   "sim_s": 3.3898281179135665,
+   "surrogate_s": 5.521976599819027,
+   "llm_s": 1.1343974620103836e-05,
+   "planner_s": 0.13625357230193913,
+   "wall_s": 9.048069634009153,
+   "llm_calls": 3,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 3
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 20,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "top_evaluations": 20,
+   "regret": 12.553356006220952,
+   "hit": false,
+   "sim_s": 3.344916972448118,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.002105261548422277,
+   "wall_s": 3.3470222339965403,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 20,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 20
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "top_evaluations": 20,
+   "regret": 2.7827315750095067,
+   "hit": false,
+   "sim_s": 3.672652213019319,
+   "surrogate_s": 11.803277785307728,
+   "llm_s": 0.0,
+   "planner_s": 0.0817938536638394,
+   "wall_s": 15.557723851990886,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 20,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-coarse": 84,
+    "fdm-mid": 24,
+    "fdm-fine": 11
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 84,
+    "fdm-mid": 24,
+    "fdm-fine": 11
+   },
+   "top_evaluations": 11,
+   "regret": 3.8664717455336586,
+   "hit": false,
+   "sim_s": 3.615972849074751,
+   "surrogate_s": 185.02616816782393,
+   "llm_s": 0.0,
+   "planner_s": 2.755833341157995,
+   "wall_s": 191.39797435805667,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 20,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 9
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 9
+   },
+   "top_evaluations": 9,
+   "regret": 8.411645259776776,
+   "hit": false,
+   "sim_s": 3.7253311158856377,
+   "surrogate_s": 5.660620902781375,
+   "llm_s": 0.0,
+   "planner_s": 0.11541340232361108,
+   "wall_s": 9.501365420990624,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 20,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 6.545327676737941,
+   "hit": false,
+   "sim_s": 3.2059637751663104,
+   "surrogate_s": 7.13784463214688,
+   "llm_s": 1.2362026609480381e-05,
+   "planner_s": 0.10995087469927967,
+   "wall_s": 10.45377164403908,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 40,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "top_evaluations": 40,
+   "regret": 17.109635820450592,
+   "hit": false,
+   "sim_s": 8.834378079045564,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0032347709638997912,
+   "wall_s": 8.837612850009464,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 40,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 31
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 31
+   },
+   "top_evaluations": 31,
+   "regret": 2.7827315750095067,
+   "hit": false,
+   "sim_s": 7.147528460249305,
+   "surrogate_s": 24.37910087069031,
+   "llm_s": 0.0,
+   "planner_s": 0.17930208006873727,
+   "wall_s": 31.70593141100835,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 40,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 102,
+    "fdm-mid": 35,
+    "fdm-fine": 11
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 102,
+    "fdm-mid": 35,
+    "fdm-fine": 11
+   },
+   "top_evaluations": 11,
+   "regret": 1.9648707164446932,
+   "hit": false,
+   "sim_s": 6.0699305542511865,
+   "surrogate_s": 422.0643778765807,
+   "llm_s": 0.0,
+   "planner_s": 5.702113165170886,
+   "wall_s": 433.83642159600276,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 40,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 16
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 16
+   },
+   "top_evaluations": 16,
+   "regret": 9.00092423826419,
+   "hit": false,
+   "sim_s": 3.433141105226241,
+   "surrogate_s": 9.170958484173752,
+   "llm_s": 0.0,
+   "planner_s": 0.1446830265922472,
+   "wall_s": 12.74878261599224,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 40,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 16
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 16
+   },
+   "top_evaluations": 16,
+   "regret": 9.00092423826419,
+   "hit": false,
+   "sim_s": 4.3295412578154355,
+   "surrogate_s": 11.635738480021246,
+   "llm_s": 8.568051271140575e-06,
+   "planner_s": 0.16877760516945273,
+   "wall_s": 16.134065911057405,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 80,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "top_evaluations": 80,
+   "regret": 10.950851708894334,
+   "hit": false,
+   "sim_s": 14.59251320909243,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.004960755002684891,
+   "wall_s": 14.597473964095116,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 80,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 68
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 68
+   },
+   "top_evaluations": 68,
+   "regret": 1.016559779963984,
+   "hit": true,
+   "sim_s": 14.433323788223788,
+   "surrogate_s": 65.6100443052128,
+   "llm_s": 0.0,
+   "planner_s": 0.4145579036558047,
+   "wall_s": 80.45792599709239,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 80,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 104,
+    "fdm-mid": 33,
+    "fdm-fine": 11
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 104,
+    "fdm-mid": 33,
+    "fdm-fine": 11
+   },
+   "top_evaluations": 11,
+   "regret": 3.3252997286799086,
+   "hit": false,
+   "sim_s": 5.156715858145617,
+   "surrogate_s": 354.1693620161386,
+   "llm_s": 0.0,
+   "planner_s": 5.459785009734333,
+   "wall_s": 364.78586288401857,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 80,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 4.978865514367783,
+   "hit": false,
+   "sim_s": 1.8443387368461117,
+   "surrogate_s": 4.250469601131044,
+   "llm_s": 0.0,
+   "planner_s": 0.07547609100583941,
+   "wall_s": 6.1702844289829955,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 80,
+   "seed": 1,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 4.978865514367783,
+   "hit": false,
+   "sim_s": 1.8654817278729752,
+   "surrogate_s": 4.826241129892878,
+   "llm_s": 6.023910827934742e-06,
+   "planner_s": 0.09182859933935106,
+   "wall_s": 6.783557481016032,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 20,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "top_evaluations": 20,
+   "regret": 6.033214688567853,
+   "hit": false,
+   "sim_s": 3.0700800517806783,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0018447252223268151,
+   "wall_s": 3.071924777003005,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 20,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 13
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 13
+   },
+   "top_evaluations": 13,
+   "regret": 2.1410741953335446,
+   "hit": false,
+   "sim_s": 2.4642440658062696,
+   "surrogate_s": 6.185046392027289,
+   "llm_s": 0.0,
+   "planner_s": 0.04391063819639385,
+   "wall_s": 8.693201096029952,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 20,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-coarse": 54,
+    "fdm-mid": 17,
+    "fdm-fine": 7
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 54,
+    "fdm-mid": 17,
+    "fdm-fine": 7
+   },
+   "top_evaluations": 7,
+   "regret": 2.687197615848106,
+   "hit": false,
+   "sim_s": 2.4922928975429386,
+   "surrogate_s": 130.23855805385392,
+   "llm_s": 0.0,
+   "planner_s": 1.4804076715372503,
+   "wall_s": 134.2112586229341,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 20,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 4
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 4
+   },
+   "top_evaluations": 4,
+   "regret": 30.0701292710051,
+   "hit": false,
+   "sim_s": 3.15534847707022,
+   "surrogate_s": 2.7097308370284736,
+   "llm_s": 0.0,
+   "planner_s": 0.003479570848867297,
+   "wall_s": 5.868558884947561,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 20,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 4
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 4
+   },
+   "top_evaluations": 4,
+   "regret": 30.0701292710051,
+   "hit": false,
+   "sim_s": 5.7931284189689904,
+   "surrogate_s": 0.7987455559195951,
+   "llm_s": 0.0,
+   "planner_s": 0.0032577700912952423,
+   "wall_s": 6.595131744979881,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 0
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 40,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "top_evaluations": 40,
+   "regret": 9.251682878962129,
+   "hit": false,
+   "sim_s": 28.109214484808035,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0047550242161378264,
+   "wall_s": 28.113969509024173,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 40,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 13
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 13
+   },
+   "top_evaluations": 13,
+   "regret": 2.1410741953335446,
+   "hit": false,
+   "sim_s": 4.935513180796988,
+   "surrogate_s": 22.515428029815666,
+   "llm_s": 0.0,
+   "planner_s": 0.19034568045753986,
+   "wall_s": 27.641286891070195,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 40,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 125,
+    "fdm-mid": 8,
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 125,
+    "fdm-mid": 8,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 2.3109813852398133,
+   "hit": false,
+   "sim_s": 4.696388389565982,
+   "surrogate_s": 272.1056464519352,
+   "llm_s": 0.0,
+   "planner_s": 3.6104614624055102,
+   "wall_s": 280.41249630390666,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 40,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 6.034072221687268,
+   "hit": false,
+   "sim_s": 1.6489903547335416,
+   "surrogate_s": 2.7265228427713737,
+   "llm_s": 0.0,
+   "planner_s": 0.07816625945270061,
+   "wall_s": 4.453679456957616,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 40,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 6.034072221687268,
+   "hit": false,
+   "sim_s": 1.3183336722431704,
+   "surrogate_s": 2.100149395992048,
+   "llm_s": 3.0569499358534813e-06,
+   "planner_s": 0.050155483884736896,
+   "wall_s": 3.4686416090698913,
+   "llm_calls": 1,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 1
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 80,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "top_evaluations": 80,
+   "regret": 2.9202403484423485,
+   "hit": false,
+   "sim_s": 7.160429088165984,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0026725478237494826,
+   "wall_s": 7.163101635989733,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 80,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 105
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 105
+   },
+   "top_evaluations": 105,
+   "regret": 1.232261277783266,
+   "hit": true,
+   "sim_s": 9.897683501825668,
+   "surrogate_s": 48.94481538818218,
+   "llm_s": 0.0,
+   "planner_s": 0.3842695439234376,
+   "wall_s": 59.226768433931284,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 80,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 104,
+    "fdm-mid": 32,
+    "fdm-fine": 12
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 104,
+    "fdm-mid": 32,
+    "fdm-fine": 12
+   },
+   "top_evaluations": 12,
+   "regret": 2.0779942444608537,
+   "hit": false,
+   "sim_s": 1.876576253795065,
+   "surrogate_s": 129.893296870403,
+   "llm_s": 0.0,
+   "planner_s": 1.9267244208604097,
+   "wall_s": 133.69659754505847,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 80,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "converged",
+   "evaluations_by_level": {
+    "fdm-fine": 13
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 13
+   },
+   "top_evaluations": 13,
+   "regret": 12.755080702423072,
+   "hit": false,
+   "sim_s": 1.14047249709256,
+   "surrogate_s": 2.399552330141887,
+   "llm_s": 0.0,
+   "planner_s": 0.03949154575821012,
+   "wall_s": 3.579516372992657,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 80,
+   "seed": 2,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 13
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 13
+   },
+   "top_evaluations": 13,
+   "regret": 12.755080702423072,
+   "hit": false,
+   "sim_s": 1.0908137989463285,
+   "surrogate_s": 2.3378487379522994,
+   "llm_s": 6.6569773480296135e-06,
+   "planner_s": 0.03898677811957896,
+   "wall_s": 3.467655971995555,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 20,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "top_evaluations": 20,
+   "regret": 11.044454832642998,
+   "hit": false,
+   "sim_s": 3.0795367646496743,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0019434083951637149,
+   "wall_s": 3.081480173044838,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 20,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 2.319980905843181,
+   "hit": false,
+   "sim_s": 2.8203632867662236,
+   "surrogate_s": 6.2274002119665965,
+   "llm_s": 0.0,
+   "planner_s": 0.04565176123287529,
+   "wall_s": 9.093415259965695,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 20,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-coarse": 77,
+    "fdm-mid": 16,
+    "fdm-fine": 5
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 77,
+    "fdm-mid": 16,
+    "fdm-fine": 5
+   },
+   "top_evaluations": 5,
+   "regret": 3.3078559230465316,
+   "hit": false,
+   "sim_s": 2.8567462392384186,
+   "surrogate_s": 196.3403926565079,
+   "llm_s": 0.0,
+   "planner_s": 1.98586345219519,
+   "wall_s": 201.1830023479415,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 20,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 8
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 8
+   },
+   "top_evaluations": 8,
+   "regret": 5.794424524202498,
+   "hit": false,
+   "sim_s": 2.7904640261549503,
+   "surrogate_s": 3.888280427083373,
+   "llm_s": 0.0,
+   "planner_s": 0.08290595770813525,
+   "wall_s": 6.761650410946459,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 20,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 11
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 11
+   },
+   "top_evaluations": 11,
+   "regret": 5.794424524202498,
+   "hit": false,
+   "sim_s": 2.6838166560046375,
+   "surrogate_s": 5.2102112530265,
+   "llm_s": 6.021000444889069e-06,
+   "planner_s": 0.10032087191939354,
+   "wall_s": 7.994354801950976,
+   "llm_calls": 1,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 1
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 40,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "top_evaluations": 40,
+   "regret": 6.63038337757223,
+   "hit": false,
+   "sim_s": 8.53522422525566,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0033628378296270967,
+   "wall_s": 8.538587063085288,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 40,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 23
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 23
+   },
+   "top_evaluations": 23,
+   "regret": 1.8724921709700766,
+   "hit": false,
+   "sim_s": 5.55431415559724,
+   "surrogate_s": 13.72676871297881,
+   "llm_s": 0.0,
+   "planner_s": 0.10939047439023852,
+   "wall_s": 19.39047334296629,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 40,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 112,
+    "fdm-mid": 23,
+    "fdm-fine": 13
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 112,
+    "fdm-mid": 23,
+    "fdm-fine": 13
+   },
+   "top_evaluations": 13,
+   "regret": 1.4760016006148362,
+   "hit": true,
+   "sim_s": 4.851024799863808,
+   "surrogate_s": 427.4084737166995,
+   "llm_s": 0.0,
+   "planner_s": 5.544853587402031,
+   "wall_s": 437.80435210396536,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 40,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 3.8984176112849127,
+   "hit": false,
+   "sim_s": 3.1397225180407986,
+   "surrogate_s": 6.286689566913992,
+   "llm_s": 0.0,
+   "planner_s": 0.1321673650527373,
+   "wall_s": 9.558579450007528,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 40,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 3.8984176112849127,
+   "hit": false,
+   "sim_s": 3.2826270817313343,
+   "surrogate_s": 6.230624039191753,
+   "llm_s": 1.3312092050909996e-05,
+   "planner_s": 0.12922209198586643,
+   "wall_s": 9.642486525001004,
+   "llm_calls": 3,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 3
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 80,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "top_evaluations": 80,
+   "regret": 8.988310688000013,
+   "hit": false,
+   "sim_s": 18.884228637441993,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.005612521548755467,
+   "wall_s": 18.88984115899075,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 80,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 55
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 55
+   },
+   "top_evaluations": 55,
+   "regret": 0.9731284002565985,
+   "hit": true,
+   "sim_s": 11.033112219418399,
+   "surrogate_s": 41.15179631032515,
+   "llm_s": 0.0,
+   "planner_s": 0.31435887422412634,
+   "wall_s": 52.49926740396768,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 80,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 108,
+    "fdm-mid": 27,
+    "fdm-fine": 13
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 108,
+    "fdm-mid": 27,
+    "fdm-fine": 13
+   },
+   "top_evaluations": 13,
+   "regret": 1.3999814201694107,
+   "hit": true,
+   "sim_s": 4.9310681043425575,
+   "surrogate_s": 386.469717457192,
+   "llm_s": 0.0,
+   "planner_s": 4.597573463455774,
+   "wall_s": 395.99835902499035,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 80,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 3.8984176112849127,
+   "hit": false,
+   "sim_s": 2.1702482510590926,
+   "surrogate_s": 5.289482122985646,
+   "llm_s": 0.0,
+   "planner_s": 0.08542879694141448,
+   "wall_s": 7.545159170986153,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 80,
+   "seed": 3,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 3.8984176112849127,
+   "hit": false,
+   "sim_s": 2.138310882728547,
+   "surrogate_s": 5.400028493255377,
+   "llm_s": 8.270028047263622e-06,
+   "planner_s": 0.09676767594646662,
+   "wall_s": 7.635115321958438,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 20,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "top_evaluations": 20,
+   "regret": 7.9683209814755855,
+   "hit": false,
+   "sim_s": 3.1401376300491393,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.002593334997072816,
+   "wall_s": 3.142730965046212,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 20,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 18
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 18
+   },
+   "top_evaluations": 18,
+   "regret": 1.2384510707722143,
+   "hit": true,
+   "sim_s": 3.672766897128895,
+   "surrogate_s": 9.89607391692698,
+   "llm_s": 0.0,
+   "planner_s": 0.06565189105458558,
+   "wall_s": 13.63449270511046,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 20,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-coarse": 67,
+    "fdm-mid": 19,
+    "fdm-fine": 11
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 67,
+    "fdm-mid": 19,
+    "fdm-fine": 11
+   },
+   "top_evaluations": 11,
+   "regret": 1.7270821679728101,
+   "hit": false,
+   "sim_s": 3.6993691999232396,
+   "surrogate_s": 144.7981200433569,
+   "llm_s": 0.0,
+   "planner_s": 2.2067725256783888,
+   "wall_s": 150.70426176895853,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 20,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 11.020791454042921,
+   "hit": false,
+   "sim_s": 3.018685873830691,
+   "surrogate_s": 8.914248014101759,
+   "llm_s": 0.0,
+   "planner_s": 0.12462294206488878,
+   "wall_s": 12.057556829997338,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 20,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 15
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 15
+   },
+   "top_evaluations": 15,
+   "regret": 11.020791454042921,
+   "hit": false,
+   "sim_s": 3.132885266793892,
+   "surrogate_s": 9.258102668798529,
+   "llm_s": 1.5720026567578316e-05,
+   "planner_s": 0.13096271245740354,
+   "wall_s": 12.521966368076392,
+   "llm_calls": 3,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 3
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 40,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "top_evaluations": 40,
+   "regret": 12.293149686123343,
+   "hit": false,
+   "sim_s": 8.341020916122943,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.003609265899285674,
+   "wall_s": 8.344630182022229,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 40,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 30
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 30
+   },
+   "top_evaluations": 30,
+   "regret": 1.2384510707722143,
+   "hit": true,
+   "sim_s": 7.287697548861615,
+   "surrogate_s": 23.872678129351698,
+   "llm_s": 0.0,
+   "planner_s": 0.15581568679772317,
+   "wall_s": 31.316191365011036,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 40,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 90,
+    "fdm-mid": 39,
+    "fdm-fine": 19
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 90,
+    "fdm-mid": 39,
+    "fdm-fine": 19
+   },
+   "top_evaluations": 19,
+   "regret": 2.0396067098091066,
+   "hit": false,
+   "sim_s": 7.3581968692597,
+   "surrogate_s": 372.57166179898195,
+   "llm_s": 0.0,
+   "planner_s": 6.791637648711912,
+   "wall_s": 386.72149631695356,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 40,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 17
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 17
+   },
+   "top_evaluations": 17,
+   "regret": 5.480850671108271,
+   "hit": false,
+   "sim_s": 7.379646108136512,
+   "surrogate_s": 13.028721574926749,
+   "llm_s": 0.0,
+   "planner_s": 0.19521278887987137,
+   "wall_s": 20.603580471943133,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 40,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 17
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 17
+   },
+   "top_evaluations": 17,
+   "regret": 5.480850671108271,
+   "hit": false,
+   "sim_s": 4.295793209341355,
+   "surrogate_s": 13.391466445173137,
+   "llm_s": 3.121909685432911e-05,
+   "planner_s": 0.1808475904399529,
+   "wall_s": 17.8681384640513,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 80,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "top_evaluations": 80,
+   "regret": 9.802139756996382,
+   "hit": false,
+   "sim_s": 21.10340417351108,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.005879362463019788,
+   "wall_s": 21.1092835359741,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 80,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 71
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 71
+   },
+   "top_evaluations": 71,
+   "regret": 1.2384510707722143,
+   "hit": true,
+   "sim_s": 14.63489578163717,
+   "surrogate_s": 52.34669936471619,
+   "llm_s": 0.0,
+   "planner_s": 0.4225464006885886,
+   "wall_s": 67.40414154704195,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 80,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 101,
+    "fdm-mid": 30,
+    "fdm-fine": 17
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 101,
+    "fdm-mid": 30,
+    "fdm-fine": 17
+   },
+   "top_evaluations": 17,
+   "regret": 2.7086581926593567,
+   "hit": false,
+   "sim_s": 6.297346812323667,
+   "surrogate_s": 366.58252060133964,
+   "llm_s": 0.0,
+   "planner_s": 5.305238099419512,
+   "wall_s": 378.1851055130828,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 80,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 16
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 16
+   },
+   "top_evaluations": 16,
+   "regret": 4.085477206362441,
+   "hit": false,
+   "sim_s": 3.764484581304714,
+   "surrogate_s": 8.958565072971396,
+   "llm_s": 0.0,
+   "planner_s": 0.1363783897832036,
+   "wall_s": 12.859428044059314,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 80,
+   "seed": 4,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 16
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 16
+   },
+   "top_evaluations": 16,
+   "regret": 4.085477206362441,
+   "hit": false,
+   "sim_s": 3.211865420336835,
+   "surrogate_s": 8.954876508796588,
+   "llm_s": 1.17479357868433e-05,
+   "planner_s": 0.1286173468688503,
+   "wall_s": 12.29537102393806,
+   "llm_calls": 3,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 3
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 20,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 20
+   },
+   "top_evaluations": 20,
+   "regret": 7.095308327352086,
+   "hit": false,
+   "sim_s": 3.75594915880356,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.002445448189973831,
+   "wall_s": 3.7583946069935337,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 20,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 19
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 19
+   },
+   "top_evaluations": 19,
+   "regret": 3.0618995084809626,
+   "hit": false,
+   "sim_s": 3.685782399144955,
+   "surrogate_s": 11.374604566022754,
+   "llm_s": 0.0,
+   "planner_s": 0.07152673485688865,
+   "wall_s": 15.131913700024597,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 20,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-coarse": 82,
+    "fdm-mid": 30,
+    "fdm-fine": 10
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 82,
+    "fdm-mid": 30,
+    "fdm-fine": 10
+   },
+   "top_evaluations": 10,
+   "regret": 3.516424027061248,
+   "hit": false,
+   "sim_s": 3.7105573832523078,
+   "surrogate_s": 202.23648507439066,
+   "llm_s": 0.0,
+   "planner_s": 2.8849004223011434,
+   "wall_s": 208.8319428799441,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 20,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "uncertainty below threshold",
+   "evaluations_by_level": {
+    "fdm-fine": 16
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 16
+   },
+   "top_evaluations": 16,
+   "regret": 5.730777076438699,
+   "hit": false,
+   "sim_s": 3.405081836041063,
+   "surrogate_s": 5.377446715370752,
+   "llm_s": 0.0,
+   "planner_s": 0.1416693435749039,
+   "wall_s": 8.924197894986719,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 20,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 16
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 16
+   },
+   "top_evaluations": 16,
+   "regret": 5.730777076438699,
+   "hit": false,
+   "sim_s": 3.2926696724025533,
+   "surrogate_s": 5.356071243993938,
+   "llm_s": 6.096193101257086e-05,
+   "planner_s": 0.13314434164203703,
+   "wall_s": 8.78194621996954,
+   "llm_calls": 1,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 1
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 40,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 40
+   },
+   "top_evaluations": 40,
+   "regret": 9.566066864599293,
+   "hit": false,
+   "sim_s": 9.7526448413264,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.0031312466599047184,
+   "wall_s": 9.755776087986305,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 40,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 27
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 27
+   },
+   "top_evaluations": 27,
+   "regret": 2.267636584227148,
+   "hit": false,
+   "sim_s": 7.424909760709852,
+   "surrogate_s": 27.917421972262673,
+   "llm_s": 0.0,
+   "planner_s": 0.16562713403254747,
+   "wall_s": 35.50795886700507,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 40,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 95,
+    "fdm-mid": 39,
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 95,
+    "fdm-mid": 39,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 1.1425820765370531,
+   "hit": true,
+   "sim_s": 6.255241535487585,
+   "surrogate_s": 353.90678761038,
+   "llm_s": 0.0,
+   "planner_s": 5.975176339154132,
+   "wall_s": 366.1372054850217,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 40,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "converged",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 11.29506326953026,
+   "hit": false,
+   "sim_s": 3.960743183037266,
+   "surrogate_s": 6.416967160999775,
+   "llm_s": 0.0,
+   "planner_s": 0.16224429290741682,
+   "wall_s": 10.539954636944458,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 40,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 11.29506326953026,
+   "hit": false,
+   "sim_s": 3.5465238228207454,
+   "surrogate_s": 6.198766288114712,
+   "llm_s": 1.1678901500999928e-05,
+   "planner_s": 0.16390002111438662,
+   "wall_s": 9.909201810951345,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  },
+  {
+   "arm": "fixed-doe",
+   "budget": 80,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "fixed design (no loop)",
+   "evaluations_by_level": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 80
+   },
+   "top_evaluations": 80,
+   "regret": 5.711740291843455,
+   "hit": false,
+   "sim_s": 14.069891688413918,
+   "surrogate_s": 0.0,
+   "llm_s": 0.0,
+   "planner_s": 0.004999776603654027,
+   "wall_s": 14.074891465017572,
+   "llm_calls": 0
+  },
+  {
+   "arm": "pure-bo",
+   "budget": 80,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "budget exhausted",
+   "evaluations_by_level": {
+    "fdm-fine": 69
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 69
+   },
+   "top_evaluations": 69,
+   "regret": 1.8417369617969825,
+   "hit": false,
+   "sim_s": 14.749481493490748,
+   "surrogate_s": 62.99165106599685,
+   "llm_s": 0.0,
+   "planner_s": 0.4212021795101464,
+   "wall_s": 78.16233473899774,
+   "llm_calls": 0
+  },
+  {
+   "arm": "mf-bo",
+   "budget": 80,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "step cap reached",
+   "evaluations_by_level": {
+    "fdm-coarse": 105,
+    "fdm-mid": 29,
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 105,
+    "fdm-mid": 29,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 2.2839482417998056,
+   "hit": false,
+   "sim_s": 10.877445534802973,
+   "surrogate_s": 368.80121300916653,
+   "llm_s": 0.0,
+   "planner_s": 7.145216463017277,
+   "wall_s": 386.8238750069868,
+   "llm_calls": 0
+  },
+  {
+   "arm": "al",
+   "budget": 80,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "converged",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 11.117078280605313,
+   "hit": false,
+   "sim_s": 2.8146334218326956,
+   "surrogate_s": 5.1445029290625826,
+   "llm_s": 0.0,
+   "planner_s": 0.14403470302931964,
+   "wall_s": 8.103171053924598,
+   "llm_calls": 0,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0
+  },
+  {
+   "arm": "llm-al",
+   "budget": 80,
+   "seed": 5,
+   "status": "run",
+   "stop_reason": "LLM arm shadowed: states recorded, not priced",
+   "evaluations_by_level": {
+    "fdm-fine": 14
+   },
+   "evaluations_measured": {
+    "fdm-coarse": 0,
+    "fdm-mid": 0,
+    "fdm-fine": 14
+   },
+   "top_evaluations": 14,
+   "regret": 11.117078280605313,
+   "hit": false,
+   "sim_s": 2.755673166248016,
+   "surrogate_s": 4.38958679116331,
+   "llm_s": 8.025090210139751e-06,
+   "planner_s": 0.11443863343447447,
+   "wall_s": 7.259706615936011,
+   "llm_calls": 2,
+   "llm_proposals": 0,
+   "llm_wins": 0,
+   "llm_failures": 0,
+   "estimate_calls": 2
+  }
+ ],
+ "environment": {
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "host": "3b2c775035b3",
+  "revision": "0a41792",
+  "total_seconds": 1206.3314461309928,
+  "shards": [
+   "/tmp/opencode/e15c_shard0.json",
+   "/tmp/opencode/e15c_shard1.json",
+   "/tmp/opencode/e15c_shard2.json",
+   "/tmp/opencode/e15c_shard3.json",
+   "/tmp/opencode/e15c_shard4.json",
+   "/tmp/opencode/e15c_shard5.json"
+  ],
+  "shard_wall_s": [
+   1127.888927324093,
+   1206.3314461309928,
+   709.686315794941,
+   1195.6328033490572,
+   1148.7793767540716,
+   1171.711569924024
+  ]
+ },
+ "llm_estimate": {
+  "calls": 36,
+  "usd_reserved_total": 0.027605849999999998,
+  "usd_reserved_max_single": 0.0007993499999999999,
+  "wire_chars_mean": 1788.388888888889,
+  "per_call": [
+   {
+    "wire_chars": 1598,
+    "prompt_tokens_reserved": 859.0,
+    "usd_reserved": 0.0007377000000000001
+   },
+   {
+    "wire_chars": 1799,
+    "prompt_tokens_reserved": 961.5,
+    "usd_reserved": 0.0007684500000000001
+   },
+   {
+    "wire_chars": 1948,
+    "prompt_tokens_reserved": 1037.5,
+    "usd_reserved": 0.00079125
+   },
+   {
+    "wire_chars": 1744,
+    "prompt_tokens_reserved": 933.5,
+    "usd_reserved": 0.00076005
+   },
+   {
+    "wire_chars": 1898,
+    "prompt_tokens_reserved": 1012.0,
+    "usd_reserved": 0.0007835999999999999
+   },
+   {
+    "wire_chars": 1598,
+    "prompt_tokens_reserved": 859.0,
+    "usd_reserved": 0.0007377000000000001
+   },
+   {
+    "wire_chars": 1798,
+    "prompt_tokens_reserved": 961.0,
+    "usd_reserved": 0.0007683
+   },
+   {
+    "wire_chars": 1948,
+    "prompt_tokens_reserved": 1037.5,
+    "usd_reserved": 0.00079125
+   },
+   {
+    "wire_chars": 1596,
+    "prompt_tokens_reserved": 858.0,
+    "usd_reserved": 0.0007373999999999999
+   },
+   {
+    "wire_chars": 1847,
+    "prompt_tokens_reserved": 986.0,
+    "usd_reserved": 0.0007758
+   },
+   {
+    "wire_chars": 1749,
+    "prompt_tokens_reserved": 936.0,
+    "usd_reserved": 0.0007608
+   },
+   {
+    "wire_chars": 1999,
+    "prompt_tokens_reserved": 1063.5,
+    "usd_reserved": 0.0007990499999999999
+   },
+   {
+    "wire_chars": 1597,
+    "prompt_tokens_reserved": 858.5,
+    "usd_reserved": 0.0007375499999999999
+   },
+   {
+    "wire_chars": 1897,
+    "prompt_tokens_reserved": 1011.5,
+    "usd_reserved": 0.0007834500000000001
+   },
+   {
+    "wire_chars": 1744,
+    "prompt_tokens_reserved": 933.5,
+    "usd_reserved": 0.00076005
+   },
+   {
+    "wire_chars": 1646,
+    "prompt_tokens_reserved": 883.5,
+    "usd_reserved": 0.0007450499999999999
+   },
+   {
+    "wire_chars": 1796,
+    "prompt_tokens_reserved": 960.0,
+    "usd_reserved": 0.000768
+   },
+   {
+    "wire_chars": 1699,
+    "prompt_tokens_reserved": 910.5,
+    "usd_reserved": 0.00075315
+   },
+   {
+    "wire_chars": 1597,
+    "prompt_tokens_reserved": 858.5,
+    "usd_reserved": 0.0007375499999999999
+   },
+   {
+    "wire_chars": 1748,
+    "prompt_tokens_reserved": 935.5,
+    "usd_reserved": 0.00076065
+   },
+   {
+    "wire_chars": 1949,
+    "prompt_tokens_reserved": 1038.0,
+    "usd_reserved": 0.0007913999999999999
+   },
+   {
+    "wire_chars": 1648,
+    "prompt_tokens_reserved": 884.5,
+    "usd_reserved": 0.0007453499999999999
+   },
+   {
+    "wire_chars": 1948,
+    "prompt_tokens_reserved": 1037.5,
+    "usd_reserved": 0.00079125
+   },
+   {
+    "wire_chars": 1597,
+    "prompt_tokens_reserved": 858.5,
+    "usd_reserved": 0.0007375499999999999
+   },
+   {
+    "wire_chars": 1799,
+    "prompt_tokens_reserved": 961.5,
+    "usd_reserved": 0.0007684500000000001
+   },
+   {
+    "wire_chars": 1949,
+    "prompt_tokens_reserved": 1038.0,
+    "usd_reserved": 0.0007913999999999999
+   },
+   {
+    "wire_chars": 1699,
+    "prompt_tokens_reserved": 910.5,
+    "usd_reserved": 0.00075315
+   },
+   {
+    "wire_chars": 2000,
+    "prompt_tokens_reserved": 1064.0,
+    "usd_reserved": 0.0007992
+   },
+   {
+    "wire_chars": 1650,
+    "prompt_tokens_reserved": 885.5,
+    "usd_reserved": 0.0007456499999999999
+   },
+   {
+    "wire_chars": 1851,
+    "prompt_tokens_reserved": 988.0,
+    "usd_reserved": 0.0007764
+   },
+   {
+    "wire_chars": 2001,
+    "prompt_tokens_reserved": 1064.5,
+    "usd_reserved": 0.0007993499999999999
+   },
+   {
+    "wire_chars": 1948,
+    "prompt_tokens_reserved": 1037.5,
+    "usd_reserved": 0.00079125
+   },
+   {
+    "wire_chars": 1699,
+    "prompt_tokens_reserved": 910.5,
+    "usd_reserved": 0.00075315
+   },
+   {
+    "wire_chars": 1850,
+    "prompt_tokens_reserved": 987.5,
+    "usd_reserved": 0.00077625
+   },
+   {
+    "wire_chars": 1698,
+    "prompt_tokens_reserved": 910.0,
+    "usd_reserved": 0.000753
+   },
+   {
+    "wire_chars": 1850,
+    "prompt_tokens_reserved": 987.5,
+    "usd_reserved": 0.00077625
+   }
+  ],
+  "price_usd_per_mtok": {
+   "cache_hit": 0.006,
+   "cache_miss": 0.3,
+   "output": 1.2
+  },
+  "price_source": "https://api-docs.deepseek.com/quick_start/pricing, read 2026-11-28"
+ },
+ "verdict": "**E=20** (equal billed 4162 ms of fine-rung solve): no significant difference at this budget (p_holm 1.000 on regret, 1.000 on wall_s).\n\n**E=40** (equal billed 8325 ms of fine-rung solve): no significant difference at this budget (p_holm 1.000 on regret, 1.000 on wall_s).\n\n**E=80** (equal billed 16649 ms of fine-rung solve): no significant difference at this budget (p_holm 1.000 on regret, 1.000 on wall_s).\n\nThe LLM arm ran shadowed (no provider call was made or paid for); its Wilcoxon rows compare the identical AL path against itself and certify the harness, not the LLM contribution. Live LLM-assisted selection remains gated behind the E15-10 cost-ceiling rule: the states the stall hook recorded were priced with the pre-approval estimator instead."
+}

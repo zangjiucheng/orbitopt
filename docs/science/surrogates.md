@@ -122,6 +122,32 @@ class MedianOfNearest:
         return _NearestFit(dataset, self.k)     # any FittedSurrogate
 ```
 
+## When a GP fit refuses
+
+`GaussianProcess.fit` raises `SurrogateFitError` when no restart reaches a finite
+marginal likelihood. On a tightly clustered design the RBF likelihood has no
+interior optimum to find, and a fit that quietly returned a flat model would be
+worse than one that says it failed. `surrogates.recovery` is what the campaign
+loops do with that failure. `fit_with_recovery(dataset, restarts=…, seed=…,
+policy=…)` returns the plain GP fit, unchanged, whenever it succeeds — a healthy
+campaign is not perturbed by the layer existing — and on refusal either
+propagates the error (`RECOVERY_RAISE`) or substitutes `regularized_gp`
+(`RECOVERY_FALLBACK`, the campaign default): a GP with every hyperparameter
+pinned from the data — length scale from the design's own pairwise spread, unit
+signal std on the standardized target, a 5% noise floor — and nothing searched,
+which is why it cannot fail the way a fitted one can. Either way it returns the
+fit plus a `SurrogateFitEvent` naming the stage, the requested restarts, the
+design's conditioning, and what was substituted.
+
+The fallback is deliberately dull and deliberately uncertain: away from the
+fitted points its predictive std exceeds the spread of the data it was given, so
+an acquisition keeps paying for a real observation there instead of trusting a
+surface it never fitted. The event is what makes the substitution auditable
+afterwards. An arm that finished on borrowed predictions is a different result
+from one that fitted as asked, which is why `AutonomousCampaign.surrogate_events`
+rides along into the campaign record and why the E15-10 report prints a
+per-arm recovery count beside its completion rate.
+
 ## The study report
 
 `surrogate_study(case)` runs the roster end to end and returns a `SurrogateStudy`

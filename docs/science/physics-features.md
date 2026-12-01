@@ -16,7 +16,7 @@ re-exported lazily from `orbitopt.science`.
 
 | Object | Role |
 |---|---|
-| `PhysicsFeature` | One engineered column: `apply(inputs_si)`, plus `kind`, `expression`, `dimension`, `rationale`, `provenance`. |
+| `PhysicsFeature` | One engineered column: `apply(inputs_si)`, plus `kind`, `expression`, `dimension`, `rationale`, `provenance`, and the `target_knowledge` it declares about its own leakage. |
 | `ResponseTransform` | What the model is fitted to, as a per-row `scale`/`offset` of the contract's output. `mode="ratio"` or `"difference"`. |
 | `PhysicsFeatureSet` | The features, the response transform and the constraints registered for one contract output, with the window fraction they were derived over. |
 | `feature_set`, `list_feature_sets`, `register_feature_set`, `FEATURE_SETS` | The registry, keyed by model id; `UnknownFeatureSetError` names what exists. |
@@ -24,6 +24,10 @@ re-exported lazily from `orbitopt.science`.
 | `PhysicalConstraint`, `ConstraintProbe`, `ConstraintCheck` | A claim, the pair of design points it is asked at, and the verdict on one fitted model. |
 | `check_constraint`, `check_constraints` | Run constraints against a `predict(rows_si) -> Prediction`. |
 | `feature_study`, `FeatureStudy` | The paired comparison described below. |
+| `PhysicsFeature.target_knowledge` | Declared leakage level: `"none"`, `"affine-encoding"` or `"analytical-target"`. |
+| `audit_feature_set`, `generalization_feature_set`, `affine_residual_relative` | The E15C-06 leakage gate: declared levels checked against a mechanical affine-residual measurement. |
+| `extrapolation_study`, `GeneralizationStudy` | Fit inside the registered window, score across regimes that leave it — for leakage-free sets only. |
+| `grouped_paired_test`, `GroupedPaired`, `holm_adjust` (in `orbitopt.science.stats`) | Grouped hypothesis tests whose unit of independence is the paired run, not its folds and points. |
 
 Features are fitted on normalized design coordinates like any other input, and
 `featurize` changes nothing else: same rows, same master indices, same
@@ -32,7 +36,8 @@ comparison at the same sample size.
 
 ## What is registered
 
-Four sets, one per E15-01 case, deliberately four different kinds of argument.
+Five sets — one per E15-01 case, plus the E15C-06 fin — deliberately five
+different kinds of argument.
 
 === e15.heat-1d-steady · `flux_left` (W/m²) =====================
 
@@ -90,6 +95,41 @@ scaling of both radii to 4.3e-16 on the contract's own fidelity. Constraints:
 stops at `r2 = 11.5·r1` because the Hohmann cost peaks near a ratio of 11.94 and a
 monotonicity claim past the peak would be false.
 
+=== e15.fin-radiative · `tip_temperature` (dimensionless) ==============
+
+| Feature | Kind | Expression | The argument |
+|---|---|---|---|
+| `effective_m` | scaling | `sqrt(M² (1 + R))` | the fin wavenumber with the loss law frozen at the base temperature |
+| `radiation_share` | dimensionless-group | `R / (1 + R)` | the share of the base-temperature loss carried by the radiation term |
+| `film_m` | scaling | `sqrt(M² (1 + 0.5 R) / (1 + 0.5 β))` | the same wavenumber linearised at the film temperature — the gap to `effective_m` is the nonlinearity |
+
+This is the case for which **no closed form exists**: a conductivity- and
+radiation-coupled fin solved by a conservative finite-volume scheme, with an
+independent shooting-DOP853 reference at the canonical point. Its features are
+declared `target_knowledge="none"` because there is no target to encode, and the
+mechanical audit below measures rather than trusts that. Constraints: the discrete
+maximum principle (`0 < tip ≤ 1`) and `tip-falls-with-fin-parameter`.
+
+## Knowing what a feature knows
+
+Every feature declares a `target_knowledge` level: `"analytical-target"` when the
+expression *is* the closed form (the quadrature's `exact_integral`, the Poisson's
+`node_value`, the heat phase curve), `"affine-encoding"` when it is still physical
+but the response is exactly linear in it (the heat flux balances), `"none"`
+otherwise. A set's level is the worst among its features, and a generalization
+evaluation refuses any set that declares more than `"none"`.
+
+The declaration is checked, not trusted: `audit_feature_set` fits a least-squares
+affine map from a set's design matrix to its fitted target and reports the residual
+as a share of the target's spread. If the columns encode the answer, the residual is
+near zero. Measured on 96 designs per set (the E15C-06 audit table): heat-1d-phase
+2.6e-14, heat-1d-steady 5.6e-14, quadrature 1.5e-8, Poisson 2.4e-4 — all refused
+under a ceiling of 0.02 — against Hohmann 0.122 and the fin 0.080, admitted. A set
+that *declares* `"none"` but affines to its target is caught by the same gate (there
+is a test for exactly that fixture). `generalization_feature_set` returns a set only
+when the gate admits it; `extrapolation_study` refuses anything else before fitting
+a single model.
+
 ## How a constraint is asked of a model
 
 Each constraint builds its own probes from the raw design rows (`mirror`, a
@@ -126,10 +166,15 @@ canonical point is not argued somewhere else — and then, per seed:
    absolute-error differences, always `physics − raw`, so a negative median
    favours the physics arm.
 
-`aggregate()` pools those differences across models and seeds and reports a
-two-sided Wilcoxon signed-rank p-value, plus violation counts per arm.
-`verdict` reads the median and the p-value together: a small median behind an
-unremarkable p-value is not a finding. A model that cannot be fitted on one arm
+`aggregate()` pools those differences across models and seeds and reports violation
+counts per arm plus two sets of tests. Since schema 1.1 the **headline** is grouped:
+`fold_delta_grouped` and `pointwise_delta_grouped` take the mean difference per
+*prior run* (one model, one seed — the unit of independence, stated verbatim in the
+artifact as `unit_of_independence`) and test that with a two-sided sign-flip
+permutation with a bootstrap interval over runs, because the folds and points inside
+one run share a single fit and are not independent observations. The pooled Wilcoxon
+is kept beside it, unchanged, as the descriptive and continuity statistic; its
+report line now says so. A model that cannot be fitted on one arm
 keeps its row with the reason, because failing in raw coordinates while succeeding
 in feature coordinates is itself an answer.
 
@@ -146,8 +191,15 @@ From [`docs/benchmarks/e15_04_physics_features.md`](../benchmarks/e15_04_physics
 | Poisson | −8.73e-4 | 2.7e-11 | −5.93e-4 | 5.3e-34 | 830 | 43 → 0 | 0 → 0 |
 | Hohmann | −5.23e-4 km/s | 0.168 | −1.26e-4 | 1.9e-4 | 820 | 9 → 0 | 0 → 0 |
 
-Read the two p-values as the two powers of the same question: the per-fold test is
-the conservative one (75 pairs), the per-point one the sensitive one (450 pairs).
+Read the two Wilcoxon p-values as the two powers of the same question: the per-fold
+test is the conservative one (75 pairs), the per-point one the sensitive one (450
+pairs) — but they pool correlated observations, so the grouped tests are the
+defensible headline. Grouped (15 runs each): heat −72.7 W/m² [−83.0, −62.6], p =
+1.0e-4 (the permutation floor at B = 20000); quadrature −0.115 [−0.155, −0.075],
+p = 1.0e-4; Poisson −8.8e-4 [−1.2e-3, −5.8e-4], p = 6.0e-4 — all reject, all favour
+the physics arm; Hohmann +0.009 [−0.001, 0.019], p = 0.247 — no difference at this
+sample size, and the honest read (the per-fold pooled test also fails to reject) is
+that the feature changed the error without winning.
 On three cases both reject and the physics arm is better at every fold of every
 model on heat and quadrature (15 of 15 model-seeds each), and on Poisson 12 of 15
 improved with none worse. On Hohmann the per-fold test does
@@ -162,6 +214,38 @@ them the `wall-balance` claim at one design near the window's edge, worst residu
 31 W/m² on a rough Matérn kernel — the model's own interval covered every one. The
 raw arm's 29 unexplained heat violations are the failure mode this task is about:
 confident predictions that contradict the balance.
+
+## Generalization and extrapolation (E15C-06)
+
+`extrapolation_study(experiment, ...)` answers the question cross-validation inside
+the derivation window cannot: fit inside the registered window, then score on regimes
+that leave it — the training window itself (interpolation baseline), the full declared
+box, and one shifted window per input touching that input's declared bound. Both arms
+see the same rows; error is in the contract's unit, and both arms' predictions are
+asked the registered constraints *on the regime rows*, where an extrapolating model
+fails first. The unit of independence here is one regime scored by one model.
+
+From [`docs/benchmarks/e15c_06_generalization.md`](../benchmarks/e15c_06_generalization.md)
+([JSON](../benchmarks/e15c_06_generalization.json)), default roster, 64 training
+designs, 48 per regime, 2 seeds:
+
+| regime (mean over models and seeds, probes summed over seeds) | raw RMSE | physics RMSE | phys/raw | raw violations | physics violations |
+|---|---|---|---|---|---|
+| fin, train window | 0.0033 | 0.0033 | 1.00 | 0/960 | 0/960 |
+| fin, full box | 3.53 | 1.41 | 0.40 | 442/960 | 388/960 |
+| fin, one-axis shifts (6) | 0.0048–0.060 | 0.0042–0.043 | 0.43–1.75 | 0–74/960 | 0–6/960 |
+| Hohmann, train window | 0.0065 | 0.017 | 2.56 | 9/885 | 0/885 |
+| Hohmann, scorable shifts (2) | 0.037–0.078 | 0.033–0.034 | 0.44–0.88 | 201–343 | 0–11 |
+
+Three readings. The fin set ties the raw arm in distribution (ratio 1.00 — a
+bijection of the three raw inputs cannot beat the columns by much, and the point of
+the feature set there is the constraints, not the interpolation) and is **two and a
+half times better out of the box**, with a quarter of the bound violations there.
+The Hohmann physics arm turns the raw arm's 201–343 extrapolation violations into
+0–11 at matching error, and its in-window cost (a worse RMSE against the raw arm's
+0.0065, both tiny) is visible rather than hidden. And the study records when the
+*case* refuses a regime — the Hohmann surrogate is fitted for r2/r1 ∈ [2, 20]
+inside a box that admits ratio 37 — as `failure`, never as a pass.
 
 ## Limits
 
@@ -180,7 +264,14 @@ confident predictions that contradict the balance.
   probe is 0.12, so the floor costs the check nothing it is for.
 * Feature values are exact closed forms; nothing here is fitted to the data it is
   scored on. Where the closed form is an approximation (`maclaurin_correction`,
-  `node_value`) its error is stated in the registration's provenance.
+  `node_value`) its error is stated in the registration's provenance — and where the
+  target itself has no closed form (the fin), neither can the features, which is what
+  makes that set the generalization benchmark.
+* Pooled Wilcoxon p-values from before schema 1.1 count folds and points of one fit
+  as independent; they remain in the artifact for continuity, and every reading of
+  them should be paired with the grouped test beside it.
+* The grouped permutation floor is 1/(B+1) with B = 20000 replicates: a perfect
+  signal reports p ≈ 1.0e-4, not zero.
 
 ## From Python
 
@@ -199,4 +290,6 @@ Reproduce the report:
 ```
 PYTHONPATH=src python benchmarks/bench_e15_04_physics_features.py \
     -o docs/benchmarks/e15_04_physics_features.json
+PYTHONPATH=src python benchmarks/bench_e15c_06_generalization.py \
+    -o docs/benchmarks/e15c_06_generalization.json
 ```

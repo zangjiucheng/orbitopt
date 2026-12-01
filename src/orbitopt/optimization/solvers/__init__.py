@@ -16,13 +16,15 @@ from .cma_solvers import CmaEsSolver
 from .enumeration import EnumerationSolver
 from .pygmo_solvers import Nsga2Solver
 from .registry import SolverRegistry, default_registry
+from .robust_surrogate import RobustSurrogateResult, RobustSurrogateSolver
 from .saa import SaaBatch, SaaResult, SaaRound, SaaSolver
 from .scipy_solvers import DifferentialEvolutionSolver, HighsSolver, LbfgsbSolver, SlsqpSolver
 
 __all__ = [
     "AdapterSolver", "BayesianOptimizationSolver", "BudgetExhausted", "CONVERGENCE_MEANINGS", "CmaEsSolver",
     "DifferentialEvolutionSolver", "EnumerationSolver", "HighsSolver", "LbfgsbSolver", "Nsga2Solver", "OptionSpec",
-    "Outcome", "RESTORE_STEPS", "Run", "SELECTION_FRACTION", "SaaBatch", "SaaResult", "SaaRound", "SaaSolver",
+    "Outcome", "RESTORE_STEPS", "RobustSurrogateResult", "RobustSurrogateSolver", "Run", "SELECTION_FRACTION",
+    "SaaBatch", "SaaResult", "SaaRound", "SaaSolver",
     "SlsqpSolver", "Solver", "SolverCapability", "SolverRegistry", "band_fraction", "default_registry",
     "restoration_reserve",
 ]

@@ -22,11 +22,22 @@ they shrink under different actions: more evaluations of the true model shrink
 the Monte Carlo error, retraining or refining the metamodel shrinks the
 surrogate term, and only a narrower specification shrinks the parameter term.
 
-Confidence intervals are normal-approximation on the sample mean (the
-estimator is a mean of i.i.d. terms; the central limit theorem is doing the
-work, not the sample size pretending to be infinity) and a seeded percentile
-bootstrap for the variance, whose sampling distribution is skewed whenever the
-output's is.
+Confidence intervals are normal-approximation on the sample mean, but the
+standard error is not one formula for every metamodel. When the fitted model
+can report its posterior covariance across the evaluation nodes — a Gaussian
+process can, and says so by implementing ``posterior_mean_variance_si`` — the
+epistemic part of the mean's variance is the full quadratic form
+``(1/n^2) 1' K_post 1``, not ``E[s^2] / n``: posterior errors at nearby nodes
+are correlated, so the epistemic uncertainty of the mean decays far slower than
+one-over-n and stops decaying at all once the nodes densely cover the region
+the metamodel knows. The split therefore carries two standard-error pieces —
+``mc_mean_variance``, the Monte Carlo integration error (the old total divided
+by ``n``, minus the posterior diagonal the other term now owns), and
+``epistemic_mean_variance``, the posterior covariance term — and a model that
+cannot supply the covariance keeps the old diagonal rule, visibly flagged. The
+normal-approximation is the central limit theorem working the sample mean, and
+the seeded percentile bootstrap for the variance, whose sampling distribution
+is skewed whenever the output's is.
 """
 
 from __future__ import annotations
@@ -41,7 +52,7 @@ from scipy.stats import norm
 
 from ..errors import ScienceError
 from ..registry import ExperimentCase
-from ..surrogates.base import CALIBRATION_LEVELS
+from ..surrogates.base import CALIBRATION_LEVELS, PosteriorMeanVariance, Prediction
 from .distributions import InputUncertainty, conform_rows, sample_rows
 
 QUANTILE_LEVELS = (0.05, 0.50, 0.95)
@@ -115,7 +126,7 @@ class MonteCarloEstimate:
 
 @dataclass(frozen=True)
 class SurrogateVarianceSplit:
-    """Total output variance split into the parameter term and the surrogate term.
+    """Total output variance split into the parameter term and the surrogate term, with the mean's own parts.
 
     ``parameter_variance`` is ``Var(m(x))`` over the drawn inputs — the spread
     an exact model would still show. ``surrogate_variance`` is the mean
@@ -124,6 +135,15 @@ class SurrogateVarianceSplit:
     sum (the law of total variance, with the two terms estimated on the same
     rows), so ``surrogate_share`` is how much of the reported spread is really
     the metamodel's ignorance rather than the physics.
+
+    The mean's standard error then depends on whether the metamodel can say how
+    its errors correlate across the nodes. ``posterior`` is the fitted model's
+    ``(1/n^2) 1' K_post 1`` when it can: ``epistemic_mean_variance`` is that,
+    ``mc_mean_variance`` the sampling error that remains (the total spread less
+    the posterior's own diagonal, over ``n``), and ``standard_error`` the root
+    of their sum. Without a posterior covariance every surrogate error is
+    treated as independent and the split reduces to the total over ``n``,
+    exactly as before the covariance existed.
     """
 
     n: int
@@ -132,6 +152,22 @@ class SurrogateVarianceSplit:
     surrogate_variance: float
     mean_surrogate_std: float
     surrogate_share: float
+    posterior: PosteriorMeanVariance | None = None
+
+    @classmethod
+    def from_prediction(cls, prediction: Prediction, posterior: PosteriorMeanVariance | None = None) -> \
+            "SurrogateVarianceSplit":
+        """The split of one ``predict_si`` answer, with the posterior mean variance beside it when known."""
+        if prediction.std is None:
+            raise ScienceError("the fitted model reports no predictive uncertainty, so its share of the variance "
+                               "cannot be separated from the parameters'")
+        parameter_variance = float(prediction.mean.var(ddof=1))
+        surrogate_variance = float(np.mean(prediction.std ** 2))
+        total = parameter_variance + surrogate_variance
+        return cls(n=int(prediction.mean.shape[0]), mean=float(prediction.mean.mean()),
+                   parameter_variance=parameter_variance, surrogate_variance=surrogate_variance,
+                   mean_surrogate_std=float(prediction.std.mean()),
+                   surrogate_share=surrogate_variance / total if total > 0.0 else 0.0, posterior=posterior)
 
     @property
     def total_variance(self) -> float:
@@ -139,18 +175,33 @@ class SurrogateVarianceSplit:
         return self.parameter_variance + self.surrogate_variance
 
     @property
+    def epistemic_mean_variance(self) -> float | None:
+        """The posterior covariance term of the mean's variance, or ``None`` if the model has no covariance."""
+        return None if self.posterior is None else self.posterior.variance
+
+    @property
+    def mc_mean_variance(self) -> float:
+        """Monte Carlo integration error of the mean: independent spread over ``n``, correlations excluded."""
+        independent = self.total_variance if self.posterior is None else \
+            max(self.total_variance - self.posterior.mean_latent_variance, 0.0)
+        return independent / self.n
+
+    @property
     def standard_error(self) -> float:
-        """Standard error of the mean under the full spread: sqrt(total / n)."""
-        return math.sqrt(self.total_variance / self.n)
+        """Standard error of the mean: Monte Carlo part plus the posterior covariance term (never below the old rule)."""
+        return math.sqrt(self.mc_mean_variance + (0.0 if self.posterior is None else self.posterior.variance))
 
     def __post_init__(self):
         if self.n < 2:
             raise ScienceError(f"a surrogate propagation needs at least 2 rows, got {self.n}")
         if self.parameter_variance < 0.0 or self.surrogate_variance < 0.0:
             raise ScienceError("neither variance term may be negative")
+        if self.posterior is not None and self.posterior.n != self.n:
+            raise ScienceError(f"the posterior mean variance covers {self.posterior.n} nodes, "
+                               f"the split was taken over {self.n}")
 
     def mean_interval(self, level: float = 0.95) -> tuple[float, float]:
-        """Normal interval for the propagated mean, sized by the full (parameter + surrogate) spread."""
+        """Normal interval for the propagated mean, sized by the Monte Carlo and posterior-covariance parts."""
         _check_level(level)
         return _normal_mean_interval(self.mean, self.standard_error, level)
 
@@ -158,7 +209,9 @@ class SurrogateVarianceSplit:
         return {"n": self.n, "mean": self.mean, "parameter_variance": self.parameter_variance,
                 "surrogate_variance": self.surrogate_variance, "total_variance": self.total_variance,
                 "mean_surrogate_std": self.mean_surrogate_std, "surrogate_share": self.surrogate_share,
-                "standard_error": self.standard_error,
+                "standard_error": self.standard_error, "mc_mean_variance": self.mc_mean_variance,
+                "epistemic_mean_variance": self.epistemic_mean_variance,
+                "posterior_covariance": None if self.posterior is None else self.posterior.to_dict(),
                 "mean_ci_95": list(self.mean_interval(0.95))}
 
 
@@ -247,6 +300,20 @@ def propagate_direct(experiment: ExperimentCase, uncertainty: InputUncertainty, 
         quantile_levels=tuple(float(q) for q in quantile_levels), evaluations=int(n), wall_time_s=wall)
 
 
+def posterior_mean_variance(fitted, rows_si: np.ndarray) -> PosteriorMeanVariance | None:
+    """The fitted model's posterior variance of the mean over ``rows_si``, or ``None`` if it has no covariance.
+
+    The one place that asks whether a metamodel can correlate its own errors
+    across nodes: a model answering ``posterior_mean_variance_si`` (a Gaussian
+    process) gets its epistemic mean uncertainty computed honestly, everything
+    else falls back to the diagonal rule and is flagged as such downstream.
+    """
+    method = getattr(fitted, "posterior_mean_variance_si", None)
+    if method is None:
+        return None
+    return method(np.atleast_2d(np.asarray(rows_si, dtype=float)))
+
+
 def propagate_surrogate(fitted, uncertainty: InputUncertainty, n: int, seed: int = 0,
                         experiment: ExperimentCase | None = None,
                         reference: MonteCarloEstimate | None = None,
@@ -256,10 +323,13 @@ def propagate_surrogate(fitted, uncertainty: InputUncertainty, n: int, seed: int
     ``fitted`` is anything with ``predict_si(rows_si) -> Prediction(mean, std)``;
     the standard deviations are taken as the metamodel's predictive spread at
     each drawn input, so ``E[s^2]`` is its share of the output variance and
-    ``Var(m(x))`` the parameters'. When ``experiment`` is given, rows are
-    conformed to the contract first (integral inputs rounded like a direct
-    run); when ``reference`` is given, the metamodel's bias against that direct
-    propagation is reported in units of the reference's standard error.
+    ``Var(m(x))`` the parameters'. A model that also answers
+    ``posterior_mean_variance_si`` contributes the correlated epistemic part of
+    the mean's variance through the split's ``posterior`` record. When
+    ``experiment`` is given, rows are conformed to the contract first (integral
+    inputs rounded like a direct run); when ``reference`` is given, the
+    metamodel's bias against that direct propagation is reported in units of the
+    reference's standard error.
     """
     if n < 2:
         raise ScienceError(f"a surrogate propagation needs at least 2 rows, got {n}")
@@ -268,19 +338,13 @@ def propagate_surrogate(fitted, uncertainty: InputUncertainty, n: int, seed: int
         rows = conform_rows(rows, experiment, list(uncertainty.names))
     started = time.perf_counter()
     prediction = fitted.predict_si(rows)
+    posterior = posterior_mean_variance(fitted, rows)
     wall = time.perf_counter() - started
     if prediction.std is None:
         raise ScienceError("the fitted model reports no predictive uncertainty, so its share of the variance "
                            "cannot be separated from the parameters'")
-    mean = float(prediction.mean.mean())
-    parameter_variance = float(prediction.mean.var(ddof=1))
-    surrogate_variance = float(np.mean(prediction.std ** 2))
-    total = parameter_variance + surrogate_variance
-    share = surrogate_variance / total if total > 0.0 else 0.0
-    split = SurrogateVarianceSplit(n=int(n), mean=mean, parameter_variance=parameter_variance,
-                                   surrogate_variance=surrogate_variance,
-                                   mean_surrogate_std=float(prediction.std.mean()),
-                                   surrogate_share=share)
+    split = SurrogateVarianceSplit.from_prediction(prediction, posterior)
+    mean = split.mean
     bias = None if reference is None else mean - reference.mean
     bias_z = None
     if reference is not None and reference.standard_error > 0.0:

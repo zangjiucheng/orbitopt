@@ -339,15 +339,21 @@ def test_the_physics_arm_wins_paired_on_every_case_at_the_same_sample_size():
 
 def test_the_study_document_is_self_describing_and_pinned_to_its_numbers(study):
     document = json.loads(study.json())
-    assert document["format"] == "orbitopt-physics-feature-study-1.0"
+    assert document["format"] == "orbitopt-physics-feature-study-1.1"
     assert document["pairing"]["shared_sample"] is True and document["pairing"]["shared_folds"] is True
     assert document["physics"]["features"][0]["rationale"]
     assert document["physics"]["constraints"]
     assert document["aggregate"]["constraint_probes"]["raw"] == document["aggregate"]["constraint_probes"]["physics"]
+    grouped = document["aggregate"]["fold_delta_grouped"]
+    assert grouped["n_groups"] == 4 and grouped["n_observations"] == document["aggregate"]["fold_delta"]["n"]
+    assert grouped["unit_of_independence"] == document["aggregate"]["unit_of_independence"]
+    assert grouped["method"].startswith("two-sided grouped sign-flip")
+    assert document["aggregate"]["pointwise_delta_grouped"]["n_groups"] == 4
     assert study.digest().startswith("sha256:")
     text = study.markdown()
     assert "exact_integral" in text and "converges-to-exact-integral" in text
     assert "physics − raw" in text and "Wilcoxon" in text and "unexplained" in text
+    assert "unit of independence" in text and "sign-flip" in text
 
 
 def test_a_pairing_that_cannot_be_made_is_refused_rather_than_fudged():
