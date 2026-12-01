@@ -31,7 +31,7 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.optimize import minimize
 
 from ..errors import SurrogateFitError
-from .base import PosteriorMeanVariance, Prediction, register_surrogate
+from .base import PosteriorMeanVariance, Prediction, mean_variance_slack, register_surrogate
 from .design import DesignWindow, SurrogateDataset
 
 KERNELS = ("rbf", "matern32")
@@ -48,6 +48,9 @@ POSTERIOR_SUBSAMPLE_ROWS = 1024
 
 POSTERIOR_TARGET_ENTRIES = 4_194_304
 """Node-pair entries one kernel block may hold (32 MB of doubles): the block shrinks to fit a large node set."""
+
+ROUNDOFF = 1e-10
+"""Fraction of the prior point variance below which a posterior mean variance's excess is round-off."""
 
 LENGTH_SCALE_BOUNDS = (0.02, 5.0)
 """Fitted length scales are kept inside this interval, in design units on the unit cube."""
@@ -377,6 +380,13 @@ class GaussianProcessFit:
         variance = self.y_scale ** 2 * max(total, 0.0) / n ** 2
         mean_latent = self.y_scale ** 2 * max(self.signal_std ** 2 - quad_sum / n
                                               + self.mean_variance * correction_sq_sum / n, 0.0)
+        # Both are prior-sized sums cancelled down to the posterior. Where the nodes sit on the training points
+        # what is left of either is round-off on the prior's scale (about 1e-16 of it), which can put the mean's
+        # variance past PosteriorMeanVariance's slack above the mean point variance it can never exceed. Only
+        # that excess is clamped: anything within the slack, or above round-off, is passed on unchanged.
+        prior = self.y_scale ** 2 * (self.signal_std ** 2 + self.mean_variance)
+        if mean_latent + mean_variance_slack(mean_latent) < variance <= mean_latent + ROUNDOFF * prior:
+            variance = mean_latent
         return PosteriorMeanVariance(n=n, variance=float(variance), mean_latent_variance=float(mean_latent),
                                     method="exact-blocked" if exact else "subsampled-rows",
                                     block_rows=int(effective_block),

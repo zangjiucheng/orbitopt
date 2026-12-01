@@ -87,6 +87,11 @@ class Prediction:
         return self.mean - z * self.std, self.mean + z * self.std
 
 
+def mean_variance_slack(mean_latent_variance: float) -> float:
+    """How far a posterior mean variance may sit above the mean point variance before it is an error."""
+    return 1e-9 * max(1.0, mean_latent_variance)
+
+
 @dataclass(frozen=True)
 class PosteriorMeanVariance:
     """The posterior variance of the sample mean ``(1/n) sum f(x_i)``, from the full posterior covariance.
@@ -120,7 +125,7 @@ class PosteriorMeanVariance:
             raise SurrogateError("the posterior variance of a mean is finite and non-negative")
         if not math.isfinite(self.mean_latent_variance) or self.mean_latent_variance < 0.0:
             raise SurrogateError("the mean latent variance is finite and non-negative")
-        if self.variance > self.mean_latent_variance + 1e-9 * max(1.0, self.mean_latent_variance):
+        if self.variance > self.mean_latent_variance + mean_variance_slack(self.mean_latent_variance):
             raise SurrogateError("the variance of the mean cannot exceed the mean of the point variances")
         if (self.method == "subsampled-rows") != (self.subsample_rows is not None):
             raise SurrogateError("only a subsampled row sum reports how many rows it read")
