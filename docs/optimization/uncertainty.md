@@ -178,5 +178,57 @@ one that binds, which is what an agent fixes next. A problem with no uncertainty
 in it asks nothing of a backend, so every capability accepts it and a
 deterministic document routes through the same call.
 
-E16-02 and the solver work that follows decide which real backends these ids
-name; this layer only states the requirement.
+The ids name real backends now. `orbitopt.saa` implements `expectation` and
+`mean_variance`, nothing else; below is what it does with them. A `worst_case`
+or `dro_expectation` problem routes past it with `rejection` naming the class,
+and no solver yet implements those — E16-04's robust-MIP layer is where
+`worst_case` lands.
+
+## Sampling the mean: `orbitopt.saa`
+
+Sample average approximation replaces `min_x E_xi[f(x, xi)]` with the mean over
+`n` drawn scenarios, minimises that surrogate, and then measures the answer on
+scenarios the fit never saw. `orbitopt.saa` is that loop over an E16-02 sample
+space:
+
+```python
+from orbitopt.optimization import parse_uncertain_problem
+from orbitopt.optimization.solvers import SaaSolver
+
+result = SaaSolver().solve(parse_uncertain_problem(data), seed=7,
+                           options={"samples": 1024, "method": "sobol", "adaptive": True})
+print(result.x, result.expected_objective, result.optimality_gap)
+```
+
+`n` scenarios are drawn per batch, `batches` (default 4) times, from one law per
+uncertain parameter. `method` picks the sampler: `monte-carlo`, `latin-hypercube`
+or `sobol`, each inverted through the law's own quantile, so the draw is in the
+parameter's declared unit; `antithetic` mirrors each row of a Monte Carlo cube
+about its centre. The batches are what makes the reported numbers honest: the
+in-sample objective is the mean of the batch optima and is optimistic, every
+batch is re-evaluated on its own fresh validation sample, and the mean of those
+out-of-sample values is `expected_objective`, with a Student-t interval at
+`confidence`. `optimality_gap` is the validation mean plus its margin minus the
+in-sample mean minus its margin: the classic two-sided SAA bound, wide when the
+sample is small, and shrinkable.
+
+With `adaptive` the sample grows by `growth` per round until the gap's upper
+edge falls below `gap_target` times the magnitude of the value bounded, or
+`max_samples` is reached. `crn`
+(default on) makes each round the leading rows of the last one, which is exact
+for Monte Carlo and Sobol and impossible for a stratified Latin-hypercube cube,
+where growth therefore stops; with `crn` off each round draws a fresh cube.
+Each round's bounds land in `rounds`.
+
+`inner` picks the surrogate minimiser: SLSQP, or differential evolution for a
+non-convex expectation. Both are seeded from the same `seed` as the cubes, so
+one seed, one budget without a wall-clock limit, one answer, twice. `mean_variance`
+replaces each batch's mean with `mean + risk_aversion * variance` of the same
+draw; the objective's own `Operator` carries the trade-off weight.
+
+Refusals come back as results, not exceptions: an objective no expectation
+scores, a constraint scored by `chance`/`worst_case`/`cvar`/`dro_expectation`
+instead of the average SAA takes, and a problem with no uncertainty at all are
+each `Termination.ERROR` with the class named. A deterministic objective under
+an uncertain constraint is not a refusal — there is nothing to average in it, so
+its out-of-sample estimate is itself, with an interval of width zero.
