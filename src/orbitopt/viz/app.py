@@ -2367,6 +2367,21 @@ class MissionControlWindow(QMainWindow):
         super().closeEvent(event)
 
 
+def _load_dotenv_for_llm(path=".env"):
+    """Read ``./.env`` into the environment so the Optimization Studio finds its ``LLM_*`` settings.
+
+    A variable already set in the environment wins, a missing file is not an error, and a malformed file is
+    ignored (the Studio then reports the missing provider itself). Nothing read is printed.
+    """
+    from orbitopt.llm_env import load_env_file
+
+    try:
+        if Path(path).is_file():
+            load_env_file(path)
+    except (OSError, ValueError):
+        pass
+
+
 def main():
     # No-op except in a frozen Windows build (PyInstaller etc.), where the
     # spawned compute worker re-runs this executable and must not open a
@@ -2374,6 +2389,7 @@ def main():
     import multiprocessing
 
     multiprocessing.freeze_support()
+    _load_dotenv_for_llm()
     app = QApplication(sys.argv)
     from orbitopt.viz.theme import load_bundled_fonts
 
