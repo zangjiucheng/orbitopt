@@ -159,6 +159,10 @@ class SolverCapability:
     a problem only when that section declares at least one uncertain parameter,
     which is what keeps it out of ``SolverRegistry.compatible`` for a
     deterministic problem.
+    ``evaluation_cap`` is set by a solver whose every step costs more the
+    more points it has seen: it spends at most this many evaluations on one
+    solve whatever the budget, and reports ``max_iterations`` when the cap,
+    not the budget, ended it.
     """
 
     solver_id: str
@@ -177,6 +181,7 @@ class SolverCapability:
     iteration_cap: bool = False
     options: Mapping[str, OptionSpec] = field(default_factory=dict)
     max_domain_size: int | None = None
+    evaluation_cap: int | None = None
     unavailable_reason: str | None = None
 
     @property
