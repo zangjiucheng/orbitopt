@@ -161,7 +161,8 @@ LAZY_EXPORTS = {
     "orbitopt.flightlab": {"_LAZY": "orbitopt.flightlab.target_export", "_SIM_LAZY": "orbitopt.flightlab.simulate"},
     "orbitopt.optimization": {"_CLASSIFY": "orbitopt.optimization.classify",
                               "_SOLVERS": "orbitopt.optimization.solvers",
-                              "_VERIFICATION": "orbitopt.optimization.verification"},
+                              "_VERIFICATION": "orbitopt.optimization.verification",
+                              "_ROBUST": "orbitopt.optimization.robust"},
     "orbitopt.agent": {"_PROVIDERS": "orbitopt.agent.providers", "_COMPILER": "orbitopt.agent.compiler",
                        "_RUNTIME": "orbitopt.agent.runtime", "_TOOLS": "orbitopt.agent.tools"},
 }

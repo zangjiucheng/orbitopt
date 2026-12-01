@@ -73,6 +73,7 @@ promise a derivative where an argument reaches a domain boundary:
 | `cma.cma_es` | anything, one objective | no | bounds only | yes | `heuristic` |
 | `pygmo.nsga2` | anything, several objectives | yes | bounds only | yes | `none` |
 | `orbitopt.enumeration` | anything, one objective, every variable finite-domain, at most 2^20 points | yes | yes, with equalities | yes (a finite domain) | `exhaustive` |
+| `robust-counterpart` | an `UncertainProblem` whose attacked items are worst-case (never a plain problem, so `compatible` never returns it) | no | yes, with equalities | no | `certificate` |
 
 `SolverCapability` carries these columns plus `needs_gradients`, `is_global`,
 `deterministic_given_seed`, `iteration_cap` (the backend has its own
@@ -108,6 +109,7 @@ against the same specs and loosens only the options marked `tolerance`.
 | `cma.cma_es` | `sigma0` [1e-12, 1e12]; `popsize` 4-100; **`tolfun`**, **`tolx`** [1e-16, 1e-2], default 1e-11 |
 | `pygmo.nsga2` | `population` 8-1000 (a multiple of 4); `cr` [0, 0.99]; `eta_c` [1, 99]; `m` [0, 1]; `eta_m` [1, 99] |
 | `orbitopt.enumeration` | `max_points` 1 to 2^20, an integer: a lower cap for one solve |
+| `robust-counterpart` | `max_cutting_rounds` 1-500, default 40; **`cut_tol`** [1e-12, 1e-2], default 1e-7 |
 
 `compatible` ranks the capable solvers from least to most general by
 `max_form`, constraint, equality and integer support, `is_global`, whether
