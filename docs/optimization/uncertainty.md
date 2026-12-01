@@ -259,3 +259,27 @@ sol.x, sol.objective_values          # the robust optimum, at declared numerics
 sol.scenarios["objective/cost"]      # xi*(x*) in each axis' declared unit
 sol.certified, sol.independently_verified
 ```
+
+## The Robust Optimization Studio
+
+`orbitopt.viz.robust` (Science Workspace → **Robust**) turns this stack into an
+end-to-end experiment: pick a problem document, tick the uncertain parameters
+with their laws and bounds, choose a risk criterion — expectation, worst case,
+CVaR, chance, DRO — and the studio runs the pair. A deterministic baseline
+solves the named nominals and seals through the E15C-07 artifact chain
+(`AlternateSolverCheck` evidence); the robust side seals the same wrapper
+digest, and a fixed validation sample set scores both designs out of sample
+into `validation.json`, so histograms, empirical CDFs, VaR/CVaR tails, the
+nominal-vs-CVaR Pareto panel, worst-case scenario rows and a Saltelli
+attribution all read from stored bytes only.
+
+Everything the UI offers is the same Python: `config.wrapped_document` folds a
+UI spec into the IR 1.0 wrapper (and refuses what the IR would refuse),
+`studio.run_experiment` writes an experiment directory (`robust.json` plus the
+two sealed run folders and `validation.json`), `studio.replay_experiment`
+re-solves both sides and compares them to the stored answers, and
+`studio.export_experiment` / `import_experiment` / `import_sealed_run` move
+experiments or bare sealed runs between machines, grading every import through
+the same guard that wrote it. Tampering a sealed file flips its verdict; an
+unscoreable criterion (CVaR on the objective today) refuses before anything is
+written.
