@@ -26,7 +26,7 @@ from .errors import UncertaintyError
 SAMPLING_METHODS = ("monte-carlo", "latin-hypercube", "sobol")
 """The samplers a registry ``sample`` call may name."""
 
-_UNIFORM_CLIP = 1e-15
+UNIFORM_CLIP = 1e-15
 """How far uniforms are clipped off 0 and 1 so an inverse CDF stays finite."""
 
 
@@ -46,4 +46,4 @@ def unit_cube(n: int, dims: int, seed: int = 0, method: str = "monte-carlo") -> 
         u = qmc.LatinHypercube(d=dims, seed=seed).random(n)
     else:
         u = qmc.Sobol(d=dims, scramble=True, seed=seed).random(n)
-    return np.clip(np.asarray(u, dtype=float), _UNIFORM_CLIP, 1.0 - _UNIFORM_CLIP)
+    return np.clip(np.asarray(u, dtype=float), UNIFORM_CLIP, 1.0 - UNIFORM_CLIP)

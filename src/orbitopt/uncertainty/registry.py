@@ -28,7 +28,7 @@ from typing import Mapping
 import numpy as np
 
 from .errors import UncertaintyError
-from .sampling import SAMPLING_METHODS, unit_cube
+from .sampling import SAMPLING_METHODS, UNIFORM_CLIP, unit_cube
 from .sets import UncertaintySet, uncertainty_set_from_dict
 from .variables import RandomVariable
 
@@ -127,6 +127,42 @@ class UncertaintyRegistry:
                 problems.append("uncertainty set with a blank name")
         return tuple(problems)
 
+    def _mapped_variables(self, names: Sequence[str]) -> tuple[list[RandomVariable], int]:
+        """The variables behind ``names`` in order, and how many uniform columns they take."""
+        names = tuple(names)
+        if not names:
+            raise UncertaintyError("sample needs at least one variable name")
+        if len(set(names)) != len(names):
+            raise UncertaintyError("sample names repeat; list a variable once")
+        variables = [self.variable(name) for name in names]
+        return variables, sum(variable.dimension for variable in variables)
+
+    def columns(self, names: Sequence[str]) -> int:
+        """How many uniform columns ``sample`` consumes per row for these names: 1 per scalar variable."""
+        return self._mapped_variables(names)[1]
+
+    def sample_uniforms(self, names: Sequence[str], uniforms: np.ndarray) -> np.ndarray:
+        """Declared-unit rows for a block of uniforms the caller drew: the mapping of ``sample``, on the caller's cube.
+
+        A solver that controls its own uniforms — antithetic pairs, a nested
+        sample grown by reusing its leading rows, a block shared between two
+        candidate points — draws them itself (``unit_cube`` is the usual source)
+        and asks the registry for this, so the column layout, the inverse CDFs
+        and the support windows stay the registry's. ``uniforms`` is ``(n,
+        columns(names))``; the result is ``(n, len(names) columns)``, one per
+        declared dimension, and carries the same guarantees as ``sample``.
+        """
+        variables, dims = self._mapped_variables(names)
+        u = np.clip(np.asarray(uniforms, dtype=float), UNIFORM_CLIP, 1.0 - UNIFORM_CLIP)
+        if u.ndim != 2 or u.shape[1] != dims:
+            raise UncertaintyError(f"a uniform block for {list(names)} needs shape (n, {dims}), got {u.shape}")
+        columns, cursor = [], 0
+        for variable in variables:
+            block = u[:, cursor:cursor + variable.dimension]
+            cursor += variable.dimension
+            columns.append(variable.conform(variable.distribution.from_uniforms(block)))
+        return np.column_stack(columns)
+
     def sample(self, names: Sequence[str], n: int, seed: int = 0,
                method: str = "monte-carlo") -> np.ndarray:
         """``n`` rows for the named variables in their declared units, deterministic under ``seed``.
@@ -138,20 +174,7 @@ class UncertaintyRegistry:
         returned unit is each variable's declared unit, per column: read the
         units off ``variable(name).unit``, not off the array.
         """
-        names = tuple(names)
-        if not names:
-            raise UncertaintyError("sample needs at least one variable name")
-        if len(set(names)) != len(names):
-            raise UncertaintyError("sample names repeat; list a variable once")
-        variables = [self.variable(name) for name in names]
-        dims = sum(variable.dimension for variable in variables)
-        u = unit_cube(int(n), dims, int(seed), method)
-        columns, cursor = [], 0
-        for variable in variables:
-            block = u[:, cursor:cursor + variable.dimension]
-            cursor += variable.dimension
-            columns.append(variable.conform(variable.distribution.from_uniforms(block)))
-        return np.column_stack(columns)
+        return self.sample_uniforms(names, unit_cube(int(n), self.columns(names), int(seed), method))
 
     def to_dict(self) -> dict:
         """The whole registry as JSON-compatible plain data."""
