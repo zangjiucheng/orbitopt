@@ -75,6 +75,7 @@ promise a derivative where an argument reaches a domain boundary:
 | `orbitopt.enumeration` | anything, one objective, every variable finite-domain, at most 2^20 points | yes | yes, with equalities | yes (a finite domain) | `exhaustive` |
 | `orbitopt.saa` | an [uncertain problem](uncertainty.md) one expectation or mean-variance scores | no | yes, averaged, with equalities | yes | `first_order` |
 | `robust-counterpart` | an `UncertainProblem` whose attacked items are worst-case (never a plain problem, so `compatible` never returns it) | no | yes, with equalities | no | `certificate` |
+| `orbitopt.dro` | an `UncertainProblem` whose attacked items are `dro_expectation` (never a plain problem, so `compatible` never returns it) | no | yes, worst-case, equalities only after splitting | no | `first_order` |
 
 `SolverCapability` carries these columns plus `needs_gradients`, `is_global`,
 `deterministic_given_seed`, `iteration_cap` (the backend has its own
@@ -112,6 +113,7 @@ against the same specs and loosens only the options marked `tolerance`.
 | `orbitopt.enumeration` | `max_points` 1 to 2^20, an integer: a lower cap for one solve |
 | `orbitopt.saa` | **`gap_target`** [1e-6, 1], default 0.02; `samples` 8-200000, default 64; `validation_samples` 8-200000, default 256; `batches` 1-32, default 4; `confidence` [0.5, 0.999], default 0.95; `method` `monte-carlo`/`latin-hypercube`/`sobol`; `antithetic`; `crn`; `inner` `slsqp`/`differential-evolution`; `adaptive`; `growth` 2-8, default 2; `max_samples` 8-1000000, default 8192 |
 | `robust-counterpart` | `max_cutting_rounds` 1-500, default 40; **`cut_tol`** [1e-12, 1e-2], default 1e-7 |
+| `orbitopt.dro` | `atoms_per_axis` 2-2000, default 16; `max_atoms` 4-20000, default 256; `ground_metric` `l1`/`l2`/`linf`, default `l2`; `validation_samples` 8-200000, default 256; `confidence` [0.5, 0.999], default 0.95 |
 
 `compatible` ranks the capable solvers from least to most general by
 `max_form`, constraint, equality and integer support, `is_global`, whether
