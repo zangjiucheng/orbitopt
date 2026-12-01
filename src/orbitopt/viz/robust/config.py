@@ -13,7 +13,7 @@ from __future__ import annotations
 import copy
 from typing import Any, Mapping
 
-from ...optimization.uncertainty import InvalidProblemError, parse_uncertain_problem
+from ...optimization.uncertainty import _OPERATOR_FIELDS, InvalidProblemError, parse_uncertain_problem
 
 RISK_CRITERIA: dict[str, dict[str, str]] = {
     "expectation": {"label": "Expectation", "operator": "expectation", "solver": "orbitopt.saa",
@@ -77,7 +77,7 @@ def uncertainty_section(problem_doc: Mapping[str, Any], spec: Mapping[str, Any])
     operator: dict[str, Any] = {"name": spec.get("target") or problem_doc["objectives"][0]["name"],
                                 "operator": kind}
     for key in ("alpha", "risk_aversion"):
-        if spec.get(key) is not None:
+        if key in _OPERATOR_FIELDS[kind] and spec.get(key) is not None:
             operator[key] = float(spec[key])
     if set_name:
         operator["set"] = set_name
@@ -120,18 +120,15 @@ def _score_other_readers(section: dict[str, Any], problem_doc: Mapping[str, Any]
         wanted = kind if kind in allowed else "expectation"
         extras = {k: v for k, v in template.items() if k not in ("name", "operator")} \
             if wanted == kind else {}
+        # The robust counterpart only masters an attacked objective: a nominal
+        # one would double as a constraint row, so a worst-case run must score
+        # its objective — which the IR then requires to read an uncertain parameter.
+        forced = group == "objective" and kind == "worst_case"
         missing = [dict({"name": item["name"], "operator": wanted}, **extras)
                    for item in problem_doc.get(group + "s", [])
-                   if item["name"] not in scored and (reads(item) or forced(item))]
+                   if item["name"] not in scored and (forced or reads(item))]
         if missing:
             section[group + "_operators"] = section.get(group + "_operators", []) + missing
-
-        def forced(item: Mapping[str, Any]) -> bool:
-            # The robust counterpart only masters an attacked objective: a
-            # nominal one would double as a constraint row, so a worst-case
-            # run must score its objective — which the IR then requires to
-            # read an uncertain parameter.
-            return group == "objective" and kind == "worst_case"
 
     if kind == "worst_case" and not any(reads(item) for item in problem_doc.get("objectives", [])):
         raise KeyError("a worst-case run scores its objective under the set: make the objective read an "

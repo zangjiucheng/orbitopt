@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QListWidget,
+    QListWidgetItem,
     QMessageBox,
     QPushButton,
     QScrollArea,
@@ -506,6 +507,9 @@ class RobustWorkspace(QWidget):
         self._refresh_history(select=outcome["directory"])
 
     def _start(self, call, done, fail) -> None:
+        if self._thread is not None:  # replacing it would destroy a running QThread and abort the process
+            self.status.setText("a run is already in flight")
+            return
         self._thread = QThread()
         self._worker = _Worker(call)
         self._worker.moveToThread(self._thread)

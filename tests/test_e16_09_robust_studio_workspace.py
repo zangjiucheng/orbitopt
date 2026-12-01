@@ -7,9 +7,7 @@ from __future__ import annotations
 import os
 import time
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-
-import pytest  # noqa: E402
+import pytest
 
 pytest.importorskip("PySide6")
 pytest.importorskip("scipy")
@@ -18,7 +16,8 @@ from test_e16_09_robust_studio import LOSS_DOC  # noqa: E402
 
 
 @pytest.fixture
-def qapp():
+def qapp(monkeypatch):
+    monkeypatch.setenv("QT_QPA_PLATFORM", os.environ.get("QT_QPA_PLATFORM", "offscreen"))
     from PySide6.QtWidgets import QApplication
 
     return QApplication.instance() or QApplication([])
@@ -52,18 +51,22 @@ def test_run_replay_and_panels_smoke(workspace, qapp):
     assert ws.parameters.rowCount() == 2 and ws.parameters.cellWidget(0, 0).isChecked()
 
     ws._run()
-    assert _settle(qapp, ws, lambda: ws.history.count() == 1), ws.status.text()
+    assert _settle(qapp, ws, lambda: ws.history.count() == 1 and ws._thread is None), ws.status.text()
     assert "sealed" in ws.status.text()
     assert ws._view is not None
 
-    # The pair opened itself: tails row per moment, one badge per side, both passed.
+    # The pair opened itself: tails row per moment, one badge per side, both passed, and no guard check failed.
     assert ws.table_tails.rowCount() == 5
-    verdicts = {ws.table_badges.item(r, 1).text() for r in range(ws.table_badges.rowCount())}
-    assert ws.table_badges.rowCount() == 2 and verdicts == {"PASSED"}
+    badges = {ws.table_badges.item(r, 0).text(): ws.table_badges.item(r, 1).text()
+              for r in range(ws.table_badges.rowCount())}
+    assert badges["deterministic"] == badges["robust"] == "PASSED"
+    assert "FAILED" not in badges.values()
     assert len(ws.pareto._points) == 2
     assert ws.table_sensitivity.rowCount() == 2
 
     ws._replay()
+    ws._replay()  # a second worker would replace, and so destroy, the running QThread
+    assert ws.status.text() == "a run is already in flight"
     assert _settle(qapp, ws, lambda: "replay" in ws.status.text() and "replaying" not in ws.status.text(),
                    seconds=120.0), ws.status.text()
     assert "reproduced" in ws.status.text()

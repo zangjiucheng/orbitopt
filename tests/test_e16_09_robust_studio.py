@@ -10,6 +10,7 @@ before anything is written.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from pathlib import Path
 
@@ -61,6 +62,22 @@ def test_config_folds_the_spec_into_the_ir_and_the_ir_validates_it():
                     {"label": "Worst case", "target": "cover", "status": "available"}]
     section = config.uncertainty_section(COVER_DOC, {"criterion": "expectation", "uncertain": [{"name": "d1"}]})
     assert "sets" not in section and section["parameters"][0]["distribution"]["kind"] == "uniform"
+
+
+@pytest.mark.parametrize("criterion", ["expectation", "worst-case", "cvar"])
+def test_the_alpha_the_ui_always_sends_lands_only_on_cvar(criterion):
+    document = wrapped(criterion=criterion, alpha=0.8, uncertain=[{"name": "d1"}, {"name": "d2"}])
+    assert config.validate_wrapped(document)[1] == []
+    operator = document["uncertainty"]["objective_operators"][0]
+    assert operator.get("alpha") == (0.8 if criterion == "cvar" else None)
+
+
+def test_a_constraint_that_reads_no_uncertain_parameter_stays_nominal():
+    doc = dataclasses.replace(COVER, constraints=COVER.constraints + (
+        Constraint("cap", "x1 + x2", "<=", 20.0, unit="m"),)).to_dict()
+    document = wrapped(problem=doc, criterion="expectation", uncertain=[{"name": "d1"}])
+    assert config.validate_wrapped(document)[1] == []
+    assert [op["name"] for op in document["uncertainty"]["constraint_operators"]] == ["cover"]
 
 
 def test_unknown_criterion_and_parameter_refuse():
