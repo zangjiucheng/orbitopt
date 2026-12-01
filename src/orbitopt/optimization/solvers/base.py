@@ -155,6 +155,10 @@ class SolverCapability:
     ``max_domain_size`` is set by a solver that walks the whole domain: it
     takes a problem only when every variable has finitely many values and
     their product has at most this many points.
+    ``evaluation_cap`` is set by a solver whose every step costs more the
+    more points it has seen: it spends at most this many evaluations on one
+    solve whatever the budget, and reports ``max_iterations`` when the cap,
+    not the budget, ended it.
     """
 
     solver_id: str
@@ -172,6 +176,7 @@ class SolverCapability:
     iteration_cap: bool = False
     options: Mapping[str, OptionSpec] = field(default_factory=dict)
     max_domain_size: int | None = None
+    evaluation_cap: int | None = None
     unavailable_reason: str | None = None
 
     @property

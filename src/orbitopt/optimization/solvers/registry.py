@@ -18,11 +18,12 @@ from .scipy_solvers import DifferentialEvolutionSolver, HighsSolver, LbfgsbSolve
 def _specialisation(capability: SolverCapability) -> tuple:
     """Sort key: the least general solver first, then the id, so the order never depends on registration.
 
-    A solver that walks the whole domain comes after every other solver that takes the same problems.
+    A solver that walks the whole domain comes after every other solver that takes the same problems, and a solver
+    with an ``evaluation_cap`` comes after every solver of the same form and constraints that can spend the budget.
     """
     return (capability.max_form, capability.supports_constraints, capability.supports_equality,
-            capability.supports_integers, capability.is_global, capability.max_domain_size is not None,
-            capability.solver_id)
+            capability.evaluation_cap is not None, capability.supports_integers, capability.is_global,
+            capability.max_domain_size is not None, capability.solver_id)
 
 
 class SolverRegistry:

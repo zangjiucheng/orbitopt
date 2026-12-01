@@ -16,10 +16,10 @@ The loop, once per solve:
   residual surrogate per constraint, and score a large fresh candidate pool with
   the acquisition times the probability each constraint holds;
 * evaluate the single best pool point that was not already tried;
-* stop when the evaluation budget is spent.
+* stop when the evaluation budget, or ``EVALUATION_CAP`` if it is smaller, is spent.
 
 Two things it never does, by design. It does not claim convergence: budget
-exhaustion is the stop and ``solver_converged`` stays false, because a surrogate
+exhaustion (or the cap) is the stop and ``solver_converged`` stays false, because a surrogate
 that ran out of points has not proved anything about the true optimum (the E14C-04
 semantics). And it does not report the surrogate's own minimum as the answer:
 the result's ``x`` is always the best point the *evaluator* actually ran, so
@@ -37,7 +37,12 @@ from ..classify import Form
 from ..result import Termination
 from .base import AdapterSolver, BudgetExhausted, OptionSpec, Outcome, Run, SolverCapability
 
-DEFAULT_UNBOUNDED_EVALUATIONS = 200
+EVALUATION_CAP = 200
+"""The most evaluations one solve spends, whatever the budget. Every step refits the surrogates on every point so
+far, so a step costs about n**3 in the n points and a run about n**4: an E14 budget of thousands of cheap
+evaluations would run for hours. A solve the cap ends reports ``max_iterations``, not the budget's stop."""
+
+DEFAULT_UNBOUNDED_EVALUATIONS = EVALUATION_CAP
 """Evaluations a budgetless problem gives this solver: a stop a budget-exhausting loop must have."""
 
 _MIN_INITIAL = 5
@@ -59,7 +64,7 @@ class BayesianOptimizationSolver(AdapterSolver):
     probability multiplied into the acquisition, and equalities are supported
     (their residual surrogate is scored against the ``|r| <= allowance`` band).
     Convergence is ``heuristic`` and the solver never sets it: running out of
-    budget is the only stop it reports, and ``solver_converged`` is always false.
+    budget or of its ``EVALUATION_CAP`` is the stop it reports, and ``solver_converged`` is always false.
 
     Options: ``acquisition`` picks the score (``"ei"``, ``"pi"`` or ``"ucb"``),
     ``beta`` and ``xi`` are its tuning knobs, ``kernel`` is the GP kernel,
@@ -71,7 +76,7 @@ class BayesianOptimizationSolver(AdapterSolver):
     CAPABILITY = SolverCapability(
         solver_id="scipy.bayesian_optimization", backend="scipy", max_form=Form.BLACK_BOX,
         convergence="heuristic", needs_finite_bounds=True, supports_integers=False, supports_constraints=True,
-        supports_equality=True, is_global=False, deterministic_given_seed=True,
+        supports_equality=True, is_global=False, deterministic_given_seed=True, evaluation_cap=EVALUATION_CAP,
         options={"acquisition": OptionSpec(str, choices=("ei", "pi", "ucb"), default="ei"),
                  "beta": OptionSpec(float, 0.0, 50.0, default=2.0),
                  "xi": OptionSpec(float, 0.0, 1e6, default=0.0),
@@ -79,7 +84,8 @@ class BayesianOptimizationSolver(AdapterSolver):
                  "pool_size": OptionSpec(int, 50, 1_000_000),
                  "n_initial": OptionSpec(int, 0, 500, default=0),
                  "restarts": OptionSpec(int, 1, 20, default=3),
-                 "max_evaluations_if_unbounded": OptionSpec(int, 8, 1_000_000, default=DEFAULT_UNBOUNDED_EVALUATIONS)})
+                 "max_evaluations_if_unbounded": OptionSpec(int, 8, EVALUATION_CAP,
+                                                            default=DEFAULT_UNBOUNDED_EVALUATIONS)})
 
     def _run(self, run: Run) -> Outcome:
         import numpy as np
@@ -96,8 +102,8 @@ class BayesianOptimizationSolver(AdapterSolver):
         xi = float(options.get("xi", 0.0))
         kernel = str(options.get("kernel", "rbf"))
         restarts = int(options.get("restarts", 3))
-        cap = ev.max_evaluations if ev.max_evaluations is not None \
-            else int(options.get("max_evaluations_if_unbounded", DEFAULT_UNBOUNDED_EVALUATIONS))
+        cap = min(EVALUATION_CAP, ev.max_evaluations if ev.max_evaluations is not None
+                  else int(options.get("max_evaluations_if_unbounded", DEFAULT_UNBOUNDED_EVALUATIONS)))
 
         lower = np.asarray(space.lower, dtype=float)
         upper = np.asarray(space.upper, dtype=float)
@@ -142,7 +148,8 @@ class BayesianOptimizationSolver(AdapterSolver):
             record(ev(list(window.denormalize(cube)[0])))
 
         iterations = 0
-        stop = Termination.MAX_EVALUATIONS
+        budget_ends = ev.max_evaluations is None or ev.max_evaluations <= cap
+        stop = Termination.MAX_EVALUATIONS if budget_ends else Termination.MAX_ITERATIONS
         while ev.count < cap:
             finite = [(v, f, g) for v, f, g in points]
             if len(finite) < 2:
@@ -181,7 +188,8 @@ class BayesianOptimizationSolver(AdapterSolver):
                 break
             try:
                 record(ev(list(pool_si[int(np.argmax(score))])))
-            except BudgetExhausted:
+            except BudgetExhausted as exhausted:
+                stop = exhausted.termination
                 break
             iterations += 1
 

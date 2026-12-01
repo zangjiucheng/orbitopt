@@ -29,6 +29,7 @@ from orbitopt.optimization.expressions import ToolCall
 from orbitopt.optimization.problem import Budget, Constraint, Objective, OptimizationProblem, Variable, VerificationPolicy
 from orbitopt.optimization.result import Termination
 from orbitopt.optimization.solvers import BayesianOptimizationSolver, default_registry
+from orbitopt.optimization.solvers.bayesian import EVALUATION_CAP
 from orbitopt.optimization.verification.guard import verify_result
 from orbitopt.science.acquisition import (ACQUISITIONS, acquisition, constraint_feasibility, equality_feasibility,
                                           expected_improvement, inequality_feasibility, knowledge_gradient,
@@ -200,11 +201,23 @@ def test_every_acquisition_names_a_result(name):
     assert r.solver_converged is False
 
 
+def test_a_budget_past_the_cap_stops_at_the_cap_without_claiming_the_budget_ran_out():
+    valley = OptimizationProblem(
+        id="rosenbrock", variables=(Variable("x0", lower=-2, upper=2), Variable("x1", lower=-1, upper=3)),
+        objectives=(Objective("f", "(1 - x0)**2 + 100*(x1 - x0**2)**2"),))  # keeps EI positive past the cap
+    r = BayesianOptimizationSolver().solve(valley, budget=Budget(max_evaluations=10 * EVALUATION_CAP), seed=5,
+                                          options=_FAST)
+    assert r.evaluations == EVALUATION_CAP
+    assert r.termination is Termination.MAX_ITERATIONS and not r.solver_converged
+
+
 def test_solver_is_in_the_default_registry_and_compatible_with_a_black_box():
     registry = default_registry()
     assert registry.get("scipy.bayesian_optimization") is not None
-    compatible = {s.capability.solver_id for s in registry.compatible(_quadratic())}
+    compatible = [s.capability.solver_id for s in registry.compatible(_quadratic())]
     assert "scipy.bayesian_optimization" in compatible
+    # a solver that cannot spend the budget is never ranked ahead of one that can take the same problems
+    assert compatible.index("scipy.differential_evolution") < compatible.index("scipy.bayesian_optimization")
 
 
 # -------------------------------------------------------------------------------------------- E15 bridge + guard
