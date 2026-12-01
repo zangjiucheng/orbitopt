@@ -78,6 +78,7 @@ from orbitopt.viz.workspace_nav import (
     COMPARE,
     MISSIONS,
     OPTIMIZE,
+    ROBUST,
     RUNS,
     VEHICLES,
     CommandPalette,
@@ -407,6 +408,11 @@ class MissionControlWindow(QMainWindow):
         QVBoxLayout(self.optimize_host).setContentsMargins(0, 0, 0, 0)
         self.optimize_workspace = None
         self._optimize_index = self.center_stack.addWidget(self.optimize_host)
+        # Robust Studio: the uncertainty-aware run-pair workbench, also built on first visit.
+        self.robust_host = QWidget()
+        QVBoxLayout(self.robust_host).setContentsMargins(0, 0, 0, 0)
+        self.robust_workspace = None
+        self._robust_index = self.center_stack.addWidget(self.robust_host)
         # QStackedWidget includes hidden pages in its minimum size. The
         # comparison page must not impose its height on the 3D workspace.
         pages = [self.center_stack.widget(i) for i in range(self.center_stack.count())]
@@ -547,7 +553,7 @@ class MissionControlWindow(QMainWindow):
         QShortcut(QKeySequence("Ctrl+K"), self, activated=self._open_palette)   # Cmd+K on macOS
         QShortcut(QKeySequence("Ctrl+B"), self, activated=self._toggle_sidebar)
         QShortcut(QKeySequence("Ctrl+Shift+B"), self, activated=self._toggle_info_panel)
-        for n, key in enumerate((MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE), start=1):
+        for n, key in enumerate((MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST), start=1):
             QShortcut(QKeySequence(f"Ctrl+{n}"), self,
                       activated=lambda k=key: self.workspace_bar.buttons[k].click())
         self.statusBar().showMessage("Ready")
@@ -1436,6 +1442,8 @@ class MissionControlWindow(QMainWindow):
     def _current_workspace(self) -> str:
         if self.center_stack.currentWidget() is self.optimize_host:
             return OPTIMIZE
+        if self.center_stack.currentWidget() is self.robust_host:
+            return ROBUST
         if self.sidebar.mode != self.sidebar.FLIGHTLAB:
             return MISSIONS
         if self._compare_shown and self.center_stack.currentWidget() is self.flightlab_compare:
@@ -1448,7 +1456,7 @@ class MissionControlWindow(QMainWindow):
         ws = self._current_workspace()
         self.workspace_bar.set_workspace(ws)
         trail = {MISSIONS: "Missions", RUNS: "Runs", VEHICLES: "Vehicles", COMPARE: "Compare",
-                 OPTIMIZE: "Optimize"}[ws]
+                 OPTIMIZE: "Optimize", ROBUST: "Robust"}[ws]
         leaf = ""
         if ws == MISSIONS:
             leaf = self._mission_active[1] or ""
@@ -1468,7 +1476,11 @@ class MissionControlWindow(QMainWindow):
         if ws == OPTIMIZE:
             self._show_optimize()
             return
+        if ws == ROBUST:
+            self._show_robust()
+            return
         self._leave_optimize()
+        self._leave_robust()
         if ws == MISSIONS:
             self.sidebar.set_mode(self.sidebar.MISSIONS)
         elif ws == COMPARE:
@@ -1488,7 +1500,8 @@ class MissionControlWindow(QMainWindow):
                  for key, label, tip in (
                      (MISSIONS, "Missions", "mission scenes"), (RUNS, "Runs", "flight runs"),
                      (VEHICLES, "Vehicles", "vehicle catalog"), (COMPARE, "Compare", "two runs side by side"),
-                     (OPTIMIZE, "Optimize", "natural-language optimization"))]
+                     (OPTIMIZE, "Optimize", "natural-language optimization"),
+                     (ROBUST, "Robust", "uncertainty-aware run pairs"))]
         sb = self.sidebar
         for i in range(sb.mission_list.count()):
             row = sb.mission_list.item(i)
@@ -1549,9 +1562,36 @@ class MissionControlWindow(QMainWindow):
         if self.center_stack.currentWidget() is self.optimize_host:
             self._show_view()
 
+    def _show_robust(self) -> None:
+        """The Robust Studio page: its own three columns, like Optimize (see _show_optimize)."""
+        if self.robust_workspace is None:
+            from PySide6.QtCore import QSettings
+
+            from orbitopt.viz.robust.workspace import RobustWorkspace
+
+            self.robust_workspace = RobustWorkspace(settings=QSettings("orbitopt", "Mission Control"))
+            self.robust_host.layout().addWidget(self.robust_workspace)
+        self._set_playing(False)
+        self._compare_shown = True
+        self._set_scene_chrome(False)
+        self.left_stack.hide()
+        self.workspace_bar.set_panel_enabled("left", False)
+        self.chart_panel.hide()
+        self.timeline_bar.hide()
+        self.center_stack.setCurrentIndex(self._robust_index)
+        self.scene_title_label.setText("Robust Studio")
+        self.scene_subtitle_label.setText("An uncertain model in; a sealed deterministic-vs-robust pair, "
+                                          "replayable and verifiable, out")
+        self._sync_workspace()
+
+    def _leave_robust(self) -> None:
+        """Back from the Robust Studio page to the 3D view."""
+        if self.center_stack.currentWidget() is self.robust_host:
+            self._show_view()
+
     def _on_center_page(self, index: int) -> None:
         """Every way off the Optimize page (workspace bar, palette, a run or vehicle picked) restores the list."""
-        if index != self._optimize_index and self.left_stack.isHidden():
+        if index not in (self._optimize_index, self._robust_index) and self.left_stack.isHidden():
             self.left_stack.show()
             self.workspace_bar.set_panel_enabled("left", True)
 
@@ -1618,7 +1658,8 @@ class MissionControlWindow(QMainWindow):
             return
         self._compare_shown = False
         self._set_scene_chrome(True)
-        if self.center_stack.currentWidget() in (self.flightlab_compare, self.vehicle_page, self.optimize_host):
+        if self.center_stack.currentWidget() in (self.flightlab_compare, self.vehicle_page, self.optimize_host,
+                                                self.robust_host):
             self.center_stack.setCurrentIndex(0)
         self.chart_panel.setVisible(self.chart_panel.count() > 0)
         self.timeline_bar.setVisible((self.state.scene or {}).get("timeline") is not None)
@@ -2306,6 +2347,8 @@ class MissionControlWindow(QMainWindow):
         self._set_playing(False)
         if self.optimize_workspace is not None:
             self.optimize_workspace.shutdown()   # cancels a running optimization and waits for its thread
+        if self.robust_workspace is not None:
+            self.robust_workspace.shutdown()     # same for a robust run in flight
         self._timer.stop()
         self._scrub_timer.stop()
         self._rotation_timer.stop()
