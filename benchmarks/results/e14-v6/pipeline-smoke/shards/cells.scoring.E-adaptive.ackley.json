@@ -1,9 +1,9 @@
 {
- "code_digest": "sha256:efb09f6286db02c7872ae7684c259f9c0a1a0d14144876922330f9f67d622eb7",
- "content_digest": "sha256:685b87cfbdba4686d913244ac0960c6498c9311f36ad31696ebee63800400c05",
+ "code_digest": "sha256:ae5efc9f8f65eb785991ad3aaec146384b42c35a4948feaa726e829020ffc9ac",
+ "content_digest": "sha256:0acb4a402fac639abf7dd0f3a221f8d7025e47a5c50d214b49efec2611d673c7",
  "faults": [],
  "formulation": null,
- "freeze_digest": "sha256:88bdaa8b42ba95d2935d429c0ff1793c353d55e288f560168b7ac9ad207aaba2",
+ "freeze_digest": "sha256:de2e3c2a8ff4109242ff34ea703e21e26bec18c1fd6e02108883c8d0ad721418",
  "mode": "pipeline-smoke",
  "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
  "provenance": {
@@ -12,28 +12,22 @@
    "run",
    "--mode",
    "pipeline-smoke",
-   "--out",
-   "benchmarks/results/e14-v6/smoke6",
    "--all",
    "--split",
    "scoring",
    "--kind",
    "cells",
    "--arm",
-   "E-adaptive"
+   "E-adaptive",
+   "--out",
+   "/u9/j7zang/e14-nobo/smoke"
   ],
-  "git_commit": "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
+  "git_commit": "b570182ae26cf17e257659fdbdedcb867c114574",
   "git_dirty": false,
   "host": "ubuntu2404-006",
   "numpy": "2.5.5",
   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
-  "provider": {
-   "api_key_env": "LLM_API_KEY",
-   "base_url": "https://api.deepseek.com",
-   "kind": "deepseek",
-   "model": "deepseek-flash",
-   "temperature": 0.0
-  },
+  "provider": null,
   "python": "3.12.13",
   "scipy": "1.18.1",
   "threads": {
@@ -41,7 +35,7 @@
    "OMP_NUM_THREADS": "1",
    "OPENBLAS_NUM_THREADS": "1"
   },
-  "utc": "2026-11-29T08:05:29Z"
+  "utc": "2026-11-29T19:54:43Z"
  },
  "rows": [
   {
@@ -87,7 +81,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06964057800360024,
+   "replay_wall_clock_s": 0.06655114609748125,
    "row_digest": "sha256:9b99fe73b6475c3a54ba3398609b1815d826365e9cfb513d56c1c0ae64a3c0cf",
    "seed": 0,
    "solvers": [],
@@ -147,7 +141,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.03999413107521832,
+   "replay_wall_clock_s": 0.06738457991741598,
    "row_digest": "sha256:5a1df514ccbf4d2f9d0571d68d408243a2e45f9b60442d4c70e5cf7a5be39374",
    "seed": 1,
    "solvers": [],
@@ -207,7 +201,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07068186812102795,
+   "replay_wall_clock_s": 0.0666009581182152,
    "row_digest": "sha256:1f0d1c839092407483adee2d940a5879ae7340b7232ec9715041e99b009a1293",
    "seed": 2,
    "solvers": [],
@@ -267,7 +261,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.05970380688086152,
+   "replay_wall_clock_s": 0.06972004589624703,
    "row_digest": "sha256:d94fd8f4b90fbf73475be9e6830247f978cf5ca6e934f400eb236a92f9aa895d",
    "seed": 3,
    "solvers": [],
@@ -327,7 +321,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.0655693190637976,
+   "replay_wall_clock_s": 0.0659006170462817,
    "row_digest": "sha256:1fd13823dc8746c878841f12dab2bfdb0951ca3ded3bd6bf6802b244d2c02dc6",
    "seed": 4,
    "solvers": [],
@@ -387,7 +381,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.0702313450165093,
+   "replay_wall_clock_s": 0.07067996310070157,
    "row_digest": "sha256:e41bd3418287631b877c6e086b61d03f59843dd258d74bf114a0127baedffcaf",
    "seed": 5,
    "solvers": [],
@@ -447,7 +441,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07169451797381043,
+   "replay_wall_clock_s": 0.06704827002249658,
    "row_digest": "sha256:0662fd3a289ed6f538b304d215d26cf60af9705e14d733e78c00c11f0f1e6178",
    "seed": 6,
    "solvers": [],
@@ -507,7 +501,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.04027726920321584,
+   "replay_wall_clock_s": 0.07097155088558793,
    "row_digest": "sha256:fb78def1c7f4da7904589e9b2d0daced442d1c0a70fdb2e9184c3cff99642ed4",
    "seed": 7,
    "solvers": [],
@@ -567,7 +561,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06959821609780192,
+   "replay_wall_clock_s": 0.07072715507820249,
    "row_digest": "sha256:c4b0265d68b809bfb2dcccd381616b1ca7fa811cc3d21a8b04d492d250923243",
    "seed": 8,
    "solvers": [],
@@ -627,7 +621,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.0701386728323996,
+   "replay_wall_clock_s": 0.06390293198637664,
    "row_digest": "sha256:57fe2bfcaf93ca37b8946ec99a48236adc8eba223f376e7dc268bdd52665b886",
    "seed": 9,
    "solvers": [],
@@ -687,7 +681,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07084587286226451,
+   "replay_wall_clock_s": 0.04306905507110059,
    "row_digest": "sha256:a98a3c533c85655578c1cc4da07e074731433ee3657093d68de88f2a2369724c",
    "seed": 0,
    "solvers": [],
@@ -747,7 +741,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06987956305965781,
+   "replay_wall_clock_s": 0.06425242102704942,
    "row_digest": "sha256:3b8e81e994e1f5fdab33288745d43f1db409ba6de9ab47771c74cee7f70a0c10",
    "seed": 1,
    "solvers": [],
@@ -807,7 +801,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07006946997717023,
+   "replay_wall_clock_s": 0.05867442418821156,
    "row_digest": "sha256:b7fcff722aae3ffaf1fae3893aaa6b12308712f5c63493f33f8d9973e040b0e8",
    "seed": 2,
    "solvers": [],
@@ -867,7 +861,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07022325485013425,
+   "replay_wall_clock_s": 0.06587253697216511,
    "row_digest": "sha256:72a4a1b7fe6577b72d6d2b9bc8b967eb2b7d7c2ab6dd4362e2e42d31ee1b5d72",
    "seed": 3,
    "solvers": [],
@@ -927,7 +921,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06946736294776201,
+   "replay_wall_clock_s": 0.07372328895144165,
    "row_digest": "sha256:1ac0b69590dcb7822742d5267b3f0d08fd7524677915c1aac5aa29badaf1297d",
    "seed": 4,
    "solvers": [],
@@ -987,7 +981,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06891033705323935,
+   "replay_wall_clock_s": 0.04772092611528933,
    "row_digest": "sha256:9b2a3b39efc1284df118162e920995f69ba556897c5ed113b1c611749c6afeb8",
    "seed": 5,
    "solvers": [],
@@ -1047,7 +1041,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06959523586556315,
+   "replay_wall_clock_s": 0.06938699586316943,
    "row_digest": "sha256:a8005119043e9d75aa1aa79965c3e04abc5dc66ade56d183c7ee6204ae005d56",
    "seed": 6,
    "solvers": [],
@@ -1107,7 +1101,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07087817299179733,
+   "replay_wall_clock_s": 0.06964083202183247,
    "row_digest": "sha256:708cf7870d2f729c4d09e304312bfdc27d4ab9e046bf6f7e6f867c79c45f0bab",
    "seed": 7,
    "solvers": [],
@@ -1167,7 +1161,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06997320707887411,
+   "replay_wall_clock_s": 0.0681730629876256,
    "row_digest": "sha256:ddc663422635e183cf3f9437763a36c500ce75871f5c7994db7bdc212f89da11",
    "seed": 8,
    "solvers": [],
@@ -1227,7 +1221,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06927433703094721,
+   "replay_wall_clock_s": 0.07287416397593915,
    "row_digest": "sha256:0ef40aa238d18aa148521cad3793cd856ef63597ed988e4e2137ab649e72fc25",
    "seed": 9,
    "solvers": [],
@@ -1287,7 +1281,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07098045595921576,
+   "replay_wall_clock_s": 0.07091329991817474,
    "row_digest": "sha256:a8c19eadd434e1aeb6592d8979223fea9932ec474e111b395a15687cd508ca65",
    "seed": 0,
    "solvers": [],
@@ -1347,7 +1341,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.03984885709360242,
+   "replay_wall_clock_s": 0.06598215107806027,
    "row_digest": "sha256:eeb3baf9405dcc66f6d5668c3e9504555de1fca7de88eccb9e53758941ac7d06",
    "seed": 1,
    "solvers": [],
@@ -1407,7 +1401,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.03963607014156878,
+   "replay_wall_clock_s": 0.06671333080157638,
    "row_digest": "sha256:4c4e671bfd566b1545ea38ee7610b7b851e47d34641ce865fd5a6be13ce5bc4d",
    "seed": 2,
    "solvers": [],
@@ -1467,7 +1461,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.04009799403138459,
+   "replay_wall_clock_s": 0.06955958087928593,
    "row_digest": "sha256:d8e923f20c10a74f7aa8866c489e465fabaa50f12fc30b05d39d7b11d825ce0c",
    "seed": 3,
    "solvers": [],
@@ -1527,7 +1521,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.04029370890930295,
+   "replay_wall_clock_s": 0.11221528286114335,
    "row_digest": "sha256:f45b0d454ac90bed1fb5e06f208a3d3d7fe952145c91c40f469089b4f7d197ec",
    "seed": 4,
    "solvers": [],
@@ -1587,7 +1581,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.03987313597463071,
+   "replay_wall_clock_s": 0.06200438807718456,
    "row_digest": "sha256:736567a2c791bf9c5b34688809096fa5cc5f1e76a3d21c8cb40eebce47888048",
    "seed": 5,
    "solvers": [],
@@ -1647,7 +1641,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.0694023510441184,
+   "replay_wall_clock_s": 0.06504870415665209,
    "row_digest": "sha256:2160a3ef79ca229dd407aa913ab1f143d4de08145fb29ef72ddfa60ecda6d6b9",
    "seed": 6,
    "solvers": [],
@@ -1707,7 +1701,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07056498480960727,
+   "replay_wall_clock_s": 0.06994468299672008,
    "row_digest": "sha256:b1c268556867bc3ba09505234306c7f96620eff9366111be75b1dc744b32049c",
    "seed": 7,
    "solvers": [],
@@ -1767,7 +1761,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.07030159700661898,
+   "replay_wall_clock_s": 0.07075053616426885,
    "row_digest": "sha256:7fb1f4436197861f2f140e37ce4d053760fc6aadd4c98565e99d010beeb857d6",
    "seed": 8,
    "solvers": [],
@@ -1827,7 +1821,7 @@
     "integrity": [],
     "kind": "re-execution from the recorded cassette"
    },
-   "replay_wall_clock_s": 0.06985971494577825,
+   "replay_wall_clock_s": 0.0681838330347091,
    "row_digest": "sha256:064e44f51e5061c2167e7e498179e1bfc1be5fcf709edecd8d4703ee465f9f4e",
    "seed": 9,
    "solvers": [],
@@ -1871,5 +1865,5 @@
   "split": "scoring"
  },
  "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
- "wall_s": 27.47511224495247
+ "wall_s": 31.437417338835075
 }

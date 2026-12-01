@@ -20,8 +20,9 @@ sys.path.insert(0, str(BENCH))
 
 import e14_common as C  # noqa: E402
 
-# cqp-projection-d2 reaches the guard's alternate solver through E-adaptive (scipy.bayesian_optimization, which
-# imports orbitopt.science); lp-wyndor-d2 and mo-two-centres-d2 cover the LP and multi-objective paths.
+# cqp-projection-d2 reaches the guard's alternate solver through E-adaptive, so a campaign registry that let
+# scipy.bayesian_optimization back in would read orbitopt.science and fail here; lp-wyndor-d2 and mo-two-centres-d2
+# cover the LP and multi-objective paths.
 INSTANCES = ["cqp-projection-d2", "lp-wyndor-d2", "mo-two-centres-d2"]
 
 HOOK = '''
@@ -125,11 +126,12 @@ def test_only_a_change_inside_the_scope_moves_the_code_digest(tmp_path):
     write(tmp_path, "src/orbitopt/gnc/filter.py", "2\n")
     write(tmp_path, "src/orbitopt/rendezvous/new_module.py", "x = 1\n")
     write(tmp_path, "src/orbitopt/viz/panel.py", "x = 1\n")
+    write(tmp_path, "src/orbitopt/science/new_module.py", "x = 1\n")
     write(tmp_path, "src/orbitopt/schemas/gnc-contracts-1.0.json", "2\n")
     write(tmp_path, "src/orbitopt/data/scenes/manifest.json", "{}\n")
     assert digest_of(tmp_path) == frozen
 
-    for rel in ("src/orbitopt/optimization/problem.py", "src/orbitopt/science/new_module.py",
+    for rel in ("src/orbitopt/optimization/problem.py", "src/orbitopt/optimization/solvers/new_module.py",
                 "src/orbitopt/schemas/optimization-problem-1.1.json", "benchmarks/e14_common.py"):
         write(tmp_path, rel, "changed\n")
         moved = digest_of(tmp_path)

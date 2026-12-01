@@ -1,9 +1,9 @@
 {
- "code_digest": "sha256:b99814ad6170bd5067aad5685898f5fa464cfaec3658f32b7e91b2677abc3f86",
- "content_digest": "sha256:98409a54b7d0211881088abb31df60b12518645394453c8ef3e466ba46f647b8",
+ "code_digest": "sha256:ae5efc9f8f65eb785991ad3aaec146384b42c35a4948feaa726e829020ffc9ac",
+ "content_digest": "sha256:6e3492adf9fd7c24f3121dddb569d27398b8810a0fb3f153081dacd46af77f52",
  "faults": [],
  "formulation": null,
- "freeze_digest": "sha256:1ffd5aeb7e39fb043c74e807d182cf492a039410d96958adf0df32426d0977b1",
+ "freeze_digest": "sha256:de2e3c2a8ff4109242ff34ea703e21e26bec18c1fd6e02108883c8d0ad721418",
  "mode": "scored",
  "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
  "provenance": {
@@ -12,18 +12,18 @@
    "run",
    "--mode",
    "scored",
-   "--out",
-   "/u9/j7zang/e14c-refreeze/run/scored",
    "--all",
    "--split",
    "scoring",
    "--kind",
    "cells",
    "--arm",
-   "E-rule"
+   "E-rule",
+   "--out",
+   "/u9/j7zang/e14-nobo/scored"
   ],
-  "git_commit": "3e8c3e584d7f4c25fb0fa5f96e2fd93515746b55",
-  "git_dirty": true,
+  "git_commit": "b570182ae26cf17e257659fdbdedcb867c114574",
+  "git_dirty": false,
   "host": "ubuntu2404-008",
   "numpy": "2.5.5",
   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
@@ -35,13 +35,13 @@
    "OMP_NUM_THREADS": "1",
    "OPENBLAS_NUM_THREADS": "1"
   },
-  "utc": "2026-11-29T17:37:47Z"
+  "utc": "2026-11-29T19:58:48Z"
  },
  "rows": [
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:6934b60ddc6b588ed1dea9e65da530d7aa456e63c50e94dcd8b048642f2a68f6",
+   "artifact_digest": "sha256:1bbe643ea6d65b902ab43087803e4191d024b1b169cd26e6cc5dd990062981a0",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -82,8 +82,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.018546595005318522,
-   "row_digest": "sha256:33e552c13d6d5ed6992b8c34b1359d400ca81f1eb674ae994b3c81cbbbd98912",
+   "replay_wall_clock_s": 0.0180481499992311,
+   "row_digest": "sha256:6b9b1239f090a622f8ea698792c7e04790e4f8597c12351c543a4d61977a9b47",
    "seed": 0,
    "solvers": [
     "scipy.slsqp"
@@ -94,7 +94,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "badffaf48ccfc347c5a16fe7499c82c484522c6120b0ea582a39cc51bd413446",
+   "trace_digest": "0179d3342b962c970a1b72e77293eca2a676713577d5c531824d8fed4cd3aff9",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -112,8 +112,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0017533227801322937,
-   "wall_clock_s": 0.018537070136517286,
+   "verification_wall_s": 0.0017120111733675003,
+   "wall_clock_s": 0.016983612906187773,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -127,7 +127,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:da2230efe970da5ba9c079dfec4c538e3a84612a4576bbbe3ab705bf4cc1945c",
+   "artifact_digest": "sha256:85b3ec2cee3b450ec65f07cc20ba966679a80746983d53b312f423e9669bf7ae",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -168,8 +168,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.019574676174670458,
-   "row_digest": "sha256:91220023029008300d19dbb10386ab9fc230c74799fea1b022f0a5151e7498ea",
+   "replay_wall_clock_s": 0.017444321187213063,
+   "row_digest": "sha256:23f42ae0725b0fba47d2c60f6159b7db56709845348ed3852231af0da31226cb",
    "seed": 1,
    "solvers": [
     "scipy.slsqp"
@@ -180,7 +180,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "0d4faa5b67fa61bf9104e6e350cce2acc1435c3a6489c64f80b54d950dbf10c2",
+   "trace_digest": "2b9bcffb05155e683cdbe89bd110585adb8318618823a2ba6fc68023c7d1240a",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -198,8 +198,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0017528929747641087,
-   "wall_clock_s": 0.019091834081336856,
+   "verification_wall_s": 0.0015843650326132774,
+   "wall_clock_s": 0.015772332902997732,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -213,7 +213,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:22ce89aae3c94ab1ef0e8dc08a9c097279d4e2d381b9ec640f31c077736a97bc",
+   "artifact_digest": "sha256:f95c865d9b402679d45d6e9eb20008b8966ffce0399fe024ad3727cc40e4c495",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -254,8 +254,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.01929216692224145,
-   "row_digest": "sha256:bb9f5eecb1c7c43b2e2f37aebe1d7f9c3e782b8342c3630f5b3946888e53c639",
+   "replay_wall_clock_s": 0.016497123055160046,
+   "row_digest": "sha256:7f10a26320d6eb0f0337d6045613fe0f3f85e7b4813a35cff4755af41fd78108",
    "seed": 2,
    "solvers": [
     "scipy.slsqp"
@@ -266,7 +266,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "22dbdc7711047fde54599195ead3ca375d63c00ef90db5d9fd938925f75c0744",
+   "trace_digest": "af0e1cc183120e9c31fb5a5b9ee49c306771223e38ba280e374f03c5979a7b7d",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -284,8 +284,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0017025060951709747,
-   "wall_clock_s": 0.017530421959236264,
+   "verification_wall_s": 0.0017094870563596487,
+   "wall_clock_s": 0.03456448088400066,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -299,7 +299,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:f55e5c75c6df79a43511a81c9be3e9fb991862aa9a4355f206bda896558e9c5e",
+   "artifact_digest": "sha256:82e059d7d564a3920db7f0bd4d771f06c63e566b1def0d6e079edf3e4861356d",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -340,8 +340,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.01877597300335765,
-   "row_digest": "sha256:f6a914aa9e853430528a41c32eeff6b162316fe56d47f0497d0e71fb64e04ec8",
+   "replay_wall_clock_s": 0.017422307981178164,
+   "row_digest": "sha256:1005ea0a1e42bf881a6e5b2f06186eecf90bfab70098c40886c6cc0d8dc939a8",
    "seed": 3,
    "solvers": [
     "scipy.slsqp"
@@ -352,7 +352,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "ba4b8d03b8fdec442c51a278fe72b4471c80ace4d2041cb71e3273ac515fa959",
+   "trace_digest": "75e99e127617253d045cf8290f8ae67faf7b7d7368d7ec3c92797bb3faecec5a",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -370,8 +370,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0017616949044167995,
-   "wall_clock_s": 0.018757123965770006,
+   "verification_wall_s": 0.0017666229978203773,
+   "wall_clock_s": 0.01597754401154816,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -385,7 +385,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:c50ae26cde7ff13dfcdc9023cf3730ac5c2948d38fb1a25286aa6d58a04c0973",
+   "artifact_digest": "sha256:6afcc7c7f44d33e12e2bb580d144b781a616c2ccdfc2563dc263a28e57dc5143",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -426,8 +426,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.022489001974463463,
-   "row_digest": "sha256:f282c805ab9e65d821fcdb546d5620b94f5354804954db74a2e69bddaf3c1cc3",
+   "replay_wall_clock_s": 0.01716678193770349,
+   "row_digest": "sha256:677498b40d4b9de6f9aae44a479e9435aff8896baa0b0de30a343b418da09eac",
    "seed": 4,
    "solvers": [
     "scipy.slsqp"
@@ -438,7 +438,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "e5c39c63cd5bdb55996dec130aae8d9ba990e09b47b99b58392aa36b3307a4f3",
+   "trace_digest": "445d99ba03c7a66c8b00f86bb9c77e7d1ad9804e085530b5c617bb8a775dc596",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -456,8 +456,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0018884269520640373,
-   "wall_clock_s": 0.01835156907327473,
+   "verification_wall_s": 0.002092457842081785,
+   "wall_clock_s": 0.022679582936689258,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -471,7 +471,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:cfb0061401500591770250d9372658e76df8b9b033ca7195f23f8ee8641b4feb",
+   "artifact_digest": "sha256:6f7ac646e1ee02fdd885847b41e324fc7b0d95cb4eb108fb5af02227263b6eda",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -512,8 +512,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.019688459811732173,
-   "row_digest": "sha256:a3e350d5d5ac7e1a31d62a1b7f357d47fa550d09b174e17d90ca9297b9856c5e",
+   "replay_wall_clock_s": 0.020058962982147932,
+   "row_digest": "sha256:b6ddb08fb5558f94996b4457b385d86efda427844558959a6273952ef9c9ea54",
    "seed": 5,
    "solvers": [
     "scipy.slsqp"
@@ -524,7 +524,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "680b96e4c0937b1993dddcb41eb4818b095967d461ea52341a22a5a7ffe898e7",
+   "trace_digest": "679d12125ccd940e36974c0831665d954895b7916c408b5bc3f7ee6aefc0461d",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -542,8 +542,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0017068421002477407,
-   "wall_clock_s": 0.020463878056034446,
+   "verification_wall_s": 0.0019002070184797049,
+   "wall_clock_s": 0.019902525935322046,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -557,7 +557,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:ac2ae0058d58fe652d408d9b694a814853bb54e6ecebe4958b24a9a68db1ced2",
+   "artifact_digest": "sha256:5ceff9697211bd0421d0852abcea7d52bcf8746569cee207d4312ee29148cb6f",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -598,8 +598,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.026598813012242317,
-   "row_digest": "sha256:36b10af00507d5c6715229fd514b8c87d7d3526f2f3f9b0ba979b392400102c6",
+   "replay_wall_clock_s": 0.020125244045630097,
+   "row_digest": "sha256:42476ac03f57f9902f94178676a12ea2df213ba9ee18a8943392b3c9cc549e74",
    "seed": 6,
    "solvers": [
     "scipy.slsqp"
@@ -610,7 +610,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "d395190656a240f4b31cddfb91d6a6ce3dde03c3e67aeebc3ae3a6b0cd4d0e79",
+   "trace_digest": "3a81a204e411b0e8a3475b41510a5c72be67abac48c8365b8134a25e66c6564c",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -628,8 +628,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0018095280975103378,
-   "wall_clock_s": 0.018222733167931437,
+   "verification_wall_s": 0.0018724040128290653,
+   "wall_clock_s": 0.021010507829487324,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -643,7 +643,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:19d2dad8614022568f9b9011325235870649c269fdd036d6f896c63f1b13b5f2",
+   "artifact_digest": "sha256:cc19de3bd643d61c6e960419e2676418ce51f38d1911f8ec5436f8e9e6a4d92a",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -684,8 +684,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.02167119109071791,
-   "row_digest": "sha256:1ba11ff9cd3db54eff86d0a6943ebba26138e73c6aec821f63e698b2995a899f",
+   "replay_wall_clock_s": 0.01911453902721405,
+   "row_digest": "sha256:51c71e2238074d67d24e903f95806e76ab5f8dbe44cc320532b7fee2a5c697ed",
    "seed": 7,
    "solvers": [
     "scipy.slsqp"
@@ -696,7 +696,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "d2a93c8b9f44ca9e8115257ce8d09b1255c7b598b0f0d3dc3d56b2ffb9d417b2",
+   "trace_digest": "c3f4bf6b22fa6d8a09eef5de8aba3d47d46382e2ff2012a90374795412172bc4",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -714,8 +714,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.001865722006186843,
-   "wall_clock_s": 0.021991346962749958,
+   "verification_wall_s": 0.002172869862988591,
+   "wall_clock_s": 0.02008357015438378,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -729,7 +729,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:adee8233c9712f846a5bc273e171d51476ea7618b0802cf34f0045fbb088ae44",
+   "artifact_digest": "sha256:10344c1da2e714cb287858a4876777936923185e69ca4c014b21d6ed9876916e",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -770,8 +770,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.016560198972001672,
-   "row_digest": "sha256:f13d4313e79c10ddd6e96d311a2acb62220ce9a0d60bb9e8bf9cc36d2e68069f",
+   "replay_wall_clock_s": 0.016755115939304233,
+   "row_digest": "sha256:ff2e44211fb54ba3924840f9a1dbaa64e5dd3987e9f2904b33b237214253b67c",
    "seed": 8,
    "solvers": [
     "scipy.slsqp"
@@ -782,7 +782,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "8f41de3b12e057b759132a53e6db2b27fb95a343fac7b84bb946344201ead02b",
+   "trace_digest": "da2b0140f97cb0d7fc48d04af928f154a5f23051172583ebe142f2f38410f788",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -800,8 +800,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0017068518791347742,
-   "wall_clock_s": 0.018320563016459346,
+   "verification_wall_s": 0.0016181578394025564,
+   "wall_clock_s": 0.018369948025792837,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -815,7 +815,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:a8d4949cba1184c38d8576ae4fb4176b4e8778eb1afa6c3afd7bba1cb3da2f39",
+   "artifact_digest": "sha256:77f91ec8c09af315d4ea1c5e5953944f1105db8f3ec2d02fd25bbb6a52892ed6",
    "budget_evaluations": 10000,
    "budget_events": [],
    "budget_typed": true,
@@ -856,8 +856,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.018429907970130444,
-   "row_digest": "sha256:326d162dbb6f48b4b78fa343320133460bda5dce6eefc2be53e2e5654f8454bb",
+   "replay_wall_clock_s": 0.017648922046646476,
+   "row_digest": "sha256:70507ad2b92f9459ff7f502cab65b05716ebc4bd0354ab1d35308f0443d82262",
    "seed": 9,
    "solvers": [
     "scipy.slsqp"
@@ -868,7 +868,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "c115201803208aae76530fc2773dc7437835af4eb4ea9122e7bbf4c62a35801b",
+   "trace_digest": "6ef3b75f8dddaff0bea65ff60080252cea33d22ba3713f90de8fafc84e68de3b",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -886,8 +886,8 @@
    "verification_evaluations": 52,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0016521678771823645,
-   "wall_clock_s": 0.020267308223992586,
+   "verification_wall_s": 0.0017165069002658129,
+   "wall_clock_s": 0.018231959082186222,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -901,7 +901,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:b992a842bb0f3451268fd3c7c386fcd87e959d3d754f1c140dd55b6857132e9c",
+   "artifact_digest": "sha256:19bb5506f36a9cc24d693d59aeceb44aaca9e015459b2b6cc106d1f47cfc3984",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -942,8 +942,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.025093596894294024,
-   "row_digest": "sha256:5832033ede7b267766a5f7206ee67fbd31432f04e50444e7ce1e4e5037eb421a",
+   "replay_wall_clock_s": 0.02998029999434948,
+   "row_digest": "sha256:a3382ab215ee2b23a1be82e7ce9d67b1399aecdc9860bbedde46e85c4d232f1b",
    "seed": 0,
    "solvers": [
     "scipy.slsqp"
@@ -954,7 +954,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "909a06bd9199b14b6cebd1659a7f4e57b3f89e595d3f91961a2918bf16fa04b7",
+   "trace_digest": "ea40fb86b7e39b596853b73776c04630725aff16f16d3e80419f969bd8bebd6f",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -972,8 +972,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0039244890213012695,
-   "wall_clock_s": 0.02298477408476174,
+   "verification_wall_s": 0.0042901551350951195,
+   "wall_clock_s": 0.025822557043284178,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -992,7 +992,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:64163d9476b05f675f9f37a607dacbcffb44e9c35fc6048026c208585001596d",
+   "artifact_digest": "sha256:342f929c91d6be764b36cadce2bde8bb316f28d959bd90252d9feee061212b93",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1033,8 +1033,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.025462968973442912,
-   "row_digest": "sha256:7afa6ad8ccf476afdce3d799d72954bc3e5d728a5d652e20b315d00449673185",
+   "replay_wall_clock_s": 0.031232292065396905,
+   "row_digest": "sha256:51e0f2714aeeba82205b96324a12d06f3eb28237b2949e2b09ae6912780bccd4",
    "seed": 1,
    "solvers": [
     "scipy.slsqp"
@@ -1045,7 +1045,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "b97f53d83dc72c118e6ba7db0c0a5a85b0518577edea152d318ed8927c635964",
+   "trace_digest": "ae40e354130a9257d76e3ac13e1481db62c9034ed9760f3b1a257f914264f4a1",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1063,8 +1063,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.003988367039710283,
-   "wall_clock_s": 0.021643257001414895,
+   "verification_wall_s": 0.003990670898929238,
+   "wall_clock_s": 0.021839057095348835,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1083,7 +1083,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:e30ec3e234d5fd7b54bb5d50742b22b84334f2c51866c340cc0d02841e0e57f5",
+   "artifact_digest": "sha256:2fe5189e61f00c9feeb536e00da14d37664b9976252d9f46f46730eb99c60a53",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1124,8 +1124,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.02922599297016859,
-   "row_digest": "sha256:626ca01961db43231d1cdb5b522dd5f7b8332e1820ca111d112a2911999e56bd",
+   "replay_wall_clock_s": 0.03049474209547043,
+   "row_digest": "sha256:f948ee9fe0d255de4c02ecaa4ac5a7fe38f0030be8a2056a053822731a7d239b",
    "seed": 2,
    "solvers": [
     "scipy.slsqp"
@@ -1136,7 +1136,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "a3a985a88a306e59d474f5bf2d9f61678ff9b6fb8f99717cca9164056f6a583c",
+   "trace_digest": "79f31e2a71a52ccf59482ceb275c81a3e0f0dc365ad2a3694d6d0ce30069ab5d",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1154,8 +1154,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.004076140001416206,
-   "wall_clock_s": 0.0240040619391948,
+   "verification_wall_s": 0.004329172894358635,
+   "wall_clock_s": 0.02636362798511982,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1174,7 +1174,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:db10637eea18ec9632f03d4ff0bdf54cf0f3161d562a07cba1abbc553d431dc8",
+   "artifact_digest": "sha256:4be35ee16c90cea3cbfdb57508a6bf29b100466eca27850836e5ce7178114898",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1215,8 +1215,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.02791832690127194,
-   "row_digest": "sha256:72f577a23b652dddc79fcb8d2fccf3bb8ea4526cf52a9324ab34103d1e644678",
+   "replay_wall_clock_s": 0.03009273996576667,
+   "row_digest": "sha256:869847375941ac2a401fe9f250d38c441f74827c8ee55b4ae60ac9496f4f1176",
    "seed": 3,
    "solvers": [
     "scipy.slsqp"
@@ -1227,7 +1227,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "490d4d14a41b08eef7c5c175a839219cc80a3947b60c1beb9cbe73bf63252cf0",
+   "trace_digest": "5686caf48bc80a4146e7497d36ee1a49d27cfb3bbcd44d526dd6a8da621be311",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1245,8 +1245,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.004089099820703268,
-   "wall_clock_s": 0.021863864036276937,
+   "verification_wall_s": 0.00485775712877512,
+   "wall_clock_s": 0.03251588996499777,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1265,7 +1265,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:73990639eb60f98af9a0af166f84f3728995ced52bb7f8eafc2f29ecb6eec894",
+   "artifact_digest": "sha256:251dcc7b49573f9a5ecb5531e922f934fbf86b5db210622ce411a2cfd7060b76",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1306,8 +1306,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.02456503384746611,
-   "row_digest": "sha256:b4c58906d95141c6853a6eedb4969db0b8d3c7e3f089e8008d0558bb6e189e09",
+   "replay_wall_clock_s": 0.02608349290676415,
+   "row_digest": "sha256:b65712e0941daed4a35f71224aec1298c547406e7bc58a4ad41f3212509960f6",
    "seed": 4,
    "solvers": [
     "scipy.slsqp"
@@ -1318,7 +1318,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "85d342f6d7a8cf74825a620de0ad4d4fdd50af20325504f190c082ea787535e8",
+   "trace_digest": "a87352f15154e462fbace5e36e032c84ab53e2065ca852da0c38ae41bce0b1ce",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1336,8 +1336,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.003928957041352987,
-   "wall_clock_s": 0.019986962899565697,
+   "verification_wall_s": 0.004243213916197419,
+   "wall_clock_s": 0.023725571110844612,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1356,7 +1356,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:027eaf4852eda3755bbe6af066e0de117759610eea722916f731ccb5a670bee1",
+   "artifact_digest": "sha256:bdaae894dcaa9bb0a21328c1ce824a03b44856c5a221a81bca398a624c66178f",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1397,8 +1397,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.029092780081555247,
-   "row_digest": "sha256:ff88a0480765c30a57e1dcfc3faeb18ac15db25e0dfd5058f876330e385348ba",
+   "replay_wall_clock_s": 0.027289853896945715,
+   "row_digest": "sha256:f49df8374d503533a6c350d4f84877bd70307c5a324608ee76a3b43fa3ce2b90",
    "seed": 5,
    "solvers": [
     "scipy.slsqp"
@@ -1409,7 +1409,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "464a27845d7f0009c6c3e6e1a176ee0be9a5fd016c6333cc7f3477df464afe9b",
+   "trace_digest": "26f4c2e6de0734b9821d122af4864330472c2d6031dc7c509967cab15945be2e",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1427,8 +1427,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.003953363047912717,
-   "wall_clock_s": 0.025900923879817128,
+   "verification_wall_s": 0.004287099931389093,
+   "wall_clock_s": 0.023755266098305583,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1447,7 +1447,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:6270f92ad2e8598a63fddea8eefa1b59afca651f037a30ed650cc2508b47fbd5",
+   "artifact_digest": "sha256:3364063873c71386d6548a1af4d02baf8747416eee63959a0fa6bb57e67abbb5",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1488,8 +1488,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.03127056802622974,
-   "row_digest": "sha256:efdae86aee573601bdb8c11d8a4e1936f2ae975292c95b0af138805160856ad9",
+   "replay_wall_clock_s": 0.030099582159891725,
+   "row_digest": "sha256:f3cf852b9ae6322386a0a518675326c2d6b631e2a56b2ef70d7bf27bac8c671d",
    "seed": 6,
    "solvers": [
     "scipy.slsqp"
@@ -1500,7 +1500,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "faf40e69d42d85126cffcb759a3ca20a126d3421503d84e54563277a670f9a05",
+   "trace_digest": "1c5d73b2a077948cedf8f248d4b61e610e636317096a44fd970584646f5b13c1",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1518,8 +1518,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.004209683043882251,
-   "wall_clock_s": 0.024396288907155395,
+   "verification_wall_s": 0.004335854901000857,
+   "wall_clock_s": 0.027751726796850562,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1538,7 +1538,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:a9ad18df994f585c473ba67a5dc20201dad93ebfe5b5cd91e436e457a881992d",
+   "artifact_digest": "sha256:47b331f4ca14855605741eb84dffc5364f2cc606b2bbf9e271c28af68c8e9964",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1579,8 +1579,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.029041001806035638,
-   "row_digest": "sha256:5d187b9cd53416042e0ee35250a7f79c9537f77d15e54119ba0e3851604400a6",
+   "replay_wall_clock_s": 0.02888448699377477,
+   "row_digest": "sha256:8a6195cb06c75c71140d1d1c463524440c19df13997db74954e4c478d34fd350",
    "seed": 7,
    "solvers": [
     "scipy.slsqp"
@@ -1591,7 +1591,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "4427ff331155179a9c5604994803325d47a13f4a06fc9773ca670fd8247a01ce",
+   "trace_digest": "700938d6d8e3ff1fe366b0a8f52b2570a4a51b8a676041f62c33bbc47c9167db",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1609,8 +1609,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.004203122807666659,
-   "wall_clock_s": 0.024471302051097155,
+   "verification_wall_s": 0.004119735909625888,
+   "wall_clock_s": 0.024355399189516902,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1629,7 +1629,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:ac78de2d3a1e816a5d6feddb13b5fe895ef6446de16a213afe1f778b07ae5241",
+   "artifact_digest": "sha256:c15bb03f5e5823fbf8bc3cc9bc6c33f6167218f74693f43fae756cf5a76b51bb",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1670,8 +1670,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.031453366158530116,
-   "row_digest": "sha256:68847bd2183fc89bb82c2cdff2e2f7dc501f277d4b1f783186dc93c362f4bc54",
+   "replay_wall_clock_s": 0.02978494414128363,
+   "row_digest": "sha256:6b218ca0551aea100d3661f2561916f65da902f1cfface4770bb90ddf604aeef",
    "seed": 8,
    "solvers": [
     "scipy.slsqp"
@@ -1682,7 +1682,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "22e9a9ab364116cfbf2b2a04ec86c3c46a356971f0cc6986783e0e5d3a2fd906",
+   "trace_digest": "daf4b939f5162eb1b8f065ed89de28df13aac568f1240ddff314dee932d97726",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1700,8 +1700,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.004375985125079751,
-   "wall_clock_s": 0.026952201034873724,
+   "verification_wall_s": 0.004636320052668452,
+   "wall_clock_s": 0.026157644111663103,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1720,7 +1720,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:af71668fd5b2e7a5e0609fe5b0277ef9ffb7b72fe3ba6f32e6d399867efeae25",
+   "artifact_digest": "sha256:b9107c55a5c743b67fdeb8c3068051d30218686af8378df267aef9d95a8e84a1",
    "budget_evaluations": 20000,
    "budget_events": [],
    "budget_typed": true,
@@ -1761,8 +1761,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.029300587950274348,
-   "row_digest": "sha256:b67cdbab3d982296eca1d3886d96236c9167656c3911ca1ea7b09b0bc29aee3c",
+   "replay_wall_clock_s": 0.028042116900905967,
+   "row_digest": "sha256:83200e9b8dff419287163eb5c4043f4ea6747acc7e3efcc8664a2c94ae158d7c",
    "seed": 9,
    "solvers": [
     "scipy.slsqp"
@@ -1773,7 +1773,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "cd42c6312faded4bb028a1f392934be36cbf49d8b21e51589c2a56657ef755bc",
+   "trace_digest": "dd1b4df1f10e73c1f470e21b229c60a9253166c665ec8dfeab20a66e567f4c19",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1791,8 +1791,8 @@
    "verification_evaluations": 202,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.004612243035808206,
-   "wall_clock_s": 0.026703573064878583,
+   "verification_wall_s": 0.004087347071617842,
+   "wall_clock_s": 0.025131958071142435,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1811,7 +1811,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:59b2bfb244719bee8c99e206c0f75dc9e964a578a82314dd1bf3d285c37b0a3b",
+   "artifact_digest": "sha256:b4c4309e64160b5fbde82c26db76bf4890d08cc979dd4c40773f53ec24a29fb6",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -1852,8 +1852,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.017231898847967386,
-   "row_digest": "sha256:4a3f55cdb6b1cfd1e6036c19fdef43615b4859a971684f4683176c35221a4597",
+   "replay_wall_clock_s": 0.014911235077306628,
+   "row_digest": "sha256:1f517e8360d7efc32912f96761b8a6b59876f6611c0702a718aa8f2a215f6d7e",
    "seed": 0,
    "solvers": [
     "scipy.slsqp"
@@ -1864,7 +1864,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "38a381d261e0c6bcc44c592f23c972f0b4ed57cba557dce05f715bc190b7a261",
+   "trace_digest": "087fc30e58162233d3b69f59c435e250b7e077cffcaf0e65a631b554b81256af",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1882,8 +1882,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0012487550266087055,
-   "wall_clock_s": 0.018766751047223806,
+   "verification_wall_s": 0.0010218019597232342,
+   "wall_clock_s": 0.0140844511333853,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1894,7 +1894,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:7674baeadabd851b9b7db09d2a01cef1f7f9cb12b3451bd3f281fd3462727137",
+   "artifact_digest": "sha256:1a70acbf1b84e1858fe857757ebd833825ef3edcad4631081fec7e17d5d3d212",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -1935,8 +1935,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.019204474054276943,
-   "row_digest": "sha256:954413f9f0a122f3a18b4d3f808f0e536c9414254aa2f71960716e329603d107",
+   "replay_wall_clock_s": 0.017158609116449952,
+   "row_digest": "sha256:f4764284991ad6d93fde4529fd0233775a7f4684715052487646e480ed26220e",
    "seed": 1,
    "solvers": [
     "scipy.slsqp"
@@ -1947,7 +1947,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "9752397f12c9daee6c54207a4d98890d1862a1f7b081604e1c2d29aa5e974a41",
+   "trace_digest": "f6cbd118d0d95a2384c2788bcbb2371b326dcc9ab3416384bfc5459b96d878b9",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -1965,8 +1965,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0014340861234813929,
-   "wall_clock_s": 0.02036265400238335,
+   "verification_wall_s": 0.0012088250368833542,
+   "wall_clock_s": 0.01809588191099465,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -1977,7 +1977,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:ad4300b644f2c897a5d0ee5d982b06e9ce8aa8399b7161196d7067c70de7effe",
+   "artifact_digest": "sha256:6c32c80cbdcc317801e29ecb690ae095bd378f11c6f2460af8190250465109a6",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -2018,8 +2018,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.015543263871222734,
-   "row_digest": "sha256:fa4257c15d0ffd522a9cce59f6e74b8b93d406650c1b6a06d31a9d21e9a75021",
+   "replay_wall_clock_s": 0.01182259595952928,
+   "row_digest": "sha256:a3821990cf1b8d1fc3ddbc3337c72075b04163617d3a0b789199a590ed62d782",
    "seed": 2,
    "solvers": [
     "scipy.slsqp"
@@ -2030,7 +2030,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "ca4a8fb0fe39877addd141e0b05a39fed2aa5a955a73c69923b3988850e847d6",
+   "trace_digest": "9d6035192070b3434e07fe032b10175e990f585ed0b3eda2bcc957a48d138026",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2048,8 +2048,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0011378168128430843,
-   "wall_clock_s": 0.015770448138937354,
+   "verification_wall_s": 0.0009215890895575285,
+   "wall_clock_s": 0.012554235057905316,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2060,7 +2060,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:77ef013648356496af1ed2649b6ee2373ed8816a47d1ee7ee39759f89f6e25b9",
+   "artifact_digest": "sha256:f457b8c7f49bac11ea146cf385c0687fe5bd4aafc381bda14530fb04adeb0052",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -2101,8 +2101,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.016423089895397425,
-   "row_digest": "sha256:31e356f8950ae1b3efb91379a3cd0b8a9d5e3cef70f79fb5fd32b391c98d6dcb",
+   "replay_wall_clock_s": 0.01431964710354805,
+   "row_digest": "sha256:726250332b9619a69126612ae5730debf4bb499b0cf1b435dddf31a05c6435cc",
    "seed": 3,
    "solvers": [
     "scipy.slsqp"
@@ -2113,7 +2113,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "2c73e3bfa933ed1f66272ccc5ac205147a4ea6d41191474a4f3e4215597fcd1e",
+   "trace_digest": "df77adca934c58f9f264947e2b9cc934a202534f0550e1595fd8fe6d561932be",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2131,8 +2131,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0012783310376107693,
-   "wall_clock_s": 0.01866849116049707,
+   "verification_wall_s": 0.0010016208980232477,
+   "wall_clock_s": 0.014153154101222754,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2143,7 +2143,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:91ab20636479e1d141947e3d5e239cbc2dcf4614892cd4688e631ff7a0dd4c2b",
+   "artifact_digest": "sha256:d52eb9ac93259e9ca74fa731d54f5d7379090b816695083f45ffd3e7f2050dcf",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -2184,8 +2184,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.01263940497301519,
-   "row_digest": "sha256:3675475193a7cc1eb0af26829d9770f338a004d58e09a167e6eb75b3831b5c27",
+   "replay_wall_clock_s": 0.014787546126171947,
+   "row_digest": "sha256:89681763af84f05a7930ff7fba00777e90be88a7375b7fec7aaaef0258035e7b",
    "seed": 4,
    "solvers": [
     "scipy.slsqp"
@@ -2196,7 +2196,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "0b6a9b18ae90148f2fc0e4751af2dafa14c0f02ef97e07b939be9a54891c5094",
+   "trace_digest": "e2cf24217cadbae227f4a7d1b74d4970da7d02a6e58e0c7253dca75a8c168869",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2214,8 +2214,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0009443438611924648,
-   "wall_clock_s": 0.014281217940151691,
+   "verification_wall_s": 0.0009499229490756989,
+   "wall_clock_s": 0.014768818859010935,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2226,7 +2226,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:e6d04b00bd5543bff4b57d9cd241e810cf4a5b9091e2fc51588e4de813843f8c",
+   "artifact_digest": "sha256:538e7225d9337182bfbd0e95f4471a69a86992de101987f1885424d37cc9a1a1",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -2267,8 +2267,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.016515730880200863,
-   "row_digest": "sha256:6619062efc01ff317754abff64bdb3a02745200da5595c97c3d97a4f39e1223b",
+   "replay_wall_clock_s": 0.013365607941523194,
+   "row_digest": "sha256:5deae58ef4cf21650d0781e8b73eb155d723bcf4e71bc0f0a98fc1084711a623",
    "seed": 5,
    "solvers": [
     "scipy.slsqp"
@@ -2279,7 +2279,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "f2187e85cf59c0d70465013c26b357d9fadbb15d45ce094a3b12ec74735a79d9",
+   "trace_digest": "996f1b03abaf51d6d1ca1a8fe31445e6430381553ba300f129bafe771d60efdb",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2297,8 +2297,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.001007860992103815,
-   "wall_clock_s": 0.017499214969575405,
+   "verification_wall_s": 0.0009662369266152382,
+   "wall_clock_s": 0.013980239862576127,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2309,7 +2309,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:1e61336b45da938f3e2bfab2597b31533c7a77724b9a45bfddd241740025c312",
+   "artifact_digest": "sha256:5c17e92ab028e90049ad0a7b93c1fcfae5b4dc252cbd3fb5a85aebf8ee515fe2",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -2350,8 +2350,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.014875130029395223,
-   "row_digest": "sha256:c52285e19be1331760de57db64e8818727740a7c9e12b8130c1f3bc6e5615cc9",
+   "replay_wall_clock_s": 0.014219143893569708,
+   "row_digest": "sha256:6659751367cd03c8fc16117c4034ea5ac4664bd48be8f280d9abb28fe92d6edc",
    "seed": 6,
    "solvers": [
     "scipy.slsqp"
@@ -2362,7 +2362,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "f5d5dc03b8b161dd7636b92471b68a91317f09860f1621aec3095ab367840a92",
+   "trace_digest": "de0f5289d60a5ec47491fe809ae998baabe32b136e6667b4eb322b5a16f033ed",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2380,8 +2380,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0009425920434296131,
-   "wall_clock_s": 0.015413427958264947,
+   "verification_wall_s": 0.0012187110260128975,
+   "wall_clock_s": 0.016686331015080214,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2392,7 +2392,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:81d83f56dd8db0f0899fb430b33bf03fd5a843c06c6a8a8c873e293b8bb08dd3",
+   "artifact_digest": "sha256:dfc82d6aabc113cbfb8bbb97537c704d796045beabb97a2c01d2dfe02b99bbbf",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -2433,8 +2433,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.014816571027040482,
-   "row_digest": "sha256:ed197312f0a7a830acfb9b142efdc0d7fc5640fcfcc76e28744b22d1088b8d30",
+   "replay_wall_clock_s": 0.011578282807022333,
+   "row_digest": "sha256:bafe052ce51872c3616724a6e279a267a9d8ee9c75fb0cec692e478213356582",
    "seed": 7,
    "solvers": [
     "scipy.slsqp"
@@ -2445,7 +2445,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "d1f19e84804e2823b14ae79f161ec09bd6587486521cfc3e85abfcd4e2f284ec",
+   "trace_digest": "de1bc59c2e687576e6a2a980c87f9f81aada80c729921ef6b24c57e6835b8db9",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2463,8 +2463,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.001219180878251791,
-   "wall_clock_s": 0.01914740796200931,
+   "verification_wall_s": 0.0009276489727199078,
+   "wall_clock_s": 0.012256864923983812,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2475,7 +2475,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:0cfbf8e6cd87bf41e7879b44023807d44d4ab733814635e98e99cf8893584f96",
+   "artifact_digest": "sha256:97082683c6798c784cf5b4513d5e7b5e94e0fe72a074d501d309418548115902",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -2516,8 +2516,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.01586651592515409,
-   "row_digest": "sha256:1e0465976a4f273fe29e9a7477db04494e87f9a704ab5bc593d3c6cd53feddfb",
+   "replay_wall_clock_s": 0.015512537909671664,
+   "row_digest": "sha256:4bb28a8eae3ea5286de83c2de231ad33fd140b8d55a6dfe89f9e6d1d57b931a7",
    "seed": 8,
    "solvers": [
     "scipy.slsqp"
@@ -2528,7 +2528,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "b740dfc916c945532a940376a65c97b95fd3fb407daf826d1627a1f7e2cf1ce1",
+   "trace_digest": "9b49bcc0c2ef5775b4d402e56f44b6f35929c3a291b11812041d4c28e3393064",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2546,8 +2546,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0010375161655247211,
-   "wall_clock_s": 0.017363538965582848,
+   "verification_wall_s": 0.001028483035042882,
+   "wall_clock_s": 0.020284024067223072,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2558,7 +2558,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:0725d43a0d6c6c1c55e4a4f73696940310438a6e2d67317055fb5ce2899fe38f",
+   "artifact_digest": "sha256:0c18d9aa6697222f5e5990e46b3d70f257e564fe77385efcbeef3a30f76d709c",
    "budget_evaluations": 4000,
    "budget_events": [],
    "budget_typed": true,
@@ -2599,8 +2599,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.014991105999797583,
-   "row_digest": "sha256:adb197cf817afaae81e1138635fb9a11011d7db169bf2fae5cf3312544f26cfd",
+   "replay_wall_clock_s": 0.01676162611693144,
+   "row_digest": "sha256:54db75092c1584009f62ccaa65e14c88d15bf756aedbb4d15b1680e40b633bbb",
    "seed": 9,
    "solvers": [
     "scipy.slsqp"
@@ -2611,7 +2611,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "3b7be8f0aec7c5d08cb221d76a55e926a8abb9848ed96ad5568a47c74991abc8",
+   "trace_digest": "3164b6905633cd94a5c1fe67530f8a6a5c948ec957200368e52b8bf412ab318b",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2629,8 +2629,8 @@
    "verification_evaluations": 10,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.001056944951415062,
-   "wall_clock_s": 0.015933567890897393,
+   "verification_wall_s": 0.0009483508765697479,
+   "wall_clock_s": 0.016487339977174997,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2641,7 +2641,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:f407ed57cc58d37ce73df4fa7d81c32d966ab180325a2c86a23781064317d49c",
+   "artifact_digest": "sha256:a4e11ea5e26d31455fe8807c59525ff599bcc4c0d2d3d0969c22da85b36dd6ad",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -2682,8 +2682,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.020012682070955634,
-   "row_digest": "sha256:218c81f153d2a597405d3fcec6578a50060ecac9b278d08f80b85c600769fd08",
+   "replay_wall_clock_s": 0.016521631041541696,
+   "row_digest": "sha256:9056270f855c77191597a4aa91e7e238dd7f4f1870d93c1c229d7ca4701f1f5c",
    "seed": 0,
    "solvers": [
     "scipy.slsqp"
@@ -2694,7 +2694,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "019e82ae9fa6f82a85ad3d5c329df21b5c4da85b4a13be27a0d1571bc79b314e",
+   "trace_digest": "d5738d3c0bf90cf03f0a2671518597de585cd81efd1c885efac424c63a6e4b52",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2712,8 +2712,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0044552169274538755,
-   "wall_clock_s": 0.023462160024791956,
+   "verification_wall_s": 0.0027199608739465475,
+   "wall_clock_s": 0.01783057884313166,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2725,7 +2725,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:8041c7e61d5f6ba48d277323e8daa9e4dad1ce24bc5bdc834fe78d406871fe1c",
+   "artifact_digest": "sha256:6bb76f0e0732f3e559fb2df4568b70d24a2ce6b1d80b23fc76727eb13b02fcf1",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -2766,8 +2766,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.01721629500389099,
-   "row_digest": "sha256:140fd8b7ed3d3b84543cb9ef05e45a21a9f386e3ed67cbe08feb29ade54edafa",
+   "replay_wall_clock_s": 0.015590355964377522,
+   "row_digest": "sha256:be877f5ba891b22646b395fbac0cdbe1a8bf9391a89add9ba27efd877c8e7724",
    "seed": 1,
    "solvers": [
     "scipy.slsqp"
@@ -2778,7 +2778,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "b8259814a22ebe632e19878d026207cbe0638c23b4fdfa23d225e3e25da8f208",
+   "trace_digest": "1a6d5ae3124aef269c4ba4e5c75a86db93c458b0a31f56c94e50dfab5ead7fc9",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2796,8 +2796,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.003335575107485056,
-   "wall_clock_s": 0.020811144961044192,
+   "verification_wall_s": 0.003218557918444276,
+   "wall_clock_s": 0.019091813825070858,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2809,7 +2809,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:ed170cc28984e059311bad0d4cda0e6665e215155b44ee07deae80924f60f357",
+   "artifact_digest": "sha256:b9be8bf7afd4ae2cbfb89ab8704494d0226efd5227195cea862ea7c6f48f1654",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -2850,8 +2850,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.019424138125032187,
-   "row_digest": "sha256:85c3e5dabb36acedeb1da401b19287b3ea74d51727116a512da7155b5d6789bc",
+   "replay_wall_clock_s": 0.018345250049605966,
+   "row_digest": "sha256:cc350e8b30474e09e74c90929b9ed88a21f53f413c34707871d4d9945946988f",
    "seed": 2,
    "solvers": [
     "scipy.slsqp"
@@ -2862,7 +2862,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "f095e92efee9bcc9f2d8ed14f5abce0822976e48d4ce8c3d1f9234ff149307a3",
+   "trace_digest": "5f57602e65e8e5cda6eb44b3077484a8a1ef558dd5c80b7f6fcb46c4f0941556",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2880,8 +2880,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0028515399899333715,
-   "wall_clock_s": 0.019098703982308507,
+   "verification_wall_s": 0.003111565951257944,
+   "wall_clock_s": 0.01961658103391528,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2893,7 +2893,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:e321a41a91706a61c84ee81197f92d6da3934d5ebd85101e01dbaf5c348f7275",
+   "artifact_digest": "sha256:c08fa078e581256988ad8e27a4ba1dfb30a24d6f1a2b99777af5dbf7c0b6d993",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -2934,8 +2934,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.01817038399167359,
-   "row_digest": "sha256:320c51c71e97e7d7271c42b74e596eb585e94592f6f60f76b06fd33e6038a442",
+   "replay_wall_clock_s": 0.014165552100166678,
+   "row_digest": "sha256:29a55f82bf7f96b947de2664c1c55d6b4c4299a806217b9dded205154099bc34",
    "seed": 3,
    "solvers": [
     "scipy.slsqp"
@@ -2946,7 +2946,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "e884772fd98fc5d188dd2f89fb7cd9d02b1f252a611dc5ba266d2110146fb296",
+   "trace_digest": "bc777bf1419cd2b510535df369fa44b9c382348236b789003dadb67ded8648bc",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -2964,8 +2964,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.00253873597830534,
-   "wall_clock_s": 0.017620990052819252,
+   "verification_wall_s": 0.0017310399562120438,
+   "wall_clock_s": 0.014921811874955893,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -2977,7 +2977,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:c1bce240fa2f17cd71023394154cf683f16e1982756746ed71d036b9bce7f1c4",
+   "artifact_digest": "sha256:2ee6850caa7df55b628c18ddef0bc6d398b41db96ae7cdcd2d956de572828dae",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -3018,8 +3018,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.017647308995947242,
-   "row_digest": "sha256:3f577eb9f5eba85acf79bcdb1541bc6277e19a77b1453546ab23c638d17f4fdd",
+   "replay_wall_clock_s": 0.01790877804160118,
+   "row_digest": "sha256:54f2c7f81ef7a725b08be934967ea033c62dd8f14be3cfcfa79deedbd06efbd1",
    "seed": 4,
    "solvers": [
     "scipy.slsqp"
@@ -3030,7 +3030,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "4b5104342c33982719fa6cddd1f2a1a68c1bb9bcfa07da6912ffbd085bdc3e86",
+   "trace_digest": "94b96b580464e99cef0ca67d7440372f135e1b141d47bbb1b06577a049370a61",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -3048,8 +3048,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0029749989043921232,
-   "wall_clock_s": 0.01952119590714574,
+   "verification_wall_s": 0.0029921550303697586,
+   "wall_clock_s": 0.02182354312390089,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -3061,7 +3061,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:f1c8a508131d21c29e03266bc2fc815dc8931abee3b8bbba1c3334290ae89d68",
+   "artifact_digest": "sha256:081f23e487526b07f7920af014700c7a34667d714254dc373d5da9596a2e76a7",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -3102,8 +3102,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.015144197968766093,
-   "row_digest": "sha256:801cc669a76d3becdb64b2e209dd230047dca56316a36c1f64753d5fcd5cf3c8",
+   "replay_wall_clock_s": 0.021408612839877605,
+   "row_digest": "sha256:592a1ca86619c5d6bd3009a7928bbc618ccd30359e304f61268ff1f83e28b2eb",
    "seed": 5,
    "solvers": [
     "scipy.slsqp"
@@ -3114,7 +3114,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "e62ee9f482c65eb0cc09a8c0ac43495b9399fa305b8586c2f84e731e5fc87521",
+   "trace_digest": "931b619a94c10d4b7814cd2f42f44e906fb8ab42d91760e6c6d1869bd1aad1af",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -3132,8 +3132,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0024851341731846333,
-   "wall_clock_s": 0.01715243887156248,
+   "verification_wall_s": 0.003430100856348872,
+   "wall_clock_s": 0.02025511208921671,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -3145,7 +3145,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:b8aa65e484da313ecae2f59a0b5fa9bb40774e49951f1dbdfff2a4b1eeb987f5",
+   "artifact_digest": "sha256:1b65782e29c0256b1a0c779a2d2e8e5934aa72fdd20d3b2fb9001608bbb05912",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -3186,8 +3186,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.018776676151901484,
-   "row_digest": "sha256:ef9bad856a8ab91737e5d8835799cc47fe6316f10256e11b7f998756a5226b4a",
+   "replay_wall_clock_s": 0.016609123907983303,
+   "row_digest": "sha256:69661dbe2a3b635b0621071b184ab9e131743c3edbe06a068285dcfe33dff851",
    "seed": 6,
    "solvers": [
     "scipy.slsqp"
@@ -3198,7 +3198,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "b5b9fc74b5d04fbe0cd5147d28c3d3402c3d4fa4a3b97495b1bcebe32b6dbe98",
+   "trace_digest": "874a2effc94103c884d53a8eb48bbc6fcb545691af32cd90f6d62255b1ec650a",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -3216,8 +3216,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0025168820284307003,
-   "wall_clock_s": 0.018439532024785876,
+   "verification_wall_s": 0.002415939001366496,
+   "wall_clock_s": 0.015636987052857876,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -3229,7 +3229,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:301e99718bc62487fc467d156c2ba3d5832561a1ec487c82ac346df2003eb3d9",
+   "artifact_digest": "sha256:d70b9207a5f915f7da86618298b0b5833733ce77187e07af17b1f1fd9c9db7c4",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -3270,8 +3270,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.019792648032307625,
-   "row_digest": "sha256:885e79c95a8e0db39b062bdc1f03e01668d1bd1eb09090878d30f59c9a8e7dd4",
+   "replay_wall_clock_s": 0.016748694935813546,
+   "row_digest": "sha256:e481ec75e5707abb235c11b09f23b22ce63471ee97cabbc2bc61fa1c9bbf72aa",
    "seed": 7,
    "solvers": [
     "scipy.slsqp"
@@ -3282,7 +3282,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "f4273d77b06fc004965e11188b77f640d487ac31ca13af64bd8d0bcbe73a088b",
+   "trace_digest": "494e87d59adc7e84bdadad08e3dce735b3e59c78cc385b452029fbd4a091bdc9",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -3300,8 +3300,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.00288530089892447,
-   "wall_clock_s": 0.018879862036556005,
+   "verification_wall_s": 0.002228114055469632,
+   "wall_clock_s": 0.016912766033783555,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -3313,7 +3313,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:275bd8037e07d4cae702556a9095fbb8b0b0aa58c6f12e8470b1aae16b44b86d",
+   "artifact_digest": "sha256:273b13623aeb98b0069f099d18fff709f7640866f7b788943aedf39910a8096d",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -3354,8 +3354,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.017397331073880196,
-   "row_digest": "sha256:1114f0787e64ee1acd58498f5c57d8f02542c889658c394dedec41897d56ab13",
+   "replay_wall_clock_s": 0.02030949294567108,
+   "row_digest": "sha256:304c48faf5816adab943473061dabe1fe14ce525b6e2e99b7da1d521965160de",
    "seed": 8,
    "solvers": [
     "scipy.slsqp"
@@ -3366,7 +3366,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "9e927341758467bf85674aad038036b365ef0946844bf19db9171bde7c1c4297",
+   "trace_digest": "136f6e0f7090f5bc0daf222fafc6e1221e93659a69f4c40dbe68d088dc863b54",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -3384,8 +3384,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0020720448810607195,
-   "wall_clock_s": 0.015280205989256501,
+   "verification_wall_s": 0.003334111999720335,
+   "wall_clock_s": 0.0197192570194602,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -3397,7 +3397,7 @@
   {
    "alarm": false,
    "arm_id": "E-rule",
-   "artifact_digest": "sha256:18448a7009676474b92ca0c880951a28fe93a566f223fbb7c5bbd9e7b769b6ed",
+   "artifact_digest": "sha256:934ebe980ed64eb4c8b08f85649a22a3a615fc335963ac39b8e63e4da8d078eb",
    "budget_evaluations": 6000,
    "budget_events": [],
    "budget_typed": true,
@@ -3438,8 +3438,8 @@
     "integrity": [],
     "kind": "orbitopt.agent.runtime.replay"
    },
-   "replay_wall_clock_s": 0.02032069000415504,
-   "row_digest": "sha256:2d291800daaaa59933b4bcda322fab0937a4259b36af9560f6b66e6d57861422",
+   "replay_wall_clock_s": 0.014453379902988672,
+   "row_digest": "sha256:6c8ff5a9afd991daf22ce9bc64363294f9cc1db7ef53057557cafcfc62255b54",
    "seed": 9,
    "solvers": [
     "scipy.slsqp"
@@ -3450,7 +3450,7 @@
    "success": true,
    "tokens_in": 0,
    "tokens_out": 0,
-   "trace_digest": "cd1e1455db9effaff14ec04d86472bd81a97287d55df558f75abe3ccbbcdeda7",
+   "trace_digest": "955a11fb0ee3958f3b24e100da87d1f9c9c4a4e30a21a4627f274d5aca1940b2",
    "transcript_digest": null,
    "verification": {
     "codes": [
@@ -3468,8 +3468,8 @@
    "verification_evaluations": 20,
    "verification_share": 0.05,
    "verification_strategy": "kkt_certificate",
-   "verification_wall_s": 0.0028769581113010645,
-   "wall_clock_s": 0.019701829878613353,
+   "verification_wall_s": 0.002032606163993478,
+   "wall_clock_s": 0.015479709021747112,
    "well_known": false,
    "within_budget": true,
    "x": [
@@ -3506,5 +3506,5 @@
   "split": "scoring"
  },
  "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
- "wall_s": 38.63364292308688
+ "wall_s": 41.420610568951815
 }

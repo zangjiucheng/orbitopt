@@ -88,16 +88,17 @@ def run_cell(arm: str, inst, seed: int, run_dir: Path, *, provider=None, mode: s
     budget = C.A.BUDGET.evaluations(inst.dimension)
     run_dir = Path(run_dir)
     planner = planner_for(arm, provider, adaptive)
+    registry = C.campaign_registry()
     limits = Budget(max_evaluations=budget, max_wall_s=C.A.BUDGET.wall_clock_s,
                     max_tokens=C.A.BUDGET.llm_tokens_max if max_tokens is None else max_tokens,
                     max_iterations=C.A.BUDGET.llm_calls_max)
     started = time.perf_counter()
     with independent_count() as counter:
-        outcome = solve(problem, planner=planner, budget=limits, tools=tools, seed=seed)
+        outcome = solve(problem, planner=planner, budget=limits, tools=tools, seed=seed, registry=registry)
     wall = time.perf_counter() - started
     manifest = save_run(outcome, run_dir)
     t_replay = time.perf_counter()
-    rep = replay(run_dir, tools=tools, expected_manifest_digest=manifest)
+    rep = replay(run_dir, tools=tools, registry=registry, expected_manifest_digest=manifest)
     replay_wall = time.perf_counter() - t_replay
 
     result = outcome.result

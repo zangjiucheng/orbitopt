@@ -275,13 +275,13 @@ def protocol_digest() -> str:
 
 CODE_GLOBS = ("benchmarks/e14_common.py", "benchmarks/e14_llm.py", "benchmarks/bench_e14_*.py", "benchmarks/e14_spec/*.py",
               "src/orbitopt/__init__.py", "src/orbitopt/llm_env.py", "src/orbitopt/agent/**/*.py",
-              "src/orbitopt/optimization/**/*.py", "src/orbitopt/science/**/*.py",
+              "src/orbitopt/optimization/**/*.py",
               "src/orbitopt/schemas/agent-*.json", "src/orbitopt/schemas/optimization-*.json",
               "tests/data/agent/formulation_cases.json")
 """The files a scored run executes or reads, measured over every arm, the fault matrix and the formulation suite
-(tests/test_e14c_09_code_scope.py fails on any read outside them). ``science`` is in because the verification
-guard's alternate solver can be ``scipy.bayesian_optimization``, which imports it; the rest of ``src/orbitopt``
-(gnc, rendezvous, viz, ...) is not, so a change there leaves the freeze standing."""
+(tests/test_e14c_09_code_scope.py fails on any read outside them). The rest of ``src/orbitopt`` (gnc, rendezvous,
+science, viz, ...) is not, so a change there leaves the freeze standing. ``science`` stays out only while
+``campaign_registry`` keeps ``scipy.bayesian_optimization``, its one importer here, out of the runtime arms."""
 
 
 def code_files(root: Path = REPO) -> list[Path]:
@@ -439,6 +439,20 @@ def tools_for(inst):
         return None
     qe = inst.blackboxes["quadrature_error"]
     return {TOOL_ID: lambda rule, n: qe(rule, n)}
+
+
+CAMPAIGN_SOLVERS = ("cma.cma_es", "orbitopt.enumeration", "pygmo.nsga2", "scipy.differential_evolution",
+                    "scipy.highs", "scipy.lbfgsb", "scipy.slsqp")
+"""The ids in ``default_registry()`` when the v6 protocol was frozen (its solver code is the same at fd9b2a8 and at
+1dbf18f^, before E15-05 added ``scipy.bayesian_optimization``). The protocol's ``default_registry()`` means this
+set: a solver the library gains later must not become a runtime arm's candidate or the guard's alternate."""
+
+
+def campaign_registry():
+    """``default_registry()`` cut to ``CAMPAIGN_SOLVERS``, for the runtime arms' solve and replay."""
+    from orbitopt.optimization.solvers import SolverRegistry, default_registry
+    full = default_registry()
+    return SolverRegistry(full.get(solver_id) for solver_id in CAMPAIGN_SOLVERS)
 
 
 # ------------------------------------------------------------------------------------------------------- scoring

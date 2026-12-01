@@ -69,7 +69,8 @@ def planner_requests(inst, solves: int):
     mock = MockProvider(reply)
     budget = Budget(max_evaluations=C.A.BUDGET.evaluations(inst.dimension), max_wall_s=600, max_tokens=10**9,
                     max_iterations=solves + 1)
-    solve(C.instance_ir(inst), planner=LLMPlanner(mock), budget=budget, tools=C.tools_for(inst), seed=0)
+    solve(C.instance_ir(inst), planner=LLMPlanner(mock), budget=budget, tools=C.tools_for(inst), seed=0,
+          registry=C.campaign_registry())
     return mock.requests
 
 

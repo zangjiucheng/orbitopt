@@ -79,6 +79,23 @@ Solve rates and the evaluation statistics are unchanged. The wall-clock statisti
 Holm-adjusted p-values move with them because both share one Holm family, and no verdict changes. Run the provider
 shards from main: `plan` must print `b99814ad…`. This replaces the `efb09f62…` instruction above.
 
+### BO kept out of the campaign (2026-11-29, before any model call)
+
+With `scipy.bayesian_optimization` in the registry, a pipeline-smoke rerun differed from the committed one in 55
+E-adaptive rows, because the guard picked BO as its alternate solver. The runtime arms now solve and replay with
+`campaign_registry()` in `benchmarks/e14_common.py`. That is `default_registry()` cut to the seven solver ids it
+held before E15-05. `default_registry()` itself is unchanged. No scored process imports `orbitopt.science` any
+more (measured with the audit hook over all 137 smoke shards), so `src/orbitopt/science/**` left `CODE_GLOBS`.
+Refrozen: spec `e5104c34…` and protocol `d7012b8d…` are unchanged. The code digest is now
+`sha256:ae5efc9f8f65eb785991ad3aaec146384b42c35a4948feaa726e829020ffc9ac`.
+
+- Pipeline-smoke, all 137 shards, each on its original host (`ubuntu2404-006` and `-010`): all 4656 rows and the
+  58 formulation rows match the committed smoke on every field except wall clock and the digests over it.
+- A, B, B-verify, E-rule and the fault matrix were re-run on `ubuntu2404-008` and resealed: all 3176 rows match.
+  Every non-volatile field, `trace_digest` included, equals the v6 rows sealed before E15-05. No verdict changes.
+
+Run the provider shards from main: `plan` must print `ae5efc9f…`.
+
 ## Scored results so far (arms A, B, B-verify, E-rule)
 
 Tables: [`tables.md`](../../benchmarks/results/e14-v6/tables.md) (v3-style), [`statistics-v4.md`](../../benchmarks/results/e14-v6/statistics-v4.md)
