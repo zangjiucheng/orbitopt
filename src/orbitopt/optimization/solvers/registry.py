@@ -19,6 +19,7 @@ from .bayesian import BayesianOptimizationSolver
 from .cma_solvers import CmaEsSolver
 from .enumeration import EnumerationSolver
 from .pygmo_solvers import Nsga2Solver
+from .robust_surrogate import RobustSurrogateSolver
 from .saa import SaaSolver
 from .scipy_solvers import DifferentialEvolutionSolver, HighsSolver, LbfgsbSolver, SlsqpSolver
 
@@ -97,4 +98,4 @@ def default_registry() -> SolverRegistry:
     """A registry of every built-in solver, including those whose backend is not installed."""
     return SolverRegistry([HighsSolver(), SlsqpSolver(), LbfgsbSolver(), DifferentialEvolutionSolver(),
                            CmaEsSolver(), BayesianOptimizationSolver(), Nsga2Solver(), SaaSolver(),
-                           EnumerationSolver()])
+                           RobustSurrogateSolver(), EnumerationSolver()])
