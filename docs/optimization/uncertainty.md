@@ -179,9 +179,11 @@ in it asks nothing of a backend, so every capability accepts it and a
 deterministic document routes through the same call.
 
 The ids name real backends now. `orbitopt.saa` implements `expectation` and
-`mean_variance`, nothing else; below is what it does with them. A `worst_case`
-or `dro_expectation` problem routes past it with `rejection` naming the class,
-and no solver yet implements those — E16-04's robust-MIP layer is where
+`mean_variance`, nothing else; below is what it does with them.
+`orbitopt.risk` implements `expectation`, `cvar` and `chance` — the tail
+score and the violation probability — and nothing else. A `worst_case`
+or `dro_expectation` problem routes past both with `rejection` naming the
+class, and no solver yet implements those — E16-04's robust-MIP layer is where
 `worst_case` lands.
 
 ## Sampling the mean: `orbitopt.saa`
@@ -232,3 +234,45 @@ instead of the average SAA takes, and a problem with no uncertainty at all are
 each `Termination.ERROR` with the class named. A deterministic objective under
 an uncertain constraint is not a refusal — there is nothing to average in it, so
 its out-of-sample estimate is itself, with an interval of width zero.
+
+## Tails and chances: `orbitopt.risk`
+
+`min_x CVaR_alpha(f)` and `Pr(g(x, xi) <= 0) >= 1 - epsilon` ask for quantiles,
+which no average computes. `orbitopt.risk` fits the Rockafellar-Uryasev
+surrogate `eta + E[max(0, f - eta)] / (1 - alpha)` — convex in the decision
+jointly with the auxiliary `eta` the solver appends to the search vector — over
+a fixed E16-02 sample, reformulates each `chance` constraint, and then measures
+everything that matters on a validation sample the fit never saw:
+
+```python
+from orbitopt.optimization import parse_uncertain_problem
+from orbitopt.optimization.solvers import RiskSolver
+
+result = RiskSolver().solve(parse_uncertain_problem(data), seed=7,
+                            options={"samples": 1024, "reformulation": "auto"})
+print(result.x, result.cvar, result.constraints[0].empirical_violation)
+```
+
+A `cvar`-scored objective, and each `chance` constraint the sample cannot
+handle exactly, get the same surrogate treatment at the tail fraction the
+operator states (`alpha` for `cvar`, `epsilon` for a chance constraint scored
+by its inner approximation); the fitted surrogate is a convex upper bound on
+the quantile, so enforcing it is conservative. `in_sample_values` and the
+fitted `eta` in the evidence let a caller recompute the surrogate value itself.
+
+A `chance` constraint linear in the uncertain parameters under normal laws
+needs no surrogate at all: `Pr(a(x)·xi <= b(x)) >= 1 - epsilon` is the second-
+order-cone cut `a(x)·mu + Phi^-1(1 - epsilon) * ||Lambda^(1/2) a(x)|| <= b(x)`
+over the declared means and covariance, and `reformulation: "auto"` takes it
+wherever it exists; the test suite checks it against the closed-form optimum.
+`reformulation` forces a path instead: `"exact"` refuses (as an error result
+naming the law or the nonlinearity that blocks it) where no Gaussian cut
+exists, `"cvar"` always uses the auxiliary-`eta` inner bound, and `"scenario"`
+enforces every drawn scenario.
+
+What comes back is the empirical truth, not the fitted bound: each risk
+constraint carries its out-of-sample violation rate and a Clopper-Pearson
+interval at `confidence`, and `var`/`cvar` report the objective tail on the
+validation sample at `report_alpha`, signed into the declared sense.
+Refusals are results with the operator named: `worst_case`,
+`dro_expectation`, a `cvar` on an equality, and a deterministic problem.

@@ -74,6 +74,7 @@ promise a derivative where an argument reaches a domain boundary:
 | `pygmo.nsga2` | anything, several objectives | yes | bounds only | yes | `none` |
 | `orbitopt.enumeration` | anything, one objective, every variable finite-domain, at most 2^20 points | yes | yes, with equalities | yes (a finite domain) | `exhaustive` |
 | `orbitopt.saa` | an [uncertain problem](uncertainty.md) one expectation or mean-variance scores | no | yes, averaged, with equalities | yes | `first_order` |
+| `orbitopt.risk` | an [uncertain problem](uncertainty.md) one chance, CVaR or expectation scores | no | yes: Gaussian exact cuts, CVaR and scenario inner bounds; equalities averaged | yes | `first_order` |
 
 `SolverCapability` carries these columns plus `needs_gradients`, `is_global`,
 `deterministic_given_seed`, `iteration_cap` (the backend has its own
@@ -110,6 +111,7 @@ against the same specs and loosens only the options marked `tolerance`.
 | `pygmo.nsga2` | `population` 8-1000 (a multiple of 4); `cr` [0, 0.99]; `eta_c` [1, 99]; `m` [0, 1]; `eta_m` [1, 99] |
 | `orbitopt.enumeration` | `max_points` 1 to 2^20, an integer: a lower cap for one solve |
 | `orbitopt.saa` | **`gap_target`** [1e-6, 1], default 0.02; `samples` 8-200000, default 64; `validation_samples` 8-200000, default 256; `batches` 1-32, default 4; `confidence` [0.5, 0.999], default 0.95; `method` `monte-carlo`/`latin-hypercube`/`sobol`; `antithetic`; `crn`; `inner` `slsqp`/`differential-evolution`; `adaptive`; `growth` 2-8, default 2; `max_samples` 8-1000000, default 8192 |
+| `orbitopt.risk` | `samples` 8-200000, default 256; `validation_samples` 8-200000, default 2048; `confidence` [0.5, 0.999], default 0.95; `report_alpha` [0.5, 0.999], default 0.95; `method` `monte-carlo`/`latin-hypercube`/`sobol`, default `sobol`; `antithetic`; `reformulation` `auto`/`exact`/`cvar`/`scenario`, default `auto` |
 
 `compatible` ranks the capable solvers from least to most general by
 `max_form`, constraint, equality and integer support, `is_global`, whether
@@ -265,7 +267,12 @@ reported point, in its declared sense. The registry unwraps the problem before
 any other solver sees it, so the deterministic solvers are untouched.
 [Uncertainty-aware IR](uncertainty.md) explains what a wrapper is and what
 `classify_uncertainty` demands; `orbitopt.saa` is the sampler that answers an
-expectation.
+expectation, and `orbitopt.risk` is its risk-sensitive sibling: a `cvar`-scored
+objective becomes a Rockafellar-Uryasev surrogate over the same kind of fixed
+sample, a `chance` constraint becomes an exact Gaussian cut where the residual
+is linear in normal axes and a convex inner bound (CVaR or scenario) where it
+is not, and what the result reports is the out-of-sample violation rate with a
+Clopper-Pearson interval, never the fitted bound.
 
 **Seeds.** The same problem, seed and budget give the identical result for
 every built-in solver. The deterministic ones ignore the seed.
