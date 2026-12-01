@@ -28,7 +28,7 @@ from .distributions import (Beta, CorrelatedGaussian, DISTRIBUTION_KINDS, Distri
                             LogNormal, Normal, TruncatedNormal, Uniform, distribution_from_dict)
 from .errors import UncertaintyError
 from .registry import REGISTRY_SCHEMA_VERSION, UncertaintyRegistry
-from .sampling import SAMPLING_METHODS, unit_cube
+from .sampling import SAMPLING_METHODS, UNIFORM_CLIP, unit_cube
 from .sets import (UNCERTAINTY_SET_KINDS, BoxSet, BudgetedSet, EllipsoidalSet, PolyhedralSet, UncertaintySet,
                    uncertainty_set_from_dict)
 from .variables import RandomVariable, random_variable_from_dict
@@ -36,5 +36,6 @@ from .variables import RandomVariable, random_variable_from_dict
 __all__ = ["Beta", "BoxSet", "BudgetedSet", "CorrelatedGaussian", "DISTRIBUTION_KINDS", "Distribution",
            "EllipsoidalSet", "Empirical", "GaussianCopula", "LogNormal", "Normal", "PolyhedralSet",
            "RandomVariable", "REGISTRY_SCHEMA_VERSION", "SAMPLING_METHODS", "TruncatedNormal", "UncertaintyError",
-           "UncertaintyRegistry", "UncertaintySet", "UNCERTAINTY_SET_KINDS", "Uniform", "distribution_from_dict",
+           "UncertaintyRegistry", "UncertaintySet", "UNCERTAINTY_SET_KINDS", "UNIFORM_CLIP", "Uniform",
+           "distribution_from_dict",
            "random_variable_from_dict", "uncertainty_set_from_dict", "unit_cube"]

@@ -154,13 +154,18 @@ class SolverCapability:
     imports; when it cannot be found, ``unavailable_reason`` says so.
     ``max_domain_size`` is set by a solver that walks the whole domain: it
     takes a problem only when every variable has finitely many values and
-    their product has at most this many points.
+    their product has at most this many points. ``requires_uncertainty`` is set
+    by a stochastic or robust solver that reads an uncertainty section: it takes
+    a problem only when that section declares at least one uncertain parameter,
+    which is what keeps it out of ``SolverRegistry.compatible`` for a
+    deterministic problem.
     """
 
     solver_id: str
     backend: str
     max_form: Form
     convergence: Convergence
+    requires_uncertainty: bool = False
     needs_gradients: bool = False
     supports_integers: bool = False
     supports_constraints: bool = False
@@ -199,9 +204,22 @@ class SolverCapability:
         return f"{self.solver_id} cannot take this {structure.problem_class.value} problem: " + "; ".join(reasons) \
             if reasons else None
 
+    def uncertainty_rejection(self, axes: int) -> str | None:
+        """Why this solver cannot take a problem with ``axes`` uncertain parameters; ``None`` when it can."""
+        if self.requires_uncertainty and axes < 1:
+            return (f"{self.solver_id} solves by sampling uncertain parameters, and this problem declares "
+                    f"none: give it an uncertainty section")
+        return None
+
 
 class Solver(Protocol):
-    """One solver behind the shared interface; see ``AdapterSolver`` for the contract every built-in keeps."""
+    """One solver behind the shared interface; see ``AdapterSolver`` for the contract every built-in keeps.
+
+    ``solve`` returns an ``OptimizationResult`` for a deterministic problem. A
+    solver that takes an ``UncertainProblem`` returns its own result instead,
+    which carries the same fields plus what its stochastic answer means: see
+    :class:`~orbitopt.optimization.solvers.saa.SaaResult`.
+    """
 
     @property
     def capability(self) -> SolverCapability: ...
@@ -486,6 +504,28 @@ def backend_missing(module: str) -> str | None:
     return None if found else f"backend module {module!r} is not installed"
 
 
+def require_valid_options(capability: SolverCapability, options: Mapping[str, Any],
+                          max_backend_iterations: int | None) -> None:
+    """Reject an option this solver does not take, a value outside its ``OptionSpec``, or a bad iteration cap.
+
+    The checks every ``solve`` runs before it touches the backend, shared by
+    ``AdapterSolver`` and a solver that drives its own backend.
+    """
+    unknown = sorted(set(options) - capability.options.keys())
+    if unknown:
+        raise ValueError(f"{capability.solver_id} takes options {sorted(capability.options)}, not {unknown}")
+    invalid = [f"{name} {why}" for name, value in sorted(options.items())
+               if (why := capability.options[name].errors(value)) is not None]
+    if invalid:
+        raise ValueError(f"{capability.solver_id}: " + "; ".join(invalid))
+    if max_backend_iterations is not None:
+        if not capability.iteration_cap:
+            raise ValueError(f"{capability.solver_id} has no backend iteration limit")
+        if isinstance(max_backend_iterations, bool) or not isinstance(max_backend_iterations, int) \
+                or max_backend_iterations < 1:
+            raise ValueError(f"max_backend_iterations must be a positive integer, not {max_backend_iterations!r}")
+
+
 class AdapterSolver:
     """Base of the built-in solvers: ``solve`` is the shared contract, ``_run`` drives one backend."""
 
@@ -515,19 +555,7 @@ class AdapterSolver:
         budget = problem.budget if budget is None else budget
         options = dict(options or {})
         capability = self.capability
-        unknown = sorted(set(options) - capability.options.keys())
-        if unknown:
-            raise ValueError(f"{capability.solver_id} takes options {sorted(capability.options)}, not {unknown}")
-        invalid = [f"{name} {why}" for name, value in sorted(options.items())
-                   if (why := capability.options[name].errors(value)) is not None]
-        if invalid:
-            raise ValueError(f"{capability.solver_id}: " + "; ".join(invalid))
-        if max_backend_iterations is not None:
-            if not capability.iteration_cap:
-                raise ValueError(f"{capability.solver_id} has no backend iteration limit")
-            if isinstance(max_backend_iterations, bool) or not isinstance(max_backend_iterations, int) \
-                    or max_backend_iterations < 1:
-                raise ValueError(f"max_backend_iterations must be a positive integer, not {max_backend_iterations!r}")
+        require_valid_options(capability, options, max_backend_iterations)
         space = Space.of(problem)
         start = space.start(x0)
         structure = classify(problem)
