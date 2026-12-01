@@ -1,8 +1,10 @@
 """E15-07 uncertainty quantification: propagation, the variance split, measured coverage, and Sobol on every E15-01 case.
 
 One `uq_study` per registered case: a direct Monte Carlo reference, a surrogate-accelerated propagation whose
-variance is split into input and model parts, intervals scored against the reference over repeated small samples,
-and a Sobol table from the model's own design repeated on the fitted metamodel. The Ishigami case is the one with
+variance is split into input and model parts and whose mean standard error uses the GP posterior covariance
+`(1'K1)/n^2` for the epistemic term (E15C-02, not the total divided by n), intervals scored against the
+reference over repeated small samples, and a Sobol table from the model's own design repeated on the fitted
+metamodel. The Ishigami case is the one with
 an independently known answer, so it gets the reference cross-check the acceptance asks for: a million-sample
 closed-form Monte Carlo against the analytic moments, and a 16k-point Saltelli design whose bootstrap intervals
 have to contain the closed-form indices. Every number is one the run measured; `--out` writes the studies as JSON
@@ -94,9 +96,13 @@ def run(cases: tuple[str, ...], n_design: int, n_direct: int, n_surrogate: int, 
         document["study_seconds"] = round(time.perf_counter() - began, 3)
         studies.append(document)
         split = document["surrogate_propagation"]["split"]
+        epistemic = (f", epistemic mean var {split['epistemic_mean_variance']:.4g} "
+                     f"[{split['posterior_covariance']['method']}]"
+                     if split.get("epistemic_mean_variance") is not None else "")
         print(f"{model_id}: direct mean {study.direct.mean:+.6g} ± {study.direct.standard_error:.2g}, surrogate "
               f"bias {study.surrogate.bias_in_reference_standard_errors:+.1f} ref-se, split "
-              f"{split['parameter_variance']:.4g}/{split['surrogate_variance']:.4g} (param/surrogate), coverage "
+              f"{split['parameter_variance']:.4g}/{split['surrogate_variance']:.4g} (param/surrogate)"
+              f"{epistemic}, coverage "
               f"{'/'.join(f'{c:.0%}' for c in study.coverage.direct_coverage)}, ranking "
               f"{', '.join(study.sensitivity_direct.ranking)} vs model "
               f"{', '.join(study.sensitivity_surrogate.ranking)} ({document['study_seconds']:.1f} s)", flush=True)
@@ -110,18 +116,23 @@ def _cell(value: float | None, digits: int = 4) -> str:
 def headline(studies: list[dict]) -> list[str]:
     """One row per case: the propagation, the split, the measured coverage, the two sensitivity rankings."""
     lines = [r"| case | output | direct mean | direct 95% CI | surrogate bias (ref-se) | parameter var | "
-             r"surrogate var | surrogate share | coverage 68% | coverage 95% | surro coverage 68%/95% | "
+             r"surrogate var | surrogate share | GP epist. var (mean) | coverage 68% | coverage 95% | "
+             r"surro coverage 68%/95% | "
              r"model ranking | metamodel ranking | Spearman | max ST gap |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for study in studies:
         direct, surrogate = study["direct"], study["surrogate_propagation"]
         split, coverage = surrogate["split"], study["coverage"]
         ranking, sensitivity = study["sensitivity"]["agreement"], study["sensitivity"]
+        posterior = split.get("posterior_covariance")
+        epistemic = ("—" if posterior is None else
+                     f"{split['epistemic_mean_variance']:.4g} [{posterior['method']}, "
+                     f"{posterior['correlation_amplification']:.1f}x]")
         lines.append(f"| `{study['model_id']}` | `{study['output']}` | {direct['mean']:.6g} | "
                      f"[{direct['mean_ci'][0]:.6g}, {direct['mean_ci'][1]:.6g}] | "
                      f"{_cell(surrogate.get('bias_in_reference_standard_errors'), 3)} | "
                      f"{split['parameter_variance']:.4g} | {split['surrogate_variance']:.4g} | "
-                     f"{split['surrogate_share']:.3f} | {coverage['direct']['coverage'][0]:.0%} | "
+                     f"{split['surrogate_share']:.3f} | {epistemic} | {coverage['direct']['coverage'][0]:.0%} | "
                      f"{coverage['direct']['coverage'][1]:.0%} | "
                      + (f"{coverage['surrogate']['coverage'][0]:.0%}/{coverage['surrogate']['coverage'][1]:.0%}"
                         if coverage["surrogate"] is not None else "—")
@@ -161,6 +172,11 @@ def report(studies: list[dict], reference: dict, reference_seconds: float, meta:
              f"{meta['n_direct']}, surrogate {meta['n_surrogate']}, Sobol {meta['sobol_n']}, coverage "
              f"{meta['coverage_replicates']} replicates x {meta['coverage_rows']} rows.", "", "## Every case"]
     lines += headline(studies)
+    lines += ["", "`GP epist. var (mean)` is the variance the GP posterior assigns to the propagated mean itself, "
+                  "`(1/n²)·1'K_post 1` — the epistemic errors at different evaluation nodes are correlated, so it "
+                  "shrinks far slower than the Monte Carlo term as `n` grows and never collapses to zero the way "
+                  "`total/n` does. The bracket gives how the quadratic form was summed (`exact-blocked` up to 16384 "
+                  "nodes, `subsampled-rows` above) and the amplification over the naive diagonal-over-n rule."]
     lines += reference_section(reference, reference_seconds)
     lines += ["", "Each study follows: the propagation with its variance split, the measured coverage, and the "
                   "two sensitivity tables with their bootstrap intervals.", ""]

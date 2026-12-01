@@ -82,6 +82,11 @@ class UnknownFeatureSetError(PhysicsFeatureError, LookupError):
     """No registered physics feature set covers this contract output."""
 
 
+class StatsError(ScienceError, ValueError):
+    """A grouped statistic is being asked for on data that cannot carry it: labels and differences of
+    different lengths, no groups, a replicate count below one."""
+
+
 class DesignError(ScienceError, ValueError):
     """An initial design cannot be built: an unknown sampler, an unbounded input, a bad point count.
 

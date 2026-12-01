@@ -54,15 +54,25 @@ from ..surrogates.base import Calibration, FittedSurrogate, Metrics, Prediction,
     regression_metrics
 from ..surrogates.design import DatasetSource, DesignWindow, SurrogateDataset, design_window, sample_design, \
     split_dataset
+from ..stats import grouped_paired_test
 from ..surrogates.study import default_models
 from .base import PhysicsFeatureSet, featurize, feature_set
 from .consistency import ConstraintCheck, PhysicalConstraint, check_constraints
 
-COMPARISON_SCHEMA_VERSION = "1.0"
-"""The ``schemaVersion`` of a physics-feature comparison document."""
+COMPARISON_SCHEMA_VERSION = "1.1"
+"""The ``schemaVersion`` of a physics-feature comparison document.
 
-COMPARISON_FORMAT = "orbitopt-physics-feature-study-1.0"
+1.1 adds the grouped statistics of E15C-06: ``fold_delta_grouped``,
+``pointwise_delta_grouped`` and ``unit_of_independence``, which test at the level
+of a paired run instead of pooling every fold and point as if independent.
+"""
+
+COMPARISON_FORMAT = "orbitopt-physics-feature-study-1.1"
 """The ``format`` tag of a physics-feature comparison document."""
+
+UNIT_OF_INDEPENDENCE = ("one paired run: one model, one seed, one shared master sample and fold assignment — "
+                        "the grouped tests count runs, the pooled Wilcoxon counts their folds and points")
+"""What a single observation of this study's headline test is, stated in the artifact itself (E15C-06)."""
 
 RAW_ARM = "raw"
 """Label of the arm fitted in the contract's own input coordinates."""
@@ -286,13 +296,21 @@ class FeatureStudy:
     def aggregate(self) -> dict:
         """The study's finding, collapsed over models and seeds.
 
-        ``fold_delta`` pools every per-fold RMSE difference across models and
-        seeds — the headline paired test — and ``constraint_violations`` counts
-        probes per arm, which is where the question "are unphysical predictions
-        detected" is answered.
+        ``fold_delta`` and ``pointwise_delta`` pool every per-fold and per-point
+        difference across models and seeds — kept, but descriptive only: the
+        pooled observations are not independent, folds share a sample and points
+        share a fit, so their Wilcoxon p-values are optimistic (E15C-06). The
+        headline tests are ``fold_delta_grouped`` and ``pointwise_delta_grouped``:
+        differences are aggregated inside a paired run first and tested over the
+        runs themselves, the exchangeable units, whose definition
+        ``unit_of_independence`` states in the artifact. ``constraint_violations``
+        counts probes per arm, which is where the question "are unphysical
+        predictions detected" is answered.
         """
         fold_deltas: list[float] = []
         point_deltas: list[float] = []
+        fold_groups: dict[str, list[float]] = {}
+        point_groups: dict[str, list[float]] = {}
         failures: list[str] = []
         improved = 0
         worsened = 0
@@ -305,19 +323,34 @@ class FeatureStudy:
                     if model.failure is not None:
                         failures.append(f"{model.label} (seed {run.seed}): {model.failure}")
                     continue
-                fold_deltas.extend(physics - raw for physics, raw in zip(model.physics.fold_rmse,
-                                                                        model.raw.fold_rmse))
-                point_deltas.extend(np.abs(model.physics.oof_error) - np.abs(model.raw.oof_error))
+                fold_delta = [physics - raw for physics, raw in zip(model.physics.fold_rmse, model.raw.fold_rmse)]
+                point_delta = [abs(physics) - abs(raw) for physics, raw in zip(model.physics.oof_error,
+                                                                               model.raw.oof_error)]
+                fold_deltas.extend(fold_delta)
+                point_deltas.extend(point_delta)
+                fold_groups.setdefault(f"{model.label}|{run.seed}", []).extend(fold_delta)
+                point_groups.setdefault(f"{model.label}|{run.seed}", []).extend(point_delta)
                 improved += int(model.cv_fold_delta is not None and model.cv_fold_delta.median < 0.0)
                 worsened += int(model.cv_fold_delta is not None and model.cv_fold_delta.median > 0.0)
                 for arm, result in ((RAW_ARM, model.raw), (PHYSICS_ARM, model.physics)):
                     probes[arm] += sum(check.probes for check in result.constraint_checks)
                     violations[arm] += result.violations
                     unexplained[arm] += result.unexplained_violations
+
+        def grouped(label: str, groups: dict[str, list[float]]) -> dict | None:
+            if len(groups) < 2:
+                return None
+            ordered = sorted(groups)
+            return grouped_paired_test(
+                label, [value for name in ordered for value in groups[name]],
+                [name for name in ordered for _ in groups[name]], UNIT_OF_INDEPENDENCE).to_dict()
+
         return {"models_compared": improved + worsened, "models_improved": improved, "models_worsened": worsened,
-                "fit_failures": failures,
+                "fit_failures": failures, "unit_of_independence": UNIT_OF_INDEPENDENCE,
                 "fold_delta": PairedSample.of("cross-validated RMSE per fold", fold_deltas).to_dict(),
                 "pointwise_delta": PairedSample.of("out-of-fold absolute error", point_deltas).to_dict(),
+                "fold_delta_grouped": grouped("cross-validated RMSE per fold", fold_groups),
+                "pointwise_delta_grouped": grouped("out-of-fold absolute error", point_groups),
                 "constraint_probes": probes, "constraint_violations": violations,
                 "unexplained_violations": unexplained}
 
@@ -365,13 +398,26 @@ class FeatureStudy:
                       f"is computed.", ""]
         if self.document.get("notes"):
             lines += [f"Notes on this set: {self.document['notes']}", ""]
-        lines += ["#### Accuracy, paired", "",
-                  f"Pooled over {fold_delta['n']} fold pairs: median difference (physics − raw) "
-                  f"{_number(fold_delta['median'])} {self.unit}, Wilcoxon p = {_number(fold_delta['p_value'])} → "
-                  f"{fold_delta['verdict']}. Pooled over {point_delta['n']} out-of-fold points: median absolute-error "
-                  f"difference {_number(point_delta['median'])} {self.unit}, p = {_number(point_delta['p_value'])} → "
-                  f"{point_delta['verdict']}. The physics arm won {fold_delta['wins']} of "
-                  f"{fold_delta['n']} fold pairs on RMSE.", ""]
+        grouped_fold = aggregate["fold_delta_grouped"]
+        grouped_point = aggregate["pointwise_delta_grouped"]
+        lines += ["#### Accuracy, paired", ""]
+        if grouped_fold is not None:
+            lines.append(f"Headline (E15C-06): over {grouped_fold['n_groups']} paired runs — the unit of "
+                         f"independence is {aggregate['unit_of_independence']} — the mean fold-RMSE difference "
+                         f"(physics − raw) is {_number(grouped_fold['mean'])} {self.unit} "
+                         f"[{_number(grouped_fold['ci_low'])}, {_number(grouped_fold['ci_high'])}] (bootstrap over "
+                         f"runs), sign-flip p = {_number(grouped_fold['p_value'])} → {grouped_fold['verdict']}. "
+                         f"Per-point version over the same runs: mean {_number(grouped_point['mean'])} {self.unit} "
+                         f"[{_number(grouped_point['ci_low'])}, {_number(grouped_point['ci_high'])}], "
+                         f"p = {_number(grouped_point['p_value'])} → {grouped_point['verdict']}.")
+        lines += ["", f"For continuity with E15-04: pooled over {fold_delta['n']} fold pairs the median difference "
+                      f"(physics − raw) is {_number(fold_delta['median'])} {self.unit}, Wilcoxon p = "
+                      f"{_number(fold_delta['p_value'])}; pooled over {point_delta['n']} out-of-fold points the "
+                      f"median absolute-error difference is {_number(point_delta['median'])} {self.unit}, p = "
+                      f"{_number(point_delta['p_value'])}. These pooled p-values treat every fold and point as "
+                      f"independent and are reported as descriptive only — the grouped test above is the one to "
+                      f"quote. The physics arm won {fold_delta['wins']} of {fold_delta['n']} fold pairs on RMSE.",
+                  ""]
         lines += [r"| model | seed | CV RMSE raw | CV RMSE physics | fold Δ | fold p | OOF \|err\| Δ | OOF p | test "
                   "RMSE raw | test RMSE physics | fit raw (s) | fit physics (s) |",
                   "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]

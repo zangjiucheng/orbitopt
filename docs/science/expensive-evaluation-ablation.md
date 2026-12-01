@@ -113,9 +113,18 @@ What the run *does* answer, per budget and with the numbers on the table:
   two features reconstruct the analytic `T_mid` to 6e-14, the featurized GP was
   worse at every budget (mean regret 2.1–2.5 K, −1.1 to −1.5 K vs plain `al`):
   absorbing the known physics left the surrogate blind to the discretisation
-  residual the optimiser actually needs. One featurized cell also crashed the
-  GP fit (`al-physics`, E = 15, seed 8) — recorded as `cell_error`, excluded
-  from the paired tests (n = 9), not hidden.
+  residual the optimiser actually needs. One featurized cell also refused its GP
+  fit (`al-physics`, E = 15, seed 8 — no restart reached a finite marginal
+  likelihood on 12 points). This run recorded it as `cell_error` and dropped it
+  from the paired tests (n = 9), not hidden; the recovery layer that failure
+  motivated now substitutes a regularized GP and finishes the cell, so a re-run
+  scores it instead of losing it.
+
+Every mean regret here is conditional on a cell reaching a recommendation, which
+is why the report prints the completion count beside it, and prints a penalized
+mean that charges each attempted-but-incomplete cell the worst regret seen at that
+budget: an arm cannot improve its standing by failing on its hardest seeds
+(E15C-04).
 
 The instruments — the frozen protocol JSON, the stall proposer, the shadow-run
 estimate, the E14C-08 v4 statistics table — are in
@@ -123,3 +132,76 @@ estimate, the E14C-08 v4 statistics table — are in
 the script resumes completed cells and rebuilds every figure from the same
 seeds, so the live `llm-al` group can be added the moment the cost ceiling is
 confirmed.
+
+## The expensive follow-up: `e15c.heat-2d-steady` (E15C-03)
+
+The regime E15-10 could not test — a top rung with real wall-clock cost — is now
+the suite `e15c.heat-2d-steady`: steady 2-D conduction, heterogeneous
+conductivity, conservative five-point FDM with a fresh sparse LU per evaluation
+on a 16 / 64 / 128 ladder, closed-form manufactured reference, and **billed
+wall-clock milliseconds** as the one currency every arm spends. Measured cost
+separation (billed ms per evaluation, `measure_ladder`): 2.5 / 34.9 / 208.1 —
+13.7x and 6.0x between adjacent rungs, 82x across the ladder, so budgets
+E in {20, 40, 80} are equal *total simulation cost* in the strict sense.
+
+The campaign (six seeds; harness `benchmarks/bench_e15c_03_expensive_suite.py`,
+artifact `benchmarks/results/e15c/e15c_03_expensive_suite.md`) answers the
+question with a measured negative under this ladder:
+
+- Under equal billed compute, neither `mf-bo` nor `llm-al` beats `pure-bo`; no
+  declared test rejects. `pure-bo` vs `fixed-doe` is 0.0156 raw (not after
+  Holm) at every budget, as expected from the E15-10 direction.
+- The reason is now visible in the cost breakdown the harness records: CoKriging
+  refits put `mf-bo` at 173–368 s of surrogate time per cell against 3–6 s of
+  billed simulation, so its wall-clock loss to `pure-bo` is −296 to −350 s
+  (all p_holm 1.000). The ladder *does* buy cheap evaluations (median 13.7 top
+  evals at E = 80 against `pure-bo`'s 75) — but at this dimensionality the GP
+  overhead swamps the saving, matching E15-10's "cheaper, not better" finding
+  and now explaining it in milliseconds.
+- `llm-al` ran shadowed exactly as here: the identical AL path, priced
+  pre-approval only (36 calls, worst case 0.028 USD), regret identical to `al`.
+
+The cost-ceiling rule from the section above is untouched: this suite makes the
+simulation side of the comparison honest, it does not license paying for LLM
+calls.
+
+## The acquisition follow-up (E15C-05)
+
+The two losses above were measured but not attributed: the E15-10 table says
+`al` and `al-physics` lose, not why. The follow-up ablation
+([acquisition ablation report](../benchmarks/e15c_05_acquisition_ablation.md))
+re-runs the frozen protocol with 16 arms that vary one factor at a time — the
+acquisition objective, the coordinate space the surrogate is fitted in, and the
+stop rule — over the same three budgets and ten seeds, and compares every arm to
+`pure-bo` with the same exact paired Wilcoxon, Holm adjustment and a 0.05 K
+equivalence margin. Four things come out of it.
+
+- **It is not prediction.** The physics GP is the *more* accurate model
+  (out-of-fold RMSE 0.004 K against 0.281 K raw, 95% coverage 1.000 against
+  0.917). What it is bad at is ranking candidates: median EIG separation over a
+  fresh pool collapses from 1.6e-5 K raw to 9.9e-14 K in physics coordinates, a
+  factor of 10^8, so the information term has nothing left to prefer.
+- **The stop rule is a separate leak.** Removing the two early-stop criteria and
+  keeping everything else fixed moves `al` from 1.214 K to 0.784 K mean regret
+  and `al-physics` from 2.514 K to 2.070 K at E = 30 — both still short of Pure
+  BO's 0.449 K, so over-confidence explains the *early* exit, not the whole gap.
+- **No physics-informed acquisition matches Pure BO at any budget.** The four
+  arms that do match it (`ei-raw`, `kg-raw`, `hyb-const`, `hyb-anneal`) are
+  raw-coordinate improvements over the same GP, and none of them beats it: their
+  best median paired difference is 0.000 K, never positive.
+- **The physics arms are numerically chaotic.** The same build on a second
+  machine rerouted 30 of 474 shared cells, 29 of them in physics-fitted arms
+  (largest gap 2.89 K) and none of the raw improvement arms moved at all. An arm
+  whose next point depends on the BLAS kernel is not a deterministic optimiser.
+
+The report also carries a coordinate-space diagnostic (one probe per budget and
+seed: out-of-fold error, calibration, EIG and EI spread, and how far each
+criterion's pick sits from the known optimum) and a reproduction control against
+the frozen E15-10 artifact: 119 shared cells, largest regret gap 0.0 K.
+
+```bash
+PYTHONPATH=src python benchmarks/bench_e15c_05_acquisition_ablation.py \
+    -o benchmarks/results/e15c/e15c_05_acquisition_ablation.json \
+    --markdown docs/benchmarks/e15c_05_acquisition_ablation.md --jobs 4 \
+    --cross-check benchmarks/results/e15c/e15c_05_acquisition_ablation_xhost.json
+```

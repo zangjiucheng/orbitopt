@@ -55,6 +55,8 @@ from .mf import (BoCampaign, BoStep, CoKriging, CoKrigingFit, FidelityReport, Mu
                  MultiFidelityStudy, MultiPrediction, acquisition_score, expected_improvement, measure_ladder,
                  multifidelity_study, run_bo, sample_ladder)
 from .poly import PolynomialFit, PolynomialLasso, PolynomialOLS, PolynomialRidge
+from .recovery import (RECOVERY_FALLBACK, RECOVERY_POLICIES, RECOVERY_RAISE, SurrogateFitEvent, describe_conditioning,
+                       fit_with_recovery, regularized_gp)
 from .study import ModelStudy, ReferenceComparison, SurrogateStudy, default_models, surrogate_study
 
 __all__ = ["CALIBRATION_LEVELS", "AutonomousCampaign", "BoCampaign", "BoStep", "Calibration", "CoKriging",
@@ -62,11 +64,14 @@ __all__ = ["CALIBRATION_LEVELS", "AutonomousCampaign", "BoCampaign", "BoStep", "
            "FoldResult", "FittedSurrogate",
            "GaussianProcess", "GaussianProcessFit", "Metrics", "ModelStudy", "MultiFidelityDataset",
            "MultiFidelityStudy", "MultiPrediction", "PolynomialFit", "PolynomialLasso", "PolynomialOLS",
-           "PolynomialRidge", "Prediction", "ReferenceComparison", "SelectionStudy", "SelectionStudyRow",
-           "SURROGATES", "StopDecision", "StopPolicy", "Surrogate", "SurrogateDataset",
-           "SurrogateStudy", "acquisition_score", "cross_validate", "default_models", "design_window",
-           "expected_improvement", "expected_information_gain", "list_surrogates", "measure_ladder",
-           "multifidelity_study", "regression_metrics",
+           "PolynomialRidge", "Prediction", "RECOVERY_FALLBACK", "RECOVERY_POLICIES", "RECOVERY_RAISE",
+           "ReferenceComparison", "SelectionStudy", "SelectionStudyRow",
+           "SURROGATES", "StopDecision", "StopPolicy", "Surrogate", "SurrogateDataset", "SurrogateFitEvent",
+           "SurrogateStudy", "acquisition_score", "cross_validate", "default_models", "describe_conditioning",
+           "design_window",
+           "expected_improvement", "expected_information_gain", "fit_with_recovery", "list_surrogates",
+           "measure_ladder",
+           "multifidelity_study", "regression_metrics", "regularized_gp",
            "register_surrogate", "run_autonomous", "run_bo", "sample_design", "sample_ladder", "split_dataset",
            "surrogate",
            "surrogate_study"]
