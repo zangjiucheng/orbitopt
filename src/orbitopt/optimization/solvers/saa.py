@@ -72,7 +72,16 @@ from ..uncertainty import (Operator, UncertainProblem, UncertaintyCapability, Un
 from .base import (BudgetExhausted, OptionSpec, Point, SolverCapability, Space, band_fraction, backend_missing,
                    require_valid_options, require_valid)
 from .scipy_solvers import DEFAULT_SLSQP_FTOL
-from .stochastic import EvaluationCounter, UncertaintySampler, operators_by_name, reads_uncertainty, spread
+from .stochastic import (EvaluationCounter, UncertaintySampler, operators_by_name, reads_uncertainty, spread,
+                         with_values)
+
+# Re-exported under their original private names for sibling E16 solvers (DRO, robust surrogate).
+_Counter = EvaluationCounter
+_Sampler = UncertaintySampler
+_with_values = with_values
+_operators_by_name = operators_by_name
+_reads_uncertainty = reads_uncertainty
+_spread = spread
 
 DEFAULT_SAMPLES = 64
 DEFAULT_VALIDATION_SAMPLES = 256
