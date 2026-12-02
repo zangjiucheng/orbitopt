@@ -41,8 +41,14 @@ third-party candidate is audited on the same terms.
 
 The report status is the worst verdict over the checks that ran
 (`not_assessed` when none did), and each verdict belongs to a different kind
-of guarantee. Do not read a `qualified` report as a proof: it is a
-finite-sample statement at the confidence the run asked for. The verdict is
+of guarantee. Do not read a `qualified` report as a proof: each check is a
+statement at the confidence the run asked for (exact for Clopper-Pearson and
+Hoeffding, asymptotic for Student-t and bootstrap intervals), made on its own.
+No multiplicity correction runs across checks, so a report with `k` decisive
+statistical checks holds jointly only at `1 - k * (1 - confidence)` by the
+union bound; the Bonferroni joint-feasibility certificate is the one joint
+statement. A `coverage:` check only names the routine an operator has: it can
+refuse an operator but never counts as evidence for a pass. The verdict is
 chosen fail-closed: refutation outranks everything, nothing decisive is
 `not_assessed` rather than acquittal, and an open contract gap or an
 unclaimed statistic caps the verdict at `inconclusive`.
@@ -131,7 +137,8 @@ reader can re-derive all of it:
   `value_at_risk` is tested against a bootstrap interval of that quantile.
 * a `dro_expectation` item is attacked with laws the verifier constructs
   *inside* the declared ambiguity set — the mean box is probed at its
-  boundary with a Bonferroni-tightened t-interval, a Wasserstein or
+  boundary with a Bonferroni-tightened t-interval (Monte Carlo audits only:
+  a QMC or LHS batch builds no mean-shift law), a Wasserstein or
   total-variation ball is evaluated exactly on its reference atom grid
   (plus the closed-form TV move), and a first-moment set confined to a
   declared `interval` support is probed by the two-point law on the ends of
@@ -167,8 +174,9 @@ writes with `allow_nan=False` (so a `NaN` or `Infinity` that ever slipped
 through raises instead of corrupting the file) and returns
 `file_digest(path)`. `read_verification_artifact` dispatches on the
 document's `schemaVersion`: `1.1` documents are re-validated against the
-schema and the contract assertions, and `1.0` artifacts — the E16-10
-campaign as committed — are validated against
+schema and the contract assertions, and `1.0` artifacts written before the
+contract landed (`tests/fixtures/statistical-verification-1.0-legacy.json`
+keeps one) are validated against
 `statistical-verification-1.0.json` and read without the retrofitted
 contract fields. Both refuse `NaN`/`Infinity` tokens at parse time. The
 digests pair with what they cover: `problem_digest` names the deterministic
@@ -183,7 +191,10 @@ finite; unmeasured values are `null`.
 | `n_samples` | 512 | scored Monte Carlo / QMC scenarios |
 | `seed` | 20261201 | stream-independent cube seed; same options and problem give a byte-identical report apart from `sampling.wall_time_s` |
 | `confidence` | 0.95 | one-sided level for chance certificates, two-sided level for reference intervals |
-| `method` | `auto` | `auto` \| `sobol` \| `iid` |
+| `method` | `monte-carlo` | `monte-carlo` (provenance `IID`) \| `sobol` \| `latin-hypercube`; only `IID` earns i.i.d. intervals |
+| `scramble` | `True` | Sobol only: `True` is randomized QMC, `False` the deterministic sequence |
+| `rqmc_replicates` | 0 | scrambled Sobol replicates (0 or at least 2) for the randomized-QMC expectation interval |
+| `value_range` | `None` | declared almost-sure bound on the objective, which enables the Hoeffding interval |
 | `bootstrap_replicates` | 2000 | CVaR interval resamples |
 | `cvar_alpha` | `None` | force a CVaR certificate at this tail level |
 | `adversarial_samples` | 32 | set centres probed per adversarial objective |

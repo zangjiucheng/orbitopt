@@ -537,7 +537,7 @@ def _closure_section() -> list[str]:
             "sampling-provenance contract, the DRO continuous-support boundary and the calibration fixes. "
             "Measured effects and all 34 paired tests carry the same verdicts as the pre-closure run "
             "(headline family: 15 of 18 significant). What changed is the certificate layer:", "",
-            "- `allocation-dro`: all 20 audits of both arms in both regimes moved `qualified` -> `inconclusive`. "
+            "- `allocation-dro`: all 40 audits (10 seeds, both arms, both regimes) moved `qualified` -> `inconclusive`. "
             "The verifier scores the empirical statistics of `dro_expectation` but does not independently bound "
             "that contract, so under the fail-closed contract the pass is inadmissible "
             "(`operator_not_gradeable` gap, tier `UNVERIFIED`); the pre-closure `qualified` verdicts were "
