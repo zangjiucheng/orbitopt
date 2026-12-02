@@ -61,7 +61,9 @@
         "expected_objective": { "type": ["number", "null"] },
         "in_sample_objective": { "type": ["number", "null"] },
         "cvar": { "type": ["number", "null"] },
+        "value_at_risk": { "type": ["number", "null"] },
         "worst_case": { "type": "object" },
+        "dro": { "type": "object" },
         "violation_probability": { "type": "object" },
         "analytical": { "type": "object" }
       }

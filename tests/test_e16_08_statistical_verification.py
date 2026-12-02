@@ -34,6 +34,7 @@ from orbitopt.optimization import (  # noqa: E402
     verify_solution,
 )
 from orbitopt.optimization.uncertainty import (  # noqa: E402
+    AmbiguitySet,
     Distribution,
     Operator,
     UncertainParameter,
@@ -426,3 +427,250 @@ class TestDeterminism:
         second = verify_solution(loss_wrapper(), candidate(3.0),
                                  options=StatisticalOptions(n_samples=512, seed=777))
         assert first.sampling["cube_digest"] != second.sampling["cube_digest"]
+
+
+MOMENT_SET = AmbiguitySet("m", "moment", ("d",), mean=(3.0,), mean_radius=0.5)
+TIGHT_SET = AmbiguitySet("m", "moment", ("d",), mean=(3.0,), mean_radius=1.0)
+EMP3 = Distribution("empirical", samples=(2.0, 3.0, 4.0))
+BALL_SET = AmbiguitySet("b", "wasserstein", ("d",), reference=(EMP3,), radius=0.3)
+TV_SET = AmbiguitySet("b", "total-variation", ("d",), reference=(EMP3,), radius=0.2)
+
+
+def covered_wrapper(objective=(), constraints=(), constraint_operators=(), ambiguity=()):
+    """The quadratic-loss wrapper driven by explicit operator and ambiguity-set declarations."""
+    problem = loss_problem(constraints)
+    wrapper = UncertainProblem(
+        problem, UncertaintyModel(parameters=(UncertainParameter("d", NORMAL),),
+                                  ambiguity_sets=tuple(ambiguity),
+                                  objective_operators=tuple(objective),
+                                  constraint_operators=tuple(constraint_operators)))
+    assert validate_uncertain_problem(wrapper) == []
+    return wrapper
+
+
+class TestRiskOperatorCoverage:
+    """Every operator the E16 IR allows has an explicit independent routine, and the absence of one fails loud.
+
+    Each declared item earns a ``coverage:`` check naming the routine that
+    audits it; deleting a routine from the verifier's table must turn the
+    audit red with an ``operator_unverified`` finding, never a quiet nominal
+    substitution.
+    """
+
+    def test_expectation_and_chance_are_both_named_covered(self):
+        report = verify_solution(
+            covered_wrapper(objective=(Operator("cost", "expectation"),),
+                            constraints=(Constraint("buffer", "d - x", ">=", 0.0, unit="t"),),
+                            constraint_operators=(Operator("buffer", "chance", epsilon=0.02),)),
+            candidate(-20.0), options=QUICK)
+        assert check(report, "coverage:objective/cost")["status"] == "ok"
+        assert check(report, "coverage:constraint/buffer")["status"] == "ok"
+        assert report.status == "qualified"
+        assert not [f for f in report.findings if f["code"] == "operator_unverified"]
+
+    def test_identity_objective_is_covered_by_the_nominal_evaluation(self):
+        problem = OptimizationProblem(
+            id="e16-08-identity", title="nominal cost, uncertain buffer",
+            variables=(Variable("x", lower=-20.0, upper=40.0, unit="t"),),
+            parameters=(Parameter("d", 1.0, "t", ""),),
+            objectives=(Objective("cost", "x**2", unit="t**2"),),
+            constraints=(Constraint("buffer", "d - x", ">=", 0.0, unit="t"),))
+        wrapper = UncertainProblem(problem, UncertaintyModel(
+            parameters=(UncertainParameter("d", NORMAL),),
+            objective_operators=(Operator("cost", "identity"),),
+            constraint_operators=(Operator("buffer", "chance", epsilon=0.02),)))
+        assert validate_uncertain_problem(wrapper) == []
+        report = verify_solution(wrapper, candidate(-20.0), options=QUICK)
+        assert check(report, "coverage:objective/cost")["status"] == "ok"
+        assert report.status == "qualified"
+
+    def test_worst_case_items_are_named_covered(self):
+        up = robust_box()
+        report = verify_solution(up, robust_result(up), options=QUICK)
+        assert check(report, "coverage:objective/cost")["status"] == "ok"
+        assert check(report, "coverage:constraint/cap")["status"] == "ok"
+
+    def test_gate_rejects_a_solution_whose_operator_lost_its_handler(self, monkeypatch):
+        from orbitopt.optimization import statistical_verification
+
+        monkeypatch.delitem(statistical_verification._INDEPENDENT_ROUTINES, "cvar")
+        report = verify_solution(
+            covered_wrapper(objective=(Operator("cost", "cvar", alpha=0.9),)),
+            candidate(3.0, cvar=11.0), options=QUICK)
+        assert report.status == "rejected"
+        assert check(report, "coverage:objective/cost")["status"] == "rejected"
+        assert any(f["code"] == "operator_unverified" for f in report.findings)
+
+    def test_gate_recovers_when_the_handler_is_present_again(self):
+        report = verify_solution(
+            covered_wrapper(objective=(Operator("cost", "cvar", alpha=0.9),)),
+            candidate(3.0), options=QUICK)
+        assert check(report, "coverage:objective/cost")["status"] == "ok"
+
+
+class TestMeanVarianceAudit:
+    """A mean-variance run is audited on its own statistic, and a claim below the plain mean is a lie."""
+
+    MV = covered_wrapper(objective=(Operator("cost", "mean_variance", risk_aversion=0.1),))
+
+    def test_honest_mean_variance_claim_qualifies_with_a_bootstrap_interval(self):
+        report = verify_solution(self.MV, candidate(3.0, expected_objective=4.0, in_sample_objective=7.2),
+                                 options=QUICK)
+        assert report.status == "qualified"
+        assert check(report, "mean_variance:objective")["status"] == "ok"
+        lo, hi = report.certificates["mean_variance"]["bootstrap_interval"]
+        assert lo < 7.2 < hi, "truth MV = 4 + 0.1 * 32 = 7.2 must sit inside the 95% interval"
+
+    def test_mean_variance_claim_below_the_plain_expectation_is_rejected(self):
+        report = verify_solution(self.MV, candidate(3.0, expected_objective=4.0, in_sample_objective=1.0),
+                                 options=QUICK)
+        assert report.status == "rejected"
+        assert check(report, "claim:in_sample_objective")["status"] == "rejected"
+
+    def test_plain_expectation_objective_keeps_optimism_a_finding_not_a_verdict(self):
+        report = verify_solution(loss_wrapper(), candidate(3.0, expected_objective=4.0,
+                                                           in_sample_objective=0.5), options=QUICK)
+        assert report.status == "qualified"
+        assert check(report, "claim:in_sample_objective")["status"] == "ok"
+
+
+class TestCvarAndVarAudit:
+    """CVaR on a constraint and VaR as a claim get their own independent numbers."""
+
+    BUFFER = covered_wrapper(objective=(Operator("cost", "expectation"),),
+                             constraints=(Constraint("buffer", "d - x", ">=", 0.0, unit="t"),),
+                             constraint_operators=(Operator("buffer", "cvar", alpha=0.9),))
+
+    def test_cvar_constraint_holds_when_the_margin_tail_stays_negative(self):
+        report = verify_solution(self.BUFFER, candidate(-20.0), options=QUICK)
+        assert check(report, "cvar:constraint:buffer")["status"] == "ok"
+        assert report.status == "qualified"
+
+    def test_cvar_constraint_rejects_a_margin_tail_above_one_allowance(self):
+        report = verify_solution(self.BUFFER, candidate(2.9), options=QUICK)
+        assert check(report, "cvar:constraint:buffer")["status"] == "rejected"
+        assert report.status == "rejected"
+
+    def test_value_at_risk_claim_is_tested_against_its_bootstrap_interval(self):
+        up = covered_wrapper(objective=(Operator("cost", "cvar", alpha=0.9),))
+        free = verify_solution(up, candidate(3.0), options=QUICK)
+        truth = free.certificates["cvar"]["value_at_risk"]
+        honest = verify_solution(up, candidate(3.0, value_at_risk=truth), options=QUICK)
+        assert check(honest, "claim:value_at_risk")["status"] == "ok"
+        liar = verify_solution(up, candidate(3.0, value_at_risk=50.0), options=QUICK)
+        assert check(liar, "claim:value_at_risk")["status"] == "rejected"
+        assert liar.status == "rejected"
+
+    def test_value_at_risk_claim_without_a_certificate_is_not_run(self):
+        report = verify_solution(loss_wrapper(), candidate(3.0, value_at_risk=5.0), options=QUICK)
+        assert check(report, "claim:value_at_risk")["status"] == "not_run"
+
+
+class TestDistributionallyRobustAudit:
+    """The DRO audit attacks the claim with laws it constructs inside the declared set, never the nominal."""
+
+    def test_moment_claim_above_the_constructed_bound_qualifies(self):
+        up = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="m"),),
+                             ambiguity=(MOMENT_SET,))
+        report = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
+        assert report.status == "qualified"
+        certificate = report.certificates["dro:objective/cost"]
+        assert certificate["laws_constructed"] >= 3
+        assert 3.0 < certificate["lower_bound"] < 5.0, "every constructed law must bound the truth 4+0 from below"
+
+    def test_moment_claim_below_a_constructed_member_law_is_falsified(self):
+        up = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="m"),),
+                             ambiguity=(MOMENT_SET,))
+        report = verify_solution(up, candidate(3.0, dro={"objective/cost": 3.0}), options=QUICK)
+        assert report.status == "falsified"
+        assert check(report, "dro:objective/cost")["status"] == "falsified"
+        assert any(t.source == "adversarial" and "d" in t.xi for t in report.traces)
+
+    def test_moment_constraint_falsified_when_a_set_member_violates_in_expectation(self):
+        up = covered_wrapper(objective=(Operator("cost", "expectation"),),
+                             constraints=(Constraint("buffer", "d - x", ">=", 0.0, unit="t"),),
+                             constraint_operators=(Operator("buffer", "dro_expectation", ambiguity="m"),),
+                             ambiguity=(TIGHT_SET,))
+        report = verify_solution(up, candidate(4.0), options=QUICK)
+        assert check(report, "dro:constraint/buffer")["status"] == "falsified"
+        assert report.status == "falsified"
+        safe = verify_solution(up, candidate(-20.0), options=QUICK)
+        assert check(safe, "dro:constraint/buffer")["status"] == "ok"
+        assert safe.status == "qualified"
+
+    def test_wasserstein_ball_is_audited_exactly_on_the_reference_grid(self):
+        up = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="b"),),
+                             ambiguity=(BALL_SET,))
+        honest = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
+        certificate = honest.certificates["dro:objective/cost"]
+        assert honest.status == "qualified"
+        assert certificate["laws_constructed"] == 3, "reference law plus one transport per direction"
+        assert certificate["lower_bound"] == pytest.approx(0.7566666666666, abs=1e-9), \
+            "the E of (3 - d)^2 at atoms {1.7, 2.7, 3.7} is (1.69 + 0.09 + 0.49) / 3"
+        liar = verify_solution(up, candidate(3.0, dro={"objective/cost": 0.7}), options=QUICK)
+        assert liar.status == "falsified"
+
+    def test_total_variation_ball_uses_the_closed_form_worst_move(self):
+        up = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="b"),),
+                             ambiguity=(TV_SET,))
+        honest = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
+        certificate = honest.certificates["dro:objective/cost"]
+        assert honest.status == "qualified"
+        assert certificate["worst_law"] == "total-variation move to the best atom"
+        assert certificate["lower_bound"] == pytest.approx(2.0 / 3.0 + 0.2 * 1.0, abs=1e-9), \
+            "E_ref 2/3 plus the TV budget times the value range 1 - 0"
+        liar = verify_solution(up, candidate(3.0, dro={"objective/cost": 0.5}), options=QUICK)
+        assert liar.status == "falsified"
+
+    def test_moment_set_too_tight_to_place_a_law_is_reported_not_run(self):
+        up = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="m"),),
+                             ambiguity=(AmbiguitySet("m", "moment", ("d",), mean=(3.0,), mean_radius=1e-9),))
+        report = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
+        entry = check(report, "dro:objective/cost")
+        assert entry["status"] == "not_run"
+        assert report.status == "not_assessed" or entry["status"] == "not_run"
+
+    def test_dro_report_with_claims_stays_schema_valid(self, tmp_path):
+        up = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="m"),),
+                             ambiguity=(MOMENT_SET,))
+        report = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
+        report.write_artifact(tmp_path / "audit.json")
+        document = read_verification_artifact(tmp_path / "audit.json")
+        assert document["status"] == "qualified"
+        assert document["claims_recorded"]["dro"] == {"objective/cost": 5.0}
+
+
+class TestDroSolverResultAudit:
+    """A real DRO run is audited on its own evidence: item worst values feed ``dro`` claims, never ``worst_case``."""
+
+    DRO_UP = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="m"),),
+                             ambiguity=(AmbiguitySet("m", "moment", ("d",), mean=(3.0,), mean_radius=0.2),))
+
+    def _honest(self):
+        from orbitopt.optimization.dro import solve_dro
+
+        result = solve_dro(self.DRO_UP, seed=11, options={"validation_samples": 16384})
+        assert result.termination.value == "converged" and result.x
+        return result
+
+    def test_solver_evidence_items_arrive_as_dro_claims(self):
+        claims = candidate_from_result(self._honest(), self.DRO_UP).claims
+        assert set(claims.dro) == {"objective/cost"}
+        assert not claims.worst_case, "a bound over an ambiguity set is not a worst-case-over-a-set claim"
+        assert 12.0 < claims.dro["objective/cost"] < 16.0, ("a mean-only ball lets the LP lean on the far tail: "
+                                                            "sup E (3 - d)^2 is far above 4, and 13.88 is the "
+                                                            "solver's certified worst over the normal's atoms")
+
+    def test_honest_solver_result_qualifies(self):
+        report = verify_solution(self.DRO_UP, self._honest(), options=QUICK)
+        assert report.status == "qualified"
+        assert check(report, "dro:objective/cost")["status"] == "ok"
+
+    def test_dropped_dro_claim_falsifies_the_solver_result(self):
+        import dataclasses
+
+        candidate = candidate_from_result(self._honest(), self.DRO_UP)
+        liar = dataclasses.replace(candidate,
+                                   claims=dataclasses.replace(candidate.claims, dro={"objective/cost": 3.0}))
+        report = verify_solution(self.DRO_UP, liar, options=QUICK)
+        assert report.status == "falsified"
