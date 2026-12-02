@@ -47,7 +47,7 @@ model error has accumulated longest.
 
 `orbitopt.rendezvous.gnc_campaign.calibrate_q_accel` propagates an ensemble of
 TRAIN-arm draws on the truth plant across the open-loop drift leg (from each
-draw's own gate crossing to mid-course, window [825, 2270] s on the common
+draw's own gate crossing to mid-course, window [565, 2270] s on the common
 grid), forms each draw's velocity residual (truth minus CW prediction from the
 anchored nominal), and fits the **ensemble second moment** growth through the
 origin: for a white random walk `E[Δv_i(t)²] = q_i·(t−t_anchor)`, so the slope
@@ -83,6 +83,20 @@ check passes 24/24 at calibrated q — the fix is in the time update only).
 Train-ensemble breadth: baseline fails 22/22 (mean 13.9), qualified passes
 22/22 (mean 0.79) — the failure was systemic, not holdout-specific.
 
+**What the pass does not show: per-axis consistency.** The 6-dof NEES passes
+because two opposite errors cancel. Read per axis
+(`stats.mean_squared_error_over_variance_per_axis` in every `per_sample` row),
+the qualified covariance is still too small on position and far too large on
+velocity. Over all 46 qualified flights (24 reference, 22 ensemble), the
+position-axis error²/variance averages 1.42 / 1.30 / 1.60 (max 2.93), and it
+exceeds 1 on at least one position axis in every flight. The velocity axes sit
+at about 0.09, an over-dispersion of roughly 11×. A single white-acceleration
+`q` cannot fit both. Raising it enough to cover the position error
+over-covers velocity. So this run qualifies the estimate stream against the
+6-dof NEES verdict and 3σ coverage. It does not show that the position
+covariance is consistent, and the position under-dispersion that E13-07 found
+is reduced (from about 20× to about 1.4×), not removed.
+
 **Independent dynamics.** Each qualified run is re-flown with scipy dop853 at
 verification tolerances from the recorded truth initial state plus the
 executed control events, under the same declared force model — a propagator
@@ -105,6 +119,18 @@ with the upper-tail violation-fraction test the verdict itself runs (≤5%,
 passes), while the band rate is recorded in the artifact. The mean-band
 ([0.3, 3.0]) — the E13-02 clustered-average analogue of the χ² check — is the
 distributional gate and passes. See `amendment` in the JSON.
+
+**Correction (acceptance review).** The amendment's stated reason does not
+match the artifact. The rows below the band are not over-dispersed in two of
+three axes. They are over-dispersed on the three velocity axes (about 0.09)
+and under-dispersed on the three position axes (1.3–1.6 mean, up to 2.9),
+per the per-axis ratios above. The declared band floor (0.70) failed at 0.559
+through the band's lower bound, which the velocity over-dispersion drives. At
+the same time the position axes are under-dispersed, which a 6-dof statistic
+cannot show and which no gate in this run tests. The amendment, and the `amendment` field
+(added to the JSON by hand after the run, not written by the bench), are kept
+as the record of what was decided. This paragraph is the reading the data
+supports.
 
 ## Evidence preservation
 

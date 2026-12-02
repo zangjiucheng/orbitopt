@@ -140,7 +140,7 @@ def test_evidence_qualified_arm_passes_with_explicit_bounds(doc):
     assert qual["n"] == 24 and qual["est_pass"] == 24 and qual["obs_pass"] == 24
     assert 0.3 <= qual["mean_nees_per_dof_mean"] <= 3.0
     assert qual["coverage_3sigma_worst_axis_min"] >= 0.90
-    assert qual["chi2_band_rate_min"] >= 0.40   # recorded, not gated: over-dispersion
+    assert qual["chi2_band_rate_min"] >= 0.40   # recorded, not gated: velocity over-, position under-dispersed
     for r in doc["per_sample"]:
         if r["seed_base"] == 20000000 and r["q_m2_s3"] > 1e-6:
             assert r["est_violations"] / r["est_scored"] <= 0.05
