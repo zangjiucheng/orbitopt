@@ -321,6 +321,16 @@
               "chance_upper"
             ]
           },
+          "seeds_run": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Seeds the campaign attempted for this problem; optional, added when paired drops are accounted (E16C-02)."
+          },
+          "seeds_included": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Seeds that scored the metric on both arms and entered the pair; seeds_run minus this is the drop the test silently suffered before."
+          },
           "n_groups": {
             "type": "integer",
             "minimum": 2
@@ -553,6 +563,25 @@
                   "inconclusive",
                   "not_assessed"
                 ]
+              },
+              "certificate_tier": {
+                "enum": [
+                  "ANALYTICAL_DUAL",
+                  "STATISTICAL_BOUND",
+                  "EMPIRICAL_CHECK",
+                  "FALSIFIED",
+                  "UNVERIFIED"
+                ],
+                "description": "Certificate tier from the audit artifact; optional so pre-E16C-02 campaigns stay valid."
+              },
+              "contract_status": {
+                "enum": [
+                  "satisfied",
+                  "incomplete",
+                  "refuted",
+                  "not_assessed"
+                ],
+                "description": "Fail-closed contract status from the audit artifact; optional so pre-E16C-02 campaigns stay valid."
               },
               "objective": {
                 "type": [

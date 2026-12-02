@@ -119,6 +119,17 @@ against the same specs and loosens only the options marked `tolerance`.
 | `orbitopt.dro` | `atoms_per_axis` 2-2000, default 16; `max_atoms` 4-20000, default 256; `ground_metric` `l1`/`l2`/`linf`, default `l2`; `validation_samples` 8-200000, default 256; `confidence` [0.5, 0.999], default 0.95 |
 | `orbitopt.robust-surrogate` | `n_initial` 0-4096, default 0 (auto); `pool_size` 0-1000000, default 0 (auto); `xi_samples` 8-2048, default 32; `adversarial_samples` 8-4096, default 64; `validation_samples` 32-4096, default 128; `confidence` [0.5, 0.999], default 0.95; `beta` [0, 50], default 2.0; `kernel` `rbf`/`matern32`; `restarts` 1-20, default 3; `recovery_policy` `regularized-gp`/`raise`; `max_evaluations_if_unbounded` 8-1000000, default 200 |
 
+Three `orbitopt.dro` arguments are certification inputs instead of options:
+`solve_dro(up, lipschitz={"cost": 12.0})` declares a Lipschitz constant of an
+attacked item along its uncertainty axis, which is what buys a bound over the
+continuum between grid atoms, `convex=("cost",)` declares the item convex along
+that axis, the premise of the exact moment chord bound that atom values alone
+cannot establish, and `require_continuous_support=True` refuses the
+run unless every attacked item's certificate is exact over that continuum. What
+a result's number is certified over is its `scope`, and the verifier re-derives
+the claim: see [the DRO section of the uncertainty
+guide](uncertainty.md#what-the-answer-is-certified-over).
+
 `compatible` ranks the capable solvers from least to most general by
 `max_form`, constraint, equality and integer support, `is_global`, whether
 the solver walks the whole domain (it comes last), then `solver_id`. The order does not depend on the order of registration. A
@@ -278,8 +289,8 @@ expectation, and `orbitopt.risk` is its risk-sensitive sibling: a `cvar`-scored
 objective becomes a Rockafellar-Uryasev surrogate over the same kind of fixed
 sample, a `chance` constraint becomes an exact Gaussian cut where the residual
 is linear in normal axes and a convex inner bound (CVaR or scenario) where it
-is not, and what the result reports is the out-of-sample violation rate with a
-Clopper-Pearson interval, never the fitted bound.
+is not, and what the result reports is the out-of-sample violation rate with
+exact one-sided Clopper-Pearson endpoints, never the fitted bound.
 
 **Seeds.** The same problem, seed and budget give the identical result for
 every built-in solver. The deterministic ones ignore the seed.

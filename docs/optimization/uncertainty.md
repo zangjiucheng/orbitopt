@@ -325,6 +325,66 @@ refuses KL, whose ball around a continuous truth contains no finite sample.
 radius on half the reference rows and scores the point on the other half, and
 `best_radius` picks the smallest out-of-sample mean, or CVaR at `tail_level`
 with `criterion="tail"`.
+
+### What the answer is certified over
+
+Every grid value above is a supremum over atoms, and only one of the four tags
+below says anything about the laws in between. Each `DROSolution` carries
+`scope`, `model_certified` and `continuous_support_certified`, and the
+certificate's `items[name]` repeats the tag with the assumptions it rests on
+(`support`, `support_bounded`, `support_carried`, `grid_cover`, `lipschitz`,
+`lipschitz_measured`, `lipschitz_verified`, `convex_on_grid`, `convex_declared`,
+`continuum_bound`, `continuum_slack`); an `interval` `support` on an ambiguity set is the model's
+support, so it clips the grid rather than meeting the law halfway. A result with
+several items reports the weakest tag, because that is the guarantee the whole
+answer has.
+
+| `DroScope` | what the reported number is |
+|---|---|
+| `moment_bound_exact` | the exact supremum over every law the set admits, continuum included: a single-axis first-moment set confined to a declared support whose ends the grid carries, whose attacked function the caller declared convex along that axis (`convex=`) and the atom values do not refute, and whose value equals the closed-form chord `((b - m) f(a) + (m - a) f(b)) / (b - a)` within 1e-6 |
+| `empirical_ambiguity_exact` | exact over the attacked grid: every attacked law is empirical, kept whole (a reference `max_atoms` had to thin is a different law and earns no exact tag) and the grid reaches the ends of its support; nothing is claimed off the atoms, where a ball's radius or a declared interval support still admits mass, so the number is a lower bound on the declared set's supremum |
+| `continuous_support_approximate` | a discretisation of a continuous law: the number is the grid's, and `continuum_bound` bounds the continuum's by at least `value + factor * L * grid_cover` (the chord, when one is computable, is taken instead if it is larger), with `continuum_slack` the gap stated; `factor` is 1 for a Wasserstein ball, 2 for a first-moment set, `1 + 2 * radius` for total variation |
+| `continuous_support_unverified` | no claim: the support is unbounded, a declared support reaches past the atoms, no Lipschitz constant was declared or the measured grid slope refutes the one that was, or the family has no continuum bound (a second-moment set) |
+
+`L` is declared per item, because it is a property of the attacked function and
+its units, not something the solver may assume:
+`solve_dro(up, lipschitz={"cost": 12.0})`. The constant is tested, not proven:
+the largest slope over consecutive grid values on each axis is measured, and a
+declared `L` below it refutes the declaration and fails closed to
+`continuous_support_unverified`; a constant the grid does not refute is still
+the caller's assumption between the atoms (`lipschitz_verified` means "not
+refuted on the grid"). `require_continuous_support=True` refuses the
+run (a `Termination.ERROR` result naming each item's gap) unless every attacked
+item is `moment_bound_exact`.
+
+Convexity is declared the same way, `solve_dro(up, convex=("cost",))`, because
+the chord is the supremum only for a function convex on the whole support, and
+values at the atoms cannot show that: two atoms always look convex, and a
+function can bulge between atoms that pass the check. The grid check can refute
+a declaration (the item then falls back to a weaker tag), never stand in for
+one, and the verifier refuses a `moment_bound_exact` tag whose certificate does
+not record `convex_declared`.
+
+The verifier does not read any of this as true. `verify_solution` constructs
+member laws of each ambiguity set and scores the design under each, including
+the two-point law on the ends of a declared support, which no sample of the
+reference law draws and no reference grid scores: a claimed value below it is
+refuted by a number, not by an opinion. Its `dro_scope` check then re-derives
+each declared tag from the IR and the certificate's own validity flags, and a
+tag claiming more than the model allows — an exact continuum over an undeclared
+support, an empirical boundary over a parametric law, a self-contradictory
+certificate — is `falsified` with a `dro_scope_overclaim` finding. A result that
+declares no tag at all is `not_run`: an undocumented boundary is a gap in the
+evidence, not a false claim.
+
+```python
+sol = solve_dro(up, lipschitz={"cost": 12.0})
+sol.scope.name                       # CONTINUOUS_SUPPORT_APPROXIMATE, say
+sol.continuous_support_certified     # False: the bound is stated, not attained
+sol.items[0].validity.continuum_bound            # the bound the continuum obeys
+sol = solve_dro(up, require_continuous_support=True)   # refuses unless every item is exact
+```
+
 ## Defending against the posterior: `orbitopt.robust-surrogate`
 
 A problem whose every evaluation is a simulation cannot afford SAA's hundreds of

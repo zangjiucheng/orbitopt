@@ -29,7 +29,7 @@ by SLSQP; a plain expectation objective passes through unchanged, making this
 solver a superset of the sampled-mean path with tail diagnostics attached.
 Reported alongside the optimum: an out-of-sample Monte Carlo of the expected
 objective with a Student-t interval, a per-chance-constraint empirical
-violation probability with a Clopper-Pearson interval, and the empirical VaR
+violation probability with exact one-sided Clopper-Pearson bounds, and the empirical VaR
 and CVaR of the validation values, because the surrogate the fit enforced is
 not the reliability the user asked for, and the gap belongs on the record.
 The budget is charged one problem evaluation per drawn scenario plus the mean
@@ -159,6 +159,7 @@ class _Validation:
     var: float | None = None
     cvar: float | None = None
     violations: dict[str, tuple[float, tuple[float, float]]] = field(default_factory=dict)
+    violation_counts: dict[str, tuple[int, int]] = field(default_factory=dict)
     failures: int = 0
 
 
@@ -644,6 +645,7 @@ def _validate(sampler: UncertaintySampler, inner: OptimizationProblem, plans: _P
         allowance = by_name[p.name].allowance(inner.verification.constraint_tol)
         k = sum(1 for r in residuals if by_name[p.name].violation(r) > allowance)
         out.violations[p.name] = (k / len(residuals), _clopper_pearson(k, len(residuals), plan.confidence))
+        out.violation_counts[p.name] = (k, len(residuals))
     return out
 
 
@@ -658,11 +660,11 @@ def _tail(values: list[float], alpha: float) -> tuple[float, float]:
 
 
 def _clopper_pearson(k: int, n: int, confidence: float) -> tuple[float, float]:
-    """The two-sided Clopper-Pearson interval for ``k`` violations in ``n`` draws, at ``confidence``."""
+    """Exact one-sided Clopper-Pearson endpoints for ``k`` violations in ``n`` draws, at ``confidence``."""
     from scipy.stats import beta
 
-    low = 0.0 if k == 0 else float(beta.ppf((1.0 - confidence) / 2.0, k, n - k + 1))
-    high = 1.0 if k == n else float(beta.ppf((1.0 + confidence) / 2.0, k + 1, n - k))
+    low = 0.0 if k == 0 else min(1.0, max(0.0, float(beta.ppf(1.0 - confidence, k, n - k + 1))))
+    high = 1.0 if k == n else min(1.0, max(0.0, float(beta.ppf(confidence, k + 1, n - k))))
     return low, high
 
 
@@ -723,8 +725,13 @@ def _reported(inner, wrapper, capability, structure, budget, seed, options, plan
             "confidence": plan.confidence, "report_alpha": plan.report_alpha,
             "objective_mode": plans.objective.mode,
             "reformulations": {p.name: p.mode for p in plans.constraints},
-            "empirical_violations": {k: v[0] for k, v in validation.violations.items()},
-            "expected_objective": validation.expected, "var": validation.var, "cvar": validation.cvar}
+             "empirical_violations": {k: v[0] for k, v in validation.violations.items()},
+             "violation_certificates": {
+                 name: {"empirical_rate": value[0], "certified_violation_lower_bound": value[1][0],
+                        "certified_violation_upper_bound": value[1][1], "confidence_level": plan.confidence,
+                        "sample_size": validation.violation_counts.get(name, (0, 0))[1]}
+                 for name, value in validation.violations.items()},
+             "expected_objective": validation.expected, "var": validation.var, "cvar": validation.cvar}
     by_name = {c.name: c for c in inner.constraints}
     recorded = fit.stored.get(point.vector)
     if recorded is not None and recorded[1] is not None:
