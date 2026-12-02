@@ -148,6 +148,73 @@ def pass_rate(values: Sequence[float], gate: ConsistencyGate) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# process-noise calibration
+# ---------------------------------------------------------------------------
+
+
+def estimate_q_from_residual_ensemble(times_s, vel_residuals, *, t_anchor_s: float,
+                                      fit_from: float = 0.15) -> dict:
+    """White-noise acceleration intensity ``q`` [m^2 s^-3] from an ensemble of
+    velocity model residuals.
+
+    A filter's white process-noise assumption says the *unmodelled* velocity
+    error is a zero-drift random walk: its second moment grows linearly,
+    ``E[delta_v_i(t)^2] = q_i * (t - t_anchor)``. So the slope of the
+    ensemble mean-square residual is the ``q`` the filter should carry --
+    calibration by measurement, not by taste (E13-07b / Q-12).
+
+    ``vel_residuals`` is ``(N, K, m)``: per ensemble draw, the velocity
+    residual (truth minus model prediction, in the filter's own frame) at the
+    shared ``times_s`` (``(K,)``), which start at or after ``t_anchor_s``.
+    The second moment (NOT variance about the ensemble mean) is fit because
+    the filter models the error as zero-mean: a deterministic drift is a
+    modelling error the declared covariance must absorb too. The fit is a
+    through-origin least squares in ``t - t_anchor`` over the samples with
+    ``t - t_anchor >= fit_from * span`` (skips the startup transient), per
+    axis; ``q_hat`` is the LARGEST per-axis slope -- an over-dispersed
+    covariance is the safe side of a NEES gate, an under-dispersed one is
+    what the gate exists to catch."""
+    t = np.asarray(times_s, dtype=np.float64).reshape(-1)
+    r = np.asarray(vel_residuals, dtype=np.float64)
+    if r.ndim != 3 or r.shape[1:] != (t.size, r.shape[2]):
+        raise ValueError(f"estimate_q_from_residual_ensemble: residuals must be (N, K, m) "
+                         f"matching len(times_s)={t.size}, got {r.shape}")
+    if t.size < 2 or np.any(np.diff(t) <= 0.0):
+        raise ValueError("estimate_q_from_residual_ensemble: times_s must be strictly increasing")
+    if r.shape[0] < 2:
+        raise ValueError("estimate_q_from_residual_ensemble: need at least two ensemble draws")
+    ta = float(t_anchor_s)
+    if not np.isfinite(ta) or ta > t[0]:
+        raise ValueError(f"estimate_q_from_residual_ensemble: t_anchor_s {ta!r} must be finite "
+                         f"and <= first sample time {t[0]!r}")
+    f = float(fit_from)
+    if not (0.0 <= f < 1.0):
+        raise ValueError(f"fit_from must be in [0, 1), got {fit_from!r}")
+    x = t - ta
+    span = float(x[-1])
+    keep = x >= f * span
+    if np.count_nonzero(keep) < 2:
+        raise ValueError("estimate_q_from_residual_ensemble: fit window holds fewer than 2 samples")
+    m2 = np.mean(r * r, axis=0)                       # (K, m) second moment per axis
+    xk, mk = x[keep], m2[keep]
+    denom = float(np.sum(xk * xk))
+    slopes = np.sum(xk[:, None] * mk, axis=0) / denom  # (m,)
+    pred = slopes[None, :] * xk[:, None]
+    ss_res = np.sum((mk - pred) ** 2, axis=0)
+    ss_tot = np.sum((mk - mk.mean(axis=0)) ** 2, axis=0)
+    r2 = np.where(ss_tot > 0.0, 1.0 - ss_res / np.maximum(ss_tot, 1e-300), 1.0)
+    return {
+        "n_draws": int(r.shape[0]),
+        "residual_frame_dof": int(r.shape[2]),
+        "t_anchor_s": ta,
+        "fit_window_s": [float(xk[0] + ta), float(xk[-1] + ta)],
+        "per_axis_q_m2_s3": [float(v) for v in slopes],
+        "per_axis_fit_r2": [float(v) for v in r2],
+        "q_hat_m2_s3": float(np.max(slopes)),
+    }
+
+
+# ---------------------------------------------------------------------------
 # observability
 # ---------------------------------------------------------------------------
 
