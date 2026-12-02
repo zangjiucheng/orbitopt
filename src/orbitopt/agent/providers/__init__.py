@@ -11,10 +11,14 @@ from orbitopt.agent.providers.base import (
     ChatProvider,
     ChatRequest,
     LLMProvider,
+    MalformedResponseError,
     Message,
     ProviderAccountError,
     ProviderError,
+    ProviderFailureKind,
+    ProviderRateLimitError,
     ProviderResponse,
+    ProviderTimeoutError,
     ProviderUnavailableError,
     StructuredOutputError,
     ToolCall,
@@ -22,6 +26,7 @@ from orbitopt.agent.providers.base import (
     ToolSpec,
     Usage,
     UsageMeter,
+    classify_provider_error,
 )
 from orbitopt.agent.providers.deepseek import DeepSeekProvider
 from orbitopt.agent.providers.local import LocalProvider
@@ -36,10 +41,11 @@ from orbitopt.agent.providers.openai_compat import OpenAICompatProvider
 
 __all__ = [
     "BudgetExceededError", "ChatProvider", "ChatRequest", "DeepSeekProvider", "LLMProvider", "LocalProvider",
-    "Message", "MockProvider", "MockReply", "OpenAICompatProvider", "ProviderAccountError", "ProviderError",
-    "ProviderResponse", "ProviderUnavailableError", "RecordingProvider", "ReplayMismatchError",
-    "ReplayProvider", "StructuredOutputError", "ToolCall", "ToolCallError", "ToolSpec", "Usage",
-    "UsageMeter", "make_provider",
+    "MalformedResponseError", "Message", "MockProvider", "MockReply", "OpenAICompatProvider",
+    "ProviderAccountError", "ProviderError", "ProviderFailureKind", "ProviderRateLimitError",
+    "ProviderResponse", "ProviderTimeoutError", "ProviderUnavailableError", "RecordingProvider",
+    "ReplayMismatchError", "ReplayProvider", "StructuredOutputError", "ToolCall", "ToolCallError", "ToolSpec",
+    "Usage", "UsageMeter", "classify_provider_error", "make_provider",
 ]
 
 PROVIDER_KINDS = {

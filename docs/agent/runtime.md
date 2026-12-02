@@ -310,8 +310,15 @@ may fire, which classes are on the fast path, which diagnoses count as a stall,
 and the cap of consults per run (3 by default); its `to_dict` is what an
 experiment records as provenance. Every proposal the model is asked for carries
 its trigger into the trace (`proposal.trigger`, digest-covered), and a provider
-that cannot answer becomes a refused proposal carrying its trigger and the
-provider's error, never a `planner_failed` run. The consult appears in the
+that cannot answer never ends the run (E14C Q-10): by default
+(`on_provider_failure="fallback"`) the step falls back on the rule-based plan
+the run would have run without the consult, and the failure rides in the trace
+as `proposal.provider_error` — kind, provider, exception, message, tokens,
+calls, cost, mode and fallback outcome (`ProviderErrorRecord`, see
+[Version 1.4](#version-14)); `on_provider_failure="strict"` keeps the pre-Q-10
+behaviour, a refused proposal carrying its trigger and the provider's error.
+Either way it is never a `planner_failed` run, and a budget refusal stops the
+loop on `max_tokens` even in strict mode. The consult appears in the
 prompt as one added field, so a cassette recorded before 1.3 still replays.
 
 `RecordedPlanner(proposals)` serves recorded proposals in order. `replay`
@@ -324,7 +331,7 @@ uses it.
 | File | Content |
 |---|---|
 | `problem.json` | The problem asked. |
-| `trace.json` | The trace, schema `agent-trace-1.3.json`. |
+| `trace.json` | The trace, schema `agent-trace-1.4.json`. |
 | `results/<label>.json` | Every result of the run, full, by label (`iteration-0003`, `verify-1-scipy.slsqp`). |
 | `sealed/` | `seal_run` of the best result with its final evidence, format `orbitopt.optimization.run/2`. |
 | `tool-calls.json` | The tool call log, when the run used a `ToolView`. |
@@ -395,7 +402,7 @@ reproduces its result.
 
 ## The trace
 
-`Trace.to_dict()` validates against `agent-trace-1.3.json`. Each iteration
+`Trace.to_dict()` validates against `agent-trace-1.4.json`. Each iteration
 record holds the raw proposal, the decision or the violations, a summary of
 the result, the screen (verdict, the four statuses with reasons, the finding
 codes), the diagnosis, and the evaluations and tokens it cost. Each
@@ -425,6 +432,22 @@ the number of iterations completed, and `reason` is the check that fired,
 `before_iteration` (before the next planner proposal) or
 `before_verification`. It is part of the digest. `replay` passes it to
 `solve` as a `CancelPoint`, so a cancelled run replays equal.
+
+### Version 1.4
+
+Version 1.4 added `iterations[].proposal.provider_error`: `null` on every
+proposal that did not meet a provider failure, and a `ProviderErrorRecord` on
+one that did (E14C Q-10, [AdaptivePlanner](#planners)). The record holds
+`kind` (one of `auth`, `rate_limit`, `timeout`, `network`, `malformed_output`,
+`budget_exceeded`), `provider`, the exception's class name and message, the
+`tokens`, `calls` and `cost_usd` the failed consult cost, the planner's
+`mode` (`fallback` or `strict`) and the `fallback` outcome (`rule_plan` or
+`failed_proposal`). It is inside the digest, so a run directory says on its
+own which consults failed, what each cost and what answered instead; a
+fallback proposal replays through `RecordedPlanner` identically. A 1.3 (or
+older) trace still loads against its own schema, and `upgrade_trace` gives
+every proposal `provider_error: null`, which is what a run whose provider
+never failed recorded.
 
 ### Version 1.3
 

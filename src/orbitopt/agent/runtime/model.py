@@ -19,14 +19,16 @@ from functools import cache
 from importlib import metadata
 from typing import Any, Literal, Mapping
 
+from orbitopt.agent.providers.base import (BudgetExceededError, ProviderError, ProviderFailureKind,
+                                           StructuredOutputError, classify_provider_error)
 from orbitopt.optimization import Budget, OptimizationResult, canonical_digest, schema_errors, to_plain
 from orbitopt.optimization.result import stable
 from orbitopt.optimization.verification import VerificationReport
 
-TRACE_SCHEMA_VERSION = "1.3"
-TRACE_SCHEMA = "agent-trace-1.3.json"
+TRACE_SCHEMA_VERSION = "1.4"
+TRACE_SCHEMA = "agent-trace-1.4.json"
 TRACE_SCHEMAS = {"1.0": "agent-trace-1.0.json", "1.1": "agent-trace-1.1.json", "1.2": "agent-trace-1.2.json",
-                 TRACE_SCHEMA_VERSION: TRACE_SCHEMA}
+                 "1.3": "agent-trace-1.3.json", TRACE_SCHEMA_VERSION: TRACE_SCHEMA}
 """The trace schema for each ``schemaVersion`` that still parses; ``to_dict`` writes the newest."""
 TRACE_FORMAT = "orbitopt.agent.trace"
 
@@ -410,27 +412,107 @@ class LlmConsult:
 
 
 @dataclass(frozen=True)
+class ProviderErrorRecord:
+    """The full structured record of one provider failure an adaptive run met (E14C Q-10).
+
+    ``kind`` is the taxonomy category (``ProviderFailureKind``), ``provider``
+    the provider that failed and ``exception`` its exception class, so a trace
+    reader can tell an outage from a refused key or an overrun budget without
+    parsing prose. ``tokens``, ``calls`` and ``cost_usd`` are the budget
+    consumption at the moment of failure: ``tokens`` what the failed exchange
+    itself spent (a failed transport attempt spends none; a schema-invalid
+    exchange spent every attempt it cost), ``calls`` and ``cost_usd`` the
+    provider meter's totals when it has them. ``mode`` is the configured
+    handling and ``fallback`` the outcome it produced: ``rule_plan`` when the
+    run kept going on the rule-based plan, ``failed_proposal`` when strict mode
+    refused the step.
+    """
+
+    kind: ProviderFailureKind | str
+    provider: str | None
+    exception: str
+    message: str
+    tokens: int = 0
+    calls: int | None = None
+    cost_usd: float | None = None
+    mode: str = "fallback"
+    fallback: str = "rule_plan"
+
+    MODES = ("fallback", "strict")
+    OUTCOMES = ("rule_plan", "failed_proposal")
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "kind", ProviderFailureKind(self.kind))
+        if self.mode not in self.MODES:
+            raise ValueError(f"mode must be one of {self.MODES}, got {self.mode!r}")
+        if self.fallback not in self.OUTCOMES:
+            raise ValueError(f"fallback must be one of {self.OUTCOMES}, got {self.fallback!r}")
+
+    def to_dict(self) -> dict:
+        return {"kind": self.kind.value, "provider": self.provider, "exception": self.exception,
+                "message": self.message, "tokens": self.tokens, "calls": self.calls,
+                "cost_usd": self.cost_usd, "mode": self.mode, "fallback": self.fallback}
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any] | None) -> "ProviderErrorRecord | None":
+        if data is None:
+            return None
+        return cls(ProviderFailureKind(data["kind"]), data["provider"], data["exception"], data["message"],
+                   int(data["tokens"]), data["calls"], data["cost_usd"], data["mode"], data["fallback"])
+
+    @classmethod
+    def of(cls, exc: BaseException, provider: str | None = None, *, meter=None,
+           exception: str | None = None) -> "ProviderErrorRecord":
+        """A record of the failure ``exc``, with whatever budget the provider meter shows.
+
+        A provider outside the ``ProviderError`` family (an unrecorded
+        ``PlannerUnavailable``) is recorded as ``NETWORK``: the planner said
+        it cannot reach its answer and said no more. ``tokens`` follows the
+        failed exchange: a schema-invalid one carries its own usage, and a
+        budget crossing carries the response that crossed.
+        """
+        kind = (ProviderFailureKind.NETWORK if not isinstance(exc, ProviderError)
+                else classify_provider_error(exc))
+        if isinstance(exc, StructuredOutputError):
+            tokens = exc.usage.total
+        elif isinstance(exc, BudgetExceededError):
+            tokens = 0 if exc.response is None else exc.response.usage.total
+        else:
+            tokens = 0
+        usage = None if meter is None else meter.usage
+        return cls(kind, provider, exception or type(exc).__name__, str(exc), tokens,
+                   None if meter is None else meter.calls,
+                   None if usage is None else usage.cost_usd)
+
+
+@dataclass(frozen=True)
 class Proposal:
     """What a planner returned: the raw, untrusted decision object, or the reason it could not produce one.
 
     ``tokens`` are the LLM tokens the proposal cost (0 for a rule-based planner).
     ``trigger`` names why an adaptive run asked the model for this proposal;
     ``None`` for every rule-path proposal and for the plain LLM planner, which
-    is asked for each of its proposals by design.
+    is asked for each of its proposals by design. ``provider_error`` is the
+    structured record of the provider failure behind an ``error`` (E14C Q-10):
+    an error carrying a ``raw`` is a proposal that fell back to the rule-based
+    plan, one without a ``raw`` is a step the runtime refused.
     """
 
     raw: Mapping[str, Any] | None
     tokens: int = 0
     error: str | None = None
     trigger: LlmConsult | None = None
+    provider_error: ProviderErrorRecord | None = None
 
     def to_dict(self) -> dict:
         return {"raw": None if self.raw is None else to_plain(dict(self.raw)), "tokens": self.tokens,
-                "error": self.error, "trigger": None if self.trigger is None else self.trigger.to_dict()}
+                "error": self.error, "trigger": None if self.trigger is None else self.trigger.to_dict(),
+                "provider_error": None if self.provider_error is None else self.provider_error.to_dict()}
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "Proposal":
-        return cls(data["raw"], data["tokens"], data["error"], LlmConsult.from_dict(data.get("trigger")))
+        return cls(data["raw"], data["tokens"], data["error"], LlmConsult.from_dict(data.get("trigger")),
+                   ProviderErrorRecord.from_dict(data.get("provider_error")))
 
 
 class FailureKind(str, Enum):
@@ -565,7 +647,7 @@ class VerificationRecord:
 
 @dataclass(frozen=True)
 class Trace:
-    """Everything a run did, in order, with the outcome. ``to_dict`` validates against ``agent-trace-1.3.json``.
+    """Everything a run did, in order, with the outcome. ``to_dict`` validates against ``agent-trace-1.4.json``.
 
     ``cancel`` is where a cancellation fired, ``None`` when none did.
     ``budget`` lists every place a limit cut the run short, whatever the
@@ -632,7 +714,9 @@ def upgrade_trace(data: Mapping[str, Any]) -> dict:
     records show (``derive_budget``). A stage skipped for lack of
     evaluations left no record, so an old trace cannot show one.
     A trace older than 1.3 has no ``trigger`` on its proposals: no older run
-    was adaptive, so every one of its proposals says ``None``.
+    was adaptive, so every one of its proposals says ``None``. A trace older
+    than 1.4 has no ``provider_error``: no older run recorded one, so every
+    one of its proposals says ``None``.
     """
     trace = copy.deepcopy(dict(data))
     version = trace.get("schemaVersion")
@@ -645,7 +729,14 @@ def upgrade_trace(data: Mapping[str, Any]) -> dict:
         trace["outcome"] = {**trace["outcome"], "budget": [e.to_dict() for e in events]}
     if version != TRACE_SCHEMA_VERSION:
         trace["schemaVersion"] = TRACE_SCHEMA_VERSION
-        trace["iterations"] = [{**it, "proposal": {**it["proposal"], "trigger": None}} for it in trace["iterations"]]
+        upgraded = []
+        for iteration in trace["iterations"]:
+            proposal = dict(iteration["proposal"])
+            if version < "1.3":
+                proposal.setdefault("trigger", None)
+            proposal.setdefault("provider_error", None)
+            upgraded.append({**iteration, "proposal": proposal})
+        trace["iterations"] = upgraded
     return trace
 
 

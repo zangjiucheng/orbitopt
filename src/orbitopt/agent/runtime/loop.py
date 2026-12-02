@@ -344,7 +344,7 @@ class _Run:
 
     def step(self, proposal: Proposal, state: PlannerState, spendable: int, started: float) -> StopReason | None:
         index = len(self.records) + 1
-        if proposal.error is not None:
+        if proposal.error is not None and proposal.raw is None:
             decision = (Violation(ViolationCode.MALFORMED, "", proposal.error),)
         else:
             decision = validate_proposal(proposal.raw, problem=self.asked,
