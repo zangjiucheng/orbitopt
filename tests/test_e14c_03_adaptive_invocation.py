@@ -89,7 +89,7 @@ def test_a_fast_path_proposal_records_that_no_rule_needed_asking():
     outcome, _ = adaptive_run("lp-wyndor-d2", MockProvider([]))
     trace = outcome.trace.to_dict()
     assert [it["proposal"]["trigger"] for it in trace["iterations"]] == [None] * len(trace["iterations"])
-    assert trace["schemaVersion"] == "1.3" and TRACE_SCHEMA == "agent-trace-1.3.json"
+    assert trace["schemaVersion"] == "1.4" and TRACE_SCHEMA == "agent-trace-1.4.json"
 
 
 # ----------------------------------------------------------------------------------------------------- the triggers
@@ -168,15 +168,23 @@ def test_a_stall_may_fire_again_where_a_hypothesis_may_not():
 
 
 def test_a_model_that_cannot_answer_is_a_refused_step_not_a_failed_run():
-    """The rules answered every step up to the question; its reason and the failure are both recorded."""
+    """The rules answered every step up to the question; its reason and the failure are both recorded.
+
+    Strict mode (E14C Q-10) keeps the pre-Q-10 behaviour: the step is refused
+    as a violation, the rules keep the run, and the provider's error travels
+    with the refusal. The default fallback mode is the subject of
+    ``test_e14c_10_provider_reliability``.
+    """
     provider = MockProvider([ProviderError("connection reset")])
-    outcome, planner = adaptive_run("rosenbrock-d2", provider)
+    outcome, planner = adaptive_run("rosenbrock-d2", provider,
+                                    config=AdaptiveConfig(on_provider_failure="strict"))
     assert outcome.stop_reason is StopReason.PLANNER_STOP, "a step the model could not answer is refused, not fatal"
     assert outcome.status is RunStatus.VERIFIED and outcome.result is not None
     refused = [it for it in outcome.trace.iterations if it.kind is RecordKind.REJECTED]
     assert len(planner.escalations) == 1 == len(refused)
     assert refused[0].proposal.trigger.trigger is LlmTrigger.STRUCTURE_UNRECOGNISED
     assert "connection reset" in refused[0].proposal.error
+    assert refused[0].proposal.provider_error.fallback == "failed_proposal"
 
 
 # -------------------------------------------------------------------------------------------------------- the policy
@@ -185,7 +193,7 @@ def test_the_trigger_policy_round_trips_as_json():
                             max_escalations=1, ambiguity="a norm or a square")
     data = config.to_dict()
     assert data == {"triggers": ["solver_stall"], "fast_path": ["lp"], "stall_kinds": ["stalled"],
-                    "max_escalations": 1, "ambiguity": "a norm or a square"}
+                    "max_escalations": 1, "ambiguity": "a norm or a square", "on_provider_failure": "fallback"}
     assert AdaptiveConfig.from_dict(data) == config
     json.dumps(data)
 
@@ -221,7 +229,7 @@ def test_the_prompt_carries_a_consult_only_on_a_triggered_ask():
 def test_a_trigger_survives_the_trace_round_trip_and_the_schema():
     provider = MockProvider([json.dumps({"action": "stop", "rationale": "the model's one answer"})])
     outcome, planner = adaptive_run("mo-schaffer-d1", provider)
-    trace = outcome.trace.to_dict()  # validates against agent-trace-1.3.json on the way out
+    trace = outcome.trace.to_dict()  # validates against agent-trace-1.4.json on the way out
     fired = [it["proposal"] for it in trace["iterations"] if it["proposal"]["trigger"]]
     assert len(fired) == 1
     assert Proposal.from_dict(fired[0]).trigger == planner.escalations[0]
@@ -235,6 +243,7 @@ def test_an_older_trace_still_loads_and_upgrades_to_an_empty_trigger(tmp_path):
     trace["schemaVersion"] = "1.2"
     for item in trace["iterations"]:
         del item["proposal"]["trigger"]
+        del item["proposal"]["provider_error"]
     trace["digest"] = trace_digest(trace)
     (tmp_path / "trace.json").write_bytes(canonical_json(trace))
     manifest = json.loads((tmp_path / "manifest.json").read_text())
@@ -244,8 +253,9 @@ def test_an_older_trace_still_loads_and_upgrades_to_an_empty_trigger(tmp_path):
 
     assert load_trace(tmp_path) == trace  # loads as recorded, against agent-trace-1.2.json
     upgraded = upgrade_trace(trace)
-    assert upgraded["schemaVersion"] == "1.3"
+    assert upgraded["schemaVersion"] == "1.4"
     assert [it["proposal"]["trigger"] for it in upgraded["iterations"]] == [None] * len(upgraded["iterations"])
+    assert [it["proposal"]["provider_error"] for it in upgraded["iterations"]] == [None] * len(upgraded["iterations"])
     assert check_run(tmp_path).verified
 
 
@@ -292,4 +302,4 @@ def test_the_cli_asks_nothing_on_the_fast_path(tmp_path, capsys):
                        "--mock-replies", replies, "--llm-triggers", "solver_stall", "--max-llm-consults", "1",
                        "--max-iterations", 10, "--max-evaluations", 4000, "-o", run_dir, "--json")
     assert code == 0 and solved["verified"] and solved["usage"]["tokens"] == 0 and solved["llm_triggers"] == []
-    assert json.loads((run_dir / "trace.json").read_text())["schemaVersion"] == "1.3"
+    assert json.loads((run_dir / "trace.json").read_text())["schemaVersion"] == "1.4"

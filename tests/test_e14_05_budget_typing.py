@@ -151,6 +151,7 @@ def _rewrite(run: Path, version: str) -> dict:
     del trace["outcome"]["budget"]
     for item in trace["iterations"]:
         del item["proposal"]["trigger"]  # 1.3: no older trace was triggered into an LLM call
+        del item["proposal"]["provider_error"]  # 1.4: no older trace recorded a provider failure
     if version == "1.0":
         del trace["outcome"]["cancel"], trace["provider"], trace["model"], trace["orbitopt_version"]
     trace["digest"] = trace_digest(trace)
@@ -169,7 +170,7 @@ def test_an_old_trace_gets_the_budget_events_its_records_show(version, tmp_path)
     old = _rewrite(tmp_path, version)
     assert load_trace(tmp_path) == old
     upgraded = upgrade_trace(old)
-    assert upgraded["schemaVersion"] == "1.3"
+    assert upgraded["schemaVersion"] == "1.4"
     assert upgraded["outcome"]["budget"] == [e.to_dict() for e in outcome.budget]
     assert check_run(tmp_path).verified
     registry = SolverRegistry([SlsqpSolver(), Exhausting({"x": 0.5, "y": 0.5})])

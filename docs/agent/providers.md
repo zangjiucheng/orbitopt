@@ -37,7 +37,15 @@ reply = provider.call_tools(messages, [ToolSpec("propagate", "...", params_schem
 - Failures are typed. `ProviderError` means retrying will not help.
   `ProviderUnavailableError` means the provider was unreachable or still
   failing after bounded retries. `BudgetExceededError` means a usage limit
-  was hit.
+  was hit. Each failure mode is its own subclass (E14C Q-10):
+  `ProviderAccountError` (auth), `ProviderRateLimitError` (a 429 that outlasted
+  the retries), `ProviderTimeoutError` (a timeout that outlasted them),
+  `MalformedResponseError` (a 2xx body that is no chat completion),
+  `StructuredOutputError` (a model reply that never validated) and
+  `BudgetExceededError`. `classify_provider_error(exc)` maps any of them to a
+  `ProviderFailureKind` (`auth`, `rate_limit`, `timeout`, `network`,
+  `malformed_output`, `budget_exceeded`) from its type and nothing else; a
+  non-`ProviderError` raises `TypeError` rather than being mislabelled.
 
 To meter usage, pass `meter=UsageMeter(max_tokens=..., max_calls=...)` to
 any provider. The meter refuses a call that would go past `max_calls` before
@@ -70,7 +78,9 @@ than 60 seconds. A failed attempt reports no usage, so it costs no tokens;
 `ProviderResponse.attempts` says how many attempts a call took, and a
 cassette records it. HTTP 401, 402 and 403 raise `ProviderAccountError`
 (no later call from this account can succeed); other HTTP errors raise
-`ProviderError`. Neither is retried.
+`ProviderError`. Neither is retried. When the retries do run out, the raised
+failure names the last attempt's mode: `ProviderRateLimitError` for a 429,
+`ProviderTimeoutError` for a timeout, `ProviderUnavailableError` for the rest.
 
 `ProviderResponse.model` is the model the server says answered, which can
 differ from the one requested: an alias answers under its real name.

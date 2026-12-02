@@ -890,7 +890,8 @@ def _adaptive_config(args):
                      {k: v for k, v in (("triggers", _name_list(args.llm_triggers)),
                                         ("fast_path", _name_list(args.fast_path)),
                                         ("max_escalations", args.max_llm_consults),
-                                        ("ambiguity", args.modeling_ambiguity)) if v is not None})
+                                        ("ambiguity", args.modeling_ambiguity),
+                                        ("on_provider_failure", args.llm_failure)) if v is not None})
 
 
 def _name_list(text):
@@ -1399,6 +1400,9 @@ def build_parser() -> argparse.ArgumentParser:
     agent_solve.add_argument("--modeling-ambiguity", default=None, metavar="TEXT",
                              help="--planner adaptive: the reading the compile left open, which triggers one "
                                   "modeling_ambiguity consult")
+    agent_solve.add_argument("--llm-failure", choices=("fallback", "strict"), default=None,
+                             help="--planner adaptive: what a failed provider call does: fall back to the rule "
+                                  "plan (default) or refuse the step (strict)")
     agent_solve.add_argument("--seed", type=int, default=0, metavar="K", help="run seed (default 0)")
     agent_solve.add_argument("--provider", default=None, choices=["mock", "env", "openai-compatible", "local", "replay"],
                              help="LLM provider for --planner llm and --planner adaptive; env: the one the LLM_* "
