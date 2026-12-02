@@ -674,3 +674,146 @@ class TestDroSolverResultAudit:
                                    claims=dataclasses.replace(candidate.claims, dro={"objective/cost": 3.0}))
         report = verify_solution(self.DRO_UP, liar, options=QUICK)
         assert report.status == "falsified"
+
+
+def _chance_report(epsilon: float, options: StatisticalOptions | None = None):
+    constraints = (Constraint("buffer", "d - x", ">=", 0.0, unit="t"),)
+    operators = (Operator("buffer", "chance", epsilon=epsilon),)
+    return verify_solution(loss_wrapper(constraints, constraint_operators=operators), candidate(-20.0),
+                           options=options or QUICK)
+
+
+def _cp_one_sided_lower(k: int, n: int, confidence: float) -> float:
+    from orbitopt.optimization.statistical_verification import _cp_one_sided
+
+    return _cp_one_sided(k, n, confidence)[0]
+
+
+def _cp_one_sided_upper(k: int, n: int, confidence: float) -> float:
+    from orbitopt.optimization.statistical_verification import _cp_one_sided
+
+    return _cp_one_sided(k, n, confidence)[1]
+
+
+def _cp_one_sided_lower_vector(k, n: int, confidence: float):
+    import numpy as np
+    from scipy.stats import beta
+
+    alpha = 1.0 - confidence
+    lower = np.zeros(k.shape, dtype=float)
+    interior = (k > 0) & (k < n)
+    lower[interior] = beta.ppf(alpha, k[interior], n - k[interior] + 1)
+    lower[k == n] = alpha ** (1.0 / n)
+    return lower
+
+
+def _cp_one_sided_upper_vector(k, n: int, confidence: float):
+    import numpy as np
+    from scipy.stats import beta
+
+    upper = np.ones(k.shape, dtype=float)
+    interior = (k > 0) & (k < n)
+    upper[interior] = beta.ppf(confidence, k[interior] + 1, n - k[interior])
+    upper[k == 0] = 1.0 - (1.0 - confidence) ** (1.0 / n)
+    return upper
+
+
+class TestProbabilityCertificates:
+    def test_feasibility_certificate_reports_empirical_and_one_sided_fields(self):
+        report = verify_solution(loss_wrapper(), candidate(3.0, expected_objective=4.0), options=QUICK)
+        certificate = report.certificates["feasibility_probability"]
+        check = next(c for c in report.checks if c["id"] == "feasibility")
+
+        assert certificate["status"] == "ok" and certificate["scope"] == "joint_all_constraints"
+        assert certificate["empirical_rate"] == pytest.approx(1.0) and certificate["estimate"] == pytest.approx(1.0)
+        assert certificate["certified_lower_bound"] == pytest.approx(0.05 ** (1.0 / 512.0), rel=1e-12)
+        assert certificate["violating_draws"] == 0
+        assert certificate["violation_upper_bound"] == pytest.approx(1.0 - 0.05 ** (1.0 / 512.0), rel=1e-12)
+        assert certificate["confidence_level"] == certificate["confidence"] == 0.95
+        assert certificate["sample_size"] == certificate["n"] == 512
+        assert check["certified_lower_bound"] == certificate["certified_lower_bound"]
+        assert check["confidence_level"] == 0.95 and check["sample_size"] == 512
+
+    def test_zero_count_one_sided_bounds_are_the_exact_binomial_boundary(self):
+        lower, upper = _cp_one_sided_upper(0, 512, 0.95), _cp_one_sided_lower(512, 512, 0.95)
+        assert _cp_one_sided_lower(0, 512, 0.95) == 0.0
+        assert _cp_one_sided_upper(512, 512, 0.95) == 1.0
+        assert lower == pytest.approx(1.0 - 0.05 ** (1.0 / 512.0), rel=1e-12)
+        assert upper == pytest.approx(0.05 ** (1.0 / 512.0), rel=1e-12)
+
+    def test_chance_certificate_uses_one_sided_upper_bound_for_ok(self):
+        epsilon = 0.02
+        report = _chance_report(epsilon)
+        certificate = report.certificates["chance:buffer"]
+        entry = check(report, "chance:buffer")
+
+        assert certificate["status"] == entry["status"] == "ok"
+        assert certificate["empirical_rate"] == 0.0 and certificate["violating_draws"] == 0
+        assert certificate["certified_violation_upper_bound"] == pytest.approx(
+            1.0 - 0.05 ** (1.0 / 512.0), rel=1e-12)
+        assert certificate["certified_violation_upper_bound"] <= epsilon
+        assert certificate["one_sided_violation_interval"] == [0.0,
+            certificate["certified_violation_upper_bound"]]
+        assert certificate["certified_satisfaction_lower_bound"] == pytest.approx(
+            1.0 - certificate["certified_violation_upper_bound"])
+        assert certificate["confidence_level"] == certificate["confidence"] == 0.95
+        assert certificate["sample_size"] == certificate["n"] == 512
+        assert entry["violation_interval"] == [0.0, certificate["certified_violation_upper_bound"]]
+        assert entry["violation_probability_interval"][0] == 0.0
+        assert entry["violation_probability_interval"][1] >= certificate["certified_violation_upper_bound"]
+
+    def test_chance_zero_violations_below_exact_upper_bound_is_inconclusive_not_certified(self):
+        report = _chance_report(0.001)
+        entry = check(report, "chance:buffer")
+        certificate = report.certificates["chance:buffer"]
+
+        assert entry["status"] == "inconclusive"
+        assert certificate["empirical_rate"] == 0.0
+        assert certificate["certified_violation_upper_bound"] > 0.001
+        assert certificate["certified_violation_lower_bound"] == 0.0
+
+    def test_joint_certificate_reports_direct_and_bonferroni_bounds(self):
+        constraints = (Constraint("lower", "x", ">=", 2.0, unit="t"),
+                       Constraint("upper", "x", "<=", 4.0, unit="t"))
+        report = verify_solution(loss_wrapper(constraints), candidate(3.0), options=QUICK)
+        feasibility = report.certificates["feasibility_probability"]
+        bonferroni = feasibility["bonferroni"]
+
+        assert bonferroni["status"] == "ok" and bonferroni["constraints"] == 2
+        assert bonferroni["confidence_level"] == bonferroni["confidence"] == 0.95
+        assert bonferroni["individual_confidence_level"] == pytest.approx(0.975)
+        assert len(bonferroni["individual"]) == 2
+        assert all(row["empirical_rate"] == 0.0 and row["sample_size"] == 512 and row["n"] == 512
+                   for row in bonferroni["individual"].values())
+        assert sum(bonferroni["individual_certified_violation_upper_bounds"].values()) == pytest.approx(
+            bonferroni["certified_joint_violation_upper_bound"])
+        assert bonferroni["certified_joint_satisfaction_lower_bound"] < feasibility["certified_lower_bound"]
+
+    @pytest.mark.parametrize("epsilon", [0.01, 0.05, 0.1])
+    @pytest.mark.parametrize("n", [512, 1024, 4096])
+    def test_feasibility_one_sided_coverage_meets_nominal_confidence(self, epsilon: float, n: int):
+        import numpy as np
+
+        confidence, trials = 0.95, 4000
+        true_feasibility = 1.0 - epsilon
+        rng = np.random.default_rng(20261202 + int(epsilon * 1000) * 100 + n)
+        successes = rng.binomial(n, true_feasibility, trials)
+        lower = _cp_one_sided_lower_vector(successes, n, confidence)
+        coverage = float((lower <= true_feasibility + 1e-15).mean())
+        assert coverage >= confidence
+
+    @pytest.mark.parametrize("epsilon", [0.01, 0.05, 0.1])
+    @pytest.mark.parametrize("n", [512, 2048])
+    def test_bonferroni_joint_coverage_meets_nominal_confidence(self, epsilon: float, n: int):
+        import numpy as np
+
+        confidence, alpha, trials = 0.95, 0.05, 4000
+        individual_confidence = 1.0 - alpha / 2.0
+        p = epsilon / 2.0
+        true_joint_satisfaction = (1.0 - p) ** 2
+        rng = np.random.default_rng(3000 + int(epsilon * 1000) * 10 + n)
+        upper = (_cp_one_sided_upper_vector(rng.binomial(n, p, trials), n, individual_confidence)
+                 + _cp_one_sided_upper_vector(rng.binomial(n, p, trials), n, individual_confidence))
+        lower = 1.0 - np.minimum(1.0, upper)
+        coverage = float((lower <= true_joint_satisfaction + 1e-15).mean())
+        assert coverage >= confidence

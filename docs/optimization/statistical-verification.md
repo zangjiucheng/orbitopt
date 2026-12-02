@@ -46,7 +46,7 @@ finite-sample statement at the confidence the run asked for.
 | Status | Meaning |
 |---|---|
 | `falsified` | numerical falsification: one *observed* scenario violates a hard constraint, makes the simulator raise, or scores the objective worse than the claim by more than `objective_rtol`. One trace suffices. |
-| `rejected` | statistical rejection: a Clopper-Pearson confidence bound refutes a chance contract, or the claim's or a risk operator's interval excludes the measured value. No single scenario is at fault; the ensemble says the claim cannot hold. |
+| `rejected` | statistical rejection: an exact Clopper-Pearson confidence bound refutes a chance contract, or the claim's or a risk operator's interval excludes the measured value. No single scenario is at fault; the ensemble says the claim cannot hold. |
 | `qualified` | every assessed check holds with its confidence interval inside tolerance, and every solver claim was confirmed. |
 | `inconclusive` | a check could not reach a bound at the requested confidence (few samples, no law for a `worst_case` axis); the adversarial search found nothing but nothing was refuted either. |
 | `not_assessed` | nothing ran: the candidate violates the variable box, so the simulator was never called. |
@@ -63,11 +63,15 @@ recording the worst scenario found as a `worst_case` check with
 Every statistical certificate states its sample size and interval, and the
 reader can re-derive all of it:
 
-* chance contracts and the feasibility probability use **Clopper-Pearson**
-  intervals — exact under i.i.d. Bernoulli violations, no normal
-  approximation. A contract `P(violate) <= epsilon` passes (`ok`) only when
-  the upper bound clears `epsilon`; it fails (`rejected`) only when the
-  lower bound exceeds it.
+* chance contracts and the feasibility probability use exact
+  **Clopper-Pearson** bounds under i.i.d. Bernoulli violations, with no normal
+  approximation. The feasibility certificate reports the empirical joint
+  satisfaction rate, the one-sided certified lower bound, the confidence level,
+  the sample size, a direct joint all-constraint bound, and a conservative
+  Bonferroni bound. A contract `P(violate) <= epsilon` passes (`ok`) only when
+  the one-sided violation upper bound clears `epsilon`; it fails (`rejected`)
+  only when the one-sided violation lower bound exceeds it. The equal-tailed
+  two-sided interval is kept for reference and claim checks.
 * the expectation certificate is a Student-t interval for the mean of the
   scored objective, plus the sample mean, plus a Hoeffding interval when the
   value range is declared. A claim is compared against this interval with
@@ -123,7 +127,7 @@ the payload is finite; unmeasured values are `null`.
 |---|---|---|
 | `n_samples` | 512 | scored Monte Carlo / QMC scenarios |
 | `seed` | 20261201 | stream-independent cube seed; same options and problem give a byte-identical report apart from `sampling.wall_time_s` |
-| `confidence` | 0.95 | two-sided level for every interval |
+| `confidence` | 0.95 | one-sided level for chance certificates, two-sided level for reference intervals |
 | `method` | `auto` | `auto` \| `sobol` \| `iid` |
 | `bootstrap_replicates` | 2000 | CVaR interval resamples |
 | `cvar_alpha` | `None` | force a CVaR certificate at this tail level |
