@@ -1,0 +1,37 @@
+"""The exception family of the space-environment contract (E20-01).
+
+Every failure the contract raises is a :class:`SpaceEnvironmentError`: the
+one except-clause a caller needs to catch "the environment contract was
+violated". ``EnvironmentError`` is deliberately *not* the base name -- in
+Python 3 it is an alias of ``OSError`` and would swallow I/O bugs.
+"""
+from __future__ import annotations
+
+
+class SpaceEnvironmentError(Exception):
+    """Base for every space-environment contract violation (fail-closed)."""
+
+
+class ContractRegistrationError(SpaceEnvironmentError):
+    """A force model was registered twice, not registered, or failed to
+    satisfy the :class:`~orbitopt.environment.contract.ForceModel` protocol."""
+
+
+class FrameContractError(SpaceEnvironmentError):
+    """A sample or stack member is expressed in a frame the contract does
+    not allow: force models are only valid in the frame they declare."""
+
+
+class ValidityViolationError(SpaceEnvironmentError):
+    """A sample lies outside a model's validity domain and the domain's
+    breach policy is ``"error"`` (the fail-closed default)."""
+
+
+class SpacecraftContractError(SpaceEnvironmentError):
+    """Spacecraft physical properties are missing or non-physical, or a
+    model asked for a property the spacecraft record does not carry."""
+
+
+class ConfigSerializationError(SpaceEnvironmentError):
+    """A force-model-stack document is malformed, of the wrong schema
+    version, or carries a value strict JSON cannot round-trip."""
