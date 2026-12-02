@@ -569,3 +569,121 @@ def attribute_failure(outcome: FlightOutcome, assessment: Mapping[str, Any],
     if gap * DRIFT_GAIN_M_PER_M_S >= outcome.position_error_m:
         return "execution"
     return "guidance"
+
+
+# ---------------------------------------------------------------------------
+# process-noise calibration (E13-07b / Q-12)
+# ---------------------------------------------------------------------------
+
+
+def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign,
+                      tof_s: float, *, arm: str = "train", n_per_cluster: int = 3,
+                      max_clusters: int | None = None,
+                      fit_from: float = 0.15) -> dict:
+    """Derive the EKF's white process-noise intensity ``q`` [m^2 s^-3] from
+    the campaign itself, by measuring how fast the truth physics outruns the
+    CW model the filter propagates with.
+
+    E13-07 (Q-12) found the declared ``ClosedLoopSampleConfig.q_accel_m2_s3``
+    far too small for this campaign's unmodelled accelerations — the
+    perturbed-J2 / differential-drag mismatch between planning and truth
+    dynamics — which made every closed-loop estimate NEES fail. The fix is to
+    *measure* the model error instead of guessing it: propagate an ensemble
+    of campaign draws on the truth plant (the same physics
+    :func:`fly_closed_loop_sample` flies, without the loop) across the
+    open-loop drift leg, form each draw's velocity residual — truth minus the
+    CW prediction from the same anchored state — and fit the growth of the
+    ensemble second moment, which is ``q * dt`` for a white random walk
+    (:func:`orbitopt.gnc.nav_metrics.estimate_q_from_residual_ensemble`).
+
+    Conventions that keep the estimate honest:
+
+    * the ensemble is drawn from ONE campaign arm — by default ``train``, the
+      arm that exists so calibration and reported results stay disjoint;
+    * residuals start at each draw's own gate crossing (the first truth
+      sample at or after it) and end before the mid-course burn, so no
+      commanded maneuver (which CW would need re-segmented for) enters the
+      fit; the shared fit anchor is the LATEST anchor, so every draw
+      contributes at least one fit sample;
+    * the second moment (not the mean-removed variance) is fit: the filter
+      models this error as zero-mean, so a deterministic drift component is
+      part of what the declared covariance must absorb;
+    * ``q_hat`` is the largest per-axis slope (over-dispersion is the safe
+      side of a NEES gate).
+    """
+    from orbitopt.gnc.nav_metrics import estimate_q_from_residual_ensemble
+    from orbitopt.relative.cw import cw_state_transition
+
+    model = campaign.disturbances
+    plan = campaign.arm(arm)
+    frame, mu = cfg.dynamics.frame, cfg.dynamics.mu
+    r0c, v0c, r0d, v0d = initial_states(cfg)
+    y0 = np.concatenate((r0c, r0d, v0c, v0d))
+    period = 2.0 * math.pi * math.sqrt(float(np.linalg.norm(r0c)) ** 3 / mu)
+    dt_s = float(campaign.sample_dt_s)
+    sub_dt = min(dt_s, period / 500.0)
+    drag_on = model.drag if (model.drag is not None and model.drag.enabled
+                             and model.is_active("drag")) else None
+    n_clusters = int(plan.n_clusters if max_clusters is None
+                     else min(int(max_clusters), int(plan.n_clusters)))
+    n_ref = float(_reference(cfg, float(tof_s) + 3600.0).mean_motion)
+
+    recs: list[tuple[int, np.ndarray]] = []
+    draws_used: list[dict] = []
+    skipped: list[dict] = []
+    for c in range(n_clusters):
+        for i in range(int(n_per_cluster)):
+            draws = rb.draw_sample(model, int(plan.seed_base), int(c), int(i))
+            try:
+                sol = rb.plan_sample(cfg, float(tof_s), draws)
+            except (RendezvousPlanError, ValueError, np.linalg.LinAlgError) as exc:
+                skipped.append({"cluster": int(c), "index": int(i), "reason": str(exc)[:200]})
+                continue
+            t1, tof = float(sol["t1"]), float(sol["tof"])
+            t_meas = t1 + float(ClosedLoopSampleConfig().midcourse_fraction) * tof
+            j2_truth = (EARTH_J2 * draws.j2_factor) if model.is_active("j2") \
+                else (EARTH_J2 if cfg.dynamics.j2 else 0.0)
+
+            def deriv(y: np.ndarray, _j2=j2_truth, _f=draws.drag_factor) -> np.ndarray:
+                return rb._truth_deriv(y, mu, _j2, drag_on, _f)
+
+            ts = rb._grid(0.0, t_meas, dt_s)
+            y = rb._integrate_pair(y0, ts, deriv, sub_dt=sub_dt, integrator="rk4")
+            at = next(k for k in range(ts.size) if ts[k] >= t1)
+            rel = np.array([np.concatenate(eci_to_lvlh(
+                row[0:3], row[6:9], row[3:6] - row[0:3], row[9:12] - row[6:9], frame,
+                where="gnc_campaign: q calibration sample")) for row in y])
+            x_a = rel[at]
+            phi = cw_state_transition(n_ref, np.asarray(ts[at:], dtype=float) - float(ts[at]))
+            pred = np.einsum("kij,j->ki", phi, x_a)
+            resid = rel[at:, 3:6] - pred[:, 3:6]
+            if resid.shape[0] < 4:
+                skipped.append({"cluster": int(c), "index": int(i),
+                                "reason": "measurement window too short after anchoring"})
+                continue
+            recs.append((int(at), resid))
+            draws_used.append({"cluster": int(c), "index": int(i), "seed": int(draws.seed),
+                               "t1_s": t1, "anchor_s": float(ts[at])})
+    if len(recs) < 2:
+        raise ValueError(f"calibrate_q_accel: only {len(recs)} usable draws from arm {arm!r}; "
+                         f"{len(skipped)} skipped")
+    k0 = max(a for a, _ in recs)
+    n_fit = min(r.shape[0] + a - k0 for a, r in recs)
+    tt = (np.arange(n_fit, dtype=float) + k0) * dt_s
+    res = np.stack([r[k0 - a: k0 - a + n_fit] for a, r in recs])
+    out = estimate_q_from_residual_ensemble(tt, res, t_anchor_s=float(tt[0]),
+                                            fit_from=float(fit_from))
+    stride = max(1, n_fit // 12)
+    out.update({
+        "arm": str(arm), "seed_base": int(plan.seed_base),
+        "n_clusters_used": n_clusters, "n_per_cluster": int(n_per_cluster),
+        "n_used": len(draws_used), "skipped": skipped, "draws": draws_used,
+        "window_s": [float(tt[0]), float(tt[n_fit - 1])],
+        "second_moment_m2_s2": [[float(v) for v in row]
+                                for row in np.mean(res * res, axis=0)[::stride]],
+        "second_moment_times_s": [float(t) for t in tt[::stride]],
+        "method": "ensemble velocity-residual second-moment growth over the open-loop drift "
+                  "leg (truth plant vs CW(n_ref), single-arm campaign draws)",
+        "mean_anchor_s": float(np.mean([d["anchor_s"] for d in draws_used])),
+    })
+    return out
