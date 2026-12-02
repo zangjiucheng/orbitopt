@@ -39,7 +39,10 @@ EXPERIMENT_FORMAT = "orbitopt.studio.robust/1"
 VALIDATION_FORMAT = "orbitopt.studio.validation/1"
 DEFAULT_SAMPLES = 384
 DEFAULT_SALTELLI = 64
-DEFAULT_BUDGET = 20000
+DEFAULT_BUDGET = 200000
+"""Model evaluations per solve. A sampling solver spends one per sample at every point it tries: at its
+256 samples ``orbitopt.risk`` needs about 27000 for CVaR on the bundled example and about 130000 for a
+chance constraint on a two-variable covering problem."""
 REPLAY_TOL = 1e-6
 ROBUST_REQUIRED = ("solver_converged", "constraints_satisfied")
 """What the robust side must earn to read ``passed``: the solver converged on a design its own uncertainty
@@ -328,6 +331,8 @@ def _robust_grades(wrapper: Any, result: Any) -> tuple[dict[str, Any], list[Any]
         grades = {"solver_converged": StatusOutcome(Outcome.PASSED, "the solver reports termination 'converged'")}
     else:
         reason = f"not converged: termination is {result.termination.value!r}"
+        if result.termination is Termination.MAX_EVALUATIONS:
+            reason += f" after {result.evaluations} evaluations; raise the solver budget and run again"
         findings.append(Finding(FindingCode.NOT_CONVERGED, "/termination", reason))
         grades = {"solver_converged": StatusOutcome(Outcome.FAILED, reason)}
     for name in ("constraints_satisfied", "independently_verified", "optimality_certified"):
@@ -340,7 +345,36 @@ def _robust_grades(wrapper: Any, result: Any) -> tuple[dict[str, Any], list[Any]
         else:
             grades[name] = StatusOutcome(Outcome.PASSED, f"claimed by {result.solver_id}")
     findings.extend(_unattained_cost(wrapper, result))
+    violated = _violated_certain_constraints(wrapper, result)
+    if violated:
+        findings.extend(violated)
+        grades["constraints_satisfied"] = StatusOutcome(Outcome.FAILED, violated[0].message)
     return grades, findings
+
+
+def _violated_certain_constraints(wrapper: Any, result: Any) -> list[Any]:
+    """A fatal finding for each constraint no uncertain parameter reaches that the design violates.
+
+    Such a constraint has one residual under every law and every scenario, so
+    it is re-evaluated at the design itself rather than taken from the robust
+    solver's feasibility claim.
+    """
+    from ...optimization.solvers.stochastic import reads_uncertainty
+    from ...optimization.verification.report import Finding, FindingCode
+
+    inner, xi = wrapper.problem, set(wrapper.xi_names)
+    certain = [c for c in inner.constraints if not reads_uncertainty(c) & xi]
+    if not certain or not result.x:
+        return []
+    try:
+        residuals = inner.evaluate(dict(result.x)).residuals
+    except Exception as exc:
+        return [Finding(FindingCode.NOT_EVALUABLE, "/x", f"cannot re-evaluate the design: {exc!r}")]
+    tol = inner.verification.constraint_tol
+    return [Finding(FindingCode.CONSTRAINT_VIOLATION, f"/constraint_residuals/{c.name}",
+                    f"the design violates {c.name!r}, which no uncertain parameter reaches, by "
+                    f"{c.violation(float(residuals[c.name])):.6g}")
+            for c in certain if c.violation(float(residuals[c.name])) > c.allowance(tol)]
 
 
 def _unattained_cost(wrapper: Any, result: Any) -> list[Any]:
@@ -383,13 +417,14 @@ def _opt_result(res: Any) -> Any:
         return res
     from ...optimization.result import OptimizationResult
 
+    evidence = res.evidence if isinstance(res.evidence, tuple) else (res.evidence,) if res.evidence else ()
     return OptimizationResult(problem_digest=res.problem_digest, solver_id=res.solver_id,
                               termination=res.termination, solver_converged=res.solver_converged,
                               constraints_satisfied=res.constraints_satisfied, x=dict(res.x),
                               objective_values=dict(res.objective_values),
                               constraint_residuals=dict(res.constraint_residuals),
                               evaluations=res.evaluations, iterations=res.iterations,
-                              wall_time_s=res.wall_time_s, message=res.message, evidence=tuple(res.evidence))
+                              wall_time_s=res.wall_time_s, message=res.message, evidence=evidence)
 
 
 def _registry():

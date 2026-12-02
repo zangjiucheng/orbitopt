@@ -443,19 +443,32 @@ two sealed run folders and `validation.json`), `studio.replay_experiment`
 re-solves both sides and compares them to the stored answers, and
 `studio.export_experiment` / `import_experiment` / `import_sealed_run` move
 experiments or bare sealed runs between machines, grading every import through
-the same guard that wrote it. Tampering a sealed file flips its verdict; an
-unscoreable criterion (CVaR on the objective today) refuses before anything is
-written.
+the same guard that wrote it. Tampering a sealed file flips its verdict, and a
+run that did not converge, or whose design breaks a constraint no uncertain
+parameter reaches, never reads passed.
+
+`config.solver_choice` picks the robust solver from the registry: it asks
+every solver that publishes an uncertainty capability whether it takes the
+wrapper (its own `uncertainty_rejection`), strongest convergence claim first,
+then the fewest uncertainty classes. Expectation and mean-variance go to
+`orbitopt.saa`, CVaR and chance constraints to `orbitopt.risk`, worst case to
+`robust-counterpart`, and DRO to `orbitopt.dro` over a first-moment set around
+the laws' means. A problem no solver takes refuses with every solver's reason
+before anything is written. A chance criterion bounds every constraint that
+reads an uncertain parameter at reliability alpha (`epsilon = 1 - alpha`), and
+refuses a problem with no such constraint.
 
 To try it, click **Load example** in the page's Problem section, then **Run the
 pair**. The example (`src/orbitopt/data/robust/two-supplier-sourcing.json`, a
 wrapped IR 1.0 document) buys at least 10 t from a spot supplier quoted at 3.0
 per t whose price runs from 2.5 to 4.5, and a contract supplier quoted at 3.2
 whose price runs from 2.8 to 3.6. On the quotes the deterministic plan buys 6 t
-spot and 4 t on contract. Under **Expectation** or **Worst case** the robust
-plan buys 2 t spot and 8 t on contract, with a lower mean cost and a lower 95%
-CVaR on the shared validation samples. Each run takes about a second. Validation
-samples, solver budget, seed and the experiment folder sit under **Show
-advanced**. The page
-cannot run Mean-variance (it sends no risk aversion), CVaR, chance constraints
-or DRO on it yet.
+spot and 4 t on contract. Under **Expectation**, **Worst case**,
+**Mean-variance**, **CVaR** or **Distributionally robust** the robust plan buys
+2 t spot and 8 t on contract, with a lower mean cost and a lower 95% CVaR on the
+shared validation samples. **Chance constraints** refuse it: its one constraint
+reads no price. Each run takes about a second. **Level (alpha)** is enabled for
+CVaR and chance constraints, and **Risk aversion** shows for Mean-variance only.
+Validation samples, solver budget (200000 model evaluations; a sampling solver
+spends one per sample), seed and the experiment folder sit under **Show
+advanced**.

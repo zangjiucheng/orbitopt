@@ -58,8 +58,7 @@ def test_config_folds_the_spec_into_the_ir_and_the_ir_validates_it():
     assert errors == [] and wrapper.xi_names == ("d1", "d2")
     assert config.solver_choice(document) == "robust-counterpart"
     rows = config.criteria_of(document)
-    assert rows == [{"label": "Worst case", "target": "cost", "status": "available"},
-                    {"label": "Worst case", "target": "cover", "status": "available"}]
+    assert rows == [{"label": "Worst case", "target": "cost"}, {"label": "Worst case", "target": "cover"}]
     section = config.uncertainty_section(COVER_DOC, {"criterion": "expectation", "uncertain": [{"name": "d1"}]})
     assert "sets" not in section and section["parameters"][0]["distribution"]["kind"] == "uniform"
 
@@ -178,11 +177,11 @@ def test_import_sealed_run_outside_the_studio(tmp_path):
     assert any(badge["run"] == "robust" for badge in analysis.verification_badges(imported))
 
 
-def test_a_criterion_no_merged_solver_scores_refuses_before_writing(tmp_path):
+def test_a_criterion_the_problem_cannot_carry_refuses_before_writing(tmp_path):
     target = tmp_path / "never"
-    with pytest.raises(ValueError, match="refuses"):
-        studio.run_experiment(target, "loss cvar", LOSS_DOC,
-                              {"criterion": "cvar", "alpha": 0.9,
+    with pytest.raises(ValueError, match="no constraints"):
+        studio.run_experiment(target, "loss chance", LOSS_DOC,
+                              {"criterion": "chance", "alpha": 0.9,
                                "uncertain": [{"name": "d1"}, {"name": "d2"}]}, samples=32)
     assert not list(target.glob("loss*"))
 

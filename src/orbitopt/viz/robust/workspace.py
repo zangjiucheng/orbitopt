@@ -312,16 +312,25 @@ class RobustWorkspace(QWidget):
         col.addLayout(form)
         form.addRow(_header("Risk"))
         self.criterion = QComboBox()
-        for key, info in _criteria_keys().items():   # a criterion no merged solver scores says so up front
-            self.criterion.addItem(info["label"] + ("" if info["status"] == "available" else
-                                                    f" ({info['status']})"), key)
+        for key, info in _criteria_keys().items():
+            self.criterion.addItem(info["label"], key)
         self.criterion.currentIndexChanged.connect(self._on_criterion)
         form.addRow("Criterion", self.criterion)
         self.alpha = QDoubleSpinBox()
         self.alpha.setRange(0.5, 0.999)
         self.alpha.setSingleStep(0.05)
         self.alpha.setValue(0.9)
+        self.alpha.setToolTip("CVaR: the tail level averaged over. Chance constraints: the probability each "
+                              "constraint that reads an uncertain parameter must hold.")
         form.addRow("Level (alpha)", self.alpha)
+        self.risk_aversion = QDoubleSpinBox()
+        self.risk_aversion.setDecimals(3)
+        self.risk_aversion.setRange(0.001, 1000.0)   # the IR needs it above 0
+        self.risk_aversion.setSingleStep(0.1)
+        self.risk_aversion.setValue(1.0)
+        self.risk_aversion.setToolTip("Mean-variance: minimise mean + risk aversion x variance")
+        form.addRow("Risk aversion", self.risk_aversion)
+        self._form = form
         form.addRow(_header("Run"))
         self.name = QLineEdit("robust experiment")
         form.addRow("Name", self.name)
@@ -342,7 +351,7 @@ class RobustWorkspace(QWidget):
         form.addRow("Validation samples", self.samples)
         self.budget = QSpinBox()
         self.budget.setRange(200, 2000000)
-        self.budget.setValue(20000)
+        self.budget.setValue(200000)
         form.addRow("Solver budget", self.budget)
         self.seed = QSpinBox()
         self.seed.setRange(0, 999999)
@@ -517,10 +526,14 @@ class RobustWorkspace(QWidget):
             if uncertainty else None
         self._fill_parameters([(p.get("name", "?"), float(p.get("value", 0.0)))
                                for p in problem.get("parameters", [])], laws)
-        operator = next(iter((uncertainty or {}).get("objective_operators") or []), {}).get("operator")
-        criterion = next((key for key, c in _criteria_keys().items() if c["operator"] == operator), None)
+        scored = next(iter((uncertainty or {}).get("objective_operators") or []), {})
+        criterion = next((key for key, c in _criteria_keys().items() if c["operator"] == scored.get("operator")),
+                         None)
         if criterion is not None:
             self.criterion.setCurrentIndex(self.criterion.findData(criterion))
+        for field, box in (("alpha", self.alpha), ("risk_aversion", self.risk_aversion)):
+            if scored.get(field) is not None:
+                box.setValue(float(scored[field]))
         self._sync()
 
     def _fill_parameters(self, parameters: list[tuple[str, float]],
@@ -543,12 +556,9 @@ class RobustWorkspace(QWidget):
             self.parameters.setCellWidget(row, 3, QLineEdit(f"{float(bounds['upper']):.6g}"))
 
     def _on_criterion(self, _index: int) -> None:
-        from orbitopt.viz.robust.config import RISK_CRITERIA
-
         key = self.criterion.currentData()
-        status = RISK_CRITERIA[key]["status"]
-        self.criterion.setToolTip("" if status == "available" else status)
-        self.alpha.setEnabled(key == "cvar")   # the level lands on CVaR only (config.uncertainty_section)
+        self.alpha.setEnabled(key in ("cvar", "chance"))   # the level lands on these only (config._levels)
+        self._form.setRowVisible(self.risk_aversion, key == "mean-variance")
 
     def _spec(self) -> dict[str, Any]:
         uncertain = []
@@ -565,7 +575,7 @@ class RobustWorkspace(QWidget):
                               "distribution": {"kind": self.parameters.cellWidget(row, 1).currentText(),
                                                "lower": lower, "upper": upper}})
         return {"criterion": self.criterion.currentData(), "uncertain": uncertain,
-                "alpha": self.alpha.value()}
+                "alpha": self.alpha.value(), "risk_aversion": self.risk_aversion.value()}
 
     # ------------------------------------------------------------------ runs
     def _run(self) -> None:

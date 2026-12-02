@@ -4,31 +4,31 @@ The configuration *is* the IR: a spec from the UI is folded into the
 uncertainty section of the user's problem document, and the resulting wrapped
 document is validated by ``parse_uncertain_problem`` — the schema and value
 rules of E16-01, never a forked config schema. ``solver_choice`` then reads
-the operators back and names the solver that must score them, so a criterion
-no merged solver implements (CVaR, chance, DRO until E16-05 and E16-07 merge)
-refuses with the IR's own words instead of a silent downgrade.
+the operators back and asks the registry's uncertainty solvers which one
+takes them, so a problem no merged solver scores refuses with each solver's
+own reason instead of a silent downgrade.
 """
 from __future__ import annotations
 
 import copy
+import typing
 from typing import Any, Mapping
 
-from ...optimization.uncertainty import _OPERATOR_FIELDS, InvalidProblemError, parse_uncertain_problem
+from ...optimization.uncertainty import InvalidProblemError, parse_uncertain_problem
 
 RISK_CRITERIA: dict[str, dict[str, str]] = {
-    "expectation": {"label": "Expectation", "operator": "expectation", "solver": "orbitopt.saa",
-                    "status": "available"},
-    "worst-case": {"label": "Worst case", "operator": "worst_case", "solver": "robust-counterpart",
-                   "status": "available"},
-    "mean-variance": {"label": "Mean-variance", "operator": "mean_variance", "solver": "orbitopt.saa",
-                      "status": "available"},
-    "cvar": {"label": "CVaR", "operator": "cvar", "solver": "orbitopt.saa", "status": "waiting: E16-05"},
-    "chance": {"label": "Chance constraints", "operator": "chance", "solver": "orbitopt.saa",
-               "status": "waiting: E16-05"},
-    "dro": {"label": "Distributionally robust", "operator": "dro_expectation", "solver": "dro",
-            "status": "waiting: E16-07"},
+    "expectation": {"label": "Expectation", "operator": "expectation"},
+    "worst-case": {"label": "Worst case", "operator": "worst_case"},
+    "mean-variance": {"label": "Mean-variance", "operator": "mean_variance"},
+    "cvar": {"label": "CVaR", "operator": "cvar"},
+    "chance": {"label": "Chance constraints", "operator": "chance"},
+    "dro": {"label": "Distributionally robust", "operator": "dro_expectation"},
 }
-"""The risk criteria the studio can state; ``status`` says which merged solver scores each."""
+"""The risk criteria the studio can state. Which solver scores one is not listed here: ``solver_choice``
+asks the registry's uncertainty solvers, so a problem one cannot take is refused with that solver's reason."""
+
+DEFAULT_LEVEL = 0.9
+DEFAULT_RISK_AVERSION = 1.0
 
 LAWS = ("uniform", "normal", "truncated-normal", "lognormal", "exponential")
 
@@ -75,10 +75,7 @@ def uncertainty_section(problem_doc: Mapping[str, Any], spec: Mapping[str, Any])
     if kind == "dro_expectation":
         section["ambiguity_sets"] = [dict(spec.get("ambiguity_doc") or _moment_ambiguity(spec, parameters, names))]
     operator: dict[str, Any] = {"name": spec.get("target") or problem_doc["objectives"][0]["name"],
-                                "operator": kind}
-    for key in ("alpha", "risk_aversion"):
-        if key in _OPERATOR_FIELDS[kind] and spec.get(key) is not None:
-            operator[key] = float(spec[key])
+                                "operator": kind, **_levels(kind, spec)}
     if set_name:
         operator["set"] = set_name
     if kind == "dro_expectation":
@@ -87,7 +84,7 @@ def uncertainty_section(problem_doc: Mapping[str, Any], spec: Mapping[str, Any])
     if on_constraint:
         operator["name"] = on_constraint
         section["constraint_operators"] = [operator]
-    else:
+    elif kind != "chance":   # a chance criterion with no named constraint bounds every one that reads xi, below
         section["objective_operators"] = [operator]
     _score_other_readers(section, problem_doc, set(names), operator)
     return section
@@ -131,8 +128,14 @@ def _score_other_readers(section: dict[str, Any], problem_doc: Mapping[str, Any]
             section[group + "_operators"] = section.get(group + "_operators", []) + missing
 
     if kind == "worst_case" and not any(reads(item) for item in problem_doc.get("objectives", [])):
-        raise KeyError("a worst-case run scores its objective under the set: make the objective read an "
-                       "uncertain parameter")
+        raise ValueError("a worst-case run scores its objective under the set: make the objective read an "
+                         "uncertain parameter")
+    if kind == "chance" and not any(reads(item) for item in problem_doc.get("constraints", [])):
+        constraints = [item["name"] for item in problem_doc.get("constraints", [])]
+        why = (f"no constraint ({', '.join(constraints)}) reads an uncertain parameter ({', '.join(sorted(names))})"
+               if constraints else "this problem has no constraints")
+        raise ValueError(f"a chance criterion bounds how often a constraint is violated, and {why}: tick a "
+                         "parameter a constraint reads, or pick a criterion that scores the objective")
     cover("objective", OBJECTIVE_OPERATORS)
     cover("constraint", CONSTRAINT_OPERATORS)
 
@@ -153,41 +156,103 @@ def validate_wrapped(document: Mapping[str, Any]) -> tuple[Any, list[str]]:
 
 
 def solver_choice(document: Mapping[str, Any]) -> str:
-    """The solver id that must score the wrapper document's operators, or a ``KeyError`` naming why."""
+    """The id of the registered solver that scores the wrapper document's operators.
+
+    Every solver that publishes an uncertainty capability is asked, by its own
+    ``uncertainty_rejection``, whether it takes this wrapper: the strongest
+    convergence claim first, then the fewest uncertainty classes. So a worst
+    case goes to the exact counterpart, an expectation to SAA before the risk
+    solver, and ``orbitopt.robust-surrogate`` (which never claims convergence)
+    only when nothing else takes it. ``ValueError`` carries every solver's
+    reason when none does; ``InvalidProblemError`` the IR's when the document
+    is invalid.
+    """
+    from ...optimization.classify import classify
+    from ...optimization.solvers.base import Convergence
+    from ...optimization.uncertainty import UncertaintyClass, classify_uncertainty
+
     up, errors = validate_wrapped(document)
     if errors:
         raise InvalidProblemError(list(_errors(document, errors)))
-    wanted = {op.operator for op in up.uncertainty.objective_operators} | \
-             {op.operator for op in up.uncertainty.constraint_operators}
-    if "worst_case" in wanted:
-        return "robust-counterpart"
-    if wanted & {"expectation", "mean_variance", "cvar", "chance", "dro_expectation"}:
-        return "orbitopt.saa" if wanted & {"expectation", "mean_variance", "cvar", "chance"} else "dro"
-    raise KeyError("the problem carries no uncertain operator; run it through the Optimize workspace")
+    structure = classify_uncertainty(up)
+    if UncertaintyClass.DETERMINISTIC in structure.classes:
+        raise ValueError("the problem carries no uncertain operator; run it through the Optimize workspace")
+    deterministic = classify(up.problem)
+    strength = typing.get_args(Convergence)
+    ranked = sorted(_uncertainty_solvers(), key=lambda pair: (
+        strength.index(pair[0].capability.convergence), len(pair[1].classes), pair[0].capability.solver_id))
+    refusals = []
+    for solver, uncertainty in ranked:
+        own = getattr(solver, "uncertainty_rejection", None)
+        if own is None:   # the counterpart, whose capability refuses every deterministic structure by design
+            why = solver.capability.unavailable_reason or uncertainty.rejection(structure)
+        else:
+            why = solver.capability.unavailable_reason or solver.capability.rejection(deterministic) or own(up)
+        if why is None:
+            return solver.capability.solver_id
+        refusals.append(why)
+    raise ValueError("no merged solver scores this problem: " + "; ".join(refusals))
+
+
+def _uncertainty_solvers() -> list[tuple[Any, Any]]:
+    """``(solver, uncertainty capability)`` for every registered solver that scores uncertainty.
+
+    The robust counterpart publishes no ``UNCERTAINTY``; it takes worst_case
+    operators only (``robust._require_worst_case``), which is what it gets here.
+    """
+    from ...optimization.robust import SOLVER_ID as COUNTERPART
+    from ...optimization.solvers.registry import default_registry
+    from ...optimization.uncertainty import UncertaintyCapability, UncertaintyClass
+
+    registry = default_registry()
+    pairs = []
+    for capability in registry.capabilities():
+        solver = registry.get(capability.solver_id)
+        uncertainty = UncertaintyCapability(COUNTERPART, classes=(UncertaintyClass.WORST_CASE,)) \
+            if capability.solver_id == COUNTERPART else getattr(solver, "UNCERTAINTY", None)
+        if uncertainty is not None:
+            pairs.append((solver, uncertainty))
+    return pairs
 
 
 def criteria_of(document: Mapping[str, Any]) -> list[dict[str, str]]:
-    """One row per operator the document declares: label, target, and whether a merged solver can run it."""
+    """One row per operator the document declares: its label and target."""
     up, errors = validate_wrapped(document)
     if errors:
         return []
-    rows = []
-    for op in list(up.uncertainty.objective_operators) + list(up.uncertainty.constraint_operators):
-        info = next((c for c in RISK_CRITERIA.values() if c["operator"] == op.operator), None)
-        rows.append({"label": info["label"] if info else op.operator, "target": op.name,
-                     "status": info["status"] if info else "unknown"})
-    return rows
+    labels = {c["operator"]: c["label"] for c in RISK_CRITERIA.values()}
+    return [{"label": labels.get(op.operator, op.operator), "target": op.name}
+            for op in list(up.uncertainty.objective_operators) + list(up.uncertainty.constraint_operators)]
+
+
+def _levels(kind: str, spec: Mapping[str, Any]) -> dict[str, float]:
+    """The level fields the IR requires of ``kind``, from the spec or the page's defaults.
+
+    The page's one level is ``alpha``: the CVaR tail level, and for a chance
+    criterion the probability the constraint holds, so ``epsilon = 1 - alpha``.
+    """
+    def given(key: str, default: float) -> float:
+        return float(spec[key]) if spec.get(key) is not None else default
+
+    alpha = given("alpha", DEFAULT_LEVEL)
+    return {"cvar": {"alpha": alpha}, "chance": {"epsilon": given("epsilon", 1.0 - alpha)},
+            "mean_variance": {"risk_aversion": given("risk_aversion", DEFAULT_RISK_AVERSION)}}.get(kind, {})
 
 
 def _moment_ambiguity(spec: Mapping[str, Any], parameters: Mapping[str, Any], names: list[str]) -> dict[str, Any]:
-    """A moment ambiguity set: empirical law means, ``mean_radius``/``cov_radius`` from the spec."""
-    means = []
+    """A first-moment ambiguity set: every law whose means sit within ``mean_radius`` of the declared laws' means.
+
+    The default radius is ``DEFAULT_SPREAD`` of the narrowest axis's support
+    width, so it scales with the parameters' own units.
+    """
+    means, widths = [], []
     for name in names:
         law = next(s["distribution"] for s in spec["uncertain"] if s["name"] == name)
         means.append(_law_mean(law, parameters[name].get("value", 0.0)))
-    radius = float(spec.get("mean_radius", DEFAULT_SPREAD))
-    return {"name": "p0", "kind": "moment", "names": names, "mean": means,
-            "mean_radius": radius, "cov_radius": float(spec.get("cov_radius", radius))}
+        (low,), (high,) = _support_bounds([(law, parameters[name].get("value", 0.0))], parameters, [name])
+        widths.append(high - low)
+    radius = float(spec.get("mean_radius") or DEFAULT_SPREAD * min(widths))
+    return {"name": "p0", "kind": "moment", "names": names, "mean": means, "mean_radius": radius}
 
 
 def _law_mean(law: Mapping[str, Any], nominal: float) -> float:
