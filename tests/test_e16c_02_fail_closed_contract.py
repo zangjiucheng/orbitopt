@@ -205,6 +205,20 @@ class TestCorruptedEvidence:
         assert "claims_corrupted" in gap_codes(report)
         assert report.claims["cvar"] is None, "the corrupted claim is dropped, not silently trusted"
 
+    @pytest.mark.parametrize("bad", [float("nan"), float("inf")])
+    def test_non_finite_var_and_dro_claims_are_gapped_not_graded(self, bad):
+        # a non-finite VaR used to reach the claim check and come back `rejected` with a null claim
+        options = dataclasses.replace(QUICK, cvar_alpha=0.9)
+        report = verify_solution(law_wrapper(), CandidateSolution(
+            x={"x": 3.0}, solver_id="t", claims=SolutionClaims(expected_objective=4.0, value_at_risk=bad)),
+            options=options)
+        assert report.status == "inconclusive" and "claims_corrupted" in gap_codes(report)
+        assert report.claims["value_at_risk"] is None
+        assert all(c["id"] != "claim:value_at_risk" for c in report.checks)
+        dro = verify_solution(dro_objective_wrapper(), CandidateSolution(
+            x={"x": 3.0}, solver_id="t", claims=SolutionClaims(dro={"objective/cost": bad})), options=QUICK)
+        assert "claims_corrupted" in gap_codes(dro) and dro.claims["dro"] == {}
+
     def test_non_finite_evaluation_falsifies_instead_of_qualifying(self):
         problem = OptimizationProblem(
             id="e16c-02-overflow", title="objective that overflows",

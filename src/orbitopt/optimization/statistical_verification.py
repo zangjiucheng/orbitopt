@@ -664,7 +664,9 @@ def _sanitized_claims(candidate: CandidateSolution) -> tuple[CandidateSolution, 
     clean = replace(claims, expected_objective=one(claims.expected_objective, "expected_objective"),
                     in_sample_objective=one(claims.in_sample_objective, "in_sample_objective"),
                     cvar=one(claims.cvar, "cvar"),
+                    value_at_risk=one(claims.value_at_risk, "value_at_risk"),
                     worst_case=table(claims.worst_case, "worst_case"),
+                    dro=table(claims.dro, "dro"),
                     violation_probability=table(claims.violation_probability, "violation_probability"),
                     scenarios=scenarios)
     return replace(candidate, claims=clean), corrupted
