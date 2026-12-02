@@ -19,11 +19,12 @@ Three kinds of evidence are kept apart, because they mean different things:
   contradicts at a searched point. One counterexample refutes, forever, and
   the trace carrying it is written into the artifact.
 * **Statistical certificates** — finite-sample bounds from the independent
-  sample: a Clopper-Pearson interval on a violation probability, a Student-t
-  and bootstrap interval on an expected objective, a bootstrap interval on a
-  CVaR or mean-variance plug-in, a Hoeffding interval when a value range is
-  declared. They certify at a stated confidence and sample size and can say
-  ``inconclusive``; they never certify a tail bound for free.
+  sample: one-sided and two-sided Clopper-Pearson bounds on violation
+  probabilities, direct joint and Bonferroni joint-feasibility bounds, a
+  Student-t and bootstrap interval on an expected objective, a bootstrap
+  interval on a CVaR or mean-variance plug-in, a Hoeffding interval when a value
+  range is declared. They certify at a stated confidence and sample size and can
+  say ``inconclusive``; they never certify a tail bound for free.
 * **Analytical certificates** — what the solver claims (a duality gap, a KKT
   system, a dual LP bound). This verifier records them and names them; a
   sampler can neither confirm nor refute one. Only the guard's deterministic
@@ -498,6 +499,51 @@ def _clopper_pearson(k: int, n: int, confidence: float) -> _CP:
     return _CP(k, n, lower, upper)
 
 
+def _cp_one_sided(k: int, n: int, confidence: float) -> tuple[float, float]:
+    """Exact one-sided Clopper-Pearson bounds for ``k`` successes in ``n`` Bernoulli draws."""
+    from scipy.stats import beta
+
+    k = int(k)
+    n = int(n)
+    if n <= 0:
+        raise ValueError(f"n must be positive, got {n}")
+    k = max(0, min(n, k))
+    lower = 0.0 if k == 0 else min(1.0, max(0.0, float(beta.ppf(1.0 - confidence, k, n - k + 1))))
+    upper = 1.0 if k == n else min(1.0, max(0.0, float(beta.ppf(confidence, k + 1, n - k))))
+    return lower, upper
+
+
+def _joint_bonferroni_certificate(audit: _Audit, confidence: float) -> dict[str, Any]:
+    """A conservative joint-feasibility bound from per-constraint one-sided violation bounds."""
+    rows: list[tuple[str, int, int]] = []
+    for c in audit.inner.constraints:
+        column = audit.margin.get(c.name) or []
+        if not column:
+            continue
+        k = sum(1 for margin in column if not math.isfinite(margin) or margin > 1.0)
+        rows.append((c.name, k, len(column)))
+    if not rows:
+        return {"status": "undefined", "constraints": 0, "confidence_level": confidence,
+                "detail": "no constraint column was sampled, so no union-bound certificate is available"}
+    individual_confidence = 1.0 - (1.0 - confidence) / len(rows)
+    individual: dict[str, dict[str, Any]] = {}
+    joint_upper = 0.0
+    for name, k, n in rows:
+        _, upper = _cp_one_sided(k, n, individual_confidence)
+        individual[name] = {"empirical_rate": k / n, "certified_violation_upper_bound": upper,
+                           "confidence_level": individual_confidence, "sample_size": n, "n": n}
+        joint_upper = min(1.0, joint_upper + upper)
+    return {"status": "ok", "confidence_level": confidence, "confidence": confidence,
+            "individual_confidence_level": individual_confidence, "constraints": len(rows),
+            "individual": individual,
+            "individual_certified_violation_upper_bounds": {
+                name: bound["certified_violation_upper_bound"] for name, bound in individual.items()},
+            "certified_joint_violation_upper_bound": joint_upper,
+            "certified_joint_satisfaction_lower_bound": max(0.0, 1.0 - joint_upper),
+            "method": "Bonferroni union bound over exact Clopper-Pearson one-sided upper bounds, each at "
+                      f"confidence {individual_confidence:.6g}"}
+
+
 def _t_interval(values: Sequence[float], confidence: float) -> tuple[float, float, float]:
     """The mean and its two-sided Student-t interval; degenerate to the point for one value."""
     import numpy as np
@@ -809,7 +855,8 @@ def _nominal_checks(audit: _Audit) -> None:
     audit.drawn.append(nominal_xi)
     audit.nominal_only = True
     audit.certificates["feasibility_probability"] = {
-        "status": "not_run",
+        "status": "not_run", "scope": "joint_all_constraints", "empirical_rate": None,
+        "certified_lower_bound": None, "confidence_level": audit.options.confidence, "n": 0, "sample_size": 0,
         "detail": "no scenario was sampled: the contract scores by set or identity, so only the nominal and "
                   "adversarial checks ran"}
     audit.certificates["expected_objective"] = {
@@ -840,13 +887,24 @@ def _scored_checks(audit: _Audit, objective_operator: Any,
                         detail=f"the reference simulator raised for {audit.failures} of {n} drawn scenarios; a "
                                "scenario the design cannot be scored under is a scenario it fails")
     any_violation = sum(audit.violates)
-    cp = _clopper_pearson(any_violation, n, confidence)
+    successes = n - any_violation
+    feasibility_two_sided = _clopper_pearson(successes, n, confidence)
+    joint_lower, _ = _cp_one_sided(successes, n, confidence)
+    _, violation_upper = _cp_one_sided(any_violation, n, confidence)
     audit.certificates["feasibility_probability"] = {
-        "status": "ok", "estimate": (n - any_violation) / n, "clopper_pearson": [cp.lower, cp.upper],
-        "n": n, "confidence": confidence, "violating_draws": any_violation,
-        "method": "Clopper-Pearson exact binomial interval on the draw-infeasible count"}
+        "status": "ok", "scope": "joint_all_constraints", "empirical_rate": successes / n,
+        "estimate": successes / n, "certified_lower_bound": joint_lower,
+        "confidence_level": confidence, "confidence": confidence, "sample_size": n, "n": n,
+        "violating_draws": any_violation, "violation_upper_bound": violation_upper,
+        "clopper_pearson": [feasibility_two_sided.lower, feasibility_two_sided.upper],
+        "bonferroni": _joint_bonferroni_certificate(audit, confidence),
+        "method": "exact one-sided Clopper-Pearson lower bound on the all-constraints-satisfied count; "
+                  "clopper_pearson reports the equal-tailed two-sided interval for reference only"}
     audit.add_check("feasibility", "statistical_certificate", "all constraints", "ok",
-                    satisfaction_interval=[cp.lower, cp.upper], n=n, confidence=confidence)
+                    satisfaction_interval=[feasibility_two_sided.lower, feasibility_two_sided.upper],
+                    interval=[feasibility_two_sided.lower, feasibility_two_sided.upper],
+                    certified_lower_bound=joint_lower, n=n, sample_size=n, confidence=confidence,
+                    confidence_level=confidence)
 
     values = audit.values
     if values:
@@ -894,18 +952,30 @@ def _scored_checks(audit: _Audit, objective_operator: Any,
         finite = [m for m in column if math.isfinite(m)]
         k = sum(1 for m in column if not math.isfinite(m) or m > 1.0)
         cp = _clopper_pearson(k, len(column), confidence)
-        entry: dict[str, Any] = {"status": "ok", "violating_draws": k, "n": len(column),
-                                 "violation_probability_interval": [cp.lower, cp.upper], "confidence": confidence,
+        one_lower, one_upper = _cp_one_sided(k, len(column), confidence)
+        entry: dict[str, Any] = {"status": "ok", "empirical_rate": k / len(column), "violating_draws": k,
+                                 "n": len(column), "sample_size": len(column),
+                                 "confidence_level": confidence, "confidence": confidence,
+                                 "violation_probability_interval": [cp.lower, cp.upper],
+                                 "one_sided_violation_interval": [one_lower, one_upper],
+                                 "certified_violation_lower_bound": one_lower,
+                                 "certified_violation_upper_bound": one_upper,
+                                 "certified_satisfaction_lower_bound": max(0.0, 1.0 - one_upper),
                                  "mean_margin": (sum(finite) / len(finite)) if finite else None,
                                  "mean_margin_status": "ok" if finite else "undefined",
-                                 "method": "Clopper-Pearson exact binomial interval on the violating-draw count"}
+                                 "method": "Clopper-Pearson exact binomial interval on the violating-draw count; "
+                                           "one-sided endpoints are the finite-sample certificate bounds"}
         if operator is not None and operator.operator == "chance":
             epsilon = float(operator.epsilon)
-            status = "ok" if cp.upper <= epsilon else ("rejected" if cp.lower > epsilon else "inconclusive")
+            status = "ok" if one_upper <= epsilon else ("rejected" if one_lower > epsilon else "inconclusive")
             entry["epsilon"] = epsilon
+            entry["status"] = status
             audit.certificates[f"chance:{c.name}"] = entry
             audit.add_check(f"chance:{c.name}", "statistical_certificate", f"constraint/{c.name}", status,
-                            epsilon=epsilon, violation_interval=[cp.lower, cp.upper], n=len(column))
+                            epsilon=epsilon, violation_interval=[one_lower, one_upper],
+                            violation_probability_interval=[cp.lower, cp.upper],
+                            certified_violation_upper_bound=one_upper, n=len(column),
+                            sample_size=len(column), confidence_level=confidence)
         elif operator is not None and operator.operator == "expectation":
             if finite and len(finite) == len(column):
                 mean, lo, hi = _t_interval(finite, confidence)

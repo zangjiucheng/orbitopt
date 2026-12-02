@@ -278,8 +278,8 @@ expectation, and `orbitopt.risk` is its risk-sensitive sibling: a `cvar`-scored
 objective becomes a Rockafellar-Uryasev surrogate over the same kind of fixed
 sample, a `chance` constraint becomes an exact Gaussian cut where the residual
 is linear in normal axes and a convex inner bound (CVaR or scenario) where it
-is not, and what the result reports is the out-of-sample violation rate with a
-Clopper-Pearson interval, never the fitted bound.
+is not, and what the result reports is the out-of-sample violation rate with
+exact one-sided Clopper-Pearson endpoints, never the fitted bound.
 
 **Seeds.** The same problem, seed and budget give the identical result for
 every built-in solver. The deterministic ones ignore the seed.
