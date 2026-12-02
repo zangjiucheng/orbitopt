@@ -82,7 +82,6 @@ from orbitopt.viz.workspace_nav import (
     ROBUST,
     RUNS,
     VEHICLES,
-    WORKBENCH,
     CommandPalette,
     PaletteItem,
     WorkspaceBar,
@@ -415,11 +414,6 @@ class MissionControlWindow(QMainWindow):
         QVBoxLayout(self.robust_host).setContentsMargins(0, 0, 0, 0)
         self.robust_workspace = None
         self._robust_index = self.center_stack.addWidget(self.robust_host)
-        # The project workbench (preview beside the Optimize tabs), also built on first visit.
-        self.workbench_host = QWidget()
-        QVBoxLayout(self.workbench_host).setContentsMargins(0, 0, 0, 0)
-        self.workbench = None
-        self._workbench_index = self.center_stack.addWidget(self.workbench_host)
         # QStackedWidget includes hidden pages in its minimum size. The
         # comparison page must not impose its height on the 3D workspace.
         pages = [self.center_stack.widget(i) for i in range(self.center_stack.count())]
@@ -561,7 +555,7 @@ class MissionControlWindow(QMainWindow):
         QShortcut(QKeySequence("Ctrl+K"), self, activated=self._open_palette)   # Cmd+K on macOS
         QShortcut(QKeySequence("Ctrl+B"), self, activated=self._toggle_sidebar)
         QShortcut(QKeySequence("Ctrl+Shift+B"), self, activated=self._toggle_info_panel)
-        for n, key in enumerate((MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, WORKBENCH), start=1):
+        for n, key in enumerate((MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST), start=1):
             QShortcut(QKeySequence(f"Ctrl+{n}"), self,
                       activated=lambda k=key: self.workspace_bar.buttons[k].click())
         self.statusBar().showMessage("Ready")
@@ -1456,8 +1450,6 @@ class MissionControlWindow(QMainWindow):
             return OPTIMIZE
         if self.center_stack.currentWidget() is self.robust_host:
             return ROBUST
-        if self.center_stack.currentWidget() is self.workbench_host:
-            return WORKBENCH
         if self.sidebar.mode != self.sidebar.FLIGHTLAB:
             return MISSIONS
         if self._compare_shown and self.center_stack.currentWidget() is self.flightlab_compare:
@@ -1470,7 +1462,7 @@ class MissionControlWindow(QMainWindow):
         ws = self._current_workspace()
         self.workspace_bar.set_workspace(ws)
         trail = {MISSIONS: "Missions", RUNS: "Runs", VEHICLES: "Vehicles", COMPARE: "Compare",
-                 OPTIMIZE: "Optimize", ROBUST: "Robust", WORKBENCH: "Workbench"}[ws]
+                 OPTIMIZE: "Optimize", ROBUST: "Robust"}[ws]
         leaf = ""
         if ws == MISSIONS:
             leaf = self._mission_active[1] or ""
@@ -1492,9 +1484,6 @@ class MissionControlWindow(QMainWindow):
             return
         if ws == ROBUST:
             self._show_robust()
-            return
-        if ws == WORKBENCH:
-            self._show_workbench()
             return
         self._leave_optimize()
         self._leave_robust()
@@ -1519,8 +1508,8 @@ class MissionControlWindow(QMainWindow):
                      (VEHICLES, "Vehicles", "vehicle catalog"), (COMPARE, "Compare", "two runs side by side"),
                      (OPTIMIZE, "Optimize", "natural-language optimization"),
                      (ROBUST, "Robust", "uncertainty-aware run pairs"))]
-        items.append(PaletteItem("Workspace", "Open project workspace", "project tree, stage strip, one Run",
-                                 lambda: self.workspace_bar.buttons[WORKBENCH].click()))
+        items.append(PaletteItem("Workspace", "Open project workspace", "the Optimize project: tree, stages, one Run",
+                                 lambda: self.workspace_bar.buttons[OPTIMIZE].click()))
         items.append(PaletteItem("Settings", "Preferences", "model connection, model ID, solver planner",
                                  self._open_preferences))
         sb = self.sidebar
@@ -1567,7 +1556,8 @@ class MissionControlWindow(QMainWindow):
         self._sync_workspace()
 
     def _show_optimize(self) -> None:
-        """The Optimize page: its own three columns, so the scene's list, inspector, charts and timeline hide."""
+        """The Optimize workbench: its own project tree, editor and output dock, so the scene's list, inspector,
+        charts and timeline hide."""
         self._ensure_optimize_workspace()
         self._set_playing(False)
         self._compare_shown = True
@@ -1582,48 +1572,24 @@ class MissionControlWindow(QMainWindow):
         self._sync_workspace()
 
     def _ensure_optimize_workspace(self) -> None:
-        """Build the Optimize page once, on its first visit or the first Preferences."""
+        """Build the Optimize workbench once, on its first visit or the first Preferences."""
         if self.optimize_workspace is None:
-            from PySide6.QtCore import QSettings
-
-            from orbitopt.viz.optimize.workspace import OptimizationWorkspace
-
-            self.optimize_workspace = OptimizationWorkspace(settings=QSettings("orbitopt", "Mission Control"),
-                                                            preferences=self.preferences)
-            self.optimize_host.layout().addWidget(self.optimize_workspace)
-
-    def _leave_optimize(self) -> None:
-        """Back from the Optimize page (or the workbench) to the 3D view (the list returns with it, see
-        _on_center_page)."""
-        if self.center_stack.currentWidget() in (self.optimize_host, self.workbench_host):
-            self._show_view()
-
-    def _show_workbench(self) -> None:
-        """The project workbench: its own tree, editor and output dock, so the scene's panels hide as for Optimize.
-        It keeps its own Preferences until it replaces the Optimize page."""
-        if self.workbench is None:
             from PySide6.QtCore import QSettings
 
             from orbitopt.viz.workbench.page import WorkbenchPage
 
-            self.workbench = WorkbenchPage(settings=QSettings("orbitopt", "Mission Control"),
-                                           preferences=PreferencesDialog(self))
-            self.workbench.robust_requested.connect(lambda: self.workspace_bar.buttons[ROBUST].click())
-            self.workbench_host.layout().addWidget(self.workbench)
-        self._set_playing(False)
-        self._compare_shown = True
-        self._set_scene_chrome(False)
-        self.left_stack.hide()
-        self.workspace_bar.set_panel_enabled("left", False)
-        self.chart_panel.hide()
-        self.timeline_bar.hide()
-        self.center_stack.setCurrentIndex(self._workbench_index)
-        self.scene_title_label.setText("Optimize workbench")
-        self.scene_subtitle_label.setText("A project of resources, a sequence of stages, one Run")
-        self._sync_workspace()
+            self.optimize_workspace = WorkbenchPage(settings=QSettings("orbitopt", "Mission Control"),
+                                                    preferences=self.preferences)
+            self.optimize_workspace.robust_requested.connect(lambda: self.workspace_bar.buttons[ROBUST].click())
+            self.optimize_host.layout().addWidget(self.optimize_workspace)
+
+    def _leave_optimize(self) -> None:
+        """Back from the Optimize page to the 3D view (the list returns with it, see _on_center_page)."""
+        if self.center_stack.currentWidget() is self.optimize_host:
+            self._show_view()
 
     def _show_robust(self) -> None:
-        """The Robust Studio page: its own three columns, like Optimize (see _show_optimize)."""
+        """The Robust Studio page: its own three columns, which hide the scene as Optimize does (see _show_optimize)."""
         if self.robust_workspace is None:
             from PySide6.QtCore import QSettings
 
@@ -1651,8 +1617,7 @@ class MissionControlWindow(QMainWindow):
 
     def _on_center_page(self, index: int) -> None:
         """Every way off the Optimize page (workspace bar, palette, a run or vehicle picked) restores the list."""
-        if index not in (self._optimize_index, self._robust_index, self._workbench_index) \
-                and self.left_stack.isHidden():
+        if index not in (self._optimize_index, self._robust_index) and self.left_stack.isHidden():
             self.left_stack.show()
             self.workspace_bar.set_panel_enabled("left", True)
 
@@ -1720,7 +1685,7 @@ class MissionControlWindow(QMainWindow):
         self._compare_shown = False
         self._set_scene_chrome(True)
         if self.center_stack.currentWidget() in (self.flightlab_compare, self.vehicle_page, self.optimize_host,
-                                                self.robust_host, self.workbench_host):
+                                                self.robust_host):
             self.center_stack.setCurrentIndex(0)
         self.chart_panel.setVisible(self.chart_panel.count() > 0)
         self.timeline_bar.setVisible((self.state.scene or {}).get("timeline") is not None)
@@ -2410,8 +2375,6 @@ class MissionControlWindow(QMainWindow):
             self.optimize_workspace.shutdown()   # cancels a running optimization and waits for its thread
         if self.robust_workspace is not None:
             self.robust_workspace.shutdown()     # same for a robust run in flight
-        if self.workbench is not None:
-            self.workbench.shutdown()
         self._timer.stop()
         self._scrub_timer.stop()
         self._rotation_timer.stop()

@@ -2,7 +2,7 @@
 
 Wireframes A (empty project), B (compiled, confirm needed) and C (verified run) of
 docs/design/ui-modular-workspace.md are driven by clicks on the offline mock: the bundled half-plane example
-reaches a VERIFIED chip in four clicks on the page (the fifth, in the window, is the Optimize tab).
+reaches a VERIFIED chip in four clicks on the page (the fifth, in the window, is Optimize on the workspace bar).
 """
 from __future__ import annotations
 

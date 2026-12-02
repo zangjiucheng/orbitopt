@@ -471,7 +471,11 @@ class ReplayResult:
 
     @property
     def status(self) -> str:
-        return "EQUAL" if self.equal else "DIVERGED"
+        """``EQUAL`` only when the run matched a manifest digest pinned outside it; a run that matches just its
+        own manifest (which whoever edits the run can rewrite) reads ``UNVERIFIED``."""
+        if not self.equal:
+            return "DIVERGED"
+        return "EQUAL" if self.digest_checked else "UNVERIFIED"
 
 
 def _replay_compile(exp_dir: Path, meta: Mapping[str, Any], run_problem: Mapping[str, Any] | None) -> list[ReplayPart]:

@@ -54,8 +54,7 @@ def test_workspace_bar_emits_and_mirrors(qapp):
     bar = WorkspaceBar()
     seen = []
     bar.workspace_changed.connect(seen.append)
-    assert [k for k, _l, _t in WORKSPACES] == ["missions", "runs", "vehicles", "compare", "optimize", "robust",
-                                              "workbench"]
+    assert [k for k, _l, _t in WORKSPACES] == ["missions", "runs", "vehicles", "compare", "optimize", "robust"]
     bar.buttons["missions"].setChecked(True)
     bar.buttons["runs"].click()
     assert seen == ["missions", "runs"] and bar.workspace == "runs"
@@ -197,16 +196,20 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         assert preferences.pages.currentWidget() is workspace.settings_page
         preferences.close()
 
-        # the project workbench opens from the palette command, and hides the list as Optimize does
-        assert window.workbench is None
+        # Optimize is the project workbench, and the palette command "Open project workspace" opens it
+        from orbitopt.viz.workbench.page import WorkbenchPage
+
+        assert isinstance(workspace, WorkbenchPage) and "workbench" not in bar.buttons
+        bar.buttons["runs"].click()
+        qapp.processEvents()
         window._open_palette()
         window.palette.query.setText("open project workspace")
         window.palette._activate()
         qapp.processEvents()
-        assert window.center_stack.currentWidget() is window.workbench_host and bar.workspace == "workbench"
-        assert window.workbench is not None and window.left_stack.isHidden()
-        assert window.breadcrumb_label.text().startswith("WORKBENCH")
-        assert window.workbench.primary_button.text() == "Compile"
+        assert window.center_stack.currentWidget() is window.optimize_host and bar.workspace == "optimize"
+        assert window.optimize_workspace is workspace and window.left_stack.isHidden()
+        assert window.breadcrumb_label.text().startswith("OPTIMIZE")
+        assert workspace.primary_button.text() == "Compile"
 
         bar.buttons["missions"].click()
         qapp.processEvents()

@@ -1,4 +1,4 @@
-"""The Science tab: the four E15-01 cases as the record wrote them, replayed against itself.
+"""Library > Science studies: the four E15-01 cases as the record wrote them, replayed against itself.
 
 One row of controls — case, sliced input, plotted model, replay — and one
 rule: **a number is either from the record or from the replay, and the tab

@@ -1,14 +1,15 @@
-"""Render every state of Mission Control's Optimize workspace offscreen and save one PNG per state.
+"""Render every state of Mission Control's Optimize workbench offscreen and save one PNG per state.
 
     QT_QPA_PLATFORM=offscreen PYTHONPATH=src python scripts/capture_optimization_studio.py [--out docs/assets]
 
-Each state starts from a fresh workspace on the offline mock provider and is
-driven through the real UI: the job threads, the presenter and the widgets
-are the ones Mission Control uses. No network and no model are involved:
-the bundled examples carry scripted compiler replies, and the running and
-cancelled states use a scripted planner that holds its second reply until
-the Cancel button has been pressed, so the screenshot shows a run in flight
-on any machine.
+Each state starts from a fresh project on the offline mock provider and is
+driven through the real UI, the way a user goes: an example on the start
+page, then the one primary action (Compile, Confirm and solve, Replay). The
+job threads, the presenter and the widgets are the ones Mission Control
+uses. No network and no model are involved: the bundled examples carry
+scripted compiler replies, and the running and cancelled states use a
+scripted planner that holds its second reply until the Cancel button has
+been pressed, so the screenshot shows a run in flight on any machine.
 
 ``tests/test_e14_09_studio_widgets.py`` drives the same :data:`STATES`.
 """
@@ -35,20 +36,20 @@ def pump(app, cond, timeout: float = 60.0) -> None:
         time.sleep(0.005)
 
 
-def make_workspace(root: Path):
+def make_page(root: Path):
     from PySide6.QtCore import QSettings
     from PySide6.QtWidgets import QApplication
 
     from orbitopt.viz.optimize.session import StudioSession
-    from orbitopt.viz.optimize.workspace import OptimizationWorkspace
     from orbitopt.viz.theme import load_bundled_fonts, stylesheet
+    from orbitopt.viz.workbench.page import WorkbenchPage
 
     app = QApplication.instance() or QApplication([])
     load_bundled_fonts()
     root.mkdir(parents=True, exist_ok=True)
     session = StudioSession(root=root / "runs", environ={}, scratch=root / "scratch")
     settings = QSettings(str(root / "settings.ini"), QSettings.IniFormat)
-    ws = OptimizationWorkspace(session, settings=settings)
+    ws = WorkbenchPage(session, folder=root / "project", settings=settings)
     ws.setStyleSheet(stylesheet() + ws.styleSheet())
     ws.resize(*SIZE)
     ws.show()
@@ -57,20 +58,19 @@ def make_workspace(root: Path):
 
 
 def _choose(app, ws, key: str) -> None:
-    ws.example_combo.setCurrentIndex(ws.example_combo.findData(key))
+    ws.example_buttons[key].click()
     pump(app, lambda: ws.session.example is not None and ws.session.example.key == key)
 
 
 def _compile(app, ws, key: str) -> None:
     _choose(app, ws, key)
-    ws.compile_button.click()
+    ws.primary_button.click()                     # Compile
     pump(app, lambda: not ws.busy)
 
 
 def _run(app, ws) -> None:
-    ws.confirm_button.click()
-    ws.run_button.click()
-    pump(app, lambda: not ws.busy)
+    ws.primary_button.click()                     # Confirm and solve: confirm, solve and verify in one go
+    pump(app, lambda: not ws.busy and ws.runner.next().action not in ("run", "running"))
 
 
 def idle(app, ws) -> None:
@@ -84,12 +84,12 @@ def settings(app, ws) -> None:
 
 def clarification(app, ws) -> None:
     _compile(app, ws, "clarify")
-    ws.answer_edits[0].setText("c = 3")
+    ws.statement.answer_edits[0].setText("c = 3")
 
 
 def editing_error(app, ws) -> None:
     _compile(app, ws, "halfplane")
-    ws.editor_tabs.setCurrentIndex(0)
+    ws.problem.editor_tabs.setCurrentIndex(0)
     ws.session.set_cell("variables", 0, "upper", "ten")
 
 
@@ -137,9 +137,10 @@ def _start_held_run(app, ws) -> HeldPlanner:
     pump(app, lambda: ws.session.planner == "llm")
     held = HeldPlanner()
     ws.session.set_planner_replies(held)
-    ws.confirm_button.click()
-    ws.run_button.click()
+    ws.primary_button.click()                     # Confirm and solve
     pump(app, lambda: len(ws.session.live) >= 1 and held.calls >= 2)
+    ws.show_node("stage:solve.agent")             # the run being watched, as a click on its stage
+    app.processEvents()
     return held
 
 
@@ -150,7 +151,7 @@ def running(app, ws) -> None:
 
 def cancelled(app, ws) -> None:
     held = _start_held_run(app, ws)
-    ws.cancel_button.click()
+    ws.run.cancel_button.click()
     held.release.set()
     pump(app, lambda: not ws.busy)
 
@@ -158,14 +159,20 @@ def cancelled(app, ws) -> None:
 def replay(app, ws) -> None:
     _compile(app, ws, "halfplane")
     _run(app, ws)
-    ws.replay_button.click()
+    ws.primary_button.click()                     # Replay
     pump(app, lambda: not ws.busy)
-    ws.step_slider.setValue(1)
+    ws.run.step_slider.setValue(1)
     pump(app, lambda: ws.session.step == 1)
+
+
+def science(app, ws) -> None:
+    ws.show_node("science")                       # Library > Science studies; showing it starts its replay
+    pump(app, lambda: ws.science_page._replayed is not None and ws.science_page._thread is None, 180.0)
 
 
 STATES = {
     "idle": (idle, "idle"),
+    "science": (science, "idle"),
     "settings": (settings, "idle"),
     "clarification": (clarification, "needs_clarification"),
     "editing-error": (editing_error, "editing"),
@@ -186,6 +193,7 @@ def finish(app, ws) -> None:
         ws.session.cancel()
         release.set()
     pump(app, lambda: not ws.busy)
+    ws.shutdown()
     ws.preferences.close()   # a modal dialog left open would block input to every later window
     ws.close()
 
@@ -203,7 +211,7 @@ def main(argv=None) -> int:
     with tempfile.TemporaryDirectory(prefix="orbitopt-studio-shots-") as tmp:
         for name in args.states:
             driver, _phase = STATES[name]
-            app, ws = make_workspace(Path(tmp) / name)
+            app, ws = make_page(Path(tmp) / name)
             driver(app, ws)
             app.processEvents()
             path = args.out / f"optimization-studio-{name}.png"
