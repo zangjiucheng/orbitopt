@@ -25,7 +25,6 @@ from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
-    QDialog,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -53,6 +52,7 @@ from orbitopt.viz.optimize.session import Action, Phase, StudioSession
 from orbitopt.viz.optimize.settings import OptimizationSettings
 from orbitopt.viz.optimize.views import (OUTCOME_BADGE, RUN_STATUS_BADGE, RUN_STATUS_TEXT, STATUS_LABELS, RunView,
                                          final_claim, problem_html, report_document, report_html)
+from orbitopt.viz.preferences import PreferencesDialog
 from orbitopt.viz.theme import (BG_VOID, DANGER, HAIRLINE, INFO, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL,
                                 SUCCESS, WARNING, WORKSPACE_QSS)
 from orbitopt.viz.ui_kit import MetricRow, StatusBadge, mark_next_step
@@ -64,11 +64,13 @@ PHASE_BADGE = {Phase.IDLE: "idle", Phase.COMPILING: "loading", Phase.CLARIFYING:
                Phase.CANCELLED: "warning", Phase.FAILED: "failed", Phase.REPLAYING: "loading", Phase.REPLAY: "ready"}
 KINDS = ("continuous", "integer", "binary", "discrete")
 SENSES = {"objectives": ("minimize", "maximize"), "constraints": ("<=", ">=", "==")}
+CONNECTION = "Connection"
+"""The Preferences section that holds the model connection and solver planner."""
 _CLAIMED_STATUSES = ("verified", "unverified_best")
 """The two end statuses whose badge word is replaced by the verification claim (E14C-04); a run cut
 short (cancelled, budget) keeps the stop word because the stop matters more than any partial claim."""
 _QSS = WORKSPACE_QSS + f"""
-#optimizeWorkspace, #optimizeColumn, #optimizeSettings, #optimizeSettingsDialog, #sciencePanel {{ background: {BG_VOID}; }}
+#optimizeWorkspace, #optimizeColumn, #optimizeSettings, #sciencePanel {{ background: {BG_VOID}; }}
 #optimizeViewport {{ background: {BG_VOID}; }}
 QWidget#mathCard {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
 #optimizePages::pane {{ border: none; border-top: 1px solid {HAIRLINE}; background: {BG_VOID}; }}
@@ -278,7 +280,8 @@ class ConvergenceChart(_CachedChart):
 class OptimizationWorkspace(QWidget):
     """The workspace and its model settings. Manifest digests are kept out of band."""
 
-    def __init__(self, session: StudioSession | None = None, *, settings=None, parent: QWidget | None = None):
+    def __init__(self, session: StudioSession | None = None, *, settings=None,
+                 preferences: PreferencesDialog | None = None, parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("optimizeWorkspace")
         self.setAttribute(Qt.WA_StyledBackground, True)
@@ -324,7 +327,9 @@ class OptimizationWorkspace(QWidget):
         splitter.setStretchFactor(2, 1)
         work.addWidget(splitter, 1)
         self.settings_page = OptimizationSettings(self.session, settings)   # restores the saved connection now
-        self.settings_dialog = self._build_settings_dialog()
+        self.settings_page.setStyleSheet(_QSS)   # its look travels with it into the Preferences dialog
+        self.preferences = preferences or PreferencesDialog(self)
+        self.preferences.add_section(CONNECTION, self.settings_page)
         self.pages.addTab(workspace, "Experiment")
         self.pages.addTab(self._science_tab(), "Science")
         self._filling = False
@@ -364,29 +369,9 @@ class OptimizationWorkspace(QWidget):
         row.addWidget(self.settings_button)
         return strip
 
-    def _build_settings_dialog(self) -> QDialog:
-        """The settings page in a dialog of its own, built once (it applies the saved connection on start)."""
-        from orbitopt.viz.theme import stylesheet
-
-        dialog = QDialog(self)
-        dialog.setObjectName("optimizeSettingsDialog")
-        dialog.setWindowTitle("Optimize settings")
-        dialog.setModal(True)
-        dialog.setStyleSheet(stylesheet() + _QSS)   # a top-level window does not inherit the app's stylesheet
-        layout = QVBoxLayout(dialog)
-        layout.setContentsMargins(0, 0, 20, 16)
-        layout.addWidget(self.settings_page, 1)
-        close = _button("Close", "Close the settings; applied settings stay applied")
-        close.clicked.connect(dialog.close)
-        layout.addWidget(close, alignment=Qt.AlignRight)
-        dialog.resize(660, 390)
-        return dialog
-
     def open_settings(self) -> None:
-        """Show the model and planner settings (the gear on the connection strip, or the command palette)."""
-        self.settings_dialog.show()
-        self.settings_dialog.raise_()
-        self.settings_dialog.activateWindow()
+        """Show Preferences on the model and planner connection (the gear on the connection strip)."""
+        self.preferences.open_section(CONNECTION)
 
     def _build_header(self) -> QWidget:
         bar = QWidget()
