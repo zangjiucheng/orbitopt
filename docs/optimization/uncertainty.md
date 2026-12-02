@@ -349,10 +349,12 @@ accounted for rather than averaged away. A `worst_case` objective runs a minimax
 search: the acquisition is the highest upper confidence bound (`mean + beta *
 std`) the posterior reaches over `adversarial_samples` points of the named set —
 interval corners first, ellipsoid and norm-budget points drawn uniformly on the
-set — minimised over the design. A `cvar` objective draws joint posterior
-samples over the nodes, scores the empirical tail average of each draw, and
-subtracts `beta` times their spread, so the exploration bonus sits on the risk
-measure.
+set — minimised over the design. The chosen design is evaluated at the set point
+where that bound peaks, so each step shrinks the bound that ranked it, and the
+reported design is the evaluated one whose bound is lowest. A `cvar` objective
+draws joint posterior samples over the nodes, scores the empirical tail average
+of each draw, and subtracts `beta` times their spread, so the exploration bonus
+sits on the risk measure.
 
 The budget counts true evaluations like every other solver: the initial design,
 one per acquisition step, and the `validation_samples` independent rows that

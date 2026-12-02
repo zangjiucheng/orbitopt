@@ -148,6 +148,16 @@ def test_the_worst_case_over_an_ellipsoid_set_is_defended_too():
     assert result.worst_case_objective == pytest.approx(1.0, abs=0.4)  # the ellipsoid reaches d = 4 from x = 3
 
 
+@pytest.mark.parametrize("seed", [0, 2, 11])
+def test_the_adversary_probes_both_ends_of_the_set_whatever_the_seed(seed):
+    ball = UncertaintySet("ball", "ellipsoid", ("d",), center=(3.0,), radius=1.0)
+    wrapper = wrap(quad(), Operator("cost", "worst_case", set="ball"),
+                   laws=(UncertainParameter("d", None),), sets=(ball,))
+    result = SOLVER.solve(wrapper, budget=Budget(max_evaluations=120), seed=seed, options=QUICK)
+    x = result.x["x"]
+    assert max((x - 2.0) ** 2, (x - 4.0) ** 2) == pytest.approx(1.0, abs=0.1)  # the true defended value at x
+
+
 def test_worst_case_needs_no_law_when_the_set_is_enough():
     wrapper = wrap(quad(), WORST, laws=(UncertainParameter("d", None),), sets=(BOX,))
     result = SOLVER.solve(wrapper, budget=Budget(max_evaluations=120), seed=3, options=QUICK)

@@ -456,12 +456,18 @@ class _Run:
     # ----------------------------------------------------------------- acquisitions
 
     def estimate(self, x_si, nodes) -> "np.ndarray":
-        """Each design row's posterior estimate of its own robust statistic, in minimisation sense."""
+        """Each design row's posterior estimate of its own robust statistic, in minimisation sense.
+
+        The worst case is the highest upper confidence bound over the set, the
+        bound the acquisition ranks designs by, so a design the model has not
+        seen across the set cannot read as defended.
+        """
         np = self.np
         m = nodes.shape[0]
-        means = self.fit.predict_si(self.joint_rows(x_si, nodes)).mean.reshape(-1, m)
+        prediction = self.fit.predict_si(self.joint_rows(x_si, nodes))
         if self.operator.operator == "worst_case":
-            return means.max(axis=1)
+            return (prediction.mean + self.plan.beta * prediction.latent_std).reshape(-1, m).max(axis=1)
+        means = prediction.mean.reshape(-1, m)
         if self.operator.operator == "cvar":
             keep = max(1, math.ceil((1.0 - float(self.operator.alpha)) * m))
             return np.sort(means, axis=1)[:, -keep:].mean(axis=1)
@@ -627,12 +633,16 @@ class _Run:
         return None
 
     def _pick_xi(self, x_declared, nodes) -> dict[str, float]:
-        """The xi the selected design is evaluated at: the posterior's own worst over the set, or a fresh draw."""
+        """The xi the selected design is evaluated at: the set node where its upper bound peaks, or a fresh draw.
+
+        The worst-case score ranked the design by that bound, so evaluating
+        there is what shrinks it.
+        """
         np = self.np
         x_si = np.array([float(x_declared[i]) * self.scales[i] for i in range(self.dx)], dtype=float)[None, :]
         if self.uncertainty_set is not None:
-            means = self.fit.predict_si(self.joint_rows(x_si, nodes)).mean
-            row = nodes[int(np.argmax(means))]
+            prediction = self.fit.predict_si(self.joint_rows(x_si, nodes))
+            row = nodes[int(np.argmax(prediction.mean + self.plan.beta * prediction.latent_std))]
         else:
             row = self.sampler.values(self.sampler.cube(self.seed + 991 * (self.iterations + 1), 1,
                                                         "latin-hypercube", False))[0]
