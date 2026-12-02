@@ -556,6 +556,31 @@ def _num(value, spec: str = ".3f") -> str:
     return format(value, spec) if value is not None else "-"
 
 
+def _gate_scope(tol: dict) -> list[str]:
+    """What a ``pass`` covers and does not: the gates' own strength, stated next to the verdict they produce."""
+    return ["## What the gates show, and what they do not", "",
+            "- `pass` covers the in-regime gates only. Cross-regime stress is reported in the table and is not "
+            "gated: a design can degrade badly under the other regime's law and the status still reads pass.",
+            "- Chance: the certificate gate is an exact one-sided Clopper-Pearson comparison. The epsilon gate "
+            f"allows an absolute slack of {tol['epsilon_slack']:g} on the ground-truth rate, so an epsilon of "
+            f"0.02 passes up to {0.02 + tol['epsilon_slack']:g}.",
+            "- CVaR: the no-understatement allowance is the largest of a relative floor "
+            f"({tol['cal_rel']:g}), an absolute floor ({tol['cal_abs']:g}) and {tol['cal_mc_sigmas']:g} "
+            "ground-truth standard errors. It ignores the prediction's own error and every multiplicity across "
+            "rows, so it is a tolerance, not a calibrated test.",
+            "- Robust coverage compares a sample maximum inside the box with the box supremum the solver "
+            "reports, and DRO coverage compares the reported worst case with the expectation under the "
+            "reference law, which lies inside the ball. Both hold by construction up to Monte Carlo noise and "
+            f"the allowance ({tol['coverage_rel']:g} relative + {tol['coverage_abs']:g}): they check the "
+            "solver's arithmetic, not its calibration.",
+            "- Monotonicity is read on noisy ground-truth estimates. The DRO blocks also gate the ground-truth "
+            f"mean at {tol['monotone_dro_mean_rel']:g} relative although the block records the predicted-worst "
+            f"tolerance ({tol['monotone_dro_pred_rel']:g}), and a design that does not move with the radius "
+            "passes on noise alone. A CVaR at its own level is nondecreasing in alpha for a fixed design.",
+            "- Nominal rows repeat across shifts with the same law, seed and design, so row and block counts "
+            "include duplicates.", ""]
+
+
 def render_markdown(document: dict) -> str:
     rows, monotone, verdict = document["rows"], document["monotonicity"], document["verdict"]
     protocol = document["protocol"]
@@ -609,6 +634,7 @@ def render_markdown(document: dict) -> str:
               f"calibration failures: {verdict['calibration_failures']}; epsilon violations: "
               f"{verdict['epsilon_violations']}; monotonicity: {verdict['monotonicity_checks'] - verdict['monotonicity_failures']}"
               f"/{verdict['monotonicity_checks']} pass; status **{verdict['status']}**.", "",
+              *_gate_scope(protocol["tolerances"]),
               "- campaign document: `benchmarks/results/e16c-07/e16c_07_calibration.json` "
               "(schema `e16c-07-calibration-1.0.json`, strict JSON).",
               "- rerun: `PYTHONPATH=src python benchmarks/bench_e16c_07_distribution_shift.py` "

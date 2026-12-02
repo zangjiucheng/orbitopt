@@ -108,5 +108,14 @@ Every design is solved under one regime's law and graded on a fresh, solver-stre
 
 - rows: 74; miscalibrated certificates: 0; calibration failures: 0; epsilon violations: 0; monotonicity: 16/16 pass; status **pass**.
 
+## What the gates show, and what they do not
+
+- `pass` covers the in-regime gates only. Cross-regime stress is reported in the table and is not gated: a design can degrade badly under the other regime's law and the status still reads pass.
+- Chance: the certificate gate is an exact one-sided Clopper-Pearson comparison. The epsilon gate allows an absolute slack of 0.02 on the ground-truth rate, so an epsilon of 0.02 passes up to 0.04.
+- CVaR: the no-understatement allowance is the largest of a relative floor (0.08), an absolute floor (0.5) and 4 ground-truth standard errors. It ignores the prediction's own error and every multiplicity across rows, so it is a tolerance, not a calibrated test.
+- Robust coverage compares a sample maximum inside the box with the box supremum the solver reports, and DRO coverage compares the reported worst case with the expectation under the reference law, which lies inside the ball. Both hold by construction up to Monte Carlo noise and the allowance (0.05 relative + 0.25): they check the solver's arithmetic, not its calibration.
+- Monotonicity is read on noisy ground-truth estimates. The DRO blocks also gate the ground-truth mean at 0.04 relative although the block records the predicted-worst tolerance (0.02), and a design that does not move with the radius passes on noise alone. A CVaR at its own level is nondecreasing in alpha for a fixed design.
+- Nominal rows repeat across shifts with the same law, seed and design, so row and block counts include duplicates.
+
 - campaign document: `benchmarks/results/e16c-07/e16c_07_calibration.json` (schema `e16c-07-calibration-1.0.json`, strict JSON).
 - rerun: `PYTHONPATH=src python benchmarks/bench_e16c_07_distribution_shift.py` (add `--quick` for the CI-sized grid).
