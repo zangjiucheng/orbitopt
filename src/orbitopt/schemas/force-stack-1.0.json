@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zangjiucheng/orbitopt/schemas/force-stack-1.0.json",
+  "title": "Force-model stack configuration (E20-01 space-environment contract)",
+  "description": "Deterministic configuration of one composable force-model stack: the frame every member states its acceleration in, and the ordered entries (model id, enabled flag, model parameters). Every value must be strict JSON: no NaN/Infinity literals, parameters restricted to booleans, strings, numbers and 3-number arrays. Cross-field rules the schema cannot express -- ids known to the target registry, frame agreement with each model's declared frame, parameter acceptance -- are enforced by orbitopt.environment.stack.ForceModelStack.from_dict.",
+  "type": "object",
+  "required": ["schema_version", "kind", "frame", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "force-stack-1.0"},
+    "kind": {"const": "force-model-stack"},
+    "frame": {"enum": ["GCRS", "LAUNCH_ECI"]},
+    "entries": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": ["model", "enabled", "parameters"],
+      "additionalProperties": false,
+      "properties": {
+        "model": {"type": "string", "minLength": 1},
+        "enabled": {"type": "boolean"},
+        "parameters": {
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1},
+          "additionalProperties": {
+            "oneOf": [
+              {"type": "boolean"},
+              {"type": "string"},
+              {"type": "number"},
+              {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+            ]
+          }
+        }
+      }
+    }
+  }
+}
