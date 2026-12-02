@@ -300,7 +300,7 @@ def test_mission_control_renders_a_flight_run_like_a_mission(tmp_path, monkeypat
             _time.sleep(0.01)
         assert cond()
 
-    window = MissionControlWindow()
+    window = MissionControlWindow(initial_workspace="missions")
     window.show()
     try:
         pump(lambda: not window._loading)

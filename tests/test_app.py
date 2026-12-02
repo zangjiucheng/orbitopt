@@ -50,7 +50,7 @@ def test_mission_control_loads_and_switches_missions(tmp_path):
     from orbitopt.viz.app import MissionControlWindow
 
     app = QApplication.instance() or QApplication([])
-    window = MissionControlWindow()
+    window = MissionControlWindow(initial_workspace="missions")
     window.show()
     _pump_until(app, lambda: not window._loading)
 

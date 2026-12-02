@@ -8,8 +8,26 @@ description: Use the 3D view, timeline and verification reports in Mission Contr
 # Using Mission Control
 
 Mission Control links a 3D view, timeline, charts and verification reports.
-[Install orbitopt](quickstart.md#installation), then run `orbitopt` and select
-a mission in the **Missions** workspace.
+[Install orbitopt](quickstart.md#installation), then run `orbitopt`.
+
+## Home
+
+Mission Control opens on **Home**, a page with three cards:
+
+- **Mission Control:** open any built-in mission directly, or enter the
+  **Missions** workspace.
+- **Flight Lab:** open **Runs**, **Vehicles** or **Compare**.
+- **Optimization Studio:** open **Optimize**, **Robust** or Preferences.
+
+Home loads no 3D engine, so the window is ready in about a second. PyVista and
+VTK load the first time you open a mission or a flight run; the badge at the
+bottom right changes from **3D ENGINE · STANDBY** to **READY**. Optimize,
+Robust, Vehicles and Compare never load them. Click the **ORBITOPT** mark in
+the top bar, or press **Command/Ctrl+0**, to return to Home.
+
+<figure>
+<img src="assets/mission-control-landing.png" alt="Mission Control's Home page with cards for Mission Control, Flight Lab and the Optimization Studio" />
+</figure>
 
 <figure>
 <img src="assets/mission-control-starship-landing.png" alt="Mission Control showing a Starship landing scene and its timeline" />
@@ -25,8 +43,10 @@ single-scene viewer.
 
 ## The window
 
-- **Workspace bar:** switch between **Missions**, **Runs**, **Vehicles** and
-  **Compare**. Runs, Vehicles and Compare are the [Flight Lab](flightlab.md) views.
+- **Workspace bar:** switch between **Missions**, **Runs**, **Vehicles**,
+  **Compare**, **Optimize** and **Robust**. Runs, Vehicles and Compare are the
+  [Flight Lab](flightlab.md) views; Optimize is the
+  [Optimization Studio](agent/studio.md). The **ORBITOPT** mark returns to Home.
 - **Context list:** select a mission, saved run or catalog vehicle.
 - **3D view:** select a body; use **CENTER** to change the reference body.
 - **Charts:** click or drag the distance chart to change time; the launch-window
@@ -44,7 +64,8 @@ current workspace and selection. Use the top-bar panel buttons to show or
 hide the context list and inspector; `I` also toggles the inspector.
 
 Press **Command/Ctrl+K** to search missions, runs, vehicles and workspaces.
-**Command/Ctrl+1–4** selects the four workspaces in order;
+**Command/Ctrl+1–6** selects the six workspaces in order and
+**Command/Ctrl+0** returns to Home;
 **Command/Ctrl+B** toggles the context list and **Command/Ctrl+Shift+B** the
 inspector. Vehicles and Compare hide the scene controls and inspector.
 See [Vehicle view](flightlab.md#vehicle-view) for profiles and flight overlays.

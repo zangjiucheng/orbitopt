@@ -155,7 +155,7 @@ def test_mission_control_opens_the_vehicle_page_and_overlays_the_selected_run(
             time.sleep(0.01)
         assert cond()
 
-    window = MissionControlWindow()
+    window = MissionControlWindow(initial_workspace="missions")
     window.show()
     try:
         pump(lambda: not window._loading)

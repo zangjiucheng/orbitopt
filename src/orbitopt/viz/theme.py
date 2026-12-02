@@ -351,6 +351,12 @@ QLabel#workspaceMark {{
     font-family: {FONT_MONO};
     font-size: 12px; font-weight: 700; letter-spacing: 3px; color: {INK_PRIMARY};
 }}
+QFrame#workspaceHome {{
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    min-height: 38px;
+}}
+QFrame#workspaceHome:hover {{ background: {SURFACE_HOVER}; }}
+QFrame#workspaceHome[active="true"] {{ border-bottom: 2px solid {INK_PRIMARY}; }}
 QPushButton#workspaceTab {{
     background: transparent; border: none; border-bottom: 2px solid transparent;
     color: {INK_MUTED}; padding: 0 16px; min-height: 38px;

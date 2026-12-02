@@ -20,6 +20,11 @@ simulates launch and booster recovery, compares saved runs, and displays
 vehicle profiles with declared-versus-flown data. CuPy accelerates batched
 screening.
 
+![Mission Control's Home page: three cards for Mission Control, Flight Lab and the Optimization Studio over an animated orbit diagram](docs/assets/mission-control-landing.png)
+
+Mission Control opens on a Home page in about a second. The 3D engine
+(PyVista/VTK) loads only when you open a mission or a flight run.
+
 ![Mission Control replaying a Starship Flight 15 launch: Super Heavy on its boostback and the ship climbing, each with its flight-data label](docs/assets/mission-control-starship-ascent.png)
 
 ## Quick start

@@ -265,7 +265,7 @@ def test_candidate_panel_and_inspector_follow_the_selection():
     from orbitopt.viz.app import MissionControlWindow
 
     app = QApplication.instance() or QApplication([])
-    window = MissionControlWindow()
+    window = MissionControlWindow(initial_workspace="missions")
     window.show()
     try:
         deadline = __import__("time").monotonic() + 180

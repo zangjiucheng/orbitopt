@@ -36,8 +36,6 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
-
 os.environ.setdefault("QT_API", "pyside6")
 
 from PySide6.QtCore import QSize, Qt, QThread, QTimer, QUrl
@@ -71,12 +69,12 @@ from orbitopt.viz.compute import BackendProbeWorker, ComputePool, SceneLoader
 from orbitopt.viz.source_watch import SourceWatch
 from orbitopt.viz.icon import app_icon, set_macos_dock_icon
 from orbitopt.viz.inspector import InspectorPanel
+from orbitopt.viz.landing import LandingPage
 from orbitopt.viz.preferences import PreferencesDialog, preferences_shortcuts
-from orbitopt.viz.pv_viewer import load_scene
-from orbitopt.viz.scene_renderer import SceneRenderer
 from orbitopt.viz.sidebar import MissionSidebar
 from orbitopt.viz.workspace_nav import (
     COMPARE,
+    HOME,
     MISSIONS,
     OPTIMIZE,
     ROBUST,
@@ -105,7 +103,6 @@ from orbitopt.viz.verification_panel import (
     verification_badge_state,
 )
 from orbitopt.viz.view_strip import ViewStrip
-from orbitopt.viz.viewport import DebouncedInteractor
 from orbitopt.viz.widgets import SpinnerWidget, ViewControlsPopover
 
 # Minimum spacing between two timeline-scrub scene refreshes (~60 Hz). A
@@ -165,7 +162,7 @@ def _norm3(v) -> float:
 
 
 class MissionControlWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, *, initial_workspace: str = HOME):
         super().__init__()
         self.setWindowTitle("Mission Control — orbitopt")
         self.setWindowIcon(app_icon())
@@ -211,7 +208,14 @@ class MissionControlWindow(QMainWindow):
         self._load_start_ts: float = 0.0
         self._backend_probe_thread: QThread | None = None
         self._backend_probe_worker: BackendProbeWorker | None = None
+        self._backend_probed = False
         self._closing = False
+
+        # 3D viewport is constructed lazily on first 3D workspace entry so
+        # launching into the Landing Page (or pure-Qt Optimize/Robust/Vehicles)
+        # never imports PyVista/VTK or initializes an OpenGL context.
+        self._plotter = None
+        self._renderer = None
 
         # 3D-view-only state (camera behavior, not mission data).
         self._viewport_press_pos: tuple[int, int] | None = None
@@ -248,31 +252,25 @@ class MissionControlWindow(QMainWindow):
         self._scrub_timer.timeout.connect(self._apply_scrub)
         self._last_scrub_render_ms = float("-inf")
 
-        # Always-on (not gated by _playing/timeline presence, see
-        # ROTATION_SIM_HOURS_PER_REAL_SECOND) -- started once here, stopped
-        # only in closeEvent.
+        # Started lazily once a 3D viewport is initialized and paused while on
+        # the Landing Page so idle Home uses zero 3D render ticks.
         self._rotation_timer = QTimer(self)
         self._rotation_timer.setInterval(33)
         self._rotation_timer.timeout.connect(self._on_rotation_tick)
         self._last_rotation_tick_ms = None
-        self._rotation_timer.start()
 
         self._build_ui()
         self.state.time_changed.connect(self._on_time_changed)
 
         # Streamed Earth imagery: re-pick tiles for the camera and show the
-        # ones that finished downloading. Cheap when nothing changed (see
-        # tile_layer.EarthTileLayer.update), so it simply polls.
+        # ones that finished downloading. Started lazily with the 3D viewport.
         self._tile_timer = QTimer(self)
         self._tile_timer.setInterval(200)
         self._tile_timer.timeout.connect(self._on_tile_tick)
-        self._tile_timer.start()
 
         # Hot reload: missions are computed by a worker process that imported
         # the code once, so an edited source file changes nothing until that
-        # worker is replaced. Poll for edits and offer a reload (title bar
-        # button, Cmd/Ctrl+R) -- never recompute on our own, a Starship
-        # compute takes minutes.
+        # worker is replaced. Poll for edits once 3D services start.
         self._source_watch = SourceWatch()
         self._source_changed = False
         self._source_change_text = ""
@@ -283,12 +281,66 @@ class MissionControlWindow(QMainWindow):
         self._source_timer = QTimer(self)
         self._source_timer.setInterval(1500)
         self._source_timer.timeout.connect(self._check_source)
-        self._source_timer.start()
         self.state.selection_changed.connect(self._update_measure)
         self.state.frame_changed.connect(self._on_frame_changed)
         self.state.candidate_changed.connect(self._on_candidate_changed)
-        self._populate_builtin_missions()
-        self._start_backend_probe()
+        self._populate_builtin_missions(auto_select=False)
+        if initial_workspace == HOME:
+            self._show_home()
+        else:
+            self._root_stack.setCurrentWidget(self.splitter)
+            if initial_workspace == MISSIONS:
+                self._ensure_viewport()
+                if self.sidebar.count():
+                    self.sidebar.select_row(0)
+            else:
+                self._on_workspace(initial_workspace)
+
+    @property
+    def plotter(self):
+        """The embedded PyVista/VTK interactor, constructed on first use."""
+        self._ensure_viewport()
+        return self._plotter
+
+    @property
+    def renderer(self):
+        """The shared SceneRenderer, constructed alongside the viewport."""
+        self._ensure_viewport()
+        return self._renderer
+
+    @property
+    def viewport_ready(self) -> bool:
+        """Whether the 3D PyVista/VTK viewport has been initialized yet."""
+        return self._plotter is not None
+
+    def _ensure_3d_services(self) -> None:
+        """Start the background source watcher and one-time GPU probe once 3D is used."""
+        if not self._source_timer.isActive():
+            self._source_timer.start()
+        if not self._backend_probed:
+            self._backend_probed = True
+            self._start_backend_probe()
+
+    def _ensure_viewport(self) -> None:
+        """Lazily import PyVista/VTK and mount the 3D interactor on first 3D visit."""
+        if self._plotter is not None:
+            return
+        from orbitopt.viz.scene_renderer import SceneRenderer
+        from orbitopt.viz.viewport import DebouncedInteractor
+
+        self._plotter = DebouncedInteractor(self._viewport_host)
+        self._plotter.set_background(BG_VOID)
+        self._plotter.enable_anti_aliasing()
+        self._renderer = SceneRenderer(self._plotter)
+        if hasattr(self, "imagery_action"):
+            self._renderer.tiles.set_enabled(self.imagery_action.isChecked())
+        self._viewport_host.layout().addWidget(self._plotter)
+        self._install_viewport_picking()
+        self.landing_page.set_engine_ready(True)
+        self._ensure_3d_services()
+        if self._root_stack.currentWidget() is not self.landing_page:
+            self._rotation_timer.start()
+            self._tile_timer.start()
 
     def _size_to_screen(self):
         """Open at a comfortable size that always fits the current display.
@@ -329,12 +381,21 @@ class MissionControlWindow(QMainWindow):
         # Layer 2 is the left list (only this workspace's), layer 3 the
         # inspector on the right; Ctrl/Cmd+K jumps anywhere. See workspace_nav.
         self.workspace_bar = WorkspaceBar()
+        self.workspace_bar.home_requested.connect(self._show_home)
         self.workspace_bar.workspace_changed.connect(self._on_workspace)
         self.workspace_bar.palette_requested.connect(self._open_palette)
         self.workspace_bar.sidebar_toggle_requested.connect(self._toggle_sidebar)
         self.workspace_bar.inspector_toggle_requested.connect(self._toggle_info_panel)
         root.addWidget(self.workspace_bar)
         self.palette = CommandPalette(self)
+
+        # Pure-Qt Landing Page shown on startup before any 3D/VTK context loads.
+        self.landing_page = LandingPage()
+        self.landing_page.workspace_requested.connect(self._enter_workspace_from_home)
+        self.landing_page.mission_requested.connect(self._launch_mission_row)
+        self.landing_page.open_file_requested.connect(self._open_file)
+        self.landing_page.palette_requested.connect(self._open_palette)
+        self.landing_page.preferences_requested.connect(self._open_preferences)
 
         # A splitter (not a fixed HBox) makes both side panels drag-resizable.
         # Each side is a QStackedWidget that flips between the full panel and a
@@ -370,11 +431,13 @@ class MissionControlWindow(QMainWindow):
         self.view_strip = ViewStrip(self.state)
         center_layout.addWidget(self.view_strip)
 
-        self.plotter = DebouncedInteractor(center)
-        self.plotter.set_background(BG_VOID)
-        self.plotter.enable_anti_aliasing()
-        self.renderer = SceneRenderer(self.plotter)
-        self._install_viewport_picking()
+        # Placeholder host for the 3D VTK viewport: DebouncedInteractor and
+        # SceneRenderer are mounted inside on first 3D use (_ensure_viewport).
+        self._viewport_host = QWidget(center)
+        self._viewport_host.setStyleSheet(f"background: {BG_VOID};")
+        viewport_layout = QVBoxLayout(self._viewport_host)
+        viewport_layout.setContentsMargins(0, 0, 0, 0)
+        viewport_layout.setSpacing(0)
 
         # The 3D view and a loading page share one slot. We swap to the loading
         # page (rather than overlaying a Qt widget on top of the view) because
@@ -383,7 +446,7 @@ class MissionControlWindow(QMainWindow):
         # QWidget.grab() comes back black for it (see README). A QStackedWidget
         # swap composites cleanly.
         self.center_stack = QStackedWidget()
-        self.center_stack.addWidget(self.plotter)
+        self.center_stack.addWidget(self._viewport_host)
         self.center_stack.addWidget(self._build_loading_page())
         # Flight Lab: the sidebar's switch swaps the mission list for the
         # list of flight runs on disk; a run renders in this same view. Only
@@ -540,7 +603,10 @@ class MissionControlWindow(QMainWindow):
         self._left_w = 220
         self._right_w = 260
 
-        root.addWidget(self.splitter, 1)
+        self._root_stack = QStackedWidget()
+        self._root_stack.addWidget(self.landing_page)
+        self._root_stack.addWidget(self.splitter)
+        root.addWidget(self._root_stack, 1)
         # The two panel toggles live in the top bar now; the in-panel chevrons
         # and the collapsed rails' expand buttons would only duplicate them.
         self.sidebar.collapse_btn.hide()
@@ -553,6 +619,7 @@ class MissionControlWindow(QMainWindow):
         from PySide6.QtGui import QKeySequence, QShortcut
 
         QShortcut(QKeySequence("Ctrl+K"), self, activated=self._open_palette)   # Cmd+K on macOS
+        QShortcut(QKeySequence("Ctrl+0"), self, activated=self._show_home)      # Cmd+0 on macOS
         QShortcut(QKeySequence("Ctrl+B"), self, activated=self._toggle_sidebar)
         QShortcut(QKeySequence("Ctrl+Shift+B"), self, activated=self._toggle_info_panel)
         for n, key in enumerate((MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST), start=1):
@@ -786,8 +853,9 @@ class MissionControlWindow(QMainWindow):
         return popover
 
     def _reset_camera_from_popover(self):
-        self.plotter.reset_camera()
-        self.plotter.render()
+        if self._plotter is not None:
+            self._plotter.reset_camera()
+            self._plotter.render()
         self.view_controls_popover.close()
 
     def _toggle_view_controls_popover(self):
@@ -873,7 +941,7 @@ class MissionControlWindow(QMainWindow):
         view_menu.addAction("Isometric view", self._view_iso)
         reset_action = view_menu.addAction("Reset camera")
         reset_action.setShortcut(QKeySequence("R"))
-        reset_action.triggered.connect(lambda: (self.plotter.reset_camera(), self.plotter.render()))
+        reset_action.triggered.connect(lambda: self._plotter is not None and (self._plotter.reset_camera(), self._plotter.render()))
         view_menu.addSeparator()
         focus_action = view_menu.addAction("Focus selected body", self._focus_selected)
         focus_action.setShortcut(QKeySequence("M"))
@@ -886,10 +954,12 @@ class MissionControlWindow(QMainWindow):
         self.labels_action.setCheckable(True)
         self.labels_action.setChecked(True)
         self.labels_action.setShortcut(QKeySequence("L"))
-        self.labels_action.toggled.connect(lambda _on: self._refresh_view())
+        self.labels_action.toggled.connect(lambda _on: self._plotter is not None and self._refresh_view())
+        from orbitopt.viz.earth_tiles import tiles_enabled
+
         self.imagery_action = view_menu.addAction("High-res Earth imagery (EOX Sentinel-2)")
         self.imagery_action.setCheckable(True)
-        self.imagery_action.setChecked(self.renderer.tiles.enabled)
+        self.imagery_action.setChecked(tiles_enabled())
         self.imagery_action.setToolTip("Stream 10 m satellite imagery for the part of Earth in view "
                                        "(downloads tiles, cached on disk)")
         self.imagery_action.toggled.connect(self._on_imagery_toggled)
@@ -938,6 +1008,8 @@ class MissionControlWindow(QMainWindow):
         ("R", "Reset camera"),
         ("I", "Toggle inspector (body-info) panel"),
         ("F1", "Show this panel"),
+        ("Ctrl+0 / ⌘0", "Return to Home landing page"),
+        ("Ctrl+K / ⌘K", "Open command palette"),
         ("Ctrl+R / ⌘R", "Reload the mission with edited code (new compute worker)"),
         ("Ctrl+, / ⌘,", "Preferences: model connection and solver planner"),
         ("Ctrl+Q / ⌘Q", "Quit"),
@@ -1069,13 +1141,15 @@ class MissionControlWindow(QMainWindow):
         Picking a *different* preset always starts from its canonical
         (non-flipped) side, regardless of whatever was flipped before.
         """
+        if self._plotter is None:
+            return
         if self._view_axis == axis:
             self._view_negative = not self._view_negative
         else:
             self._view_axis = axis
             self._view_negative = False
-        getattr(self.plotter, f"view_{axis}")(negative=self._view_negative)
-        self.plotter.render()
+        getattr(self._plotter, f"view_{axis}")(negative=self._view_negative)
+        self._plotter.render()
 
     def _on_card_clicked(self, body_id: str, measure: bool):
         """Plain click selects (focus/track anchor); ⌘/Ctrl-click picks the
@@ -1113,12 +1187,15 @@ class MissionControlWindow(QMainWindow):
         every timeline step so the distance tracks the bodies as they move.
         ``render=False`` for the hot playback-tick path -- see _refresh_view,
         which batches its scene mutations into one render instead of one each."""
+        if self._plotter is None:
+            self.inspector.hide_measure()
+            return
         a, b = self.state.selected_body_id, self.state.measure_body_id
         if a and b:
-            dist = self.renderer.measure_line(a, b, self.state.time, render=render)
+            dist = self._renderer.measure_line(a, b, self.state.time, render=render)
             self.inspector.show_measure(dist)
         else:
-            self.renderer.clear_measure_line(render=render)
+            self._renderer.clear_measure_line(render=render)
             self.inspector.hide_measure()
 
     def _focus_selected(self):
@@ -1249,16 +1326,26 @@ class MissionControlWindow(QMainWindow):
             )
 
     # ------------------------------------------------------------- Missions
-    def _populate_builtin_missions(self):
+    def _populate_builtin_missions(self, *, auto_select: bool = True):
         # Sourced from orbitopt.missions -- the registry shared with the CLI,
         # so a mission (built-in or a third-party plugin) added there shows up
         # here with no separate list to keep in sync.
-        for mission in list_missions():
+        missions = list_missions()
+        for mission in missions:
             self._loaders[mission.title] = mission.load
             self._mission_ids[mission.title] = mission.id
             self.sidebar.add_mission(mission.title, mission.title, mission.title)
-        if self.sidebar.count():
+        self.landing_page.set_missions([(m.id, m.title) for m in missions])
+        self._refresh_landing_counts()
+        if auto_select and self.sidebar.count():
             self.sidebar.select_row(0)
+
+    def _refresh_landing_counts(self) -> None:
+        self.landing_page.set_counts(
+            missions=self.sidebar.count(),
+            runs=len(self.flightlab_nav.entries),
+            vehicles=len(self.flightlab_nav.vehicle_names()),
+        )
 
     def _open_file(self):
         if self._loading:
@@ -1266,6 +1353,13 @@ class MissionControlWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Open scene JSON", "", "Scene files (*.json)")
         if not path:
             return
+        from orbitopt.scene_format import read_scene
+
+        self._leave_home()
+        self._leave_optimize()
+        self._leave_robust()
+        if self.sidebar.mode != self.sidebar.MISSIONS:
+            self.sidebar.set_mode(self.sidebar.MISSIONS)
         # Keyed by the full absolute path, not just the basename: two different
         # scene files that happen to share a filename (e.g. from different
         # folders) would otherwise collide in _loaders/_scene_cache, with the
@@ -1273,13 +1367,14 @@ class MissionControlWindow(QMainWindow):
         # item's *displayed* text stays the short filename -- only the lookup
         # key is the full path.
         key = os.path.abspath(path)
-        self._loaders[key] = (lambda p=path: load_scene(p))
+        self._loaders[key] = (lambda p=path: read_scene(p))
         self.sidebar.add_mission(key, os.path.basename(path), path)
         self.sidebar.select_row(self.sidebar.count() - 1)
 
     def _on_mission_activated(self, key: str, label: str):
         if self._loading:
             return
+        self._leave_home()
         self._set_playing(False)
         self._show_view()
         if key == self._active_key and key in self._scene_cache:
@@ -1445,7 +1540,62 @@ class MissionControlWindow(QMainWindow):
         self._sync_workspace()
 
     # ------------------------------------------------------- workspaces
+    def _is_home(self) -> bool:
+        return self._root_stack.currentWidget() is self.landing_page
+
+    def _show_home(self) -> None:
+        """Show the pure-Qt Landing Page and pause background 3D timers."""
+        if self._loading:
+            return
+        self._set_playing(False)
+        self._rotation_timer.stop()
+        self._tile_timer.stop()
+        self._refresh_landing_counts()
+        self.landing_page.set_engine_ready(self._plotter is not None)
+        self._root_stack.setCurrentWidget(self.landing_page)
+        self.workspace_bar.set_workspace(HOME)
+        self.workspace_bar.set_panel_enabled("left", False)
+        self.workspace_bar.set_panel_enabled("right", False)
+        self.statusBar().showMessage("Home — select a workspace or mission")
+
+    def _leave_home(self) -> None:
+        """Switch from the Landing Page back to the workspace splitter."""
+        if not self._is_home():
+            return
+        self._root_stack.setCurrentWidget(self.splitter)
+        if self._plotter is not None:
+            self._rotation_timer.start()
+            self._tile_timer.start()
+        on_full_page = self.center_stack.currentIndex() in (self._optimize_index, self._robust_index)
+        self.workspace_bar.set_panel_enabled("left", not on_full_page)
+        self.workspace_bar.set_panel_enabled("right", not self._compare_shown)
+
+    def _enter_workspace_from_home(self, ws: str) -> None:
+        self._on_workspace(ws)
+
+    def _launch_mission_row(self, row: int) -> None:
+        """Jump straight from the Landing Page (or palette) into mission ``row``."""
+        if self._loading:
+            return
+        self._leave_home()
+        self._leave_optimize()
+        self._leave_robust()
+        if self.sidebar.mode != self.sidebar.MISSIONS:
+            self.sidebar.set_mode(self.sidebar.MISSIONS)
+        self._show_view()
+        if not (0 <= row < self.sidebar.mission_list.count()):
+            self._sync_workspace()
+            return
+        if self.sidebar.mission_list.currentRow() == row:
+            item = self.sidebar.mission_list.item(row)
+            key = item.data(Qt.UserRole)
+            self._on_mission_activated(key, item.text())
+        else:
+            self.sidebar.select_row(row)
+
     def _current_workspace(self) -> str:
+        if self._is_home():
+            return HOME
         if self.center_stack.currentWidget() is self.optimize_host:
             return OPTIMIZE
         if self.center_stack.currentWidget() is self.robust_host:
@@ -1461,6 +1611,8 @@ class MissionControlWindow(QMainWindow):
         breadcrumb (called wherever that state changes)."""
         ws = self._current_workspace()
         self.workspace_bar.set_workspace(ws)
+        if ws == HOME:
+            return
         trail = {MISSIONS: "Missions", RUNS: "Runs", VEHICLES: "Vehicles", COMPARE: "Compare",
                  OPTIMIZE: "Optimize", ROBUST: "Robust"}[ws]
         leaf = ""
@@ -1478,6 +1630,10 @@ class MissionControlWindow(QMainWindow):
         if self._loading:
             self._sync_workspace()
             return
+        if ws == HOME:
+            self._show_home()
+            return
+        self._leave_home()
         nav = self.flightlab_nav
         if ws == OPTIMIZE:
             self._show_optimize()
@@ -1489,6 +1645,9 @@ class MissionControlWindow(QMainWindow):
         self._leave_robust()
         if ws == MISSIONS:
             self.sidebar.set_mode(self.sidebar.MISSIONS)
+            self._show_view()
+            if self._mission_active[0] is None and self.sidebar.count():
+                self.sidebar.select_row(0)
         elif ws == COMPARE:
             if self.sidebar.mode != self.sidebar.FLIGHTLAB:
                 self.sidebar.set_mode(self.sidebar.FLIGHTLAB)
@@ -1502,12 +1661,13 @@ class MissionControlWindow(QMainWindow):
         self._sync_workspace()
 
     def _palette_items(self) -> list[PaletteItem]:
-        items = [PaletteItem("Workspace", label, tip, lambda k=key: self.workspace_bar.buttons[k].click())
-                 for key, label, tip in (
-                     (MISSIONS, "Missions", "mission scenes"), (RUNS, "Runs", "flight runs"),
-                     (VEHICLES, "Vehicles", "vehicle catalog"), (COMPARE, "Compare", "two runs side by side"),
-                     (OPTIMIZE, "Optimize", "natural-language optimization"),
-                     (ROBUST, "Robust", "uncertainty-aware run pairs"))]
+        items = [PaletteItem("Workspace", "Home", "landing page & quick launch", self._show_home)]
+        items.extend(PaletteItem("Workspace", label, tip, lambda k=key: self.workspace_bar.buttons[k].click())
+                     for key, label, tip in (
+                         (MISSIONS, "Missions", "mission scenes"), (RUNS, "Runs", "flight runs"),
+                         (VEHICLES, "Vehicles", "vehicle catalog"), (COMPARE, "Compare", "two runs side by side"),
+                         (OPTIMIZE, "Optimize", "natural-language optimization"),
+                         (ROBUST, "Robust", "uncertainty-aware run pairs")))
         items.append(PaletteItem("Workspace", "Open project workspace", "the Optimize project: tree, stages, one Run",
                                  lambda: self.workspace_bar.buttons[OPTIMIZE].click()))
         items.append(PaletteItem("Settings", "Preferences", "model connection, model ID, solver planner",
@@ -1536,10 +1696,12 @@ class MissionControlWindow(QMainWindow):
         self.preferences.open_section()
 
     def _palette_mission(self, row: int) -> None:
-        self.workspace_bar.buttons[MISSIONS].click()
-        self.sidebar.select_row(row)
+        self._launch_mission_row(row)
 
     def _palette_run(self, path) -> None:
+        self._leave_home()
+        self._leave_optimize()
+        self._leave_robust()
         self.flightlab_nav.show_page(self.flightlab_nav.RUNS)
         if self.sidebar.mode != self.sidebar.FLIGHTLAB:
             self.sidebar.set_mode(self.sidebar.FLIGHTLAB)
@@ -1547,6 +1709,9 @@ class MissionControlWindow(QMainWindow):
         self._sync_workspace()
 
     def _palette_vehicle(self, name: str) -> None:
+        self._leave_home()
+        self._leave_optimize()
+        self._leave_robust()
         nav = self.flightlab_nav
         nav.show_page(nav.VEHICLES)
         if self.sidebar.mode != self.sidebar.FLIGHTLAB:
@@ -1787,7 +1952,7 @@ class MissionControlWindow(QMainWindow):
         body = self.state.body(body_id)
         if body.get("radius") and body.get("kind") not in ("spacecraft", "site"):
             return 4.0 * float(body["radius"])
-        r = float(np.linalg.norm(self.renderer.body_display_position(body_id, self.state.time)))
+        r = _norm3(self.renderer.body_display_position(body_id, self.state.time))
         if altitude_reference(self.state.scene) is not None:
             return max(1500.0, 0.25 * r)
         return max(0.02 * r, 1e-6)
@@ -1873,6 +2038,7 @@ class MissionControlWindow(QMainWindow):
         finished scene is applied on the main thread.
         """
         label = label if label is not None else key
+        self._ensure_3d_services()
         self._begin_switch(f"Computing {label}…")
 
         thread = QThread(self)
@@ -2182,7 +2348,9 @@ class MissionControlWindow(QMainWindow):
         self.right_tabs.setCurrentWidget(self.verification_panel)
 
     def _apply_candidate_highlight(self, render: bool = True):
-        self.renderer.highlight_candidate(
+        if self._plotter is None:
+            return
+        self._renderer.highlight_candidate(
             self.state.candidate_id, show_all=self.candidate_panel.show_all_box.isChecked(), render=render,
         )
 
@@ -2340,6 +2508,8 @@ class MissionControlWindow(QMainWindow):
             self._set_playing(False)
 
     def _on_rotation_tick(self):
+        if self._plotter is None or self._is_home():
+            return
         now_ms = time.monotonic() * 1000.0
         if self._last_rotation_tick_ms is None:
             self._last_rotation_tick_ms = now_ms
@@ -2348,20 +2518,21 @@ class MissionControlWindow(QMainWindow):
         self._last_rotation_tick_ms = now_ms
 
         if self.state.scene is not None:
-            self.renderer.advance_rotation(dt * ROTATION_SIM_HOURS_PER_REAL_SECOND)
+            self._renderer.advance_rotation(dt * ROTATION_SIM_HOURS_PER_REAL_SECOND)
 
     def _on_tile_tick(self):
-        if self._loading or self.renderer.scene is None:
+        if self._plotter is None or self._is_home() or self._loading or self._renderer.scene is None:
             return
-        if self.renderer.update_tiles():
-            self.plotter.render()
+        if self._renderer.update_tiles():
+            self._plotter.render()
         # Arrived tiles are built a few per tick (tile_layer._BUILD_BUDGET_S):
         # poll fast until they are all up, then back to the idle rate.
-        self._tile_timer.setInterval(40 if self.renderer.tiles.pending else 200)
+        self._tile_timer.setInterval(40 if self._renderer.tiles.pending else 200)
 
     def _on_imagery_toggled(self, on: bool):
-        self.renderer.tiles.set_enabled(on)
-        self._on_tile_tick()
+        if self._renderer is not None:
+            self._renderer.tiles.set_enabled(on)
+            self._on_tile_tick()
 
     def closeEvent(self, event):  # noqa: N802 -- Qt override signature
         """Tear down cleanly on quit (incl. Cmd+Q). The embedded VTK render
@@ -2379,9 +2550,13 @@ class MissionControlWindow(QMainWindow):
         self._scrub_timer.stop()
         self._rotation_timer.stop()
         self._tile_timer.stop()
-        self.renderer.tiles.shutdown()
+        self._source_timer.stop()
+        self.landing_page._anim_timer.stop()
+        if self._renderer is not None:
+            self._renderer.tiles.shutdown()
         self._spinner.stop()  # the spinner has its own QTimer, independent of self._timer
-        self.plotter._resize_settle_timer.stop()  # so it can't fire post-teardown
+        if self._plotter is not None:
+            self._plotter._resize_settle_timer.stop()  # so it can't fire post-teardown
         # Set *before* touching the load thread, unconditionally -- not just on
         # a wait() timeout. disconnect() below is best-effort hygiene, not the
         # real guard: SceneLoader.run() emits finished/failed as its very last
@@ -2429,10 +2604,11 @@ class MissionControlWindow(QMainWindow):
             probe_thread.quit()
             probe_thread.wait(1000)  # a device-count query, never ~10s of compute like scene loads
         self._compute_pool.terminate()  # idle worker process, if any
-        try:
-            self.plotter.close()
-        except Exception:  # noqa: BLE001 -- best-effort teardown, never block quit
-            pass
+        if self._plotter is not None:
+            try:
+                self._plotter.close()
+            except Exception:  # noqa: BLE001 -- best-effort teardown, never block quit
+                pass
         super().closeEvent(event)
 
 

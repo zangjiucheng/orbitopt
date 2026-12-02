@@ -33,12 +33,13 @@ Python 3.10–3.12 is supported; the locked compute environment uses Python 3.10
 ## Open a mission
 
 ```bash
-orbitopt                   # Mission Control
+orbitopt                   # Mission Control (opens on Home)
 orbitopt missions          # list mission IDs
 orbitopt view mars         # single-scene viewer
 orbitopt export mars -o mars.json
 ```
 
+Mission Control opens on Home; pick a mission card to load it in 3D.
 Built-in scenes include `solar-system`, `artemis2`, `goes`, `mars` and
 `starship-flight-15`. See the [Mission Control guide](guide.md) or
 [Flight Lab guide](flightlab.md).

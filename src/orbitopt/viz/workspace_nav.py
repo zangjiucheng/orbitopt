@@ -25,6 +25,7 @@ from PySide6.QtCore import QEvent, QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
     QDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -35,8 +36,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-__all__ = ["CommandPalette", "PaletteItem", "WORKSPACES", "WorkspaceBar", "filter_items"]
+__all__ = ["CommandPalette", "HOME", "PaletteItem", "WORKSPACES", "WorkspaceBar", "filter_items"]
 
+HOME = "home"
 MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST = ("missions", "runs", "vehicles", "compare",
                                                "optimize", "robust")
 #: (id, label, tooltip), in display order
@@ -86,9 +88,38 @@ def filter_items(items: Iterable[PaletteItem], query: str, limit: int = 40) -> l
     return [t[2] for t in scored[:limit]]
 
 
-class WorkspaceBar(QWidget):
-    """The top bar: the product mark, the workspaces, the palette hint."""
+class _HomeButton(QFrame):
+    """The clickable product mark. A plain frame in the bar's layout (not a
+    QPushButton with a nested layout, which Qt does not size from its children:
+    the letter-spaced wordmark was clipped on macOS)."""
 
+    clicked = Signal()
+
+    def __init__(self, parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setAttribute(Qt.WA_Hover, True)
+        self.setFocusPolicy(Qt.TabFocus)
+
+    def click(self) -> None:
+        self.clicked.emit()
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (Qt)
+        if event.button() == Qt.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.clicked.emit()
+        super().mouseReleaseEvent(event)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt)
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space):
+            self.clicked.emit()
+            return
+        super().keyPressEvent(event)
+
+
+class WorkspaceBar(QWidget):
+    """The top bar: the product mark (Home), the workspaces, the palette hint."""
+
+    home_requested = Signal()
     workspace_changed = Signal(str)
     palette_requested = Signal()
     sidebar_toggle_requested = Signal()
@@ -105,20 +136,33 @@ class WorkspaceBar(QWidget):
         self.panel_toggles["left"] = self._panel_toggle(
             "left", "Show / hide the list (Ctrl+B)", self.sidebar_toggle_requested)
         layout.addWidget(self.panel_toggles["left"])
-        layout.addSpacing(8)
+        layout.addSpacing(6)
+
+        # Clicking the product mark returns to the Landing Page (Home).
+        self.home_button = _HomeButton()
+        self.home_button.setObjectName("workspaceHome")
+        self.home_button.setProperty("active", False)
+        self.home_button.setToolTip("Return to Home landing page (Ctrl/Cmd+0)")
+        self.home_button.setCursor(Qt.PointingHandCursor)
+        self.home_button.clicked.connect(self.home_requested)
+        home_layout = QHBoxLayout(self.home_button)
+        home_layout.setContentsMargins(6, 0, 14, 0)
+        home_layout.setSpacing(8)
         logo = QLabel()
         logo.setObjectName("workspaceLogo")
+        logo.setAttribute(Qt.WA_TransparentForMouseEvents)
         self._logo = logo
         self._logo_dpr = 0.0
         self._paint_logo()
         logo.setFixedSize(28, 28)
         logo.setAlignment(Qt.AlignCenter)
-        layout.addWidget(logo)
-        layout.addSpacing(8)
+        home_layout.addWidget(logo)
         mark = QLabel("ORBITOPT")
         mark.setObjectName("workspaceMark")
-        layout.addWidget(mark)
-        layout.addSpacing(22)
+        mark.setAttribute(Qt.WA_TransparentForMouseEvents)
+        home_layout.addWidget(mark)
+        layout.addWidget(self.home_button)
+        layout.addSpacing(18)
         self.buttons: dict[str, QPushButton] = {}
         self._group = QButtonGroup(self)
         self._group.setExclusive(True)
@@ -190,11 +234,32 @@ class WorkspaceBar(QWidget):
 
     @property
     def workspace(self) -> str:
-        return next((k for k, b in self.buttons.items() if b.isChecked()), MISSIONS)
+        return next((k for k, b in self.buttons.items() if b.isChecked()), HOME)
+
+    def _set_home_active(self, active: bool) -> None:
+        if bool(self.home_button.property("active")) == active:
+            return
+        self.home_button.setProperty("active", active)
+        self.home_button.style().unpolish(self.home_button)
+        self.home_button.style().polish(self.home_button)
 
     def set_workspace(self, key: str, *, emit: bool = False) -> None:
         """Show ``key`` as current (no signal unless ``emit``: the window
-        mirrors its own state here)."""
+        mirrors its own state here). ``HOME`` clears all workspace tabs."""
+        if key == HOME:
+            self._group.blockSignals(True)
+            self._group.setExclusive(False)
+            for b in self.buttons.values():
+                b.blockSignals(True)
+                b.setChecked(False)
+                b.blockSignals(False)
+            self._group.setExclusive(True)
+            self._group.blockSignals(False)
+            self._set_home_active(True)
+            if emit:
+                self.home_requested.emit()
+            return
+        self._set_home_active(False)
         btn = self.buttons[key]
         if btn.isChecked():
             return

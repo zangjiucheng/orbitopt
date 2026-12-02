@@ -113,8 +113,16 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
     window = MissionControlWindow()
     window.show()
     try:
-        pump(lambda: not window._loading)
         bar, nav, sidebar = window.workspace_bar, window.flightlab_nav, window.sidebar
+        # Starts on the Landing Page with no 3D viewport or scene load yet.
+        assert bar.workspace == "home" and not window.viewport_ready and not window._loading
+        assert window._root_stack.currentWidget() is window.landing_page
+        assert not bar.panel_toggles["left"].isEnabled() and not bar.panel_toggles["right"].isEnabled()
+
+        # Entering Missions from Home lazily loads the 3D view and first mission.
+        bar.buttons["missions"].click()
+        pump(lambda: not window._loading)
+        assert window.viewport_ready and window._root_stack.currentWidget() is window.splitter
         assert bar.workspace == "missions" and window.breadcrumb_label.text().startswith("MISSIONS")
         # the old stacked switches are hidden: the bar is the navigation
         assert not any(b.isVisibleTo(window) for b in sidebar.mode_buttons.values())
@@ -214,8 +222,14 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         bar.buttons["missions"].click()
         qapp.processEvents()
         assert sidebar.mode == sidebar.MISSIONS and window.center_stack.currentIndex() == 0
+
+        # Clicking the top-left product mark returns to the Landing Page (Home).
+        bar.home_button.click()
+        qapp.processEvents()
+        assert bar.workspace == "home" and window._root_stack.currentWidget() is window.landing_page
     finally:
-        window.plotter.close()
+        if window.viewport_ready:
+            window.plotter.close()
         window.close()
 
 
@@ -232,7 +246,7 @@ def test_panel_toggles_live_in_the_top_bar(qapp, tmp_path, monkeypatch):
     monkeypatch.setenv("ORBITOPT_CACHE_DIR", str(tmp_path / "cache"))
     monkeypatch.setenv("ORBITOPT_FLIGHT_RUNS", str(tmp_path / "none"))
     monkeypatch.chdir(tmp_path)
-    window = MissionControlWindow()
+    window = MissionControlWindow(initial_workspace="missions")
     window.show()
     try:
         end = time.monotonic() + 60

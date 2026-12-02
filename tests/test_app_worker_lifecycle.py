@@ -35,7 +35,7 @@ def window():
     from orbitopt.viz.app import MissionControlWindow
 
     app = QApplication.instance() or QApplication([])
-    win = MissionControlWindow()
+    win = MissionControlWindow(initial_workspace="missions")
     win.show()
     _pump_until(app, lambda: not win._loading)
     assert win.state.scene is not None

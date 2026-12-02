@@ -51,7 +51,7 @@ def _composite(window):
     from PySide6.QtGui import QImage, QPainter
 
     image = window.grab().toImage()  # keeps the device pixel ratio...
-    if not window.plotter.isVisible():  # a page (vehicle, compare) covers the 3D view: nothing to paste
+    if not window.viewport_ready or not window.plotter.isVisible():  # Home / pure-Qt page: nothing to paste
         return image
     pixels = np.ascontiguousarray(window.plotter.screenshot(return_img=True)[..., :3])
     h, w = pixels.shape[:2]
@@ -241,6 +241,16 @@ def shot_flightlab_vehicle(app, w):
     _settle(app, 1.5)
 
 
+def shot_landing(app, w):
+    """The SpaceX-styled Landing Page (Home) shown at startup before 3D loads."""
+    w._show_home()
+    w.landing_page._phase = 1.4  # deterministic orbital frame with glowing trail near periapsis
+    w.landing_page._mode_weights = {"overview": 1.0, "missions": 0.0, "flightlab": 0.0, "optimize": 0.0}
+    w.landing_page.update()
+    _settle(app, 0.3)
+    return None
+
+
 def shot_shortcuts(app, w):
     """The keyboard-shortcut panel (F1), on its own."""
     w._show_shortcuts_dialog()
@@ -251,6 +261,7 @@ def shot_shortcuts(app, w):
 
 
 SHOTS = {
+    "mission-control-landing.png": shot_landing,
     "mission-control-mars.png": shot_mars,
     "mission-control-artemis.png": shot_artemis,
     "mission-control-goes.png": shot_goes,
@@ -261,6 +272,8 @@ SHOTS = {
     "flightlab-replay.png": shot_flightlab_replay,
     "flightlab-vehicle.png": shot_flightlab_vehicle,
 }
+
+_PURE_QT_SHOTS = {"mission-control-landing.png", "mission-control-shortcuts.png"}
 
 
 def main(argv=None) -> int:
@@ -290,9 +303,13 @@ def main(argv=None) -> int:
     args.out = out
 
     from orbitopt.viz.app import MissionControlWindow
+    from orbitopt.viz.theme import load_bundled_fonts
 
     app = QApplication.instance() or QApplication(sys.argv[:1])
-    window = MissionControlWindow()
+    load_bundled_fonts()
+    selected = set(args.only) if args.only else set(SHOTS)
+    initial = "home" if selected.issubset(_PURE_QT_SHOTS) else "missions"
+    window = MissionControlWindow(initial_workspace=initial)
     window.resize(*WINDOW_SIZE)
     window.show()
     _pump(app, lambda: not window._loading)
@@ -310,7 +327,8 @@ def main(argv=None) -> int:
             image.save(str(path))
             print(f"wrote {path} ({image.width()}x{image.height()})", flush=True)
     finally:
-        window.plotter.close()
+        if window.viewport_ready:
+            window.plotter.close()
         window.close()
     return 0
 

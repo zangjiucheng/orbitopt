@@ -84,7 +84,7 @@ def test_flight_lab_is_a_sidebar_mode_that_renders_runs_like_missions(qapp, tmp_
     import orbitopt.flightlab.ui.nav as nav_mod
     ini = str(tmp_path / "settings.ini")
     monkeypatch.setattr(nav_mod, "QSettings", lambda *a, **k: QSettings(ini, QSettings.IniFormat))
-    window = MissionControlWindow()
+    window = MissionControlWindow(initial_workspace="missions")
     window.resize(1500, 900)
     window.show()
     try:
