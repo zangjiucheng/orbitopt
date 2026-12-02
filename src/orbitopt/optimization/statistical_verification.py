@@ -1976,6 +1976,11 @@ def _dro_moment_laws(audit: _Audit, am: Any, axes: list[str], support: Any,
     from scipy.stats import chi2
     from scipy.stats import t as t_dist
 
+    from orbitopt.uncertainty import iid_compatible
+
+    if not iid_compatible(audit.options.provenance):
+        return [], [f"the mean-shift laws rest on Student-t and chi-square bounds, which assume i.i.d. draws; the "
+                    f"sample provenance is {audit.options.provenance!r}, so none was constructed (E16C-05)"]
     rows = np.array([[xi[a] for a in axes] for xi in audit.drawn], dtype=float)
     if rows.ndim != 2 or not rows.size:
         return [], ["the verifier's sample does not cover the ambiguity axes"]

@@ -148,6 +148,26 @@ class TestFailClosedDowngrade:
         assert check(report, "claim:expected_objective")["status"] == "not_run", "a withheld interval tests nothing"
         assert report.sampling["provenance"] == options.provenance
 
+    @pytest.mark.parametrize("method", ["sobol", "latin-hypercube"])
+    def test_dro_mean_shift_laws_take_no_iid_interval_from_a_non_iid_batch(self, method):
+        """The mean-shift laws refute a DRO claim with Student-t bounds, an i.i.d. statement: a QMC or
+        LHS batch must not supply them, even though the same claim is refuted under Monte Carlo."""
+        from orbitopt.optimization.uncertainty import AmbiguitySet
+        moment = AmbiguitySet("mom", "moment", ("d",), mean=(3.0,), mean_radius=0.6)
+        base = loss_wrapper()
+        wrapper = UncertainProblem(base.problem, UncertaintyModel(
+            parameters=(UncertainParameter("d", NORMAL),), ambiguity_sets=(moment,),
+            objective_operators=(Operator("cost", "dro_expectation", ambiguity=moment.name),)))
+        assert validate_uncertain_problem(wrapper) == []
+        low_claim = candidate(3.0, dro={"objective/cost": 1.0})
+        iid = verify_solution(wrapper, low_claim, options=StatisticalOptions(n_samples=512, seed=20261202))
+        assert check(iid, "dro:objective/cost")["status"] == "falsified", "the sound baseline: IID refutes it"
+        report = verify_solution(wrapper, low_claim,
+                                 options=StatisticalOptions(n_samples=512, seed=20261202, method=method))
+        assert check(report, "dro:objective/cost")["status"] == "not_run"
+        assert "i.i.d." in check(report, "dro:objective/cost")["detail"]
+        assert report.status != "qualified"
+
     def test_report_is_still_a_schema_valid_artifact_after_the_downgrade(self, tmp_path):
         report = verify_solution(loss_wrapper(), candidate(3.0),
                                  options=StatisticalOptions(n_samples=64, method="sobol"))
