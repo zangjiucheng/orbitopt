@@ -35,7 +35,8 @@ import scipy
 import orbitopt
 import orbitopt.science as sci
 from orbitopt.optimization import (CandidateSolution, Constraint, Objective, OptimizationProblem, Parameter,
-                                   StatisticalOptions, Variable, candidate_from_result, verify_solution)
+                                   StatisticalOptions, Variable, VERIFICATION_VERDICTS, candidate_from_result,
+                                   verify_solution)
 from orbitopt.optimization.problem import Budget, schema_errors
 from orbitopt.optimization.solvers.registry import default_registry
 from orbitopt.optimization.uncertainty import (AmbiguitySet, Distribution, Operator, UncertainParameter,
@@ -293,7 +294,10 @@ def _chance_upper(certificate: dict, checks: list) -> tuple[float | None, str]:
     ups, status = [], "not_run"
     for key, entry in certificate.items():
         if key.startswith("chance:") and isinstance(entry, dict) and entry.get("violating_draws") is not None:
-            ups.append(float(entry["violating_draws"]) / float(entry["n"]))
+            n = entry.get("n")
+            if not isinstance(n, (int, float)) or n <= 0:  # a chance certificate over no draws decides nothing
+                continue
+            ups.append(float(entry["violating_draws"]) / float(n))
     for check in checks:
         if str(check.get("id", "")).startswith("chance:"):
             status = str(check["status"])
@@ -308,6 +312,8 @@ def _candidate_from(result: Any, solver_id: str) -> CandidateSolution:
 def _audit_row(regime: str, report) -> dict:
     doc = report.to_dict()
     certificates, checks = doc["certificates"], doc["checks"]
+    verdict = doc["status"] if doc.get("status") in VERIFICATION_VERDICTS else "not_assessed"
+    contract = doc.get("contract") or {}
     objective, objective_status = _metric(certificates, "expected_objective")
     if objective is None and objective_status in ("ok",):
         objective_status = "undefined"
@@ -318,7 +324,10 @@ def _audit_row(regime: str, report) -> dict:
     (worstcase, worstcase_status), (margin, margin_status) = _worst_scores(certificates, checks)
     chance_upper, chance_status = _chance_upper(certificates, checks)
     sampling = doc["sampling"]
-    return {"regime": regime, "verdict": doc["status"], "objective": objective,
+    return {"regime": regime, "verdict": verdict,
+            "certificate_tier": doc.get("certificate_tier", "UNVERIFIED"),
+            "contract_status": contract.get("status", "not_assessed"),
+            "objective": objective,
             "objective_status": objective_status, "feasibility": feasibility,
             "feasibility_status": feasibility_status, "cvar": cvar, "cvar_status": cvar_status,
             "worstcase": worstcase, "worstcase_status": worstcase_status,
@@ -390,7 +399,13 @@ def _arm_metric(audit: dict, metric: str) -> float | None:
     return value if isinstance(value, (int, float)) and math.isfinite(value) else None
 
 
-def _paired(spec: Spec, rows: list[dict], metric: str, regime: str) -> tuple[list[float], list[str]]:
+def _paired(spec: Spec, rows: list[dict], metric: str, regime: str) -> tuple[list[float], list[str], int]:
+    """Paired differences, their seed groups, and the seeds the metric was scored on at all.
+
+    A seed whose either arm carries no reading for the metric drops out of the pair;
+    the run/included counts make that drop visible in the test record instead of
+    silent.
+    """
     differences, groups = [], []
     for row in rows:
         base = _arm_metric(_audit(row, "baseline", regime), metric)
@@ -399,7 +414,7 @@ def _paired(spec: Spec, rows: list[dict], metric: str, regime: str) -> tuple[lis
             continue
         differences.append(float(arm) - float(base))
         groups.append(f"seed-{row['seed']}")
-    return differences, groups
+    return differences, groups, len(rows)
 
 
 def _audit(row: dict, kind: str, regime: str) -> dict:
@@ -407,7 +422,7 @@ def _audit(row: dict, kind: str, regime: str) -> dict:
 
 
 def _test(spec: Spec, rows: list[dict], metric: str, regime: str, family: str) -> dict | None:
-    differences, groups = _paired(spec, rows, metric, regime)
+    differences, groups, seeds_run = _paired(spec, rows, metric, regime)
     if len(set(groups)) < 2 or not differences:
         return None
     result = sci.grouped_paired_test(f"{spec.problem_id} [{family}] {regime}", np.asarray(differences), groups,
@@ -417,6 +432,7 @@ def _test(spec: Spec, rows: list[dict], metric: str, regime: str, family: str) -
                                      seed=PROTOCOL["permutation"]["seed"])
     return {"label": result.label, "family": family, "problem_id": spec.problem_id, "domain": spec.domain,
             "e16_class": spec.e16_class, "regime": regime, "metric": metric,
+            "seeds_run": seeds_run, "seeds_included": len(set(groups)),
             "n_groups": result.n_groups, "n_observations": result.n_observations, "mean": result.mean,
             "median": result.median, "ci_low": result.ci_low, "ci_high": result.ci_high, "wins": result.wins,
             "losses": result.losses, "ties": result.ties, "p_raw": result.p_value, "p_holm": None,

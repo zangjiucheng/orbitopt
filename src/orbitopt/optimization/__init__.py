@@ -100,9 +100,10 @@ _DRO = ("DroItem", "DroSolver", "DROSolution", "DroUnsupportedError", "FDivBall"
 _VERIFICATION = ("AlternateSolverCheck", "AnalyticalOptimum", "Finding", "FindingCode", "LowerBoundCertificate",
                  "ReferenceSolution", "StatusOutcome", "VerificationReport", "compare_formulations", "result_digest",
                  "seal_run", "verify_result", "verify_run")
-_STATISTICAL = ("CandidateSolution", "FalsificationTrace", "SolutionClaims", "StatisticalOptions",
-                "StatisticalVerificationReport", "VERIFICATION_FORMAT", "VERIFICATION_SCHEMA",
-                "candidate_from_result", "read_verification_artifact", "verify_solution")
+_STATISTICAL = ("CandidateSolution", "CERTIFICATE_TIERS", "FalsificationTrace", "SolutionClaims",
+                "StatisticalOptions", "StatisticalVerificationReport", "VERIFICATION_FORMAT",
+                "VERIFICATION_SCHEMA", "VERIFICATION_VERDICTS", "candidate_from_result",
+                "read_verification_artifact", "verification_contract_errors", "verify_solution")
 __all__ += (list(_CLASSIFY) + list(_SOLVERS) + list(_VERIFICATION) + list(_ROBUST) + list(_DRO)
             + list(_STATISTICAL))
 

@@ -220,7 +220,8 @@ class TestArtifact:
         assert digest.startswith("sha256:") and len(digest) == 71
         document = read_verification_artifact(tmp_path / "audit.json")
         assert document == report.to_dict()
-        assert document["format"] == "orbitopt-statistical-verification-1.0"
+        assert document["format"] == "orbitopt-statistical-verification-1.1"
+        assert document["schemaVersion"] == "1.1"
 
     def test_writer_never_emits_nan_tokens(self):
         report = verify_solution(failure_wrapper(), candidate(-1.0), options=QUICK)
@@ -569,11 +570,13 @@ class TestCvarAndVarAudit:
 class TestDistributionallyRobustAudit:
     """The DRO audit attacks the claim with laws it constructs inside the declared set, never the nominal."""
 
-    def test_moment_claim_above_the_constructed_bound_qualifies(self):
+    def test_moment_claim_above_the_constructed_bound_is_measured_not_certified(self):
         up = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="m"),),
                              ambiguity=(MOMENT_SET,))
         report = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
-        assert report.status == "qualified"
+        assert report.status == "inconclusive", "no constructed law bounds a DRO value from above (E16C-02)"
+        assert check(report, "dro:objective/cost")["status"] == "ok"
+        assert any(g["code"] == "operator_not_gradeable" for g in report.contract["gaps"])
         certificate = report.certificates["dro:objective/cost"]
         assert certificate["laws_constructed"] >= 3
         assert 3.0 < certificate["lower_bound"] < 5.0, "every constructed law must bound the truth 4+0 from below"
@@ -596,14 +599,16 @@ class TestDistributionallyRobustAudit:
         assert report.status == "falsified"
         safe = verify_solution(up, candidate(-20.0), options=QUICK)
         assert check(safe, "dro:constraint/buffer")["status"] == "ok"
-        assert safe.status == "qualified"
+        assert safe.status == "inconclusive", "no constructed law bounds the constraint from above (E16C-02)"
+        assert any(g["code"] == "operator_not_gradeable" for g in safe.contract["gaps"])
 
     def test_wasserstein_ball_is_audited_exactly_on_the_reference_grid(self):
         up = covered_wrapper(objective=(Operator("cost", "dro_expectation", ambiguity="b"),),
                              ambiguity=(BALL_SET,))
         honest = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
         certificate = honest.certificates["dro:objective/cost"]
-        assert honest.status == "qualified"
+        assert honest.status == "inconclusive", "the ball is bounded from below only, so a pass is inadmissible"
+        assert any(g["code"] == "operator_not_gradeable" for g in honest.contract["gaps"])
         assert certificate["laws_constructed"] == 3, "reference law plus one transport per direction"
         assert certificate["lower_bound"] == pytest.approx(0.7566666666666, abs=1e-9), \
             "the E of (3 - d)^2 at atoms {1.7, 2.7, 3.7} is (1.69 + 0.09 + 0.49) / 3"
@@ -615,7 +620,8 @@ class TestDistributionallyRobustAudit:
                              ambiguity=(TV_SET,))
         honest = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
         certificate = honest.certificates["dro:objective/cost"]
-        assert honest.status == "qualified"
+        assert honest.status == "inconclusive", "the ball is bounded from below only, so a pass is inadmissible"
+        assert any(g["code"] == "operator_not_gradeable" for g in honest.contract["gaps"])
         assert certificate["worst_law"] == "total-variation move to the best atom"
         assert certificate["lower_bound"] == pytest.approx(2.0 / 3.0 + 0.2 * 1.0, abs=1e-9), \
             "E_ref 2/3 plus the TV budget times the value range 1 - 0"
@@ -636,7 +642,7 @@ class TestDistributionallyRobustAudit:
         report = verify_solution(up, candidate(3.0, dro={"objective/cost": 5.0}), options=QUICK)
         report.write_artifact(tmp_path / "audit.json")
         document = read_verification_artifact(tmp_path / "audit.json")
-        assert document["status"] == "qualified"
+        assert document["status"] == "inconclusive", "a measured DRO value cannot carry a pass (E16C-02)"
         assert document["claims_recorded"]["dro"] == {"objective/cost": 5.0}
 
 
@@ -661,9 +667,10 @@ class TestDroSolverResultAudit:
                                                             "sup E (3 - d)^2 is far above 4, and 13.88 is the "
                                                             "solver's certified worst over the normal's atoms")
 
-    def test_honest_solver_result_qualifies(self):
+    def test_honest_solver_result_is_measured_not_certified(self):
         report = verify_solution(self.DRO_UP, self._honest(), options=QUICK)
-        assert report.status == "qualified"
+        assert report.status == "inconclusive", "the solver's own bound certifies, this audit only measures it"
+        assert any(g["code"] == "operator_not_gradeable" for g in report.contract["gaps"])
         assert check(report, "dro:objective/cost")["status"] == "ok"
 
     def test_dropped_dro_claim_falsifies_the_solver_result(self):

@@ -19,7 +19,8 @@ report = verify_solution(uncertain_problem,
                                                                  feasibility_probability=0.999)),
                          options=StatisticalOptions(n_samples=512, seed=20261201))
 report.status            # "qualified" | "falsified" | "rejected" | "inconclusive" | "not_assessed"
-report.tier              # strongest guarantee the run actually established
+report.certificate_tier  # strongest guarantee the run actually established
+report.contract          # fail-closed contract: status, pass_admissible, structured gaps
 report.checks            # per-operator and per-claim checks, each with its own status
 report.sampling          # sample size, seed, method, evaluation failures, wall time
 report.write_artifact("audit.json")     # strict JSON, returns the file digest
@@ -41,15 +42,52 @@ third-party candidate is audited on the same terms.
 The report status is the worst verdict over the checks that ran
 (`not_assessed` when none did), and each verdict belongs to a different kind
 of guarantee. Do not read a `qualified` report as a proof: it is a
-finite-sample statement at the confidence the run asked for.
+finite-sample statement at the confidence the run asked for. The verdict is
+chosen fail-closed: refutation outranks everything, nothing decisive is
+`not_assessed` rather than acquittal, and an open contract gap or an
+unclaimed statistic caps the verdict at `inconclusive`.
 
 | Status | Meaning |
 |---|---|
-| `falsified` | numerical falsification: one *observed* scenario violates a hard constraint, makes the simulator raise, or scores the objective worse than the claim by more than `objective_rtol`. One trace suffices. |
+| `falsified` | numerical falsification: one *observed* scenario violates a hard constraint, makes the simulator raise, returns a non-finite value, or scores the objective worse than the claim by more than `objective_rtol`. One trace suffices. |
 | `rejected` | statistical rejection: an exact Clopper-Pearson confidence bound refutes a chance contract, or the claim's or a risk operator's interval excludes the measured value. No single scenario is at fault; the ensemble says the claim cannot hold. |
-| `qualified` | every assessed check holds with its confidence interval inside tolerance, and every solver claim was confirmed. |
-| `inconclusive` | a check could not reach a bound at the requested confidence (few samples, no law for a `worst_case` axis); the adversarial search found nothing but nothing was refuted either. |
-| `not_assessed` | nothing ran: the candidate violates the variable box, so the simulator was never called. |
+| `qualified` | every assessed check holds with its confidence interval inside tolerance, every solver claim was confirmed, and no contract gap is open. |
+| `inconclusive` | a check could not reach a bound at the requested confidence (few samples, no law for a `worst_case` axis), or a contract the verifier must grade could not be graded — see the contract gaps below. |
+| `not_assessed` | nothing ran: the candidate violates the variable box, so the simulator was never called, or the audit itself could not run. |
+
+## The fail-closed contract
+
+A pass is admissible only with evidence, and the absence of evidence is
+recorded, never interpreted. Every report carries a `contract` block:
+`status` (`satisfied` for a pass, `refuted` for a refutation, `incomplete`
+when gaps are open, `not_assessed` otherwise), `pass_admissible`, and a list
+of `gaps`, each with a code, a message and an optional target:
+
+| Gap code | What it records |
+|---|---|
+| `sampling_skipped` | sampling is part of the contract but no independent cube could be drawn; the sampled checks did not run |
+| `operator_not_graded` | a `worst_case` contract was never checked: no set, no adversary for that set, or no feasible start |
+| `operator_not_gradeable` | the spec asks for a contract this verifier cannot bound: a `dro_expectation` objective or constraint, whose constructed set-member laws bound the robust value from below only |
+| `hard_unscored` | a hard constraint carried no margin to score |
+| `claim_untestable` | the solution claims a statistic no executed check could test |
+| `claims_corrupted` | claim values were non-finite or malformed; they were dropped and their checks could not run |
+| `internal_failure` | the audit itself raised; nothing was assessed |
+
+`verification_contract_errors(document)` asserts the same rules against a
+written document — a `qualified` verdict needs a certifying tier, a satisfied
+contract, no gaps, at least one executed check and no refuting check — and it
+is run by both `write_artifact` and `read_verification_artifact`, so a
+hand-edited pass cannot round-trip.
+
+`certificate_tier` separates what a pass actually is, from strongest to
+weakest: `ANALYTICAL_DUAL` (reserved: no layer of this pipeline records a
+proven dual bound yet, and a recorded analysis is never a certificate),
+`STATISTICAL_BOUND` (a pass resting on an executed statistical certificate),
+`EMPIRICAL_CHECK` (a pass resting on executed falsification checks only),
+`FALSIFIED` (refuted with evidence) and `UNVERIFIED` (every non-passing
+verdict). The writer validates the report against the packaged
+`statistical-verification-1.1.json` schema *and* the contract assertions
+before a byte is written.
 
 The adversarial stage supports falsification, it never certifies: its
 scenario count (`adversarial_samples` centres scaled to the budget-set
@@ -112,14 +150,19 @@ is `null` with status `not_run`, never a fabricated `0`.
 ## Strict-JSON artifacts
 
 `write_artifact(path)` validates the report against the packaged schema
-`statistical-verification-1.0.json`, writes with `allow_nan=False` (so a
-`NaN` or `Infinity` that ever slipped through raises instead of corrupting
-the file) and returns `file_digest(path)`. `read_verification_artifact`
-re-validates against the same schema and refuses `NaN`/`Infinity` tokens at
-parse time. The digests pair with what they cover: `problem_digest` names
-the deterministic problem, `digest` the whole uncertainty-aware document,
-and the value returned by `write_artifact` covers the file. Every float in
-the payload is finite; unmeasured values are `null`.
+`statistical-verification-1.1.json` and the fail-closed contract assertions,
+writes with `allow_nan=False` (so a `NaN` or `Infinity` that ever slipped
+through raises instead of corrupting the file) and returns
+`file_digest(path)`. `read_verification_artifact` dispatches on the
+document's `schemaVersion`: `1.1` documents are re-validated against the
+schema and the contract assertions, and `1.0` artifacts — the E16-10
+campaign as committed — are validated against
+`statistical-verification-1.0.json` and read without the retrofitted
+contract fields. Both refuse `NaN`/`Infinity` tokens at parse time. The
+digests pair with what they cover: `problem_digest` names the deterministic
+problem, `digest` the whole uncertainty-aware document, and the value
+returned by `write_artifact` covers the file. Every float in the payload is
+finite; unmeasured values are `null`.
 
 ## Options
 
