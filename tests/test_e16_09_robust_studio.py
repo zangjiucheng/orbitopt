@@ -157,7 +157,9 @@ def test_export_import_roundtrip_grades_again(tmp_path):
     studio.export_experiment(view["directory"], exported)
     into = tmp_path / "history"
     into.mkdir()
-    imported = studio.import_experiment(exported, into)
+    outcome = studio.import_experiment(exported, into)
+    assert outcome["verdict"] == "passed"
+    imported = outcome["view"]
     assert imported["deterministic"]["verdict"] == "passed"
     assert imported["robust"]["verdict"] == "passed"
     assert imported["robust"]["x"] == view["robust"]["x"]
