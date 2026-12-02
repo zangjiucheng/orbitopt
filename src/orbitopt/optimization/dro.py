@@ -59,7 +59,9 @@ the caller declared a Lipschitz constant the grid does not refute and the
 support is bounded, and ``CONTINUOUS_SUPPORT_UNVERIFIED`` otherwise;
 ``MOMENT_BOUND_EXACT``, the one tag that reaches off the grid, needs a
 single-axis first-moment set whose clipped grid attains the closed-form bound
-over the whole support. Regularity is never inferred from the nominal
+over the whole support, for an item the caller declared convex along that
+axis (``convex=``): atom values can refute convexity between atoms but never
+establish it. Regularity is never inferred from the nominal
 scenario: what cannot be verified is reported unverified, and
 ``require_continuous_support=True`` turns a non-exact boundary into a refusal
 rather than a number that could be read as a continuous guarantee.
@@ -189,8 +191,9 @@ class DroScope(str, Enum):
         range for TV.
     ``MOMENT_BOUND_EXACT``
         a single-axis first-moment set confined to a declared support whose grid
-        carries both ends of it, whose attacked values are convex on the grid,
-        and whose reported value equals the closed-form chord bound over the whole
+        carries both ends of it, whose attacked function the caller declared
+        convex along the axis (and the grid values do not refute), and whose
+        reported value equals the closed-form chord bound over the whole
         support within ``CERT_TOL``. This is the one tag whose guarantee holds for
         every law the IR admits, continuous ones included.
     """
@@ -235,8 +238,9 @@ class DroValidity:
     is how far the measurement exceeded the declaration (``None`` when either is
     unknown) and ``lipschitz_verified`` says a constant was declared and the grid
     did not refute it. ``convex_on_grid`` is the per-axis convexity of the
-    attacked values over the sorted atoms, checked only for a single-axis item,
-    where it is the hypothesis the chord bound needs. ``inner_exact`` says the
+    attacked values over the sorted atoms, checked only for a single-axis item;
+    it can refute the convexity the chord bound needs but not establish it, so
+    ``convex_declared`` records that the caller asserted it. ``inner_exact`` says the
     family's inner supremum came from an LP or a closed-form dual rather than a
     first-order numerical solve. ``continuum_bound`` is a worst case computed off
     the grid by an independent formula, and ``continuum_slack`` how far this
@@ -255,6 +259,7 @@ class DroValidity:
     inner_exact: bool = True
     continuum_bound: float | None = None
     continuum_slack: float | None = None
+    convex_declared: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         """The record in strict-JSON form, for the evidence payload: a non-finite number reads as ``None``."""
@@ -265,7 +270,7 @@ class DroValidity:
                 "lipschitz_gap": _json_float(self.lipschitz_gap), "lipschitz_verified": self.lipschitz_verified,
                 "convex_on_grid": self.convex_on_grid, "inner_exact": self.inner_exact,
                 "continuum_bound": _json_float(self.continuum_bound), "continuum_slack": _json_float(
-                    self.continuum_slack)}
+                    self.continuum_slack), "convex_declared": self.convex_declared}
 
 
 def _json_float(value: float | None) -> float | None:
@@ -384,7 +389,8 @@ class _Plan:
     """The options of one solve, resolved, and checked against each other."""
 
     def __init__(self, options: Mapping[str, Any], max_backend_iterations: int | None,
-                 lipschitz: Mapping[str, float] | None = None, require_continuous_support: bool = False):
+                 lipschitz: Mapping[str, float] | None = None, require_continuous_support: bool = False,
+                 convex: Sequence[str] = ()):
         self.atoms_per_axis = int(options.get("atoms_per_axis", DEFAULT_ATOMS_PER_AXIS))
         self.max_atoms = int(options.get("max_atoms", DEFAULT_MAX_ATOMS))
         self.ground = str(options.get("ground_metric", "l2"))
@@ -393,6 +399,9 @@ class _Plan:
         self.max_backend_iterations = max_backend_iterations
         self.lipschitz = dict(lipschitz or {})
         self.require_continuous_support = bool(require_continuous_support)
+        if isinstance(convex, str) or not all(isinstance(name, str) for name in convex):
+            raise ValueError("convex must be a collection of attacked item names")
+        self.convex = frozenset(convex)
         if self.ground not in ("l1", "l2", "linf"):
             raise ValueError(f"ground_metric must be one of l1, l2, linf, not {self.ground!r}")
         if any(isinstance(value, bool) or not isinstance(value, (int, float)) for value in self.lipschitz.values()):
@@ -600,7 +609,8 @@ def _axis_atoms(law: Distribution, plan: _Plan) -> tuple[Any, Any]:
         values = np.array(law.samples, dtype=float)
         weights = (np.array(law.weights, dtype=float) if law.weights is not None
                    else np.full(len(values), 1.0 / len(values)))
-        return values, weights / float(np.sum(weights))
+        order = np.argsort(values, kind="stable")  # ascending, so grid lines and the boundary facts agree
+        return values[order], weights[order] / float(np.sum(weights))
     m = max(2, plan.atoms_per_axis)
     q = (np.arange(m) + 0.5) / m
     kind = law.kind
@@ -719,14 +729,17 @@ def _grid_of(source: Any, names: tuple[str, ...], up: UncertainProblem,
         bounds.append((lower, upper))
         declared.append(on_support)
     counts = [len(v) for v, _ in axes]
+    thinned = [False] * len(axes)
     while int(np.prod(counts)) > plan.max_atoms:
         j = int(np.argmax(counts))
         if counts[j] <= 1 or len(axes) > plan.max_atoms:
             raise DroUnsupportedError(f"{int(np.prod(counts))} joint atoms cannot fit max_atoms={plan.max_atoms}")
         counts[j] = max(1, -(-counts[j] // 2))
         axes[j] = _merge_axis(axes[j][0], axes[j][1], counts[j])
-    facts = tuple(_AxisFacts(law, tuple(sorted(float(v) for v in values)), lower, upper, is_declared)
-                  for law, (values, _), (lower, upper), is_declared in zip(laws, axes, bounds, declared))
+        thinned[j] = True
+    facts = tuple(_AxisFacts(law, tuple(float(v) for v in values), lower, upper, is_declared, was_thinned)
+                  for law, (values, _), (lower, upper), is_declared, was_thinned
+                  in zip(laws, axes, bounds, declared, thinned))
     positions, weights = _joint_grid(axes)
     return positions, weights, facts
 
@@ -741,6 +754,8 @@ class _AxisFacts:
     upper: float
     declared: bool = False
     """Whether an ``interval`` set confined this axis, rather than the bounds being read off the law."""
+    thinned: bool = False
+    """Whether ``max_atoms`` merged this axis' atoms: merged atoms are a different law, not the reference."""
 
     @property
     def bounded(self) -> bool:
@@ -749,8 +764,8 @@ class _AxisFacts:
 
     @property
     def discrete(self) -> bool:
-        """Whether the law is empirical, so its atoms are its own support."""
-        return self.law.kind == "empirical"
+        """Whether the law is empirical and kept whole, so its atoms are its own support."""
+        return self.law.kind == "empirical" and not self.thinned
 
     @property
     def edge(self) -> float:
@@ -854,6 +869,8 @@ class _Boundary:
     ground: str
     lipschitz: float | None = None
     mean: float | None = None
+    convex_declared: bool = False
+    """Whether the caller declared the attacked function convex along the axis: atom values cannot show it."""
 
     @property
     def discrete(self) -> bool:
@@ -917,7 +934,7 @@ class _Boundary:
         verified = declared is not None and gap is not None and gap <= LIPSCHITZ_TOL * (1.0 + abs(declared) + gap)
         convex = None if len(self.facts) != 1 else _axis_convex(
             self.facts[0].values, values, 1e-9 * (1.0 + max(abs(min(values)), abs(max(values)))))
-        bound = self.continuum_bound(values, convex)
+        bound = self.continuum_bound(values, convex if self.convex_declared else None)
         carried, on_atoms = self.carried, self.discrete and self.carried
         if bound is not None and abs(bound - value) <= CERT_TOL * (1.0 + abs(bound)):
             scope = DroScope.MOMENT_BOUND_EXACT
@@ -932,7 +949,7 @@ class _Boundary:
         return scope, DroValidity("discrete" if on_atoms else "continuous",
                                   all(axis.bounded for axis in self.facts), carried, cover, declared, measured, gap,
                                   verified, convex, self.kind != "moment-second", bound,
-                                  None if bound is None else max(0.0, bound - value))
+                                  None if bound is None else max(0.0, bound - value), self.convex_declared)
 
 
 CONTINUUM_FAMILIES = ("wasserstein", "total-variation", "moment-first")
@@ -1125,6 +1142,9 @@ def _items_of(up: UncertainProblem, plan: _Plan,
     unknown = sorted(set(lipschitz or {}) - {item.name for item in items})
     if unknown:
         raise ValueError(f"a Lipschitz constant was declared for {unknown}, which this problem does not attack")
+    unknown = sorted(plan.convex - {item.name for item in items})
+    if unknown:
+        raise ValueError(f"convexity was declared for {unknown}, which this problem does not attack")
     return items, grid_info
 
 
@@ -1173,7 +1193,7 @@ def _attacked(up: UncertainProblem, operator: Operator, name: str, is_objective:
     declared = None if not lipschitz or name not in lipschitz else float(lipschitz[name])
     if declared is not None and (not math.isfinite(declared) or declared < 0.0):
         raise ValueError(f"a Lipschitz constant on {name!r} must be a finite non-negative number, not {declared!r}")
-    boundary = _Boundary(kind, facts, radius, plan.ground, declared, mean)
+    boundary = _Boundary(kind, facts, radius, plan.ground, declared, mean, name in plan.convex)
     grid_info[str(key)] = {"kind": kind, "atoms": len(weights), "radius": radius,
                           "axes": [axis.law.kind for axis in facts],
                           "bounded": all(axis.bounded for axis in facts)}
@@ -1213,7 +1233,7 @@ class DroSolver:
               tools: Mapping[str, Callable[..., Any]] | None = None, max_backend_iterations: int | None = None,
               kernel_ambiguity: Mapping[str, FDivBall] | None = None,
               lipschitz: Mapping[str, float] | None = None,
-              require_continuous_support: bool = False) -> DROSolution:
+              require_continuous_support: bool = False, convex: Sequence[str] = ()) -> DROSolution:
         """Minimise the worst-case expectation of ``problem`` and report what the plain law says about it.
 
         The options are this solver's ``CAPABILITY.options``;
@@ -1222,8 +1242,11 @@ class DroSolver:
         attacked quantity in the ground metric — the only route by which a
         discretised continuous law can be given a continuous-support scope, and
         the solver tests the declaration against the atom values instead of
-        taking it on faith. ``require_continuous_support`` refuses the run
-        unless every attacked item earns a scope that is exact over the
+        taking it on faith. ``convex`` names attacked items the caller declares
+        convex along their axis, the premise of the moment chord bound; the atom
+        values can refute it but never establish it, so without the declaration
+        no item is tagged ``MOMENT_BOUND_EXACT``. ``require_continuous_support``
+        refuses the run unless every attacked item earns a scope that is exact over the
         continuum the IR declares, rather than reporting a grid number under a
         weaker one. ``budget.max_iterations`` is the agent runtime's loop cap and
         is ignored here, as for every other solver.
@@ -1249,7 +1272,7 @@ class DroSolver:
         if refusal is not None:
             return _refused(inner, capability, budget, seed, options, started, refusal)
         try:
-            plan = _Plan(options, max_backend_iterations, lipschitz, require_continuous_support)
+            plan = _Plan(options, max_backend_iterations, lipschitz, require_continuous_support, convex)
         except ValueError as exc:
             raise ValueError(f"{capability.solver_id}: {exc}") from None
         space = Space.of(inner)
@@ -1308,15 +1331,16 @@ def solve_dro(up: UncertainProblem, *, budget: Budget | None = None, seed: int =
               tools: Mapping[str, Callable[..., Any]] | None = None, max_backend_iterations: int | None = None,
               kernel_ambiguity: Mapping[str, FDivBall] | None = None,
               lipschitz: Mapping[str, float] | None = None,
-              require_continuous_support: bool = False) -> DROSolution:
+              require_continuous_support: bool = False, convex: Sequence[str] = ()) -> DROSolution:
     """Solve ``up`` with the DRO solver: the module-level entry, as :func:`solve_robust` is for E16-04.
 
-    ``lipschitz`` and ``require_continuous_support`` are the certification
+    ``lipschitz``, ``convex`` and ``require_continuous_support`` are the certification
     boundary inputs described on :meth:`DroSolver.solve`.
     """
     return DroSolver().solve(up, budget=budget, seed=seed, x0=x0, options=options, tools=tools,
                              max_backend_iterations=max_backend_iterations, kernel_ambiguity=kernel_ambiguity,
-                             lipschitz=lipschitz, require_continuous_support=require_continuous_support)
+                             lipschitz=lipschitz, require_continuous_support=require_continuous_support,
+                             convex=convex)
 
 
 def _boundary_note(scope: DroScope, validity: DroValidity) -> str:
@@ -1333,6 +1357,9 @@ def _boundary_note(scope: DroScope, validity: DroValidity) -> str:
         return "the support is unbounded, so the grid omits support the model still admits mass on"
     if not validity.support_carried:
         return "the support the model admits reaches past the atoms the grid carries, and nothing spans the difference"
+    if validity.convex_on_grid and not validity.convex_declared:
+        return ("the atom values are convex, but convexity between atoms was not declared (convex=), so the chord "
+                "is not shown to be the supremum over the continuum")
     if validity.lipschitz is None:
         return "a continuous law was discretised and no Lipschitz constant was declared, so nothing bounds the grid"
     if not validity.lipschitz_verified:

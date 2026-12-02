@@ -1799,12 +1799,12 @@ def _dro_checks(audit: _Audit, objective_operator: Any, constraint_operators: Ma
       never draws and a reference grid never scores, and its expectation is the
       chord an exact continuous certificate claims to have attained.
     * a **Wasserstein ball** admits translating its reference by any vector of
-      ground cost at most the radius: the axis shifts at full radius, and the
-      reference itself (cost 0), are evaluated exactly on the reference's atom
-      grid — no sampling error in the number.
+      ground cost at most the radius: the axis shifts at full radius that stay
+      inside a declared support, and the reference itself (cost 0), are
+      evaluated exactly on the reference's atom grid — no sampling error.
     * a **total-variation ball** admits moving ``radius`` of the reference's
-      mass from the worst-scored atom to the best, giving the closed-form
-      value reference mean plus radius times the grid's score range.
+      mass onto the best-scored atom, taken from the lowest-scored atoms first
+      and never more than an atom holds.
 
     Each law's expectation is a lower bound on the DRO value, and every number
     is exact or carries its own interval: a claim below the strongest such
@@ -2048,9 +2048,10 @@ def _dro_ball_laws(audit: _Audit, am: Any, grid: tuple[Any, Any], key: str,
 
     The reference itself lies in the ball; translating it by a vector of
     ground cost at most the radius stays in a Wasserstein ball under any of
-    the metrics the solver may choose; and pushing ``radius`` of the
-    reference's mass from the worst-scored atom to the best is a total-
-    variation move of exactly the budget. Every value here is exact — the
+    the metrics the solver may choose, provided it stays inside a declared
+    support; and moving ``radius`` of the reference's mass onto the best atom,
+    from the lowest-scored atoms first and never more than one holds, is a
+    total-variation move of exactly the budget. Every value here is exact — the
     reference grid is finite and the verifier scores all of it.
     """
     import numpy as np
@@ -2078,14 +2079,30 @@ def _dro_ball_laws(audit: _Audit, am: Any, grid: tuple[Any, Any], key: str,
     best = int(np.argmax(values))
     laws.append(("reference law", float(weights @ values), scores[best][1], len(positions)))
     if am.kind == "total-variation":
-        worst = int(np.argmin(values))
-        bound = float(weights @ values) + float(am.radius) * (float(values[best]) - float(values[worst]))
-        laws.append(("total-variation move to the best atom", bound, scores[best][1], len(positions)))
+        # move `radius` of mass onto the best atom, taken from the lowest-scored atoms first and never more
+        # than an atom holds: that law is exactly `radius` away in total variation, so it is inside the ball
+        moved, budget = np.array(weights, dtype=float), float(am.radius)
+        for j in np.argsort(values, kind="stable"):
+            if budget <= 0.0 or j == best:
+                continue
+            take = min(budget, float(moved[j]))
+            moved[j] -= take
+            moved[best] += take
+            budget -= take
+        laws.append(("total-variation move to the best atom", float(moved @ values), scores[best][1],
+                     len(positions)))
     else:
         for j, axis in enumerate(axes):
             for sign in (+1.0, -1.0):
                 shift = np.zeros(len(axes))
                 shift[j] = sign * float(am.radius)
+                if support is not None and axis in support.names:
+                    k = support.names.index(axis)
+                    lo, hi = float(support.lower[k]), float(support.upper[k])
+                    if np.any(positions[:, j] + shift[j] < lo) or np.any(positions[:, j] + shift[j] > hi):
+                        notes.append(f"axis {axis} shift ({sign:+.0f}): the translated reference leaves the "
+                                     "declared support, so it is not a member of the set")
+                        continue
                 shifted = _shifted_scores(audit, axes, positions, shift, key)
                 if len(shifted) < len(positions):
                     notes.append(f"axis {axis} shift: the simulator raised at shifted atoms")
@@ -2165,7 +2182,9 @@ def _dro_scope_checks(audit: _Audit, objective_operator: Any, constraint_operato
                     problems.append(f"ambiguity set {am.name!r} has axes the declared support leaves unconfined")
             for flag, objection in (("support_bounded", "reports an unbounded support"),
                                     ("support_carried", "reports a support its own grid does not carry"),
-                                    ("convex_on_grid", "does not report convexity along the attacked axis")):
+                                    ("convex_on_grid", "does not report convexity along the attacked axis"),
+                                    ("convex_declared", "rests on no declared convexity between the atoms, "
+                                                        "which atom values alone cannot establish")):
                 if validity.get(flag) is not True:
                     problems.append(f"the certificate itself {objection} ({flag}={validity.get(flag)!r})")
         elif scope in _DRO_EMPIRICAL_SCOPES and am is not None:

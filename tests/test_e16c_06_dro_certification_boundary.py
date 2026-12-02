@@ -109,16 +109,91 @@ def test_a_moment_set_over_atoms_is_exact_on_the_atoms_and_says_so():
 
 
 def test_a_declared_support_the_grid_carries_is_certified_over_the_continuum():
-    sol = solve_dro(wrapper(EMP3, moment_set(2.0, 0.5, "sup"), interval(1.0, 3.0)), seed=1)
+    sol = solve_dro(wrapper(EMP3, moment_set(2.0, 0.5, "sup"), interval(1.0, 3.0)), seed=1, convex=("cost",))
     assert sol.termination is Termination.CONVERGED
     assert sol.scope is DroScope.MOMENT_BOUND_EXACT
     assert sol.model_certified and sol.continuous_support_certified
+    assert certificate(sol)["items"]["cost"]["convex_declared"] is True
     x = sol.x["x"]
     # The worst mean-2.5 law on [1, 3] puts mass (3 - 2.5) / (3 - 1) on d = 1: the chord, by hand.
     chord = 0.25 * (x - 1.0) ** 2 + 0.75 * (x - 3.0) ** 2
     assert sol.worst_case_objective == pytest.approx(chord, abs=1e-4)
-    assert solve_dro(wrapper(EMP3, moment_set(2.0, 0.5, "sup"), interval(1.0, 3.0)), seed=1,
+    assert solve_dro(wrapper(EMP3, moment_set(2.0, 0.5, "sup"), interval(1.0, 3.0)), seed=1, convex=("cost",),
                     require_continuous_support=True).termination is Termination.CONVERGED
+
+
+def law_wrapper(law_text: str, law: Distribution, ambiguity: AmbiguitySet,
+                support: UncertaintySet | None = None) -> UncertainProblem:
+    problem = OptimizationProblem(
+        id="dro-boundary-law", title="An attacked function of the reviewer's choosing",
+        variables=(Variable("x", lower=-20.0, upper=40.0, unit="1"),),
+        parameters=(Parameter("d", 1.0, "1", "demand"),), objectives=(Objective("cost", law_text, unit="1"),))
+    up = UncertainProblem(problem, UncertaintyModel(
+        parameters=(UncertainParameter("d", law),), sets=(support,) if support is not None else (),
+        ambiguity_sets=(ambiguity,), objective_operators=(Operator("cost", "dro_expectation", ambiguity="ball"),)))
+    assert validate_uncertain_problem(up) == []
+    return up
+
+
+def test_convexity_on_the_atoms_alone_never_certifies_the_continuum():
+    # Concave in d: both atoms score (x - 2)^2 - 1, but the point mass at d = 2 (a member of the
+    # mean box on [1, 3]) scores (x - 2)^2. Two atoms always look convex; the chord is not the supremum.
+    up = law_wrapper("(x - 2)**2 - (d - 2)**2", Distribution("empirical", samples=(1.0, 3.0)),
+                     moment_set(2.0, 0.5, "sup"), interval(1.0, 3.0))
+    sol = solve_dro(up, seed=1)
+    assert sol.termination is Termination.CONVERGED
+    assert certificate(sol)["items"]["cost"]["convex_on_grid"] is True
+    assert sol.scope is not DroScope.MOMENT_BOUND_EXACT and not sol.continuous_support_certified
+    refusal = solve_dro(up, seed=1, require_continuous_support=True)
+    assert refusal.termination is Termination.ERROR
+
+
+def test_unsorted_empirical_samples_seal_the_same_boundary_as_sorted_ones():
+    sup = interval(0.0, 6.0)
+    readings = []
+    for samples in ((1.0, 2.0, 3.0, 4.0, 5.0), (1.0, 5.0, 2.0, 4.0, 3.0)):
+        law = Distribution("empirical", samples=samples)
+        ball = AmbiguitySet("ball", "wasserstein", ("d",), reference=(law,), radius=0.5, support="sup")
+        sol = solve_dro(law_wrapper("3 * d + 0 * x", law, ball, sup), seed=1, lipschitz={"cost": 3.0})
+        items = certificate(sol)["items"]["cost"]
+        readings.append((sol.scope, items["lipschitz_measured"], items["lipschitz_verified"]))
+    assert readings[0] == readings[1]
+    assert readings[0][1] == pytest.approx(3.0) and readings[0][2] is True
+
+
+def test_a_thinned_empirical_reference_is_not_its_own_support():
+    law = Distribution("empirical", samples=tuple(float(v) for v in range(1, 10)))
+    ball = AmbiguitySet("ball", "wasserstein", ("d",), reference=(law,), radius=0.01)
+    sol = solve_dro(law_wrapper("(x - d)**2", law, ball), seed=1, options={"max_atoms": 4})
+    assert sol.termination is Termination.CONVERGED
+    assert sol.scope is not DroScope.EMPIRICAL_AMBIGUITY_EXACT and not sol.model_certified
+    assert certificate(sol)["items"]["cost"]["support"] == "continuous"
+
+
+def test_the_verifier_moves_only_the_mass_a_total_variation_ball_allows():
+    # atoms 0, 1, 2 with mass 0.1, 0.45, 0.45 and radius 0.3: the lowest atom holds only 0.1, so the
+    # best member law reaches 1.35 + 0.1 * 2 + 0.2 * 1 = 1.75, not 1.35 + 0.3 * 2 = 1.95
+    law = Distribution("empirical", samples=(0.0, 1.0, 2.0), weights=(0.1, 0.45, 0.45))
+    ball = AmbiguitySet("ball", "total-variation", ("d",), reference=(law,), radius=0.3)
+    up = law_wrapper("d + 0 * x", law, ball)
+    report = verify_solution(up, CandidateSolution(x={"x": 0.0}, solver_id="t",
+                                                   claims=SolutionClaims(dro={"objective/cost": 1.75})),
+                             options=QUICK)
+    check = next(c for c in report.checks if c["id"] == "dro:objective/cost")
+    assert check["status"] == "ok" and check["lower_bound"] == pytest.approx(1.75)
+
+
+def test_the_verifier_keeps_wasserstein_transports_inside_the_declared_support():
+    # outside [1, 5] the attacked function jumps; a translated reference that leaves the support is
+    # not a member of the set, so it cannot refute the honest supremum 3.5 of E[d] over the ball
+    law = Distribution("empirical", samples=(1.0, 2.0, 3.0, 4.0, 5.0))
+    ball = AmbiguitySet("ball", "wasserstein", ("d",), reference=(law,), radius=0.5, support="sup")
+    up = law_wrapper("d + 50 * (abs(d - 3) - 2 + abs(abs(d - 3) - 2)) + 0 * x", law, ball, interval(1.0, 5.0))
+    report = verify_solution(up, CandidateSolution(x={"x": 0.0}, solver_id="t",
+                                                   claims=SolutionClaims(dro={"objective/cost": 3.5})),
+                             options=QUICK)
+    check = next(c for c in report.checks if c["id"] == "dro:objective/cost")
+    assert check["status"] == "ok", check
 
 
 def test_a_support_wider_than_the_atoms_is_a_stated_bound_not_an_exact_claim():
@@ -200,7 +275,8 @@ def test_the_verifier_refutes_a_self_contradictory_boundary():
     report = verify_solution(up, CandidateSolution(
         x={"x": 2.0}, solver_id="orbitopt.dro", termination="converged",
         claims=SolutionClaims(dro={"objective/cost": 20.0}, analytical=forged(
-            "moment_bound_exact", support_bounded=True, support_carried=False, convex_on_grid=True))), options=QUICK)
+            "moment_bound_exact", support_bounded=True, support_carried=False, convex_on_grid=True,
+            convex_declared=True))), options=QUICK)
     check = next(c for c in report.checks if c["id"] == "dro_scope:objective/cost")
     assert check["status"] == "falsified" and "does not carry" in check["detail"]
     assert any(f["code"] == "dro_scope_overclaim" for f in report.findings)
@@ -242,3 +318,13 @@ def test_a_grid_value_is_refuted_by_the_support_end_law_the_grid_never_scored():
     assert check["lower_bound"] == pytest.approx(9.0, abs=1e-6)
     trace = next(t for t in report.traces if t.source == "adversarial")
     assert trace.xi["d"] in (0.0, 6.0)
+
+
+def test_the_verifier_refutes_an_exact_chord_resting_on_grid_convexity_alone():
+    up = wrapper(EMP3, moment_set(2.0, 0.5, "sup"), interval(1.0, 3.0))
+    report = verify_solution(up, CandidateSolution(
+        x={"x": 2.0}, solver_id="orbitopt.dro", termination="converged",
+        claims=SolutionClaims(dro={"objective/cost": 20.0}, analytical=forged(
+            "moment_bound_exact", support_bounded=True, support_carried=True, convex_on_grid=True))), options=QUICK)
+    check = next(c for c in report.checks if c["id"] == "dro_scope:objective/cost")
+    assert check["status"] == "falsified" and "convex_declared" in check["detail"]
