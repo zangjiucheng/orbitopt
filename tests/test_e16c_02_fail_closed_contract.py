@@ -173,6 +173,22 @@ class TestSkippedChecks:
         assert report.sampling["cube_status"] == "not_run"
         assert any(f["code"] == "sampling_unavailable" for f in report.findings)
 
+    def test_coverage_bookkeeping_alone_is_not_a_pass(self):
+        # every real check is not_run: the coverage check only says a routine exists,
+        # so the audit has assessed nothing and must say so
+        report = verify_solution(box_wrapper(), design(x1=1.0, x2=1.0), options=QUICK)
+        assert check(report, "worst_case:objective/cost")["status"] == "not_run"
+        assert check(report, "coverage:objective/cost")["status"] == "ok"
+        assert report.status == "not_assessed" and report.certificate_tier == "UNVERIFIED"
+
+    def test_reader_refuses_a_pass_standing_on_coverage_alone(self):
+        document = verify_solution(box_wrapper(), design(x1=1.0, x2=1.0), options=QUICK).to_dict()
+        document["status"] = "qualified"
+        document["certificate_tier"] = "EMPIRICAL_CHECK"
+        document["contract"] = {"status": "satisfied", "pass_admissible": True, "gaps": []}
+        errors = verification_contract_errors(document)
+        assert any(e["field"] == "checks" for e in errors)
+
 
 class TestCorruptedEvidence:
     """Corrupt or unusable evidence degrades the verdict, never upgrades it."""

@@ -477,7 +477,7 @@ def verification_contract_errors(document: Mapping[str, Any]) -> list[dict[str, 
         checks = document.get("checks") or ()
         if not any(c.get("status") == "ok" and c.get("tier") in ("statistical_certificate",
                                                                  "numerical_falsification", "run_record")
-                   for c in checks):
+                   and _is_evidence(c) for c in checks):
             errors.append({"field": "checks",
                            "message": "a passing artifact states no executed check: a verdict with nothing "
                                      "behind it is not a pass"})
@@ -504,6 +504,12 @@ def verification_contract_errors(document: Mapping[str, Any]) -> list[dict[str, 
             errors.append({"field": "contract.status",
                            "message": f"a {status} artifact must state an honest contract status"})
     return errors
+
+
+def _is_evidence(check: Mapping[str, Any]) -> bool:
+    """Whether a check can stand behind a pass: a ``coverage:`` check only names the routine an operator
+    has, so it can refuse an operator but is never evidence about the design."""
+    return not str(check.get("id", "")).startswith("coverage:")
 
 
 def read_verification_artifact(path: str | Path) -> dict:
@@ -2444,12 +2450,13 @@ def _decide(audit: _Audit) -> str:
     an unclaimed statistic or an open contract gap caps the verdict at ``inconclusive``, so a
     verdict is never stronger than the evidence or the contract behind it.
     """
-    statuses = [c["status"] for c in audit.checks if c["status"] not in ("not_run", "undefined", "recorded")]
+    decisive = [c for c in audit.checks if c["status"] not in ("not_run", "undefined", "recorded")]
+    statuses = [c["status"] for c in decisive]
     if "falsified" in statuses:
         return "falsified"
     if "rejected" in statuses:
         return "rejected"
-    if not statuses:
+    if not any(_is_evidence(c) for c in decisive):
         return "not_assessed"
     if audit.missing_claims:
         return "not_assessed"
