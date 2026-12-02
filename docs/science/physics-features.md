@@ -298,7 +298,7 @@ PYTHONPATH=src python benchmarks/bench_e15c_06_generalization.py \
 
 Everything above so far ran on cases whose truth is cheap. The E15C-11 benchmark
 ([report](../benchmarks/e15c_11_surrogate_cost_generalization.md),
-[JSON](../benchmarks/e15c_11_surrogate_cost_generalization.json)) moves to
+JSON `benchmarks/results/e15c/e15c_11_surrogate_cost_generalization.json`) moves to
 `e15c.panel-nonlinear` — patterned non-linear conduction on the unit square, where
 the truth exists only as a Newton-converged FVM solve on a three-mesh ladder and the
 leakage gate is the mechanical one: affine residual 0.0331 against the 0.02 floor,
@@ -306,7 +306,7 @@ so the physics arm carries no closed form by construction. Three arms (a fixed
 DOE, single-fidelity GP-BO, multi-fidelity co-kriging BO) run on budgets billed in
 fine-rung milliseconds, and every cell reports its cost split.
 
-| arm @ 16/32 fine equivalents | median regret (K) | hit ≤ 0.05 K | sim s | fit s | decision s |
+| arm @ 16/32 fine equivalents | median regret (K) | hit ≤ 0.5 K | sim s | fit s | decision s |
 |---|---|---|---|---|---|
 | fixed DOE @ 16 | +0.748 | 1/4 | 2.7 | 0.0 | 0.0 |
 | fixed DOE @ 32 | +0.504 | 2/4 | 5.6 | 0.0 | 0.0 |
@@ -325,14 +325,17 @@ cell. The regret baseline rebases to the best fine-rung observation anywhere in 
 run — both BO arms beat the 192-row LHS plus pattern search, which moves the
 optimum from 13.445 K to 13.273 K.
 
-Out of distribution the leakage gate pays for itself: across three extrapolation
-studies (three seeds, 64 training designs, 10 regimes, 48 scored designs each,
-21,600 constraint probes per arm) the physics arm cuts pooled violations from 397
-to 351 and improves regime RMSE by a grouped mean of −0.18 K, p 0.024 — the one
-significant test in the run. The gain is concentrated where the constraints bite
-(shift the stiffening bound: 28→6, 36→25, 14→6 violations); the one regime where
-the physics arm does worse is the low-A shift, where its constraint
-violations rise against the raw arm's — recorded, not smoothed over.
+Out of distribution the result is mixed. Across three extrapolation studies
+(three seeds, 64 training designs, nine extrapolation regimes plus the in-window
+baseline, 48 scored designs each, 21,600 constraint probes per arm) the physics
+arm cuts pooled violations from 397 to 351. Over the 27 extrapolation groups it
+lowers regime RMSE by a grouped mean of −0.20 K (p 0.023, the one significant
+test in the run), but it is better in only 13 groups and worse in 14. The mean
+is carried by the large-error regimes: the A shifts (physics/raw RMSE 0.50 to
+0.81) and the full box (0.81 to 1.00). Physics is worse on both B shifts in every
+seed (RMSE ×1.5 to ×3.5) and on most gamma shifts. Its violations drop most on
+the stiffening shifts (28→6, 36→25, 14→6) and rise on the low-A shift (31→77,
+32→37, 27→61).
 
 Reproduce it (the sections split so a host with a CPU-time rlimit can still
 finish):

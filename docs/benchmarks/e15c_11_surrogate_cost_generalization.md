@@ -35,9 +35,9 @@ The registered feature set passed the affine-leakage gate (residual 0.0331 ≥ 0
 - raw arm: 397 violations of 21600 probes;
 - physics arm: 351 violations of 21600 probes.
 
-Grouped OOD test (physics − raw regime RMSE, one observation per regime-seed):
+Grouped OOD test (physics − raw regime RMSE, one observation per extrapolation regime and seed; the in-window baseline is excluded):
 
-- better (mean -0.1823, p 0.023648817559122043).
+- better (mean -0.2036, p 0.023498825058747064, physics better in 13 and worse in 14 of 27 groups: the mean is carried by the regimes with the largest errors).
 
 The two studies follow verbatim (schema-versioned JSON in the artifact beside this report).
 

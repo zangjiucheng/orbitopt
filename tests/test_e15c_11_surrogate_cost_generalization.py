@@ -110,6 +110,22 @@ def test_the_registered_constraints_hold_against_the_truth():
         assert check.violations == 0, f"{check.name} broke against the truth: {check.worst_probe}"
 
 
+def _regime(name, kind, raw, physics):
+    return {"name": name, "kind": kind, "failure": None, "raw": {"rmse": raw}, "physics": {"rmse": physics}}
+
+
+def test_the_ood_test_scores_only_extrapolation_regimes_and_counts_wins_and_losses():
+    """The in-window baseline is not out of distribution: it must not vote in the OOD test."""
+    studies = [{"seed": seed, "regimes": [_regime("train-window", "interpolation", 0.01, 50.0),
+                                          _regime("shift-A-low", "extrapolation", 2.0, 1.0 + 0.1 * seed),
+                                          _regime("shift-B-low", "extrapolation", 0.1, 0.3)]}
+               for seed in range(3)]
+    test = B.generalization_grouped_test(studies)
+    assert test["n_groups"] == 6, "three seeds x two extrapolation regimes; the train window is not OOD"
+    assert test["mean"] < 0.0, "a 50 K in-window loss must not drown the out-of-window record"
+    assert (test["wins"], test["losses"]) == (3, 3)
+
+
 # -------------------------------------------------------------------------------------- the committed run
 def test_the_committed_artifact_is_strict_json_with_provenance_and_cost_split():
     if not ARTIFACT.exists():

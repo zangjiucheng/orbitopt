@@ -9288,12 +9288,14 @@
   }
  ],
  "ood_test": {
-  "mean": -0.18229863903224588,
-  "n_groups": 30,
-  "p": 0.023648817559122043,
+  "losses": 14,
+  "mean": -0.20357980131286177,
+  "n_groups": 27,
+  "p": 0.023498825058747064,
   "status": "ok",
   "unit_of_independence": "one extrapolation regime of one study seed",
-  "verdict": "better"
+  "verdict": "better",
+  "wins": 13
  },
  "rows": [
   {

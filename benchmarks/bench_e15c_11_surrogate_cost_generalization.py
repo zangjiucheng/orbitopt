@@ -42,7 +42,7 @@ import orbitopt.science as sci  # noqa: E402
 from orbitopt.science.cases import panel_nonlinear as PANEL  # noqa: E402
 from orbitopt.science.physics_features import feature_set  # noqa: E402
 from orbitopt.science.physics_features.comparison import feature_study  # noqa: E402
-from orbitopt.science.physics_features.generalization import extrapolation_study  # noqa: E402
+from orbitopt.science.physics_features.generalization import EXTRAPOLATION, extrapolation_study  # noqa: E402
 from orbitopt.science.stats import grouped_paired_test, holm_adjust  # noqa: E402
 from orbitopt.science.surrogates import design_window, measure_ladder, run_bo, sample_ladder  # noqa: E402
 from orbitopt.science.surrogates.design import sample_design  # noqa: E402
@@ -274,11 +274,16 @@ def study_constraints(studies: list[dict]) -> dict:
 
 
 def generalization_grouped_test(studies: list[dict]) -> dict:
-    """Physics-minus-raw regime RMSE, one observation per (study seed, regime) group: hierarchical on regimes."""
+    """Physics-minus-raw regime RMSE, one observation per (study seed, extrapolation regime) group.
+
+    The in-window baseline is left out: it is not out of distribution. ``wins`` and ``losses`` count the groups
+    where physics beat raw and where it lost, since the mean of raw-unit differences is carried by the regimes
+    with the largest errors.
+    """
     differences, groups = [], []
     for study in studies:
         for regime in study["regimes"]:
-            if regime["failure"] is not None:
+            if regime["failure"] is not None or regime["kind"] != EXTRAPOLATION:
                 continue
             differences.append(float(regime["physics"]["rmse"]) - float(regime["raw"]["rmse"]))
             groups.append(f"{study['seed']}|{regime['name']}")
@@ -290,7 +295,8 @@ def generalization_grouped_test(studies: list[dict]) -> dict:
     except Exception as exc:  # noqa: BLE001
         return {"status": f"refused: {type(exc).__name__}", "n_groups": len(set(groups))}
     return {"status": "ok", "n_groups": result.n_groups, "mean": float(result.mean), "verdict": result.verdict,
-            "p": result.p_value, "unit_of_independence": result.unit_of_independence}
+            "p": result.p_value, "wins": result.wins, "losses": result.losses,
+            "unit_of_independence": result.unit_of_independence}
 
 
 def report(document: dict) -> str:
@@ -342,10 +348,14 @@ def report(document: dict) -> str:
     lines += [f"- raw arm: {constraints['violations']['raw']} violations of {constraints['probes']['raw']} probes;",
               f"- physics arm: {constraints['violations']['physics']} violations of "
               f"{constraints['probes']['physics']} probes.", "",
-              "Grouped OOD test (physics − raw regime RMSE, one observation per regime-seed):", "",
+              "Grouped OOD test (physics − raw regime RMSE, one observation per extrapolation regime and seed; "
+              "the in-window baseline is excluded):", "",
               f"- {document['ood_test'].get('verdict', document['ood_test']['status'])} (mean "
               f"{document['ood_test'].get('mean', float('nan')):+.4g}, p "
-              f"{document['ood_test'].get('p', 'n/a')}).", "",
+              f"{document['ood_test'].get('p', 'n/a')}, physics better in {document['ood_test'].get('wins', 'n/a')} "
+              f"and worse in {document['ood_test'].get('losses', 'n/a')} of "
+              f"{document['ood_test'].get('n_groups', 0)} groups: the mean is carried by the regimes with the "
+              "largest errors).", "",
               "The two studies follow verbatim (schema-versioned JSON in the artifact beside this report).", ""]
     for study in document["generalization_studies"]:
         lines += [study["markdown"], ""]
