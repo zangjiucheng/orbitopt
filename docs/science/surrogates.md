@@ -182,9 +182,9 @@ window made the Matern process over-dispersed (`z_std = 0.46`, mean width 11 K
 against a 1.8 K test RMSE), which is the failure mode calibration is there to
 expose rather than a bug to chase.
 
-## The Science tab in the Optimization Studio
+## Science studies in the Optimize workbench
 
-The Optimize workspace's **Science** tab shows the same report to a reader who
+**Library → Science studies** in the Optimize workbench shows the same report to a reader who
 is not at a terminal: the four E15-01 cases in a picker, their scorecard and
 reference comparison rendered verbatim from
 `docs/benchmarks/e15_03_surrogate_registry.json`, and a Replay button that
@@ -193,7 +193,7 @@ every reproduced number against the record — measured times excepted, because
 those are what a replay cannot repeat. The badge reads *reproduced record* or
 *record differs* and the digest line shows both hashes and what lies between
 them, with every differing value in its tooltip, so "the display matches the
-experiment record" is something the tab demonstrates rather than asserts.
+experiment record" is something the page demonstrates rather than asserts.
 
 Two digests can differ by build noise alone. A replayed number within 1e-8
 relative of the record's (`REPLAY_RTOL` in `orbitopt.viz.optimize.science`) is

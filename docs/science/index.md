@@ -22,8 +22,8 @@ about: does LLM guidance earn its keep when evaluations are expensive?
 
 ## Replay and benchmark results
 
-Open **Optimize → Science** from a repository checkout to replay the four
-starter cases against the recorded surrogate benchmark. Follow the
+Open **Optimize → Library → Science studies** from a repository checkout to
+replay the four starter cases against the recorded surrogate benchmark. Follow the
 [desktop walkthrough](../agent/studio.md#replay-a-science-case).
 
 The [expensive-evaluation ablation](../benchmarks/e15_10_benchmark_ablation.md)
