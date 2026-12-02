@@ -833,10 +833,13 @@ def _check_dependencies(err: _Collector, problem: UncertainProblem, xi: Mapping[
                 used.add(operator.set)
             if operator.ambiguity is not None:
                 used_ambiguity.add(operator.ambiguity)
+    support_of = {item.support for item in model.ambiguity_sets
+                  if isinstance(item, AmbiguitySet) and isinstance(item.support, str) and item.name in used_ambiguity}
     for i, item in enumerate(model.sets):
-        if isinstance(item.name, str) and item.name not in used:
+        if isinstance(item.name, str) and item.name not in used and item.name not in support_of:
             err(ErrorCode.UNCOVERED_UNCERTAINTY, f"/uncertainty/sets/{i}",
-                f"set {item.name!r} is declared but no worst_case operator ranges over it")
+                f"set {item.name!r} is declared but no worst_case operator ranges over it and no ambiguity set "
+                f"clips to it")
     for i, item in enumerate(model.ambiguity_sets):
         if isinstance(item.name, str) and item.name not in used_ambiguity:
             err(ErrorCode.UNCOVERED_UNCERTAINTY, f"/uncertainty/ambiguity_sets/{i}",

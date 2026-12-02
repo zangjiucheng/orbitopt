@@ -219,7 +219,8 @@ def test_the_dock_toggles_and_the_shortcut_runs_the_primary_action(workbench):
     assert not page.dock.isVisible()
     page.toggle_dock()
     assert page.dock.isVisible()
-    page.activateWindow()
+    page.activateWindow()   # the shortcut fires only in the active window; on X11 activation lands asynchronously
+    pump(app, lambda: app.activeWindow() is page, timeout=10.0)
     page.statement.prompt_edit.setFocus()
     QTest.keyClick(page.statement.prompt_edit, Qt.Key_Return, Qt.ControlModifier)
     pump(app, lambda: not page.busy and page.runner.records.get("compile") is not None)

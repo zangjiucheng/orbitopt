@@ -14,18 +14,9 @@
 
 </div>
 
-orbitopt optimizes trajectories with pykep and pygmo, verifies candidates
-with TudatPy, and explores results in **Mission Control**. **Flight Lab**
-simulates launch and booster recovery, compares saved runs, and displays
-vehicle profiles with declared-versus-flown data. CuPy accelerates batched
-screening.
+**orbitopt** is an open-source framework for orbital mechanics, trajectory optimization, and mission design. **Mission Control** visualizes trajectories, telemetry, and verification results. **Flight Lab** simulates launch, booster recovery, and orbital rendezvous with closed-loop GNC. **Optimization Studio** translates natural-language problems into mathematical formulations for numerical optimization. Built on PyKEP, PyGMO, TudatPy, and CuPy, orbitopt integrates GPU-accelerated computation with independent physical verification.
 
 ![Mission Control's Home page: three cards for Mission Control, Flight Lab and the Optimization Studio over an animated orbit diagram](docs/assets/mission-control-landing.png)
-
-Mission Control opens on a Home page in about a second. The 3D engine
-(PyVista/VTK) loads only when you open a mission or a flight run.
-
-![Mission Control replaying a Starship Flight 15 launch: Super Heavy on its boostback and the ship climbing, each with its flight-data label](docs/assets/mission-control-starship-ascent.png)
 
 ## Quick start
 

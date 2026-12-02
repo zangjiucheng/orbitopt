@@ -104,6 +104,20 @@ def test_exact_gaussian_chance_matches_the_analytic_cut():
         assert low <= epsilon <= high or result.constraints[0].empirical_violation <= epsilon
 
 
+def test_chance_validation_evidence_reports_one_sided_certificate_fields():
+    result = SOLVER.solve(wrapper(ceiling_problem(NORMAL), NORMAL, Operator("service", "chance", epsilon=0.05)),
+                          options={**QUICK, "reformulation": "exact"}, seed=1)
+    certificate = result.evidence.data["violation_certificates"]["service"]
+    lower, upper = result.constraints[0].violation_interval
+
+    assert certificate["empirical_rate"] == result.constraints[0].empirical_violation
+    assert (certificate["certified_violation_lower_bound"], certificate["certified_violation_upper_bound"]) == (lower,
+                                                                                                               upper)
+    assert certificate["confidence_level"] == result.confidence_level
+    assert certificate["sample_size"] == result.validation_samples
+    assert certificate["certified_violation_lower_bound"] <= certificate["certified_violation_upper_bound"]
+
+
 def test_auto_picks_the_exact_cut_and_the_forced_alternatives_are_conservative():
     """Auto takes exactness where it exists; the CVaR inner and scenario paths stay inside the exact optimum."""
     chance = Operator("service", "chance", epsilon=0.05)

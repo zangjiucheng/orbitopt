@@ -5,9 +5,11 @@ seed, method)`` into an ``(n, dims)`` block of uniforms, and the distributions
 turn uniforms into draws. Nothing here knows what a distribution is, so the
 three methods differ only in how they scatter the cube — plain Monte Carlo
 (i.i.d. from ``numpy``'s seeded generator), Latin hypercube (one point per row
-and column stratum), and scrambled Sobol (a low-discrepancy sequence) — and
-all three return identical shapes, so a solver switches methods by changing
-one string.
+and column stratum), and Sobol (a low-discrepancy sequence, scrambled or not)
+— and all three return identical shapes, so a solver switches methods by
+changing one string. The three are *not* statistically interchangeable: what
+each entitles a reader to conclude is its provenance, named in
+:mod:`orbitopt.uncertainty.provenance`.
 
 Uniforms are clipped off the open endpoints (``1e-15``) before leaving this
 module, the same bias-for-safety convention ``orbitopt.science.uq.distributions``
@@ -30,8 +32,19 @@ UNIFORM_CLIP = 1e-15
 """How far uniforms are clipped off 0 and 1 so an inverse CDF stays finite."""
 
 
-def unit_cube(n: int, dims: int, seed: int = 0, method: str = "monte-carlo") -> np.ndarray:
-    """``n`` rows of ``dims`` deterministic uniforms in (0, 1) under ``seed`` and ``method``."""
+def unit_cube(n: int, dims: int, seed: int = 0, method: str = "monte-carlo",
+              scramble: bool = True) -> np.ndarray:
+    """``n`` rows of ``dims`` deterministic uniforms in (0, 1) under ``seed`` and ``method``.
+
+    ``scramble`` selects the Sobol provenance (E16C-05): the default ``True``
+    is Owen scrambling — randomized QMC, an unbiased estimator whose error is
+    estimated across independently scrambled replicates — while ``False`` is
+    the deterministic quadrature sequence, which is neither independent nor
+    random and supports no probabilistic interval. It means nothing for the
+    other two methods; :func:`~orbitopt.uncertainty.provenance.provenance_of`
+    maps every ``(method, scramble)`` pair to the provenance a statistic may
+    assume.
+    """
     n, dims = int(n), int(dims)
     if n < 1:
         raise UncertaintyError(f"a sample needs at least one row, got {n}")
@@ -45,5 +58,5 @@ def unit_cube(n: int, dims: int, seed: int = 0, method: str = "monte-carlo") -> 
     elif method == "latin-hypercube":
         u = qmc.LatinHypercube(d=dims, seed=seed).random(n)
     else:
-        u = qmc.Sobol(d=dims, scramble=True, seed=seed).random(n)
+        u = qmc.Sobol(d=dims, scramble=bool(scramble), seed=seed).random(n)
     return np.clip(np.asarray(u, dtype=float), UNIFORM_CLIP, 1.0 - UNIFORM_CLIP)
