@@ -9,6 +9,7 @@ drives the panel with the same local record.
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import os
@@ -102,8 +103,63 @@ def test_scorecard_and_reference_are_the_record_verbatim(report, records):
 @pytest.mark.parametrize("model_id", CASE_IDS)
 def test_replay_reproduces_the_record(replayed, model_id):
     case = replayed[model_id]
-    assert case.matches_record, case.mismatch_paths[:4]
-    assert case.digest == case.record_digest  # replay and record hashed in the same comparable form
+    assert case.identical, [str(d) for d in case.differences[:4]]  # same build: the same digest
+    assert case.reproduced and case.differences == ()
+    assert case.verdict()[0].startswith("identical to the record")
+
+
+def _edited(record, *edits):
+    """``record`` with each ``(path, change)`` applied to its study; ``change`` maps the old value to the new."""
+    study = copy.deepcopy(dict(record.study))
+    for path, change in edits:
+        *parents, leaf = path
+        node = study
+        for key in parents:
+            node = node[key]
+        node[leaf] = change(node[leaf])
+    return science.CaseRecord(study=study, meta=record.meta)
+
+
+@pytest.fixture(scope="module")
+def hohmann(local_records):
+    return next(r for r in local_records if r.model_id == "e15.surrogate-hohmann-dv")
+
+
+def test_build_noise_alone_still_reproduces_the_record(hohmann):
+    # last-digit drift of the size another numpy/BLAS build produces, in a fitted and a measured number
+    noisy = _edited(hohmann, (("models", 2, "test", "rmse"), lambda v: v * (1 + 1e-12)),
+                    (("models", 0, "cross_validation", "pooled", "r2"), lambda v: v * (1 - 3e-11)))
+    case = science.replay(noisy)
+    assert not case.identical and len(case.differences) == 2
+    assert case.reproduced and all(d.within_noise for d in case.differences)
+    line, detail = case.verdict()
+    assert line.startswith("digests differ only by build noise: 2 values within build noise")
+    assert "record sha256:" in line and "1e-08 relative" in detail
+
+
+def test_a_tampered_record_value_is_a_real_difference(hohmann):
+    # one visible edit (sixth significant digit) beside one build-noise drift: only the edit is a difference
+    tampered = _edited(hohmann, (("models", 2, "test", "rmse"), lambda v: v * (1 + 1e-6)),
+                       (("models", 3, "test", "mae"), lambda v: v * (1 + 1e-12)))
+    case = science.replay(tampered)
+    assert not case.reproduced
+    assert [d.path for d in case.real_differences] == ["models[2].test.rmse"]
+    assert case.real_differences[0].relative == pytest.approx(1e-6, rel=1e-3)
+    line, detail = case.verdict()
+    assert line.startswith("1 value beyond build noise in poly-ols(degree=2); 1 value within build noise")
+    assert "models[2].test.rmse: record" in detail
+
+
+def test_a_moved_coverage_count_or_a_changed_warning_is_a_real_difference(hohmann):
+    n = hohmann.study["models"][0]["test_calibration"]["n"]
+    tampered = _edited(hohmann, (("models", 0, "test_calibration", "coverage", "0.95"), lambda v: v - 1 / n),
+                       (("models", 4, "warnings"), lambda v: [*v, "an edited note"]))
+    case = science.replay(tampered)
+    assert not case.reproduced
+    real = {d.path: d for d in case.real_differences}
+    assert set(real) == {"models[0].test_calibration.coverage.0.95", "models[4].warnings"}
+    assert str(real["models[0].test_calibration.coverage.0.95"]).endswith(f"(1 of {n} points)")
+    assert real["models[4].warnings"].relative is None
 
 
 @pytest.mark.parametrize("model_id", CASE_IDS)
@@ -170,7 +226,7 @@ def test_widget_replays_its_case_and_shows_surrogate_apart_from_truth(local_reco
         time.sleep(0.05)
     assert panel.badge._label.text() == "REPRODUCED RECORD"  # the replay compared itself against the record
     assert "record sha256:" in panel.digest_label.text() and "replay sha256:" in panel.digest_label.text()
-    assert panel._replayed is not None and panel._replayed.matches_record
+    assert panel._replayed is not None and panel._replayed.identical
     panel.resize(1280, 1100)
     app.processEvents()
     image = panel.chart.grab().toImage()
@@ -179,15 +235,21 @@ def test_widget_replays_its_case_and_shows_surrogate_apart_from_truth(local_reco
     panel.input_combo.setCurrentIndex(1 % panel.input_combo.count())
     app.processEvents()
     assert panel.acq_chart._slice.input == panel.input_combo.currentText()
-    # a replay that differs: one line with both digests, the count and the first field; every value on hover
+    # digests apart by build noise only: still reproduced, and the line says why the digests differ
     import dataclasses
 
-    differs = dataclasses.replace(panel._replayed, matches_record=False,
-                                  mismatch_paths=("a.b: record 1, replay 2", "c: record 3, replay 4"))
+    noise = science.Difference("models[2].test.rmse", 1.0, 1.0 + 1e-12, 1e-12)
+    drifted = dataclasses.replace(panel._replayed, digest="sha256:" + "0" * 64, differences=(noise,))
+    panel._on_replayed((panel.record, drifted))
+    assert panel.badge._label.text() == "REPRODUCED RECORD"
+    assert panel.digest_label.text().startswith("digests differ only by build noise")
+    # a real difference: the badge says so, the line names the model, every value is on hover
+    edit = science.Difference("models[1].test.rmse", 1.0, 2.0, 0.5)
+    differs = dataclasses.replace(drifted, differences=(noise, edit))
     panel._on_replayed((panel.record, differs))
     line = panel.digest_label.text()
-    assert "\n" not in line and "record sha256:" in line and "2 differences, first a.b" in line
-    assert "a.b: record 1, replay 2" in panel.digest_label.toolTip()
-    assert "c: record 3, replay 4" in panel.digest_label.toolTip()
+    assert "\n" not in line and "record sha256:" in line
+    assert line.startswith(f"1 value beyond build noise in {record.scorecard()[1].model}")
+    assert "models[1].test.rmse: record 1.0, replay 2.0" in panel.digest_label.toolTip()
     assert panel.badge._label.text() == "RECORD DIFFERS"
     panel.shutdown()
