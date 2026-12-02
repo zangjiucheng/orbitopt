@@ -298,10 +298,8 @@ class TestContractEnforcement:
         assert errors and any(e["field"] == "checks" for e in errors)
 
     def test_legacy_1_0_artifacts_still_read(self):
-        campaign = json.loads((REPO / "benchmarks/results/e16-10/e16_10_qualification.json")
-                              .read_text(encoding="utf-8"))
-        relative = campaign["rows"][0]["solver"]["audits"][0]["path"]
-        document = read_verification_artifact(REPO / relative)
+        fixture = REPO / "tests" / "fixtures" / "statistical-verification-1.0-legacy.json"
+        document = read_verification_artifact(fixture)
         assert document["schemaVersion"] == "1.0"
         assert document["format"] == "orbitopt-statistical-verification-1.0"
         assert "certificate_tier" not in document, "legacy artifacts predate the tier field"
