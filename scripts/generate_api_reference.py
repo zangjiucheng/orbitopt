@@ -24,6 +24,7 @@ GROUPS = {
     "crossenv": "Cross-environment orchestration",
     "dynamics": "Dynamics",
     "agent": "LLM agent runtime",
+    "astro": "Multi-body astrodynamics",
     "flightlab": "Flight Lab",
     "gnc": "GNC closed-loop simulation",
     "lambert": "Lambert solvers",

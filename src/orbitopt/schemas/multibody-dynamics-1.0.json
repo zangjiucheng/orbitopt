@@ -1,0 +1,318 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/zangjiucheng/orbitopt/schemas/multibody-dynamics-1.0.json",
+ "title": "orbitopt multi-body dynamics contract bundle v1.0 (E17-01)",
+ "description": "One versioned bundle for the canonical Multi-body Dynamics Contract: the system definition (primaries, mass parameter mu, the DU/TU/VU canonical scales, cited provenance) plus four evidence artifacts (trajectory, equilibrium, periodic orbit, stability certificate). Every document carries schema_version and artifact_kind; the whole bundle versions together because artifacts reference the system by system_id and mu and are validated against the algebraic conventions (pseudo-potential Omega, Jacobi constant C_J = 2*Omega - |v|^2, canonical units DU=scaled distance, TU=sqrt(DU^3/GM_total), VU=DU/TU) declared here. Structural rules only: finiteness, cross-field algebra (mu == gm2/(gm1+gm2), jacobi recomputation, eigenvalue/classification consistency) is enforced by orbitopt.astro.multibody, which is also the only producer of the built-in presets. Compatibility policy: adding optional fields is not a breaking change; removing/renaming/narrowing is and gets multibody-dynamics-2.0.json.",
+ "type": "object",
+ "$defs": {
+  "provenance": {
+   "type": "object",
+   "required": ["generated_by"],
+   "additionalProperties": false,
+   "properties": {
+    "generated_by": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Code/module (with version or commit when reproducible) that produced this document."
+    },
+    "run_id": {
+     "type": "string",
+     "description": "Identifier of the run that produced this document, empty when hand-authored."
+    },
+    "source_artifact_id": {
+     "type": "string",
+     "description": "Artifact id this document was derived from, empty when none."
+    },
+    "notes": {
+     "type": "string",
+     "description": "Free-form caveats; never empty-as-fact, never a substitute for cited constants."
+    }
+   }
+  },
+  "primary": {
+   "type": "object",
+   "required": ["name", "gm_km3_s2"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "gm_km3_s2": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Gravitational parameter GM in km^3/s^2 -- the directly measured quantity; mass alone is never carried."
+    }
+   }
+  },
+  "value_citation": {
+   "type": "object",
+   "required": ["item", "provenance", "source"],
+   "additionalProperties": false,
+   "properties": {
+    "item": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Which field of the system document this citation backs, e.g. gm_km3_s2[primary_1]."
+    },
+    "provenance": {
+     "enum": ["official", "public_estimate", "derived", "illustrative"],
+     "description": "Same vocabulary as orbitopt.data_provenance."
+    },
+    "source": {
+     "type": "string",
+     "minLength": 1
+    },
+    "accuracy": {
+     "type": "string"
+    },
+    "as_of": {
+     "type": "string",
+     "description": "Publication/revision date of the source, ISO-8601 or a plain year."
+    }
+   }
+  },
+  "system": {
+   "type": "object",
+   "required": ["schema_version", "artifact_kind", "system_id", "frame", "primaries", "distance_km", "mu", "units", "provenance"],
+   "additionalProperties": false,
+   "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "system"},
+    "system_id": {
+     "type": "string",
+     "pattern": "^[a-z0-9][a-z0-9._-]*$",
+     "description": "Lowercase identifier, e.g. 'earth-moon'. Built-in presets own theirs."
+    },
+    "frame": {
+     "enum": ["CR3BP_SYNODIC"],
+     "description": "Rotating synodic frame of the primaries' circular restricted model; the only frame in v1.0."
+    },
+    "primaries": {
+     "type": "object",
+     "required": ["primary_1", "primary_2"],
+     "additionalProperties": false,
+     "properties": {
+      "primary_1": {"$ref": "#/$defs/primary"},
+      "primary_2": {"$ref": "#/$defs/primary"}
+     },
+     "description": "primary_1 is the more massive primary (mu <= 0.5 convention)."
+    },
+    "distance_km": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "Mean primary separation a (the CR3BP pulsation unit). Also DU in km."
+    },
+    "mu": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 0.5,
+     "description": "Mass parameter m2/(m1+m2); must equal gm2/(gm1+gm2) (runtime-checked)."
+    },
+    "units": {
+     "type": "object",
+     "required": ["du_km", "tu_s", "vu_km_s", "gm_total_km3_s2"],
+     "additionalProperties": false,
+     "properties": {
+      "du_km": {"type": "number", "exclusiveMinimum": 0},
+      "tu_s": {"type": "number", "exclusiveMinimum": 0},
+      "vu_km_s": {"type": "number", "exclusiveMinimum": 0},
+      "gm_total_km3_s2": {"type": "number", "exclusiveMinimum": 0}
+     },
+     "description": "Canonical<->physical conversion factors: DU = distance_km, TU = sqrt(DU^3/gm_total), VU = DU/TU (runtime-checked)."
+    },
+    "provenance": {
+     "type": "object",
+     "required": ["generated_by", "value_citations"],
+     "additionalProperties": false,
+     "properties": {
+      "generated_by": {"type": "string", "minLength": 1},
+      "run_id": {"type": "string"},
+      "source_artifact_id": {"type": "string"},
+      "notes": {"type": "string"},
+      "value_citations": {
+       "type": "array",
+       "minItems": 3,
+       "items": {"$ref": "#/$defs/value_citation"},
+       "description": "One citation per authority-bearing input (gm of each primary, distance); runtime checks coverage."
+      }
+     }
+    },
+    "metadata": {"$ref": "#/$defs/metadata"}
+   }
+  },
+  "state_vec": {
+   "type": "array",
+   "minItems": 6,
+   "maxItems": 6,
+   "items": {"type": "number"},
+   "description": "(x, y, z, vx, vy, vz). Finiteness enforced by orbitopt.astro.multibody."
+  },
+  "coords3": {
+   "type": "array",
+   "minItems": 3,
+   "maxItems": 3,
+   "items": {"type": "number"}
+  },
+  "metadata": {
+   "type": "object",
+   "description": "Free-form JSON metadata; producers must not smuggle contract fields in here."
+  },
+  "trajectory": {
+   "type": "object",
+   "required": ["schema_version", "artifact_kind", "artifact_id", "system_id", "mu", "state_representation", "times_tu", "states", "jacobi_c", "provenance"],
+   "additionalProperties": false,
+   "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "trajectory"},
+    "artifact_id": {"type": "string", "minLength": 1},
+    "system_id": {"type": "string", "minLength": 1},
+    "mu": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.5},
+    "state_representation": {"enum": ["canonical_cartesian", "physical_cartesian"]},
+    "times_tu": {
+     "type": "array",
+     "minItems": 2,
+     "items": {"type": "number"},
+     "description": "Monotonic epochs in canonical TU even for physical_cartesian payloads (canonical time is the contract time axis)."
+    },
+    "states": {
+     "type": "array",
+     "minItems": 2,
+     "items": {"$ref": "#/$defs/state_vec"}
+    },
+    "jacobi_c": {
+     "type": "array",
+     "minItems": 2,
+     "items": {"type": "number"}
+    },
+    "jacobi_drift": {
+     "type": "number",
+     "minimum": 0,
+     "description": "max_j |C_j - C_0|; runtime cross-checks against the jacobi_c array."
+    },
+    "integrator": {
+     "type": "object",
+     "required": ["method"],
+     "additionalProperties": false,
+     "properties": {
+      "method": {"type": "string", "minLength": 1},
+      "tolerance_rel": {"type": "number", "exclusiveMinimum": 0},
+      "tolerance_abs": {"type": "number", "minimum": 0},
+      "steps": {"type": "integer", "minimum": 1}
+     }
+    },
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "metadata": {"$ref": "#/$defs/metadata"}
+   }
+  },
+  "equilibrium": {
+   "type": "object",
+   "required": ["schema_version", "artifact_kind", "artifact_id", "system_id", "mu", "point", "coordinates_canonical", "jacobi_c", "residual_norm", "method", "provenance"],
+   "additionalProperties": false,
+   "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "equilibrium"},
+    "artifact_id": {"type": "string", "minLength": 1},
+    "system_id": {"type": "string", "minLength": 1},
+    "mu": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.5},
+    "point": {"enum": ["L1", "L2", "L3", "L4", "L5"]},
+    "coordinates_canonical": {"$ref": "#/$defs/coords3"},
+    "jacobi_c": {"type": "number"},
+    "residual_norm": {
+     "type": "number",
+     "minimum": 0,
+     "description": "norm(grad Omega) at the coordinates, in canonical units."
+    },
+    "method": {"enum": ["analytic", "newton", "bisect", "continuation", "other"]},
+    "tolerance": {"type": "number", "exclusiveMinimum": 0},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "metadata": {"$ref": "#/$defs/metadata"}
+   }
+  },
+   "periodic_orbit": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "artifact_id", "system_id", "mu", "state_representation", "times_tu", "states", "period_tu", "provenance"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "periodic_orbit"},
+     "artifact_id": {"type": "string", "minLength": 1},
+     "system_id": {"type": "string", "minLength": 1},
+     "mu": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.5},
+     "state_representation": {"enum": ["canonical_cartesian", "physical_cartesian"]},
+     "times_tu": {
+      "type": "array",
+      "minItems": 2,
+      "items": {"type": "number"},
+      "description": "Monotonic epochs in canonical TU; the span equals period_tu (runtime-checked)."
+     },
+     "states": {
+      "type": "array",
+      "minItems": 2,
+      "items": {"$ref": "#/$defs/state_vec"},
+      "description": "One full revolution sampled from the crossing state."
+     },
+     "period_tu": {"type": "number", "exclusiveMinimum": 0},
+     "closed_gap": {
+      "type": "number",
+      "minimum": 0,
+      "description": "|state(T) - state(0)| (state-vector 6-norm); runtime cross-checked against the stored states."
+     },
+     "planar": {"type": "boolean", "description": "z and vz stay at zero over the period (vertical libration-family membership)."},
+     "member_of": {"type": "string", "description": "Continuation-family label this member belongs to, e.g. 'L2-planar'; empty when unaffiliated."},
+     "integrator": {
+      "type": "object",
+      "required": ["method"],
+      "additionalProperties": false,
+      "properties": {
+       "method": {"type": "string", "minLength": 1},
+       "tolerance_rel": {"type": "number", "exclusiveMinimum": 0},
+       "tolerance_abs": {"type": "number", "minimum": 0},
+       "steps": {"type": "integer", "minimum": 1}
+      }
+     },
+     "provenance": {"$ref": "#/$defs/provenance"},
+     "metadata": {"$ref": "#/$defs/metadata"}
+    }
+   },
+   "stability_certificate": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "artifact_id", "system_id", "mu", "target_artifact_id", "target_kind", "eigenvalues", "classification", "method", "tolerance", "provenance"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "stability_certificate"},
+     "artifact_id": {"type": "string", "minLength": 1},
+     "system_id": {"type": "string", "minLength": 1},
+     "mu": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.5},
+     "target_artifact_id": {"type": "string", "minLength": 1},
+     "target_kind": {"enum": ["periodic_orbit", "equilibrium"]},
+     "eigenvalues": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 2,
+       "items": {"type": "number"}
+      },
+      "description": "[re, im] pairs of the monodromy (equilibrium: of the linearisation, dimension 4 or 6; orbit: of the state-transition matrix over one period)."
+     },
+     "monodromy_trace": {
+      "type": "number",
+      "description": "sum of eigenvalue real parts (runtime-checked)."
+     },
+     "lyapunov_index": {
+      "type": "number",
+      "minimum": 0,
+      "description": "max(0, max_j ln|lambda_j|) per period (runtime-checked)."
+     },
+     "classification": {"enum": ["linearly_stable", "marginally_stable", "unstable"]},
+     "method": {"enum": ["monodromy", "variational", "floquet", "analytic", "other"]},
+     "tolerance": {"type": "number", "exclusiveMinimum": 0},
+     "provenance": {"$ref": "#/$defs/provenance"},
+     "metadata": {"$ref": "#/$defs/metadata"}
+    }
+   }
+ }
+}
