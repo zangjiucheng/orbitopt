@@ -530,6 +530,55 @@ def _environment() -> dict:
 
 
 # ---------------------------------------------------------------------------------------- markdown report
+def _closure_section() -> list[str]:
+    return ["", "## E16C closure rerun: verdict changes vs the pre-closure campaign", "",
+            "This campaign is the E16C-04 rerun of the frozen protocol (digest unchanged) under the corrected "
+            "fail-closed verifier (statistical-verification-1.1 artifacts, typed certificate tiers), the IID/QMC "
+            "sampling-provenance contract, the DRO continuous-support boundary and the calibration fixes. "
+            "Measured effects and all 34 paired tests carry the same verdicts as the pre-closure run "
+            "(headline family: 15 of 18 significant). What changed is the certificate layer:", "",
+            "- `allocation-dro`: all 20 audits of both arms in both regimes moved `qualified` -> `inconclusive`. "
+            "The verifier scores the empirical statistics of `dro_expectation` but does not independently bound "
+            "that contract, so under the fail-closed contract the pass is inadmissible "
+            "(`operator_not_gradeable` gap, tier `UNVERIFIED`); the pre-closure `qualified` verdicts were "
+            "overstated and are corrected here. E16C-06 makes the same point from the other side: a grid LP "
+            "value is exact over the atoms, and this protocol declares no continuous-support boundary, so no "
+            "certifying tier can attach.",
+            "- `thermal-radiator` solver arm, shifted regime, seeds 1, 3 and 5: `inconclusive` -> `rejected`. "
+            "The chance check on `temp` is now decisive and refutes the epsilon=0.02 claim under the shifted "
+            "regime (tier `FALSIFIED`, contract `refuted`) instead of abstaining.",
+            "- `allocation-chance` solver arm, nominal regime, seed 9: `inconclusive` -> `qualified` "
+            "(tier `STATISTICAL_BOUND`). The chance check on `supply` decided where it previously abstained.",
+            "- every audit now records its `certificate_tier` and `contract_status`, and every paired test its "
+            "`seeds_run` / `seeds_included` counts; no paired test lost a seed in this rerun.", "",
+            "Wall-clock cost grew relative to the pre-closure run (solve 119.5 s -> 842.7 s, verification "
+            "78.0 s -> 521.1 s for the whole campaign): the fail-closed contract executes more decisive checks "
+            "per audit, and the two campaigns ran on different hosts, so these seconds are host-dependent "
+            "provenance, not a controlled timing comparison.", ""]
+
+
+def _limitations_section() -> list[str]:
+    return ["## Limitations and scope boundaries", "",
+            "- Qualification covers the nine frozen reference problems across three domains at their declared "
+            "scale; results do not transfer to other problem families, regimes or shift magnitudes than those "
+            "pre-registered in the protocol.",
+            "- The strongest tier this pipeline can issue is `STATISTICAL_BOUND`; `ANALYTICAL_DUAL` is never "
+            "issued here (E16C-02). A `qualified` audit certifies the graded contracts on the verifier cube, "
+            "not the solver's internal claims.",
+            "- DRO arm audits are `inconclusive` by contract: the independent verifier does not bound "
+            "`dro_expectation`, and the campaign declares no continuous-support boundary, so the grid-LP "
+            "certificate is not admissible as a passing certificate (E16C-06). The paired effect sizes remain "
+            "the measured quantity; the certificate grade does not.",
+            "- Chance certificates are Clopper-Pearson upper bounds over the fixed verifier cube "
+            "(n=1024, confidence 0.95); they say nothing about events far below one in a thousand, and "
+            "`falsified`/`rejected` verdicts on the deterministic baseline under the shifted regime are the "
+            "expected stress outcome, not a defect.",
+            "- Verification sampling is `monte-carlo` (provenance `IID`), seeded at the protocol seed base "
+            "offset by the run seed, disjoint from the solver seeds 0-9 (E16C-05).",
+            "- Timings in the cost table are measured wall-clock on the host recorded in the campaign document "
+            "and are not comparable across hosts or runs."]
+
+
 def render_markdown(document: dict) -> str:
     rows, tests = document["rows"], document["tests"]
     lines = ["# E16-10 benchmark qualification", "",
@@ -564,6 +613,7 @@ def render_markdown(document: dict) -> str:
               "| design / regime | verdict tally |", "|---|---|"]
     for key, tally in document["verdict"]["arm_verdicts"].items():
         lines.append(f"| {key} | {', '.join(f'{k}: {v}' for k, v in tally.items())} |")
+    lines += _closure_section() + _limitations_section()
     lines += ["", "## Computational cost (mean per run)", "",
               "| E16 class | runs | baseline solve s | arm solve s | verification s |", "|---|---:|---:|---:|---:|"]
     for key, entry in document["costs"]["by_class"].items():
