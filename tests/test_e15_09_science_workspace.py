@@ -215,7 +215,7 @@ def test_widget_replays_its_case_and_shows_surrogate_apart_from_truth(local_reco
     panel = SciencePanel(local_record)
     assert panel._thread is None  # a panel nobody has seen spends nothing
     assert panel.acq_chart.maximumHeight() < 60  # no slice yet: a one-line note, not a plot-sized void
-    panel.show()  # showing it fires the first case's replay, like opening the tab does
+    panel.show()  # showing it fires the first case's replay, like opening Library > Science studies does
     record = local_records[0]
     assert [panel.score_table.item(i, 0).text() for i in range(5)] == [r.model for r in record.scorecard()]
     assert panel.score_table.item(0, 1).text() == f"{record.scorecard()[0].cv_rmse:.4g}"

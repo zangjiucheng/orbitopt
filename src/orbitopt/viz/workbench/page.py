@@ -70,6 +70,8 @@ __all__ = ["WorkbenchPage"]
 
 CONNECTION = "Connection"
 """The Preferences section that holds the model connection and solver planner."""
+LEGACY_PINS = "optimize/manifest_digests"
+"""The app-settings key where the Optimize tabs kept run manifest digests; project.json run records replace it."""
 VERB = {"compile": "Compile", "confirm": "Confirm and solve", "solve.agent": "Run", "verify.guard": "Verify"}
 """The primary action's label when that stage is the next one a Run starts."""
 RUNNING = {"compile": "Compiling…", "confirm": "Confirming…", "solve.agent": "Solving…", "verify.guard": "Verifying…"}
@@ -114,7 +116,7 @@ def _run_label(run_dir: str) -> str:
 class WorkbenchPage(QWidget):
     """The Optimize workbench over one project folder (default: a fresh untitled one, created on the first run)."""
 
-    robust_requested = Signal()     # the Uncertainty node's way to today's Robust page (until M4 moves it here)
+    robust_requested = Signal()     # the Uncertainty node's way to the Robust page (until M4 moves it here)
 
     def __init__(self, session: StudioSession | None = None, *, folder: Path | None = None, settings=None,
                  preferences: PreferencesDialog | None = None, parent: QWidget | None = None):
@@ -145,9 +147,10 @@ class WorkbenchPage(QWidget):
         self.session.root = self.folder / projects.RUNS_DIR
         self.project = projects.Project(name=self.folder.name)
         self.runner = SequenceRunner(self.session, root=self.session.root)
-        self.statement = StatementEditor(self.session, self._show_error, actions=False)
-        self.problem = ProblemEditor(self.session, self._show_error, actions=False)
-        self.run = RunEditor(self.session, self._show_error, actions=False)
+        self.statement = StatementEditor(self.session, self._show_error)
+        self.problem = ProblemEditor(self.session, self._show_error)
+        self.run = RunEditor(self.session, self._show_error)
+        self._legacy_pins = _legacy_pins(settings)
         self.statement.blank_button.clicked.connect(self.write_by_hand)
         self.run.replay_button.clicked.connect(self.replay)
         splitter = QSplitter(Qt.Horizontal)
@@ -449,7 +452,7 @@ class WorkbenchPage(QWidget):
         self._render_breadcrumb()
 
     def _ensure_science(self) -> None:
-        """Library > Science studies: the E15-09 record and its replay, hosted as the Science tab was."""
+        """Library > Science studies: the E15-09 record and its replay."""
         if "science" in self._pages:
             return
         from orbitopt.viz.optimize.science import ScienceRecordError
@@ -579,12 +582,14 @@ class WorkbenchPage(QWidget):
             self.open_run(Path(path))
 
     def open_run(self, path: Path) -> None:
-        """Replay ``path``, checked against the manifest digest the project's run record pins, when it has one."""
+        """Replay ``path``, checked against the manifest digest the project's run record pins (or, for a run the
+        old Optimize tabs made, the digest they kept in the app settings). With neither it reads UNVERIFIED."""
         if self.busy:
             return
         path = Path(path)
         digest = next((r.manifest_digest for r in self.project.runs
-                       if (self.folder / r.dir).resolve() == path.resolve()), None)
+                       if (self.folder / r.dir).resolve() == path.resolve()), None) \
+            or self._legacy_pins.get(str(path.resolve()))
         try:
             job = self.session.replay(path, expected_manifest_digest=digest)
         except IllegalTransition as exc:
@@ -751,7 +756,7 @@ class WorkbenchPage(QWidget):
         self._render_chip(status)
         self._render_strip(states, step)
         self._render_tree(states)
-        self.chart.set_view(self.run.chart.view)
+        self.chart.set_view(self.session.run_view())
         self.verification_label.setText(self._verification_html(status, guard))
         self.message_label.setText(self.session.error or self.message_label.text())
         idle = not self.busy and self.session.phase not in (Phase.COMPILING, Phase.RUNNING, Phase.REPLAYING)
@@ -938,3 +943,13 @@ class WorkbenchPage(QWidget):
 
 def _brush(color: str) -> QBrush:
     return QBrush(QColor(color))
+
+
+def _legacy_pins(settings) -> dict[str, str]:
+    """The manifest digests the Optimize tabs (before the workbench) kept in the app settings, by resolved run
+    path: read once, never written, so their runs still replay against a pin."""
+    try:
+        pins = json.loads(settings.value(LEGACY_PINS, "{}") or "{}") if settings is not None else {}
+    except (TypeError, ValueError):
+        return {}
+    return pins if isinstance(pins, dict) else {}

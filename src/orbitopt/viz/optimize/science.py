@@ -1,7 +1,7 @@
 """Read models of the Science workspace: the E15-03 record, a seeded replay, slices and an acquisition.
 
 Everything here is Qt-free and, apart from :func:`replay`, needs no numpy:
-the numbers the Science tab shows are read straight out of the committed E15-03
+the numbers Library > Science studies shows are read straight out of the committed E15-03
 registry report, so what is displayed *is* the experiment record, not a
 re-telling of it. :func:`replay` is the honesty layer: it re-runs the recorded
 study with its recorded parameters and compares every reproduced number

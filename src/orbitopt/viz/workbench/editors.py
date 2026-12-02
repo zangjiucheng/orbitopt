@@ -1,17 +1,17 @@
-"""The workbench's editors: the Optimize page's columns as widgets that render one :class:`StudioSession`.
+"""The workbench's editors: widgets that render one :class:`StudioSession`.
 
 :class:`StatementEditor` is the problem in words (an example or your own text, the
 compile outcome, the compiler's questions). :class:`ProblemEditor` is the compiled
 problem as math and the structured IR editor with the validator's errors and the
 digest. :class:`RunEditor` is the run: budget meters, the iteration table, the
 run's verification claim badge, the four verification statuses one by one, policy
-violations, and replay. :class:`ConvergenceChart` draws the run's curve.
+violations, and replay. :class:`ConvergenceChart` draws the run's curve in the
+page's output dock.
 
 An editor owns its inputs (text, cells, the replay slider) and applies them to the
-session; the buttons that move the problem along a sequence (compile, answer,
-confirm, run, replay) are wired by the page that hosts the editor. Rendering
-never feeds back into the session: an editor ignores its widgets' signals while
-it fills them.
+session; the page's one primary action moves the problem along its sequence
+(compile, answer, confirm and solve, replay). Rendering never feeds back into the
+session: an editor ignores its widgets' signals while it fills them.
 """
 
 from __future__ import annotations
@@ -69,6 +69,8 @@ QLabel#optimizeBanner[offline="false"] {{ color: {INK_SECONDARY}; }}
 
 KINDS = ("continuous", "integer", "binary", "discrete")
 SENSES = {"objectives": ("minimize", "maximize"), "constraints": ("<=", ">=", "==")}
+REPLAY_BADGE = {"EQUAL": "verified", "UNVERIFIED": "warning", "DIVERGED": "failed"}
+"""A replay is EQUAL only against a pinned manifest digest; the run's own manifest alone reads UNVERIFIED."""
 _CLAIMED_STATUSES = ("verified", "unverified_best")
 """The two end statuses whose badge word is replaced by the verification claim (E14C-04); a run cut
 short (cancelled, budget) keeps the stop word because the stop matters more than any partial claim."""
@@ -271,17 +273,12 @@ class ConvergenceChart(_CachedChart):
 
 # ------------------------------------------------------------------------------------------------ editors
 class SessionEditor(QWidget):
-    """One column of the page over a shared session. ``on_error`` shows a refused input to the user.
+    """One editor of the page over a shared session. ``on_error`` shows a refused input to the user."""
 
-    With ``actions`` the column carries its own Compile / Answer / Confirm / Run buttons for the host to wire.
-    """
-
-    def __init__(self, session: StudioSession, on_error: Callable[[str], None], *, actions: bool = True,
-                 parent: QWidget | None = None):
+    def __init__(self, session: StudioSession, on_error: Callable[[str], None], parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("optimizeColumn")
         self.session = session
-        self.actions = actions      # False: the host moves the problem along with its own primary action
         self._on_error = on_error
         self._filling = True        # widget set-up and rendering never feed back into the session
         layout = QVBoxLayout(self)
@@ -344,15 +341,13 @@ class StatementEditor(SessionEditor):
         self.prompt_edit.textChanged.connect(self._on_prompt)
         col.addWidget(self.prompt_edit)
         buttons = QHBoxLayout()
-        if self.actions:
-            self.compile_button = button("Compile", "Turn the text into a mathematical problem (IR)", primary=True)
-            buttons.addWidget(self.compile_button)
         self.blank_button = button("Write by hand", "Skip the compiler: start from a blank problem")
         buttons.addWidget(self.blank_button)
         self.replies_button = button("Load replies…", "Script the offline mock with a JSON list of replies")
         self.replies_button.clicked.connect(self._load_replies)
+        buttons.addWidget(self.replies_button)
+        buttons.addStretch(1)
         col.addLayout(buttons)
-        col.addWidget(self.replies_button, alignment=Qt.AlignLeft)
         col.addWidget(header("Compiler"))
         self.compile_label = muted("Not compiled yet.")
         col.addWidget(self.compile_label)
@@ -361,10 +356,6 @@ class StatementEditor(SessionEditor):
         self.questions_form.setContentsMargins(0, 0, 0, 0)
         self.answer_edits: list[QLineEdit] = []
         col.addWidget(self.questions_box)
-        if self.actions:
-            self.answer_button = button("Answer and compile", "Add your answers to the prompt and compile again",
-                                        primary=True)
-            col.addWidget(self.answer_button)
 
     def answers(self) -> list[str]:
         return [e.text() for e in self.answer_edits]
@@ -389,9 +380,6 @@ class StatementEditor(SessionEditor):
         self.prompt_edit.setReadOnly(not self.idle)
         self.example_combo.setEnabled(self.idle)
         self.example_combo.setCurrentIndex(max(0, self.example_combo.findData(s.example.key if s.example else None)))
-        if self.actions:
-            self.compile_button.setEnabled(s.can(Action.COMPILE))
-            self.compile_button.setText("Recompile (revision)" if s.phase is Phase.EDITING else "Compile")
         self.blank_button.setEnabled(Action.EDIT in _legal(s))
         self.replies_button.setVisible(not s.real_provider)
         self.replies_button.setEnabled(self.idle)
@@ -410,8 +398,6 @@ class StatementEditor(SessionEditor):
                 self.questions_form.addRow(muted(f"<b>{esc(q.get('kind', '').replace('_', ' '))}</b>: "
                                                  f"{esc(q.get('text'))}", color=INK_PRIMARY), edit)
         self.questions_box.setVisible(clarifying)
-        if self.actions:
-            self.answer_button.setVisible(clarifying)
 
     def _compile_html(self) -> str:
         s = self.session
@@ -497,12 +483,7 @@ class ProblemEditor(SessionEditor):
         buttons = QHBoxLayout()
         self.edit_button = button("Edit", "Open the problem in the editor (unfreezes a confirmed problem)")
         self.edit_button.clicked.connect(lambda: self.safely(self.session.edit_draft))
-        if self.actions:
-            self.confirm_button = button("Confirm", "Freeze the problem; its digest is what the run solves",
-                                         primary=True)
         buttons.addWidget(self.edit_button)
-        if self.actions:
-            buttons.addWidget(self.confirm_button)
         buttons.addStretch(1)
         col.addLayout(buttons)
 
@@ -567,8 +548,6 @@ class ProblemEditor(SessionEditor):
             "<b>Your changes to protected items</b> (a later compile may not undo them)<br>"
             + "<br>".join(f"• {esc(c.kind)} {esc(c.item)}: {esc(c.message)}" for c in changes) if changes else "")
         self.edit_button.setEnabled(Action.EDIT in _legal(s) and s.phase is not Phase.EDITING and draft is not None)
-        if self.actions:
-            self.confirm_button.setEnabled(s.can(Action.CONFIRM))
 
     def _fill_table(self, section: str, table: QTableWidget, draft) -> None:
         items = draft.doc.get(section) or []
@@ -615,14 +594,11 @@ class ProblemEditor(SessionEditor):
 
 
 class RunEditor(SessionEditor):
-    """The run: meters, the convergence curve, the iterations, the verification report and the replay."""
+    """The run: meters, the iterations, the verification report and the replay (the curve is in the dock)."""
 
     def _build(self, col: QVBoxLayout) -> None:
         col.addWidget(header("Run"))
         buttons = QHBoxLayout()
-        if self.actions:
-            self.run_button = button("Run", "Run the bounded agent on the confirmed problem", primary=True)
-            buttons.addWidget(self.run_button)
         self.cancel_button = button("Cancel", "Stop at the next iteration; the run is saved as cancelled")
         self.cancel_button.clicked.connect(lambda: self.safely(self.session.cancel))
         self.replay_button = button("Replay", "Re-execute this run from its record, with no model call")
@@ -642,8 +618,6 @@ class RunEditor(SessionEditor):
         for m in self.meters.values():
             meters.addWidget(m)
         col.addLayout(meters)
-        self.chart = ConvergenceChart()
-        col.addWidget(self.chart)
         self.iteration_table = QTableWidget(0, 9)
         self.iteration_table.setHorizontalHeaderLabels(["#", "kind", "solver", "evals", "Σ evals", "objective",
                                                         "graded", "diagnosis", "note"])
@@ -725,12 +699,9 @@ class RunEditor(SessionEditor):
 
     def render(self) -> None:
         s = self.session
-        if self.actions:
-            self.run_button.setEnabled(s.can(Action.RUN))
         self.cancel_button.setEnabled(s.can(Action.CANCEL))
         self.replay_button.setEnabled(Action.REPLAY in _legal(s) and s.result is not None)
         view = s.run_view()
-        self.chart.set_view(view)
         self._render_status(view)
         self._render_iterations(view)
         self._render_report(view)
@@ -836,12 +807,12 @@ class RunEditor(SessionEditor):
             self.replay_badge.set_state("loading", "replaying")
             self.replay_label.setText("Re-executing from the record; no model is called.")
         elif replaying:
-            self.replay_badge.set_state("verified" if result.equal else "failed", result.status)
+            self.replay_badge.set_state(REPLAY_BADGE[result.status], result.status)
             parts = "<br>".join(f"<b>{esc(p.name)}</b> {esc(p.status.replace('_', ' '))}: "
                                 + "; ".join(esc(_short(d)) for d in p.details[:4]) for p in result.parts)
             self.replay_label.setToolTip("\n".join(d for p in result.parts for d in p.details))
-            digest = ("checked against the digest kept on this machine" if result.digest_checked else
-                      "no out-of-band digest known: checked against the directory's own manifest")
+            digest = ("checked against the digest the project pins" if result.digest_checked else
+                      "not pinned by any project: checked only against the directory's own manifest")
             self.replay_label.setText(f"<tt>{esc(result.path.name)}</tt><br>{parts}<br>"
                                       f"<span style='color:{INK_MUTED}'>Manifest {digest}. "
                                       f"{result.wall_s * 1000:.0f} ms, no model call.</span>")

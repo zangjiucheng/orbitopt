@@ -407,8 +407,8 @@ def test_providers_come_from_the_environment_and_never_carry_a_key(session, tmp_
 def test_the_workspace_imports_no_agent_or_llm_sdk_until_a_job_runs():
     code = ("import os, sys; os.environ['QT_QPA_PLATFORM'] = 'offscreen'\n"
             "from PySide6.QtWidgets import QApplication; app = QApplication([])\n"
-            "from orbitopt.viz.optimize.workspace import OptimizationWorkspace\n"
-            "ws = OptimizationWorkspace()\n"
+            "from orbitopt.viz.workbench.page import WorkbenchPage\n"
+            "ws = WorkbenchPage()\n"
             "print(sorted(m for m in sys.modules if m.split('.')[0] in ('openai', 'anthropic', 'litellm')"
             " or m.startswith('orbitopt.agent')))\n")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=REPO, timeout=120,

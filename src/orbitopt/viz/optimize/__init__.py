@@ -11,8 +11,8 @@ Three layers, so the logic is testable without a window:
 * ``session``  -- the presenter: one state machine (idle, compiling,
   clarifying, draft, editing, confirmed, running, finished, cancelled,
   failed, replaying, replay) and the structured IR editor.
-* ``workspace`` -- the PySide6 page that renders a session and runs its jobs
-  on a background thread.
+The PySide6 page that renders a session and runs its jobs on a background
+thread is the Optimize workbench, :mod:`orbitopt.viz.workbench.page`.
 
 Importing this package imports nothing; ``orbitopt.agent`` is imported only
 when a job runs, so Mission Control starts without the ``agent`` extras.

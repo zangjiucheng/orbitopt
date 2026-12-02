@@ -9,9 +9,19 @@ curve and the [verification guard](../optimization/verification.md)'s four
 statuses one by one. A saved run replays without any model call.
 
 Open it from the workspace bar (**Optimize**, or Ctrl/Cmd+5) or from the
-command palette. **Experiment** has three columns. The left column holds the
-problem in words, the centre column the compiled problem, and the right
-column the run.
+command palette (**Optimize** or **Open project workspace**). The page is a
+project workbench. The tree on the left lists the project's resources
+(**Statement**, **Problem**), its stages (**Compile**, **Confirm**,
+**Solve**, **Verify**), its runs and the **Library**. The centre shows the
+editor of the selected node, with the stage strip above it and an output dock
+below it (**Log**, **Convergence**, **Verification**). One primary button at
+the top right names the next step: **Compile**, **Answer and compile**,
+**Confirm and solve** or **Replay**. The chip beside it shows the latest
+run's verification.
+
+A first run takes five clicks: **Optimize**, an example on the start page,
+**Compile**, **Confirm and solve** (which solves and verifies), and
+**Replay**.
 
 [![The Optimize workspace after a verified run of the bounded convex QP example](../assets/optimization-studio-finished-verified.png)](../assets/optimization-studio-finished-verified.png)
 
@@ -29,11 +39,10 @@ from `orbitopt.agent` until the page or **Preferences** first opens, and no
 LLM SDK is ever imported.
 
 Open **Preferences** with Ctrl+, (Cmd+, on macOS), from the command palette
-(Ctrl/Cmd+K), or with **Settings…** on the connection strip at the top of the
-Optimize page. Its **Connection** section selects a provider and a solver
-planner.
-**Offline mock** compiles bundled examples or a JSON replies file loaded in
-**Experiment**. **Environment (LLM_*)** uses the same
+(Ctrl/Cmd+K), or with the gear at the right of the stage strip. Its
+**Connection** section selects a provider and a solver planner.
+**Offline mock** compiles bundled examples or a JSON replies file loaded with
+**Load replies…** in the Statement editor. **Environment (LLM_*)** uses the same
 [variables as the CLI](providers.md#configuration-from-the-environment).
 Start with `orbitopt --env-file .env app` to load them from a file.
 
@@ -43,14 +52,15 @@ Keyed providers read `LLM_API_KEY` at call time. **Apply settings** saves the
 connection details and planner locally without saving credentials.
 
 The **Rule-based** planner selects solvers without model calls. Choose
-**LLM** to use the selected provider for that step too. The banner shows
-the active model and planner above both tabs.
+**LLM** to use the selected provider for that step too. The stage strip
+shows the active model and planner.
 
 [![The Connection section of Preferences with local server fields and the solver planner](../assets/optimization-studio-settings.png)](../assets/optimization-studio-settings.png)
 
 ## Replay a science case
 
-From a repository checkout, open **Optimize → Science**. The selected case
+From a repository checkout, open **Optimize**, then **Library → Science
+studies** in the tree. The selected case
 replays automatically. Click **Replay** to run it again. Choose an input and
 model to inspect the simulator curve, held-out evaluations, prediction
 interval and acquisition scores. The tables show recorded benchmark scores.
@@ -63,9 +73,9 @@ model references.
 
 ## Compile
 
-Type a statement or pick one of the bundled examples, then press
-**Compile**. The left column shows the outcome with its rounds, tokens and
-time.
+Pick one of the bundled examples on the start page, or choose **Describe your
+problem** and type a statement, then press **Compile**. The Statement editor
+shows the outcome with its rounds, tokens and time.
 
 | Outcome | What you see | Next |
 |---|---|---|
@@ -83,7 +93,7 @@ owner's own words. A later compile can quote it to authorise a change.
 
 ## Edit and confirm
 
-The centre column renders the problem as math: objectives, constraints with
+The Problem editor renders the problem as math: objectives, constraints with
 their names, bounds, parameters and units. It also shows the problem class
 from `classify` and, for a bundled example, the known reference answer. Each
 objective and constraint carries its origin, `user` or `compiler`, and a
@@ -102,21 +112,24 @@ digest shows only while the problem is valid.
 An edit to an objective or a constraint makes the item yours: its origin
 becomes `user`, and a constraint becomes locked. The column lists your
 changes to protected items, computed with the compiler's own `revision_diff`.
-While you edit, **Compile** becomes **Recompile (revision)**. It sends your
+A change to the statement after that marks **Compile** stale, and the primary
+button reads **Compile** again. That compile is a revision. It sends your
 current problem as the base, and the compiler rejects any change to a locked
 item that your text does not authorise. Your version then stays as it was.
 
-**Confirm** freezes the problem and shows its digest. Only a confirmed
-problem can run, and **Edit** unfreezes it.
+**Confirm and solve** freezes the problem, shows its digest and starts the
+run. Only a confirmed problem can run, and **Edit** unfreezes it. An edit
+after a run marks that run and the chip **stale** until you solve again.
 
 ## Run, watch and cancel
 
-**Run** solves the confirmed problem on a background thread. The right
-column updates after every planner proposal:
+The solve runs on a background thread, then the **Verify** stage re-grades
+the run from its stored bytes. Select the run, or **Solve** in the tree, to
+watch it. The run editor and the dock update after every planner proposal:
 
 - **Meters** show iterations, evaluations and tokens against the run's
   limits. Tokens include the compile's tokens.
-- **The convergence curve** plots the objective against cumulative
+- **The convergence curve**, in the dock's **Convergence** tab, plots the objective against cumulative
   evaluations, with the best-so-far line over feasible points only. A filled
   dot is a point the guard found feasible. A red cross is infeasible, a
   hollow circle is a point the guard could not grade, and a diamond is an
@@ -129,7 +142,7 @@ column updates after every planner proposal:
 
 [![A run in flight: iteration 1 done, the planner thinking about iteration 2](../assets/optimization-studio-running.png)](../assets/optimization-studio-running.png)
 
-**Cancel** sets the runtime's cooperative cancel flag. The runtime checks it
+**Cancel** (or Ctrl+.) sets the runtime's cooperative cancel flag. The runtime checks it
 before each iteration, so the run stops after the step in flight. The run is
 saved like any other with status `cancelled`, and its best point so far is
 shown as unverified.
@@ -161,8 +174,10 @@ the same four statuses, the violations, the budget and the iterations.
 
 ## Experiments and replay
 
-A run saves an experiment directory under `$ORBITOPT_OPTIMIZATION_RUNS`, or
-under `./runs/optimization` when that variable is not set:
+A run saves an experiment directory under the project folder's `runs/`. An
+untitled project lives in `$ORBITOPT_OPTIMIZATION_RUNS/untitled-<stamp>`, or in
+`~/orbitopt/projects/untitled-<stamp>` when that variable is not set. The
+folder is written on the first run:
 
 | Path | Content |
 |---|---|
@@ -170,11 +185,13 @@ under `./runs/optimization` when that variable is not set:
 | `compile.cassette.jsonl` | Every compiler call, recorded. A hand-written problem has none. |
 | `run/` | The runtime's run directory, as `save_run` writes it. |
 
-The run's manifest digest is also kept in Mission Control's settings, outside
-the directory.
+The project's `project.json` records each run with its manifest digest,
+outside the run directory, so whoever edits the run cannot also edit its pin.
+A run that the Optimize tabs of earlier versions made keeps the digest they
+stored in Mission Control's settings.
 
-**Replay** (this run) and **Open run…** (any experiment or bare run directory)
-replay without a model:
+**Replay** (this run) and **Open run…** (any experiment or bare run directory,
+including one from `./runs/optimization`) replay without a model:
 
 1. **compile**: every round runs again from the cassette with a
    `ReplayProvider` and must give the same outcome and result digest.
@@ -184,9 +201,10 @@ replay without a model:
 3. **run**: the runtime's `replay` checks every byte and re-executes the
    recorded proposals.
 
-The badge reads **EQUAL** only when no stage diverged. A changed result, a
-forged edit list or an edited cassette reads **DIVERGED** and names the
-stage. The slider steps through the recorded iterations, and the curve, the
+The badge reads **EQUAL** only when no stage diverged and the run matched a
+pinned digest. A run that no project pins was checked only against its own
+manifest, so it reads **UNVERIFIED**. A changed result, a forged edit list or
+an edited cassette reads **DIVERGED** and names the stage. The slider steps through the recorded iterations, and the curve, the
 table and the statuses follow it.
 
 [![Replay: EQUAL across compile, edits and run, stepped to iteration 1 of 2](../assets/optimization-studio-replay.png)](../assets/optimization-studio-replay.png)
@@ -227,5 +245,5 @@ protection, the clarification flow, and a run to `verified` and to
 `unverified_best`. It also checks cancel and replay, replay with no model
 call, three kinds of tampering, a malicious scripted planner, and that
 providers carry no key. `test_e14_09_studio_widgets.py` drives every state
-above through the widgets and their threads, with the same drivers the
-screenshot script uses.
+above through the workbench's primary action and its threads, with the same
+drivers the screenshot script uses.
