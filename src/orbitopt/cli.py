@@ -947,6 +947,11 @@ def _cmd_agent(args):
                   f"iteration(s), {summary['usage']['evaluations']} evaluations, {summary['usage']['tokens']} tokens")
             for consult in summary["llm_triggers"]:
                 print(f"  llm consult  {consult['trigger']}: {consult['detail']}")
+            for failure in summary["llm_provider_errors"]:
+                answered = ("answered by the rule plan" if failure["fallback"] == "rule_plan"
+                            else "the step was refused")
+                print(f"  llm failed   {failure['kind']} from {failure['provider']} ({failure['exception']}); "
+                      f"{answered}")
             if summary["solver_id"]:
                 print(f"  best         {summary['solver_id']}: {summary['objective_values']} at {summary['x']}")
             for name, outcome in summary["statuses"].items():

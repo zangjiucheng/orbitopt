@@ -238,6 +238,38 @@ def test_the_failure_and_fallback_round_trip_through_the_proposal_dict(rule_run)
     json.dumps(raw)
 
 
+def test_the_cli_summary_names_the_consult_the_provider_could_not_answer(tmp_path, capsys):
+    """A verified run whose model never answered must say so where the user reads the result, not only in the trace."""
+    from orbitopt.cli import main
+    case = next(c for c in json.loads((REPO / "tests/data/agent/formulation_cases.json").read_text())["cases"]
+                if c["id"] == "FC-017")
+    prompt, replies, garbage = tmp_path / "p.txt", tmp_path / "p.replies.json", tmp_path / "garbage.json"
+    prompt.write_text(case["prompt"], encoding="utf-8")
+    replies.write_text(json.dumps(case["replies"]), encoding="utf-8")
+    garbage.write_text(json.dumps(["{not json", "{also not json"]), encoding="utf-8")
+    problem_file = tmp_path / "problem.json"
+
+    def run(*argv):
+        with pytest.raises(SystemExit) as stop:
+            main([str(a) for a in argv])
+        return stop.value.code, capsys.readouterr().out
+
+    code, _ = run("agent", "compile", "--prompt-file", prompt, "-o", problem_file, "--provider", "mock",
+                  "--mock-replies", replies, "--json")
+    assert code == 0
+    solve_args = ("agent", "solve", problem_file, "--planner", "adaptive", "--provider", "mock",
+                  "--mock-replies", garbage, "--modeling-ambiguity", AMBIGUITY, "--max-iterations", 10,
+                  "--max-evaluations", 4000)
+    code, out = run(*solve_args, "-o", tmp_path / "run-json", "--json")
+    solved = json.loads(out)
+    assert code == 0 and solved["verified"]
+    [failure] = solved["llm_provider_errors"]
+    assert failure["trigger"] == "modeling_ambiguity" and failure["kind"] == "malformed_output"
+    assert failure["fallback"] == "rule_plan"
+    code, out = run(*solve_args, "-o", tmp_path / "run-text")
+    assert "llm failed   malformed_output" in out and "answered by the rule plan" in out
+
+
 def test_the_fallback_mode_is_provenance_that_round_trips():
     config = AdaptiveConfig(on_provider_failure="strict")
     assert AdaptiveConfig.from_dict(config.to_dict()) == config
