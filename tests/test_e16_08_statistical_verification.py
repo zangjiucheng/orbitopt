@@ -219,7 +219,8 @@ class TestArtifact:
         assert digest.startswith("sha256:") and len(digest) == 71
         document = read_verification_artifact(tmp_path / "audit.json")
         assert document == report.to_dict()
-        assert document["format"] == "orbitopt-statistical-verification-1.0"
+        assert document["format"] == "orbitopt-statistical-verification-1.1"
+        assert document["schemaVersion"] == "1.1"
 
     def test_writer_never_emits_nan_tokens(self):
         report = verify_solution(failure_wrapper(), candidate(-1.0), options=QUICK)

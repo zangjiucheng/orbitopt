@@ -37,18 +37,36 @@ bare design, with no run behind it, is graded against the problem alone.
 
 Verdicts: ``falsified`` (a trace exists), else ``rejected`` (an independent
 bound contradicts a claim or the declared risk level, or the run did not
-converge), else ``not_assessed`` (a run's result claims nothing to test), else
-``inconclusive`` (the sample cannot decide), else ``qualified``;
-``not_assessed`` also when nothing ran. Each check in the report carries the
-tier and the sample size behind it.
+converge), else ``not_assessed`` (a run's result claims nothing to test, or
+nothing gradeable ran), else ``inconclusive`` (the sample cannot decide *or*
+the contract has an open gap), else ``qualified``. Each check in the report
+carries the tier and the sample size behind it.
+
+The **fail-closed verification contract** (E16C-02) is what makes
+``qualified`` mean something: a pass requires decisive passing evidence, no
+refutation, every claimed number tested, and an empty *contract gap* list.
+A gap is a structured record that the contract could not be fully graded —
+sampling the contract needs was skipped, a declared operator this verifier
+does not grade, a worst-case check that never ran, a claim left untestable,
+corrupted claim values, or an internal failure of the audit itself. Gaps are
+written in ``contract.gaps`` and can only ever pull a verdict down to
+``inconclusive`` or below; a missing check can never pull one up.
+``verification_contract_errors`` asserts the contract on the finished
+document, and both the artifact writer and reader refuse a violation.
+Certificate tiers on the artifact — ``ANALYTICAL_DUAL``,
+``STATISTICAL_BOUND``, ``EMPIRICAL_CHECK``, ``FALSIFIED``, ``UNVERIFIED`` —
+name the strongest guarantee the run actually established; this verifier
+issues at most ``STATISTICAL_BOUND`` (it records analytical certificates but
+cannot confirm them), and a non-qualified verdict is never a tier.
 
 Artifacts follow the Experiment Artifact Standard (E15C-07): strict RFC 8259
 JSON — ``NaN``/``Infinity`` never leave the writer and are refused by the
 reader — an unmeasured statistic is ``null`` paired with a status, and the
 document declares its ``schemaVersion`` and validates against
-``statistical-verification-1.0.json`` before it is written. The writer reuses
+``statistical-verification-1.1.json`` before it is written. The writer reuses
 the sealed-run canonicalization (``canonical_json``), so artifact digests are
-byte-stable the same way sealed runs are.
+byte-stable the same way sealed runs are. ``read_verification_artifact``
+still reads 1.0 artifacts written before the contract landed.
 
 Every random choice comes from ``options.seed``, and the drawn unit cube's
 digest is recorded, so one verification run reproduces exactly and a reader
@@ -73,9 +91,12 @@ from .problem import OptimizationProblem, schema_errors, tolerance_scale
 from .uncertainty import UncertainProblem, UncertaintySet, validate_uncertain_problem
 from .verification.artifact import canonical_json, file_digest
 
-VERIFICATION_SCHEMA_VERSION = "1.0"
-VERIFICATION_SCHEMA = "statistical-verification-1.0.json"
-VERIFICATION_FORMAT = "orbitopt-statistical-verification-1.0"
+VERIFICATION_SCHEMA_VERSION = "1.1"
+VERIFICATION_SCHEMA = "statistical-verification-1.1.json"
+VERIFICATION_FORMAT = "orbitopt-statistical-verification-1.1"
+LEGACY_VERIFICATION_SCHEMAS = {"1.0": "statistical-verification-1.0.json"}
+"""Artifacts written before the fail-closed contract landed stay readable; they carry no contract
+block, so the runtime contract assertions run only on 1.1 documents."""
 
 VERIFICATION_VERDICTS = ("qualified", "falsified", "rejected", "inconclusive", "not_assessed")
 VERIFICATION_TIERS = ("numerical_falsification", "statistical_certificate", "analytical_certificate", "run_record")
@@ -83,6 +104,15 @@ VERIFICATION_STATUSES = ("ok", "falsified", "rejected", "inconclusive", "not_run
 """Check statuses: the E15C-07 pairings (``ok``/``not_run``/``undefined``) plus the three verdict
 statuses a check can earn and ``recorded`` for an analytical certificate this verifier stores but
 cannot test."""
+
+CERTIFICATE_TIERS = ("ANALYTICAL_DUAL", "STATISTICAL_BOUND", "EMPIRICAL_CHECK", "FALSIFIED", "UNVERIFIED")
+"""Artifact-level tiers, strongest first: a dual/KKT certificate this verifier did not and cannot
+confirm; a pass standing on finite-sample bounds; a pass standing only on executed falsification
+searches and run records; a refuted design; no standing at all."""
+
+CONTRACT_STATUSES = ("satisfied", "incomplete", "refuted", "not_assessed")
+"""``satisfied`` exactly on ``qualified``; ``refuted`` on ``falsified``/``rejected``;
+``incomplete`` when ``inconclusive``; ``not_assessed`` when nothing gradeable ran."""
 
 DEFAULT_SAMPLES = 512
 DEFAULT_BOOTSTRAP_REPLICATES = 2000
@@ -288,12 +318,15 @@ class StatisticalVerificationReport:
     findings: tuple[dict[str, str], ...]
     claims: dict[str, Any]
     wall_time_s: float
+    certificate_tier: str = "UNVERIFIED"
+    contract: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         """The strict-JSON artifact document: sorted-key ready, every ``null`` carries its status."""
         return _strict({
             "schemaVersion": VERIFICATION_SCHEMA_VERSION, "format": VERIFICATION_FORMAT,
-            "status": self.status, "problem_digest": self.problem_digest, "digest": self.digest,
+            "status": self.status, "certificate_tier": self.certificate_tier, "contract": self.contract,
+            "problem_digest": self.problem_digest, "digest": self.digest,
             "solver_id": self.solver_id, "x": dict(self.x), "options": self.options,
             "sampling": self.sampling, "checks": [dict(c) for c in self.checks],
             "certificates": self.certificates,
@@ -304,9 +337,11 @@ class StatisticalVerificationReport:
         """Validate, refuse any non-finite value, write canonical strict JSON; return the file digest."""
         document = self.to_dict()
         errors = schema_errors(document, VERIFICATION_SCHEMA)
-        if errors:
+        contract_errors = verification_contract_errors(document)
+        if errors or contract_errors:
             raise ValueError(f"artifact violates {VERIFICATION_SCHEMA}: "
-                             + "; ".join(f"{e.path}: {e.message}" for e in errors))
+                             + "; ".join([f"{e.path}: {e.message}" for e in errors]
+                                         + [f"{e['field']}: {e['message']}" for e in contract_errors]))
         data = canonical_json(document)
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -314,18 +349,90 @@ class StatisticalVerificationReport:
         return file_digest(data)
 
 
+def verification_contract_errors(document: Mapping[str, Any]) -> list[dict[str, str]]:
+    """The runtime face of the fail-closed contract, asserted on every written and read 1.1 artifact.
+
+    Schema validation says the document is well formed; these assertions say a pass is
+    *admissible*: ``qualified`` requires a certifying tier, a satisfied contract, no gaps and at
+    least one executed check; a refutation requires the ``FALSIFIED`` tier and the evidence it
+    rests on; anything else must state that it verifies nothing.
+    """
+    errors: list[dict[str, str]] = []
+    status = document.get("status")
+    if status not in VERIFICATION_VERDICTS:
+        return [{"field": "status", "message": f"unknown verdict {status!r}"}]
+    tier = document.get("certificate_tier")
+    if tier not in CERTIFICATE_TIERS:
+        errors.append({"field": "certificate_tier", "message": f"unknown certificate tier {tier!r}"})
+    contract = document.get("contract")
+    if not isinstance(contract, Mapping):
+        errors.append({"field": "contract", "message": "the contract block is missing"})
+        contract = {}
+    gaps = contract.get("gaps") or []
+    if status == "qualified":
+        if tier not in ("STATISTICAL_BOUND", "EMPIRICAL_CHECK"):
+            errors.append({"field": "certificate_tier",
+                           "message": f"a pass at tier {tier!r} is inadmissible: a qualified verdict needs "
+                                      "executed statistical or falsification evidence"})
+        if contract.get("status") != "satisfied":
+            errors.append({"field": "contract.status",
+                           "message": "a passing artifact must carry a satisfied contract"})
+        if gaps:
+            errors.append({"field": "contract.gaps",
+                           "message": "a passing artifact cannot carry a contract gap"})
+        checks = document.get("checks") or ()
+        if not any(c.get("status") == "ok" and c.get("tier") in ("statistical_certificate",
+                                                                 "numerical_falsification", "run_record")
+                   for c in checks):
+            errors.append({"field": "checks",
+                           "message": "a passing artifact states no executed check: a verdict with nothing "
+                                     "behind it is not a pass"})
+        refuted = [c.get("id") for c in checks if c.get("status") in ("falsified", "rejected", "inconclusive")]
+        if refuted:
+            errors.append({"field": "checks",
+                           "message": f"a passing artifact carries decisive checks {refuted}: a check that "
+                                      "refutes or cannot decide caps the verdict below qualified"})
+    elif status in ("falsified", "rejected"):
+        if tier != "FALSIFIED":
+            errors.append({"field": "certificate_tier",
+                           "message": f"a refuting verdict carries tier {tier!r}, not FALSIFIED"})
+        if contract.get("status") != "refuted":
+            errors.append({"field": "contract.status",
+                           "message": "a refuting artifact must carry a refuted contract"})
+        if status == "falsified" and not document.get("falsification_traces"):
+            errors.append({"field": "falsification_traces",
+                           "message": "a falsification without a trace is a guess"})
+    else:
+        if tier != "UNVERIFIED":
+            errors.append({"field": "certificate_tier",
+                           "message": f"tier {tier!r} asserts standing a {status} verdict does not have"})
+        if contract.get("status") not in CONTRACT_STATUSES or contract.get("status") == "satisfied":
+            errors.append({"field": "contract.status",
+                           "message": f"a {status} artifact must state an honest contract status"})
+    return errors
+
+
 def read_verification_artifact(path: str | Path) -> dict:
-    """Load a written artifact: a bare ``NaN``/``Infinity`` token or a schema violation raises ``ValueError``."""
+    """Load a written artifact: a bare ``NaN``/``Infinity`` token or a schema violation raises ``ValueError``.
+
+    Artifacts written under 1.0 are read against the 1.0 schema; the contract assertions run on
+    the current format, where a document that could not have been written is refused as if it had.
+    """
     text = Path(path).read_text(encoding="utf-8")
 
     def reject(token: str) -> Any:
         raise ValueError(f"strict JSON refuses the token {token!r}")
 
     document = json.loads(text, parse_constant=reject)
-    errors = schema_errors(document, VERIFICATION_SCHEMA)
-    if errors:
-        raise ValueError(f"artifact violates {VERIFICATION_SCHEMA}: "
-                         + "; ".join(f"{e.path}: {e.message}" for e in errors))
+    version = str(document.get("schemaVersion", VERIFICATION_SCHEMA_VERSION))
+    schema = VERIFICATION_SCHEMA if version == VERIFICATION_SCHEMA_VERSION \
+        else LEGACY_VERIFICATION_SCHEMAS.get(version, VERIFICATION_SCHEMA)
+    errors = schema_errors(document, schema)
+    contract_errors = verification_contract_errors(document) if schema == VERIFICATION_SCHEMA else []
+    if errors or contract_errors:
+        raise ValueError(f"artifact violates {schema}: "
+                         + "; ".join([f"{e.path}: {e.message}" for e in errors]
+                                     + [f"{e['field']}: {e['message']}" for e in contract_errors]))
     return document
 
 
@@ -407,11 +514,64 @@ def _variants(inner: OptimizationProblem, names: Sequence[str], rows: Any) -> tu
     return tuple(out)
 
 
+def _sanitized_claims(candidate: CandidateSolution) -> tuple[CandidateSolution, list[str]]:
+    """Strip non-finite or malformed claim values, naming everything dropped.
+
+    Claims are external input: a corrupted value must neither crash the audit nor silently
+    take part in a check. Each dropped value becomes a ``claims_corrupted`` contract gap, so
+    a ``NaN`` claim can only pull the verdict down, never lift it.
+    """
+    from dataclasses import replace
+
+    claims = candidate.claims if isinstance(candidate.claims, SolutionClaims) \
+        else SolutionClaims(**dict(candidate.claims or {}))
+    corrupted: list[str] = []
+
+    def one(value: Any, name: str) -> float | None:
+        if value is None:
+            return None
+        if _number(value):
+            return float(value)
+        corrupted.append(name)
+        return None
+
+    def table(values: Any, name: str) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for key, value in (values or {}).items():
+            if _number(value):
+                out[str(key)] = float(value)
+            else:
+                corrupted.append(f"{name}/{key}")
+        return out
+
+    scenarios: dict[str, dict[str, float]] = {}
+    for key, point in (claims.scenarios or {}).items():
+        if not isinstance(point, Mapping):
+            corrupted.append(f"scenarios/{key}")
+            scenarios[str(key)] = {}
+            continue
+        clean_point: dict[str, float] = {}
+        for axis, value in point.items():
+            if _number(value):
+                clean_point[str(axis)] = float(value)
+            else:
+                corrupted.append(f"scenarios/{key}/{axis}")
+        scenarios[str(key)] = clean_point
+    clean = replace(claims, expected_objective=one(claims.expected_objective, "expected_objective"),
+                    in_sample_objective=one(claims.in_sample_objective, "in_sample_objective"),
+                    cvar=one(claims.cvar, "cvar"),
+                    worst_case=table(claims.worst_case, "worst_case"),
+                    violation_probability=table(claims.violation_probability, "violation_probability"),
+                    scenarios=scenarios)
+    return replace(candidate, claims=clean), corrupted
+
+
 class _Audit:
     """One audit's mutable interior: the drawn scores and everything computed from them."""
 
     def __init__(self, wrapper: UncertainProblem, candidate: CandidateSolution, options: StatisticalOptions,
                  tools: Mapping[str, Callable[..., Any]] | None):
+        candidate, corrupted = _sanitized_claims(candidate)
         self.up, self.candidate, self.options, self.tools = wrapper, candidate, options, tools
         self.inner = wrapper.problem
         self.objective = self.inner.objectives[0]
@@ -424,6 +584,10 @@ class _Audit:
         self.certificates: dict[str, Any] = {}
         self.traces: list[FalsificationTrace] = []
         self.findings: list[dict[str, str]] = []
+        self.gaps: list[dict[str, str]] = []
+        self.corrupted_claims: list[str] = corrupted
+        self.needs_law = False
+        self.cube_drawn = False
         self.drawn: list[dict[str, float]] = []
         self.values: list[float] = []
         self.margin: dict[str, list[float]] = {c.name: [] for c in self.inner.constraints}
@@ -439,6 +603,13 @@ class _Audit:
 
     def finding(self, code: str, message: str) -> None:
         self.findings.append({"code": code, "message": message})
+
+    def gap(self, code: str, message: str, target: str | None = None) -> None:
+        """One reason this audit cannot certify: fail-closed, it only ever pulls a verdict down."""
+        entry = {"code": code, "message": message}
+        if target is not None:
+            entry["target"] = target
+        self.gaps.append(entry)
 
     def trace(self, source: str, draw: int | None, xi: Mapping[str, float], residuals: Mapping[str, float],
               violation: float, objective: float | None, note: str) -> None:
@@ -464,6 +635,16 @@ class _Audit:
                     column.append(math.inf)
                 self.trace("evaluation-failed", i, xi, {}, math.inf, None,
                            "the reference simulator raised for this scenario; counted as a violation")
+                continue
+            if not math.isfinite(value) or not all(math.isfinite(m) for m in residuals.values()):
+                self.failures += 1
+                self.violates.append(True)
+                for column in self.margin.values():
+                    column.append(math.inf)
+                self.trace("evaluation-failed", i, xi, {}, math.inf, None,
+                           "the reference simulator returned a non-finite reading for this scenario; a "
+                           "reading that is not a number is a scenario the design fails, not a gap in "
+                           "the evidence")
                 continue
             self.evaluations += 1
             self.values.append(value)
@@ -688,12 +869,13 @@ class _Adversary:
         objective_key = f"objective/{self.audit.objective.name}"
         try:
             ev = variant.evaluate(self.audit.candidate.x, self.audit.tools)
-        except (EvaluationError, KeyError, TypeError, ValueError):
+            readings = {objective_key: self.audit.sign * float(ev.objectives[self.audit.objective.name])}
+            for c in inner.constraints:
+                readings[f"constraint/{c.name}"] = c.violation(float(ev.residuals[c.name])) \
+                    / _scale(c, self.audit.tol)
+        except (EvaluationError, KeyError, TypeError, ValueError, ArithmeticError):
             return {objective_key: math.inf, **{f"constraint/{c.name}": math.inf for c in inner.constraints}}
-        readings = {objective_key: self.audit.sign * float(ev.objectives[self.audit.objective.name])}
-        for c in inner.constraints:
-            readings[f"constraint/{c.name}"] = c.violation(float(ev.residuals[c.name])) / _scale(c, self.audit.tol)
-        return readings
+        return {key: value if math.isfinite(value) else math.inf for key, value in readings.items()}
 
 
 class _AdversaryBudget(Exception):
@@ -725,9 +907,22 @@ def verify_solution(uncertain_problem: UncertainProblem | Mapping[str, Any], sol
     errors = validate_uncertain_problem(up)
     if errors:
         raise InvalidProblemError(errors)
-    candidate = solution if isinstance(solution, CandidateSolution) else candidate_from_result(solution, up)
+    try:
+        candidate = solution if isinstance(solution, CandidateSolution) else candidate_from_result(solution, up)
+    except Exception as exc:  # noqa: BLE001 - a candidate that cannot be read is not_assessed, never a pass
+        audit = _Audit(up, CandidateSolution(x={}), options, tools)
+        audit.finding("internal_failure", f"the candidate could not be read: {type(exc).__name__}: {exc}")
+        audit.gap("internal_failure", "the audit could not read the candidate; nothing was assessed")
+        return _finish(audit, "not_assessed", started, {})
     audit = _Audit(up, candidate, options, tools)
-    return _run_audit(audit, started)
+    try:
+        return _run_audit(audit, started)
+    except InvalidProblemError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - a broken audit reports itself, it never crashes to a pass
+        audit.finding("internal_failure", f"the audit itself failed: {type(exc).__name__}: {exc}")
+        audit.gap("internal_failure", f"the audit failed mid-flight: {type(exc).__name__}: {exc}")
+        return _finish(audit, "not_assessed", started, {})
 
 
 def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
@@ -748,17 +943,28 @@ def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
     operators = {"objective": _objective_operator(audit.up)}
     constraint_operators = {c.name: audit.up.operator_for("constraint", c.name) for c in inner.constraints}
     needs_law = _needs_sampling(audit.up, operators["objective"], constraint_operators)
+    audit.needs_law = needs_law
+    if audit.corrupted_claims:
+        audit.finding("claims_corrupted", f"claim values dropped as non-finite or malformed: "
+                                         f"{audit.corrupted_claims}")
+        audit.gap("claims_corrupted", "the candidate carried claim values that are not finite numbers; they "
+                                      "were dropped and the checks that would have tested them cannot run")
     law: _Law | None = None
     if needs_law:
         try:
             law = _Law(audit.up)
         except Exception as exc:  # noqa: BLE001 - an unsamplable law is honest evidence, not a crash
             audit.finding("sampling_unavailable", f"{type(exc).__name__}: {exc}")
+            audit.gap("sampling_skipped", f"the contract needs sampling but no cube could be drawn: "
+                                          f"{type(exc).__name__}: {exc}")
     if law is not None and law.dims:
         audit.sample_scores(law)
+        audit.cube_drawn = True
     elif needs_law:
         audit.finding("sampling_unavailable", "the uncertainty section names no samplable law; "
                                               "the sampled checks did not run")
+        audit.gap("sampling_skipped", "the contract needs sampling but the uncertainty section names no "
+                                      "samplable law; the sampled checks did not run")
     sampling = {"n_samples": audit.options.n_samples if (law is not None and law.dims) else 0,
                 "method": audit.options.method, "seed": audit.options.seed,
                 "cube_digest": getattr(audit, "cube_digest", None),
@@ -774,6 +980,7 @@ def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
     _claim_checks(audit, operators["objective"], sampling)
     _run_checks(audit, operators["objective"])
     _analytical_record(audit)
+    audit.gaps = _contract_gaps(audit, operators["objective"], constraint_operators)
     status = _decide(audit)
     return _finish(audit, status, started, sampling)
 
@@ -793,6 +1000,10 @@ def _nominal_checks(audit: _Audit) -> None:
             nominal_xi[p.name] = float(declared.value)
     try:
         ev = audit.inner.evaluate(audit.candidate.x, audit.tools)
+        nominal_value = audit.sign * float(ev.objectives[audit.objective.name])
+        residuals = {c.name: float(ev.residuals[c.name]) for c in audit.inner.constraints}
+        if not math.isfinite(nominal_value) or not all(math.isfinite(v) for v in residuals.values()):
+            raise EvaluationError("the reference simulator returned a non-finite reading")
     except (EvaluationError, KeyError, TypeError, ValueError) as exc:
         audit.failures += 1
         audit.trace("nominal", None, nominal_xi, {}, math.inf, None,
@@ -802,9 +1013,8 @@ def _nominal_checks(audit: _Audit) -> None:
         nominal_value = None
     else:
         audit.evaluations += 1
-        nominal_value = audit.sign * float(ev.objectives[audit.objective.name])
         for c in audit.inner.constraints:
-            margin = c.violation(float(ev.residuals[c.name])) / _scale(c, audit.tol)
+            margin = c.violation(residuals[c.name]) / _scale(c, audit.tol)
             audit.margin[c.name].append(margin)
     audit.drawn.append(nominal_xi)
     audit.nominal_only = True
@@ -915,9 +1125,19 @@ def _scored_checks(audit: _Audit, objective_operator: Any,
                                 interval=[lo, hi], n=len(finite))
             else:
                 status = "falsified"
+                bad = next(i for i, m in enumerate(column) if not math.isfinite(m) or m > 1.0)
+                audit.trace("sampled", bad, audit.xi_at(bad), {c.name: math.inf}, math.inf, None,
+                            "the simulator raised for at least one drawn scenario of this expectation "
+                            "constraint; an unscored scenario is a failure")
                 audit.add_check(f"expectation:{c.name}", "statistical_certificate", f"constraint/{c.name}",
                                 "falsified", detail="the simulator raised for at least one drawn scenario")
             audit.certificates[f"expectation:{c.name}"] = entry
+        elif operator is not None and operator.operator in ("cvar", "dro_expectation"):
+            audit.certificates.setdefault(f"violation:{c.name}", entry)
+            audit.gap("operator_not_gradeable", f"this verifier does not grade a {operator.operator!r} "
+                                                f"constraint contract; the violation certificate recorded "
+                                                f"for {c.name!r} is a measurement only",
+                      f"constraint/{c.name}")
         else:
             audit.certificates.setdefault(f"violation:{c.name}", entry)
 
@@ -926,10 +1146,16 @@ def _hard_checks(audit: _Audit, constraint_operators: Mapping[str, Any]) -> None
     """Any draw that breaks a hard (non-chance, non-worst-case, non-expectation) constraint is a falsification."""
     for c in audit.inner.constraints:
         operator = constraint_operators.get(c.name)
-        if operator is not None and operator.operator in ("chance", "worst_case", "expectation", "cvar"):
+        if operator is not None and operator.operator in ("chance", "worst_case", "expectation", "cvar",
+                                                          "dro_expectation"):
             continue
         column = audit.margin.get(c.name) or []
         if not column:
+            audit.add_check(f"hard:{c.name}", "numerical_falsification", f"constraint/{c.name}", "not_run",
+                            detail="no scenario produced a reading for this hard constraint; it was never "
+                                   "checked")
+            audit.gap("hard_unscored", f"hard constraint {c.name!r} was never scored; the contract cannot be "
+                                       "graded on it", f"constraint/{c.name}")
             continue
         bad = [i for i, m in enumerate(column) if not math.isfinite(m) or m > 1.0]
         if bad:
@@ -972,6 +1198,8 @@ def _worst_case_checks(audit: _Audit, objective_operator: Any, constraint_operat
         if ir_set is None:
             audit.add_check(f"worst_case:{key}", "numerical_falsification", key, "not_run",
                             detail="no uncertainty set is declared to search")
+            audit.gap("operator_not_graded", f"the worst-case contract on {key} was not checked: no "
+                                             "uncertainty set is declared to search", key)
             continue
         try:
             adversary = _Adversary(audit, ir_set)
@@ -979,10 +1207,16 @@ def _worst_case_checks(audit: _Audit, objective_operator: Any, constraint_operat
         except Exception as exc:  # noqa: BLE001 - an adversary that cannot run is an honest not_run
             audit.add_check(f"worst_case:{key}", "numerical_falsification", key, "not_run",
                             detail=f"the adversary could not run on this set: {type(exc).__name__}: {exc}")
+            audit.gap("operator_not_graded", f"the worst-case contract on {key} was not checked: the "
+                                             f"adversary could not run on the declared set "
+                                             f"({type(exc).__name__}: {exc})", key)
             continue
         if not math.isfinite(score) and xi is None:
             audit.add_check(f"worst_case:{key}", "numerical_falsification", key, "not_run",
                             detail="no starting point of the adversary was feasible or scoreable")
+            audit.gap("operator_not_graded", f"the worst-case contract on {key} was not checked: no starting "
+                                             "point of the adversary was feasible or scoreable inside the set",
+                      key)
             continue
         audit.evaluations += spent
         found = dict(zip(adversary.names, (float(v) for v in xi)))
@@ -1010,6 +1244,11 @@ def _worst_case_checks(audit: _Audit, objective_operator: Any, constraint_operat
             status, detail = _recorded_scenario(audit, adversary, key, claimed, slack)
         elif claimed is not None:
             detail = f"the search found nothing worse than the claimed worst case {claimed:.6g}"
+        elif constraint is None and math.isinf(score) and score > 0.0:
+            status = "falsified"
+            detail = ("the reference simulator produced no finite reading at a set-feasible scenario inside "
+                      "the searched set; a scenario the design cannot be scored under is a scenario it fails")
+            audit.trace("adversarial", None, found, {}, math.inf, None, detail)
         elif constraint is None:
             status = "not_run"
             detail = ("no worst-case value is claimed for this item, so there is nothing to pass; the adversary's "
@@ -1082,16 +1321,24 @@ def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str,
                         detail="in-sample optimism is expected; a large gap is recorded as a finding, not a "
                                "verdict")
     cvar_certificate = audit.certificates.get("cvar")
-    if claims.cvar is not None and cvar_certificate is not None and cvar_certificate["bootstrap_interval"]:
+    if claims.cvar is not None and cvar_certificate is not None and cvar_certificate.get("bootstrap_interval"):
         claim = float(claims.cvar)
         lo, hi = cvar_certificate["bootstrap_interval"]
         status = "ok" if lo <= claim <= hi else "rejected"
         audit.add_check("claim:cvar", "statistical_certificate", "objective", status, claim=claim,
                         interval=[lo, hi], detail=f"claimed CVaR {claim:.6g} versus bootstrap interval "
                                                  f"[{lo:.6g}, {hi:.6g}]")
+    elif claims.cvar is not None:
+        audit.add_check("claim:cvar", "statistical_certificate", "objective", "not_run",
+                        claim=float(claims.cvar),
+                        detail="no independent CVaR interval was computed, so the claim could not be tested")
     for name, claim in (claims.violation_probability or {}).items():
         certificate = audit.certificates.get(f"chance:{name}") or audit.certificates.get(f"violation:{name}")
-        if certificate is None or not _number(claim):
+        if certificate is None:
+            audit.add_check(f"claim:violation_probability:{name}", "statistical_certificate",
+                            f"constraint/{name}", "not_run",
+                            detail="no independent violation-probability interval exists for this "
+                                   "constraint; the claim could not be tested")
             continue
         lo, hi = certificate["violation_probability_interval"]
         status = "ok" if lo <= float(claim) <= hi else "rejected"
@@ -1153,16 +1400,85 @@ def _analytical_record(audit: _Audit) -> None:
                                                               "guard's deterministic certificates check one"}
 
 
+_UNGRADEABLE_OBJECTIVES = ("mean_variance", "dro_expectation")
+"""Objectives these statistics only measure: no check here bounds a mean-variance or DRO contract,
+so the audit says so with a gap instead of a pass — the guard's own certificates remain the
+authority for those contracts."""
+
+
+def _contract_gaps(audit: _Audit, objective_operator: Any,
+                   constraint_operators: Mapping[str, Any]) -> list[dict[str, str]]:
+    """The full contract gap list: every gap recorded while running, plus every missed check.
+
+    Runs once, after every check has had its chance to execute. A gap is only ever an
+    addition — the verdict can be pulled down by a gap but never pushed up by the absence
+    of one — and entries carry a machine-readable ``code`` and, where they bind one item,
+    a ``target``.
+    """
+    gaps = list(audit.gaps)
+    seen = {(g["code"], g.get("target")) for g in gaps}
+
+    def add(code: str, message: str, target: str | None = None) -> None:
+        if (code, target) in seen:
+            return
+        seen.add((code, target))
+        gap: dict[str, str] = {"code": code, "message": message}
+        if target is not None:
+            gap["target"] = target
+        gaps.append(gap)
+
+    operator = objective_operator.operator if objective_operator is not None else None
+    if operator in _UNGRADEABLE_OBJECTIVES:
+        add("operator_not_gradeable",
+            f"the objective is scored {operator!r}: this verifier records its sample statistics but does "
+            "not bound that contract, so no passing verdict can stand on it",
+            f"objective/{audit.objective.name}")
+    if audit.needs_law and not audit.cube_drawn:
+        add("sampling_skipped", "the contract needs sampling and no independent cube was drawn; the "
+                                "sampled checks did not run")
+    by_id = {c["id"]: c for c in audit.checks}
+    claims = audit.candidate.claims
+    for field_name, check_id in (("expected_objective", "claim:expected_objective"),
+                                 ("in_sample_objective", "claim:in_sample_objective"),
+                                 ("cvar", "claim:cvar")):
+        if getattr(claims, field_name) is not None \
+                and by_id.get(check_id, {}).get("status") == "not_run":
+            add("claim_untestable", f"the solution claims {field_name} but no independent certificate "
+                                    "could test the claim", check_id)
+    for name in claims.violation_probability:
+        if by_id.get(f"claim:violation_probability:{name}", {}).get("status") == "not_run":
+            add("claim_untestable", f"the solution claims a violation probability for constraint {name!r} "
+                                    "but no independent interval exists to test it",
+                f"claim:violation_probability:{name}")
+    items = {f"objective/{audit.objective.name}": objective_operator,
+             **{f"constraint/{c.name}": constraint_operators.get(c.name) for c in audit.inner.constraints}}
+    for key in claims.worst_case:
+        if key not in items or items[key] is not None:
+            continue  # an operator-driven check records its own operator_not_graded gap
+        if by_id.get(f"worst_case:{key}", {}).get("status") == "not_run":
+            add("claim_untestable", f"the claimed worst case for {key} could not be checked: no search ran",
+                f"worst_case:{key}")
+    return gaps
+
+
 def _decide(audit: _Audit) -> str:
+    """The fail-closed verdict: a pass needs decisive passing evidence and an empty contract gap list.
+
+    Refutation outranks everything; nothing decisive means ``not_assessed``, never acquittal;
+    an unclaimed statistic or an open contract gap caps the verdict at ``inconclusive``, so a
+    verdict is never stronger than the evidence or the contract behind it.
+    """
     statuses = [c["status"] for c in audit.checks if c["status"] not in ("not_run", "undefined", "recorded")]
-    if not statuses:
-        return "not_assessed"
     if "falsified" in statuses:
         return "falsified"
     if "rejected" in statuses:
         return "rejected"
+    if not statuses:
+        return "not_assessed"
     if audit.missing_claims:
         return "not_assessed"
+    if audit.gaps:
+        return "inconclusive"
     if "inconclusive" in statuses:
         return "inconclusive"
     return "qualified"
@@ -1178,9 +1494,23 @@ def _finish(audit: _Audit, status: str, started: float, sampling: Mapping[str, A
                                 "read", **dict(sampling)}
     sampling["simulator_evaluations"] = audit.evaluations
     sampling["evaluation_failures"] = audit.failures
+    if status in ("falsified", "rejected"):
+        tier = "FALSIFIED"
+    elif status == "qualified":
+        tier = "STATISTICAL_BOUND" if any(c["status"] == "ok" and c["tier"] == "statistical_certificate"
+                                          for c in audit.checks) else "EMPIRICAL_CHECK"
+    else:
+        tier = "UNVERIFIED"
+    contract = {"status": {"qualified": "satisfied", "falsified": "refuted", "rejected": "refuted",
+                           "not_assessed": "not_assessed"}.get(status, "incomplete"),
+                "pass_admissible": status == "qualified", "gaps": [dict(g) for g in audit.gaps]}
+    try:
+        x = dict(audit.candidate.x)
+    except Exception:  # noqa: BLE001 - a report must always be writable, never a reason to lose the verdict
+        x = {}
     return StatisticalVerificationReport(
         status=status, problem_digest=audit.up.problem_digest(), digest=audit.up.digest(),
-        solver_id=audit.candidate.solver_id, x=dict(audit.candidate.x),
+        solver_id=audit.candidate.solver_id, x=x,
         options=_strict({"n_samples": audit.options.n_samples, "method": audit.options.method,
                          "seed": audit.options.seed, "confidence": audit.options.confidence,
                          "bootstrap_replicates": audit.options.bootstrap_replicates,
@@ -1198,4 +1528,4 @@ def _finish(audit: _Audit, status: str, started: float, sampling: Mapping[str, A
                         "analytical": dict(claims.analytical),
                         "status": "ok" if any(getattr(claims, f.name) not in (None, {}, ())
                                               for f in _CLAIM_FIELDS) else "not_run"}),
-        wall_time_s=time.perf_counter() - started)
+        wall_time_s=time.perf_counter() - started, certificate_tier=tier, contract=contract)
