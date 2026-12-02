@@ -165,6 +165,29 @@ def test_a_run_goes_stale_when_the_problem_changes_after_it(wrapped, tmp_path):
     assert project.run_state(run) == P.CURRENT and P.mark_stale(project, HEX).run_state(run) == P.STALE
 
 
+def test_a_loaded_project_is_what_the_sequence_reads(wrapped, tmp_path):
+    """``Project.has`` closes the ``sequence.ProjectLike`` protocol: a wrapped run reads done stage by stage, and
+    editing problem.json afterwards turns every stage after compile stale."""
+    from orbitopt.viz.workbench import sequence as sq
+
+    folder = tmp_path / "copy"
+    shutil.copytree(wrapped["experiment"], folder)
+    project = P.load(folder)
+    assert [r for r in sq.RESOURCES if project.has(r)] == ["statement", "problem", "solver", "limits", "connection"]
+    robust = P.load(wrapped["robust"])
+    assert robust.has("uncertainty") and not robust.has("statement")
+    assert not P.Project("empty").has("problem")
+    with pytest.raises(ValueError, match="unknown resource"):
+        project.has("surrogate")
+    states = sq.derive_states(project.sequence, sq.facts_from_project(project))
+    assert {v.state for v in states.values()} == {sq.State.DONE}
+    problem = json.loads((folder / "problem.json").read_text())
+    problem["variables"][0]["upper"] = 5.0
+    (folder / "problem.json").write_text(json.dumps(problem))
+    states = sq.derive_states(project.sequence, sq.facts_from_project(P.load(folder)))
+    assert [states[s.kind].state for s in project.sequence] == [sq.State.DONE] + [sq.State.STALE] * 3
+
+
 def test_a_missing_digest_reads_unverified_never_current_or_equal(tmp_path):
     run = P.RunRecord("runs/x", P.EXPERIMENT_FORMAT, None, None, None)
     project = P.Project("p", problem=P.ProblemRef(digest=None), runs=(run,))

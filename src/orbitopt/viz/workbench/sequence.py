@@ -627,7 +627,8 @@ class SequenceRunner:
 
     def facts(self) -> Facts:
         records = dict(self.records)
-        if "confirm" in records and self.session.confirmed is None:   # the session unfroze the problem
+        # the session unfroze the problem (Edit, New); a replay also drops it, but shows it read-only
+        if "confirm" in records and self.session.confirmed is None and self.session.phase is not Phase.REPLAY:
             records["confirm"] = replace(records["confirm"], inputs={PROBLEM: ""})
         return Facts(self.resources(), records, None if self.job is None else self.job.kind)
 

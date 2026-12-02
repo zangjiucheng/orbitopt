@@ -134,6 +134,16 @@ class Project:
         """The digest of the problem the project holds now; ``None`` while it holds no valid problem."""
         return self.problem.digest
 
+    def has(self, resource: str) -> bool:
+        """Whether the project holds ``resource`` (a ``sequence.RESOURCES`` name), as ``sequence.ProjectLike`` reads
+        it: the statement and the uncertainty when declared, the problem when its file read as a valid problem
+        (``load`` derives the digest from the bytes), and the solver, limits and connection always."""
+        held = {"statement": self.statement is not None, "problem": self.problem.digest is not None,
+                "uncertainty": self.uncertainty is not None, "solver": True, "limits": True, "connection": True}
+        if resource not in held:
+            raise ValueError(f"unknown resource {resource!r}")
+        return held[resource]
+
     def run_state(self, run: RunRecord) -> str:
         """``current`` when ``run`` solved the project's problem, ``stale`` when the problem changed since,
         ``unverified`` when the run names no problem digest."""
