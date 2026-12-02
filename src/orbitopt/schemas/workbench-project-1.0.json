@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/workbench-project-1.0.json",
+  "title": "orbitopt optimization project",
+  "description": "project.json of an Optimize workbench project folder (format orbitopt.project/1): references to the files of the folder and the settings of its sequence, never results and never a credential. Every path is relative to the project folder; orbitopt.viz.workbench.project also refuses absolute paths, '..' and paths that resolve outside the folder. problem.digest and runs[].problem_digest are IR problem digests (OptimizationProblem.digest); runs[].manifest_digest pins a run folder's bytes. A null digest reads as unverified, never as equal.",
+  "type": "object",
+  "required": ["format", "name", "problem", "statement", "uncertainty", "connection", "solver", "limits", "sequence",
+               "runs"],
+  "additionalProperties": false,
+  "$defs": {
+    "path": {"type": "string", "minLength": 1, "maxLength": 512},
+    "problem_digest": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "manifest_digest": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+    "count": {"type": ["integer", "null"], "minimum": 1}
+  },
+  "properties": {
+    "format": {"const": "orbitopt.project/1"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 200},
+    "problem": {
+      "type": "object",
+      "required": ["path", "digest"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"$ref": "#/$defs/path"},
+        "digest": {"$ref": "#/$defs/problem_digest", "description": "Digest of the problem file when last saved; null while the folder holds no valid problem."}
+      }
+    },
+    "statement": {
+      "type": ["object", "null"],
+      "required": ["path", "cassette"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"$ref": "#/$defs/path"},
+        "cassette": {"anyOf": [{"$ref": "#/$defs/path"}, {"type": "null"}]}
+      }
+    },
+    "uncertainty": {
+      "type": ["object", "null"],
+      "required": ["path"],
+      "additionalProperties": false,
+      "properties": {"path": {"$ref": "#/$defs/path"}}
+    },
+    "connection": {
+      "description": "The provider kind and model last used. The key stays in LLM_API_KEY: no other field is allowed.",
+      "type": "object",
+      "required": ["kind", "model"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"type": "string", "minLength": 1, "maxLength": 64},
+        "model": {"type": ["string", "null"], "maxLength": 200}
+      }
+    },
+    "solver": {
+      "type": "object",
+      "required": ["mode", "planner", "allowed", "seed"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {"enum": ["agent", "direct", "robust-pair"]},
+        "planner": {"enum": ["rule", "llm", "adaptive", null]},
+        "allowed": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}, "uniqueItems": true,
+                    "description": "Solver ids the run may use; null allows every compatible solver."},
+        "seed": {"type": "integer", "minimum": 0}
+      }
+    },
+    "limits": {
+      "description": "Overrides of agent.runtime.Limits; null takes the runtime's default for the problem.",
+      "type": "object",
+      "required": ["max_iterations", "max_evaluations", "max_wall_s", "max_tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "max_iterations": {"$ref": "#/$defs/count"},
+        "max_evaluations": {"$ref": "#/$defs/count"},
+        "max_wall_s": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "max_tokens": {"$ref": "#/$defs/count"}
+      }
+    },
+    "sequence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "enabled"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {"enum": ["compile", "confirm", "solve.agent", "solve.direct", "solve.robust-pair", "verify.guard",
+                            "verify.statistical", "replay"]},
+          "enabled": {"type": "boolean"}
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["dir", "format", "manifest_digest", "problem_digest", "verdict"],
+        "additionalProperties": false,
+        "properties": {
+          "dir": {"$ref": "#/$defs/path"},
+          "format": {"enum": ["orbitopt.studio.experiment/1", "orbitopt.studio.robust/1"]},
+          "manifest_digest": {"$ref": "#/$defs/manifest_digest"},
+          "problem_digest": {"$ref": "#/$defs/problem_digest"},
+          "verdict": {"type": ["string", "null"], "maxLength": 64,
+                      "description": "The run's own verdict word: the trace outcome status of an experiment, the guard verdict of a robust pair."}
+        }
+      }
+    }
+  }
+}
