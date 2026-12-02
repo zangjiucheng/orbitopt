@@ -32,7 +32,8 @@ from orbitopt.agent.providers import (
 )
 from orbitopt.agent.runtime import (AdaptiveConfig, AdaptivePlanner, LLMPlanner, Proposal, ProviderErrorRecord,
                                     RecordKind, RuleBasedPlanner, RunStatus, StopReason, check_run, load_trace,
-                                    replay, save_run, solve)
+                                    replay, save_run, solve, trace_digest, upgrade_trace)
+from orbitopt.optimization.verification import canonical_json, file_digest
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "benchmarks"))
 
@@ -202,6 +203,32 @@ def test_the_fallback_is_a_full_provenance_record_in_the_strict_trace(rule_run, 
     assert Proposal.from_dict(trace["iterations"][0]["proposal"]).provider_error.kind is ProviderFailureKind.RATE_LIMIT
     assert load_trace(tmp_path) == trace
     assert replay(tmp_path).equal, "the fallback replays: the recorded rule plan answers again identically"
+
+
+def test_a_1_3_adaptive_trace_keeps_its_triggers_and_replays(tmp_path):
+    """A pre-Q-10 run that did consult the model still loads, upgrades without losing its triggers, and replays."""
+    reply = json.dumps({"action": "stop", "rationale": "the model's one answer"})
+    outcome, _ = adaptive_run(MockProvider([reply]))
+    save_run(outcome, tmp_path)
+    trace = json.loads((tmp_path / "trace.json").read_text())
+    trace["schemaVersion"] = "1.3"
+    for item in trace["iterations"]:
+        del item["proposal"]["provider_error"]
+    triggers = [item["proposal"]["trigger"] for item in trace["iterations"]]
+    assert any(triggers), "the run must hold a real consult for this to test anything"
+    trace["digest"] = trace_digest(trace)
+    (tmp_path / "trace.json").write_bytes(canonical_json(trace))
+    manifest = json.loads((tmp_path / "manifest.json").read_text())
+    manifest["files"]["trace.json"] = file_digest(canonical_json(trace))
+    manifest["trace_digest"] = trace["digest"]
+    (tmp_path / "manifest.json").write_bytes(canonical_json(manifest))
+
+    assert load_trace(tmp_path) == trace  # validated against agent-trace-1.3.json
+    upgraded = upgrade_trace(trace)
+    assert [it["proposal"]["trigger"] for it in upgraded["iterations"]] == triggers
+    assert all(it["proposal"]["provider_error"] is None for it in upgraded["iterations"])
+    report = replay(tmp_path, tools=tools())
+    assert report.equal, (report.integrity, report.differences)
 
 
 def test_the_failure_and_fallback_round_trip_through_the_proposal_dict(rule_run):
