@@ -656,8 +656,8 @@ class _DroFit:
                     inf = math.inf
                     return Point(x, {}, {}, (inf,), (inf,) * len(self.inner.constraints), False, inf, failed=True,
                                  vector=key, band=inf)
-                column, residuals = [float(ev.objectives[self.objective_name])], {item.name:
-                                                                                   [float(ev.residuals[item.name])]}
+                column = [float(ev.objectives[self.objective_name])] if item.is_objective else []
+                residuals = {item.name: [] if item.is_objective else [float(ev.residuals[item.name])]}
             array = np.array(column or residuals[item.name], dtype=float)
             reference = float(item.inner.pi @ array) if len(array) > 1 else float(array[0])
             worst = (item.inner.worst(array) if not item.deterministic

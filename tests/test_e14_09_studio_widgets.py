@@ -101,19 +101,22 @@ def test_a_cancelled_run_replays_equal_from_the_ui(workspace):
     assert ws.session.replay_result.equal and _badge(ws.replay_badge) == "EQUAL"
 
 
-def test_settings_open_from_the_connection_strip_not_a_tab(workspace):
-    """The page tabs are the work (Experiment, Science); the connection settings open in a dialog from the
-    Settings… button on the provider strip, which a running job disables."""
+def test_the_connection_strip_opens_preferences_on_the_connection(workspace):
+    """The page tabs are the work (Experiment, Science); the connection settings live in Preferences, which
+    the Settings… button on the provider strip opens on its Connection section. A running job disables both
+    the button and the connection page."""
     app, ws = workspace
     assert [ws.pages.tabText(i) for i in range(ws.pages.count())] == ["Experiment", "Science"]
-    assert ws.settings_button.isVisible() and not ws.settings_dialog.isVisible()
+    assert ws.settings_button.isVisible() and not ws.preferences.isVisible()
     assert ws.settings_button.parentWidget() is ws.banner.parentWidget()
     ws.settings_button.click()
     app.processEvents()
-    assert ws.settings_dialog.isVisible() and ws.settings_page.apply_button.isVisible()
-    ws.settings_dialog.close()
+    assert ws.preferences.isVisible() and ws.preferences.windowTitle() == "Preferences"
+    assert ws.preferences.sections.currentItem().text() == "Connection"
+    assert ws.settings_page.apply_button.isVisible()
+    ws.preferences.close()
     CAPTURE["running"](app, ws)
-    assert not ws.settings_button.isEnabled()
+    assert not ws.settings_button.isEnabled() and not ws.settings_page.isEnabled()
 
 
 @pytest.mark.parametrize("name, primary", [("idle", "Compile"), ("clarification", "Answer and compile"),

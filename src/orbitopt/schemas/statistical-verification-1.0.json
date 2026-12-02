@@ -12,7 +12,7 @@
     "schemaVersion": { "const": "1.0" },
     "format": { "const": "orbitopt-statistical-verification-1.0" },
     "status": { "enum": ["qualified", "falsified", "rejected", "inconclusive", "not_assessed"],
-                "description": "falsified = a trace refutes the solution; rejected = an independent bound contradicts a claim or the declared risk level; inconclusive = the sample cannot decide; qualified = every applicable check passed; not_assessed = nothing gradeable ran." },
+                "description": "falsified = a trace refutes the solution; rejected = an independent bound contradicts a claim or the declared risk level; inconclusive = the sample cannot decide; qualified = every applicable check passed; not_assessed = nothing gradeable ran, or a solver run's result claims nothing for the statistic its objective is scored by." },
     "problem_digest": { "$ref": "#/$defs/digest", "description": "Digest of the embedded deterministic problem: the reference simulator actually run." },
     "digest": { "$ref": "#/$defs/digest", "description": "Digest of the whole uncertain contract, uncertainty section included." },
     "solver_id": { "type": "string", "description": "Whoever produced the candidate, as recorded; never an input to any verdict." },
@@ -71,8 +71,8 @@
   "$defs": {
     "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "tier": {
-      "enum": ["numerical_falsification", "statistical_certificate", "analytical_certificate"],
-      "description": "The kind of evidence a check carries: a counterexample, a finite-sample bound, or a claimed analytical certificate this verifier records but can neither confirm nor refute."
+      "enum": ["numerical_falsification", "statistical_certificate", "analytical_certificate", "run_record"],
+      "description": "The kind of evidence a check carries: a counterexample, a finite-sample bound, a claimed analytical certificate this verifier records but can neither confirm nor refute, or what the producing run reported about itself (how it stopped, which claims it made)."
     },
     "checkStatus": {
       "enum": ["ok", "falsified", "rejected", "inconclusive", "not_run", "undefined", "recorded"],
@@ -94,8 +94,8 @@
       "type": "object",
       "required": ["source", "draw", "xi", "residuals", "violation", "objective", "note"],
       "properties": {
-        "source": { "enum": ["sampled", "nominal", "adversarial", "candidate", "evaluation-failed"],
-                    "description": "How the failing scenario was produced: a drawn sample, the nominal scenario, the adversarial search, the design's own domain, or a simulator failure." },
+        "source": { "enum": ["sampled", "nominal", "adversarial", "candidate", "evaluation-failed", "recorded"],
+                    "description": "How the failing scenario was produced: a drawn sample, the nominal scenario, the adversarial search, the design's own domain, a simulator failure, or the worst-case scenario the result itself recorded." },
         "draw": { "type": ["integer", "null"], "description": "The drawn row index; null for non-sample sources." },
         "xi": { "type": "object", "additionalProperties": { "type": "number" }, "description": "The uncertain-parameter values of the failing scenario, in declared units." },
         "residuals": { "type": "object", "additionalProperties": { "type": ["number", "null"] } },

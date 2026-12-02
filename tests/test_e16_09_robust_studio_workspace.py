@@ -59,7 +59,7 @@ def test_before_a_problem_the_page_shows_defaults_a_disabled_run_and_an_empty_st
     qapp.processEvents()
     # every knob holds its default rather than reading blank
     assert ws.criterion.currentText() == "Expectation" and ws.alpha.value() == 0.9
-    assert (ws.samples.value(), ws.budget.value(), ws.seed.value()) == (384, 20000, 0) and ws.name.text()
+    assert (ws.samples.value(), ws.budget.value(), ws.seed.value()) == (384, 200000, 0) and ws.name.text()
     # nothing to run, replay or export yet, and the page says why
     assert not ws.run_button.isEnabled() and "Load the example" in ws.run_button.toolTip()
     assert not ws.replay_button.isEnabled() and not ws.export_button.isEnabled()
@@ -74,7 +74,13 @@ def test_before_a_problem_the_page_shows_defaults_a_disabled_run_and_an_empty_st
     assert not ws.samples.isVisible() and not ws.seed.isVisible() and not ws.folder_label.isVisible()
     ws.advanced_button.click()
     assert ws.samples.isVisible() and ws.budget.isVisible() and ws.folder_label.isVisible()
-    assert not ws.alpha.isEnabled()                       # the level only reaches CVaR
+    assert not ws.alpha.isEnabled()                       # the level only reaches CVaR and chance
+    assert not ws.risk_aversion.isVisible()               # risk aversion only for mean-variance
+    for key, alpha, aversion in (("cvar", True, False), ("chance", True, False), ("mean-variance", False, True),
+                                 ("dro", False, False), ("expectation", False, False)):
+        ws.criterion.setCurrentIndex(ws.criterion.findData(key))
+        assert (ws.alpha.isEnabled(), ws.risk_aversion.isVisible()) == (alpha, aversion), key
+    assert "waiting" not in " ".join(ws.criterion.itemText(i) for i in range(ws.criterion.count()))
 
     ws.set_problem(LOSS_DOC)
     assert ws.run_button.isEnabled() and ws.parameters.rowCount() == 2

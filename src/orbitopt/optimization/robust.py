@@ -467,6 +467,8 @@ class CounterpartPlan:
     main_rows: Mapping[str, str]
     cut_items: tuple[tuple[str, str], ...] = ()
     linearized: frozenset = frozenset()
+    vertex_items: frozenset = frozenset()
+    """Cut items convex in ``xi`` over a set that is its own bounding box: their worst case sits on a corner."""
 
     def digest(self) -> str:
         """A canonical digest of the counterpart itself: its variables and rows, not the IR document."""
@@ -662,6 +664,7 @@ def _build(up: UncertainProblem, kernel_sets: Mapping[str, Any] | None, exact_on
     worst_items: list[tuple[str, str]] = []
     cut_items: list[tuple[str, str]] = []
     linearized: set[str] = set()
+    vertex_items: set[str] = set()
     main_rows: dict[str, str] = {}
     kernels: dict[str, Any] = {}
     unsupported: list[str] = []
@@ -706,6 +709,8 @@ def _build(up: UncertainProblem, kernel_sets: Mapping[str, Any] | None, exact_on
                     from None
                 linearized.add(key)
             cut_items.append((kind, item.name))
+            if not mirrored and _corners_exact(up, item, kind, ir_set, kernel):
+                vertex_items.add(key)
             styles[key] = "cutting-plane-linear" if key in linearized else "cutting-plane"
 
     emit("objective", objective, "obj")
@@ -718,7 +723,7 @@ def _build(up: UncertainProblem, kernel_sets: Mapping[str, Any] | None, exact_on
         variables.append(Variable(epigraph, "continuous", -MAX_LP_BOUND, MAX_LP_BOUND, unit=""))
     variables.extend(extra_vars)
     return CounterpartPlan(tuple(variables), tuple(rows), tuple(worst_items), epigraph, kernels, styles,
-                           main_rows, tuple(cut_items), frozenset(linearized))
+                           main_rows, tuple(cut_items), frozenset(linearized), frozenset(vertex_items))
 
 
 def _objective_affine(up: UncertainProblem, plan: CounterpartPlan) -> Affine:
@@ -967,6 +972,58 @@ def _probe_convex(up: UncertainProblem, item: Objective | Constraint, kind: str,
     return True
 
 
+def _corners(low: Sequence[float], high: Sequence[float]) -> list[list[float]]:
+    """Every corner of the box ``[low, high]``, when there are at most ``MAX_BOX_VERTICES`` of them."""
+    if 1 << len(low) > MAX_BOX_VERTICES:
+        return []
+    return [[float(high[i]) if bits >> i & 1 else float(low[i]) for i in range(len(low))]
+            for bits in range(1 << len(low))]
+
+
+def _corners_exact(up: UncertainProblem, item: Objective | Constraint, kind: str, ir_set: UncertaintySet,
+                   kernel, trials: int = 24, seed: int = 11) -> bool:
+    """Whether the oracle may take ``item``'s worst case from the corners of its set alone.
+
+    True when the set is its own bounding box (it holds every corner of it)
+    and the item probes convex in ``xi`` along random segments of that box at
+    designs drawn from the variable box: a convex function on a box peaks at a
+    corner. Like ``_probe_convex`` this is a probe, not a proof, so the
+    independent re-maximization in ``_verify`` still searches the whole set,
+    and a corner it beats voids the cutting-plane certificate.
+    """
+    try:
+        low, high = (list(map(float, b)) for b in _bounds_of(kernel))
+    except RobustUnsupportedError:
+        return False
+    corners = _corners(low, high)
+    if not corners or not all(math.isfinite(v) for v in low + high) \
+            or not all(kernel.contains(c, tol=1e-7) for c in corners):
+        return False
+    names = list(ir_set.names)
+    variables = up.problem.variables
+    x_low = [float(v.lower) if v.lower is not None else -10.0 for v in variables]
+    x_high = [float(v.upper) if v.upper is not None else 10.0 for v in variables]
+    probe = _Budget(None, None)
+    state = seed * 2654435761 % 2147483647 or 1
+
+    def draw(lo: Sequence[float], hi: Sequence[float]) -> list[float]:
+        nonlocal state
+        out = []
+        for a, b in zip(lo, hi):
+            state = state * 48271 % 2147483647
+            out.append(a + state / 2147483647 * (b - a))
+        return out
+
+    for _ in range(trials):
+        x = dict(zip((v.name for v in variables), draw(x_low, x_high)))
+        a, b = draw(low, high), draw(low, high)
+        va, vb, vm = (_item_value(up, item, kind, x, _xi_dict(names, p), False, probe)
+                      for p in (a, b, [(s + t) / 2.0 for s, t in zip(a, b)]))
+        if vm > 0.5 * (va + vb) + 1e-6 * (1.0 + max(abs(va), abs(vb))):
+            return False
+    return True
+
+
 def _item_grad(up: UncertainProblem, item: Objective | Constraint, kind: str, xi: Mapping[str, float],
                x: Mapping[str, float], flip: bool, budget: _Budget) -> dict[str, float]:
     """The gradient of ``item``'s signed value in ``x`` at ``(x, xi)``, by bounded central differences.
@@ -1008,17 +1065,19 @@ def _cut_affine(up: UncertainProblem, item: Objective | Constraint, kind: str, x
 
 
 def _worst_over(up: UncertainProblem, ir_set: UncertaintySet, kernel, item: Objective | Constraint, kind: str,
-                x: Mapping[str, float], flip: bool, seed: int, budget: _Budget
+                x: Mapping[str, float], flip: bool, seed: int, budget: _Budget, corners_only: bool = False
                 ) -> tuple[float, dict[str, float]]:
     """The oracle: ``max`` of the signed item over its set at ``x``, as ``(value, xi)``.
 
     A multi-affine item hits the kernel set's exact support — ``BudgetedSet``
     and ``PolyhedralSet`` carry it, so a budgeted, l-infinity, interval or
-    polyhedral oracle is exact at every iterate — and otherwise the item is
-    maximized by seeded differential evolution over the set's bounding box with
-    an out-of-set penalty, plus the centre and the box corners, accepting only
-    scenarios the set contains. The returned value is re-evaluated through
-    ``evaluate`` regardless of the path that found the scenario.
+    polyhedral oracle is exact at every iterate. An item of the plan's
+    ``vertex_items`` (``corners_only``) is convex in ``xi`` on a box set, so
+    the best corner is its maximum. Otherwise the item is maximized by seeded
+    differential evolution over the set's bounding box with an out-of-set
+    penalty, plus the centre and the box corners, accepting only scenarios the
+    set contains. The returned value is re-evaluated through ``evaluate``
+    regardless of the path that found the scenario.
     """
     names = list(ir_set.names)
     try:
@@ -1043,13 +1102,13 @@ def _worst_over(up: UncertainProblem, ir_set: UncertaintySet, kernel, item: Obje
             return PENALTY
         return -_item_value(up, item, kind, x, xi, flip, budget)
 
+    corners = [(scored(point), _xi_dict(names, point)) for point in _corners(low, high)
+               if kernel.contains(point, tol=1e-7)]
+    if corners_only and not flip:
+        best, xi = min(corners, key=lambda pair: pair[0])
+        return -best, xi
     centre = _xi_dict(names, getattr(kernel, "centre", [(a + b) / 2 for a, b in zip(low, high)]))
-    candidates = [(scored(list(centre.values())), centre)]
-    if len(names) <= 12:
-        for bits in range(1 << len(names)):
-            point = [high[i] if bits >> i & 1 else low[i] for i in range(len(names))]
-            if kernel.contains(point, tol=1e-7):
-                candidates.append((scored(point), _xi_dict(names, point)))
+    candidates = [(scored(list(centre.values())), centre)] + corners
     for attempt in range(MAX_ORACLE_RESTARTS):
         result = differential_evolution(scored, list(zip(low, high)), seed=int(seed) + 17 * attempt,
                                         maxiter=120, tol=1e-10, polish=True)
@@ -1389,7 +1448,7 @@ def _solve(up: UncertainProblem, plan: CounterpartPlan, budget: Budget | None, s
                 item = _item_by_key(up, kind, name)
                 ir_set = up.uncertainty.set_named(up.operator_for(kind, name).set)
                 value, xi = _worst_over(up, ir_set, plan.kernel_sets[ir_set.name], item, kind, x_orig,
-                                        False, seed + 13 * rounds, state)
+                                        False, seed + 13 * rounds, state, key in plan.vertex_items)
                 scenarios[key], cut_values[key] = xi, value
                 if kind == "objective":
                     continue
@@ -1456,7 +1515,8 @@ def _solve(up: UncertainProblem, plan: CounterpartPlan, budget: Budget | None, s
                 next(r for r in plan.rows if r.item == key)
             residuals[constraint.name] = row_obj.value(point) if row_obj is not None else 0.0
     if plan.epigraph:
-        objective_values = {objective.name: _signed(up, "objective", objective) * fun}
+        worst = cut_values.get(f"objective/{objective.name}", fun)
+        objective_values = {objective.name: _signed(up, "objective", objective) * worst}
     else:
         row = next(r for r in plan.rows if r.name == "rc_obj")
         objective_values = {objective.name: _signed(up, "objective", objective) * row.affine.value(point)}
@@ -1488,10 +1548,11 @@ def _solve(up: UncertainProblem, plan: CounterpartPlan, budget: Budget | None, s
                 f"counterpart value {objective_values[objective.name]:g} disagrees with the independent "
                 f"oracle worst case {oracle_obj:g}")
     if converged and plan.cut_items:
-        certified = True
         message = message or (f"cutting-plane converged: master gap {upper_bound - lower_bound:g}, "
                               f"worst violation {worst_violation:g} x tolerance")
     verified, notes = _verify(up, plan, x_orig, scenarios, max(cut_tol, tol), state)
+    if converged and plan.cut_items:
+        certified = verified
     if notes:
         message = (message + "; " if message else "") + "; ".join(notes)
     return RobustSolution(termination, message, x_orig, objective_values, residuals, scenarios, lower_bound,

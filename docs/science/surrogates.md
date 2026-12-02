@@ -191,10 +191,25 @@ reference comparison rendered verbatim from
 re-runs the selected study with its recorded parameters and seed and compares
 every reproduced number against the record — measured times excepted, because
 those are what a replay cannot repeat. The badge reads *reproduced record* or
-*record differs* and the digest line shows both hashes and how many fields
-differ, with every differing value in its tooltip, so "the display
-matches the experiment record" is something the tab demonstrates rather than
-asserts.
+*record differs* and the digest line shows both hashes and what lies between
+them, with every differing value in its tooltip, so "the display matches the
+experiment record" is something the tab demonstrates rather than asserts.
+
+Two digests can differ by build noise alone. A replayed number within 1e-8
+relative of the record's (`REPLAY_RTOL` in `orbitopt.viz.optimize.science`) is
+the record's own value computed on another numpy/BLAS build. Replaying the
+committed record on macOS arm64 (numpy 2.5.4) and in the locked CI env
+(linux-64, numpy 1.26.4, OpenBLAS) moved every deterministic number, meaning
+the simulator's evaluations and the three polynomial fits, by at most 6.3e-11.
+When that is all that differs, the badge still reads *reproduced record* and
+the line says the digests differ only by build noise. Anything beyond the
+tolerance is a real difference, grouped by model. On both of those builds the
+real differences sit in the two Gaussian processes. Their marginal-likelihood
+optimiser lands on a different optimum from the same data (for
+`e15.poisson-unit-square`'s RBF kernel, log marginal likelihood 80.8 in the
+record against 105.5 on the Mac), so their scores, coverages and reference
+values move by up to tens of percent. A coverage that moves is shown in whole
+points, such as 1 of 30.
 
 The plot keeps the record's two separations visible. Real evaluations are
 drawn in blue — filled dots for the training design, hollow for the held-out

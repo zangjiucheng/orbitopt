@@ -41,7 +41,7 @@ import numpy as np
 os.environ.setdefault("QT_API", "pyside6")
 
 from PySide6.QtCore import QSize, Qt, QThread, QTimer, QUrl
-from PySide6.QtGui import QDesktopServices, QKeySequence
+from PySide6.QtGui import QAction, QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -71,6 +71,7 @@ from orbitopt.viz.compute import BackendProbeWorker, ComputePool, SceneLoader
 from orbitopt.viz.source_watch import SourceWatch
 from orbitopt.viz.icon import app_icon, set_macos_dock_icon
 from orbitopt.viz.inspector import InspectorPanel
+from orbitopt.viz.preferences import PreferencesDialog, preferences_shortcuts
 from orbitopt.viz.pv_viewer import load_scene
 from orbitopt.viz.scene_renderer import SceneRenderer
 from orbitopt.viz.sidebar import MissionSidebar
@@ -547,6 +548,7 @@ class MissionControlWindow(QMainWindow):
         for rail in (self.left_rail, self.right_rail):
             for button in rail.findChildren(QPushButton):
                 button.hide()
+        self.preferences = PreferencesDialog(self)   # one for the app; Optimize adds its Connection section
         self._build_menu()
         from PySide6.QtGui import QKeySequence, QShortcut
 
@@ -828,6 +830,9 @@ class MissionControlWindow(QMainWindow):
         self.reload_action = file_menu.addAction("Reload mission with edited code")
         self.reload_action.setShortcut(QKeySequence("Ctrl+R"))  # Cmd+R on macOS
         self.reload_action.triggered.connect(self._reload_mission)
+        preferences_action = file_menu.addAction("Preferences…", self._open_preferences)
+        preferences_action.setMenuRole(QAction.PreferencesRole)   # macOS: the application menu
+        preferences_action.setShortcuts(preferences_shortcuts())   # Cmd+, on macOS, Ctrl+, elsewhere
         quit_action = file_menu.addAction("Quit")
         quit_action.setShortcut(QKeySequence.StandardKey.Quit)  # Cmd+Q / Ctrl+Q
         quit_action.triggered.connect(self.close)
@@ -934,6 +939,7 @@ class MissionControlWindow(QMainWindow):
         ("I", "Toggle inspector (body-info) panel"),
         ("F1", "Show this panel"),
         ("Ctrl+R / ⌘R", "Reload the mission with edited code (new compute worker)"),
+        ("Ctrl+, / ⌘,", "Preferences: model connection and solver planner"),
         ("Ctrl+Q / ⌘Q", "Quit"),
         ("Click", "Select a body"),
         ("Ctrl/⌘-click", "Measure distance to another body"),
@@ -1502,8 +1508,8 @@ class MissionControlWindow(QMainWindow):
                      (VEHICLES, "Vehicles", "vehicle catalog"), (COMPARE, "Compare", "two runs side by side"),
                      (OPTIMIZE, "Optimize", "natural-language optimization"),
                      (ROBUST, "Robust", "uncertainty-aware run pairs"))]
-        items.append(PaletteItem("Settings", "Optimize settings", "model provider, model ID, solver planner",
-                                 self._palette_optimize_settings))
+        items.append(PaletteItem("Settings", "Preferences", "model connection, model ID, solver planner",
+                                 self._open_preferences))
         sb = self.sidebar
         for i in range(sb.mission_list.count()):
             row = sb.mission_list.item(i)
@@ -1518,10 +1524,14 @@ class MissionControlWindow(QMainWindow):
     def _open_palette(self) -> None:
         self.palette.open_with(self._palette_items())
 
-    def _palette_optimize_settings(self) -> None:
-        self.workspace_bar.buttons[OPTIMIZE].click()
-        if self.optimize_workspace is not None and self.optimize_workspace.session is not None:
-            self.optimize_workspace.open_settings()
+    def _open_preferences(self) -> None:
+        """Preferences (Ctrl+, / Cmd+, and the palette). Its Connection section is the Optimize session's,
+        so the first open builds that workspace, which applies the saved connection as it starts."""
+        self._ensure_optimize_workspace()
+        if self.optimize_workspace.session is None:   # no agent extras: the Optimize page says what to install
+            self.workspace_bar.buttons[OPTIMIZE].click()
+            return
+        self.preferences.open_section()
 
     def _palette_mission(self, row: int) -> None:
         self.workspace_bar.buttons[MISSIONS].click()
@@ -1545,13 +1555,7 @@ class MissionControlWindow(QMainWindow):
 
     def _show_optimize(self) -> None:
         """The Optimize page: its own three columns, so the scene's list, inspector, charts and timeline hide."""
-        if self.optimize_workspace is None:
-            from PySide6.QtCore import QSettings
-
-            from orbitopt.viz.optimize.workspace import OptimizationWorkspace
-
-            self.optimize_workspace = OptimizationWorkspace(settings=QSettings("orbitopt", "Mission Control"))
-            self.optimize_host.layout().addWidget(self.optimize_workspace)
+        self._ensure_optimize_workspace()
         self._set_playing(False)
         self._compare_shown = True
         self._set_scene_chrome(False)
@@ -1563,6 +1567,17 @@ class MissionControlWindow(QMainWindow):
         self.scene_title_label.setText("Optimize")
         self.scene_subtitle_label.setText("Natural language in; a confirmed problem, a verified run and a replay out")
         self._sync_workspace()
+
+    def _ensure_optimize_workspace(self) -> None:
+        """Build the Optimize page once, on its first visit or the first Preferences."""
+        if self.optimize_workspace is None:
+            from PySide6.QtCore import QSettings
+
+            from orbitopt.viz.optimize.workspace import OptimizationWorkspace
+
+            self.optimize_workspace = OptimizationWorkspace(settings=QSettings("orbitopt", "Mission Control"),
+                                                            preferences=self.preferences)
+            self.optimize_host.layout().addWidget(self.optimize_workspace)
 
     def _leave_optimize(self) -> None:
         """Back from the Optimize page to the 3D view (the list returns with it, see _on_center_page)."""

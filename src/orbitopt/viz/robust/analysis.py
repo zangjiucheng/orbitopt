@@ -122,16 +122,23 @@ def sensitivity_rows(validation: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def verification_badges(view: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """The badge rows: what the sealed artifact claims and what the live guard just re-checked."""
+    """The badge rows: one verdict per side, then each side's four statuses under that side's name.
+
+    The deterministic statuses are the live guard's; the robust ones are
+    ``studio.verify_robust_artifact``'s grades. Each row names its side, so a
+    converged deterministic baseline never reads as the robust run's status.
+    """
     badges = []
     for side in ("deterministic", "robust"):
         run = view.get(side) or {}
         badges.append({"run": side, "verdict": run.get("verdict", "unassessed"),
                        "digest": (run.get("manifest_digest") or "")[:12],
                        "note": run.get("verdict_note", "")})
-    report = view.get("verification") or {}
-    for name, status in (report.get("statuses") or {}).items():
-        detail = status if isinstance(status, Mapping) else {"outcome": "passed" if status else "failed"}
-        badges.append({"run": f"guard: {name}", "verdict": detail.get("outcome", "not_assessed"),
-                       "digest": "", "note": detail.get("reason", "")})
+    sides = (("deterministic", (view.get("verification") or {}).get("statuses")),
+             ("robust", (view.get("robust") or {}).get("grades")))
+    for side, statuses in sides:
+        for name, status in (statuses or {}).items():
+            detail = status if isinstance(status, Mapping) else {"outcome": "passed" if status else "failed"}
+            badges.append({"run": f"{side}: {name}", "verdict": detail.get("outcome", "not_assessed"),
+                           "digest": "", "note": detail.get("reason", "")})
     return badges

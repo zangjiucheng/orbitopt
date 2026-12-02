@@ -186,6 +186,7 @@ def finish(app, ws) -> None:
         ws.session.cancel()
         release.set()
     pump(app, lambda: not ws.busy)
+    ws.preferences.close()   # a modal dialog left open would block input to every later window
     ws.close()
 
 
@@ -206,7 +207,7 @@ def main(argv=None) -> int:
             driver(app, ws)
             app.processEvents()
             path = args.out / f"optimization-studio-{name}.png"
-            (ws.settings_dialog if ws.settings_dialog.isVisible() else ws).grab().save(str(path))
+            (ws.preferences if ws.preferences.isVisible() else ws).grab().save(str(path))
             print(f"{name:20s} phase={ws.session.phase.value:20s} -> {path}")
             finish(app, ws)
     return 0

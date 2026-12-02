@@ -2,6 +2,7 @@
 the command palette (the match is Qt-free; the window flow runs offscreen)."""
 from __future__ import annotations
 
+import json
 import shutil
 import time
 from pathlib import Path
@@ -78,7 +79,9 @@ def test_palette_runs_the_chosen_action(qapp):
 def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_path, monkeypatch):
     pytest.importorskip("pyvista")
     pytest.importorskip("pyvistaqt")
-    from PySide6.QtCore import QSettings
+    import PySide6.QtCore
+    from PySide6.QtCore import QSettings, Qt
+    from PySide6.QtTest import QTest
 
     import orbitopt.flightlab.ui.nav as nav_mod
     from orbitopt.viz.app import MissionControlWindow
@@ -91,6 +94,14 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
     monkeypatch.chdir(tmp_path / "cwd")
     ini = str(tmp_path / "settings.ini")
     monkeypatch.setattr(nav_mod, "QSettings", lambda *a, **k: QSettings(ini, QSettings.IniFormat))
+
+    class _Ini(QSettings):   # the app's own QSettings("orbitopt", "Mission Control"), kept in tmp_path
+        def __init__(self, *_args, **_kwargs):
+            super().__init__(ini, QSettings.IniFormat)
+
+    monkeypatch.setattr(PySide6.QtCore, "QSettings", _Ini)
+    saved = {"source": "local", "model": "saved-model", "endpoint": "", "timeout": "", "planner": "llm"}
+    _Ini().setValue("optimize/connection", json.dumps(saved))
 
     def pump(cond, timeout=60.0):
         end = time.monotonic() + timeout
@@ -145,6 +156,8 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         qapp.processEvents()
         assert window.center_stack.currentWidget() is window.optimize_host and bar.workspace == "optimize"
         assert window.optimize_workspace is not None and window.left_stack.isHidden()
+        session = window.optimize_workspace.session   # the saved connection applies as the page is built
+        assert session.provider.model == "saved-model" and session.planner == "llm"
         assert window.breadcrumb_label.text().startswith("OPTIMIZE")
         bar.buttons["runs"].click()
         qapp.processEvents()
@@ -157,15 +170,31 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         qapp.processEvents()
         assert window.center_stack.currentWidget() is window.vehicle_page and not window.left_stack.isHidden()
 
-        # the Optimize settings are a palette destination: the page opens with its settings dialog up
+        # Preferences are the app's: Ctrl+, (Cmd+, on macOS) and the palette open them where you are, and the
+        # Optimize connection strip opens the same dialog on its Connection section
+        preferences = window.preferences
+        window.activateWindow()   # window shortcuts fire only in the active window, as a user's would be
+        qapp.processEvents()
+        QTest.keyClick(window, Qt.Key_Comma, Qt.ControlModifier)
+        qapp.processEvents()
+        assert preferences.isVisible() and window.center_stack.currentWidget() is window.vehicle_page
+        preferences.close()
         window._open_palette()
-        window.palette.query.setText("optimize settings")
+        window.palette.query.setText("preferences")
         assert window.palette.results.item(0).text().startswith("SETTINGS")
         window.palette._activate()
         qapp.processEvents()
-        assert window.center_stack.currentWidget() is window.optimize_host
-        assert window.optimize_workspace.settings_dialog.isVisible()
-        window.optimize_workspace.settings_dialog.close()
+        assert preferences.isVisible() and window.center_stack.currentWidget() is window.vehicle_page
+        preferences.close()
+        bar.buttons["optimize"].click()
+        qapp.processEvents()
+        workspace = window.optimize_workspace
+        workspace.settings_button.click()
+        qapp.processEvents()
+        assert workspace.preferences is preferences and preferences.isVisible()
+        assert preferences.sections.currentItem().text() == "Connection"
+        assert preferences.pages.currentWidget() is workspace.settings_page
+        preferences.close()
 
         bar.buttons["missions"].click()
         qapp.processEvents()
