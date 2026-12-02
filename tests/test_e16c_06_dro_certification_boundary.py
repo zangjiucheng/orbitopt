@@ -211,7 +211,13 @@ def test_an_honest_boundary_and_a_missing_one_are_not_refuted():
         solve_dro(wrapper(EMP5, moment_set(3.0, 0.5)), seed=1), wrapper(EMP5, moment_set(3.0, 0.5))), options=QUICK)
     check = next(c for c in honest.checks if c["id"] == "dro_scope:objective/cost")
     assert check["status"] == "ok"
-    assert honest.status == "qualified"
+    # The E16C-02 fail-closed contract caps the verdict below qualified: the verifier scores
+    # the empirical statistics of 'dro_expectation' but does not independently bound that
+    # contract, so the honest boundary is not refuted yet no pass can stand on it.
+    assert honest.status == "inconclusive"
+    doc = honest.to_dict()
+    assert doc["certificate_tier"] == "UNVERIFIED"
+    assert any(g["code"] == "operator_not_gradeable" for g in doc["contract"]["gaps"])
     silent = verify_solution(wrapper(EMP5, moment_set(3.0, 0.5)), CandidateSolution(
         x={"x": 3.0}, solver_id="someone.else", termination="converged",
         claims=SolutionClaims(dro={"objective/cost": 4.0})), options=QUICK)
