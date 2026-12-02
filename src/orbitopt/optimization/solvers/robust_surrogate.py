@@ -686,6 +686,15 @@ class _Run:
             return None
         return values, {name: float(np.mean(rs)) for name, rs in residuals.items()}, len(values)
 
+    def _satisfied(self, rows: Sequence[Mapping[str, float]]) -> bool:
+        """Whether the mean of each constraint's residual over ``rows`` is within its allowance."""
+        tol = self.inner.verification.constraint_tol
+        for c in self.inner.constraints:
+            mean = sum(row[c.name] for row in rows) / len(rows)
+            if not (abs(mean) if c.sense == "==" else mean) <= c.allowance(tol):
+                return False
+        return True
+
     # -------------------------------------------------------------------- reporting
 
     def epistemic(self, x: Mapping[str, float], nodes) -> float | None:
@@ -736,12 +745,16 @@ class _Run:
                             evaluations=self.counter.count, recovery_events=self.events)
         nodes = self.nodes()
         designs: dict[tuple[float, ...], dict] = {}
+        residuals_at: dict[tuple[float, ...], list[dict[str, float]]] = {}
         for point in self.points:
             key = tuple(round(point["x"][v.name], 9) for v in self.space.variables)
+            residuals_at.setdefault(key, []).append(point["residuals"])
             best_so_far = designs.get(key)
             if best_so_far is None or point["y"] < best_so_far["y"]:
                 designs[key] = point
-        keys = list(designs)
+        # The report is chosen among designs whose evaluations satisfy the averaged constraints; only when none
+        # does is every design a candidate, and validation then reports the run INFEASIBLE.
+        keys = [k for k in designs if self._satisfied(residuals_at[k])] or list(designs)
         x_si = np.array([[designs[k]["x"][v.name] * s for v, s in zip(self.space.variables, self.scales)]
                          for k in keys])
         estimate = self.estimate(x_si, nodes)
@@ -765,10 +778,7 @@ class _Run:
         aleatoric = float(np.std(values, ddof=1)) if len(values) > 1 else 0.0
         epistemic = self.epistemic(x, nodes)
 
-        tol = self.inner.verification.constraint_tol
-        feasible = all((abs(residuals[c.name]) <= c.allowance(tol)) if c.sense == "=="
-                       else (residuals[c.name] <= c.allowance(tol))
-                       for c in self.inner.constraints if c.name in residuals)
+        feasible = self._satisfied([residuals])
         primary = {"expectation": expected, "worst_case": worst, "cvar": cvar}[self.operator.operator]
         if primary is None:
             primary = expected if expected is not None else worst
