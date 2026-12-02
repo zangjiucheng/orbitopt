@@ -1,6 +1,6 @@
 {
- "code_digest": "sha256:ae5efc9f8f65eb785991ad3aaec146384b42c35a4948feaa726e829020ffc9ac",
- "content_digest": "sha256:de2e3c2a8ff4109242ff34ea703e21e26bec18c1fd6e02108883c8d0ad721418",
+ "code_digest": "sha256:84a68c8b1c591860c1a99b48871ca3fc619f97658936d0df146763d7389829ea",
+ "content_digest": "sha256:11ff389061ee81339a2c6780eea82243506c32b4f41c05df5317676869ca8703",
  "protocol": {
   "arm_A": {
    "constraints": "NonlinearConstraint over the catalogue callables (le: g <= 0, eq: h == 0)",
