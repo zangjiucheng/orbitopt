@@ -29,10 +29,18 @@ Three kinds of evidence are kept apart, because they mean different things:
   sampler can neither confirm nor refute one. Only the guard's deterministic
   certificates (``optimization.verification.certificates``) check such things.
 
+A candidate read from a solver result is also graded as a run (tier
+``run_record``): its worst-case claims are read from the scenarios the result
+records, a run that did not converge is ``rejected``, and a run that claims
+nothing for the statistic its objective is scored by is ``not_assessed``. A
+bare design, with no run behind it, is graded against the problem alone.
+
 Verdicts: ``falsified`` (a trace exists), else ``rejected`` (an independent
-bound contradicts a claim or the declared risk level), else ``inconclusive``
-(the sample cannot decide), else ``qualified``; ``not_assessed`` when nothing
-ran. Each check in the report carries the tier and the sample size behind it.
+bound contradicts a claim or the declared risk level, or the run did not
+converge), else ``not_assessed`` (a run's result claims nothing to test), else
+``inconclusive`` (the sample cannot decide), else ``qualified``;
+``not_assessed`` also when nothing ran. Each check in the report carries the
+tier and the sample size behind it.
 
 Artifacts follow the Experiment Artifact Standard (E15C-07): strict RFC 8259
 JSON — ``NaN``/``Infinity`` never leave the writer and are refused by the
@@ -70,7 +78,7 @@ VERIFICATION_SCHEMA = "statistical-verification-1.0.json"
 VERIFICATION_FORMAT = "orbitopt-statistical-verification-1.0"
 
 VERIFICATION_VERDICTS = ("qualified", "falsified", "rejected", "inconclusive", "not_assessed")
-VERIFICATION_TIERS = ("numerical_falsification", "statistical_certificate", "analytical_certificate")
+VERIFICATION_TIERS = ("numerical_falsification", "statistical_certificate", "analytical_certificate", "run_record")
 VERIFICATION_STATUSES = ("ok", "falsified", "rejected", "inconclusive", "not_run", "undefined", "recorded")
 """Check statuses: the E15C-07 pairings (``ok``/``not_run``/``undefined``) plus the three verdict
 statuses a check can earn and ``recorded`` for an analytical certificate this verifier stores but
@@ -143,61 +151,99 @@ class SolutionClaims:
     """What the solver asserted about its own answer, as far as it is recorded.
 
     Every field is optional: an absent claim is not checked and never
-    fabricated. ``worst_case`` is keyed ``"objective/<name>"`` or
-    ``"constraint/<name>"``, the same item keys the robust counterpart uses.
-    ``analytical`` carries whatever certificate the solver produced; it is
-    recorded in the artifact with tier ``analytical_certificate`` and is
-    never the basis of a verdict.
+    fabricated. Objective numbers are in minimisation sense. ``worst_case`` is
+    keyed ``"objective/<name>"`` (the claimed worst value) or
+    ``"constraint/<name>"`` (the claimed worst canonical residual, positive
+    when violated), the item keys the robust counterpart uses; ``scenarios``
+    holds, under the same keys, the ``xi`` at which each worst case is
+    claimed to occur. ``analytical`` carries whatever certificate the solver
+    produced; it is recorded in the artifact with tier
+    ``analytical_certificate`` and is never the basis of a verdict.
     """
 
     expected_objective: float | None = None
     in_sample_objective: float | None = None
     cvar: float | None = None
     worst_case: Mapping[str, float] = field(default_factory=dict)
+    scenarios: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
     violation_probability: Mapping[str, float] = field(default_factory=dict)
     analytical: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
 class CandidateSolution:
-    """The audited design and the claims its producer made about it."""
+    """The audited design, the claims its producer made about it, and how the producing run stopped.
+
+    ``termination`` is ``None`` for a bare design with no run behind it, which
+    is graded against the problem alone. A candidate read from a solver result
+    always carries one (``"unknown"`` when the result records none), and then
+    the run is graded too: it must have converged, and it must claim the
+    statistic its objective is scored by.
+    """
 
     x: Mapping[str, float]
     solver_id: str = "unknown"
     claims: SolutionClaims = field(default_factory=SolutionClaims)
+    termination: str | None = None
 
 
-def candidate_from_result(result: Any) -> CandidateSolution:
-    """A candidate read off a solver result by field name, never by solver class.
+def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> CandidateSolution:
+    """A candidate read off a solver result, object or ``to_dict`` form, by field name, never by solver class.
 
-    Recognises the shared result fields plus the optional statistical fields
-    a solver may expose (``expected_objective``, ``in_sample_objective``,
-    ``cvar``, ``worst_case``) and records ``optimality_certificate`` evidence
-    as an analytical claim. A result exposing none of these is still audited:
-    it simply arrives with no claims, and the verifier grades the design
-    against the problem alone.
+    Worst-case claims come from where a robust result keeps them: every
+    scenario an evidence item records under ``data["scenarios"]`` claims that
+    the item's reported value (``objective_values`` in declared sense,
+    ``constraint_residuals`` canonical) is its worst case over the set, at
+    that ``xi``; a ``worst_case_objective`` field claims the objective's worst
+    value with no scenario. A reported value with no recorded scenario is a
+    nominal reading, not a worst-case claim. The statistical fields
+    (``expected_objective``, ``in_sample_objective``, ``cvar``) are read as
+    stated, ``optimality_certificate`` evidence is kept as an analytical
+    claim, and ``termination`` is kept so the verifier can grade the run.
     """
 
-    def read(name: str, default: Any = None) -> Any:
-        if isinstance(result, Mapping):
-            return result.get(name, default)
-        return getattr(result, name, default)
+    def read(source: Any, name: str, default: Any = None) -> Any:
+        if isinstance(source, Mapping):
+            return source.get(name, default)
+        return getattr(source, name, default)
 
-    claims = SolutionClaims(expected_objective=_number_or_none(read("expected_objective")),
-                            in_sample_objective=_number_or_none(read("in_sample_objective")),
-                            cvar=_number_or_none(read("cvar")),
-                            worst_case=dict(read("worst_case") or {}))
-    evidence = tuple(read("evidence") or ())
+    inner = uncertain_problem.problem
+    objective = inner.objectives[0]
+    sign = -1.0 if objective.sense == "maximize" else 1.0
+    inequalities = {c.name for c in inner.constraints if c.sense != "=="}
+    objective_values = read(result, "objective_values") or {}
+    residuals = read(result, "constraint_residuals") or {}
+    worst_case: dict[str, float] = {}
+    scenarios: dict[str, dict[str, float]] = {}
     analytical: dict[str, Any] = {}
-    for item in evidence:
-        kind = item.get("kind") if isinstance(item, Mapping) else getattr(item, "kind", None)
-        data = item.get("data") if isinstance(item, Mapping) else getattr(item, "data", None)
-        if kind == "optimality_certificate" and isinstance(data, Mapping):
+    evidence = read(result, "evidence") or ()
+    for item in (evidence,) if isinstance(evidence, Mapping) or hasattr(evidence, "kind") else evidence:
+        data = read(item, "data")
+        if not isinstance(data, Mapping):
+            continue
+        if read(item, "kind") == "optimality_certificate":
             analytical["optimality_certificate"] = dict(data)
-    claims = SolutionClaims(claims.expected_objective, claims.in_sample_objective, claims.cvar,
-                            claims.worst_case, analytical=analytical)
-    return CandidateSolution(x=dict(read("x") or {}), solver_id=str(read("solver_id") or "unknown"),
-                             claims=claims)
+        for key, xi in (data.get("scenarios") or {}).items():
+            kind, _, name = str(key).partition("/")
+            if kind == "objective" and name == objective.name and _number(objective_values.get(name)):
+                worst_case[key] = sign * float(objective_values[name])
+            elif kind == "constraint" and name in inequalities and _number(residuals.get(name)):
+                worst_case[key] = float(residuals[name])
+            else:
+                continue
+            scenarios[key] = {str(axis): float(v) for axis, v in dict(xi).items()}
+    operator = uncertain_problem.operator_for("objective", objective.name)
+    worst_objective = _number_or_none(read(result, "worst_case_objective"))
+    if worst_objective is not None and operator is not None and operator.operator == "worst_case":
+        worst_case.setdefault(f"objective/{objective.name}", sign * worst_objective)
+    termination = read(result, "termination")
+    claims = SolutionClaims(expected_objective=_number_or_none(read(result, "expected_objective")),
+                            in_sample_objective=_number_or_none(read(result, "in_sample_objective")),
+                            cvar=_number_or_none(read(result, "cvar")), worst_case=worst_case,
+                            scenarios=scenarios, analytical=analytical)
+    return CandidateSolution(x=dict(read(result, "x") or {}), solver_id=str(read(result, "solver_id") or "unknown"),
+                             claims=claims,
+                             termination=str(getattr(termination, "value", termination) or "unknown"))
 
 
 _CLAIM_FIELDS = tuple(SolutionClaims.__dataclass_fields__.values())
@@ -384,6 +430,7 @@ class _Audit:
         self.violates: list[bool] = []
         self.feasible_draws = 0
         self.xi_names = list(wrapper.xi_names)
+        self.missing_claims: list[str] = []
 
     def add_check(self, check_id: str, tier: str, target: str, status: str, **numbers: Any) -> dict[str, Any]:
         check = {"id": check_id, "tier": tier, "target": target, "status": status, **_strict(numbers)}
@@ -422,8 +469,7 @@ class _Audit:
             self.values.append(value)
             violated = False
             for c in self.inner.constraints:
-                scale = max(c.allowance(self.tol), tolerance_scale(c.rhs) * 1e-12)
-                margin = c.violation(residuals[c.name]) / scale
+                margin = c.violation(residuals[c.name]) / _scale(c, self.tol)
                 self.margin[c.name].append(margin)
                 violated = violated or margin > 1.0
             self.violates.append(violated)
@@ -538,6 +584,11 @@ def _kernel_set_of(up: UncertainProblem, ir_set: UncertaintySet) -> tuple[Any, l
     raise UncertaintyError(f"uncertainty set {ir_set.name!r} (kind {ir_set.kind!r}) has no verifier adversary")
 
 
+def _scale(constraint: Any, tol: float) -> float:
+    """One allowance of ``constraint``: the unit every violation margin here is counted in."""
+    return max(constraint.allowance(tol), tolerance_scale(constraint.rhs) * 1e-12)
+
+
 def _unit_scale(unit: str) -> float:
     from .units import parse_unit
 
@@ -566,14 +617,17 @@ class _Adversary:
         self.limit = 4000
 
     def score(self, xi: Any) -> float:
-        """What the adversary maximises: constraint violation margin, or minimisation-sense value."""
+        """What the adversary maximises: the target's minimisation-sense value or violation margin."""
         return self.scores(xi)[self.target_key]
 
-    def search(self, maximize_value: bool) -> tuple[float, Any, int]:
-        """``(best score, best xi as float list, evaluations spent)`` maximising this target over the set."""
+    def search(self, target: str) -> tuple[float, Any, int]:
+        """``(best score, best xi as float list, evaluations spent)`` maximising ``target`` over the set.
+
+        ``target`` is an item key, ``objective/<name>`` or ``constraint/<name>``, as :meth:`scores` reads.
+        """
         import numpy as np
 
-        self.target_key = "value" if maximize_value else "margin"
+        self.target_key = target
         starts = [self.centre_np]
         starts += [self.kernel.worst_case(direction) for direction in self._directions()]
         starts += [np.asarray(row, dtype=float) for row in self.kernel.sample(self.audit.options.adversarial_samples,
@@ -617,29 +671,29 @@ class _Adversary:
         return [[float(v) if v != 0.0 else 1.0 for v in row] for row in signs]
 
     def scores(self, xi: Any) -> dict[str, float]:
-        """Both adversary readings at one scenario: the objective's minimisation value and the max margin."""
+        """Every item's reading at one scenario, by item key: the objective's minimisation value, each margin."""
+        if self.evaluations >= self.limit:
+            raise _AdversaryBudget()
+        self.evaluations += 1
+        return self.readings(xi)
+
+    def readings(self, xi: Any) -> dict[str, float]:
+        """:meth:`scores` outside the search budget: one evaluation at ``xi``, which the caller counts."""
         from dataclasses import replace
 
         inner = self.audit.inner
         values = dict(zip(self.names, (float(v) for v in xi)))
-        parameters = tuple(replace(p, value=values[p.name]) if p.name in values else p
-                           for p in inner.parameters)
-        variant = replace(inner, parameters=parameters)
-        if self.evaluations >= self.limit:
-            raise _AdversaryBudget()
+        variant = replace(inner, parameters=tuple(replace(p, value=values[p.name]) if p.name in values else p
+                                                  for p in inner.parameters))
+        objective_key = f"objective/{self.audit.objective.name}"
         try:
             ev = variant.evaluate(self.audit.candidate.x, self.audit.tools)
         except (EvaluationError, KeyError, TypeError, ValueError):
-            self.evaluations += 1
-            return {"value": math.inf, "margin": math.inf}
-        self.evaluations += 1
-        value = self.audit.sign * float(ev.objectives[self.audit.objective.name])
-        margin = -math.inf
+            return {objective_key: math.inf, **{f"constraint/{c.name}": math.inf for c in inner.constraints}}
+        readings = {objective_key: self.audit.sign * float(ev.objectives[self.audit.objective.name])}
         for c in inner.constraints:
-            residual = float(ev.residuals[c.name])
-            scale = max(c.allowance(self.audit.tol), tolerance_scale(c.rhs) * 1e-12)
-            margin = max(margin, abs(residual) / scale if c.sense == "==" else c.violation(residual) / scale)
-        return {"value": value, "margin": margin if margin > -math.inf else 0.0}
+            readings[f"constraint/{c.name}"] = c.violation(float(ev.residuals[c.name])) / _scale(c, self.audit.tol)
+        return readings
 
 
 class _AdversaryBudget(Exception):
@@ -671,7 +725,7 @@ def verify_solution(uncertain_problem: UncertainProblem | Mapping[str, Any], sol
     errors = validate_uncertain_problem(up)
     if errors:
         raise InvalidProblemError(errors)
-    candidate = solution if isinstance(solution, CandidateSolution) else candidate_from_result(solution)
+    candidate = solution if isinstance(solution, CandidateSolution) else candidate_from_result(solution, up)
     audit = _Audit(up, candidate, options, tools)
     return _run_audit(audit, started)
 
@@ -718,6 +772,7 @@ def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
     _hard_checks(audit, constraint_operators)
     _worst_case_checks(audit, operators["objective"], constraint_operators)
     _claim_checks(audit, operators["objective"], sampling)
+    _run_checks(audit, operators["objective"])
     _analytical_record(audit)
     status = _decide(audit)
     return _finish(audit, status, started, sampling)
@@ -749,8 +804,7 @@ def _nominal_checks(audit: _Audit) -> None:
         audit.evaluations += 1
         nominal_value = audit.sign * float(ev.objectives[audit.objective.name])
         for c in audit.inner.constraints:
-            scale = max(c.allowance(audit.tol), tolerance_scale(c.rhs) * 1e-12)
-            margin = c.violation(float(ev.residuals[c.name])) / scale
+            margin = c.violation(float(ev.residuals[c.name])) / _scale(c, audit.tol)
             audit.margin[c.name].append(margin)
     audit.drawn.append(nominal_xi)
     audit.nominal_only = True
@@ -893,69 +947,106 @@ def _hard_checks(audit: _Audit, constraint_operators: Mapping[str, Any]) -> None
 
 
 def _worst_case_checks(audit: _Audit, objective_operator: Any, constraint_operators: Mapping[str, Any]) -> None:
-    """Adversarial search over every declared set: a found violation, or a beaten claim, falsifies."""
-    targets: list[tuple[str, str, Any, bool]] = []
-    for c in audit.inner.constraints:
-        operator = constraint_operators.get(c.name)
-        if operator is not None and operator.operator == "worst_case":
-            targets.append(("constraint", c.name, operator, False))
-    if objective_operator is not None and objective_operator.operator == "worst_case":
-        targets.append(("objective", audit.objective.name, objective_operator, True))
-    for key, claim in (audit.candidate.claims.worst_case or {}).items():
+    """Adversarial search over every declared set, and every claimed worst case held to the design's own score.
+
+    A constraint the search drives past one allowance falsifies on its own. A
+    claimed worst case falsifies when the search beats it, or when the
+    scenario recorded for it lies outside the set or does not score the
+    claimed value. An objective with no claimed worst case has nothing to
+    pass: its check is ``not_run`` and the adversary's reading stays a
+    measurement in the certificate.
+    """
+    claims = audit.candidate.claims
+    items = {f"objective/{audit.objective.name}": objective_operator,
+             **{f"constraint/{c.name}": constraint_operators.get(c.name) for c in audit.inner.constraints}}
+    targets = [key for key, op in items.items() if op is not None and op.operator == "worst_case"]
+    targets += [key for key in claims.worst_case if key in items and key not in targets]
+    for key in sorted(set(claims.worst_case) - set(items)):
+        audit.finding("claim_unknown_item", f"the worst-case claim {key!r} names no item of the problem")
+    for key in targets:
         kind, _, name = key.partition("/")
-        if kind in ("objective", "constraint") and not any(t[0] == kind and t[1] == name for t in targets):
-            targets.append((kind, name, None, kind == "objective"))
-    for kind, name, operator, maximize_value in targets:
+        operator = items[key]
         ir_set = audit.up.uncertainty.set_named(operator.set) if operator is not None and operator.set else None
         if ir_set is None:
             ir_set = next(iter(audit.up.uncertainty.sets), None)
         if ir_set is None:
-            audit.add_check(f"worst_case:{kind}/{name}", "numerical_falsification", f"{kind}/{name}", "not_run",
+            audit.add_check(f"worst_case:{key}", "numerical_falsification", key, "not_run",
                             detail="no uncertainty set is declared to search")
             continue
         try:
             adversary = _Adversary(audit, ir_set)
-            score, xi, spent = adversary.search(maximize_value)
+            score, xi, spent = adversary.search(key)
         except Exception as exc:  # noqa: BLE001 - an adversary that cannot run is an honest not_run
-            audit.add_check(f"worst_case:{kind}/{name}", "numerical_falsification", f"{kind}/{name}", "not_run",
+            audit.add_check(f"worst_case:{key}", "numerical_falsification", key, "not_run",
                             detail=f"the adversary could not run on this set: {type(exc).__name__}: {exc}")
             continue
         if not math.isfinite(score) and xi is None:
-            audit.add_check(f"worst_case:{kind}/{name}", "numerical_falsification", f"{kind}/{name}", "not_run",
+            audit.add_check(f"worst_case:{key}", "numerical_falsification", key, "not_run",
                             detail="no starting point of the adversary was feasible or scoreable")
             continue
         audit.evaluations += spent
-        claim = (audit.candidate.claims.worst_case or {}).get(f"{kind}/{name}")
-        status, detail = "ok", "search found no worse scenario than the audit's own worst reading"
-        if kind == "constraint" and score > 1.0:
+        found = dict(zip(adversary.names, (float(v) for v in xi)))
+        claim = claims.worst_case.get(key)
+        constraint = next((c for c in audit.inner.constraints if c.name == name), None) if kind == "constraint" \
+            else None
+        # the claim on the adversary's scale: minimisation value, or violation margin in allowances
+        claimed = None if not _number(claim) else float(claim) if constraint is None \
+            else constraint.violation(float(claim)) / _scale(constraint, audit.tol)
+        slack = 1.0 if constraint is not None else (
+            audit.inner.verification.objective_rtol * max(1.0, abs(claimed)) if claimed is not None else 0.0)
+        status, detail = "ok", "the search found no set-feasible scenario past one allowance"
+        if constraint is not None and score > 1.0:
             status = "falsified"
             detail = ("the adversary found a set-feasible scenario violating the worst-case constraint by "
                       f"{score:.3g} allowance(s)")
-            audit.trace("adversarial", None, dict(zip(adversary.names, (float(v) for v in xi))),
-                        {name: score}, score, None, detail)
-        elif kind == "objective" and _number(claim) \
-                and score > float(claim) + audit.inner.verification.objective_rtol * max(1.0, abs(float(claim))):
+            audit.trace("adversarial", None, found, {name: score}, score, None, detail)
+        elif claimed is not None and score > claimed + slack:
             status = "falsified"
-            detail = f"the adversary reached minimisation value {score:.6g}, worse than the claimed worst case " \
-                     f"{float(claim):.6g}"
-            audit.trace("adversarial", None, dict(zip(adversary.names, (float(v) for v in xi))),
-                        {name: score}, None, float(claim), detail)
-        elif _number(claim) and kind == "constraint" and score > float(claim) + 1e-9:
-            status = "falsified"
-            detail = (f"the adversary reached violation margin {score:.3g}, worse than the claimed worst case "
-                      f"{float(claim):.3g}")
-            audit.trace("adversarial", None, dict(zip(adversary.names, (float(v) for v in xi))),
-                        {name: score}, score, None, detail)
-        audit.certificates[f"worst_case:{kind}/{name}"] = {
+            detail = (f"the adversary reached {score:.6g}, worse than the claimed worst case {claimed:.6g} "
+                      f"({'allowances' if constraint is not None else 'minimisation sense'})")
+            audit.trace("adversarial", None, found, {name: score}, score if constraint is not None else None,
+                        claimed if constraint is None else None, detail)
+        elif claimed is not None and key in claims.scenarios:
+            status, detail = _recorded_scenario(audit, adversary, key, claimed, slack)
+        elif claimed is not None:
+            detail = f"the search found nothing worse than the claimed worst case {claimed:.6g}"
+        elif constraint is None:
+            status = "not_run"
+            detail = ("no worst-case value is claimed for this item, so there is nothing to pass; the adversary's "
+                      "best reading is recorded as a measurement only")
+        audit.certificates[f"worst_case:{key}"] = {
             "status": "falsified" if status == "falsified" else "ok", "search": "pattern search over declared set",
             "set": ir_set.name, "set_kind": ir_set.kind, "adversary_score": score if math.isfinite(score) else None,
             "adversary_score_status": "ok" if math.isfinite(score) else "undefined",
-            "scenario": dict(zip(adversary.names, (float(v) for v in xi))) if xi is not None else None,
+            "scenario": found, "claim": claimed, "claim_status": "ok" if claimed is not None else "not_run",
             "evaluations": spent,
             "method": "search-based falsification: a violation found refutes; none found bounds only this search"}
-        audit.add_check(f"worst_case:{kind}/{name}", "numerical_falsification", f"{kind}/{name}", status,
+        audit.add_check(f"worst_case:{key}", "numerical_falsification", key, status,
                         set=ir_set.name, adversary_score=score if math.isfinite(score) else None,
                         evaluations=spent, detail=detail)
+
+
+def _recorded_scenario(audit: _Audit, adversary: _Adversary, key: str, claimed: float,
+                       slack: float) -> tuple[str, str]:
+    """``(status, detail)`` for the scenario a result recorded as its worst case: in the set, and scoring the claim."""
+    recorded = {k: float(v) for k, v in audit.candidate.claims.scenarios[key].items() if _number(v)}
+    point = [recorded.get(axis) for axis in adversary.names]
+    kind, _, name = key.partition("/")
+    objective = claimed if kind == "objective" else None
+    if any(v is None for v in point) or not adversary.kernel.contains(point, tol=1e-7):
+        detail = "the scenario recorded as the worst case lies outside the declared set"
+        audit.trace("recorded", None, recorded, {}, None, objective, detail)
+        return "falsified", detail
+    reading = adversary.readings(point)[key]
+    audit.evaluations += 1
+    if not math.isfinite(reading) or abs(reading - claimed) > slack:
+        detail = (f"the design scores {reading:.6g} at its recorded worst-case scenario, not the claimed "
+                  f"{claimed:.6g}")
+        audit.trace("recorded", None, recorded, {name: reading}, reading if kind == "constraint" else None,
+                    objective, detail)
+        return "falsified", detail
+    return "ok", (f"the search found nothing worse than the claimed worst case {claimed:.6g}, and the design "
+                  "scores it at the recorded scenario")
 
 
 def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str, Any]) -> None:
@@ -1010,6 +1101,45 @@ def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str,
                                f"[{lo:.4g}, {hi:.4g}]")
 
 
+_SCORED_BY = {"worst_case": "worst_case", "expectation": "expected_objective", "cvar": "cvar"}
+"""The claim a run must make for an objective scored by each operator: the number its answer stands on."""
+
+
+def _run_checks(audit: _Audit, objective_operator: Any) -> None:
+    """A candidate from a solver run: it must have converged, and it must claim what its objective is scored by.
+
+    A run that stopped on a budget, an iteration cap or a timeout describes
+    where it stopped, not an answer, so its termination check is ``rejected``
+    however true its numbers are. A run that claims nothing for the statistic
+    its objective is scored by leaves that statistic untested, which makes the
+    audit ``not_assessed`` unless something else refutes the design.
+    """
+    termination = audit.candidate.termination
+    if termination is None:
+        return
+    converged = termination == "converged"
+    audit.add_check("run:termination", "run_record", "design", "ok" if converged else "rejected",
+                    termination=termination,
+                    detail="the run reports convergence" if converged else
+                    f"the run stopped on {termination!r}, not convergence: its design is where it stopped, "
+                    "not an answer")
+    if not converged:
+        audit.finding("run_not_converged", f"the run terminated with {termination!r}")
+    operator = objective_operator.operator if objective_operator is not None else None
+    field_name = _SCORED_BY.get(operator)
+    if field_name is None:
+        return
+    claims = audit.candidate.claims
+    key = f"objective/{audit.objective.name}"
+    claimed = key in claims.worst_case if field_name == "worst_case" else getattr(claims, field_name) is not None
+    if not claimed:
+        audit.missing_claims.append(field_name)
+        audit.add_check(f"claim:{field_name}", "run_record", key, "not_run",
+                        detail=f"the objective is scored {operator!r} and the run claims no {field_name}; the "
+                               "independent numbers are measurements with nothing to verify")
+        audit.finding("claims_missing", f"the run's result carries no {field_name} claim for {key}")
+
+
 def _analytical_record(audit: _Audit) -> None:
     analytical = audit.candidate.claims.analytical or {}
     if not analytical:
@@ -1031,6 +1161,8 @@ def _decide(audit: _Audit) -> str:
         return "falsified"
     if "rejected" in statuses:
         return "rejected"
+    if audit.missing_claims:
+        return "not_assessed"
     if "inconclusive" in statuses:
         return "inconclusive"
     return "qualified"
@@ -1060,6 +1192,8 @@ def _finish(audit: _Audit, status: str, started: float, sampling: Mapping[str, A
         traces=tuple(audit.traces), findings=tuple(audit.findings),
         claims=_strict({"expected_objective": claims.expected_objective, "in_sample_objective":
                         claims.in_sample_objective, "cvar": claims.cvar, "worst_case": dict(claims.worst_case),
+                        "scenarios": {k: dict(v) for k, v in claims.scenarios.items()},
+                        "termination": audit.candidate.termination,
                         "violation_probability": dict(claims.violation_probability),
                         "analytical": dict(claims.analytical),
                         "status": "ok" if any(getattr(claims, f.name) not in (None, {}, ())

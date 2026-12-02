@@ -244,13 +244,14 @@ class TestArtifact:
         class Foreign:
             x = {"x": 3.0}
             solver_id = "someone-elses-grid-search"
+            termination = "converged"
             expected_objective = 4.0
 
             @property
             def evidence(self):
                 return [{"kind": "optimality_certificate", "data": {"gap": 0.0}}]
 
-        candidate_ = candidate_from_result(Foreign())
+        candidate_ = candidate_from_result(Foreign(), loss_wrapper())
         assert candidate_.solver_id == "someone-elses-grid-search"
         assert candidate_.claims.expected_objective == 4.0
         assert "optimality_certificate" in candidate_.claims.analytical
