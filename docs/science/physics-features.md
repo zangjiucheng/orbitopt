@@ -293,3 +293,55 @@ PYTHONPATH=src python benchmarks/bench_e15_04_physics_features.py \
 PYTHONPATH=src python benchmarks/bench_e15c_06_generalization.py \
     -o docs/benchmarks/e15c_06_generalization.json
 ```
+
+## End-to-end cost and out-of-distribution generalisation (E15C-11)
+
+Everything above so far ran on cases whose truth is cheap. The E15C-11 benchmark
+([report](../benchmarks/e15c_11_surrogate_cost_generalization.md),
+[JSON](../benchmarks/e15c_11_surrogate_cost_generalization.json)) moves to
+`e15c.panel-nonlinear` — patterned non-linear conduction on the unit square, where
+the truth exists only as a Newton-converged FVM solve on a three-mesh ladder and the
+leakage gate is the mechanical one: affine residual 0.0331 against the 0.02 floor,
+so the physics arm carries no closed form by construction. Three arms (a fixed
+DOE, single-fidelity GP-BO, multi-fidelity co-kriging BO) run on budgets billed in
+fine-rung milliseconds, and every cell reports its cost split.
+
+| arm @ 16/32 fine equivalents | median regret (K) | hit ≤ 0.05 K | sim s | fit s | decision s |
+|---|---|---|---|---|---|
+| fixed DOE @ 16 | +0.748 | 1/4 | 2.7 | 0.0 | 0.0 |
+| fixed DOE @ 32 | +0.504 | 2/4 | 5.6 | 0.0 | 0.0 |
+| single-fidelity BO @ 16 | +0.107 | 4/4 | 3.2 | 0.6 | 0.0 |
+| single-fidelity BO @ 32 | +0.059 | 4/4 | 6.3 | 1.7 | 0.1 |
+| multi-fidelity BO @ 16 | +0.171 | 4/4 | 3.2 | 10.2 | 0.4 |
+| multi-fidelity BO @ 32 | +0.141 | 4/4 | 4.8 | 18.3 | 0.8 |
+
+What the split says: counting high-fidelity evaluations would hide the dominant
+line. The multi-fidelity campaign spends three to six times as much wall time
+refitting the co-kriging chain as simulating, and its fit bill grows with the
+budget; the single-fidelity GP pays only about a quarter of its simulation cost in
+fitting, and wins the regret column at both budgets. The grouped paired tests
+(Holm over the six-comparison family) do not separate the arms at four seeds per
+cell. The regret baseline rebases to the best fine-rung observation anywhere in the
+run — both BO arms beat the 192-row LHS plus pattern search, which moves the
+optimum from 13.445 K to 13.273 K.
+
+Out of distribution the leakage gate pays for itself: across three extrapolation
+studies (three seeds, 64 training designs, 10 regimes, 48 scored designs each,
+21,600 constraint probes per arm) the physics arm cuts pooled violations from 397
+to 351 and improves regime RMSE by a grouped mean of −0.18 K, p 0.024 — the one
+significant test in the run. The gain is concentrated where the constraints bite
+(shift the stiffening bound: 28→6, 36→25, 14→6 violations); the one regime where
+the physics arm does worse is the low-A shift, where its constraint
+violations rise against the raw arm's — recorded, not smoothed over.
+
+Reproduce it (the sections split so a host with a CPU-time rlimit can still
+finish):
+
+```
+PYTHONPATH=src python benchmarks/bench_e15c_11_surrogate_cost_generalization.py \
+    -o benchmarks/results/e15c/e15c_11_surrogate_cost_generalization.json --part campaign
+PYTHONPATH=src python benchmarks/bench_e15c_11_surrogate_cost_generalization.py \
+    -o benchmarks/results/e15c/e15c_11_surrogate_cost_generalization.json --part generalization
+PYTHONPATH=src python benchmarks/bench_e15c_11_surrogate_cost_generalization.py \
+    -o benchmarks/results/e15c/e15c_11_surrogate_cost_generalization.json --part assemble
+```
