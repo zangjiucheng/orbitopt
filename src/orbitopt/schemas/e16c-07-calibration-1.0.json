@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/e16c-07-calibration-1.0.json",
+  "title": "orbitopt E16C-07 distribution-shift risk calibration campaign",
+  "description": "Machine-readable output of the E16C-07 distribution-shift and risk-calibration benchmark (task #511): a pre-registered suite of reference problems, one per E16 risk arm, each exposed to standardized distribution shifts (mean, variance, heavy tail, correlation). Each row is one design: solved under one regime's law with one risk-parameter value, then graded on an independent ground-truth cube under both regimes; predicted VaR, CVaR and violation probability are compared against out-of-sample truth with the protocol's tolerances recorded in the flags. The monotonicity array carries the conservatism sequence along each arm's risk parameter; every unmeasured statistic is null per the Experiment Artifact Standard.",
+  "type": "object",
+  "required": ["schemaVersion", "format", "created", "protocol", "environment", "rows", "monotonicity", "verdict"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "format": {"const": "orbitopt-e16c-07-calibration-1.0"},
+    "created": {"type": "string", "description": "UTC timestamp of this run, ISO 8601 to the second."},
+    "protocol": {"type": "object"},
+    "environment": {"type": "object"},
+    "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}},
+    "monotonicity": {"type": "array", "items": {"$ref": "#/$defs/monotone"}},
+    "verdict": {"type": "object", "required": ["rows", "miscalibrated_certificates", "calibration_failures", "epsilon_violations", "monotonicity_checks", "monotonicity_failures", "status"], "additionalProperties": false, "properties": {"rows": {"type": "integer", "minimum": 1}, "miscalibrated_certificates": {"type": "integer", "minimum": 0}, "calibration_failures": {"type": "integer", "minimum": 0}, "epsilon_violations": {"type": "integer", "minimum": 0}, "monotonicity_checks": {"type": "integer", "minimum": 0}, "monotonicity_failures": {"type": "integer", "minimum": 0}, "max_cvar_gap_rel": {"type": ["number", "null"]}, "status": {"enum": ["pass", "fail"]}}}
+  },
+  "$defs": {
+    "numberOrNull": {"type": ["number", "null"]},
+    "groundTruth": {
+      "type": "object",
+      "required": ["n", "evaluation_failures", "mean", "max", "var", "cvar", "cvar_se", "violation", "violations", "violation_max_margin"],
+      "additionalProperties": false,
+      "properties": {
+        "n": {"type": "integer", "minimum": 0},
+        "evaluation_failures": {"type": "integer", "minimum": 0},
+        "mean": {"$ref": "#/$defs/numberOrNull"},
+        "max": {"$ref": "#/$defs/numberOrNull"},
+        "var": {"$ref": "#/$defs/numberOrNull"},
+        "cvar": {"$ref": "#/$defs/numberOrNull"},
+        "cvar_se": {"$ref": "#/$defs/numberOrNull"},
+        "violation": {"$ref": "#/$defs/numberOrNull"},
+        "violation_max_margin": {"$ref": "#/$defs/numberOrNull"},
+        "violations": {"type": "object", "additionalProperties": {"type": "object", "required": ["rate", "k", "cp_lower", "cp_upper"], "additionalProperties": false, "properties": {"rate": {"$ref": "#/$defs/numberOrNull"}, "k": {"type": "integer", "minimum": 0}, "cp_lower": {"type": "number", "minimum": 0, "maximum": 1}, "cp_upper": {"type": "number", "minimum": 0, "maximum": 1}}}}
+      }
+    },
+    "row": {
+      "type": "object",
+      "required": ["cell", "domain", "arm", "solver_id", "shift", "train_regime", "param", "x", "termination", "solver_converged", "solve_s", "prediction", "ground_truth", "flags", "stress"],
+      "additionalProperties": false,
+      "properties": {
+        "cell": {"enum": ["newsvendor", "reserve", "portfolio", "allocation-dro"]},
+        "domain": {"type": "string"},
+        "arm": {"enum": ["cvar", "chance", "robust", "dro"]},
+        "solver_id": {"type": "string"},
+        "shift": {"enum": ["mean", "variance", "tail", "correlation"]},
+        "train_regime": {"enum": ["nominal", "shifted"]},
+        "param": {"type": "object", "required": ["name", "value"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "value": {"$ref": "#/$defs/numberOrNull"}}},
+        "x": {"type": "object", "additionalProperties": {"type": "number"}},
+        "termination": {"type": "string"},
+        "solver_converged": {"type": "boolean"},
+        "solve_s": {"type": "number", "minimum": 0},
+        "prediction": {"type": "object"},
+        "ground_truth": {"type": "object", "propertyNames": {"enum": ["nominal", "shifted"]}, "additionalProperties": {"$ref": "#/$defs/groundTruth"}},
+        "flags": {"type": "object"},
+        "stress": {"type": "object"}
+      }
+    },
+    "monotone": {
+      "type": "object",
+      "required": ["cell", "shift", "train_regime", "metric", "levels", "measured", "predicted", "design", "diffs", "tolerance", "max_violation", "monotone"],
+      "additionalProperties": false,
+      "properties": {
+        "cell": {"type": "string"},
+        "shift": {"enum": ["mean", "variance", "tail", "correlation"]},
+        "train_regime": {"enum": ["nominal", "shifted"]},
+        "metric": {"type": "string"},
+        "levels": {"type": "array", "items": {"type": "number"}, "minItems": 2},
+        "measured": {"type": "array", "items": {"$ref": "#/$defs/numberOrNull"}},
+        "predicted": {"type": "array", "items": {"$ref": "#/$defs/numberOrNull"}},
+        "design": {"type": "object"},
+        "diffs": {"type": "array", "items": {"type": "number"}},
+        "tolerance": {"type": "number", "minimum": 0},
+        "max_violation": {"type": "number", "minimum": 0},
+        "monotone": {"type": "boolean"}
+      }
+    }
+  }
+}
