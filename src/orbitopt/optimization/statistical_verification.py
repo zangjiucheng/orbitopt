@@ -858,6 +858,7 @@ def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
     _hard_checks(audit, constraint_operators)
     _worst_case_checks(audit, operators["objective"], constraint_operators)
     _dro_checks(audit, operators["objective"], constraint_operators)
+    _dro_scope_checks(audit, operators["objective"], constraint_operators)
     _claim_checks(audit, operators["objective"], sampling)
     _run_checks(audit, operators["objective"])
     _analytical_record(audit)
@@ -1333,6 +1334,11 @@ def _dro_checks(audit: _Audit, objective_operator: Any, constraint_operators: Ma
       from that law — its expectation gets a Bonferroni-tightened Student-t
       interval. A second-moment set also requires the shifted law's variance
       under the declared cap, which a one-sided chi-square upper bound certifies.
+      Where the set declares an interval support the verifier also scores the
+      **two-point law on its ends** exactly: a law with its mean on the box
+      boundary and all its mass on the two ends is a member the declared law
+      never draws and a reference grid never scores, and its expectation is the
+      chord an exact continuous certificate claims to have attained.
     * a **Wasserstein ball** admits translating its reference by any vector of
       ground cost at most the radius: the axis shifts at full radius, and the
       reference itself (cost 0), are evaluated exactly on the reference's atom
@@ -1368,8 +1374,16 @@ def _dro_checks(audit: _Audit, objective_operator: Any, constraint_operators: Ma
         sampled = set(audit.drawn[0]) if audit.drawn and not audit.nominal_only else set()
         axes = [n for n in am.names if n in sampled]
         laws, notes = [], []
-        if am.kind == "moment" and axes:
-            laws, notes = _dro_moment_laws(audit, am, axes, support, key)
+        if am.kind == "moment":
+            if axes:
+                moment_laws, moment_notes = _dro_moment_laws(audit, am, axes, support, key)
+                laws.extend(moment_laws)
+                notes.extend(moment_notes)
+            else:
+                notes.append("the moment set ranges over axes the uncertainty section declares no samplable law for")
+            chord_laws, chord_notes = _dro_chord_laws(audit, am, support, key)
+            laws.extend(chord_laws)
+            notes.extend(chord_notes)
         elif am.kind in ("wasserstein", "total-variation"):
             grid = _reference_grid(am)
             if grid is None:
@@ -1377,8 +1391,6 @@ def _dro_checks(audit: _Audit, objective_operator: Any, constraint_operators: Ma
             else:
                 laws, extra = _dro_ball_laws(audit, am, grid, key, support)
                 notes.extend(extra)
-        elif am.kind == "moment":
-            notes.append("the moment set ranges over axes the uncertainty section declares no samplable law for")
         else:
             notes.append(f"ambiguity kind {am.kind!r} on axes this verifier cannot turn into constructed laws")
         if not laws:
@@ -1420,10 +1432,75 @@ def _dro_checks(audit: _Audit, objective_operator: Any, constraint_operators: Ma
             "worst_law": law_name, "lower_bound": bound, "lower_bound_scenario": scenario,
             "claim": claimed, "claim_status": "ok" if claimed is not None else "not_run",
             "detail": "; ".join(notes) if notes else None,
-            "method": "explicit set-member laws (mean-shifted declared law; reference-atom transport laws); "
-                      "each expectation bounds the DRO value from below"}
+            "method": "explicit set-member laws (mean-shifted declared law; reference-atom transport laws; "
+                      "support-end chord laws); each expectation bounds the DRO value from below"}
         audit.add_check(f"dro:{key}", "numerical_falsification", key, status, ambiguity=am.name,
                         lower_bound=bound, detail=detail)
+
+
+def _dro_chord_laws(audit: _Audit, am: Any, support: Any, key: str) -> tuple[list[Any], list[str]]:
+    """Exact two-point member laws on the ends of the declared support of a first-moment set.
+
+    A law with mass ``(b-m)/(b-a)`` on one end of a confined axis and the rest on
+    the other has mean ``m``, so anywhere its two atoms lie inside the declared
+    support it is a member of the set; its expectation is the chord value an
+    exact continuous certificate claims to have attained. These are the members a
+    sample of the declared law never draws and a grid over reference atoms never
+    scores: a claimed DRO value below one is refuted exactly, with no sampling
+    error to excuse the gap.
+    """
+    if am.moments == "second":
+        return [], ["a second-moment set's chord needs its variance certified too; no chord law constructed"]
+    if support is None or support.kind != "interval" or support.lower is None or support.upper is None:
+        return [], ["the moment set declares no interval support, so its continuum has no ends to attack"]
+    base = {p.name: float(p.value) for p in audit.inner.parameters}
+    radius = float(am.mean_radius or 0.0)
+    laws, notes = [], []
+    for axis in am.names:
+        if axis not in base:
+            notes.append(f"axis {axis!r} is not a parameter of the problem; no chord law scored on it")
+            continue
+        others = []
+        for other in am.names:
+            if other == axis:
+                continue
+            centre = float(am.mean[am.names.index(other)])
+            if abs(base[other] - centre) > radius:
+                others.append(other)
+        if others:
+            notes.append(f"the nominal scenario is outside the mean box on {others}; a chord law on {axis!r} "
+                         "would not be a member of the set")
+            continue
+        if axis not in support.names:
+            notes.append(f"axis {axis!r} is left unconfined by the declared support")
+            continue
+        j = support.names.index(axis)
+        lo, hi = float(support.lower[j]), float(support.upper[j])
+        if not hi > lo:
+            continue
+        outside = [a for a in am.names if a != axis and a in support.names
+                   and not float(support.lower[support.names.index(a)]) - audit.tol <= base[a]
+                   <= float(support.upper[support.names.index(a)]) + audit.tol]
+        if outside:
+            notes.append(f"the nominal scenario lies outside the support on {outside}; chord laws refused")
+            continue
+        k = am.names.index(axis)
+        centre = float(am.mean[k])
+        scored = _shifted_scores(audit, [axis], [[lo], [hi]], [0.0], key)
+        if len(scored) < 2:
+            notes.append(f"the simulator raised at the support ends of axis {axis!r}")
+            continue
+        low, high = scored[0][0], scored[1][0]
+        for end in (centre - radius, centre + radius):
+            m = min(hi, max(lo, float(end)))
+            if not lo <= m <= hi:
+                notes.append(f"the mean box on axis {axis!r} lies beyond its support; the set is empty there")
+                continue
+            weight = (hi - m) / (hi - lo)
+            bound = weight * low + (1.0 - weight) * high
+            worst = scored[0][1] if low >= high else scored[1][1]
+            laws.append((f"support-chord law on axis {axis} at mean {m:.6g}", bound, dict(worst), 2))
+    return laws, notes
 
 
 def _dro_moment_laws(audit: _Audit, am: Any, axes: list[str], support: Any,
@@ -1554,6 +1631,99 @@ def _dro_ball_laws(audit: _Audit, am: Any, grid: tuple[Any, Any], key: str,
                 laws.append((f"axis {axis} transport ({sign:+.0f})", float(weights @ moved),
                              shifted[jbest][1], len(positions)))
     return laws, notes
+
+
+def _law_kind(uncertainty: Any, axis: str) -> str:
+    """The declared law's kind on an axis, or ``"none"`` where the axis carries no law at all."""
+    law = uncertainty.distribution_of(axis)
+    return "none" if law is None else str(law.kind)
+
+
+_DRO_CONTINUUM_EXACT_SCOPES = ("moment_bound_exact",)
+_DRO_EMPIRICAL_SCOPES = ("empirical_ambiguity_exact",)
+
+
+def _dro_scope_checks(audit: _Audit, objective_operator: Any, constraint_operators: Mapping[str, Any]) -> None:
+    """Every declared DRO certification boundary re-derived from the IR, never from the solver's word.
+
+    A ``scope`` is a claim about what a number is certified *over*, which makes
+    it exactly the kind of claim a solver is tempted to overreach. Each is
+    therefore graded against the model alone: exactness over the continuum is
+    only admissible for a first-moment set confined by a declared interval
+    support, and only when the certificate's own validity flags say the grid
+    carried that support and the attacked values were convex on it; an
+    ``empirical`` scope is only admissible where the set's own laws are
+    empirical. A scope claiming more than the model allows is ``falsified`` —
+    an overclaimed boundary is a false statement about the answer, not a
+    missing one. A result that declares no boundary at all is ``not_run``:
+    foreign solvers' results are audited, not rewritten.
+    """
+    certificate = (audit.candidate.claims.analytical or {}).get("optimality_certificate")
+    certificate = certificate if isinstance(certificate, Mapping) else {}
+    certified_boundary = bool(certificate.get("continuous_support_certified"))
+    entries = certificate.get("items")
+    entries = entries if isinstance(entries, Mapping) else {}
+    targets = {f"objective/{audit.objective.name}": objective_operator,
+               **{f"constraint/{c.name}": constraint_operators.get(c.name) for c in audit.inner.constraints}}
+    for key, operator in sorted(targets.items()):
+        if operator is None or operator.operator != "dro_expectation":
+            continue
+        name = key.partition("/")[2]
+        entry = entries.get(name)
+        entry = entry if isinstance(entry, Mapping) else {}
+        scope = entry.get("scope")
+        if not scope:
+            audit.add_check(f"dro_scope:{key}", "analytical_certificate", key, "not_run",
+                            detail="the run declared no certification boundary for this item: it claims nothing "
+                                   "about the continuum, so there is nothing here to refute")
+            continue
+        scope = str(scope)
+        am = next((a for a in audit.up.uncertainty.ambiguity_sets if a.name == operator.ambiguity), None)
+        support = audit.up.uncertainty.set_named(am.support) if am is not None and am.support else None
+        nested = entry.get("validity")
+        validity = nested if isinstance(nested, Mapping) else entry
+        problems = []
+        if certified_boundary and scope not in _DRO_CONTINUUM_EXACT_SCOPES:
+            problems.append(f"the run declares the answer certified over the continuum while {name!r} reports "
+                            f"{scope!r}, a scope that is not exact over the continuum")
+        if scope in _DRO_CONTINUUM_EXACT_SCOPES:
+            if am is None:
+                problems.append(f"the ambiguity set {operator.ambiguity!r} the item names is not declared")
+            else:
+                if am.kind != "moment" or am.moments == "second":
+                    problems.append(f"ambiguity set {am.name!r} is kind {am.kind!r} with moments "
+                                    f"{am.moments or 'first'!r}: only a first-moment set has a worst case the "
+                                    "verifier can recompute over the continuum")
+                if support is None or support.kind != "interval":
+                    problems.append(f"ambiguity set {am.name!r} declares no interval support to be exact over: an "
+                                    "unconfined continuum has no worst case a grid value could attain")
+                elif not all(axis in support.names for axis in am.names):
+                    problems.append(f"ambiguity set {am.name!r} has axes the declared support leaves unconfined")
+            for flag, objection in (("support_bounded", "reports an unbounded support"),
+                                    ("support_carried", "reports a support its own grid does not carry"),
+                                    ("convex_on_grid", "does not report convexity along the attacked axis")):
+                if validity.get(flag) is not True:
+                    problems.append(f"the certificate itself {objection} ({flag}={validity.get(flag)!r})")
+        elif scope in _DRO_EMPIRICAL_SCOPES and am is not None:
+            kinds = {axis: _law_kind(audit.up.uncertainty, axis) for axis in am.names}
+            parametric = {axis: kind for axis, kind in kinds.items() if kind != "empirical"}
+            if parametric:
+                problems.append("the uncertainty section declares "
+                                + ", ".join(f"{axis} law of kind {kind!r}" for axis, kind in sorted(parametric.items()))
+                                + ": a grid over the atoms of a continuous law discretises it, so the atoms are not "
+                                  "the support and a value on them is not exact over it")
+        if problems:
+            audit.certificates[f"dro_scope:{key}"] = {"status": "falsified", "scope": scope,
+                                                      "detail": "; ".join(problems)}
+            audit.add_check(f"dro_scope:{key}", "analytical_certificate", key, "falsified", scope=scope,
+                            detail="; ".join(problems))
+            audit.finding("dro_scope_overclaim", f"{key}: declared scope {scope!r} overclaims what the model "
+                                                 f"certifies — {problems[0]}")
+            continue
+        audit.certificates[f"dro_scope:{key}"] = {"status": "ok", "scope": scope}
+        audit.add_check(f"dro_scope:{key}", "analytical_certificate", key, "ok", scope=scope,
+                        detail=f"the declared scope {scope!r} is what this ambiguity set and this certificate's own "
+                               "validity allow")
 
 
 def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str, Any]) -> None:

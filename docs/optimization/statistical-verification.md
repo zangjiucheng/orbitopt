@@ -93,12 +93,24 @@ reader can re-derive all of it:
   `value_at_risk` is tested against a bootstrap interval of that quantile.
 * a `dro_expectation` item is attacked with laws the verifier constructs
   *inside* the declared ambiguity set — the mean box is probed at its
-  boundary with a Bonferroni-tightened t-interval, and a Wasserstein or
+  boundary with a Bonferroni-tightened t-interval, a Wasserstein or
   total-variation ball is evaluated exactly on its reference atom grid
-  (plus the closed-form TV move). A claim below every constructed
+  (plus the closed-form TV move), and a first-moment set confined to a
+  declared `interval` support is probed by the two-point law on the ends of
+  that support, scored exactly: that law is a member no sample of the
+  reference draws and no reference grid scores, so a grid-only claim dies on
+  it. A claim below every constructed
   expectation, or a constraint whose violation expectation exceeds one
   allowance under a constructed member law, is `falsified` with the
   scenario as trace. The claim is never checked at the nominal scenario.
+* a declared DRO certification boundary is audited on its own (`dro_scope:`
+  check): the tag a result claims per item is re-derived from the IR and from
+  the certificate's own validity flags, and a tag claiming more than the model
+  allows — exact over a continuum the set leaves unconfined, empirical over a
+  parametric law, or a certificate contradicting itself — is `falsified` with a
+  `dro_scope_overclaim` finding. A result declaring no boundary is `not_run`:
+  nothing claimed, nothing refuted, and foreign results are audited rather than
+  rewritten.
 
 Every objective and constraint operator declared in the uncertainty section
 gets a `coverage:` check naming the routine that audits it. An operator with

@@ -95,8 +95,8 @@ _CLASSIFY = ("Form", "ProblemClass", "ProblemStructure", "classify", "linear_coe
 _SOLVERS = ("CONVERGENCE_MEANINGS", "OptionSpec", "Solver", "SolverCapability", "SolverRegistry", "default_registry")
 _ROBUST = ("CounterpartPlan", "RobustCounterpartSolver", "RobustSolution", "RobustUnsupportedError",
            "SOLVER_ID", "build_robust_counterpart", "solve_robust")
-_DRO = ("DroItem", "DroSolver", "DROSolution", "DroUnsupportedError", "FDivBall", "RadiusCurve",
-        "concentration_radius", "cross_validate_radius", "solve_dro")
+_DRO = ("DroItem", "DroScope", "DroSolver", "DROSolution", "DroUnsupportedError", "DroValidity", "FDivBall",
+        "RadiusCurve", "concentration_radius", "cross_validate_radius", "solve_dro")
 _VERIFICATION = ("AlternateSolverCheck", "AnalyticalOptimum", "Finding", "FindingCode", "LowerBoundCertificate",
                  "ReferenceSolution", "StatusOutcome", "VerificationReport", "compare_formulations", "result_digest",
                  "seal_run", "verify_result", "verify_run")
