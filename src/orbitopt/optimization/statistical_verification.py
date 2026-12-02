@@ -21,9 +21,19 @@ Three kinds of evidence are kept apart, because they mean different things:
 * **Statistical certificates** — finite-sample bounds from the independent
   sample: a Clopper-Pearson interval on a violation probability, a Student-t
   and bootstrap interval on an expected objective, a bootstrap interval on a
-  CVaR or mean-variance plug-in, a Hoeffding interval when a value range is
-  declared. They certify at a stated confidence and sample size and can say
-  ``inconclusive``; they never certify a tail bound for free.
+  CVaR, the VaR of the same sample, a bootstrap interval on a mean-variance
+  plug-in, and, for a declared ambiguity set, exact or interval-backed
+  expectations under laws the verifier constructs *inside* the set — every
+  one a lower bound on the DRO value. They certify at a stated confidence and
+  sample size and can say ``inconclusive``; they never certify a tail bound
+  for free.
+
+Every risk operator the IR declares gets one of these routines — expectation,
+worst case, CVaR (with VaR), mean-variance, chance, DRO, and identity at the
+nominal scenario — and the report carries a ``coverage:`` check per item
+naming the routine. An operator this verifier does not implement fails the
+audit with an explicit ``operator_unverified`` finding: nothing is ever
+quietly graded by nominal substitution.
 * **Analytical certificates** — what the solver claims (a duality gap, a KKT
   system, a dual LP bound). This verifier records them and names them; a
   sampler can neither confirm nor refute one. Only the guard's deterministic
@@ -151,22 +161,27 @@ class SolutionClaims:
     """What the solver asserted about its own answer, as far as it is recorded.
 
     Every field is optional: an absent claim is not checked and never
-    fabricated. Objective numbers are in minimisation sense. ``worst_case`` is
+    fabricated. Objective numbers are in minimisation sense.     ``worst_case`` is
     keyed ``"objective/<name>"`` (the claimed worst value) or
     ``"constraint/<name>"`` (the claimed worst canonical residual, positive
     when violated), the item keys the robust counterpart uses; ``scenarios``
     holds, under the same keys, the ``xi`` at which each worst case is
-    claimed to occur. ``analytical`` carries whatever certificate the solver
-    produced; it is recorded in the artifact with tier
-    ``analytical_certificate`` and is never the basis of a verdict.
+    claimed to occur. ``dro`` carries, under the same item keys, the value a
+    DRO run claims for its ``dro_expectation`` item (objective values in
+    minimisation sense, constraint residuals canonical). ``analytical``
+    carries whatever certificate the solver produced; it is recorded in the
+    artifact with tier ``analytical_certificate`` and is never the basis of a
+    verdict.
     """
 
     expected_objective: float | None = None
     in_sample_objective: float | None = None
     cvar: float | None = None
+    value_at_risk: float | None = None
     worst_case: Mapping[str, float] = field(default_factory=dict)
     scenarios: Mapping[str, Mapping[str, float]] = field(default_factory=dict)
     violation_probability: Mapping[str, float] = field(default_factory=dict)
+    dro: Mapping[str, float] = field(default_factory=dict)
     analytical: Mapping[str, Any] = field(default_factory=dict)
 
 
@@ -196,10 +211,17 @@ def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> C
     ``constraint_residuals`` canonical) is its worst case over the set, at
     that ``xi``; a ``worst_case_objective`` field claims the objective's worst
     value with no scenario. A reported value with no recorded scenario is a
-    nominal reading, not a worst-case claim. The statistical fields
-    (``expected_objective``, ``in_sample_objective``, ``cvar``) are read as
-    stated, ``optimality_certificate`` evidence is kept as an analytical
-    claim, and ``termination`` is kept so the verifier can grade the run.
+    nominal reading, not a worst-case claim. A ``dro_expectation`` item's
+    claim is read the same way it is written: a ``worst_case_objective``
+    field under that operator, a ``dro_expectation`` constraint's reported
+    residual (DRO results keep the worst over the ambiguity set there), and a
+    DRO item certificate's ``data["items"][name]["worst_value"]`` — all land
+    in ``claims.dro``, never in ``claims.worst_case``, so one number never
+    speaks for two different statistics. The statistical fields
+    (``expected_objective``, ``in_sample_objective``, ``cvar``, ``var``) are
+    read as stated, ``optimality_certificate`` evidence is kept as an
+    analytical claim, and ``termination`` is kept so the verifier can grade
+    the run.
     """
 
     def read(source: Any, name: str, default: Any = None) -> Any:
@@ -215,6 +237,7 @@ def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> C
     residuals = read(result, "constraint_residuals") or {}
     worst_case: dict[str, float] = {}
     scenarios: dict[str, dict[str, float]] = {}
+    dro: dict[str, float] = {}
     analytical: dict[str, Any] = {}
     evidence = read(result, "evidence") or ()
     for item in (evidence,) if isinstance(evidence, Mapping) or hasattr(evidence, "kind") else evidence:
@@ -223,6 +246,14 @@ def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> C
             continue
         if read(item, "kind") == "optimality_certificate":
             analytical["optimality_certificate"] = dict(data)
+        entries = data.get("items")
+        if isinstance(entries, Mapping):
+            for name, entry in entries.items():
+                if isinstance(entry, Mapping) and _number(entry.get("worst_value")):
+                    if name == objective.name:
+                        dro.setdefault(f"objective/{name}", sign * float(entry["worst_value"]))
+                    elif name in inequalities:
+                        dro.setdefault(f"constraint/{name}", float(entry["worst_value"]))
         for key, xi in (data.get("scenarios") or {}).items():
             kind, _, name = str(key).partition("/")
             if kind == "objective" and name == objective.name and _number(objective_values.get(name)):
@@ -236,11 +267,19 @@ def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> C
     worst_objective = _number_or_none(read(result, "worst_case_objective"))
     if worst_objective is not None and operator is not None and operator.operator == "worst_case":
         worst_case.setdefault(f"objective/{objective.name}", sign * worst_objective)
+    if worst_objective is not None and operator is not None and operator.operator == "dro_expectation":
+        dro.setdefault(f"objective/{objective.name}", sign * worst_objective)
+    for constraint in inner.constraints:
+        constraint_operator = uncertain_problem.operator_for("constraint", constraint.name)
+        if (constraint_operator is not None and constraint_operator.operator == "dro_expectation"
+                and _number(residuals.get(constraint.name))):
+            dro.setdefault(f"constraint/{constraint.name}", float(residuals[constraint.name]))
     termination = read(result, "termination")
     claims = SolutionClaims(expected_objective=_number_or_none(read(result, "expected_objective")),
                             in_sample_objective=_number_or_none(read(result, "in_sample_objective")),
-                            cvar=_number_or_none(read(result, "cvar")), worst_case=worst_case,
-                            scenarios=scenarios, analytical=analytical)
+                            cvar=_number_or_none(read(result, "cvar")),
+                            value_at_risk=_number_or_none(read(result, "var")),
+                            worst_case=worst_case, scenarios=scenarios, dro=dro, analytical=analytical)
     return CandidateSolution(x=dict(read(result, "x") or {}), solver_id=str(read(result, "solver_id") or "unknown"),
                              claims=claims,
                              termination=str(getattr(termination, "value", termination) or "unknown"))
@@ -747,6 +786,7 @@ def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
 
     operators = {"objective": _objective_operator(audit.up)}
     constraint_operators = {c.name: audit.up.operator_for("constraint", c.name) for c in inner.constraints}
+    _coverage_checks(audit, operators["objective"], constraint_operators)
     needs_law = _needs_sampling(audit.up, operators["objective"], constraint_operators)
     law: _Law | None = None
     if needs_law:
@@ -771,6 +811,7 @@ def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
         _nominal_checks(audit)
     _hard_checks(audit, constraint_operators)
     _worst_case_checks(audit, operators["objective"], constraint_operators)
+    _dro_checks(audit, operators["objective"], constraint_operators)
     _claim_checks(audit, operators["objective"], sampling)
     _run_checks(audit, operators["objective"])
     _analytical_record(audit)
@@ -827,6 +868,40 @@ def _needs_sampling(up: UncertainProblem, objective_operator: Any, constraint_op
     return bool(up.uncertainty.parameters) and objective_operator is None
 
 
+_INDEPENDENT_ROUTINES = {
+    "identity": "the nominal scenario and the domain: an item scored by its value at one scenario is graded there",
+    "expectation": "Student-t, bootstrap and Hoeffding intervals on the independent mean",
+    "worst_case": "a pattern-search adversary over the declared set, and the recorded scenario re-scored",
+    "cvar": "a bootstrap interval on the plug-in tail mean, and the VaR of the same independent sample",
+    "mean_variance": "a bootstrap interval on the plug-in mean plus risk aversion times the variance",
+    "chance": "a Clopper-Pearson interval on the drawn violation count against the declared epsilon",
+    "dro_expectation": "independent adversarial laws over the declared ambiguity set, each scored on the "
+                       "verifier's own evaluations",
+}
+"""The E16 IR risk operators this verifier audits independently, and the routine that does it.
+``_coverage_checks`` refuses any declared operator this table does not name: an operator added to
+the IR without a verifier routine here fails the audit explicitly instead of passing untested."""
+
+
+def _coverage_checks(audit: _Audit, objective_operator: Any, constraint_operators: Mapping[str, Any]) -> None:
+    """One check per declared item: its risk operator has an independent routine, or the audit refuses."""
+    items = {f"objective/{audit.objective.name}": objective_operator,
+             **{f"constraint/{c.name}": constraint_operators.get(c.name) for c in audit.inner.constraints}}
+    for key in sorted(items):
+        operator = items[key]
+        name = operator.operator if operator is not None else "identity"
+        routine = _INDEPENDENT_ROUTINES.get(name)
+        if routine is None:
+            audit.add_check(f"coverage:{key}", "run_record", key, "rejected", operator=name,
+                            detail=f"no independent routine in this verifier covers risk operator {name!r}; "
+                                   "the item is not audited, and the audit refuses to qualify what it cannot "
+                                   "audit — no nominal substitution")
+            audit.finding("operator_unverified", f"{key} is scored by {name!r}, which no independent routine "
+                                                 "covers; the verdict refuses it rather than pass it")
+        else:
+            audit.add_check(f"coverage:{key}", "run_record", key, "ok", operator=name, detail=routine)
+
+
 def _scored_checks(audit: _Audit, objective_operator: Any,
                    constraint_operators: Mapping[str, Any]) -> None:
     """Every statistic that needs the sample: satisfaction probability, expectation, chance, CVaR."""
@@ -874,15 +949,45 @@ def _scored_checks(audit: _Audit, objective_operator: Any,
             estimate = _tail_mean(data, float(alpha))
             tail = _bootstrap_interval(values, lambda d: _tail_mean(d, float(alpha)), confidence,
                                        audit.options.bootstrap_replicates, audit.options.seed + 91)
+            var_estimate = float(np.quantile(data, float(alpha)))
+            var_interval = _bootstrap_interval(values, lambda d: float(np.quantile(d, float(alpha))), confidence,
+                                               audit.options.bootstrap_replicates, audit.options.seed + 149)
             audit.certificates["cvar"] = {"status": "ok", "sense": "minimisation", "alpha": float(alpha),
                                           "estimate": estimate, "bootstrap_interval": list(tail) if tail else None,
-                                          "bootstrap_status": "ok" if tail else "not_run", "n": len(values),
+                                          "bootstrap_status": "ok" if tail else "not_run",
+                                          "value_at_risk": var_estimate,
+                                          "value_at_risk_interval": list(var_interval) if var_interval else None,
+                                          "value_at_risk_status": "ok" if var_interval else "not_run",
+                                          "n": len(values),
                                           "confidence": confidence,
-                                          "method": f"plug-in CVaR at alpha={float(alpha):g} over the independent "
-                                                    "sample, percentile bootstrap interval"}
+                                          "method": f"plug-in CVaR and VaR at alpha={float(alpha):g} over the "
+                                                   "independent sample, percentile bootstrap intervals"}
             audit.add_check("cvar:objective", "statistical_certificate", f"objective/{audit.objective.name}", "ok",
                             estimate=estimate, interval=list(tail) if tail else None, alpha=float(alpha),
-                            n=len(values), confidence=confidence)
+                            value_at_risk=var_estimate, n=len(values), confidence=confidence)
+        if objective_operator is not None and objective_operator.operator == "mean_variance":
+            import numpy as np
+
+            lam = float(objective_operator.risk_aversion)
+
+            def _mv(d: Any) -> float:
+                return float(np.mean(d) + lam * np.var(d))
+
+            estimate = _mv(np.asarray(values, dtype=float))
+            tail = _bootstrap_interval(values, _mv, confidence, audit.options.bootstrap_replicates,
+                                       audit.options.seed + 113)
+            audit.certificates["mean_variance"] = {"status": "ok", "sense": "minimisation",
+                                                   "risk_aversion": lam, "estimate": estimate,
+                                                   "bootstrap_interval": list(tail) if tail else None,
+                                                   "bootstrap_status": "ok" if tail else "not_run",
+                                                   "n": len(values), "confidence": confidence,
+                                                   "method": f"plug-in mean + {lam:g} * population variance over "
+                                                             "the independent sample, percentile bootstrap "
+                                                             "interval"}
+            audit.add_check("mean_variance:objective", "statistical_certificate",
+                            f"objective/{audit.objective.name}", "ok", estimate=estimate,
+                            interval=list(tail) if tail else None, risk_aversion=lam, n=len(values),
+                            confidence=confidence)
     else:
         audit.certificates["expected_objective"] = {
             "status": "not_run",
@@ -918,15 +1023,51 @@ def _scored_checks(audit: _Audit, objective_operator: Any,
                 audit.add_check(f"expectation:{c.name}", "statistical_certificate", f"constraint/{c.name}",
                                 "falsified", detail="the simulator raised for at least one drawn scenario")
             audit.certificates[f"expectation:{c.name}"] = entry
+        elif operator is not None and operator.operator == "cvar":
+            entry["cvar_alpha"] = float(operator.alpha)
+            if finite and len(finite) == len(column):
+                import numpy as np
+
+                alpha = float(operator.alpha)
+                estimate = _tail_mean(np.asarray(finite), alpha)
+                tail = _bootstrap_interval(finite, lambda d, a=alpha: _tail_mean(d, a), confidence,
+                                           audit.options.bootstrap_replicates, audit.options.seed + 91)
+                var_estimate = float(np.quantile(np.asarray(finite), alpha))
+                entry["cvar_margin"] = estimate
+                entry["cvar_margin_interval"] = list(tail) if tail else None
+                entry["value_at_risk"] = var_estimate
+                status = ("ok" if tail and tail[1] <= 1.0 else "rejected" if tail and tail[0] > 1.0
+                          else "inconclusive")
+                audit.add_check(f"cvar:constraint:{c.name}", "statistical_certificate", f"constraint/{c.name}",
+                                status, estimate=estimate, interval=list(tail) if tail else None, alpha=alpha,
+                                value_at_risk=var_estimate, n=len(finite),
+                                detail="CVaR of the violation margin (allowances); the constraint holds when it "
+                                       "stays within one allowance")
+            else:
+                status = "falsified"
+                audit.add_check(f"cvar:constraint:{c.name}", "statistical_certificate", f"constraint/{c.name}",
+                                "falsified", detail="the simulator raised for at least one drawn scenario, and an "
+                                                    "evaluation failure is a violation the tail mean must carry")
+            audit.certificates[f"cvar:{c.name}"] = entry
         else:
             audit.certificates.setdefault(f"violation:{c.name}", entry)
 
 
 def _hard_checks(audit: _Audit, constraint_operators: Mapping[str, Any]) -> None:
-    """Any draw that breaks a hard (non-chance, non-worst-case, non-expectation) constraint is a falsification."""
+    """Any draw that breaks a hard (non-chance, non-worst-case, non-expectation) constraint is a falsification.
+
+    Constraints scored by a statistical or set operator are graded by their own
+    routine — ``_scored_checks`` for chance, expectation and CVaR,
+    ``_worst_case_checks`` for worst-case, ``_dro_checks`` for
+    ``dro_expectation`` — never by a single bad draw: one violating scenario
+    breaks a hard constraint but says nothing about a chance, CVaR, DRO or
+    mean-variance allowance, so treating it as a falsification would refute an
+    honest solution.
+    """
     for c in audit.inner.constraints:
         operator = constraint_operators.get(c.name)
-        if operator is not None and operator.operator in ("chance", "worst_case", "expectation", "cvar"):
+        if operator is not None and operator.operator in ("chance", "worst_case", "expectation", "cvar",
+                                                          "dro_expectation", "mean_variance"):
             continue
         column = audit.margin.get(c.name) or []
         if not column:
@@ -1049,6 +1190,302 @@ def _recorded_scenario(audit: _Audit, adversary: _Adversary, key: str, claimed: 
                   "scores it at the recorded scenario")
 
 
+def _item_scores(audit: _Audit, key: str, variant: OptimizationProblem) -> float | None:
+    """The target item's score at one variant of the problem: the margin in allowances, or the minimisation value."""
+    kind, _, name = key.partition("/")
+    try:
+        ev = variant.evaluate(audit.candidate.x, audit.tools)
+    except (EvaluationError, KeyError, TypeError, ValueError):
+        return None
+    if kind == "objective":
+        return audit.sign * float(ev.objectives[audit.objective.name])
+    constraint = next(c for c in audit.inner.constraints if c.name == name)
+    return constraint.violation(float(ev.residuals[name])) / _scale(constraint, audit.tol)
+
+
+def _reference_grid(am: Any) -> tuple[Any, Any] | None:
+    """The joint atom grid of a ball set's per-axis empirical references: product positions and weights.
+
+    No thinning: a thinned reference is a different law, and a law inside the
+    ball around a thinned reference need not be inside the ball around the
+    declared one. A grid beyond 4096 atoms is refused rather than approximated.
+    """
+    import numpy as np
+
+    if not am.reference or any(law.kind != "empirical" for law in am.reference):
+        return None
+    positions, weights = [], []
+    for law in am.reference:
+        values = [float(v) for v in law.samples]
+        weights.append(np.asarray(law.weights if law.weights is not None else [1.0 / len(values)] * len(values),
+                                  dtype=float))
+        positions.append(np.asarray(values, dtype=float))
+    total = 1
+    for values in positions:
+        total *= len(values)
+    if total > 4096:
+        return None
+    index = np.stack(np.meshgrid(*[np.arange(len(w)) for w in weights], indexing="ij"), axis=-1).reshape(-1,
+                                                                                                          len(weights))
+    grid = np.stack([positions[i][index[:, i]] for i in range(len(positions))], axis=1)
+    mass = np.ones(len(grid))
+    for i, w in enumerate(weights):
+        mass = mass * w[index[:, i]]
+    return grid, mass / float(mass.sum())
+
+
+def _shifted_scores(audit: _Audit, axes: list[str], rows: Any, shift: Any, key: str) -> list[Any]:
+    """``(score, xi)`` per shifted row, scored through ``evaluate`` alone; failures are dropped."""
+    from dataclasses import replace
+
+    base = {p.name: float(p.value) for p in audit.inner.parameters}
+    out = []
+    for row in rows:
+        values = dict(base)
+        values.update({a: float(v) + float(s) for a, v, s in zip(axes, row, shift)})
+        variant = replace(audit.inner, parameters=tuple(replace(p, value=values[p.name]) if p.name in values
+                                                        else p for p in audit.inner.parameters))
+        score = _item_scores(audit, key, variant)
+        if score is not None:
+            out.append((score, {a: values[a] for a in axes}))
+    return out
+
+
+def _dro_checks(audit: _Audit, objective_operator: Any, constraint_operators: Mapping[str, Any]) -> None:
+    """Every ``dro_expectation`` item audited against explicit laws built inside its declared ambiguity set.
+
+    A sampler cannot range over a set of laws, so this verifier *constructs*
+    members of the set and scores the design under each, by name:
+
+    * a **moment set** admits translating the declared law: the shift lands the
+      law's mean on the set boundary toward the declared mean (or along one
+      axis beyond it), and the drawn rows shifted by that vector are a sample
+      from that law — its expectation gets a Bonferroni-tightened Student-t
+      interval. A second-moment set also requires the shifted law's variance
+      under the declared cap, which a one-sided chi-square upper bound certifies.
+    * a **Wasserstein ball** admits translating its reference by any vector of
+      ground cost at most the radius: the axis shifts at full radius, and the
+      reference itself (cost 0), are evaluated exactly on the reference's atom
+      grid — no sampling error in the number.
+    * a **total-variation ball** admits moving ``radius`` of the reference's
+      mass from the worst-scored atom to the best, giving the closed-form
+      value reference mean plus radius times the grid's score range.
+
+    Each law's expectation is a lower bound on the DRO value, and every number
+    is exact or carries its own interval: a claim below the strongest such
+    bound is refuted (``falsified``, with the law's worst scenario as trace), a
+    constraint driven past one allowance the same way. The claim is never
+    checked against the nominal scenario — that would be nominal substitution
+    with extra steps.
+    """
+    items = {f"objective/{audit.objective.name}": objective_operator,
+             **{f"constraint/{c.name}": constraint_operators.get(c.name) for c in audit.inner.constraints}}
+    for key, operator in sorted(items.items()):
+        if operator is None or operator.operator != "dro_expectation":
+            continue
+        name = key.partition("/")[2]
+        constraint = next((c for c in audit.inner.constraints if c.name == name), None) if \
+            key.startswith("constraint/") else None
+        am = next((a for a in audit.up.uncertainty.ambiguity_sets if a.name == operator.ambiguity), None)
+        if am is None:
+            audit.add_check(f"dro:{key}", "numerical_falsification", key, "not_run",
+                            detail=f"ambiguity set {operator.ambiguity!r} is not declared; the item cannot be "
+                                   "audited")
+            audit.finding("ambiguity_set_missing", f"{key} names ambiguity set {operator.ambiguity!r}, which the "
+                                                   "uncertainty section does not declare")
+            continue
+        support = audit.up.uncertainty.set_named(am.support) if am.support else None
+        sampled = set(audit.drawn[0]) if audit.drawn and not audit.nominal_only else set()
+        axes = [n for n in am.names if n in sampled]
+        laws, notes = [], []
+        if am.kind == "moment" and axes:
+            laws, notes = _dro_moment_laws(audit, am, axes, support, key)
+        elif am.kind in ("wasserstein", "total-variation"):
+            grid = _reference_grid(am)
+            if grid is None:
+                notes.append("the ball set carries no rebuildable empirical reference within 4096 joint atoms")
+            else:
+                laws, extra = _dro_ball_laws(audit, am, grid, key, support)
+                notes.extend(extra)
+        elif am.kind == "moment":
+            notes.append("the moment set ranges over axes the uncertainty section declares no samplable law for")
+        else:
+            notes.append(f"ambiguity kind {am.kind!r} on axes this verifier cannot turn into constructed laws")
+        if not laws:
+            audit.add_check(f"dro:{key}", "numerical_falsification", key, "not_run",
+                            ambiguity=am.name, ambiguity_kind=am.kind,
+                            detail="; ".join(notes) or "no member law of the set could be constructed")
+            continue
+        claim = audit.candidate.claims.dro.get(key)
+        claimed = None
+        if _number(claim):
+            claimed = float(claim) if constraint is None else \
+                constraint.violation(float(claim)) / _scale(constraint, audit.tol)
+        best = max(laws, key=lambda law: law[1])
+        law_name, bound, scenario = best[0], best[1], best[2]
+        audit.evaluations += sum(law[3] for law in laws)
+        slack = audit.inner.verification.objective_rtol * max(1.0, abs(claimed)) if claimed is not None else 0.0
+        status, detail = "ok", ""
+        if constraint is not None and bound > 1.0:
+            status = "falsified"
+            detail = (f"under the constructed set-member law {law_name!r} the expectation of the violation margin "
+                      f"is at least {bound:.4g}: the DRO constraint fails under a law inside the set")
+            audit.trace("adversarial", None, scenario, {name: bound}, bound, None, detail)
+        elif claimed is not None and bound > claimed + slack:
+            status = "falsified"
+            detail = (f"the constructed law {law_name!r} inside the ambiguity set already scores {bound:.6g}, "
+                      f"worse than the claimed DRO value {claimed:.6g}: the bound cannot hold over the set")
+            audit.trace("adversarial", None, scenario, {name: bound} if constraint is not None else {},
+                        bound if constraint is not None else None, claimed if constraint is None else None, detail)
+        elif claimed is None and constraint is None:
+            status = "not_run"
+            detail = ("no DRO value is claimed for this item, so there is nothing to pass; the strongest "
+                      "constructed law's expectation is recorded as a measurement only")
+        else:
+            detail = (f"every constructed law inside the ambiguity set scores within the claimed bound; the "
+                      f"strongest, {law_name!r}, reaches {bound:.6g}")
+        audit.certificates[f"dro:{key}"] = {
+            "status": "falsified" if status == "falsified" else "ok", "ambiguity": am.name,
+            "ambiguity_kind": am.kind, "laws_constructed": len(laws),
+            "worst_law": law_name, "lower_bound": bound, "lower_bound_scenario": scenario,
+            "claim": claimed, "claim_status": "ok" if claimed is not None else "not_run",
+            "detail": "; ".join(notes) if notes else None,
+            "method": "explicit set-member laws (mean-shifted declared law; reference-atom transport laws); "
+                      "each expectation bounds the DRO value from below"}
+        audit.add_check(f"dro:{key}", "numerical_falsification", key, status, ambiguity=am.name,
+                        lower_bound=bound, detail=detail)
+
+
+def _dro_moment_laws(audit: _Audit, am: Any, axes: list[str], support: Any,
+                     key: str) -> tuple[list[tuple[str, float, dict[str, float], int]], list[str]]:
+    """Constructed mean-shift laws for a moment set, with t-intervals simultaneous over the candidate list.
+
+    Translating the declared law keeps it a member of a first-moment box and,
+    variance being shift-invariant, of a second-moment set whose cap the
+    declared spread already satisfies. The shift is placed so the shifted
+    law's mean sits on the set boundary or at the declared mean, with the
+    sample mean's own half-width as the guard: the confidence intervals of the
+    candidate expectations are tightened by Bonferroni over the list, so the
+    reported lower bound holds simultaneously.
+    """
+    import numpy as np
+    from scipy.stats import chi2
+    from scipy.stats import t as t_dist
+
+    rows = np.array([[xi[a] for a in axes] for xi in audit.drawn], dtype=float)
+    if rows.ndim != 2 or not rows.size:
+        return [], ["the verifier's sample does not cover the ambiguity axes"]
+    n, d = rows.shape
+    conf = audit.options.confidence
+    mean_hat = rows.mean(axis=0)
+    half = []
+    for i in range(d):
+        _mean, lo, hi = _t_interval(rows[:, i].tolist(), conf)
+        half.append((hi - lo) / 2.0)
+    declared_mean = np.asarray([am.mean[am.names.index(a)] for a in axes], dtype=float)
+    radius = float(am.mean_radius or 0.0)
+    notes = []
+    if any(h > radius for h in half):
+        return [], [(f"the sample mean is not certified inside the mean box (half-width up to {max(half):.3g} "
+                     f"against radius {radius:.3g}): no shift is certifiably inside the set")]
+    if am.moments == "second":
+        var_upper = [(n - 1) * float(np.var(rows[:, i], ddof=1)) / float(chi2.ppf(1.0 - conf, n - 1))
+                     for i in range(d)]
+        cap = [float(am.cov_radius) * float(am.sd[am.names.index(a)]) for a in axes]
+        if not all(u <= cap_i ** 2 for u, cap_i in zip(var_upper, cap)):
+            return [], [("the declared law's variance is not certified under the set's variance cap: the shift "
+                         "family is not a member of the set")]
+    centred = declared_mean - mean_hat
+    candidates = [("nominal law", np.zeros(d)), ("declared-mean shift", centred.copy())]
+    for i, a in enumerate(axes):
+        room = radius - 2.0 * half[i]
+        if room > 0.0:
+            for sign in (+1.0, -1.0):
+                shift = centred.copy()
+                shift[i] += sign * room
+                candidates.append((f"axis {a} boundary shift ({sign:+.0f})", shift))
+    if len(candidates) > 9:
+        candidates = candidates[:9]
+        notes.append("candidate shifts capped at nine laws")
+    conf_each = 1.0 - (1.0 - conf) / len(candidates)
+    laws: list[tuple[str, float, dict[str, float], int]] = []
+    for label, shift in candidates:
+        shift = np.asarray(shift, dtype=float)
+        if support is not None and any(axis in support.names for axis in axes):
+            bounds = {axis: (float(support.lower[support.names.index(axis)]),
+                             float(support.upper[support.names.index(axis)]))
+                      for axis in axes if axis in support.names}
+            if any(v < lo or v > hi for axis, (lo, hi) in bounds.items()
+                   for v in (rows[:, axes.index(axis)] + shift[axes.index(axis)])):
+                notes.append(f"{label}: the shifted law leaves the declared support, refused")
+                continue
+        scored = _shifted_scores(audit, axes, rows, shift, key)
+        if len(scored) < 2:
+            notes.append(f"{label}: the simulator raised for too many shifted scenarios")
+            continue
+        scores = np.asarray([s for s, _ in scored], dtype=float)
+        mean = float(scores.mean())
+        sd = float(scores.std(ddof=1))
+        margin = float(t_dist.ppf((1.0 + conf_each) / 2.0, len(scores) - 1)) * sd / float(np.sqrt(len(scores)))
+        laws.append((label, mean - margin, scored[int(np.argmax(scores))][1], len(scores)))
+    return laws, notes
+
+
+def _dro_ball_laws(audit: _Audit, am: Any, grid: tuple[Any, Any], key: str,
+                   support: Any) -> tuple[list[tuple[str, float, dict[str, float], int]], list[str]]:
+    """Exact set-member laws for a Wasserstein or total-variation ball, read off its reference atom grid.
+
+    The reference itself lies in the ball; translating it by a vector of
+    ground cost at most the radius stays in a Wasserstein ball under any of
+    the metrics the solver may choose; and pushing ``radius`` of the
+    reference's mass from the worst-scored atom to the best is a total-
+    variation move of exactly the budget. Every value here is exact — the
+    reference grid is finite and the verifier scores all of it.
+    """
+    import numpy as np
+
+    positions, weights = grid
+    axes = list(am.names)
+    notes = []
+    if support is not None and any(axis in support.names for axis in axes):
+        inside = np.ones(len(positions), dtype=bool)
+        for j, axis in enumerate(axes):
+            if axis in support.names:
+                lo = float(support.lower[support.names.index(axis)])
+                hi = float(support.upper[support.names.index(axis)])
+                inside &= (positions[:, j] >= lo) & (positions[:, j] <= hi)
+        if not inside.all():
+            notes.append(f"{int((~inside).sum())} reference atoms lie outside the declared support: the ball "
+                         "set's reference is not a feasible law, no ball law is constructed")
+            return [], notes
+    scores = _shifted_scores(audit, axes, positions, np.zeros(len(axes)), key)
+    if len(scores) < len(positions):
+        notes.append("the simulator raised at reference atoms: no ball law is constructed")
+        return [], notes
+    values = np.asarray([s for s, _ in scores], dtype=float)
+    laws: list[tuple[str, float, dict[str, float], int]] = []
+    best = int(np.argmax(values))
+    laws.append(("reference law", float(weights @ values), scores[best][1], len(positions)))
+    if am.kind == "total-variation":
+        worst = int(np.argmin(values))
+        bound = float(weights @ values) + float(am.radius) * (float(values[best]) - float(values[worst]))
+        laws.append(("total-variation move to the best atom", bound, scores[best][1], len(positions)))
+    else:
+        for j, axis in enumerate(axes):
+            for sign in (+1.0, -1.0):
+                shift = np.zeros(len(axes))
+                shift[j] = sign * float(am.radius)
+                shifted = _shifted_scores(audit, axes, positions, shift, key)
+                if len(shifted) < len(positions):
+                    notes.append(f"axis {axis} shift: the simulator raised at shifted atoms")
+                    continue
+                moved = np.asarray([s for s, _ in shifted], dtype=float)
+                jbest = int(np.argmax(moved))
+                laws.append((f"axis {axis} transport ({sign:+.0f})", float(weights @ moved),
+                             shifted[jbest][1], len(positions)))
+    return laws, notes
+
+
 def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str, Any]) -> None:
     """The solver's stated numbers matched against the independent certificates."""
     claims = audit.candidate.claims
@@ -1073,14 +1510,37 @@ def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str,
         claim = float(claims.in_sample_objective)
         lo, _hi = certificate["t_interval"]
         gap = certificate["estimate"] - claim
-        if claim < lo:
+        mean_variance = objective_operator is not None and objective_operator.operator == "mean_variance"
+        status = "ok"
+        detail = ("in-sample optimism is expected; a large gap is recorded as a finding, not a "
+                  "verdict")
+        if mean_variance:
+            rtol = audit.inner.verification.objective_rtol
+            if claim < lo - rtol * max(1.0, abs(claim)):
+                status = "rejected"
+                detail = (f"the claimed mean-variance value {claim:.6g} lies below the independent lower "
+                          f"bound {lo:.6g} on the plain expectation: mean plus variance is never below the "
+                          "mean, so the claim cannot be this design's mean-variance value")
+        elif claim < lo:
             code = "surrogate_overfit" if gap > 0 else "in_sample_pessimism"
             audit.finding(code, f"the claimed in-sample value {claim:.6g} beats the independent estimate "
                                 f"{certificate['estimate']:.6g} by {gap:.6g}: the fit sample flattered the design")
-        audit.add_check("claim:in_sample_objective", "statistical_certificate", "objective", "ok",
-                        claim=claim, independent_estimate=certificate["estimate"], gap=gap,
-                        detail="in-sample optimism is expected; a large gap is recorded as a finding, not a "
-                               "verdict")
+        audit.add_check("claim:in_sample_objective", "statistical_certificate", "objective", status,
+                        claim=claim, independent_estimate=certificate["estimate"], gap=gap, detail=detail)
+    if claims.value_at_risk is not None:
+        cvar_certificate = audit.certificates.get("cvar")
+        if (cvar_certificate is not None and cvar_certificate.get("status") == "ok"
+                and cvar_certificate.get("value_at_risk_interval")):
+            claim = float(claims.value_at_risk)
+            lo, hi = cvar_certificate["value_at_risk_interval"]
+            status = "ok" if lo <= claim <= hi else "rejected"
+            audit.add_check("claim:value_at_risk", "statistical_certificate", "objective", status, claim=claim,
+                            interval=[lo, hi], detail=f"claimed VaR {claim:.6g} versus bootstrap interval "
+                                                     f"[{lo:.6g}, {hi:.6g}]")
+        else:
+            audit.add_check("claim:value_at_risk", "statistical_certificate", "objective", "not_run",
+                            claim=float(claims.value_at_risk),
+                            detail="no independent VaR was estimated, so the claim could not be tested")
     cvar_certificate = audit.certificates.get("cvar")
     if claims.cvar is not None and cvar_certificate is not None and cvar_certificate["bootstrap_interval"]:
         claim = float(claims.cvar)
@@ -1101,8 +1561,15 @@ def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str,
                                f"[{lo:.4g}, {hi:.4g}]")
 
 
-_SCORED_BY = {"worst_case": "worst_case", "expectation": "expected_objective", "cvar": "cvar"}
-"""The claim a run must make for an objective scored by each operator: the number its answer stands on."""
+_SCORED_BY = {"worst_case": "worst_case", "expectation": "expected_objective", "cvar": "cvar",
+              "mean_variance": "in_sample_objective", "dro_expectation": "dro"}
+"""The claim a run must make for an objective scored by each operator: the number its answer stands on.
+
+``mean_variance`` stands on the in-sample value because that is the statistic
+the solver minimised (the run's ``expected_objective`` is the plain mean,
+checked separately); ``dro_expectation`` stands on a ``dro`` item claim, the
+worst value over the ambiguity set.
+"""
 
 
 def _run_checks(audit: _Audit, objective_operator: Any) -> None:
@@ -1131,7 +1598,8 @@ def _run_checks(audit: _Audit, objective_operator: Any) -> None:
         return
     claims = audit.candidate.claims
     key = f"objective/{audit.objective.name}"
-    claimed = key in claims.worst_case if field_name == "worst_case" else getattr(claims, field_name) is not None
+    claimed = (key in getattr(claims, field_name)) if field_name in ("worst_case", "dro") \
+        else getattr(claims, field_name) is not None
     if not claimed:
         audit.missing_claims.append(field_name)
         audit.add_check(f"claim:{field_name}", "run_record", key, "not_run",
@@ -1191,10 +1659,12 @@ def _finish(audit: _Audit, status: str, started: float, sampling: Mapping[str, A
         sampling=dict(sampling), checks=tuple(audit.checks), certificates=audit.certificates,
         traces=tuple(audit.traces), findings=tuple(audit.findings),
         claims=_strict({"expected_objective": claims.expected_objective, "in_sample_objective":
-                        claims.in_sample_objective, "cvar": claims.cvar, "worst_case": dict(claims.worst_case),
+                        claims.in_sample_objective, "cvar": claims.cvar, "value_at_risk": claims.value_at_risk,
+                        "worst_case": dict(claims.worst_case),
                         "scenarios": {k: dict(v) for k, v in claims.scenarios.items()},
                         "termination": audit.candidate.termination,
                         "violation_probability": dict(claims.violation_probability),
+                        "dro": dict(claims.dro),
                         "analytical": dict(claims.analytical),
                         "status": "ok" if any(getattr(claims, f.name) not in (None, {}, ())
                                               for f in _CLAIM_FIELDS) else "not_run"}),

@@ -80,6 +80,27 @@ reader can re-derive all of it:
 * `worst_case` contracts on a *set* cannot be sampled, so they run against
   the box/ellipsoid/budgeted adversary above, and no `law` for that axis
   makes the honest answer `not_run` — recorded, not skipped silently.
+* the mean-variance certificate is the plug-in `mean + risk_aversion * var`
+  over the independent sample with a percentile bootstrap interval, and a
+  mean-variance claim is additionally tested against the expectation
+  interval: a claimed value below an independent lower bound on the plain
+  mean cannot be this design's mean-variance value (`rejected`).
+* the CVaR certificate records the VaR of the same sample; a claimed
+  `value_at_risk` is tested against a bootstrap interval of that quantile.
+* a `dro_expectation` item is attacked with laws the verifier constructs
+  *inside* the declared ambiguity set — the mean box is probed at its
+  boundary with a Bonferroni-tightened t-interval, and a Wasserstein or
+  total-variation ball is evaluated exactly on its reference atom grid
+  (plus the closed-form TV move). A claim below every constructed
+  expectation, or a constraint whose violation expectation exceeds one
+  allowance under a constructed member law, is `falsified` with the
+  scenario as trace. The claim is never checked at the nominal scenario.
+
+Every objective and constraint operator declared in the uncertainty section
+gets a `coverage:` check naming the routine that audits it. An operator with
+no independent routine fails the audit outright with an
+`operator_unverified` finding: the verifier never grades a risk contract by
+substituting the nominal evaluation.
 
 Certificates never carry a number without a status: an unmeasured quantity
 is `null` with status `not_run`, never a fabricated `0`.
