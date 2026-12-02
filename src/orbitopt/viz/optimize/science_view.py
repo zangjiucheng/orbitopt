@@ -374,7 +374,7 @@ class SciencePanel(QWidget):
             meters.addWidget(meter, i // 4, i % 4)
         meters.setColumnStretch(4, 1)
         outer.addLayout(meters)
-        self.digest_label = ElidedLabel()  # one line: both digests and a count; the differences on hover
+        self.digest_label = ElidedLabel()  # one line: the verdict and both digests; the values on hover
         self.digest_label.setStyleSheet(f"color: {INK_MUTED};")
         outer.addWidget(self.digest_label)
 
@@ -462,19 +462,9 @@ class SciencePanel(QWidget):
         if record is not self.record:  # the user moved on while it ran; the newer view wins
             return
         self._replayed = replayed
-        self.badge.set_state("verified" if replayed.matches_record else "warning",
-                             "reproduced record" if replayed.matches_record else "record differs")
-        digests = f"record {replayed.record_digest[:22]}… · replay {replayed.digest[:22]}…"
-        if replayed.matches_record:
-            self._show_digest(f"{digests} · identical",
-                              f"record {replayed.record_digest}\nreplay {replayed.digest}")
-        else:
-            paths = replayed.mismatch_paths
-            first = paths[0].split(": record ")[0] if paths else "—"
-            shown = list(paths[:12]) + ([f"… and {len(paths) - 12} more"] if len(paths) > 12 else [])
-            self._show_digest(f"{digests} · {len(paths)} difference{'s' * (len(paths) != 1)}, first {first}"
-                              " (hover for the values)",
-                              f"record {replayed.record_digest}\nreplay {replayed.digest}\n\n" + "\n".join(shown))
+        self.badge.set_state("verified" if replayed.reproduced else "warning",
+                             "reproduced record" if replayed.reproduced else "record differs")
+        self._show_digest(*replayed.verdict())
         self.meters["Train / Test"].set_value(f"{replayed.train_count} / {replayed.test_count}")
         self.meters["Replay wall"].set_value(f"{replayed.wall_time_s:.2f}", "s")
         self._show_slice()

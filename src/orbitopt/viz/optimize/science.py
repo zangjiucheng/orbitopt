@@ -6,7 +6,8 @@ registry report, so what is displayed *is* the experiment record, not a
 re-telling of it. :func:`replay` is the honesty layer: it re-runs the recorded
 study with its recorded parameters and compares every reproduced number
 against the record's — timings excepted — so the tab can say *reproduced the
-record* or name the paths where the two disagree.
+record*, *reproduced it up to build noise* (:data:`REPLAY_RTOL`), or name the
+values where the two really disagree.
 
 Two separations the tab must keep visible, because the contract (E15-01) and
 the registry (E15-03) make them the whole point:
@@ -29,8 +30,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
-__all__ = ["CaseRecord", "CaseSlice", "DesignRow", "ReferenceRow", "ReplayParams", "ReplayedCase", "ScoreRow",
-           "SliceRow", "case_records", "load_record", "replay", "report_path", "slice_view"]
+__all__ = ["REPLAY_RTOL", "CaseRecord", "CaseSlice", "DesignRow", "Difference", "ReferenceRow", "ReplayParams",
+           "ReplayedCase", "ScoreRow", "SliceRow", "case_records", "load_record", "replay", "report_path",
+           "slice_view"]
 
 RECORD_FORMAT = "orbitopt-e15-03-surrogate-registry-1.0"
 """The ``format`` tag of the committed registry report this tab reads."""
@@ -43,6 +45,22 @@ _TIMING_KEYS = ("wall_time_s", "fit_seconds")
 
 _REPORT_ONLY_KEYS = ("digest", "markdown", "study_seconds")
 """Keys the bench added around ``study.to_dict()``; a replay has no reason to echo them."""
+
+REPLAY_RTOL = 1e-8
+"""Relative difference up to which a replayed number is the record's own, computed on another build.
+
+Measured by replaying the committed E15-03 record on two builds other than the
+one that wrote it (macOS arm64 numpy 2.5.4 / scipy 1.18.1, and the locked CI
+env, linux-64 numpy 1.26.4 / scipy 1.13.1 / OpenBLAS): every deterministic
+number — the simulator's evaluations and the three polynomial surrogates, 525
+differing values in all — differs by at most 6.3e-11 relative. The tolerance
+sits 160 times above that, and four orders of magnitude below the four
+significant digits the tab displays, so any edit a reader could see is a real
+difference. The Gaussian-process fits are not held to anything looser: on
+both builds their marginal-likelihood optimiser landed on a different optimum
+from the same data, which moves their scores by up to tens of percent. That is
+a different model, not noise.
+"""
 
 
 class ScienceRecordError(Exception):
@@ -82,16 +100,59 @@ def _comparable(document: Any) -> Any:
     return document
 
 
-def _diff(a: Any, b: Any, path: str = "") -> Iterator[str]:
-    """The paths where two comparable study documents disagree, outermost first, differences named."""
+def _relative(a: Any, b: Any) -> float | None:
+    """``|a - b| / max(|a|, |b|)`` for two unequal numbers; ``None`` for anything else."""
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (a, b)):
+        return None
+    return abs(a - b) / max(abs(a), abs(b))
+
+
+@dataclass(frozen=True)
+class Difference:
+    """One value the replay produced differently from the record.
+
+    ``relative`` is set for two numbers; ``within_noise`` says the replay is
+    the record's own value up to :data:`REPLAY_RTOL`. ``points_of`` is the
+    point count behind a coverage fraction, so a moved coverage reads as the
+    whole points it is.
+    """
+
+    path: str
+    record: Any
+    replay: Any
+    relative: float | None
+    points_of: int | None = None
+
+    @property
+    def within_noise(self) -> bool:
+        return self.relative is not None and self.relative <= REPLAY_RTOL
+
+    @property
+    def model_index(self) -> int | None:
+        """The roster position of the model this value belongs to, or ``None`` outside ``models``."""
+        if not self.path.startswith("models["):
+            return None
+        return int(self.path[len("models["):self.path.index("]")])
+
+    def __str__(self) -> str:
+        values = f"{self.path}: record {self.record!r}, replay {self.replay!r}"
+        if self.points_of and self.relative is not None:
+            moved = round(abs(self.replay - self.record) * self.points_of)
+            return f"{values} ({moved} of {self.points_of} points)"
+        return values if self.relative is None else f"{values} (relative {self.relative:.1e})"
+
+
+def _diff(a: Any, b: Any, path: str = "", points_of: int | None = None) -> Iterator[Difference]:
+    """Every value where two comparable study documents disagree, outermost first."""
     if isinstance(a, Mapping) and isinstance(b, Mapping):
         for key in sorted(set(a) | set(b)):
-            yield from _diff(a.get(key), b.get(key), f"{path}.{key}" if path else str(key))
+            inner = a.get("n") if key == "coverage" and a.get("n") == b.get("n") else points_of
+            yield from _diff(a.get(key), b.get(key), f"{path}.{key}" if path else str(key), inner)
     elif isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)) and len(a) == len(b):
         for index, (left, right) in enumerate(zip(a, b)):
             yield from _diff(left, right, f"{path}[{index}]")
     elif a != b:
-        yield f"{path or '<root>'}: record {a!r}, replay {b!r}"
+        yield Difference(path or "<root>", a, b, _relative(a, b), points_of)
 
 
 @dataclass(frozen=True)
@@ -261,10 +322,11 @@ class SliceRow:
 class ReplayedCase:
     """One recorded case as the replay re-ran it: the study, its design, and the verdict against the record.
 
-    ``digest``/``matches_record``/``mismatch_paths`` compare every number the
-    replay can reproduce against the record's — measured times excepted.
-    ``design`` and the study are the real evaluations the replay itself spent;
-    the scorecard and reference tables keep coming from ``record``.
+    ``digest`` and ``record_digest`` hash both sides in the same comparable
+    form (measured times excepted); ``differences`` lists every value behind
+    two unequal digests. ``design`` and the study are the real evaluations the
+    replay itself spent; the scorecard and reference tables keep coming from
+    ``record``.
     """
 
     record: CaseRecord
@@ -273,12 +335,65 @@ class ReplayedCase:
     design: tuple[DesignRow, ...]
     digest: str
     record_digest: str
-    matches_record: bool
-    mismatch_paths: tuple[str, ...]
+    differences: tuple[Difference, ...]
     y_stats: Mapping[str, float]
     train_count: int
     test_count: int
     wall_time_s: float
+
+    @property
+    def identical(self) -> bool:
+        return self.digest == self.record_digest
+
+    @property
+    def real_differences(self) -> tuple[Difference, ...]:
+        return tuple(d for d in self.differences if not d.within_noise)
+
+    @property
+    def reproduced(self) -> bool:
+        """Nothing differs beyond build noise: the replay is the record, whether or not the digests agree."""
+        return not self.real_differences
+
+    def verdict(self) -> tuple[str, str]:
+        """One line saying how the replay relates to the record, and the full account for its tooltip."""
+        digests = f"record {self.record_digest[:22]}… · replay {self.digest[:22]}…"
+        account = [f"record {self.record_digest}", f"replay {self.digest}"]
+        if self.identical:
+            return f"identical to the record · {digests}", "\n".join(account)
+        noise = [d for d in self.differences if d.within_noise]
+        within = (f"{len(noise)} value{'s' * (len(noise) != 1)} within build noise "
+                  f"(largest {max((d.relative for d in noise), default=0.0):.1e} relative)")
+        account += ["", (f"Build noise: a replayed number within {REPLAY_RTOL:.0e} relative of the record is the "
+                         "record's own value, computed on a different numpy/BLAS build.")]
+        real = self.real_differences
+        if not real:
+            return f"digests differ only by build noise: {within} · {digests}", "\n".join(account + [within])
+        groups: dict[int | None, list[Difference]] = {}
+        for difference in real:
+            groups.setdefault(difference.model_index, []).append(difference)
+        account += ["", f"{len(real)} value{'s' * (len(real) != 1)} beyond build noise:"]
+        account += [self._explain(index, rows) for index, rows in groups.items()]
+        account += [""] + [str(d) for d in real[:12]] + ([f"… and {len(real) - 12} more"] if len(real) > 12 else [])
+        if noise:
+            account += ["", within]
+        where = ", ".join(self._name(index) for index in groups)
+        line = f"{len(real)} value{'s' * (len(real) != 1)} beyond build noise in {where}"
+        return f"{line}{f'; {within}' if noise else ''} · {digests}", "\n".join(account)
+
+    def _name(self, model_index: int | None) -> str:
+        if model_index is None:
+            return "the study itself"
+        row = self.record.study["models"][model_index]
+        return str(row.get("label") or row.get("name") or f"models[{model_index}]")
+
+    def _explain(self, model_index: int | None, rows: list[Difference]) -> str:
+        text = f"  {self._name(model_index)}: {len(rows)} value{'s' * (len(rows) != 1)}"
+        if not any(".hyperparameters." in d.path for d in rows):
+            return text
+        likelihood = next((d for d in rows if d.path.endswith(".hyperparameters.log_marginal_likelihood")), None)
+        scored = ("" if likelihood is None else
+                  f" (log marginal likelihood record {likelihood.record:.6g}, replay {likelihood.replay:.6g})")
+        return f"{text}, its fitted hyperparameters among them{scored}"
 
 
 @dataclass(frozen=True)
@@ -343,10 +458,10 @@ def replay(record: CaseRecord) -> ReplayedCase:
                             window_fraction=record.params.window_fraction,
                             test_fraction=record.params.test_fraction)
     replay_document = _comparable(_replay_document(study))
+    record_document = _comparable(dict(record.study))
     replay_digest = "sha256:" + canonical_digest(replay_document)
-    record_digest = "sha256:" + canonical_digest(_comparable(dict(record.study)))
-    mismatch = () if replay_digest == record_digest else tuple(
-        _diff(_comparable(dict(record.study)), replay_document))
+    record_digest = "sha256:" + canonical_digest(record_document)
+    differences = () if replay_digest == record_digest else tuple(_diff(record_document, replay_document))
     # ``record.study["digest"]`` hashes the document the bench wrote, times included;
     # this pair hashes both sides in the same comparable form, so they can meet.
 
@@ -359,7 +474,7 @@ def replay(record: CaseRecord) -> ReplayedCase:
                    for pos, index in enumerate(dataset.indices))
     return ReplayedCase(
         record=record, study=study, train=train, design=design, digest=replay_digest,
-        record_digest=record_digest, matches_record=replay_digest == record_digest, mismatch_paths=mismatch,
+        record_digest=record_digest, differences=differences,
         y_stats={"mean": float(np.mean(dataset.y)), "std": float(np.std(dataset.y)),
                  "min": float(np.min(dataset.y)), "max": float(np.max(dataset.y))},
         train_count=len(first.train_indices), test_count=len(first.test_indices),
