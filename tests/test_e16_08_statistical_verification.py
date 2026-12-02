@@ -259,6 +259,160 @@ class TestArtifact:
         assert report.certificates["analytical_certificate"]["status"] == "recorded"
 
 
+def robust_box(sense: str = "minimize") -> UncertainProblem:
+    """A worst-case cost and a worst-case capacity over one box, solved exactly by the robust counterpart.
+
+    ``a1 * x1 + a2 * x2`` over ``a in [0.8, 1.2]^2`` with ``x >= 1``: the minimiser is ``x = (1, 1)`` and the
+    worst cost there is ``2.4`` at ``a = (1.2, 1.2)``. A maximised gain mirrors it: the worst gain is the
+    smallest, at ``a = (0.8, 0.8)``.
+    """
+    problem = OptimizationProblem(
+        id="e16-08-robust-box", title="robust linear allocation",
+        variables=(Variable("x1", lower=1.0, upper=4.0), Variable("x2", lower=1.0, upper=6.0)),
+        parameters=(Parameter("a1", 1.0, "", ""), Parameter("a2", 1.0, "", "")),
+        objectives=(Objective("cost", "a1 * x1 + a2 * x2", sense=sense),),
+        constraints=(Constraint("cap", "a1 * x1 - x2", "<=", 0.5),))
+    box = UncertaintySet("box", "interval", ("a1", "a2"), lower=(0.8, 0.8), upper=(1.2, 1.2))
+    wrapper = UncertainProblem(problem, UncertaintyModel(
+        parameters=(UncertainParameter("a1"), UncertainParameter("a2")), sets=(box,),
+        objective_operators=(Operator("cost", "worst_case", set="box"),),
+        constraint_operators=(Operator("cap", "worst_case", set="box"),)))
+    assert validate_uncertain_problem(wrapper) == []
+    return wrapper
+
+
+def robust_result(up: UncertainProblem):
+    from orbitopt.optimization.robust import RobustCounterpartSolver
+
+    result = RobustCounterpartSolver().solve(up)
+    assert result.termination.value == "converged" and result.x
+    return result
+
+
+def with_scenario(result, key: str, xi: dict):
+    """The same result with one recorded worst-case scenario replaced, every other byte kept."""
+    import dataclasses
+
+    evidence = []
+    for item in result.evidence:
+        scenarios = dict(item.data.get("scenarios") or {})
+        if key in scenarios:
+            scenarios[key] = dict(xi)
+            item = dataclasses.replace(item, data={**item.data, "scenarios": scenarios})
+        evidence.append(item)
+    return dataclasses.replace(result, evidence=tuple(evidence))
+
+
+class TestSolverResultClaims:
+    """A solver's result is audited on what it claims: its worst cases, its scenarios and how it stopped.
+
+    Each case injects one lie into an honest robust-counterpart result and checks that the verdict is never
+    ``qualified``; the honest result itself is the control that does qualify.
+    """
+
+    def test_honest_converged_result_qualifies(self):
+        up = robust_box()
+        report = verify_solution(up, robust_result(up), options=QUICK)
+        assert report.status == "qualified"
+        assert check(report, "worst_case:objective/cost")["status"] == "ok"
+        assert report.claims["worst_case"], "the result's recorded worst case must reach the audit as a claim"
+
+    def test_honest_maximised_result_qualifies(self):
+        up = robust_box("maximize")
+        report = verify_solution(up, robust_result(up), options=QUICK)
+        assert report.status == "qualified"
+
+    def test_worst_case_claim_below_the_truth_is_falsified(self):
+        import dataclasses
+
+        up = robust_box()
+        honest = robust_result(up)
+        lie = dataclasses.replace(honest, objective_values={"cost": honest.objective_values["cost"] - 100.0})
+        report = verify_solution(up, lie, options=QUICK)
+        assert report.status == "falsified"
+        assert check(report, "worst_case:objective/cost")["status"] == "falsified"
+
+    def test_maximised_worst_case_claim_above_the_truth_is_falsified(self):
+        import dataclasses
+
+        up = robust_box("maximize")
+        honest = robust_result(up)
+        lie = dataclasses.replace(honest, objective_values={"cost": honest.objective_values["cost"] + 100.0})
+        assert verify_solution(up, lie, options=QUICK).status == "falsified"
+
+    def test_constraint_slack_overstated_is_falsified(self):
+        import dataclasses
+
+        up = robust_box()
+        honest = robust_result(up)
+        lie = dataclasses.replace(honest, constraint_residuals={"cap": honest.constraint_residuals["cap"] - 100.0})
+        report = verify_solution(up, lie, options=QUICK)
+        assert report.status == "falsified"
+        assert check(report, "worst_case:constraint/cap")["status"] == "falsified"
+
+    def test_result_without_claims_is_not_assessed(self):
+        import dataclasses
+
+        up = robust_box()
+        bare = dataclasses.replace(robust_result(up), objective_values={}, constraint_residuals={}, evidence=())
+        report = verify_solution(up, bare, options=QUICK)
+        assert report.status == "not_assessed"
+        assert check(report, "worst_case:objective/cost")["status"] == "not_run"
+
+    def test_nominal_value_without_a_scenario_is_not_a_worst_case_claim(self):
+        """A deterministic solver's objective value is a nominal reading: graded as no claim, never as a pass."""
+        import dataclasses
+
+        up = robust_box()
+        nominal = dataclasses.replace(robust_result(up), objective_values={"cost": 2.0}, evidence=())
+        assert verify_solution(up, nominal, options=QUICK).status == "not_assessed"
+
+    @pytest.mark.parametrize("termination", ["max_evaluations", "max_iterations", "timeout", "stalled"])
+    def test_non_converged_run_with_true_claims_never_qualifies(self, termination):
+        import dataclasses
+
+        up = robust_box()
+        stopped = dataclasses.replace(robust_result(up), termination=termination, solver_converged=False)
+        report = verify_solution(up, stopped, options=QUICK)
+        assert report.status not in ("qualified", "not_assessed")
+        assert check(report, "run:termination")["status"] == "rejected"
+
+    def test_result_without_a_termination_never_qualifies(self):
+        up = robust_box()
+        document = robust_result(up).to_dict()
+        document.pop("termination")
+        assert verify_solution(up, document, options=QUICK).status != "qualified"
+
+    def test_scenario_outside_its_set_is_falsified(self):
+        up = robust_box()
+        tampered = with_scenario(robust_result(up), "objective/cost", {"a1": 5.0, "a2": 5.0})
+        report = verify_solution(up, tampered, options=QUICK)
+        assert report.status == "falsified"
+        assert any(t.source == "recorded" for t in report.traces)
+
+    def test_scenario_that_does_not_reproduce_the_claim_is_falsified(self):
+        up = robust_box()
+        tampered = with_scenario(robust_result(up), "objective/cost", {"a1": 0.8, "a2": 0.8})
+        report = verify_solution(up, tampered, options=QUICK)
+        assert report.status == "falsified"
+        assert any(t.source == "recorded" for t in report.traces)
+
+    def test_sealed_dict_form_reads_the_same_claims(self):
+        up = robust_box()
+        honest = robust_result(up)
+        lie = honest.to_dict()
+        lie["objective_values"] = {"cost": honest.objective_values["cost"] - 100.0}
+        assert verify_solution(up, honest.to_dict(), options=QUICK).status == "qualified"
+        assert verify_solution(up, lie, options=QUICK).status == "falsified"
+
+    def test_report_artifact_stays_schema_valid(self, tmp_path):
+        up = robust_box()
+        tampered = with_scenario(robust_result(up), "objective/cost", {"a1": 5.0, "a2": 5.0})
+        report = verify_solution(up, tampered, options=QUICK)
+        report.write_artifact(tmp_path / "audit.json")
+        assert read_verification_artifact(tmp_path / "audit.json")["status"] == "falsified"
+
+
 class TestDeterminism:
     def test_two_runs_identical_apart_from_wall_time(self):
         first = verify_solution(loss_wrapper(), candidate(3.0, expected_objective=4.0), options=QUICK).to_dict()
