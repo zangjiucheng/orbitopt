@@ -348,10 +348,12 @@ answer has.
 
 `L` is declared per item, because it is a property of the attacked function and
 its units, not something the solver may assume:
-`solve_dro(up, lipschitz={"cost": 12.0})`. The constant is never taken on faith —
+`solve_dro(up, lipschitz={"cost": 12.0})`. The constant is tested, not proven:
 the largest slope over consecutive grid values on each axis is measured, and a
 declared `L` below it refutes the declaration and fails closed to
-`continuous_support_unverified`. `require_continuous_support=True` refuses the
+`continuous_support_unverified`; a constant the grid does not refute is still
+the caller's assumption between the atoms (`lipschitz_verified` means "not
+refuted on the grid"). `require_continuous_support=True` refuses the
 run (a `Termination.ERROR` result naming each item's gap) unless every attacked
 item is `moment_bound_exact`.
 
