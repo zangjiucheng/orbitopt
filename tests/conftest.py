@@ -12,6 +12,7 @@ Tests that need a real CuPy + CUDA device carry ``@pytest.mark.gpu``.
 from __future__ import annotations
 
 import os
+import sys
 
 import pytest
 
@@ -21,6 +22,24 @@ REQUIRE_GPU = os.environ.get("ORBITOPT_REQUIRE_GPU", "0") == "1"
 # stream Earth imagery tiles (viz.earth_tiles) whenever a test's camera is
 # near Earth. Tests of the tile code pass their own fetcher.
 os.environ["ORBITOPT_EARTH_TILES"] = "off"
+
+
+@pytest.fixture(autouse=True)
+def _no_modal_dialog_left_open():
+    """A modal dialog left open blocks mouse input to every later window, so a
+    later Qt test fails far from the cause (CI run 46756279050: a splitter drag
+    that did nothing). Close it and fail the test that left it."""
+    yield
+    widgets = sys.modules.get("PySide6.QtWidgets")   # never import Qt for a test that did not
+    app = widgets.QApplication.instance() if widgets else None
+    if not hasattr(app, "activeModalWidget"):
+        return
+    left_open = []
+    while (modal := app.activeModalWidget()) is not None and len(left_open) < 10:
+        left_open.append(modal.windowTitle() or type(modal).__name__)
+        modal.close()
+    if left_open:
+        pytest.fail(f"modal dialog(s) left open: {left_open}")
 
 
 def _gpu_available() -> bool:
