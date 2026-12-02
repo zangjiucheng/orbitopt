@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -29,9 +30,9 @@ from orbitopt.agent.providers import (
     UsageMeter,
     classify_provider_error,
 )
-from orbitopt.agent.runtime import (AdaptiveConfig, AdaptivePlanner, LLMPlanner, Proposal, RecordKind,
-                                    RuleBasedPlanner, RunStatus, StopReason, check_run, load_trace, replay, save_run,
-                                    solve)
+from orbitopt.agent.runtime import (AdaptiveConfig, AdaptivePlanner, LLMPlanner, Proposal, ProviderErrorRecord,
+                                    RecordKind, RuleBasedPlanner, RunStatus, StopReason, check_run, load_trace,
+                                    replay, save_run, solve)
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "benchmarks"))
 
@@ -152,6 +153,26 @@ def test_strict_mode_refuses_the_step_instead_of_answering_it(failure, kind, rul
     assert refused[0].proposal.provider_error.fallback == "failed_proposal"
     assert outcome.status is RunStatus.VERIFIED and outcome.stop_reason is rule_run.stop_reason, \
         "strict mode still leaves the run to the rules: only the step is refused"
+
+
+def test_a_plain_llm_planner_failure_is_recorded_as_a_refused_step_not_a_fallback():
+    """Only the adaptive planner falls back; a plain LLM run's malformed reply is a refused step, and says so."""
+    outcome = solve(ir(), planner=LLMPlanner(MockProvider(["{not json", "{also not json"])), tools=tools())
+    first = outcome.trace.iterations[0]
+    assert first.kind is RecordKind.REJECTED and first.proposal.raw is None
+    record = first.proposal.provider_error
+    assert record.kind is ProviderFailureKind.MALFORMED_OUTPUT
+    assert record.fallback == "failed_proposal" and record.mode == "strict", "no rule plan answered this step"
+
+
+def test_a_proposal_cannot_claim_a_fallback_it_did_not_make():
+    record = ProviderErrorRecord(ProviderFailureKind.NETWORK, "mock", "ProviderUnavailableError", "down",
+                                 mode="fallback", fallback="rule_plan")
+    with pytest.raises(ValueError, match="fallback"):
+        Proposal(None, 0, "the consult could not run", provider_error=record)
+    with pytest.raises(ValueError, match="fallback"):
+        Proposal({"action": "stop", "rationale": "rule"}, 0, "the consult could not run",
+                 provider_error=replace(record, mode="strict", fallback="failed_proposal"))
 
 
 def test_strict_mode_stops_on_the_budget_as_before():

@@ -424,8 +424,10 @@ class ProviderErrorRecord:
     exchange spent every attempt it cost), ``calls`` and ``cost_usd`` the
     provider meter's totals when it has them. ``mode`` is the configured
     handling and ``fallback`` the outcome it produced: ``rule_plan`` when the
-    run kept going on the rule-based plan, ``failed_proposal`` when strict mode
-    refused the step.
+    run kept going on the rule-based plan, ``failed_proposal`` when the step
+    was refused. A record says ``strict`` / ``failed_proposal`` unless the
+    adaptive planner's fallback actually answered the step, so a plain LLM
+    planner's refused step never claims a rule plan it did not run.
     """
 
     kind: ProviderFailureKind | str
@@ -435,8 +437,8 @@ class ProviderErrorRecord:
     tokens: int = 0
     calls: int | None = None
     cost_usd: float | None = None
-    mode: str = "fallback"
-    fallback: str = "rule_plan"
+    mode: str = "strict"
+    fallback: str = "failed_proposal"
 
     MODES = ("fallback", "strict")
     OUTCOMES = ("rule_plan", "failed_proposal")
@@ -503,6 +505,13 @@ class Proposal:
     error: str | None = None
     trigger: LlmConsult | None = None
     provider_error: ProviderErrorRecord | None = None
+
+    def __post_init__(self) -> None:
+        if self.provider_error is not None:
+            made = "failed_proposal" if self.raw is None else "rule_plan"
+            if self.provider_error.fallback != made:
+                raise ValueError(f"a proposal {'without' if self.raw is None else 'with'} a raw plan cannot record "
+                                 f"the fallback {self.provider_error.fallback!r}; it made {made!r}")
 
     def to_dict(self) -> dict:
         return {"raw": None if self.raw is None else to_plain(dict(self.raw)), "tokens": self.tokens,

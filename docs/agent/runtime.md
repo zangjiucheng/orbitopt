@@ -317,8 +317,11 @@ as `proposal.provider_error` — kind, provider, exception, message, tokens,
 calls, cost, mode and fallback outcome (`ProviderErrorRecord`, see
 [Version 1.4](#version-14)); `on_provider_failure="strict"` keeps the pre-Q-10
 behaviour, a refused proposal carrying its trigger and the provider's error.
-Either way it is never a `planner_failed` run, and a budget refusal stops the
-loop on `max_tokens` even in strict mode. The consult appears in the
+Either way it is never a `planner_failed` run. A budget refusal stops the loop
+on `max_tokens` in strict mode; under `fallback` the rule plan answers that
+step too, and the run's own `max_tokens` limit still counts the tokens of the
+call that crossed. A plain `LLMPlanner` has no fallback: its malformed reply is
+a refused step whose record says `strict` / `failed_proposal`. The consult appears in the
 prompt as one added field, so a cassette recorded before 1.3 still replays.
 
 `RecordedPlanner(proposals)` serves recorded proposals in order. `replay`
