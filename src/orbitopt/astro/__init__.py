@@ -6,7 +6,42 @@ units, the CR3BP conventions (pseudo-potential, Jacobi constant,
 equations of motion, monodromy classification), the dynamical-model and
 integrator interfaces, and the strict-JSON evidence artifacts every E17+
 task produces. Everything below is re-exported from there.
+
+:mod:`orbitopt.astro.cr3bp` is the first model built against that contract:
+the exact CR3BP field, the 42-state variational system and its state-transition
+matrix, propagation with a singularity guard and events, and the symplectic /
+Jacobi diagnostics. Its public names are re-exported too.
 """
+from orbitopt.astro.cr3bp import (
+    DEFAULT_ATOL,
+    DEFAULT_RTOL,
+    DEFAULT_SINGULARITY_GUARD_DU,
+    EVENT_NAMES,
+    EventRecord,
+    INTEGRATION_METHODS,
+    CR3BPIntegrator,
+    CR3BPModel,
+    CR3BPModelError,
+    SingularityGuardTrip,
+    VARIATIONAL_DIM,
+    VariationalTrajectory,
+    eom_jacobian,
+    equations_of_motion,
+    event_function,
+    event_xy_plane,
+    event_xz_plane,
+    event_yz_plane,
+    jacobi_constant,
+    jacobi_drift,
+    primary_apse_rate,
+    pseudo_potential,
+    pseudo_potential_gradient,
+    pseudo_potential_hessian,
+    stm_determinant,
+    symplectic_defect,
+    symplectic_form,
+    variational_rhs,
+)
 from orbitopt.astro.multibody import (
     ARTIFACT_KINDS,
     CONTRACT_SCHEMA_FILE,
@@ -64,4 +99,12 @@ __all__ = [
     "equilibrium_from_document", "periodic_orbit_from_document",
     "preset_system_ids", "stability_certificate_from_document",
     "system_from_document", "system_from_preset", "trajectory_from_document",
+    "CR3BPIntegrator", "CR3BPModel", "CR3BPModelError", "DEFAULT_ATOL",
+    "DEFAULT_RTOL", "DEFAULT_SINGULARITY_GUARD_DU", "EVENT_NAMES",
+    "EventRecord", "INTEGRATION_METHODS", "SingularityGuardTrip",
+    "VARIATIONAL_DIM", "VariationalTrajectory", "eom_jacobian",
+    "equations_of_motion", "event_function", "event_xy_plane", "event_xz_plane",
+    "event_yz_plane", "jacobi_constant", "jacobi_drift", "primary_apse_rate",
+    "pseudo_potential", "pseudo_potential_gradient", "pseudo_potential_hessian",
+    "stm_determinant", "symplectic_defect", "symplectic_form", "variational_rhs",
 ]
