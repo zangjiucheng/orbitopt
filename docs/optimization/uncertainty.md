@@ -401,7 +401,10 @@ std`) the posterior reaches over `adversarial_samples` points of the named set â
 interval corners first, ellipsoid and norm-budget points drawn uniformly on the
 set â€” minimised over the design. The chosen design is evaluated at the set point
 where that bound peaks, so each step shrinks the bound that ranked it, and the
-reported design is the evaluated one whose bound is lowest. A `cvar` objective
+reported design is the evaluated one whose bound is lowest. Under every operator
+the report is chosen only among evaluated designs whose observed constraint
+residuals, averaged over their evaluations, are within the allowance. When none
+is, every design is a candidate and the run ends `INFEASIBLE`. A `cvar` objective
 draws joint posterior samples over the nodes, scores the empirical tail average
 of each draw, and subtracts `beta` times their spread, so the exploration bonus
 sits on the risk measure.

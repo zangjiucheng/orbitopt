@@ -193,6 +193,14 @@ def test_constraints_are_averaged_and_still_hold_at_the_reported_point():
     assert result.x["x"] >= 2.0 - 1e-6
 
 
+def test_a_constraint_that_cuts_off_the_robust_optimum_still_holds_at_the_reported_point():
+    # x >= 3.5 excludes the unconstrained defended point x = 3, whose bound is lower than any feasible design's:
+    # the report has to be chosen among the feasible evaluations, not by the bound alone.
+    result = robust(WORST, problem=quad(Constraint("floor", "x", ">=", 3.5, unit="1")))
+    assert result.constraints_satisfied and result.termination is Termination.MAX_EVALUATIONS
+    assert result.x["x"] >= 3.5 - 1e-6
+
+
 # ----------------------------------------------------------------- both uncertainties, the same, and apart
 
 def test_two_runs_of_one_seed_and_options_produce_one_result():
@@ -273,21 +281,28 @@ def test_a_recuperated_fit_continues_the_run_and_is_recorded(monkeypatch):
 
 # --------------------------------------------------------------------------------- the thermal acceptance case
 
+TRACKING = 1.0
+"""The weight of the thermal objective's ``(L - 1)**2`` tracking penalty."""
+
+
 def thermal() -> OptimizationProblem:
     """A heat-flux setpoint whose disturbance enters as ``0.5 * (T1 - T0) * k / L``.
 
     The uncertain half-width of the achieved flux is ``20 * k / L`` at the set, so
     the defended design takes ``L = 2`` (half-width 12 at ``k = 1.2``, worst-case
-    squared error about ``121``) while the nominal optimum sits near ``L = 1``
+    squared error about ``121``) while the nominal optimum sits at ``L = 1``
     through the tracking penalty, where the same set swings the error to well
-    over ``400``.
+    over ``400``. The penalty is weighted so the nominal optimum is one a
+    150-evaluation twin can find: at a weight of ``0.001`` the nominal valley
+    ``q = 105.5 - 50 / L`` is flat to the twin, which lands anywhere on it.
     """
     return OptimizationProblem(
         id="robust-thermal", title="Heat flux setpoint under uncertain boundary temperatures",
         variables=(Variable("q", lower=0.0, upper=200.0, unit="1"), Variable("L", lower=0.5, upper=2.0, unit="1")),
         parameters=(Parameter("T0", 300.0, "1", "sink temperature"), Parameter("T1", 400.0, "1", "source temperature"),
                     Parameter("k", 1.0, "1", "conductivity")),
-        objectives=(Objective("cost", "((q + 0.5 * (T1 - T0) * k / L) - 105.5)**2 + 0.001 * (L - 1)**2", unit="1"),))
+        objectives=(Objective("cost", f"((q + 0.5 * (T1 - T0) * k / L) - 105.5)**2 + {TRACKING!r} * (L - 1)**2",
+                              unit="1"),))
 
 
 def thermal_wrap() -> UncertainProblem:
@@ -298,17 +313,21 @@ def thermal_wrap() -> UncertainProblem:
 
 
 def thermal_eval(x, t0, t1, k):
-    return (x["q"] + 0.5 * (t1 - t0) * k / x["L"] - 105.5) ** 2 + 0.001 * (x["L"] - 1.0) ** 2
+    return (x["q"] + 0.5 * (t1 - t0) * k / x["L"] - 105.5) ** 2 + TRACKING * (x["L"] - 1.0) ** 2
 
 
 def thermal_tail_metrics(x, seed=20261):
-    """The same worst-case and 0.9-CVaR metrics, on one fixed independent sample, for both solvers' points."""
+    """The exact worst case over the laws' supports and the 0.9-CVaR on one fixed independent sample.
+
+    The flux error is multilinear in ``(T0, T1, k)``, so its square peaks at a
+    corner of the support box: the worst case is the largest of the eight.
+    """
+    import itertools
+
     import numpy as np
 
     rng = np.random.default_rng(seed)
-    corners = [(lo + (hi - lo) * rng.random(), lo + (hi - lo) * rng.random(), lo + (hi - lo) * rng.random())
-               for lo, hi in ((290.0, 310.0), (390.0, 410.0), (0.8, 1.2))]
-    worst = max(thermal_eval(x, *c) for c in corners)
+    worst = max(thermal_eval(x, *c) for c in itertools.product((290.0, 310.0), (390.0, 410.0), (0.8, 1.2)))
     law_draws = []
     for lo, hi, mu, sd in ((290.0, 310.0, 300.0, 5.0), (390.0, 410.0, 400.0, 5.0), (0.8, 1.2, 1.0, 0.1)):
         from scipy.stats import truncnorm
@@ -320,9 +339,11 @@ def thermal_tail_metrics(x, seed=20261):
 
 
 def test_thermal_robust_beats_the_nominal_deterministic_twin_at_the_same_budget():
+    # 48 of the 150 evaluations validate the answer and the rest search the five-dimensional joint space; with 96
+    # validation rows the search had 54 points and missed L = 2 on about one seed in eight.
     cap = 150
     robust_result = SOLVER.solve(thermal_wrap(), budget=Budget(max_evaluations=cap), seed=11,
-                                 options={"validation_samples": 96, "xi_samples": 24, "pool_size": 160,
+                                 options={"validation_samples": 48, "xi_samples": 24, "pool_size": 160,
                                           "restarts": 2})
     assert robust_result.evaluations == cap and robust_result.termination is Termination.MAX_EVALUATIONS
     nominal = quad_free_twin(cap)
