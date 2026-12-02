@@ -54,7 +54,14 @@ Every random choice comes from ``options.seed``, and the drawn unit cube's
 digest is recorded, so one verification run reproduces exactly and a reader
 can tell whose samples are whose. Sampling uses the E16-02 kernel through the
 same IR-law mapping the SAA solver uses; independence here is statistical —
-its own seed, its own cube, its own stream — not a promise about source code.
+its own seed, its own cube, its own stream — not a promise about source code,
+and E16C-05 grades it: the cube's *provenance* (IID, randomized QMC,
+deterministic QMC, Latin hypercube) decides which statistics may carry an
+interval at all — an IID-only bound over a non-i.i.d. batch is withheld and
+downgraded to a measurement, a randomized-QMC expectation is certified from
+independently scrambled replicates instead, and a verifier seed colliding
+with the solver's recorded optimization seed caps the verdict at
+``inconclusive``.
 """
 
 from __future__ import annotations
@@ -111,12 +118,20 @@ def _strict(value: Any) -> Any:
 class StatisticalOptions:
     """What one independent audit spends and how it reads the evidence.
 
-    ``method`` is an E16-02 cube method; plain Monte Carlo keeps the sample
-    iid, which is the assumption every bound here states. ``value_range`` is a
-    declared almost-sure bound on the objective's minimisation value: with it
-    the mean's Hoeffding interval is valid, without it that field is
-    ``null``/``undefined``. ``cvar_alpha`` asks for a CVaR certificate even
-    when the problem scores its objective another way.
+    ``method`` is an E16-02 cube method and ``scramble`` selects the Sobol
+    variant; together they fix the sample's *provenance*
+    (:func:`orbitopt.uncertainty.provenance_of`), and every bound the audit
+    issues is gated on it (E16C-05): plain Monte Carlo keeps the sample iid,
+    which is the assumption every exact interval here states, while a Sobol
+    or Latin-hypercube batch can carry at most a point estimate — unless
+    ``rqmc_replicates`` asks for a randomized-QMC estimate, drawing that many
+    independently scrambled replicates (distinct seeds, method ``"sobol"``
+    with ``scramble=True``) and estimating the expectation's interval from the
+    spread across them. ``value_range`` is a declared almost-sure bound on the
+    objective's minimisation value: with it the mean's Hoeffding interval is
+    valid, without it that field is ``null``/``undefined``. ``cvar_alpha``
+    asks for a CVaR certificate even when the problem scores its objective
+    another way.
     """
 
     n_samples: int = DEFAULT_SAMPLES
@@ -128,12 +143,36 @@ class StatisticalOptions:
     value_range: tuple[float, float] | None = None
     adversarial_samples: int = DEFAULT_ADVERSARIAL_SAMPLES
     traces_max: int = DEFAULT_TRACES_MAX
+    scramble: bool = True
+    rqmc_replicates: int = 0
+
+    @property
+    def provenance(self) -> str:
+        """What the drawn batch is (E16C-05): derived, never self-declared."""
+        from orbitopt.uncertainty import provenance_of
+
+        return provenance_of(self.method, self.scramble)
+
+    def replicate_seeds(self) -> tuple[int, ...]:
+        """The seeds the audit draws on: ``seed``, then one per requested RQMC replicate."""
+        if not self.rqmc_replicates:
+            return (int(self.seed),)
+        return tuple(int(self.seed) + 104729 * r for r in range(self.rqmc_replicates))
 
     def __post_init__(self):
         if self.n_samples < 4:
             raise ValueError(f"n_samples must be at least 4, got {self.n_samples}")
         if self.method not in ("monte-carlo", "latin-hypercube", "sobol"):
             raise ValueError(f"unknown sampling method {self.method!r}")
+        if not self.scramble and self.method != "sobol":
+            raise ValueError(f"scramble=False only describes the sobol method, not {self.method!r}")
+        if self.rqmc_replicates < 0 or self.rqmc_replicates == 1:
+            raise ValueError("rqmc_replicates must be 0 or at least 2: one replicate has no spread to measure, "
+                             f"and {self.rqmc_replicates} is not a replicate count")
+        if self.rqmc_replicates and self.provenance != "RANDOMIZED_QMC":
+            raise ValueError(f"rqmc_replicates asks for randomized-QMC replicate error estimation, but "
+                             f"method={self.method!r}, scramble={self.scramble} is provenance "
+                             f"{self.provenance!r}, which has no scramble to randomize over")
         if not 0.5 <= self.confidence < 1.0:
             raise ValueError(f"confidence must lie in [0.5, 1), got {self.confidence}")
         if self.bootstrap_replicates < 2:
@@ -178,13 +217,18 @@ class CandidateSolution:
     is graded against the problem alone. A candidate read from a solver result
     always carries one (``"unknown"`` when the result records none), and then
     the run is graded too: it must have converged, and it must claim the
-    statistic its objective is scored by.
+    statistic its objective is scored by. ``solver_seeds`` are the sample
+    seeds the producing run records (E16C-05): the verifier draws its own
+    cube, and a verifier seed that collides with the solver's own optimization
+    seed would reuse the fit sample as the test sample, so the audit is graded
+    on separation instead of trusting it.
     """
 
     x: Mapping[str, float]
     solver_id: str = "unknown"
     claims: SolutionClaims = field(default_factory=SolutionClaims)
     termination: str | None = None
+    solver_seeds: tuple[int, ...] = ()
 
 
 def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> CandidateSolution:
@@ -199,7 +243,9 @@ def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> C
     nominal reading, not a worst-case claim. The statistical fields
     (``expected_objective``, ``in_sample_objective``, ``cvar``) are read as
     stated, ``optimality_certificate`` evidence is kept as an analytical
-    claim, and ``termination`` is kept so the verifier can grade the run.
+    claim, and ``termination`` is kept so the verifier can grade the run. The
+    seeds a run records for its own optimization sampling (E16C-05) are kept
+    as ``solver_seeds``, so the audit can prove it did not reuse them.
     """
 
     def read(source: Any, name: str, default: Any = None) -> Any:
@@ -216,6 +262,10 @@ def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> C
     worst_case: dict[str, float] = {}
     scenarios: dict[str, dict[str, float]] = {}
     analytical: dict[str, Any] = {}
+    solver_seeds: set[int] = set()
+    top_seed = read(result, "seed")
+    if isinstance(top_seed, int) and not isinstance(top_seed, bool):
+        solver_seeds.add(int(top_seed))
     evidence = read(result, "evidence") or ()
     for item in (evidence,) if isinstance(evidence, Mapping) or hasattr(evidence, "kind") else evidence:
         data = read(item, "data")
@@ -223,6 +273,9 @@ def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> C
             continue
         if read(item, "kind") == "optimality_certificate":
             analytical["optimality_certificate"] = dict(data)
+        recorded = data.get("seed")
+        if isinstance(recorded, int) and not isinstance(recorded, bool):
+            solver_seeds.add(int(recorded))
         for key, xi in (data.get("scenarios") or {}).items():
             kind, _, name = str(key).partition("/")
             if kind == "objective" and name == objective.name and _number(objective_values.get(name)):
@@ -243,7 +296,8 @@ def candidate_from_result(result: Any, uncertain_problem: UncertainProblem) -> C
                             scenarios=scenarios, analytical=analytical)
     return CandidateSolution(x=dict(read(result, "x") or {}), solver_id=str(read(result, "solver_id") or "unknown"),
                              claims=claims,
-                             termination=str(getattr(termination, "value", termination) or "unknown"))
+                             termination=str(getattr(termination, "value", termination) or "unknown"),
+                             solver_seeds=tuple(sorted(solver_seeds)))
 
 
 _CLAIM_FIELDS = tuple(SolutionClaims.__dataclass_fields__.values())
@@ -378,13 +432,17 @@ class _Law:
         self.dims = len(self.names)
         self.lawless = [p.name for p in wrapper.uncertainty.parameters if p.name not in set(self.names)]
 
-    def draw(self, seed: int, n: int, method: str) -> Any:
-        """``n`` rows of declared-unit xi in :attr:`names` order, from an independent cube."""
+    def draw(self, seed: int, n: int, method: str, scramble: bool = True) -> Any:
+        """``n`` rows of declared-unit xi in :attr:`names` order, from an independent cube.
+
+        ``scramble`` selects the Sobol provenance (E16C-05); it is inert for
+        the other methods, whose cubes carry their own.
+        """
         import numpy as np
 
         from orbitopt.uncertainty import unit_cube
 
-        u = unit_cube(int(n), self.dims, int(seed), method)
+        u = unit_cube(int(n), self.dims, int(seed), method, scramble)
         if not self.exponential:
             return self.registry.sample_uniforms(self.names, u), u
         columns = []
@@ -426,6 +484,7 @@ class _Audit:
         self.findings: list[dict[str, str]] = []
         self.drawn: list[dict[str, float]] = []
         self.values: list[float] = []
+        self.replicate_values: list[list[float]] = []
         self.margin: dict[str, list[float]] = {c.name: [] for c in self.inner.constraints}
         self.violates: list[bool] = []
         self.feasible_draws = 0
@@ -446,34 +505,49 @@ class _Audit:
             self.traces.append(FalsificationTrace(source, draw, dict(xi), dict(residuals), violation, objective,
                                                   note))
 
-    def sample_scores(self, law: _Law) -> None:
-        """Score every drawn scenario once through ``evaluate``: values in minimisation sense, margins per constraint."""
-        rows, cube = law.draw(self.options.seed, self.options.n_samples, self.options.method)
-        self.cube_digest = "sha256:" + hashlib.sha256(cube.astype(">f8").tobytes()).hexdigest()
-        for i, (row, variant) in enumerate(zip(rows, _variants(self.inner, law.names, rows))):
-            xi = {name: float(row[j]) for j, name in enumerate(law.names)}
-            self.drawn.append(xi)
-            try:
-                ev = variant.evaluate(self.candidate.x, self.tools)
-                residuals = {name: float(ev.residuals[name]) for name in self.margin}
-                value = self.sign * float(ev.objectives[self.objective.name])
-            except (EvaluationError, KeyError, TypeError, ValueError):
-                self.failures += 1
-                self.violates.append(True)
-                for column in self.margin.values():
-                    column.append(math.inf)
-                self.trace("evaluation-failed", i, xi, {}, math.inf, None,
-                           "the reference simulator raised for this scenario; counted as a violation")
-                continue
-            self.evaluations += 1
-            self.values.append(value)
-            violated = False
-            for c in self.inner.constraints:
-                margin = c.violation(residuals[c.name]) / _scale(c, self.tol)
-                self.margin[c.name].append(margin)
-                violated = violated or margin > 1.0
-            self.violates.append(violated)
-            self.feasible_draws += int(not violated)
+    def sample_scores(self, law: _Law, seeds: Sequence[int] | None = None) -> None:
+        """Score every drawn scenario once through ``evaluate``: values in minimisation sense, margins per constraint.
+
+        One batch per seed is drawn and kept as a replicate (E16C-05): a
+        randomized-QMC audit asks for one batch per scramble seed so the
+        spread across replicates can carry the expectation's interval, while
+        every other provenance draws the single batch its point estimates come
+        from. Falsification still sees every drawn scenario of every batch.
+        """
+        cubes = []
+        for seed in (seeds if seeds is not None else (self.options.seed,)):
+            rows, cube = law.draw(seed, self.options.n_samples, self.options.method, self.options.scramble)
+            cubes.append(cube)
+            batch: list[float] = []
+            for row, variant in zip(rows, _variants(self.inner, law.names, rows)):
+                i = len(self.drawn)
+                xi = {name: float(row[j]) for j, name in enumerate(law.names)}
+                self.drawn.append(xi)
+                try:
+                    ev = variant.evaluate(self.candidate.x, self.tools)
+                    residuals = {name: float(ev.residuals[name]) for name in self.margin}
+                    value = self.sign * float(ev.objectives[self.objective.name])
+                except (EvaluationError, KeyError, TypeError, ValueError):
+                    self.failures += 1
+                    self.violates.append(True)
+                    for column in self.margin.values():
+                        column.append(math.inf)
+                    self.trace("evaluation-failed", i, xi, {}, math.inf, None,
+                               "the reference simulator raised for this scenario; counted as a violation")
+                    continue
+                self.evaluations += 1
+                self.values.append(value)
+                batch.append(value)
+                violated = False
+                for c in self.inner.constraints:
+                    margin = c.violation(residuals[c.name]) / _scale(c, self.tol)
+                    self.margin[c.name].append(margin)
+                    violated = violated or margin > 1.0
+                self.violates.append(violated)
+                self.feasible_draws += int(not violated)
+            self.replicate_values.append(batch)
+        self.cube_digest = "sha256:" + hashlib.sha256(
+            b"".join(cube.astype(">f8").tobytes() for cube in cubes)).hexdigest()
 
     def xi_at(self, i: int) -> dict[str, float]:
         return dict(self.drawn[i]) if i < len(self.drawn) else {}
@@ -755,12 +829,15 @@ def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
         except Exception as exc:  # noqa: BLE001 - an unsamplable law is honest evidence, not a crash
             audit.finding("sampling_unavailable", f"{type(exc).__name__}: {exc}")
     if law is not None and law.dims:
-        audit.sample_scores(law)
+        audit.sample_scores(law, audit.options.replicate_seeds())
     elif needs_law:
         audit.finding("sampling_unavailable", "the uncertainty section names no samplable law; "
                                               "the sampled checks did not run")
     sampling = {"n_samples": audit.options.n_samples if (law is not None and law.dims) else 0,
                 "method": audit.options.method, "seed": audit.options.seed,
+                "provenance": audit.options.provenance,
+                "rqmc_replicates": audit.options.rqmc_replicates,
+                "replicate_seeds": list(audit.options.replicate_seeds()) if audit.options.rqmc_replicates else None,
                 "cube_digest": getattr(audit, "cube_digest", None),
                 "cube_status": "ok" if hasattr(audit, "cube_digest") else "not_run",
                 "simulator_evaluations": audit.evaluations, "evaluation_failures": audit.failures,
@@ -773,6 +850,7 @@ def _run_audit(audit: _Audit, started: float) -> StatisticalVerificationReport:
     _worst_case_checks(audit, operators["objective"], constraint_operators)
     _claim_checks(audit, operators["objective"], sampling)
     _run_checks(audit, operators["objective"])
+    _independence_checks(audit)
     _analytical_record(audit)
     status = _decide(audit)
     return _finish(audit, status, started, sampling)
@@ -829,60 +907,151 @@ def _needs_sampling(up: UncertainProblem, objective_operator: Any, constraint_op
 
 def _scored_checks(audit: _Audit, objective_operator: Any,
                    constraint_operators: Mapping[str, Any]) -> None:
-    """Every statistic that needs the sample: satisfaction probability, expectation, chance, CVaR."""
+    """Every statistic that needs the sample: satisfaction probability, expectation, chance, CVaR.
+
+    Every interval here states what it assumes of the draws behind it, and the
+    audit grants an interval only to a sample whose provenance supports it
+    (E16C-05). An IID-only bound — Clopper-Pearson, Student-t, bootstrap,
+    Hoeffding — over a low-discrepancy or stratified batch is not a looser
+    truth but a different experiment's arithmetic, so it is withheld: the
+    certificate keeps its point estimate, drops to status ``undefined`` with a
+    ``tier_downgrade`` marker, the check goes ``inconclusive``, and the verdict
+    cannot be ``qualified``. A scrambled-Sobol batch with replicates is the
+    one exception that earns an interval by right: the expectation's estimate
+    is the mean over independently scrambled replicates and its interval the
+    Student-t across their means — the standard randomized-QMC error estimator,
+    valid because each scramble is an independent randomization of the same
+    unbiased rule.
+    """
+    from orbitopt.uncertainty import iid_compatible, rqmc_compatible
+
     n = len(audit.violates)
     if n == 0:
         return
     confidence = audit.options.confidence
+    provenance = audit.options.provenance
+    iid = iid_compatible(provenance)
+    rqmc = rqmc_compatible(provenance) and audit.options.rqmc_replicates >= 2
+
+    def withheld(statistic: str) -> None:
+        audit.finding(
+            "iid_bound_provenance_incompatible",
+            f"{statistic}: the interval assumes i.i.d. draws and the sample provenance is {provenance!r}; "
+            "the point estimate is recorded, the interval is withheld, and the certificate is downgraded to "
+            "a measurement")
+
     if audit.failures:
         audit.add_check("failures:evaluation", "numerical_falsification", "design", "falsified",
                         failed_draws=audit.failures, n=n,
                         detail=f"the reference simulator raised for {audit.failures} of {n} drawn scenarios; a "
                                "scenario the design cannot be scored under is a scenario it fails")
     any_violation = sum(audit.violates)
-    cp = _clopper_pearson(any_violation, n, confidence)
-    audit.certificates["feasibility_probability"] = {
-        "status": "ok", "estimate": (n - any_violation) / n, "clopper_pearson": [cp.lower, cp.upper],
-        "n": n, "confidence": confidence, "violating_draws": any_violation,
-        "method": "Clopper-Pearson exact binomial interval on the draw-infeasible count"}
-    audit.add_check("feasibility", "statistical_certificate", "all constraints", "ok",
-                    satisfaction_interval=[cp.lower, cp.upper], n=n, confidence=confidence)
+    estimate = (n - any_violation) / n
+    if iid:
+        cp = _clopper_pearson(any_violation, n, confidence)
+        audit.certificates["feasibility_probability"] = {
+            "status": "ok", "estimate": estimate, "clopper_pearson": [cp.lower, cp.upper],
+            "n": n, "confidence": confidence, "violating_draws": any_violation, "provenance": provenance,
+            "method": "Clopper-Pearson exact binomial interval on the draw-infeasible count"}
+        audit.add_check("feasibility", "statistical_certificate", "all constraints", "ok",
+                        satisfaction_interval=[cp.lower, cp.upper], n=n, confidence=confidence)
+    else:
+        withheld("the feasibility probability")
+        audit.certificates["feasibility_probability"] = {
+            "status": "undefined", "estimate": estimate, "n": n, "confidence": confidence,
+            "violating_draws": any_violation, "provenance": provenance, "clopper_pearson": None,
+            "tier_downgrade": "measurement_only",
+            "detail": "Clopper-Pearson is an exact interval for an i.i.d. Bernoulli count; a non-i.i.d. batch "
+                      "is not binomially distributed, so the point estimate stands as a measurement and no "
+                      "interval is issued"}
+        audit.add_check("feasibility", "statistical_certificate", "all constraints", "inconclusive",
+                        estimate=estimate, n=n, provenance=provenance, tier_downgrade="measurement_only",
+                        detail=f"the drawn sample is {provenance}, not IID: no IID-compatible bound exists for "
+                               "the violation probability, so this check cannot certify")
 
     values = audit.values
     if values:
-        mean, lo, hi = _t_interval(values, confidence)
-        boot = _bootstrap_interval(values, lambda d: float(sum(d) / len(d)), confidence,
-                                   audit.options.bootstrap_replicates, audit.options.seed + 77)
-        hoff = _hoeffding_interval(values, confidence, audit.options.value_range)
-        audit.certificates["expected_objective"] = {
-            "status": "ok", "sense": "minimisation", "estimate": mean, "t_interval": [lo, hi],
-            "bootstrap_interval": list(boot) if boot else None,
-            "bootstrap_status": "ok" if boot else "not_run",
-            "hoeffding_interval": list(hoff) if hoff else None,
-            "hoeffding_status": "ok" if hoff else "undefined",
-            "n": len(values), "confidence": confidence,
-            "method": "unbiased out-of-sample mean; Student-t, percentile bootstrap and, when a value range is "
-                      "declared, Hoeffding intervals"}
-        audit.add_check("expectation:objective", "statistical_certificate", f"objective/{audit.objective.name}",
-                        "ok", estimate=mean, interval=[lo, hi], n=len(values), confidence=confidence)
         alpha = objective_operator.alpha if objective_operator is not None and objective_operator.operator == "cvar" \
             else audit.options.cvar_alpha
+        if iid:
+            mean, lo, hi = _t_interval(values, confidence)
+            boot = _bootstrap_interval(values, lambda d: float(sum(d) / len(d)), confidence,
+                                       audit.options.bootstrap_replicates, audit.options.seed + 77)
+            hoff = _hoeffding_interval(values, confidence, audit.options.value_range)
+            audit.certificates["expected_objective"] = {
+                "status": "ok", "sense": "minimisation", "estimate": mean, "t_interval": [lo, hi],
+                "bootstrap_interval": list(boot) if boot else None,
+                "bootstrap_status": "ok" if boot else "not_run",
+                "hoeffding_interval": list(hoff) if hoff else None,
+                "hoeffding_status": "ok" if hoff else "undefined",
+                "n": len(values), "confidence": confidence, "provenance": provenance,
+                "method": "unbiased out-of-sample mean; Student-t, percentile bootstrap and, when a value range is "
+                          "declared, Hoeffding intervals"}
+            audit.add_check("expectation:objective", "statistical_certificate", f"objective/{audit.objective.name}",
+                            "ok", estimate=mean, interval=[lo, hi], n=len(values), confidence=confidence)
+        elif rqmc:
+            means = [float(sum(batch) / len(batch)) for batch in audit.replicate_values if batch]
+            mean, lo, hi = _t_interval(means, confidence)
+            audit.certificates["expected_objective"] = {
+                "status": "ok", "sense": "minimisation", "estimate": mean, "t_interval": [lo, hi],
+                "bootstrap_interval": None, "bootstrap_status": "undefined",
+                "hoeffding_interval": None, "hoeffding_status": "undefined",
+                "n": len(values), "confidence": confidence, "provenance": "RANDOMIZED_QMC",
+                "replicates": len(means), "replicate_seeds": list(audit.options.replicate_seeds()),
+                "replicate_means": means,
+                "method": "randomized QMC: mean over independently scrambled Sobol replicates, Student-t "
+                          "interval across the replicate means; bootstrap and Hoeffding intervals are IID "
+                          "statements and were withheld"}
+            audit.add_check("expectation:objective", "statistical_certificate", f"objective/{audit.objective.name}",
+                            "ok", estimate=mean, interval=[lo, hi], n=len(values), replicates=len(means),
+                            confidence=confidence)
+        else:
+            withheld("the expected objective")
+            mean = sum(values) / len(values)
+            audit.certificates["expected_objective"] = {
+                "status": "undefined", "sense": "minimisation", "estimate": mean, "n": len(values),
+                "confidence": confidence, "provenance": provenance, "t_interval": None,
+                "tier_downgrade": "measurement_only",
+                "detail": "the sample carries no provenance-compatible error estimator: a Student-t, bootstrap or "
+                          "Hoeffding interval assumes i.i.d. draws, and replicate-based RQMC error estimation "
+                          "needs independently scrambled batches; the mean stands as a measurement only"}
+            audit.add_check("expectation:objective", "statistical_certificate", f"objective/{audit.objective.name}",
+                            "inconclusive", estimate=mean, n=len(values), provenance=provenance,
+                            tier_downgrade="measurement_only",
+                            detail=f"the drawn sample is {provenance}, not IID: no IID-compatible interval "
+                                   "exists for the expectation, so this check cannot certify")
         if alpha is not None:
             import numpy as np
 
-            data = np.asarray(values, dtype=float)
-            estimate = _tail_mean(data, float(alpha))
-            tail = _bootstrap_interval(values, lambda d: _tail_mean(d, float(alpha)), confidence,
-                                       audit.options.bootstrap_replicates, audit.options.seed + 91)
-            audit.certificates["cvar"] = {"status": "ok", "sense": "minimisation", "alpha": float(alpha),
-                                          "estimate": estimate, "bootstrap_interval": list(tail) if tail else None,
-                                          "bootstrap_status": "ok" if tail else "not_run", "n": len(values),
-                                          "confidence": confidence,
-                                          "method": f"plug-in CVaR at alpha={float(alpha):g} over the independent "
-                                                    "sample, percentile bootstrap interval"}
-            audit.add_check("cvar:objective", "statistical_certificate", f"objective/{audit.objective.name}", "ok",
-                            estimate=estimate, interval=list(tail) if tail else None, alpha=float(alpha),
-                            n=len(values), confidence=confidence)
+            if iid:
+                data = np.asarray(values, dtype=float)
+                estimate = _tail_mean(data, float(alpha))
+                tail = _bootstrap_interval(values, lambda d: _tail_mean(d, float(alpha)), confidence,
+                                           audit.options.bootstrap_replicates, audit.options.seed + 91)
+                audit.certificates["cvar"] = {"status": "ok", "sense": "minimisation", "alpha": float(alpha),
+                                              "estimate": estimate, "bootstrap_interval": list(tail) if tail else None,
+                                              "bootstrap_status": "ok" if tail else "not_run", "n": len(values),
+                                              "confidence": confidence, "provenance": provenance,
+                                              "method": f"plug-in CVaR at alpha={float(alpha):g} over the independent "
+                                                        "sample, percentile bootstrap interval"}
+                audit.add_check("cvar:objective", "statistical_certificate", f"objective/{audit.objective.name}", "ok",
+                                estimate=estimate, interval=list(tail) if tail else None, alpha=float(alpha),
+                                n=len(values), confidence=confidence)
+            else:
+                withheld("the CVaR")
+                data = np.asarray(values, dtype=float)
+                audit.certificates["cvar"] = {
+                    "status": "undefined", "sense": "minimisation", "alpha": float(alpha),
+                    "estimate": _tail_mean(data, float(alpha)), "bootstrap_interval": None,
+                    "bootstrap_status": "undefined", "n": len(values), "confidence": confidence,
+                    "provenance": provenance, "tier_downgrade": "measurement_only",
+                    "detail": "the CVaR plug-in and its bootstrap interval assume i.i.d. draws; the tail mean "
+                              "over a non-i.i.d. batch is a measurement only"}
+                audit.add_check("cvar:objective", "statistical_certificate", f"objective/{audit.objective.name}",
+                                "inconclusive", estimate=_tail_mean(data, float(alpha)), alpha=float(alpha),
+                                n=len(values), provenance=provenance, tier_downgrade="measurement_only",
+                                detail=f"the drawn sample is {provenance}, not IID: the bootstrap interval is "
+                                       "withheld, so this check cannot certify")
     else:
         audit.certificates["expected_objective"] = {
             "status": "not_run",
@@ -893,12 +1062,42 @@ def _scored_checks(audit: _Audit, objective_operator: Any,
         column = [m for m in audit.margin[c.name]]
         finite = [m for m in column if math.isfinite(m)]
         k = sum(1 for m in column if not math.isfinite(m) or m > 1.0)
-        cp = _clopper_pearson(k, len(column), confidence)
-        entry: dict[str, Any] = {"status": "ok", "violating_draws": k, "n": len(column),
-                                 "violation_probability_interval": [cp.lower, cp.upper], "confidence": confidence,
+        entry: dict[str, Any] = {"status": "ok" if iid else "undefined", "violating_draws": k, "n": len(column),
+                                 "violation_probability_interval": None, "confidence": confidence,
+                                 "provenance": provenance,
                                  "mean_margin": (sum(finite) / len(finite)) if finite else None,
-                                 "mean_margin_status": "ok" if finite else "undefined",
-                                 "method": "Clopper-Pearson exact binomial interval on the violating-draw count"}
+                                 "mean_margin_status": "ok" if finite else "undefined"}
+        if not iid:
+            withheld(f"the violation probability of constraint {c.name!r}")
+            entry["tier_downgrade"] = "measurement_only"
+            entry["method"] = "point counts only: the violating-draw count is a measurement, and no IID-compatible " \
+                              "binomial interval exists for this provenance"
+            if operator is not None and operator.operator == "chance":
+                epsilon = float(operator.epsilon)
+                entry["epsilon"] = epsilon
+                audit.certificates[f"chance:{c.name}"] = entry
+                audit.add_check(f"chance:{c.name}", "statistical_certificate", f"constraint/{c.name}", "inconclusive",
+                                epsilon=epsilon, violation_interval=None, n=len(column), provenance=provenance,
+                                tier_downgrade="measurement_only",
+                                detail=f"the drawn sample is {provenance}, not IID: the chance constraint cannot "
+                                       "be decided by a binomial bound")
+            elif operator is not None and operator.operator == "expectation":
+                if finite and len(finite) == len(column):
+                    audit.add_check(f"expectation:{c.name}", "statistical_certificate", f"constraint/{c.name}",
+                                    "inconclusive", estimate=entry["mean_margin"], interval=None, n=len(finite),
+                                    provenance=provenance, tier_downgrade="measurement_only",
+                                    detail=f"the drawn sample is {provenance}, not IID: the mean "
+                                           "violation is a measurement with no compatible interval")
+                else:
+                    audit.add_check(f"expectation:{c.name}", "statistical_certificate", f"constraint/{c.name}",
+                                    "falsified", detail="the simulator raised for at least one drawn scenario")
+                audit.certificates[f"expectation:{c.name}"] = entry
+            else:
+                audit.certificates.setdefault(f"violation:{c.name}", entry)
+            continue
+        cp = _clopper_pearson(k, len(column), confidence)
+        entry["violation_probability_interval"] = [cp.lower, cp.upper]
+        entry["method"] = "Clopper-Pearson exact binomial interval on the violating-draw count"
         if operator is not None and operator.operator == "chance":
             epsilon = float(operator.epsilon)
             status = "ok" if cp.upper <= epsilon else ("rejected" if cp.lower > epsilon else "inconclusive")
@@ -1093,7 +1292,14 @@ def _claim_checks(audit: _Audit, objective_operator: Any, sampling: Mapping[str,
         certificate = audit.certificates.get(f"chance:{name}") or audit.certificates.get(f"violation:{name}")
         if certificate is None or not _number(claim):
             continue
-        lo, hi = certificate["violation_probability_interval"]
+        interval = certificate.get("violation_probability_interval")
+        if interval is None:
+            audit.add_check(f"claim:violation_probability:{name}", "statistical_certificate", f"constraint/{name}",
+                            "not_run", claim=float(claim),
+                            detail="the independent interval was withheld: no IID-compatible binomial bound "
+                                   "exists for the drawn sample's provenance, so the claim could not be tested")
+            continue
+        lo, hi = interval
         status = "ok" if lo <= float(claim) <= hi else "rejected"
         audit.add_check(f"claim:violation_probability:{name}", "statistical_certificate", f"constraint/{name}",
                         status, claim=float(claim), interval=[lo, hi],
@@ -1140,6 +1346,42 @@ def _run_checks(audit: _Audit, objective_operator: Any) -> None:
         audit.finding("claims_missing", f"the run's result carries no {field_name} claim for {key}")
 
 
+def _independence_checks(audit: _Audit) -> None:
+    """E16C-05: independence is graded, not asserted — the verifier's draws must not be the solver's fit sample.
+
+    The verifier always draws its own cube, but "independent" is only
+    demonstrated when the seeds are disjoint: a solver result records the seed
+    its optimization samples were drawn under, and a verifier seed equal to one
+    of them re-draws the very batch the solver fitted, which makes the audit a
+    restatement of the fit, not a test of it. A collision caps the verdict at
+    ``inconclusive`` however good the design's numbers look. A candidate with
+    no run behind it has no fit sample to collide with; a run that recorded no
+    seed has separation the audit cannot check, and says so.
+    """
+    if audit.candidate.termination is None and not audit.candidate.solver_seeds:
+        return
+    if not audit.candidate.solver_seeds:
+        audit.add_check("sampling:independence", "run_record", "audit", "not_run",
+                        detail="the producing run recorded no optimization seed, so separation of the verifier's "
+                               "cube from the fit sample could not be checked")
+        return
+    used = list(audit.options.replicate_seeds())
+    clash = sorted(set(audit.candidate.solver_seeds) & set(used))
+    if clash:
+        audit.add_check("sampling:independence", "run_record", "audit", "inconclusive",
+                        solver_seeds=list(audit.candidate.solver_seeds), verifier_seeds=used, collided_seeds=clash,
+                        detail="the audit drew under "
+                               f"{used}, and the producing run records an optimization seed among them: the "
+                               "verifier's sample is the solver's fit sample, which is not a verification")
+        audit.finding("solver_sample_seed_reuse",
+                      f"verifier seeds {used} collide with the solver's recorded optimization seed {clash}")
+    else:
+        audit.add_check("sampling:independence", "run_record", "audit", "ok",
+                        solver_seeds=list(audit.candidate.solver_seeds), verifier_seeds=used,
+                        detail="the audit drew under its own seeds, disjoint from every seed the producing run "
+                               "records for its optimization sample")
+
+
 def _analytical_record(audit: _Audit) -> None:
     analytical = audit.candidate.claims.analytical or {}
     if not analytical:
@@ -1171,6 +1413,8 @@ def _decide(audit: _Audit) -> str:
 def _finish(audit: _Audit, status: str, started: float, sampling: Mapping[str, Any]) -> StatisticalVerificationReport:
     claims = audit.candidate.claims
     sampling = {"n_samples": 0, "method": audit.options.method, "seed": audit.options.seed,
+                "provenance": audit.options.provenance, "rqmc_replicates": audit.options.rqmc_replicates,
+                "replicate_seeds": list(audit.options.replicate_seeds()) if audit.options.rqmc_replicates else None,
                 "cube_digest": getattr(audit, "cube_digest", None),
                 "cube_status": "ok" if hasattr(audit, "cube_digest") else "not_run",
                 "simulator_evaluations": audit.evaluations, "evaluation_failures": audit.failures,
@@ -1187,7 +1431,8 @@ def _finish(audit: _Audit, status: str, started: float, sampling: Mapping[str, A
                          "cvar_alpha": audit.options.cvar_alpha,
                          "value_range": list(audit.options.value_range) if audit.options.value_range else None,
                          "adversarial_samples": audit.options.adversarial_samples,
-                         "traces_max": audit.options.traces_max}),
+                         "traces_max": audit.options.traces_max, "scramble": bool(audit.options.scramble),
+                         "rqmc_replicates": audit.options.rqmc_replicates}),
         sampling=dict(sampling), checks=tuple(audit.checks), certificates=audit.certificates,
         traces=tuple(audit.traces), findings=tuple(audit.findings),
         claims=_strict({"expected_objective": claims.expected_objective, "in_sample_objective":
