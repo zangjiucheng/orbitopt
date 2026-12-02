@@ -18,7 +18,7 @@
         "unit": ""
       }
     ],
-    "description": "Buy at least 10 t of feedstock from a spot supplier (up to 6 t, quoted 3.0 per t, but spot prices run anywhere from 2.5 to 4.5) and a contract supplier (up to 8 t, quoted 3.2 per t, range 2.8 to 3.6). Planned on the quotes, the spot supplier is cheaper, so the deterministic plan buys 6 t spot and 4 t on contract. Under Expectation or Worst case the robust plan moves to 2 t spot and 8 t on contract: about 0.8 more at the quoted prices, for a lower mean cost and a much lower tail. Run it with Expectation or Worst case; Mean-variance, CVaR, chance constraints and distributionally robust criteria do not run from this page yet.",
+    "description": "Buy at least 10 t of feedstock from a spot supplier (up to 6 t, quoted 3.0 per t, but spot prices run anywhere from 2.5 to 4.5) and a contract supplier (up to 8 t, quoted 3.2 per t, range 2.8 to 3.6). Planned on the quotes, the spot supplier is cheaper, so the deterministic plan buys 6 t spot and 4 t on contract. Under Expectation, Worst case, Mean-variance, CVaR or Distributionally robust the robust plan moves to 2 t spot and 8 t on contract: about 0.8 more at the quoted prices, for a lower mean cost and a much lower tail. Chance constraints do not apply here: the one constraint (tonnes needed) reads no price.",
     "id": "robust-example-two-supplier-sourcing",
     "metadata": {},
     "objectives": [
