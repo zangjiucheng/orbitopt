@@ -30,8 +30,8 @@ from scipy.stats import chi2
 from orbitopt.gnc import (CwProcess, RelativeNavEKF, RelativePosition, RelativeVelocity,
                           Stacked, axis_anees, estimate_q_from_interval_residuals,
                           white_noise_acceleration_q)
-from orbitopt.gnc.contracts import Observation
-from orbitopt.gnc.ekf import rolling_lvlh_rate
+from orbitopt.gnc.contracts import GNCContractError, Observation
+from orbitopt.gnc.ekf import cw_dynamics, lvlh_relative_dynamics, rolling_lvlh_rate
 from orbitopt.mission.contract import Epoch
 from orbitopt.mission.multispacecraft import RelativeState
 from orbitopt.relative.frames import eci_to_lvlh
@@ -117,6 +117,97 @@ def test_cw_filter_predicts_cross_track_only_when_it_carries_the_roll(roll):
         assert abs(err[2]) < 0.15
     else:
         assert abs(err[2]) > 0.6
+
+
+# ---------------------------------------------------------------------------
+# unit layer: the acceleration CW leaves out, and the density that follows it
+# ---------------------------------------------------------------------------
+
+
+def _accel_j2(mu, j2=EARTH_J2):
+    return lambda r: _accel(np.asarray(r, dtype=float), mu, j2)
+
+
+def test_relative_dynamics_is_cw_on_a_circular_two_body_orbit():
+    cfg = load_reference_config()
+    r0c, v0c, _, _ = initial_states(cfg)
+    mu = cfg.dynamics.mu
+    n = float(np.sqrt(mu / np.linalg.norm(r0c) ** 3))
+    a = lvlh_relative_dynamics(r0c, v0c, _accel_j2(mu, 0.0))
+    assert np.max(np.abs(a - cw_dynamics(n))) < 1.0e-12 * n * n * 1.0e3
+
+
+def test_relative_dynamics_carries_the_j2_cross_track_acceleration_cw_leaves_out():
+    """d/dt of the rolling-frame state of a two-body + J2 pair (10-20 km
+    apart) against A x: cross-track, CW misses ~2e-5 m/s^2 and the J2
+    linearisation leaves well under 1e-6 (in-plane both are limited by the
+    quadratic terms at this range, which neither carries)."""
+    times = np.arange(0.0, 3001.0, 1.0)
+    cfg, rc, vc, _, _, rho, rho_dot = _reference_pair_with_j2(times)
+    accel = _accel_j2(cfg.dynamics.mu)
+    x = np.hstack((rho, rolling_lvlh_rate(rho, rho_dot, rc, vc, accel(rc))))
+    x_dot = np.gradient(x, times, axis=0, edge_order=2)[5:-5]
+    model = np.einsum("kij,kj->ki", lvlh_relative_dynamics(rc, vc, accel)[5:-5], x[5:-5])
+    n = float(np.sqrt(cfg.dynamics.mu / np.linalg.norm(rc[0]) ** 3))
+    cw = x[5:-5] @ cw_dynamics(n).T
+    miss_model = np.sqrt(np.mean((x_dot[:, 5] - model[:, 5]) ** 2))
+    miss_cw = np.sqrt(np.mean((x_dot[:, 5] - cw[:, 5]) ** 2))
+    assert miss_cw > 1.0e-5 and miss_model < 1.0e-6 and miss_cw > 30.0 * miss_model
+
+
+def _shaped_filter(tau, q=(1.0e-9, 1.0e-9, 1.0e-12)):
+    """A rolling-rate CW filter on the J2 pair 2000 s in, where the
+    cross-track term CW leaves out is near its largest."""
+    cfg, rc, vc, rd, vd, _, _ = _reference_pair_with_j2([0.0, 2000.0])
+    r0c, v0c, r0d, v0d = rc[1], vc[1], rd[1], vd[1]
+    accel = _accel_j2(cfg.dynamics.mu)
+    rho, rho_dot = eci_to_lvlh(r0c, v0c, r0d - r0c, v0d - v0c, cfg.dynamics.frame)
+    x0 = np.concatenate((rho, rolling_lvlh_rate(rho, rho_dot, r0c, v0c, accel(r0c))))
+    n = float(np.sqrt(cfg.dynamics.mu / np.linalg.norm(r0c) ** 3))
+    filt = RelativeNavEKF(CwProcess(n), x0, np.diag([1.0] * 3 + [1e-4] * 3), q_accel_m2_s3=q,
+                          chief_accel=accel, q_shape_tau_s=tau)
+    return filt, (r0c, v0c, r0d, v0d), accel, n, cfg.dynamics.frame
+
+
+def test_shaped_density_adds_tau_times_the_omitted_acceleration_squared():
+    tau = (0.0, 0.0, 300.0)
+    filt, (r0c, v0c, r0d, v0d), accel, n, frame = _shaped_filter(tau)
+    # no chief state handed in yet: the base density alone
+    assert filt.density() == filt.q
+    o = _obs(0.0, r0d - r0c, v0d - v0c, "obs-0", frame)
+    filt.update_from_observations({"RelativePosition": o, "RelativeVelocity": o},
+                                  Stacked((RelativePosition(), RelativeVelocity())), r0c, v0c)
+    a = ((lvlh_relative_dynamics(r0c, v0c, accel) - cw_dynamics(n)) @ filt.x)[3:]
+    want = tuple(b + t * ai * ai for b, t, ai in zip(filt.q, tau, a))
+    assert filt.density() == pytest.approx(want, rel=1e-12)
+    assert want[2] > 100.0 * filt.q[2] and want[:2] == filt.q[:2]
+    p0 = filt.P.copy()
+    phi = CwProcess(n).jacobian(np.zeros(6), None, 10.0)
+    filt.predict(10.0)
+    assert filt.P == pytest.approx(phi @ p0 @ phi.T + white_noise_acceleration_q(want, 10.0),
+                                   rel=1e-12, abs=1e-18)
+
+
+def test_without_a_shape_the_filter_is_unchanged_bit_for_bit():
+    base, (r0c, v0c, r0d, v0d), _, _, frame = _shaped_filter(None)
+    plain = RelativeNavEKF(base.process, base.x, base.P, q_accel_m2_s3=base.q,
+                           chief_accel=base.chief_accel)
+    stack = Stacked((RelativePosition(), RelativeVelocity()))
+    for f in (base, plain):
+        o = _obs(0.0, r0d - r0c, v0d - v0c, "obs-0", frame)
+        f.update_from_observations({"RelativePosition": o, "RelativeVelocity": o}, stack,
+                                   r0c, v0c)
+        f.predict(10.0)
+    assert np.array_equal(base.P, plain.P) and np.array_equal(base.x, plain.x)
+
+
+def test_shaped_density_needs_cw_and_the_chief_force_model():
+    filt, _, accel, n, _ = _shaped_filter(None)
+    with pytest.raises(GNCContractError):
+        RelativeNavEKF(CwProcess(n), filt.x, filt.P, q_accel_m2_s3=1e-9, q_shape_tau_s=10.0)
+    with pytest.raises(GNCContractError):
+        RelativeNavEKF(filt.process, filt.x, filt.P, q_accel_m2_s3=1e-9, chief_accel=accel,
+                       q_shape_tau_s=(1.0, -1.0, 1.0))
 
 
 def test_per_axis_density_is_the_scalar_one_when_axes_agree():
@@ -238,6 +329,12 @@ def test_calibration_shows_the_roll_as_a_position_level_error_on_train_draws():
     assert all(0.5 < v < 1.5 for v in rolling[:2])
     assert out["per_axis_q_m2_s3"] == out["by_convention"]["rolling"]["per_axis_q_m2_s3"]
     assert all(1.0e-11 < q < 1.0e-5 for q in out["per_axis_q_m2_s3"])
+    # the acceleration CW leaves out carries nearly all the cross-track
+    # velocity residual; what remains is hundreds of times smaller
+    omitted = out["omitted_cw_term"]
+    assert omitted["tau_s"] == out["interval_s"] == 20.0
+    assert omitted["velocity_second_moment_explained"][2] > 0.99
+    assert omitted["remainder_q_m2_s3"][2] < 0.01 * out["per_axis_q_m2_s3"][2]
 
 
 # ---------------------------------------------------------------------------

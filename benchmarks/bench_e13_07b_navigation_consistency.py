@@ -26,6 +26,13 @@ This benchmark closes that carry-over item:
   ``d(rho)/dt`` (~13 mm/s cross-track). In the rolling convention that
   term is gone (radial and along-track have the white-acceleration shape;
   cross-track keeps a ~3x position block, the J2 dynamics CW leaves out).
+  That cross-track term is ``(A - A_CW) x`` with ``A`` the two-body + J2
+  ``ekf.lvlh_relative_dynamics``: it carries ~99.9% of the cross-track
+  velocity residual and changes many-fold along the transfer, so the
+  cross-track density follows it (``q_c + tau_c a_c^2``, the
+  ``omitted_cw_term`` split of the calibration) instead of staying
+  constant. Why not model it instead: see
+  ``bench_e13_07b_process_model_study.py``.
   The measured per-axis densities then set the start of a short tuning
   loop on closed-loop flights of the same train calibration draws
   (velocity ANEES to 1 per axis; the position axes are not tuned and stay
@@ -102,6 +109,10 @@ FROZEN_MEAN_RTOL = 1.0e-4         # reproduction guard on the frozen NEES mean
 DECLARED_Q = float(ClosedLoopSampleConfig().q_accel_m2_s3)
 PREVIOUS_FIX_Q = 1.0305320260594276e-05   # the scalar q_hat of this benchmark at c39fc54
 AXES_LVLH = ("radial", "along", "cross", "radial_rate", "along_rate", "cross_rate")
+SHAPED_AXES = (2,)                # LVLH axes whose density follows the acceleration CW leaves
+#   out (RelativeNavEKF q_shape_tau_s): cross-track only. Declared from train-draw replays
+#   (bench_e13_07b_process_model_study.py): shaping radial and along-track as well moved no
+#   in-plane statistic, so they keep a constant density
 
 # Gates, declared BEFORE the run (acceptance criteria of task #536):
 ACCEPTANCE = {
@@ -404,13 +415,13 @@ def _reflight_rescore(log) -> dict | None:
 def _fly_worker(job):
     """Fly one sample (optionally dop853-rescored), score, reduce to a compact
     dict. ``job`` = (cfg, campaign, tof, seed_base, cluster, index, filter,
-    flags, frozen_row) with ``filter`` = (q, lvlh_roll). The per-row LVLH
+    flags, frozen_row) with ``filter`` = (q, lvlh_roll, q_shape_tau_s). The per-row LVLH
     ratios ride back under ``_lvlh_rows`` for the across-run ANEES and are
     dropped before the artifact is written."""
     cfg, campaign, tof, seed_base, cluster, index, filt, flags, frozen_row = job
-    q, roll = filt
+    q, roll, tau = filt
     t0 = time.time()
-    clc = ClosedLoopSampleConfig(q_accel_m2_s3=q, lvlh_roll=bool(roll))
+    clc = ClosedLoopSampleConfig(q_accel_m2_s3=q, lvlh_roll=bool(roll), q_shape_tau_s=tau)
     outcome, assess, log = fly_closed_loop_sample(cfg, campaign, tof, int(seed_base),
                                                  int(cluster), int(index), clc=clc)
     out: dict = {"cluster": int(cluster), "index": int(index),
@@ -419,7 +430,7 @@ def _fly_worker(job):
                  "failure_class": outcome.failure_class,
                  "gate_epoch_s": float(outcome.gate_epoch_s),
                  "q_m2_s3": list(q) if isinstance(q, tuple) else float(q),
-                 "lvlh_roll": bool(roll)}
+                 "lvlh_roll": bool(roll), "q_shape_tau_s": None if tau is None else list(tau)}
     if log is None:
         out.update({"flight": "planning_infeasible"})
         return out
@@ -538,7 +549,7 @@ def _aggregate(rows: list, filt: tuple) -> dict:
                      for r in rows if "stats" in r])
     inertial = np.array([r["stats"]["mean_squared_error_over_variance_per_axis"]
                          for r in rows if "stats" in r])
-    q, roll = filt
+    q, roll, tau = filt
     return {"n": len(rows), "n_scored": len(est_pass),
             "est_pass": sum(est_pass), "obs_pass": sum(obs_pass),
             "mean_nees_per_dof_mean": (float(np.mean(means)) if means else None),
@@ -553,7 +564,8 @@ def _aggregate(rows: list, filt: tuple) -> dict:
             "axis_anees": _axis_anees(rows),
             "mean_quartiles_by_case": [r["stats"]["mean_nees_per_dof_quartiles"]
                                        for r in rows if "stats" in r],
-            "q_m2_s3": list(q) if isinstance(q, tuple) else float(q), "lvlh_roll": bool(roll)}
+            "q_m2_s3": list(q) if isinstance(q, tuple) else float(q), "lvlh_roll": bool(roll),
+            "q_shape_tau_s": None if tau is None else list(tau)}
 
 
 def _fly_all(jobs: list, n_workers: int) -> list:
@@ -575,28 +587,32 @@ def _fly_all(jobs: list, n_workers: int) -> list:
     return results
 
 
-def _tune_q(q0: tuple, fly_round) -> tuple:
-    """Per-axis q from flights: each round flies the tuning draws at the
-    current q and scales each axis by its velocity ANEES ** TUNE_EXPONENT
-    (clipped). Velocity is what a white-acceleration density sets most
-    directly; the POSITION axes are left as the independent check of the
-    model's shape. Returns (q, rounds)."""
-    q, rounds = tuple(q0), []
+def _tune_q(q0: tuple, tau0: tuple, fly_round) -> tuple:
+    """Per-axis density from flights: each round flies the tuning draws at
+    the current (q, tau) and scales each axis's whole density -- its
+    constant q_i and its shaped tau_i together -- by its velocity
+    ANEES ** TUNE_EXPONENT (clipped). Velocity is what a white-acceleration
+    density sets most directly; the POSITION axes are left as the
+    independent check of the model's shape. Returns (q, tau, rounds)."""
+    q, tau, rounds = tuple(q0), tuple(tau0), []
     for k in range(TUNE_ROUNDS):
-        a = _axis_anees(fly_round(k, q))
+        a = _axis_anees(fly_round(k, q, tau))
         if a is None:
             raise SystemExit(f"tuning round {k}: fewer than two scored flights")
         step = [float(np.clip(v ** TUNE_EXPONENT, *TUNE_STEP_CLIP))
                 for v in a["anees_per_axis"][3:]]
-        rounds.append({"round": k, "q_m2_s3": list(q), "n_runs": a["n_runs"],
+        rounds.append({"round": k, "q_m2_s3": list(q), "q_shape_tau_s": list(tau),
+                       "n_runs": a["n_runs"],
                        "anees_per_axis": a["anees_per_axis"],
                        "epoch_inside_rate_per_axis": a["epoch_inside_rate_per_axis"],
                        "step": step})
-        print(f"tuning round {k}: q {['%.3e' % v for v in q]} ANEES "
+        print(f"tuning round {k}: q {['%.3e' % v for v in q]} tau {['%.1f' % v for v in tau]} "
+              f"ANEES "
               f"{['%.2f' % v for v in a['anees_per_axis']]} -> x{['%.2f' % s for s in step]}",
               flush=True)
         q = tuple(v * s for v, s in zip(q, step))
-    return q, rounds
+        tau = tuple(v * s for v, s in zip(tau, step))
+    return q, tau, rounds
 
 
 def main() -> int:
@@ -638,7 +654,13 @@ def main() -> int:
     calib = gc.calibrate_q_accel(cfg, campaign, tof, arm="train",
                                  n_per_cluster=int(calib_per),
                                  max_clusters=calib_clusters, lvlh_roll=True)
-    q_axes = tuple(float(v) for v in calib["per_axis_q_m2_s3"])
+    # the shaped axes start from the remainder once the omitted term is taken
+    # out, with that term's one-interval density tau = T; the others from the
+    # rolling residual as before
+    omitted = calib["omitted_cw_term"]
+    q_axes = tuple(float(omitted["remainder_q_m2_s3"][i] if i in SHAPED_AXES else v)
+                   for i, v in enumerate(calib["per_axis_q_m2_s3"]))
+    tau_axes = tuple(float(omitted["tau_s"]) if i in SHAPED_AXES else 0.0 for i in range(3))
     calib_s = time.time() - t_cal
     shape = calib["by_convention"]
     print(f"calibration: q per LVLH axis {['%.3e' % v for v in q_axes]} n={calib['n_used']}; "
@@ -652,8 +674,8 @@ def main() -> int:
     ens_index = int(calib_per)          # disjoint from the calibration draws (0..per-1)
     if not 0 <= TUNE_INDEX < calib_per:
         raise SystemExit(f"tuning index {TUNE_INDEX} must be a calibration index (< {calib_per})")
-    declared = (DECLARED_Q, False)
-    previous = (PREVIOUS_FIX_Q, False)
+    declared = (DECLARED_Q, False, None)
+    previous = (PREVIOUS_FIX_Q, False, None)
 
     # -- tuning: the measured q flown on train calibration draws ------------
     # One-interval residuals understate a correlated model error over the
@@ -662,20 +684,24 @@ def main() -> int:
     # on calibration draws sets the scale, axis by axis.
     t_tune = time.time()
 
-    def tune_round(k, q):
-        return _fly_all([(cfg, campaign, tof, train_seed, c, TUNE_INDEX, (q, True),
+    def tune_round(k, q, tau):
+        return _fly_all([(cfg, campaign, tof, train_seed, c, TUNE_INDEX, (q, True, tau),
                           {"arm": f"tune_{k}"}, None) for c in range(ens_limit)], args.jobs)
 
-    q_tuned, rounds = _tune_q(q_axes, tune_round)
+    q_tuned, tau_tuned, rounds = _tune_q(q_axes, tau_axes, tune_round)
     calib["tuning"] = {
         "method": f"{TUNE_ROUNDS} rounds of q_i <- q_i * ANEES(velocity_i) ** {TUNE_EXPONENT} "
-                  f"(step clipped to {list(TUNE_STEP_CLIP)}), per-LVLH-axis ANEES over "
+                  f"(step clipped to {list(TUNE_STEP_CLIP)}; the step scales q_i and tau_i "
+                  f"together), per-LVLH-axis ANEES over "
                   f"closed-loop flights of train draws (clusters 0..{ens_limit - 1}, index "
                   f"{TUNE_INDEX}); position axes not tuned",
         "seed_base": train_seed, "index": TUNE_INDEX, "n_clusters": int(ens_limit),
-        "q_measured_m2_s3": list(q_axes), "q_tuned_m2_s3": list(q_tuned), "rounds": rounds,
+        "q_measured_m2_s3": list(q_axes), "q_tuned_m2_s3": list(q_tuned),
+        "shaped_axes": [AXES_LVLH[i] for i in SHAPED_AXES],
+        "q_shape_tau_measured_s": list(tau_axes), "q_shape_tau_tuned_s": list(tau_tuned),
+        "rounds": rounds,
         "runtime_s": round(time.time() - t_tune, 1)}
-    qualified = (q_tuned, True)
+    qualified = (q_tuned, True, tau_tuned)
 
     # -- flight matrix ------------------------------------------------------
     jobs = []
@@ -813,7 +839,7 @@ def main() -> int:
         return [float(v) for v in np.mean(vals, axis=0)] if vals else None
 
     artifact = {
-        "kind": KIND, "schema_version": 2,
+        "kind": KIND, "schema_version": 3,
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "task": {"openproject": 536, "carry_over": "Q-12", "epic": 533},
         "environment": env,

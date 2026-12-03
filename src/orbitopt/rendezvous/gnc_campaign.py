@@ -58,6 +58,8 @@ from orbitopt.gnc.ekf import (
     RelativePosition,
     RelativeVelocity,
     Stacked,
+    cw_dynamics,
+    lvlh_relative_dynamics,
     rolling_lvlh_rate,
 )
 from orbitopt.gnc.feed import GuidanceLaw
@@ -129,6 +131,9 @@ class ClosedLoopSampleConfig:
     #   as it rolls under the chief's nominal J2 (ekf.lvlh_roll_rate); off,
     #   it is eci_to_lvlh's normal-only rate and CW mis-predicts cross-track
     #   position by ~13 mm/s at 10-20 km along-track (E13-07b)
+    q_shape_tau_s: tuple | None = None   # per LVLH axis: the density adds
+    #   tau_i * a_i^2, a = the two-body + J2 acceleration CW leaves out at the
+    #   estimate (ekf.RelativeNavEKF; needs lvlh_roll). None: constant density
     midcourse_fraction: float = 0.5  # correction at t1 + f * tof
     retarget_cap_m_s: float = 8.0    # terminal nulling burn is the campaign's
     #   arrival dv2 (~5.7 m/s nominal) plus correction margin
@@ -362,7 +367,7 @@ def fly_closed_loop_sample(cfg: RendezvousMissionConfig, campaign: RobustnessCam
                        + [s * s if s > 0.0 else 1.0e-10 for s in nav.sigma_vel_lvlh_m_s])
     filt = RelativeNavEKF(CwProcess(ref.mean_motion), np.concatenate((rho0, rhod0)),
                           np.diag(p0_diag), q_accel_m2_s3=clc.q_accel_m2_s3,
-                          chief_accel=chief_accel)
+                          chief_accel=chief_accel, q_shape_tau_s=clc.q_shape_tau_s)
     dv1 = tuple(float(x) for x in sol["dv1"])
     gctx = GuidanceContext(cfg=cfg, campaign=campaign, clc=clc, sol=sol, draws=draws,
                            reference=ref, t1_s=t1, tof_s=tof, t_f_s=t_f, dv1_eci_m_s=dv1)
@@ -403,6 +408,8 @@ def fly_closed_loop_sample(cfg: RendezvousMissionConfig, campaign: RobustnessCam
                             "midcourse_fraction": clc.midcourse_fraction,
                             "retarget_cap_m_s": clc.retarget_cap_m_s,
                             "q_accel_m2_s3": clc.q_accel_m2_s3,
+                            **({"q_shape_tau_s": list(clc.q_shape_tau_s)}
+                               if clc.q_shape_tau_s is not None else {}),
                             "plant": "campaign truth (perturbed j2 + drag, rk4)",
                             "draws": draws.to_dict(), "planned_total_m_s": float(sol["total_m_s"])},
             "supervisor": None if supervisor is None else {
@@ -615,6 +622,11 @@ def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign
     which also reports whether the residual has the shape a
     white-acceleration ``Q`` can carry).
 
+    ``omitted_cw_term`` splits the rolling residual into the acceleration
+    CW leaves out at the state (``(A - A_CW) x``, ``A`` the two-body + J2
+    :func:`~orbitopt.gnc.ekf.lvlh_relative_dynamics`) and a remainder: the
+    calibration behind ``RelativeNavEKF(q_shape_tau_s=...)``.
+
     The residuals are formed twice, once per ``rho_dot`` convention: with
     :func:`orbitopt.relative.frames.eci_to_lvlh`'s normal-only rate
     (``normal_only``) and with the rolling-frame rate the EKF uses under
@@ -655,6 +667,8 @@ def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign
     phi = cw_state_transition(n_ref, interval)
     nav_accel = _nav_chief_accel(cfg)
 
+    a_cw = cw_dynamics(n_ref)
+
     def leg_residuals(y: np.ndarray) -> dict:
         rho, rho_dot = eci_to_lvlh(y[:, 0:3], y[:, 6:9], y[:, 3:6] - y[:, 0:3],
                                    y[:, 9:12] - y[:, 6:9], frame,
@@ -664,10 +678,17 @@ def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign
         for name, rate in (("normal_only", rho_dot), ("rolling", rolling)):
             x = np.hstack((rho, rate))
             out[name] = x[lag:] - x[:-lag] @ phi.T
+        # the rolling residual less the acceleration CW leaves out, (A - A_CW) x,
+        # held over the interval
+        x = np.hstack((rho, rolling))[:-lag]
+        a_full = lvlh_relative_dynamics(y[:-lag, 0:3], y[:-lag, 6:9], nav_accel)
+        a = np.einsum("kij,kj->ki", a_full[:, 3:] - a_cw[3:], x)
+        out["rolling_less_omitted"] = out["rolling"] - np.hstack((a * (interval ** 2 / 2.0),
+                                                                  a * interval))
         return out
 
-    resid: dict = {(leg, conv): [] for leg in ("drift", "transfer")
-                   for conv in ("normal_only", "rolling")}
+    convs = ("normal_only", "rolling", "rolling_less_omitted")
+    resid: dict = {(leg, conv): [] for leg in ("drift", "transfer") for conv in convs}
     draws_used: list[dict] = []
     skipped: list[dict] = []
     for c in range(n_clusters):
@@ -702,7 +723,6 @@ def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign
     if len(draws_used) < 2:
         raise ValueError(f"calibrate_q_accel: only {len(draws_used)} usable draws from arm "
                          f"{arm!r}; {len(skipped)} skipped")
-    convs = ("normal_only", "rolling")
     by_convention = {conv: estimate_q_from_interval_residuals(
         np.vstack(resid[("drift", conv)] + resid[("transfer", conv)]), interval)
         for conv in convs}
@@ -711,6 +731,8 @@ def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign
                     for conv in convs}
               for leg in ("drift", "transfer") if resid[(leg, "rolling")]}
     used = by_convention["rolling" if lvlh_roll else "normal_only"]
+    q_roll = np.asarray(by_convention["rolling"]["per_axis_q_m2_s3"])
+    q_rest = np.asarray(by_convention["rolling_less_omitted"]["per_axis_q_m2_s3"])
     return {
         "arm": str(arm), "seed_base": int(plan.seed_base),
         "n_clusters_used": n_clusters, "n_per_cluster": int(n_per_cluster),
@@ -718,6 +740,15 @@ def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign
         "interval_s": interval, "lvlh_roll": bool(lvlh_roll),
         "per_axis_q_m2_s3": list(used["per_axis_q_m2_s3"]),
         "by_convention": by_convention, "by_leg": by_leg,
+        "omitted_cw_term": {
+            "tau_s": interval,
+            "remainder_q_m2_s3": [float(v) for v in q_rest],
+            "velocity_second_moment_explained": [float(v) for v in 1.0 - q_rest / q_roll],
+            "reading": "the rolling residual splits into the acceleration CW leaves out at the "
+                       "state, (A - A_CW) x with A = ekf.lvlh_relative_dynamics of the chief on "
+                       "the planning model, and a remainder; over one interval T the first has "
+                       "density T * a^2, so q_i = remainder_i + tau_i a_i^2 with tau_i = T "
+                       "reproduces the measured density on average"},
         "method": "one-interval CW(n_ref) prediction residuals of the truth plant along each "
                   "draw's own open-loop plan (pre-gate drift and transfer legs), per LVLH axis, "
                   "single-arm campaign draws",
