@@ -114,6 +114,54 @@ def test_degree_two_zero_order_matches_analytic_j2_model():
         assert all(abs(x - y) / abs(y) < 2e-11 for x, y in nonzero)
 
 
+# ------------------------------------------------------- published geoid heights
+#
+# The sign convention of every odd-order term is pinned here by quantities
+# published for EGM2008 itself, not by scipy (whose harmonics carry the
+# Condon-Shortley phase that ICGEM coefficients omit). Geoid height comes from
+# Bruns' formula N = (U - U_normal) / gamma on the WGS84 ellipsoid, with the
+# normal field's even zonals and Somigliana gravity from NGA.STND.0036 (WGS84).
+# Published EGM2008 extremes (Pavlis et al. 2012, JGR 117, B04406): the global
+# minimum -106.2 m in the Indian Ocean south of Sri Lanka, the global maximum
+# +85.8 m over New Guinea; the North Atlantic high peaks near +65..70 m over
+# Iceland. Truncation at degree 70 drops the d/o 71..2190 omission signal,
+# which is metres to ~10 m over these broad features, hence the tolerances. A
+# wrong-sign odd order moves each extreme by 60..120 m.
+
+_WGS84_A, _WGS84_F, _WGS84_GM = 6378137.0, 1.0 / 298.257223563, 3.986004418e14
+_WGS84_NORMAL_CBAR = {2: -0.484166774985e-3, 4: 0.790303733511e-6,
+                      6: -0.168724961151e-8, 8: 0.346052468394e-11}
+_WGS84_GAMMA_E, _WGS84_GAMMA_P = 9.7803253359, 9.8321849378
+
+
+def _geoid_height_m(model, lat_deg, lon_deg):
+    from orbitopt.environment.gravity import alf_table
+    e2 = _WGS84_F * (2.0 - _WGS84_F)
+    phi, lam = math.radians(lat_deg), math.radians(lon_deg)
+    nu = _WGS84_A / math.sqrt(1.0 - e2 * math.sin(phi) ** 2)
+    rb = (nu * math.cos(phi) * math.cos(lam), nu * math.cos(phi) * math.sin(lam),
+          nu * (1.0 - e2) * math.sin(phi))
+    r = math.dist(rb, (0.0, 0.0, 0.0))
+    u = model.potential(_sample(rb))  # GMST 0: GCRS == body frame
+    p, _ = alf_table(8, math.hypot(rb[0], rb[1]) / r, rb[2] / r)  # zonal only: phase-free
+    u_normal = _WGS84_GM / r * (1.0 + sum((_WGS84_A / r) ** n * c * p[n][0]
+                                          for n, c in _WGS84_NORMAL_CBAR.items()))
+    k = (1.0 - _WGS84_F) * _WGS84_GAMMA_P / _WGS84_GAMMA_E - 1.0
+    gamma = _WGS84_GAMMA_E * (1.0 + k * math.sin(phi) ** 2) / math.sqrt(1.0 - e2 * math.sin(phi) ** 2)
+    return (u - u_normal) / gamma
+
+
+@pytest.mark.parametrize("region,lats,lons,extreme,published_m,tol_m", [
+    ("Indian Ocean low", range(-4, 13), range(70, 89), min, -106.2, 6.0),
+    ("New Guinea high", range(-10, 3), range(136, 157), max, 85.8, 8.0),
+    ("North Atlantic high", range(56, 73, 2), range(-36, 1, 2), max, 67.0, 8.0),
+])
+def test_geoid_extremes_match_published_egm2008(region, lats, lons, extreme, published_m, tol_m):
+    mo = _model()
+    got = extreme(_geoid_height_m(mo, la, lo) for la in lats for lo in lons)
+    assert abs(got - published_m) < tol_m, f"{region}: {got:.1f} m vs published {published_m} m"
+
+
 # ------------------------------------------------------------------ conventions
 
 def test_legendre_table_matches_scipy_lpmv_and_derivatives():
@@ -127,7 +175,8 @@ def test_legendre_table_matches_scipy_lpmv_and_derivatives():
             for m in range(n + 1):
                 norm = math.sqrt((2 * n + 1) * (2 if m else 1)
                                  * math.exp(math.lgamma(n - m + 1) - math.lgamma(n + m + 1)))
-                want = norm * float(lpmv(m, n, math.cos(th)))
+                # lpmv carries the Condon-Shortley phase; ICGEM Pbar does not
+                want = (-1) ** m * norm * float(lpmv(m, n, math.cos(th)))
                 got = p[n][m]
                 scale = max(abs(want), 1e-3)
                 assert abs(got - want) <= 5e-11 + 1e-7 * scale  # lpmv loses digits near poles
@@ -155,7 +204,8 @@ def test_harmonic_basis_conversion_matches_scipy_sph_harm_y():
     for n in range(7):
         for m in range(n + 1):
             scale = 2.0 * math.sqrt(2.0 * math.pi) if m else math.sqrt(4.0 * math.pi)
-            term = scale * (complex(1.0, 0.0) * complex(sph_harm_y(n, m, th, lam))).real
+            # sph_harm_y carries the Condon-Shortley phase; ICGEM Pbar does not
+            term = (-1) ** m * scale * complex(sph_harm_y(n, m, th, lam)).real
             want = p[n][m] * math.cos(m * lam)
             assert abs(term - want) / max(abs(want), 1e-3) < 1e-12
 
