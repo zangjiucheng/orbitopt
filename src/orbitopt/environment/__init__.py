@@ -20,6 +20,9 @@ work has a place to plug in without touching the dynamics engine:
 * :class:`~orbitopt.environment.spacecraft.SpacecraftProperties` -- the
   standardized mass / area / C_D / C_R record the non-gravitational models
   demand.
+* :mod:`~orbitopt.environment.ephemerides` (E20-03) -- pluggable body-position
+  providers: an analytical JPL/DE440-fit fallback, the interface a high-precision
+  DE/SPICE provider implements, and the perturbing-body catalogue with its GMs.
 
 Stdlib + jsonschema only, like the rest of the contract layer: importing
 this package must never drag in numpy/astropy/tudat.
@@ -29,9 +32,17 @@ from .constants import (EARTH_EQUATORIAL_RADIUS_M, EARTH_J2_UNNORMALIZED,
                         SRP_PRESSURE_AT_1AU_PA)
 from .contract import (REQUIRED_INPUT_VOCABULARY, EnvironmentSample,
                        ForceModel, ForceModelMetadata)
+from .ephemerides import (AU_M, AnalyticalKeplerianEphemeris, CallableEphemeris, CENTRAL_BODY,
+                          EphemerisProvider, FixedPositionEphemeris,
+                          J2000_OBLIQUITY_DEG, JPL_KEPLERIAN_ELEMENTS,
+                          JPL_TABLE1_EPOCH_RANGE_MJD2000,
+                          LUNAR_MEAN_ELEMENTS, LUNISOLAR_BODIES, PERTURBING_BODIES,
+                          PLANET_BODIES, PerturbingBody, known_bodies,
+                          require_ephemeris_provider, require_perturbing_body)
 from .errors import (ConfigSerializationError, ContractRegistrationError,
-                     FrameContractError, SpacecraftContractError,
-                     SpaceEnvironmentError, ValidityViolationError)
+                     EphemerisContractError, FrameContractError,
+                     SpacecraftContractError, SpaceEnvironmentError,
+                     ValidityViolationError)
 from .frames import INERTIAL_FRAMES, MISSION_FRAMES
 from .models import (BUILTIN_MODEL_CLASSES, CannonballSRPModel,
                      CentralGravityModel, ExponentialAtmosphereDragModel,
@@ -43,15 +54,19 @@ from .validity import (BREACH_POLICIES, ValidityDomain, ValidityFinding,
                        check_domain, enforce_findings)
 
 __all__ = [
-    "BREACH_POLICIES", "BUILTIN_MODEL_CLASSES", "CannonballSRPModel",
-    "CentralGravityModel", "ConfigSerializationError", "ContractRegistrationError",
-    "EARTH_EQUATORIAL_RADIUS_M", "EARTH_J2_UNNORMALIZED", "EARTH_OMEGA_RAD_S",
-    "EnvironmentSample", "ExponentialAtmosphereDragModel", "FrameContractError", "ForceModel",
-    "ForceModelMetadata", "ForceModelRegistry", "ForceModelStack",
-    "INERTIAL_FRAMES", "J2GravityModel", "MISSION_FRAMES", "MU_EARTH_M3_S2",
-    "REGISTRY_SCHEMA_VERSION", "REQUIRED_INPUT_VOCABULARY",
-    "SRP_PRESSURE_AT_1AU_PA", "STACK_SCHEMA_FILE", "STACK_SCHEMA_VERSION",
-    "SpacecraftContractError", "SpacecraftProperties", "SpaceEnvironmentError",
-    "ValidityDomain", "ValidityFinding", "ValidityViolationError",
-    "builtin_models", "check_domain", "default_registry", "enforce_findings",
+    "AU_M", "AnalyticalKeplerianEphemeris", "BREACH_POLICIES", "BUILTIN_MODEL_CLASSES",
+    "CENTRAL_BODY", "CallableEphemeris", "CannonballSRPModel", "CentralGravityModel",
+    "ConfigSerializationError", "ContractRegistrationError", "EARTH_EQUATORIAL_RADIUS_M",
+    "EARTH_J2_UNNORMALIZED", "EARTH_OMEGA_RAD_S", "EnvironmentSample",
+    "EphemerisContractError", "EphemerisProvider", "ExponentialAtmosphereDragModel",
+    "FixedPositionEphemeris", "ForceModel", "ForceModelMetadata", "ForceModelRegistry",
+    "ForceModelStack", "FrameContractError", "INERTIAL_FRAMES", "J2000_OBLIQUITY_DEG",
+    "J2GravityModel", "JPL_KEPLERIAN_ELEMENTS", "JPL_TABLE1_EPOCH_RANGE_MJD2000",
+    "LUNAR_MEAN_ELEMENTS", "LUNISOLAR_BODIES", "MISSION_FRAMES", "MU_EARTH_M3_S2",
+    "PERTURBING_BODIES", "PLANET_BODIES", "PerturbingBody", "REGISTRY_SCHEMA_VERSION",
+    "REQUIRED_INPUT_VOCABULARY", "SRP_PRESSURE_AT_1AU_PA", "STACK_SCHEMA_FILE",
+    "STACK_SCHEMA_VERSION", "SpaceEnvironmentError", "SpacecraftContractError",
+    "SpacecraftProperties", "ValidityDomain", "ValidityFinding", "ValidityViolationError",
+    "builtin_models", "check_domain", "default_registry", "enforce_findings", "known_bodies",
+    "require_ephemeris_provider", "require_perturbing_body"
 ]

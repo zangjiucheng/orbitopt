@@ -23,6 +23,7 @@ GROUPS = {
     "core": "Compute backend",
     "crossenv": "Cross-environment orchestration",
     "dynamics": "Dynamics",
+    "environment": "Space environment",
     "agent": "LLM agent runtime",
     "flightlab": "Flight Lab",
     "gnc": "GNC closed-loop simulation",
