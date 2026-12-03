@@ -397,6 +397,27 @@ def test_j2_secular_raan_drift_matches_formula():
 
 # ---------------------------------------------------------------------- loader
 
+def test_every_catalog_field_states_its_license(tmp_path, monkeypatch):
+    """A bundled coefficient table ships with the terms it ships under: the
+    sidecar names them, the loaded field's provenance repeats them, and a
+    sidecar without them is refused like a digest mismatch."""
+    import orbitopt.environment.gravity.coefficients as coefficients
+    for field_id in catalog_field_ids():
+        sidecar = json.loads(coefficients._data_dir().joinpath(field_id + ".gfc.json")
+                             .read_text(encoding="utf-8"))
+        assert sidecar.get("license", "").strip(), f"{field_id}: sidecar has no license"
+        assert f"license: {sidecar['license']}" in load_catalog_field(field_id).source
+    src = coefficients._data_dir()
+    for name in ("EGM2008_70.gfc", "EGM2008_70.gfc.json"):
+        (tmp_path / name).write_bytes(src.joinpath(name).read_bytes())
+    unlicensed = json.loads((tmp_path / "EGM2008_70.gfc.json").read_text(encoding="utf-8"))
+    del unlicensed["license"]
+    (tmp_path / "EGM2008_70.gfc.json").write_text(json.dumps(unlicensed), encoding="utf-8")
+    monkeypatch.setattr(coefficients, "_data_dir", lambda: tmp_path)
+    with pytest.raises(SpaceEnvironmentError, match="license"):
+        coefficients.load_catalog_field("EGM2008_70")
+
+
 def test_catalog_fields_load_and_digest_verify():
     ids = catalog_field_ids()
     assert "EGM2008_70" in ids and "JGL100K1_70" in ids and "JGM50C01" in ids

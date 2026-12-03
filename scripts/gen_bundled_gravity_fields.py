@@ -40,6 +40,7 @@ SPECS = [
                "c50128797a9cb62e936337c890e4425f03f0461d7329b09a8cc8561504465340/EGM2008.gfc",
         "n_max": 70,
         "citation": "Pavlis, Holmes, Kenyon & Factor (2008), EGM2008, EGU 2008.",
+        "license": "NGA EGM2008, released by NGA for public use, distribution unlimited; the ICGEM file header states no licence terms; cite as given",
         "body": "earth",
     },
     {
@@ -50,6 +51,7 @@ SPECS = [
         "n_max": 70,
         "citation": "Lemoine et al., JGL100K1 lunar gravity field (1999); "
                     "ICGEM-format conversion by F. Barthelmes, GFZ (2010).",
+        "license": "NASA PDS archive product (JPL), freely distributed; the ICGEM file header states no licence terms; cite as given",
         "body": "moon",
     },
     {
@@ -60,6 +62,7 @@ SPECS = [
         "n_max": 50,
         "citation": "Cheng, Bills & Cheng (1999), JGM50C01 Mars gravity field; "
                     "ICGEM-format conversion by F. Barthelmes, GFZ (2010).",
+        "license": "NASA PDS archive product SHGMARS50C.A01 (JPL), freely distributed; the ICGEM file header states no licence terms; cite as given",
         "body": "mars",
     },
 ]
@@ -126,6 +129,7 @@ def main(argv: list[str]) -> int:
             "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
             "truncated_to_degree": spec["n_max"],
             "citation": spec["citation"],
+            "license": spec["license"],
             "body": spec["body"],
             **info,
         }

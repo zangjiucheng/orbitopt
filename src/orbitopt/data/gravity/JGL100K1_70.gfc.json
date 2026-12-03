@@ -8,6 +8,7 @@
   "source_sha256": "c9a1418ed1e3b01bdda25d043525f1b1d936fed658e752725318e69078d5278b",
   "truncated_to_degree": 70,
   "citation": "Lemoine et al., JGL100K1 lunar gravity field (1999); ICGEM-format conversion by F. Barthelmes, GFZ (2010).",
+  "license": "NASA PDS archive product (JPL), freely distributed; the ICGEM file header states no licence terms; cite as given",
   "body": "moon",
   "coefficient_rows": 2556,
   "source_max_degree": 100
