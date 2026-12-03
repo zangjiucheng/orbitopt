@@ -415,13 +415,13 @@ class TestBifurcationDetection:
         # horizontal index far from every bifurcation value: the planar
         # family itself is smooth here, only the vertical pair is at +1
         assert abs(co["k_h"]) > 100.0
-        # the defining condition plus the branch-existence argument from
-        # the scan bracket is the anchor; these are the empirical values
-        # this run attests (published Earth-Moon value ~ x 1.1204, C ~ 3.18
-        # -- literature fetch was unavailable, see task notes)
-        assert 1.118 < co["x0"] < 1.124
-        assert 3.35 < co["period"] < 3.50
-        assert 3.0 < co["jacobi"] < 3.3
+        # an independent shooting + STM solve (own field, scipy DOP853) puts
+        # the vertical critical orbit at x0 = 1.1203862377, T = 3.4155308808,
+        # C = 3.1641218415 in this repo's C = 2*Omega - v^2 convention
+        # (3.1521188939 without the mu(1 - mu) term)
+        assert co["x0"] == pytest.approx(1.1203862377, abs=1e-6)
+        assert co["period"] == pytest.approx(3.4155308808, abs=1e-6)
+        assert co["jacobi"] == pytest.approx(3.1641218415, abs=1e-6)
 
 
 class TestBifurcationClassifier:
