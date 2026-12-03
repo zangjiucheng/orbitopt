@@ -127,8 +127,15 @@ def test_schema_rejects_tampered_document(cr, ref_orbit):
         validate_family_document(doc)
 
 
+def test_package_collinear_x_is_the_lagrange_signature(cr):
+    """orbitopt.astro exports one collinear_x, with lagrange's (point, mu)
+    order, and it agrees with the periodic-orbit module's own solver."""
+    for point in ("L1", "L2", "L3"):
+        assert collinear_x(point, cr.mu) == pytest.approx(po.collinear_x(cr.mu, point), abs=1e-14)
+
+
 def test_grid_seed_without_filter_finds_equilibrium_and_filter_rejects(cr):
-    x_l2 = collinear_x(cr.mu, "L2")
+    x_l2 = collinear_x("L2", cr.mu)
     found = po._scan_planar_seed(cr, (x_l2 + 0.3, ), (-0.55,), (0.52,), "dro-probe")
     assert abs(found.state[0] - x_l2) < 1e-6
     assert found.winding == 0

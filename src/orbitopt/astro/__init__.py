@@ -252,7 +252,6 @@ from orbitopt.astro.periodic_orbits import (
     build_planar_lyapunov,
     build_vertical,
     characterize,
-    collinear_x,
     continue_symmetric,
     correct_general_multiple_shooting,
     correct_general_single_shooting,
