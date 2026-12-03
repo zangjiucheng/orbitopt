@@ -17,6 +17,11 @@ Jacobi constants of the five libration points, energy-regime connectivity
 classification, zero-velocity curves and surfaces extracted to ``1e-12``
 boundary residual, and trajectory drift/forbidden-intrusion diagnostics.
 
+:mod:`orbitopt.astro.poincare` is the return-map layer: event-driven
+hyperplane section crossings located to ``1e-12`` at fixed Jacobi constant,
+grid and invariant-manifold datasets with a recomputed integrity ledger, and
+their strict-JSON encoding for workspace replay.
+
 :mod:`orbitopt.astro.stability` is the E17-07 stability layer on top of the
 CR3BP model: Floquet/monodromy analysis of periodic orbits (Broucke indices,
 symplectic and reciprocal-pairing evidence, stability certificates), bifurcation
@@ -75,6 +80,28 @@ from orbitopt.astro.hill_regions import (
     sign_grid_plane,
     zero_velocity_curves,
     zero_velocity_surface,
+)
+from orbitopt.astro.poincare import (
+    ENCODING_FLOAT64LE_B64,
+    PLANE_RESIDUAL_BOUND,
+    POINCARE_SCHEMA_FILE,
+    POINCARE_SCHEMA_VERSION,
+    TERMINATIONS,
+    PoincareSectionDataset,
+    PoincareSectionError,
+    SectionPlane,
+    SectionTrajectory,
+    build_grid_dataset,
+    fixed_c_state,
+    integrate_section_map,
+    manifold_section_dataset,
+    monodromy,
+    monodromy_unstable_directions,
+    planar_grid,
+    plot_axes,
+    poincare_from_document,
+    read_json_dataset,
+    symmetric_mirror,
 )
 from orbitopt.astro.multibody import (
     ARTIFACT_KINDS,
@@ -172,6 +199,13 @@ __all__ = [
     "forbidden_intrusion", "jacobi_drift_report", "libration_point_coordinates",
     "pseudo_potential_residual", "sign_grid_plane", "zero_velocity_curves",
     "zero_velocity_surface",
+    "ENCODING_FLOAT64LE_B64", "PLANE_RESIDUAL_BOUND", "POINCARE_SCHEMA_FILE",
+    "POINCARE_SCHEMA_VERSION", "TERMINATIONS", "PoincareSectionDataset",
+    "PoincareSectionError", "SectionPlane", "SectionTrajectory",
+    "build_grid_dataset", "fixed_c_state", "integrate_section_map",
+    "manifold_section_dataset", "monodromy", "monodromy_unstable_directions",
+    "planar_grid", "plot_axes", "poincare_from_document", "read_json_dataset",
+    "symmetric_mirror",
     "BIFURCATION_TYPES", "INDEX_KINDS", "BifurcationEvent", "FloquetAnalysis",
     "InvariantManifold", "StabilityError", "bifurcation_scan", "broucke_indices",
     "cauchy_green", "char_poly_coeffs", "classify_bifurcation", "eigenvector",

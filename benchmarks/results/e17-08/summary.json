@@ -1,0 +1,49 @@
+{
+  "campaign": "e17-08-poincare-sections",
+  "git_sha": "unknown",
+  "quick": false,
+  "jobs": 24,
+  "plane": {
+    "axis": "y",
+    "offset_du": 0.0,
+    "direction": 1
+  },
+  "grid": {
+    "jacobi_c": 3.1,
+    "grid": [
+      30,
+      24
+    ],
+    "seconds": 44.1,
+    "file": "section_c3p1_grid.json",
+    "sha256": "1b10918129a4f6fce6c6c7e5172fc745ee03d7540f7992c8e25042f21bfbfe9c",
+    "n_trajectories": 624,
+    "n_points": 13033,
+    "max_plane_residual": 3.0686564400639327e-13,
+    "max_jacobi_deviation": 7.752465336352543e-12,
+    "terminations": {
+      "returns_complete": 2,
+      "max_time": 491,
+      "escape": 13,
+      "guard_trip": 118
+    }
+  },
+  "manifold": {
+    "jacobi_c": 3.184163177674,
+    "seconds": 1.9,
+    "file": "section_c3p1_manifold.json",
+    "sha256": "37263bce0ed60cc2168b5f7d5b07f8961f5999ccc396b74979bce3004caac8a8",
+    "n_trajectories": 4,
+    "n_points": 73,
+    "max_plane_residual": 1.8796596223946693e-14,
+    "max_jacobi_deviation": 4.2943426592501055e-12,
+    "terminations": {
+      "max_time": 4
+    }
+  },
+  "acceptance": {
+    "plane_residual_bound": 1e-12,
+    "plane_residual_measured": 3.0686564400639327e-13,
+    "jacobi_preserved_across_points": 7.752465336352543e-12
+  }
+}
