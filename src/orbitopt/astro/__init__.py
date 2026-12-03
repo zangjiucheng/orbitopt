@@ -11,6 +11,11 @@ task produces. Everything below is re-exported from there.
 the exact CR3BP field, the 42-state variational system and its state-transition
 matrix, propagation with a singularity guard and events, and the symplectic /
 Jacobi diagnostics. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.frames` carries states between the rotating and
+inertial frames of the contract (barycentric and primary-centred, position,
+velocity, acceleration, STM and covariance) with frame-tagged objects that
+fail closed on mismatched frames. Its public names are re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -41,6 +46,32 @@ from orbitopt.astro.cr3bp import (
     symplectic_defect,
     symplectic_form,
     variational_rhs,
+)
+from orbitopt.astro.frames import (
+    COV_SYMMETRY_RTOL,
+    EPOCH_MATCH_ATOL,
+    EPOCH_MATCH_RTOL,
+    FRAME_BARYCENTRIC_INERTIAL,
+    FRAME_KINDS,
+    FRAME_PRIMARY_INERTIAL,
+    FRAME_PRIMARY_SYNODIC,
+    INERTIAL_KINDS,
+    PRIMARY_KINDS,
+    ROTATING_KINDS,
+    Frame,
+    FrameCov,
+    FrameMismatchError,
+    FrameState,
+    FrameStm,
+    compose_stm,
+    frame_equations_of_motion,
+    rotation_angle,
+    rotation_matrix,
+    state_difference,
+    transform_acceleration,
+    transform_cov,
+    transform_state,
+    transform_stm,
 )
 from orbitopt.astro.multibody import (
     ARTIFACT_KINDS,
@@ -107,4 +138,11 @@ __all__ = [
     "event_yz_plane", "jacobi_constant", "jacobi_drift", "primary_apse_rate",
     "pseudo_potential", "pseudo_potential_gradient", "pseudo_potential_hessian",
     "stm_determinant", "symplectic_defect", "symplectic_form", "variational_rhs",
+    "COV_SYMMETRY_RTOL", "EPOCH_MATCH_ATOL", "EPOCH_MATCH_RTOL",
+    "FRAME_BARYCENTRIC_INERTIAL", "FRAME_KINDS", "FRAME_PRIMARY_INERTIAL",
+    "FRAME_PRIMARY_SYNODIC", "INERTIAL_KINDS", "PRIMARY_KINDS", "ROTATING_KINDS",
+    "Frame", "FrameCov", "FrameMismatchError", "FrameState", "FrameStm",
+    "compose_stm", "frame_equations_of_motion", "rotation_angle",
+    "rotation_matrix", "state_difference", "transform_acceleration",
+    "transform_cov", "transform_state", "transform_stm",
 ]
