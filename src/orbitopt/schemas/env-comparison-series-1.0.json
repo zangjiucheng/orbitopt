@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zangjiucheng/orbitopt/schemas/env-comparison-series-1.0.json",
+  "title": "Environment comparison series artifact (E20-09 comparison workspace)",
+  "description": "The computed answer of one sealed comparison experiment: the sample-time series each stack propagated to (altitude, total and per-model acceleration magnitudes, atmospheric density, eclipse flags), the RIC-frame divergence between every compared pair, and the eclipse intervals. A null acceleration entry means that model declined the sample (validity breach); the record's digests pin the configurations that produced this file, and replaying the record re-derives it.",
+  "type": "object",
+  "required": ["schema_version", "kind", "t_s", "sun_direction", "stacks", "pairs", "eclipse_intervals"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "env-comparison-series-1.0"},
+    "kind": {"const": "environment-comparison-series"},
+    "t_s": {"type": "array", "minItems": 2, "items": {"type": "number"}},
+    "sun_direction": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "stacks": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["label", "digest", "altitude_km", "total_a_m_s2", "models", "density_kg_m3", "eclipse"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {"type": "string", "minLength": 1},
+          "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "altitude_km": {"type": "array", "items": {"type": "number"}},
+          "total_a_m_s2": {"type": "array", "items": {"type": "number"}},
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["model", "a_m_s2"],
+              "additionalProperties": false,
+              "properties": {
+                "model": {"type": "string", "minLength": 1},
+                "a_m_s2": {"type": "array", "items": {"type": ["number", "null"]}}
+              }
+            }
+          },
+          "density_kg_m3": {"type": "array", "items": {"type": ["number", "null"]}},
+          "eclipse": {"type": "array", "items": {"enum": [0, 1]}}
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["reference", "other", "ric_dr_m", "ric_dv_m_s"],
+        "additionalProperties": false,
+        "properties": {
+          "reference": {"type": "string", "minLength": 1},
+          "other": {"type": "string", "minLength": 1},
+          "ric_dr_m": {
+            "type": "object",
+            "required": ["radial", "intrack", "cross"],
+            "additionalProperties": false,
+            "properties": {
+              "radial": {"type": "array", "items": {"type": "number"}},
+              "intrack": {"type": "array", "items": {"type": "number"}},
+              "cross": {"type": "array", "items": {"type": "number"}}
+            }
+          },
+          "ric_dv_m_s": {
+            "type": "object",
+            "required": ["radial", "intrack", "cross"],
+            "additionalProperties": false,
+            "properties": {
+              "radial": {"type": "array", "items": {"type": "number"}},
+              "intrack": {"type": "array", "items": {"type": "number"}},
+              "cross": {"type": "array", "items": {"type": "number"}}
+            }
+          }
+        }
+      }
+    },
+    "eclipse_intervals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "start_s", "end_s"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {"type": "string", "minLength": 1},
+          "start_s": {"type": "number"},
+          "end_s": {"type": "number"}
+        }
+      }
+    }
+  }
+}
