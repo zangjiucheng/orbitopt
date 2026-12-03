@@ -111,6 +111,28 @@ def test_replay_is_deterministic(study):
     assert "0.000e+00" in propagation["detail"]
 
 
+def test_replay_on_another_build_passes(study, monkeypatch):
+    """A study sealed on one machine and replayed on another (a different
+    numpy/scipy/libm build) differs only in the last bits of every state.
+    That is far inside REPLAY_STATE_TOL, so the replay must still pass."""
+    import dataclasses
+
+    from orbitopt.viz.multibody import study as study_module
+
+    real = study_module.CR3BPIntegrator
+
+    class OtherBuild(real):
+        def propagate(self, *args, **kwargs):
+            traj = super().propagate(*args, **kwargs)
+            bumped = tuple(tuple(v * (1.0 + 4.0e-15 * ((i + j) % 3 - 1)) for j, v in enumerate(s))
+                           for i, s in enumerate(traj.states))
+            return dataclasses.replace(traj, states=bumped)
+
+    monkeypatch.setattr(study_module, "CR3BPIntegrator", OtherBuild)
+    report = study_module.replay_study(study)
+    assert report["verdict"] == "passed", report["checks"]
+
+
 def test_tampering_is_refused(study, tmp_path):
     import shutil
 

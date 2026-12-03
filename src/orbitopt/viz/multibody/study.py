@@ -363,8 +363,7 @@ def replay_study(directory: str | Path) -> dict:
     drift = max(abs(_jacobi_constant(s, model.mu) - artifact.jacobi_c[0])
                 for s in traj.states)
     stored_drift = max(abs(c - artifact.jacobi_c[0]) for c in artifact.jacobi_c)
-    ledger_ok = abs(drift - stored_drift) <= REPLAY_LEDGER_TOL * max(
-        stored_drift, REPLAY_LEDGER_TOL)
+    ledger_ok = abs(drift - stored_drift) <= REPLAY_LEDGER_TOL
     checks.append({"name": "jacobi_ledger", "ok": ledger_ok,
                    "detail": f"replayed drift {drift:.3e} vs stored {stored_drift:.3e}"})
     fam_path = directory / "artifacts" / "families.json"
