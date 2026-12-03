@@ -1,0 +1,14 @@
+{
+  "schema": "orbitopt/gravity-field-file-1.0",
+  "file": "EGM2008_70.gfc",
+  "sha256": "225692b0dae8287c92673332a9458462b04f8f55ddc5de1397f52aca4d297b87",
+  "bytes": 268936,
+  "retrieved_utc": "2025-12-03",
+  "source_url": "https://icgem.gfz.de/getmodel/gfc/c50128797a9cb62e936337c890e4425f03f0461d7329b09a8cc8561504465340/EGM2008.gfc",
+  "source_sha256": "ab5b524da073e63b5bdceb7ca47a0de07a26dd44a1c5798f39fc98dc80af70fd",
+  "truncated_to_degree": 70,
+  "citation": "Pavlis, Holmes, Kenyon & Factor (2008), EGM2008, EGU 2008.",
+  "body": "earth",
+  "coefficient_rows": 2554,
+  "source_max_degree": 2190
+}

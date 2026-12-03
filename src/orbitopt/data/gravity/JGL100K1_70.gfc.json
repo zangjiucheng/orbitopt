@@ -1,0 +1,14 @@
+{
+  "schema": "orbitopt/gravity-field-file-1.0",
+  "file": "JGL100K1_70.gfc",
+  "sha256": "ca8129c950d72432c7079216e837981ecfc60694bdd16a433ea90ed7035dd358",
+  "bytes": 283261,
+  "retrieved_utc": "2025-12-03",
+  "source_url": "https://icgem.gfz.de/getmodel/gfc/11a499697b582606af4c4855735ad73fa0eaeb32f8c43502022f304640a721f3/JGL100K1.gfc",
+  "source_sha256": "c9a1418ed1e3b01bdda25d043525f1b1d936fed658e752725318e69078d5278b",
+  "truncated_to_degree": 70,
+  "citation": "Lemoine et al., JGL100K1 lunar gravity field (1999); ICGEM-format conversion by F. Barthelmes, GFZ (2010).",
+  "body": "moon",
+  "coefficient_rows": 2556,
+  "source_max_degree": 100
+}

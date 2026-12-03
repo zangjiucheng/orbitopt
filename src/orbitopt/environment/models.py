@@ -370,6 +370,8 @@ BUILTIN_MODEL_CLASSES = (CentralGravityModel, J2GravityModel, ExponentialAtmosph
 
 
 def builtin_models() -> tuple:
-    """One instance per built-in model class, at default parameters -- the
-    seed of :func:`orbitopt.environment.default_registry`."""
-    return tuple(cls() for cls in BUILTIN_MODEL_CLASSES)
+    """One instance per built-in model class, at default parameters, plus
+    the built-in catalogue gravity field -- the seed of
+    :func:`orbitopt.environment.default_registry`."""
+    from .gravity import builtin_earth_gravity_model
+    return tuple(cls() for cls in BUILTIN_MODEL_CLASSES) + (builtin_earth_gravity_model(),)

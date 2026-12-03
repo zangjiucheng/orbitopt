@@ -33,6 +33,10 @@ from .errors import (ConfigSerializationError, ContractRegistrationError,
                      FrameContractError, SpacecraftContractError,
                      SpaceEnvironmentError, ValidityViolationError)
 from .frames import INERTIAL_FRAMES, MISSION_FRAMES
+from .gravity import (BUILTIN_EARTH_GRAVITY_FIELD_ID, BUILTIN_EARTH_GRAVITY_MODEL_ID,
+                      GravityField, SphericalHarmonicGravityModel, alf_table,
+                      builtin_earth_gravity_model, catalog_field_ids, load_catalog_field,
+                      load_gfc, prime_meridian_rad)
 from .models import (BUILTIN_MODEL_CLASSES, CannonballSRPModel,
                      CentralGravityModel, ExponentialAtmosphereDragModel,
                      J2GravityModel, builtin_models)
@@ -43,7 +47,10 @@ from .validity import (BREACH_POLICIES, ValidityDomain, ValidityFinding,
                        check_domain, enforce_findings)
 
 __all__ = [
-    "BREACH_POLICIES", "BUILTIN_MODEL_CLASSES", "CannonballSRPModel",
+    "BREACH_POLICIES", "BUILTIN_EARTH_GRAVITY_FIELD_ID", "BUILTIN_EARTH_GRAVITY_MODEL_ID",
+    "BUILTIN_MODEL_CLASSES", "CannonballSRPModel", "GravityField", "SphericalHarmonicGravityModel",
+    "alf_table", "builtin_earth_gravity_model", "catalog_field_ids", "load_catalog_field",
+    "load_gfc", "prime_meridian_rad",
     "CentralGravityModel", "ConfigSerializationError", "ContractRegistrationError",
     "EARTH_EQUATORIAL_RADIUS_M", "EARTH_J2_UNNORMALIZED", "EARTH_OMEGA_RAD_S",
     "EnvironmentSample", "ExponentialAtmosphereDragModel", "FrameContractError", "ForceModel",
