@@ -658,25 +658,30 @@ def _polish(model: CR3BPModel, kind: str, members: list, gate: float | None, *,
     gate, and members whose re-solve does not improve, are kept untouched.
     A member AT a fold is degenerate in the default gauge (the held
     component is exactly the turning one), so a member that stays above the
-    gate is retried holding ``vy0`` instead."""
+    gate is retried holding ``vy0`` and then up to twice holding ``period``:
+    on a long unstable arc the closure itself carries the integrator noise
+    floor, and the state-gauge Newtons stall there, while the period gauge
+    stays full-rank and its tiny state move re-samples the closure."""
     if gate is None:
         return members
     corr = correct_planar if kind == "planar" else correct_xz
     out = []
     for orb in members:
         if orb.closure_inf > gate:
-            for alt in (None, "vy0"):
+            best = orb
+            for alt in (None, "vy0", "period", "period", "period"):
                 try:
-                    o2 = corr(model, orb.state, orb.period_tu, tol=1e-14,
+                    o2 = corr(model, best.state, best.period_tu, tol=1e-14,
                               fix=alt, family=family, label=orb.label,
                               arc_s=orb.arc_s, planar=planar,
                               wind_about=wind_about)
                 except PeriodicOrbitFamilyError:
                     continue
-                if o2.closure_inf < orb.closure_inf:
-                    orb = o2
-                if orb.closure_inf <= gate:
+                if o2.closure_inf < best.closure_inf:
+                    best = o2
+                if best.closure_inf <= gate:
                     break
+            orb = best
         out.append(orb)
     return out
 

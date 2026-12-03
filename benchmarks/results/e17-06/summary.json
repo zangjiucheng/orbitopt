@@ -5,7 +5,7 @@
     "closure_ok": false,
     "continuations_clean": true,
     "schema_roundtrip_ok": true,
-    "worst_closure_inf": 1.1407418412656689e-11
+    "worst_closure_inf": 1.1321983281464831e-11
   },
   "families": {
     "L1-halo-N": {
@@ -31,7 +31,7 @@
       "period_tu_min": 2.6916125427680404
     },
     "L1-planar-Lyapunov": {
-      "closure_inf_max": 8.288408154255578e-12,
+      "closure_inf_max": 3.2693678493622702e-12,
       "events": {
         "bifurcation": 4,
         "limit": 2
@@ -76,7 +76,7 @@
       "period_tu_min": 2.884810963219453
     },
     "L2-planar-Lyapunov": {
-      "closure_inf_max": 1.1407418412656689e-11,
+      "closure_inf_max": 1.1321983281464831e-11,
       "events": {
         "bifurcation": 2,
         "fold": 1,
@@ -158,5 +158,5 @@
   },
   "system": "earth-moon",
   "task": "E17-06 periodic orbit family characterization",
-  "wall_seconds": 256.1
+  "wall_seconds": 221.7
 }
