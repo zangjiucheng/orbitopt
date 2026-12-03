@@ -499,8 +499,9 @@ def replay_experiment(directory: Path | str) -> dict:
                             prop["step_s"], prop["samples"], craft)
     worst = _max_rel_deviation(record, view["series"], fresh)
     report = {"directory": view["directory"], "consistent": worst["max"] <= REPLAY_TOLERANCE
+              and not worst["structural"]
               and all(d["match"] for d in digest_report) and view["digests_match"],
-              "max_rel_deviation": worst["max"], "worst_series": worst["path"],
+              "max_rel_deviation": worst["max"], "worst_series": worst["structural"] or worst["path"],
               "digests": digest_report}
     report["selection"] = replay_selection(record, registry)
     return report
@@ -508,8 +509,11 @@ def replay_experiment(directory: Path | str) -> dict:
 
 def _max_rel_deviation(record, stored, fresh) -> dict:
     """The largest relative deviation between stored and re-derived series,
-    and which named series showed it. Nulls must stay nulls."""
-    worst = {"max": 0.0, "path": ""}
+    and which named series showed it. Nulls must stay nulls: a changed
+    length, a null that moved, or a series or stack that appeared or
+    vanished is recorded as ``structural`` (the first such path), which no
+    tolerance absorbs."""
+    worst = {"max": 0.0, "path": "", "structural": ""}
 
     def compare(path: str, a, b):
         if isinstance(a, list):
@@ -537,10 +541,10 @@ def _max_rel_deviation(record, stored, fresh) -> dict:
                 compare(f"{path}.{key}", a[key], b[key])
 
     def _mark(path: str, rel: float | None = None):
-        if rel is not None and rel > worst["max"]:
+        if rel is None:
+            worst["structural"] = worst["structural"] or path
+        elif rel > worst["max"]:
             worst["max"] = rel
-            worst["path"] = path
-        elif rel is None and not worst["path"]:
             worst["path"] = path
 
     stored_stacks = {s["label"]: s for s in stored["stacks"]}

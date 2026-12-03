@@ -88,6 +88,22 @@ def test_a_tampered_series_breaks_the_replay(tmp_path):
     assert report["max_rel_deviation"] > 1e-2 and "total_a_m_s2" in report["worst_series"]
 
 
+@pytest.mark.parametrize("tamper", ["truncate", "null"])
+def test_a_structurally_changed_series_breaks_the_replay(tmp_path, tamper):
+    result = _run(tmp_path)
+    path = (tmp_path / result["directory"].split("/")[-1] / SERIES_FILE)
+    series = json.loads(path.read_text(encoding="utf-8"))
+    victim = series["stacks"][1]["density_kg_m3"]
+    if tamper == "truncate":
+        del victim[-5:]
+    else:
+        victim[10] = None
+    path.write_text(json.dumps(series), encoding="utf-8")
+    report = replay_experiment(result["directory"])
+    assert report["consistent"] is False
+    assert "B.density_kg_m3" in report["worst_series"]
+
+
 def test_a_storm_multiplies_the_density_and_the_in_track_drift(tmp_path):
     storm = _stacks(a=("earth-two-body", "earth-j2", "earth-drag-exponential"),
                     b=("earth-two-body", "earth-j2", "earth-drag-exponential"),
