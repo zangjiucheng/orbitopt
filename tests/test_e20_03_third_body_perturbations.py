@@ -330,12 +330,12 @@ def test_the_sun_direction_matches_astropy():
 def test_the_moon_direction_matches_astropy_within_the_mean_orbit_error():
     """A mean lunar orbit omits evection (1.27 deg), variation (0.66 deg) and
     the annual equation (0.19 deg) plus the latitude terms, so the declared
-    ~2 deg bounds the mean error (measured 1.08 deg over 5000 epochs
-    1975-2049) and 4 deg the worst epoch (measured 3.73 deg there)."""
+    ~2 deg bounds the mean error (measured 0.89 deg over 5000 epochs
+    1975-2049) and 3 deg the worst epoch (measured 2.58 deg there)."""
     provider = AnalyticalKeplerianEphemeris(bodies=("moon",))
     errors = _astropy_direction_error_deg("moon", provider, _ASTROPY_EPOCHS)
     assert sum(errors) / len(errors) < 2.0, f"mean Moon direction error {sum(errors) / len(errors):.2f} deg"
-    assert max(errors) < 4.0, f"worst Moon direction error {max(errors):.2f} deg"
+    assert max(errors) < 3.0, f"worst Moon direction error {max(errors):.2f} deg"
 
 
 def test_the_moon_mean_orbit_is_bounded_and_its_rates_are_the_published_ones():
@@ -343,17 +343,18 @@ def test_the_moon_mean_orbit_is_bounded_and_its_rates_are_the_published_ones():
     can pass: the range stays inside the mean perigee/apogee band, the
     ecliptic latitude inside the mean inclination, and the two published lunar
     rates this set does not store (mean argument of latitude F, mean anomaly l)
-    come out of L - node and L - varpi to 1e-5 relative."""
+    come out of L - node and L - varpi to 1e-8 relative."""
     provider = AnalyticalKeplerianEphemeris(bodies=("moon",))
     a, _, e, _, incl, _, _, l_rate, _, varpi_rate, _, node_rate = LUNAR_MEAN_ELEMENTS
     for epoch in (JPL_TABLE1_EPOCH_RANGE_MJD2000[0], 0.0, 4400.0, JPL_TABLE1_EPOCH_RANGE_MJD2000[1]):
         r = _norm(provider.position_m("moon", epoch))
         assert a * (1 - e) * 0.999 <= r <= a * (1 + e) * 1.001
         assert abs(_ecliptic(provider.position_m("moon", epoch))[2]) <= incl + 0.1
-    assert (l_rate - node_rate) / 483202.0160 == pytest.approx(1.0, rel=1e-5)
-    assert (l_rate - varpi_rate) / 477134.9888 == pytest.approx(1.0, rel=1e-5)
+    # Meeus, Astronomical Algorithms, 2nd ed., eqs. 47.4 (M') and 47.5 (F)
+    assert (l_rate - node_rate) / 483202.0175233 == pytest.approx(1.0, rel=1e-8)
+    assert (l_rate - varpi_rate) / 477198.8675055 == pytest.approx(1.0, rel=1e-8)
     assert 360.0 / (l_rate - node_rate) * 36525.0 == pytest.approx(27.21222, rel=1e-4)
-    assert 360.0 / (l_rate - varpi_rate) * 36525.0 == pytest.approx(27.55455, rel=1e-3)
+    assert 360.0 / (l_rate - varpi_rate) * 36525.0 == pytest.approx(27.55455, rel=1e-5)
     assert 360.0 / l_rate * 36525.0 == pytest.approx(27.32158, rel=1e-4)
     assert 360.0 / abs(node_rate) * 100.0 == pytest.approx(18.6, rel=0.01)
 

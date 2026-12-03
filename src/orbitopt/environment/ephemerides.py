@@ -326,19 +326,19 @@ JPL_KEPLERIAN_ELEMENTS: Mapping[str, tuple[float, ...]] = {
 #: Mean orbital elements of the Moon about the Earth, in the *same* layout as
 #: the planetary rows above (mean ecliptic and equinox of J2000), with the
 #: semi-major axis already in metres and no secular trend claimed for ``a``,
-#: ``e`` or ``I``. The four rates are the canonical lunar mean rates, and they
-#: reproduce the two published rates this set does not store: mean argument of
-#: latitude ``F = L - node`` -> 483202.0176 deg/cy against the published
-#: 483202.0160, and mean anomaly ``l = L - varpi`` -> 477134.9904 against the
-#: published 477134.9888 -- the test suite asserts both, which is what makes
-#: these mean elements rather than a guess. They imply the canonical periods to
-#: 1e-4: draconitic month 27.21222 d, mean-longitude (tropical) month 27.32158 d,
-#: synodic month 29.53050 d, 18.61-yr regression of the nodes; the anomalistic
-#: month comes out 27.5571 d against the canonical 27.55455 d, because a linear
-#: mean rate carries no periodic terms -- which is the whole nature of this
-#: ephemeris.
+#: ``e`` or ``I``. The four rates are the canonical lunar mean rates (Meeus,
+#: Astronomical Algorithms, 2nd ed., eqs. 47.1-47.7; the perigee is
+#: ``varpi = L' - M'``: 218.3164477 - 134.9633964 deg at J2000, rate
+#: 481267.8812342 - 477198.8675055 = 4069.0137287 deg/cy), and they reproduce
+#: the two published rates this set does not store: mean argument of latitude
+#: ``F = L - node`` -> 483202.0176 deg/cy against Meeus's 483202.0175, and mean
+#: anomaly ``l = L - varpi`` -> 477198.8676 against Meeus's 477198.8675 -- the
+#: test suite asserts both, which is what makes these mean elements rather than
+#: a guess. They imply the canonical periods to 1e-5: draconitic month
+#: 27.21222 d, anomalistic month 27.55455 d, mean-longitude (tropical) month
+#: 27.32158 d, 18.61-yr regression of the nodes.
 LUNAR_MEAN_ELEMENTS = (384399.0e3, 0.0, 0.0549, 0.0, 5.145, 0.0,
-                       218.3162, 481267.8813, 83.35317, 4132.8909, 125.0445, -1934.1363)
+                       218.3162, 481267.8813, 83.3530513, 4069.0137287, 125.0445, -1934.1363)
 
 
 class AnalyticalKeplerianEphemeris:
@@ -429,8 +429,8 @@ class AnalyticalKeplerianEphemeris:
                 item="lunar_mean_orbit", provenance="public_estimate",
                 source="Canonical mean orbital elements of the Moon (a = 384399 km, e = 0.0549, "
                        "I = 5.145 deg; mean longitude 218.3162 deg at 481267.8813 deg/cy, node "
-                       "125.0445 deg at -1934.1363 deg/cy, longitude of perigee 83.35317 deg at "
-                       "+4132.8909 deg/cy), mean ecliptic and equinox of J2000",
+                       "125.0445 deg at -1934.1363 deg/cy, longitude of perigee 83.3530513 deg at "
+                       "+4069.0137 deg/cy, Meeus L' - M'), mean ecliptic and equinox of J2000",
                 accuracy="mean orbit only: evection 1.27 deg, variation 0.66 deg and annual equation "
                          "0.19 deg in longitude omitted, so up to ~2 deg (~13,000 km); precession of "
                          "the equinox neglected", as_of="J2000.0"))
