@@ -25,10 +25,18 @@ work has a place to plug in without touching the dynamics engine:
   providers (an analytical JPL-fit fallback plus the interface a DE/SPICE
   provider implements) and Sun/Moon/planet gravity evaluated through Battin's
   cancellation-free ``f(q)`` grouping with analytical partials.
+* :class:`~orbitopt.environment.spaceweather.SpaceWeatherIndices` -- the
+  F10.7 / Ap / Kp activity record the tiered atmosphere models of
+  :mod:`.atmosphere` consume through the ``"space_weather"`` required-input
+  hook (fed by E20-07).
 
 Stdlib + jsonschema only, like the rest of the contract layer: importing
 this package must never drag in numpy/astropy/tudat.
 """
+from .atmosphere import (ATMOSPHERE_MODEL_CLASSES, EmpiricalThermosphereDragModel,
+                         HarrisPriesterDragModel, USStdAtmosphere1976DragModel,
+                         empirical_density_kg_m3, harris_priester_density_kg_m3,
+                         solar_unit_vector_eci, us76_density_kg_m3, us76_state)
 from .constants import (EARTH_EQUATORIAL_RADIUS_M, EARTH_J2_UNNORMALIZED,
                         EARTH_OMEGA_RAD_S, MU_EARTH_M3_S2,
                         SRP_PRESSURE_AT_1AU_PA)
@@ -55,6 +63,7 @@ from .models import (BUILTIN_MODEL_CLASSES, CannonballSRPModel,
                      J2GravityModel, builtin_models)
 from .registry import REGISTRY_SCHEMA_VERSION, ForceModelRegistry, default_registry
 from .spacecraft import SpacecraftProperties
+from .spaceweather import SpaceWeatherIndices
 from .stack import (STACK_SCHEMA_FILE, STACK_SCHEMA_VERSION, ForceModelStack)
 from .third_body import (ThirdBodyGravityModel, third_body_acceleration,
                          third_body_direct_acceleration, third_body_jacobian,
@@ -63,23 +72,26 @@ from .validity import (BREACH_POLICIES, ValidityDomain, ValidityFinding,
                        check_domain, enforce_findings)
 
 __all__ = [
-    "AU_M", "AnalyticalKeplerianEphemeris", "BREACH_POLICIES", "BUILTIN_EARTH_GRAVITY_FIELD_ID",
-    "BUILTIN_EARTH_GRAVITY_MODEL_ID", "BUILTIN_MODEL_CLASSES", "CENTRAL_BODY", "CallableEphemeris",
-    "CannonballSRPModel", "CentralGravityModel", "ConfigSerializationError",
-    "ContractRegistrationError", "EARTH_EQUATORIAL_RADIUS_M", "EARTH_J2_UNNORMALIZED",
-    "EARTH_OMEGA_RAD_S", "EnvironmentSample", "EphemerisContractError", "EphemerisProvider",
-    "ExponentialAtmosphereDragModel", "FixedPositionEphemeris", "ForceModel", "ForceModelMetadata",
-    "ForceModelRegistry", "ForceModelStack", "FrameContractError", "GravityField",
-    "INERTIAL_FRAMES", "J2000_OBLIQUITY_DEG", "J2GravityModel", "JPL_KEPLERIAN_ELEMENTS",
-    "JPL_TABLE1_EPOCH_RANGE_MJD2000", "LUNAR_MEAN_ELEMENTS", "LUNISOLAR_BODIES", "MISSION_FRAMES",
-    "MU_EARTH_M3_S2", "PERTURBING_BODIES", "PLANET_BODIES", "PerturbingBody",
-    "REGISTRY_SCHEMA_VERSION", "REQUIRED_INPUT_VOCABULARY", "SRP_PRESSURE_AT_1AU_PA",
-    "STACK_SCHEMA_FILE", "STACK_SCHEMA_VERSION", "SpaceEnvironmentError",
+    "ATMOSPHERE_MODEL_CLASSES", "AU_M", "AnalyticalKeplerianEphemeris", "BREACH_POLICIES",
+    "BUILTIN_EARTH_GRAVITY_FIELD_ID", "BUILTIN_EARTH_GRAVITY_MODEL_ID", "BUILTIN_MODEL_CLASSES",
+    "CENTRAL_BODY", "CallableEphemeris", "CannonballSRPModel", "CentralGravityModel",
+    "ConfigSerializationError", "ContractRegistrationError", "EARTH_EQUATORIAL_RADIUS_M",
+    "EARTH_J2_UNNORMALIZED", "EARTH_OMEGA_RAD_S", "EmpiricalThermosphereDragModel",
+    "EnvironmentSample", "EphemerisContractError", "EphemerisProvider",
+    "ExponentialAtmosphereDragModel", "FixedPositionEphemeris", "ForceModel",
+    "ForceModelMetadata", "ForceModelRegistry", "ForceModelStack", "FrameContractError",
+    "GravityField", "HarrisPriesterDragModel", "INERTIAL_FRAMES", "J2000_OBLIQUITY_DEG",
+    "J2GravityModel", "JPL_KEPLERIAN_ELEMENTS", "JPL_TABLE1_EPOCH_RANGE_MJD2000",
+    "LUNAR_MEAN_ELEMENTS", "LUNISOLAR_BODIES", "MISSION_FRAMES", "MU_EARTH_M3_S2",
+    "PERTURBING_BODIES", "PLANET_BODIES", "PerturbingBody", "REGISTRY_SCHEMA_VERSION",
+    "REQUIRED_INPUT_VOCABULARY", "SRP_PRESSURE_AT_1AU_PA", "STACK_SCHEMA_FILE",
+    "STACK_SCHEMA_VERSION", "SpaceEnvironmentError", "SpaceWeatherIndices",
     "SpacecraftContractError", "SpacecraftProperties", "SphericalHarmonicGravityModel",
-    "ThirdBodyGravityModel", "ValidityDomain", "ValidityFinding", "ValidityViolationError",
-    "alf_table", "builtin_earth_gravity_model", "builtin_models", "catalog_field_ids",
-    "check_domain", "default_registry", "enforce_findings", "known_bodies", "load_catalog_field",
+    "ThirdBodyGravityModel", "USStdAtmosphere1976DragModel", "ValidityDomain", "ValidityFinding",
+    "ValidityViolationError", "alf_table", "builtin_earth_gravity_model", "builtin_models",
+    "catalog_field_ids", "check_domain", "default_registry", "empirical_density_kg_m3",
+    "enforce_findings", "harris_priester_density_kg_m3", "known_bodies", "load_catalog_field",
     "load_gfc", "prime_meridian_rad", "require_ephemeris_provider", "require_perturbing_body",
-    "third_body_acceleration", "third_body_direct_acceleration", "third_body_jacobian",
-    "third_body_models"
+    "solar_unit_vector_eci", "third_body_acceleration", "third_body_direct_acceleration",
+    "third_body_jacobian", "third_body_models", "us76_density_kg_m3", "us76_state",
 ]

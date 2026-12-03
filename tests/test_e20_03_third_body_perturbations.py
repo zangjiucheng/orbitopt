@@ -457,9 +457,12 @@ def test_models_register_with_ephemeris_provenance_and_epoch_range():
     gm_items = [s for s in meta.provenance if s.item == "gm_sun"]
     assert gm_items[0].provenance == "official" and "DE440" in gm_items[0].source
     # the built-ins are untouched: third-body models are opt-in, not a new default
-    assert len(builtin_models()) == 5
+    # (E20-04 grew the built-in set to eight; no third-body model joined it)
+    assert len(builtin_models()) == 8
     assert set(default_registry().ids()) == {"earth-two-body", "earth-j2", "earth-gravity-egm2008-70",
-                                             "earth-drag-exponential", "sun-srp-cannonball"}
+                                             "earth-drag-exponential", "sun-srp-cannonball",
+                                             "earth-drag-usstd1976", "earth-drag-harris-priester",
+                                             "earth-drag-empirical-thermosphere"}
 
 
 def test_stack_round_trip_and_toggling_of_the_lunisolar_pair():

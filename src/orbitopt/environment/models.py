@@ -4,7 +4,10 @@ Four models cover the perturbations every LEO/GEO stack starts with, each a
 frozen, dependency-free (stdlib-only) class implementing the
 :class:`~orbitopt.environment.contract.ForceModel` protocol: the central
 point mass, the J2 oblateness term, exponential-atmosphere drag with the
-co-rotating wind, and cannonball solar radiation pressure. They exist so
+co-rotating wind, and cannonball solar radiation pressure -- completed by
+the E20-04 tiered atmosphere models of :mod:`.atmosphere` (US Standard
+Atmosphere 1976, Harris-Priester, empirical thermosphere), which are
+defined there and seeded into the built-in set here. They exist so
 the registry has something to register and two runs can compare *the same
 named models*: their ``model_id`` strings are the contract, and their
 parameters (theta) are a JSON-safe mapping replaceable through
@@ -24,6 +27,8 @@ import math
 from dataclasses import dataclass
 from typing import Mapping
 
+from .atmosphere import (EmpiricalThermosphereDragModel, HarrisPriesterDragModel,
+                         USStdAtmosphere1976DragModel)
 from .constants import (EARTH_EQUATORIAL_RADIUS_M, EARTH_J2_UNNORMALIZED,
                         EARTH_OMEGA_RAD_S, MU_EARTH_M3_S2,
                         SRP_PRESSURE_AT_1AU_PA)
@@ -366,7 +371,8 @@ class CannonballSRPModel:
 
 
 BUILTIN_MODEL_CLASSES = (CentralGravityModel, J2GravityModel, ExponentialAtmosphereDragModel,
-                         CannonballSRPModel)
+                         CannonballSRPModel, USStdAtmosphere1976DragModel,
+                         HarrisPriesterDragModel, EmpiricalThermosphereDragModel)
 
 
 def builtin_models() -> tuple:
