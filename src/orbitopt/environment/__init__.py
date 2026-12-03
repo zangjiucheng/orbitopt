@@ -24,14 +24,25 @@ work has a place to plug in without touching the dynamics engine:
 Stdlib + jsonschema only, like the rest of the contract layer: importing
 this package must never drag in numpy/astropy/tudat.
 """
+from .adapters import (ECLIPTIC_J2000_OBLIQUITY_RAD, POSITION_UNITS,
+                       REFERENCE_THIRD_BODY_GM,
+                       SPICE_STANDARD_KERNELS_COVERAGE_MJD2000, BackendGate,
+                       EphemerisBackend, NbodyKeplerPointMassBackend,
+                       ReferenceThirdBodyModel, TudatSpiceBackend,
+                       catalogue_accuracy, ecliptic_to_equatorial,
+                       foundation_models, normalize_backend_center,
+                       normalize_backend_frame, require_backend,
+                       third_body_direct_acceleration, unit_factor_to_metres,
+                       validate_backend, validate_coverage)
 from .constants import (EARTH_EQUATORIAL_RADIUS_M, EARTH_J2_UNNORMALIZED,
                         EARTH_OMEGA_RAD_S, MU_EARTH_M3_S2,
                         SRP_PRESSURE_AT_1AU_PA)
 from .contract import (REQUIRED_INPUT_VOCABULARY, EnvironmentSample,
                        ForceModel, ForceModelMetadata)
-from .errors import (ConfigSerializationError, ContractRegistrationError,
-                     FrameContractError, SpacecraftContractError,
-                     SpaceEnvironmentError, ValidityViolationError)
+from .errors import (BackendUnavailableError, ConfigSerializationError,
+                     ContractRegistrationError, FrameContractError,
+                     SpacecraftContractError, SpaceEnvironmentError,
+                     UnitContractError, ValidityViolationError)
 from .frames import INERTIAL_FRAMES, MISSION_FRAMES
 from .models import (BUILTIN_MODEL_CLASSES, CannonballSRPModel,
                      CentralGravityModel, ExponentialAtmosphereDragModel,
@@ -43,15 +54,25 @@ from .validity import (BREACH_POLICIES, ValidityDomain, ValidityFinding,
                        check_domain, enforce_findings)
 
 __all__ = [
-    "BREACH_POLICIES", "BUILTIN_MODEL_CLASSES", "CannonballSRPModel",
+    "BREACH_POLICIES", "BUILTIN_MODEL_CLASSES", "BackendGate",
+    "BackendUnavailableError", "CannonballSRPModel",
     "CentralGravityModel", "ConfigSerializationError", "ContractRegistrationError",
     "EARTH_EQUATORIAL_RADIUS_M", "EARTH_J2_UNNORMALIZED", "EARTH_OMEGA_RAD_S",
-    "EnvironmentSample", "ExponentialAtmosphereDragModel", "FrameContractError", "ForceModel",
+    "ECLIPTIC_J2000_OBLIQUITY_RAD", "EnvironmentSample", "EphemerisBackend",
+    "ExponentialAtmosphereDragModel", "FrameContractError", "ForceModel",
     "ForceModelMetadata", "ForceModelRegistry", "ForceModelStack",
     "INERTIAL_FRAMES", "J2GravityModel", "MISSION_FRAMES", "MU_EARTH_M3_S2",
+    "NbodyKeplerPointMassBackend", "POSITION_UNITS",
     "REGISTRY_SCHEMA_VERSION", "REQUIRED_INPUT_VOCABULARY",
-    "SRP_PRESSURE_AT_1AU_PA", "STACK_SCHEMA_FILE", "STACK_SCHEMA_VERSION",
-    "SpacecraftContractError", "SpacecraftProperties", "SpaceEnvironmentError",
+    "REFERENCE_THIRD_BODY_GM",
+    "SRP_PRESSURE_AT_1AU_PA", "SPICE_STANDARD_KERNELS_COVERAGE_MJD2000",
+    "STACK_SCHEMA_FILE", "STACK_SCHEMA_VERSION",
+    "ReferenceThirdBodyModel", "SpacecraftContractError", "SpacecraftProperties",
+    "SpaceEnvironmentError", "TudatSpiceBackend", "UnitContractError",
     "ValidityDomain", "ValidityFinding", "ValidityViolationError",
-    "builtin_models", "check_domain", "default_registry", "enforce_findings",
+    "builtin_models", "catalogue_accuracy", "check_domain", "default_registry",
+    "ecliptic_to_equatorial", "enforce_findings", "foundation_models",
+    "normalize_backend_center", "normalize_backend_frame", "require_backend",
+    "third_body_direct_acceleration", "unit_factor_to_metres",
+    "validate_backend", "validate_coverage",
 ]
