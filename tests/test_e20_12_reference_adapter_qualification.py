@@ -963,7 +963,6 @@ def test_lunisolar_tide_ratio_at_leo_is_the_textbook_number():
 # the two concrete live backends (tudatpy only; everything above runs without)
 # ---------------------------------------------------------------------------
 
-@pytest.mark.slow
 def test_live_spice_backend_matches_the_recorded_states():
     """The live ``TudatSpiceBackend`` against the frozen reference: the same
     kernel pool, queried in both frames through the gate, reproducing the
@@ -998,7 +997,6 @@ def test_live_spice_backend_matches_the_recorded_states():
                     assert float(np.linalg.norm(np.asarray(position) - j2000)) <= cross_frame
 
 
-@pytest.mark.slow
 def test_live_backend_moves_when_the_clock_moves_a_leap_second():
     """The guard against the one error a state-vs-state comparison cannot see:
     a backend that ignored the time conversion. Two live queries 69.184 seconds
@@ -1021,7 +1019,6 @@ def test_live_backend_moves_when_the_clock_moves_a_leap_second():
             f"{body} moved {separation:.3g} m in 69.184 s: the time conversion is inert"
 
 
-@pytest.mark.slow
 def test_live_seeded_backend_matches_the_independent_kepler_propagator():
     """``NbodyKeplerPointMassBackend`` against the propagator written in this
     file: same SPICE seed, same centre, same gravitational parameter as the
