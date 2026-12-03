@@ -448,7 +448,7 @@ def _guidance(rows: list, *, gravity_truncated: bool) -> dict:
 
     def within(variant_id: str, tolerance: float) -> bool:
         row = by_id.get(variant_id)
-        return (row is not None and row["status"] in ("run", "terminated")
+        return (row is not None and row["status"] == "run"
                 and row["final_dr_m"] is not None and row["final_dr_m"] <= tolerance)
 
     for tolerance in TOLERANCE_TIERS_M:

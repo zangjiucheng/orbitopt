@@ -1,6 +1,7 @@
 """E20-08: physical model error budget (acceleration + orbit divergence tables)."""
 import json
 import math
+from pathlib import Path
 
 import jsonschema
 import pytest
@@ -96,6 +97,27 @@ def test_guidance_required_models_and_monotonicity(fast_report):
     degrees = [t["gravity_min_degree"] for t in geo["guidance"]["tiers"]]
     assert all(d is not None for d in degrees)
     assert degrees == sorted(degrees)
+
+
+def test_terminated_truncation_never_sets_the_minimum_degree():
+    def row(variant_id, status, final_dr_m):
+        return {"variant_id": variant_id, "status": status, "final_dr_m": final_dr_m,
+                "spec": eb.VARIANTS_BY_ID[variant_id].to_dict()}
+
+    # degree 2 ran one day before leaving the physical domain, close to the
+    # reference on its last recorded day: the rule counts it as failing
+    rows = [row("gravity-two-body", "run", 5.0e5), row("gravity-degree-2", "terminated", 0.5),
+            row("gravity-degree-4", "run", 0.5), row("gravity-degree-8", "run", 0.1)]
+    tier = next(t for t in eb._guidance(rows, gravity_truncated=True)["tiers"]
+                if t["tolerance_m"] == 1.0)
+    assert "gravity-degree-2" in tier["failing_variants"]
+    assert tier["gravity_min_degree"] == 4
+
+
+def test_sealed_benchmark_report_verifies():
+    sealed = Path(__file__).resolve().parents[1] / "benchmarks" / "results" / "e20-08"
+    verdict = eb.verify_report(sealed / "error-budget.json")
+    assert verdict["ok"], json.dumps(verdict["checks"], indent=1)
 
 
 def test_verify_detects_tampered_digest(fast_report, tmp_path):
