@@ -1,11 +1,11 @@
 {
   "acceptance": {
-    "all_ok": false,
+    "all_ok": true,
     "closure_gate": 1e-11,
-    "closure_ok": false,
+    "closure_ok": true,
     "continuations_clean": true,
     "schema_roundtrip_ok": true,
-    "worst_closure_inf": 1.1321983281464831e-11
+    "worst_closure_inf": 8.872805268289596e-12
   },
   "families": {
     "L1-halo-N": {
@@ -31,14 +31,15 @@
       "period_tu_min": 2.6916125427680404
     },
     "L1-planar-Lyapunov": {
-      "closure_inf_max": 3.2693678493622702e-12,
+      "closure_inf_max": 3.7508850192491394e-12,
       "events": {
         "bifurcation": 4,
-        "limit": 2
+        "limit": 2,
+        "noise-floor": 3
       },
       "jacobi_c_max": 3.200343466019052,
       "jacobi_c_min": 2.9548556234921293,
-      "members": 39,
+      "members": 36,
       "period_tu_max": 5.793939610929021,
       "period_tu_min": 2.691581623602687
     },
@@ -54,7 +55,7 @@
       "period_tu_min": 2.4570633921592995
     },
     "L2-halo-N": {
-      "closure_inf_max": 4.83889196886602e-12,
+      "closure_inf_max": 6.268959309996269e-12,
       "events": {
         "fold": 1
       },
@@ -65,7 +66,7 @@
       "period_tu_min": 2.884810963219453
     },
     "L2-halo-S": {
-      "closure_inf_max": 4.83889196886602e-12,
+      "closure_inf_max": 6.344301820004894e-12,
       "events": {
         "fold": 1
       },
@@ -76,7 +77,7 @@
       "period_tu_min": 2.884810963219453
     },
     "L2-planar-Lyapunov": {
-      "closure_inf_max": 1.1321983281464831e-11,
+      "closure_inf_max": 8.872805268289596e-12,
       "events": {
         "bifurcation": 2,
         "fold": 1,
@@ -118,7 +119,8 @@
       "diverged": false,
       "events": [
         "bifurcation",
-        "limit"
+        "limit",
+        "noise-floor"
       ]
     },
     "L1-vertical": {
@@ -158,5 +160,5 @@
   },
   "system": "earth-moon",
   "task": "E17-06 periodic orbit family characterization",
-  "wall_seconds": 221.7
+  "wall_seconds": 222.5
 }
