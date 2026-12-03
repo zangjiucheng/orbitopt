@@ -356,6 +356,23 @@ class TestStormPresets:
         tail = provider.sample(onset + 1000.0).values  # after the timeline: hold
         assert tail["ap_index"] == pytest.approx(26.0)
 
+    def test_halloween_2003_dst_minima_are_the_kyoto_final_values(self):
+        """Kyoto WDC final hourly Dst: -353 nT on 2003-10-29, -383 nT on
+        2003-10-30 (the Halloween main phase) and -422 nT on 2003-11-20, the
+        deepest of solar cycle 23. The bundled GFZ table carries no Dst, so
+        these are transcribed from the WDC. Bastille Day is the July 2000
+        storm, not part of this sequence."""
+        preset = sw.storm_preset("halloween-2003")
+        assert "Bastille" not in preset.title
+        provider = sw.StormPresetSpaceWeather(preset)
+
+        def dst_on(day):
+            return provider.sample(sw.row_epoch_mjd2000(day)).values["dst_nt"]
+
+        assert dst_on(date(2003, 10, 29)) == pytest.approx(-353.0)
+        assert dst_on(date(2003, 10, 30)) == pytest.approx(-383.0)
+        assert dst_on(date(2003, 11, 20)) == pytest.approx(-422.0)
+
     def test_carrington_is_marked_illustrative(self):
         preset = sw.storm_preset("carrington-1859")
         prov = sw.StormPresetSpaceWeather(preset)
