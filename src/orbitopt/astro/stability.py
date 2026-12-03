@@ -345,7 +345,9 @@ def monodromy_analysis(model: CR3BPModel, initial_state: Sequence[float],
       Broucke indices (hence the reciprocal pairing) against the
       matrix's own power sums;
     * ``factorisation_residual`` -- agreement of the Broucke factorised
-      ``c3 = 2(k1 + k2) + 2 k1 k2 + 4`` with the independent ``c3``;
+      ``c3 = 2(k1 + k2) + 2 k1 k2 + 4`` with the independent ``c3``
+      (``k1 + k2`` and ``k1 k2`` are real for a complex-conjugate index
+      pair too, so the residual is computed in both regimes);
     * ``pair_residual`` -- ``max |lambda_a lambda_b - 1|`` over the
       recovered reciprocal multiplier pairs (complex product).
     """
@@ -361,12 +363,9 @@ def monodromy_analysis(model: CR3BPModel, initial_state: Sequence[float],
     k_idx = broucke_indices(m)
     pal = _power_sum_residual(m, k_idx)
     eigs = floquet_multipliers(k_idx)
-    if all(isinstance(k, float) for k in k_idx):
-        s1 = k_idx[0] + k_idx[1]
-        p = k_idx[0] * k_idx[1]
-        fact_res = abs((2.0 * s1 + 2.0 * p + 4.0) - c[3]) / scale
-    else:
-        fact_res = 0.0
+    ka, kb = (complex(*k) if isinstance(k, tuple) else complex(k) for k in k_idx)
+    s1, p = (ka + kb).real, (ka * kb).real
+    fact_res = abs((2.0 * s1 + 2.0 * p + 4.0) - c[3]) / scale
     pair_res = 0.0
     for t in (0, 1):
         a, b = eigs[2 + 2 * t], eigs[3 + 2 * t]

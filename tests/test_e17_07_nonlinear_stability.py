@@ -26,6 +26,7 @@ per corrector point; the file is marked ``slow`` because of it.
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 
 import pytest
 
@@ -95,6 +96,26 @@ def _symplectic_M(kh, kv, angle=0.0):
                                               pblk[1][0], pblk[1][1])
     mc[1][1], mc[1][4], mc[4][4] = 1.0, 1.0, 1.0
     mc[2][2], mc[2][5], mc[5][2], mc[5][5] = 0.0, -1.0, 1.0, kv
+    return _to_repo_frame(mc)
+
+
+def _complex_quartet_M(rho, theta):
+    """Symplectic 6x6 in the repo convention whose non-identity
+    multipliers are the complex quartet ``rho e^(+-i theta)``,
+    ``e^(+-i theta) / rho`` (so the Broucke indices are a complex-conjugate
+    pair): ``diag(A, A^-T)`` with ``A = rho R(theta)`` on the (x, z)
+    positions and momenta, the +1 Jordan pair on (y, vy)."""
+    co, si = math.cos(theta), math.sin(theta)
+    mc = [[0.0] * 6 for _ in range(6)]
+    mc[0][0], mc[0][2], mc[2][0], mc[2][2] = (rho * co, -rho * si,
+                                              rho * si, rho * co)
+    mc[3][3], mc[3][5], mc[5][3], mc[5][5] = (co / rho, -si / rho,
+                                              si / rho, co / rho)
+    mc[1][1], mc[1][4], mc[4][4] = 1.0, 1.0, 1.0
+    return _to_repo_frame(mc)
+
+
+def _to_repo_frame(mc):
     z = ((0.0, -1.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 0.0))
     i3 = tuple(tuple(1.0 if i == j else 0.0 for j in range(3))
                for i in range(3))
@@ -106,6 +127,20 @@ def _symplectic_M(kh, kv, angle=0.0):
         return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(6))
                            for j in range(6)) for i in range(6))
     return mm(mm(pinv, tuple(map(tuple, mc))), p)
+
+
+class _FixedMonodromy:
+    """Integrator stand-in: every propagation is a closed orbit whose
+    period map is ``m``, so :func:`monodromy_analysis` can be driven with a
+    monodromy whose multipliers are known exactly."""
+
+    def __init__(self, m):
+        self.m = m
+
+    def propagate_variational(self, model, state, t0, t1):
+        s = tuple(state)
+        return SimpleNamespace(times_tu=(t0, t1), states=(s, s),
+                               stm=lambda _i: self.m)
 
 
 class TestSyntheticMonodromy:
@@ -147,6 +182,19 @@ class TestSyntheticMonodromy:
         assert mods[1] * mods[2] == pytest.approx(1.0, rel=1.0e-12)
         # |lambda| > 1 exactly when the index is not real inside (-2, 2)
         assert mods[-1] > 1.0
+
+    def test_factorisation_residual_computed_for_complex_indices(self):
+        m = _complex_quartet_M(1.3, 0.8)
+        good = monodromy_analysis(MODEL, SEED_STATE, 1.0, _FixedMonodromy(m))
+        assert isinstance(good.broucke_k[0], tuple), "complex index regime"
+        assert good.symplectic_defect < 1.0e-12
+        assert good.factorisation_residual < 1.0e-12
+        # scaling by 1.01 keeps the indices complex but breaks det M = 1 and
+        # the (lambda - 1)^2 factor, so the factorised c3 must disagree
+        bad = tuple(tuple(1.01 * v for v in row) for row in m)
+        off = monodromy_analysis(MODEL, SEED_STATE, 1.0, _FixedMonodromy(bad))
+        assert isinstance(off.broucke_k[0], tuple), "complex index regime"
+        assert off.factorisation_residual > 1.0e-4
 
     def test_eigenvector_of_real_multiplier(self):
         m = _symplectic_M(1453.5502, 1.9338295505220642, angle=0.7)
