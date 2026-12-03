@@ -195,9 +195,19 @@ def test_legendre_table_matches_scipy_lpmv_and_derivatives():
                     assert abs(dp[n][m] - fd) <= 3e-6 * scale + 1e-10
 
 
+def _scipy_sph_harm_y():
+    """``Y(n, m, colatitude, longitude)`` from whichever scipy is installed:
+    ``sph_harm_y`` from scipy 1.15, else the older ``sph_harm(m, n, azimuth,
+    polar)`` (the locked env pins scipy 1.13), the same orthonormal harmonic
+    with the Condon-Shortley phase under swapped argument names."""
+    special = pytest.importorskip("scipy.special")
+    if hasattr(special, "sph_harm_y"):
+        return special.sph_harm_y
+    return lambda n, m, theta, phi: special.sph_harm(m, n, phi, theta)
+
+
 def test_harmonic_basis_conversion_matches_scipy_sph_harm_y():
-    pytest.importorskip("scipy")
-    from scipy.special import sph_harm_y
+    sph_harm_y = _scipy_sph_harm_y()
     from orbitopt.environment.gravity import alf_table
     th, lam = 1.13, 2.6  # colatitude, longitude
     p, _ = alf_table(6, math.sin(th), math.cos(th))
