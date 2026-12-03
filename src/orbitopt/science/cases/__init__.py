@@ -1,6 +1,6 @@
 """The E15-01 starter cases, registered into the experiment registry on import.
 
-Eight models, eight independent references: steady 1-D conduction (closed-form
+Nine models, nine independent references: steady 1-D conduction (closed-form
 cubic), quadrature of sin (exact antiderivative), a manufactured Poisson solve
 (exact sinusoid), a Hohmann metamodel (exact vis-viva), a mesh-refinement
 fidelity ladder (closed-form conduction with a phase-shifted source), the
@@ -13,6 +13,7 @@ registers all of them; ``orbitopt.science.cases()`` lists what is available.
 
 from __future__ import annotations
 
-from . import fin_radiative, heat, heat2d, heat_phase, ishigami, poisson, quadrature, surrogate
+from . import fin_radiative, heat, heat2d, heat_phase, ishigami, panel_nonlinear, poisson, quadrature, surrogate
 
-__all__ = ["fin_radiative", "heat", "heat2d", "heat_phase", "ishigami", "poisson", "quadrature", "surrogate"]
+__all__ = ["fin_radiative", "heat", "heat2d", "heat_phase", "ishigami", "panel_nonlinear", "poisson",
+           "quadrature", "surrogate"]

@@ -550,6 +550,7 @@ def _as_trace_1_0(run: Path) -> dict:
     del trace["orbitopt_version"]
     for item in trace["iterations"]:
         del item["proposal"]["trigger"]  # 1.3: no 1.0 proposal was triggered into an LLM call
+        del item["proposal"]["provider_error"]  # 1.4: no 1.0 proposal met a recorded provider failure
     trace["digest"] = trace_digest(trace)
     (run / "trace.json").write_bytes(canonical_json(trace))
     manifest = json.loads((run / "manifest.json").read_text())
@@ -565,12 +566,12 @@ def test_a_1_0_trace_still_parses_checks_and_replays(tmp_path):
     old = _as_trace_1_0(tmp_path)
     assert load_trace(tmp_path) == old  # validated against agent-trace-1.0.json, returned as recorded
     upgraded = upgrade_trace(old)
-    assert upgraded["schemaVersion"] == "1.3" and upgraded["outcome"]["cancel"] is None
+    assert upgraded["schemaVersion"] == "1.4" and upgraded["outcome"]["cancel"] is None
     assert (upgraded["provider"], upgraded["model"], upgraded["orbitopt_version"]) == (None, None, None)
     assert check_run(tmp_path).verified
     report = replay(tmp_path)
     assert report.equal, (report.integrity, report.differences)
-    assert report.recorded_digest == old["digest"] != report.replayed_digest  # the 1.3 digest covers the 1.3 form
+    assert report.recorded_digest == old["digest"] != report.replayed_digest  # the upgraded digest covers the 1.4 form
 
 
 def test_a_cancelled_1_0_trace_replays_as_before_without_a_cancel(tmp_path):

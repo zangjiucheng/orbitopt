@@ -25,11 +25,22 @@ from orbitopt.optimization.classify import ProblemStructure
 from orbitopt.optimization.solvers import OptionSpec, SolverCapability
 
 from .diagnostics import CERTIFIED_CLASSES, PROVABLY_CONVEX, feasible, loosened
-from .model import BudgetUse, IterationRecord, LlmConsult, Proposal, RecordKind, Remedy
+from .model import BudgetUse, IterationRecord, LlmConsult, Proposal, ProviderErrorRecord, RecordKind, Remedy
 
 
 class PlannerUnavailable(Exception):
-    """The planner cannot propose anything (its provider is down); the run stops with ``planner_failed``."""
+    """The planner cannot propose anything (its provider is down).
+
+    A plain run stops with ``planner_failed`` on this; an adaptive run falls
+    back on the rule-based plan instead (E14C Q-10). ``record`` is the
+    structured record of the provider failure that caused it, when the planner
+    has one: the adaptive planner keeps it in the trace as the provenance of
+    the fallback.
+    """
+
+    def __init__(self, message: str, *, record: ProviderErrorRecord | None = None):
+        super().__init__(message)
+        self.record = record
 
 
 @dataclass(frozen=True)
@@ -301,8 +312,10 @@ class LLMPlanner:
     replays) and a summary of every earlier iteration. A reply that fails the
     schema twice becomes a malformed proposal, which the runtime records as a
     violation. A budget refusal passes through for the loop to stop on; any other provider failure raises
-    ``PlannerUnavailable``.
-    ``provider`` is the chat provider's ``name`` and ``model`` its model.
+    ``PlannerUnavailable`` carrying a ``ProviderErrorRecord`` of it (E14C
+    Q-10), so an adaptive planner can fall back on the rules and still say in
+    the trace what failed and what it cost. ``provider`` is the chat
+    provider's ``name`` and ``model`` its model.
     """
 
     def __init__(self, provider: ChatProvider, *, max_reply_tokens: int = 512, temperature: float = 0.0,
@@ -314,6 +327,10 @@ class LLMPlanner:
         self.temperature = temperature
         self.name = name
 
+    def failure_record(self, exc: BaseException) -> ProviderErrorRecord:
+        """The Q-10 record of provider failure ``exc`` against this planner's provider."""
+        return ProviderErrorRecord.of(exc, self.provider, meter=getattr(self.chat, "meter", None))
+
     def propose(self, state: PlannerState) -> Proposal:
         messages = (Message("system", SYSTEM_PROMPT), Message("user", json.dumps(prompt_state(state), sort_keys=True)))
         try:
@@ -321,11 +338,13 @@ class LLMPlanner:
                 messages, PROPOSAL_SCHEMA, max_tokens=max(1, min(self.max_reply_tokens, state.remaining.tokens)),
                 temperature=self.temperature, seed=state.seed)
         except StructuredOutputError as exc:
-            return Proposal(None, exc.usage.total, f"structured output failed: {'; '.join(exc.errors[:3])}")
+            return Proposal(None, exc.usage.total, f"structured output failed: {'; '.join(exc.errors[:3])}",
+                            provider_error=self.failure_record(exc))
         except BudgetExceededError:
             raise  # a budget refusal is a stop reason, not a planner failure
         except ProviderError as exc:
-            raise PlannerUnavailable(f"{type(exc).__name__}: {exc}") from exc
+            raise PlannerUnavailable(f"{type(exc).__name__}: {exc}",
+                                     record=self.failure_record(exc)) from exc
         return Proposal(response.parsed, response.usage.total)
 
 

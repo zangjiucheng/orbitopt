@@ -5,7 +5,7 @@ A run directory holds:
 | File | Content |
 |---|---|
 | ``problem.json`` | The problem asked. |
-| ``trace.json`` | The ``agent-trace-1.3`` trace (a 1.0, 1.1 or 1.2 trace still loads). |
+| ``trace.json`` | The ``agent-trace-1.4`` trace (a 1.0, 1.1, 1.2 or 1.3 trace still loads). |
 | ``results/<label>.json`` | Every result of the run, full, by the label the trace uses. |
 | ``sealed/`` | The E14-06 sealed run (``orbitopt.optimization.run/2``) of the best result and its final evidence. |
 | ``tool-calls.json`` | The hash-chained tool call log, when the run evaluated tools through a ``ToolView``. |

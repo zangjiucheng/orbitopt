@@ -16,6 +16,7 @@ import json
 import threading
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from enum import Enum
 from typing import Any, Protocol, runtime_checkable
 
 import jsonschema
@@ -24,12 +25,50 @@ ROLES = ("system", "user", "assistant", "tool")
 STRUCTURED_REPAIR_RETRIES = 1
 
 
+class ProviderFailureKind(str, Enum):
+    """The taxonomy every provider failure is classified under (E14C Q-10).
+
+    Callers decide how to degrade from the kind, never from the message:
+    an outage and a refused key are different reasons to stop asking.
+    """
+
+    AUTH = "auth"
+    """The account itself was refused: a missing or bad key, no balance, forbidden."""
+    RATE_LIMIT = "rate_limit"
+    """The provider answered HTTP 429 to every bounded retry."""
+    TIMEOUT = "timeout"
+    """The provider did not answer within the timeout on every attempt."""
+    NETWORK = "network"
+    """The provider could not be reached, answered 5xx, or failed in an untyped way."""
+    MALFORMED_OUTPUT = "malformed_output"
+    """The provider answered with an unusable reply: undecodable body, invalid output or bad tool calls."""
+    BUDGET_EXCEEDED = "budget_exceeded"
+    """The usage meter refused the call or recorded it over ``max_tokens``."""
+
+
 class ProviderError(Exception):
     """A provider call failed for a reason that retrying will not fix."""
 
 
 class ProviderUnavailableError(ProviderError):
     """The provider could not be reached or kept failing after bounded retries."""
+
+
+class ProviderRateLimitError(ProviderUnavailableError):
+    """The provider answered HTTP 429 to every bounded retry (``ProviderFailureKind.RATE_LIMIT``)."""
+
+
+class ProviderTimeoutError(ProviderUnavailableError):
+    """Every attempt timed out before the provider answered (``ProviderFailureKind.TIMEOUT``)."""
+
+
+class MalformedResponseError(ProviderError):
+    """The provider answered 2xx with a body that is no chat completion.
+
+    A transport-level sibling of ``StructuredOutputError``: the endpoint
+    itself answered wrongly rather than the model, so it carries no raw text
+    or validation errors — the body preview is in the message.
+    """
 
 
 class ProviderAccountError(ProviderError):
@@ -75,6 +114,30 @@ class BudgetExceededError(ProviderError):
         self.used = used
         self.overrun = used - limit
         self.response = response
+
+
+def classify_provider_error(exc: BaseException) -> ProviderFailureKind:
+    """The taxonomy kind of a provider failure, from its type and nothing else.
+
+    Providers raise the typed subclasses above; an untyped
+    ``ProviderUnavailableError`` (a mock script, an older caller) is
+    ``NETWORK``, the kind for "the endpoint failed and said no more". Raises
+    ``TypeError`` for anything outside the ``ProviderError`` family: a bug is
+    not a provider failure and must not be classified as one.
+    """
+    if not isinstance(exc, ProviderError):
+        raise TypeError(f"{type(exc).__name__} is not a provider failure")
+    if isinstance(exc, BudgetExceededError):
+        return ProviderFailureKind.BUDGET_EXCEEDED
+    if isinstance(exc, ProviderAccountError):
+        return ProviderFailureKind.AUTH
+    if isinstance(exc, StructuredOutputError) or isinstance(exc, MalformedResponseError):
+        return ProviderFailureKind.MALFORMED_OUTPUT
+    if isinstance(exc, ProviderTimeoutError):
+        return ProviderFailureKind.TIMEOUT
+    if isinstance(exc, ProviderRateLimitError):
+        return ProviderFailureKind.RATE_LIMIT
+    return ProviderFailureKind.NETWORK
 
 
 @dataclass(frozen=True)
