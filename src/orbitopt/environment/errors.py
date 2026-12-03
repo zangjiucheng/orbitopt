@@ -32,6 +32,13 @@ class SpacecraftContractError(SpaceEnvironmentError):
     model asked for a property the spacecraft record does not carry."""
 
 
+class IlluminationContractError(SpaceEnvironmentError):
+    """An illumination (eclipse/shadow) provider returned a value outside
+    [0, 1] or non-finite, or a constant illumination was constructed
+    out-of-range (E20-05). Fail-closed: the shadow factor is validated,
+    never clamped."""
+
+
 class ConfigSerializationError(SpaceEnvironmentError):
     """A force-model-stack document is malformed, of the wrong schema
     version, or carries a value strict JSON cannot round-trip."""
