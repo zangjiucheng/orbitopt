@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zangjiucheng.github.io/orbitopt/schemas/e17-10-qualification-1.0.json",
+  "title": "orbitopt E17-10 independent numerical qualification campaign",
+  "description": "Machine-readable output of the E17-10 benchmark qualification (task #522): independent numerical qualification of the E17 CR3BP stack. Six checks (C1 field re-implementation, C2 libration points, C3 Jacobi conservation and time reversibility, C4 rotating/inertial equivalence, C5 periodic orbits vs the committed e17-06 catalog plus the Richardson expansion, C6 tolerance convergence). Every gate value is frozen in the protocol before measurement; each check carries a digest of its rows and the artifact carries a digest over the measurement-bearing sections. Fail-closed: status PASS only when every gate row passes.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "format",
+    "created",
+    "protocol",
+    "environment",
+    "system",
+    "checks",
+    "rows",
+    "verdict",
+    "artifact_digest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "format": {
+      "const": "orbitopt-e17-10-qualification-1.0"
+    },
+    "created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "protocol": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "system",
+        "mu",
+        "arc_tu",
+        "tolerance_rungs",
+        "c6_rungs",
+        "published_libration",
+        "analytic_jacobi",
+        "gates",
+        "reference_basis",
+        "digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string"},
+        "system": {"type": "string"},
+        "mu": {"type": "number"},
+        "arc_tu": {"type": "number", "exclusiveMinimum": 0},
+        "tolerance_rungs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "prefixItems": [
+              {"type": "string"},
+              {"type": "number"},
+              {"type": "number"}
+            ],
+            "items": false
+          }
+        },
+        "c6_rungs": {
+          "type": "array",
+          "minItems": 2,
+          "items": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "published_libration": {
+          "type": "object",
+          "required": ["L1", "L2", "L3", "L4", "L5"],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^L[1-5]$": {
+              "type": "object",
+              "required": ["x", "y"],
+              "additionalProperties": false,
+              "properties": {
+                "x": {"type": "number"},
+                "y": {"type": "number"}
+              }
+            }
+          }
+        },
+        "analytic_jacobi": {
+          "type": "object",
+          "required": ["L4", "L5"],
+          "additionalProperties": false,
+          "properties": {
+            "L4": {"const": 3.0},
+            "L5": {"const": 3.0}
+          }
+        },
+        "gates": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "number"}
+        },
+        "reference_basis": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["python", "platform", "numpy", "scipy"],
+      "additionalProperties": false,
+      "properties": {
+        "python": {"type": "string"},
+        "platform": {"type": "string"},
+        "numpy": {"type": "string"},
+        "scipy": {"type": "string"}
+      }
+    },
+    "system": {
+      "type": "object"
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "n_rows", "n_failed", "digest", "passed"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"enum": ["C1", "C2", "C3", "C4", "C5", "C6"]},
+          "title": {"type": "string"},
+          "n_rows": {"type": "integer", "minimum": 1},
+          "n_failed": {"type": "integer", "minimum": 0},
+          "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "passed": {"type": "boolean"}
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["check", "subject", "metric", "value", "gate", "passed"],
+        "additionalProperties": false,
+        "properties": {
+          "check": {"enum": ["C1", "C2", "C3", "C4", "C5", "C6"]},
+          "subject": {"type": "string", "minLength": 1},
+          "metric": {"type": "string", "minLength": 1},
+          "value": {"type": "number"},
+          "gate": {"type": "number", "minimum": 0},
+          "passed": {"type": "boolean"}
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["status", "failed_checks", "n_rows", "n_failed_rows", "wall_time_s"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["PASS", "FAIL"]},
+        "failed_checks": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "n_rows": {"type": "integer", "minimum": 1},
+        "n_failed_rows": {"type": "integer", "minimum": 0},
+        "wall_time_s": {"type": "number", "minimum": 0}
+      }
+    },
+    "artifact_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

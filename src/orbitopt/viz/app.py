@@ -77,6 +77,7 @@ from orbitopt.viz.workspace_nav import (
     ENVIRONMENTS,
     HOME,
     MISSIONS,
+    MULTIBODY,
     OPTIMIZE,
     ROBUST,
     RUNS,
@@ -483,6 +484,11 @@ class MissionControlWindow(QMainWindow):
         QVBoxLayout(self.environment_host).setContentsMargins(0, 0, 0, 0)
         self.environment_workspace = None
         self._environment_index = self.center_stack.addWidget(self.environment_host)
+        # Multi-body Science Workspace: the CR3BP study workbench, built on first visit too.
+        self.multibody_host = QWidget()
+        QVBoxLayout(self.multibody_host).setContentsMargins(0, 0, 0, 0)
+        self.multibody_workspace = None
+        self._multibody_index = self.center_stack.addWidget(self.multibody_host)
         # QStackedWidget includes hidden pages in its minimum size. The
         # comparison page must not impose its height on the 3D workspace.
         pages = [self.center_stack.widget(i) for i in range(self.center_stack.count())]
@@ -628,7 +634,8 @@ class MissionControlWindow(QMainWindow):
         QShortcut(QKeySequence("Ctrl+0"), self, activated=self._show_home)      # Cmd+0 on macOS
         QShortcut(QKeySequence("Ctrl+B"), self, activated=self._toggle_sidebar)
         QShortcut(QKeySequence("Ctrl+Shift+B"), self, activated=self._toggle_info_panel)
-        for n, key in enumerate((MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, ENVIRONMENTS), start=1):
+        for n, key in enumerate((MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, ENVIRONMENTS,
+                                 MULTIBODY), start=1):
             QShortcut(QKeySequence(f"Ctrl+{n}"), self,
                       activated=lambda k=key: self.workspace_bar.buttons[k].click())
         self.statusBar().showMessage("Ready")
@@ -1365,6 +1372,7 @@ class MissionControlWindow(QMainWindow):
         self._leave_optimize()
         self._leave_robust()
         self._leave_environment()
+        self._leave_multibody()
         if self.sidebar.mode != self.sidebar.MISSIONS:
             self.sidebar.set_mode(self.sidebar.MISSIONS)
         # Keyed by the full absolute path, not just the basename: two different
@@ -1574,7 +1582,7 @@ class MissionControlWindow(QMainWindow):
             self._rotation_timer.start()
             self._tile_timer.start()
         on_full_page = self.center_stack.currentIndex() in (self._optimize_index, self._robust_index,
-                                                            self._environment_index)
+                                                            self._environment_index, self._multibody_index)
         self.workspace_bar.set_panel_enabled("left", not on_full_page)
         self.workspace_bar.set_panel_enabled("right", not self._compare_shown)
 
@@ -1589,6 +1597,7 @@ class MissionControlWindow(QMainWindow):
         self._leave_optimize()
         self._leave_robust()
         self._leave_environment()
+        self._leave_multibody()
         if self.sidebar.mode != self.sidebar.MISSIONS:
             self.sidebar.set_mode(self.sidebar.MISSIONS)
         self._show_view()
@@ -1611,6 +1620,8 @@ class MissionControlWindow(QMainWindow):
             return ROBUST
         if self.center_stack.currentWidget() is self.environment_host:
             return ENVIRONMENTS
+        if self.center_stack.currentWidget() is self.multibody_host:
+            return MULTIBODY
         if self.sidebar.mode != self.sidebar.FLIGHTLAB:
             return MISSIONS
         if self._compare_shown and self.center_stack.currentWidget() is self.flightlab_compare:
@@ -1625,7 +1636,8 @@ class MissionControlWindow(QMainWindow):
         if ws == HOME:
             return
         trail = {MISSIONS: "Missions", RUNS: "Runs", VEHICLES: "Vehicles", COMPARE: "Compare",
-                 OPTIMIZE: "Optimize", ROBUST: "Robust", ENVIRONMENTS: "Environment"}[ws]
+                 OPTIMIZE: "Optimize", ROBUST: "Robust", ENVIRONMENTS: "Environment",
+                 MULTIBODY: "Multi-body"}[ws]
         leaf = ""
         if ws == MISSIONS:
             leaf = self._mission_active[1] or ""
@@ -1655,9 +1667,13 @@ class MissionControlWindow(QMainWindow):
         if ws == ENVIRONMENTS:
             self._show_environment()
             return
+        if ws == MULTIBODY:
+            self._show_multibody()
+            return
         self._leave_optimize()
         self._leave_robust()
         self._leave_environment()
+        self._leave_multibody()
         if ws == MISSIONS:
             self.sidebar.set_mode(self.sidebar.MISSIONS)
             self._show_view()
@@ -1683,7 +1699,9 @@ class MissionControlWindow(QMainWindow):
                          (VEHICLES, "Vehicles", "vehicle catalog"), (COMPARE, "Compare", "two runs side by side"),
                          (OPTIMIZE, "Optimize", "natural-language optimization"),
                          (ROBUST, "Robust", "uncertainty-aware run pairs"),
-                         (ENVIRONMENTS, "Environment", "force-model stack comparisons")))
+                         (ENVIRONMENTS, "Environment", "force-model stack comparisons"),
+                         (MULTIBODY, "Multi-body", ("CR3BP trajectories, Hill regions, "
+                                                     "orbit families, Poincare sections"))))
         items.append(PaletteItem("Workspace", "Open project workspace", "the Optimize project: tree, stages, one Run",
                                  lambda: self.workspace_bar.buttons[OPTIMIZE].click()))
         items.append(PaletteItem("Settings", "Preferences", "model connection, model ID, solver planner",
@@ -1719,6 +1737,7 @@ class MissionControlWindow(QMainWindow):
         self._leave_optimize()
         self._leave_robust()
         self._leave_environment()
+        self._leave_multibody()
         self.flightlab_nav.show_page(self.flightlab_nav.RUNS)
         if self.sidebar.mode != self.sidebar.FLIGHTLAB:
             self.sidebar.set_mode(self.sidebar.FLIGHTLAB)
@@ -1730,6 +1749,7 @@ class MissionControlWindow(QMainWindow):
         self._leave_optimize()
         self._leave_robust()
         self._leave_environment()
+        self._leave_multibody()
         nav = self.flightlab_nav
         nav.show_page(nav.VEHICLES)
         if self.sidebar.mode != self.sidebar.FLIGHTLAB:
@@ -1825,10 +1845,40 @@ class MissionControlWindow(QMainWindow):
         if self.center_stack.currentWidget() is self.environment_host:
             self._show_view()
 
+    def _show_multibody(self) -> None:
+        """The Multi-body Science Workspace: its own two columns, which hide the scene
+        as Optimize and Robust do (see _show_optimize)."""
+        if self.multibody_workspace is None:
+            from PySide6.QtCore import QSettings
+
+            from orbitopt.viz.multibody.workspace import MultiBodyWorkspace
+
+            self.multibody_workspace = MultiBodyWorkspace(
+                settings=QSettings("orbitopt", "Mission Control"))
+            self.multibody_host.layout().addWidget(self.multibody_workspace)
+        self._set_playing(False)
+        self._compare_shown = True
+        self._set_scene_chrome(False)
+        self.left_stack.hide()
+        self.workspace_bar.set_panel_enabled("left", False)
+        self.chart_panel.hide()
+        self.timeline_bar.hide()
+        self.center_stack.setCurrentIndex(self._multibody_index)
+        self.scene_title_label.setText("Multi-body Science")
+        self.scene_subtitle_label.setText("A CR3BP system in; a sealed, replayable study: "
+                                          "trajectory, Hill regions, orbit family, Poincare section")
+        self._sync_workspace()
+
+    def _leave_multibody(self) -> None:
+        """Back from the Multi-body Science page to the 3D view."""
+        if self.center_stack.currentWidget() is self.multibody_host:
+            self._show_view()
+
     def _on_center_page(self, index: int) -> None:
         """Every way off the Optimize page (workspace bar, palette, a run or vehicle picked) restores the list."""
-        if index not in (self._optimize_index, self._robust_index, self._environment_index) \
-                and self.left_stack.isHidden():
+        if (index not in (self._optimize_index, self._robust_index,
+                          self._environment_index, self._multibody_index)
+                and self.left_stack.isHidden()):
             self.left_stack.show()
             self.workspace_bar.set_panel_enabled("left", True)
 
@@ -1896,7 +1946,7 @@ class MissionControlWindow(QMainWindow):
         self._compare_shown = False
         self._set_scene_chrome(True)
         if self.center_stack.currentWidget() in (self.flightlab_compare, self.vehicle_page, self.optimize_host,
-                                                self.robust_host, self.environment_host):
+                                                self.robust_host, self.environment_host, self.multibody_host):
             self.center_stack.setCurrentIndex(0)
         self.chart_panel.setVisible(self.chart_panel.count() > 0)
         self.timeline_bar.setVisible((self.state.scene or {}).get("timeline") is not None)
@@ -2594,6 +2644,8 @@ class MissionControlWindow(QMainWindow):
             self.robust_workspace.shutdown()     # same for a robust run in flight
         if self.environment_workspace is not None:
             self.environment_workspace.shutdown()  # and for an environment comparison in flight
+        if self.multibody_workspace is not None:
+            self.multibody_workspace.shutdown()  # and for a multi-body study still running
         self._timer.stop()
         self._scrub_timer.stop()
         self._rotation_timer.stop()

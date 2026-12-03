@@ -39,9 +39,8 @@ from PySide6.QtWidgets import (
 __all__ = ["CommandPalette", "HOME", "PaletteItem", "WORKSPACES", "WorkspaceBar", "filter_items"]
 
 HOME = "home"
-MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, ENVIRONMENTS = ("missions", "runs", "vehicles",
-                                                                     "compare", "optimize", "robust",
-                                                                     "environment")
+MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, ENVIRONMENTS, MULTIBODY = (
+    "missions", "runs", "vehicles", "compare", "optimize", "robust", "environment", "multibody")
 #: (id, label, tooltip), in display order
 WORKSPACES = (
     (MISSIONS, "Missions", "Mission scenes in the 3D view"),
@@ -51,6 +50,7 @@ WORKSPACES = (
     (OPTIMIZE, "Optimize", "Natural language to a verified, replayable optimization run"),
     (ROBUST, "Robust", "Deterministic vs robust runs under uncertainty, with verification"),
     (ENVIRONMENTS, "Environment", "Two force-model stacks on one orbit: budgets, divergence, eclipse, replay"),
+    (MULTIBODY, "Multi-body", "CR3BP propagation, Hill regions, orbit families, Poincare sections"),
 )
 
 

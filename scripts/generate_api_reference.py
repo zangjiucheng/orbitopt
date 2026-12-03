@@ -25,6 +25,7 @@ GROUPS = {
     "dynamics": "Dynamics",
     "environment": "Space environment contract",
     "agent": "LLM agent runtime",
+    "astro": "Multi-body astrodynamics",
     "flightlab": "Flight Lab",
     "gnc": "GNC closed-loop simulation",
     "lambert": "Lambert solvers",
