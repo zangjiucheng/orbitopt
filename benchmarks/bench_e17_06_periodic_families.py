@@ -38,9 +38,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
-from scipy.integrate import solve_ivp  # noqa: E402
+from scipy.integrate import solve_ivp
 
-from orbitopt.astro import (  # noqa: E402
+from orbitopt.astro import (
     CR3BPModel,
     PeriodicOrbitFamily,
     Provenance,
@@ -48,7 +48,7 @@ from orbitopt.astro import (  # noqa: E402
     system_from_preset,
     validate_family_document,
 )
-from orbitopt.astro.periodic_orbits import CLOSURE_CONTRACT, FamilyEvent  # noqa: E402
+from orbitopt.astro.periodic_orbits import CLOSURE_CONTRACT, FamilyEvent
 
 CLOSURE_GATE = CLOSURE_CONTRACT
 SPATIAL_Z_MIN = 1.0e-3
