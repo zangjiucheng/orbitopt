@@ -39,6 +39,12 @@ general periodic-orbit differential correctors, natural-parameter and
 pseudo-arclength continuation, and the strict-JSON family catalogs (planar
 Lyapunov, halo, vertical, axial, DRO) E18 consumes. Its public names are
 re-exported as well.
+
+:mod:`orbitopt.astro.lagrange` is the E17-04 libration-point layer on top of
+the contract: the five CR3BP equilibria (collinear roots of the quintic via
+a bracketed solve, triangular points in closed form), their linearisation and
+the Routh stability criterion, per-point classification, and a Richardson
+planar-Lyapunov seed. Its public names are re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -139,6 +145,29 @@ from orbitopt.astro.frames import (
     transform_cov,
     transform_state,
     transform_stm,
+)
+from orbitopt.astro.lagrange import (
+    COLLINEAR_POINTS,
+    ROUTH_CRIT_MU,
+    TRIANGULAR_POINTS,
+    AxisDerivatives,
+    LagrangePoint,
+    LagrangePointError,
+    Linearisation,
+    RichardsonSeed,
+    classify_equilibrium,
+    collinear_derivatives,
+    collinear_distance,
+    collinear_quintic,
+    collinear_x,
+    lagrange_point,
+    lagrange_points,
+    lagrange_points_for_system,
+    linearisation,
+    richardson_seed,
+    routh_discriminant,
+    routh_stable,
+    triangular_derivatives,
 )
 from orbitopt.astro.multibody import (
     ARTIFACT_KINDS,
@@ -295,4 +324,11 @@ __all__ = [
     "correct_planar", "correct_xz", "correct_with_natural_parameter",
     "generate_family_catalog", "linear_modes", "planar_lyapunov_seed",
     "validate_family_document",
+    "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
+    "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
+    "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",
+    "collinear_distance", "collinear_quintic", "lagrange_point",
+    "lagrange_points", "lagrange_points_for_system", "linearisation",
+    "richardson_seed", "routh_discriminant", "routh_stable",
+    "triangular_derivatives",
 ]
