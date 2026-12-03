@@ -12,8 +12,10 @@ checked directly.
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import math
+import sys
 from datetime import date, timedelta
 
 import pytest
@@ -176,6 +178,22 @@ class TestOfflineCache:
         assert record.source_url.startswith("https://kp.gfz-potsdam.de/")
         assert "CC BY" in record.source_license
         assert record.row_epoch == sw.ROW_EPOCH
+
+    def test_bundled_cache_ships_in_the_wheel(self):
+        """setuptools packages only .py files unless pyproject's package-data
+        names the rest; a wheel install without these two files cannot load
+        the bundled cache at all."""
+        tomllib = pytest.importorskip("tomllib") if sys.version_info >= (3, 11) \
+            else pytest.importorskip("tomli")
+        package_root = sw.BUNDLED_CACHE_DIR.parents[2]
+        pyproject = package_root.parents[1] / "pyproject.toml"
+        if not pyproject.is_file():
+            pytest.skip("installed package: no pyproject.toml beside it")
+        globs = tomllib.loads(pyproject.read_text(encoding="utf-8"))[
+            "tool"]["setuptools"]["package-data"]["orbitopt"]
+        for name in (sw.CACHE_CSV_NAME, sw.CACHE_MANIFEST_NAME):
+            relative = (sw.BUNDLED_CACHE_DIR / name).relative_to(package_root)
+            assert any(fnmatch.fnmatch(relative.as_posix(), g) for g in globs), relative
 
     def test_row_epoch_is_ut_day_centre(self):
         assert sw.row_epoch_mjd2000(date(2000, 1, 1)) == 0.5
