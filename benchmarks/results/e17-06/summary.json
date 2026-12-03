@@ -1,0 +1,162 @@
+{
+  "acceptance": {
+    "all_ok": false,
+    "closure_gate": 1e-11,
+    "closure_ok": false,
+    "continuations_clean": true,
+    "schema_roundtrip_ok": true,
+    "worst_closure_inf": 1.1407418412656689e-11
+  },
+  "families": {
+    "L1-halo-N": {
+      "closure_inf_max": 4.23783013889234e-12,
+      "events": {
+        "fold": 3
+      },
+      "jacobi_c_max": 3.2003346688801817,
+      "jacobi_c_min": 3.142550166697851,
+      "members": 28,
+      "period_tu_max": 2.9401698241680174,
+      "period_tu_min": 2.6916125427680404
+    },
+    "L1-halo-S": {
+      "closure_inf_max": 4.23783013889234e-12,
+      "events": {
+        "fold": 3
+      },
+      "jacobi_c_max": 3.2003346688801817,
+      "jacobi_c_min": 3.142550166697851,
+      "members": 28,
+      "period_tu_max": 2.9401698241680174,
+      "period_tu_min": 2.6916125427680404
+    },
+    "L1-planar-Lyapunov": {
+      "closure_inf_max": 8.288408154255578e-12,
+      "events": {
+        "bifurcation": 4,
+        "limit": 2
+      },
+      "jacobi_c_max": 3.200343466019052,
+      "jacobi_c_min": 2.9548556234921293,
+      "members": 39,
+      "period_tu_max": 5.793939610929021,
+      "period_tu_min": 2.691581623602687
+    },
+    "L1-vertical": {
+      "closure_inf_max": 4.067260513177319e-12,
+      "events": {
+        "fold": 12
+      },
+      "jacobi_c_max": 3.200344052939564,
+      "jacobi_c_min": 3.112804382371475,
+      "members": 57,
+      "period_tu_max": 3.1608427773957106,
+      "period_tu_min": 2.4570633921592995
+    },
+    "L2-halo-N": {
+      "closure_inf_max": 4.83889196886602e-12,
+      "events": {
+        "fold": 1
+      },
+      "jacobi_c_max": 3.184137622137487,
+      "jacobi_c_min": 3.042849990148235,
+      "members": 91,
+      "period_tu_max": 3.5213165585628747,
+      "period_tu_min": 2.884810963219453
+    },
+    "L2-halo-S": {
+      "closure_inf_max": 4.83889196886602e-12,
+      "events": {
+        "fold": 1
+      },
+      "jacobi_c_max": 3.184137622137487,
+      "jacobi_c_min": 3.042849990148235,
+      "members": 91,
+      "period_tu_max": 3.5213165585628747,
+      "period_tu_min": 2.884810963219453
+    },
+    "L2-planar-Lyapunov": {
+      "closure_inf_max": 1.1407418412656689e-11,
+      "events": {
+        "bifurcation": 2,
+        "fold": 1,
+        "limit": 2
+      },
+      "jacobi_c_max": 3.349011892571424,
+      "jacobi_c_min": 2.856901995445171,
+      "members": 29,
+      "period_tu_max": 5.67405083074001,
+      "period_tu_min": 3.373258537925282
+    },
+    "L2-vertical": {
+      "closure_inf_max": 1.8254044109600187e-12,
+      "events": {
+        "fold": 1
+      },
+      "jacobi_c_max": 3.1841628164465283,
+      "jacobi_c_min": 3.097801882712001,
+      "members": 57,
+      "period_tu_max": 3.713358742929631,
+      "period_tu_min": 3.517674768518292
+    }
+  },
+  "git_sha": "unknown",
+  "ledger": {
+    "L1-halo-N": {
+      "diverged": false,
+      "events": [
+        "fold"
+      ]
+    },
+    "L1-halo-S": {
+      "diverged": false,
+      "events": [
+        "fold"
+      ]
+    },
+    "L1-planar-Lyapunov": {
+      "diverged": false,
+      "events": [
+        "bifurcation",
+        "limit"
+      ]
+    },
+    "L1-vertical": {
+      "diverged": false,
+      "events": [
+        "fold"
+      ]
+    },
+    "L2-halo-N": {
+      "diverged": false,
+      "events": [
+        "fold"
+      ]
+    },
+    "L2-halo-S": {
+      "diverged": false,
+      "events": [
+        "fold"
+      ]
+    },
+    "L2-planar-Lyapunov": {
+      "diverged": false,
+      "events": [
+        "bifurcation",
+        "fold",
+        "limit"
+      ]
+    },
+    "L2-vertical": {
+      "diverged": false,
+      "events": [
+        "fold"
+      ]
+    },
+    "__dro_error__": "DRO: grid seed found no acceptable closure (closest residual 5.7e-17 at x0=1.45, vy0=-0.35, T=0.7)",
+    "__summary__": null
+  },
+  "system": "earth-moon",
+  "task": "E17-06 periodic orbit family characterization",
+  "wall_seconds": 256.1
+}

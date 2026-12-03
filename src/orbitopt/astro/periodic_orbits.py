@@ -655,21 +655,28 @@ def _polish(model: CR3BPModel, kind: str, members: list, gate: float | None, *,
     above ``gate``: a full-period closure residual amplifies the corrector's
     own residual by the flow map's growth over the arc, so long unstable arcs
     need the extra digit the Newton loop can still reach. Members below the
-    gate, and members whose re-solve does not improve, are kept untouched."""
+    gate, and members whose re-solve does not improve, are kept untouched.
+    A member AT a fold is degenerate in the default gauge (the held
+    component is exactly the turning one), so a member that stays above the
+    gate is retried holding ``vy0`` instead."""
     if gate is None:
         return members
     corr = correct_planar if kind == "planar" else correct_xz
     out = []
     for orb in members:
         if orb.closure_inf > gate:
-            try:
-                o2 = corr(model, orb.state, orb.period_tu, tol=1e-14, family=family,
-                          label=orb.label, arc_s=orb.arc_s, planar=planar,
-                          wind_about=wind_about)
+            for alt in (None, "vy0"):
+                try:
+                    o2 = corr(model, orb.state, orb.period_tu, tol=1e-14,
+                              fix=alt, family=family, label=orb.label,
+                              arc_s=orb.arc_s, planar=planar,
+                              wind_about=wind_about)
+                except PeriodicOrbitFamilyError:
+                    continue
                 if o2.closure_inf < orb.closure_inf:
                     orb = o2
-            except PeriodicOrbitFamilyError:
-                pass
+                if orb.closure_inf <= gate:
+                    break
         out.append(orb)
     return out
 
