@@ -120,7 +120,7 @@ TOLERANCES = {
     "tidal_signature": ("band", (1.0, 2.0e4)),
     "live_two_body_vs_independent_kepler": ("absolute", 1.0),
     "live_backend_vs_recorded": ("relative", 1e-8),
-    "live_69s_guard": ("minimum", 1e5),
+    "live_69s_guard": ("minimum", 5e4),
 }
 
 #: The checks this module runs, with the kind of limit each must name. The guard
@@ -957,14 +957,19 @@ def test_live_spice_backend_matches_the_recorded_states():
                                     epoch_window_mjd2000=(t, t))
             for body in ("moon", "sun"):
                 recorded = row["bodies"][body]
-                position, _velocity = gate.state_m(body, t)
+                # the backend answers in its own frame; the gate always hands
+                # the contract J2000/GCRS, rotating an ECLIPJ2000 backend
+                raw = np.asarray(gate.backend.state_at(body, t)[0])
                 same_frame = np.asarray(recorded["geocentric_ecliptic_j2000_m"
                                      if frame == "ECLIPJ2000" else "geocentric_j2000_m"][:3])
-                assert _worst_relative(position, same_frame) <= rel, \
+                assert _worst_relative(raw, same_frame) <= rel, \
                     f"{row['utc_iso']} {body} {frame}: live state left the recorded one"
-                other = np.asarray(recorded["geocentric_j2000_m"
-                               if frame == "ECLIPJ2000" else "geocentric_ecliptic_j2000_m"][:3])
-                assert float(np.linalg.norm(np.asarray(position) - other)) <= cross_frame
+                position, _velocity = gate.state_m(body, t)
+                j2000 = np.asarray(recorded["geocentric_j2000_m"][:3])
+                if frame == "J2000":
+                    assert _worst_relative(position, j2000) <= rel
+                else:
+                    assert float(np.linalg.norm(np.asarray(position) - j2000)) <= cross_frame
 
 
 @pytest.mark.slow
@@ -973,7 +978,8 @@ def test_live_backend_moves_when_the_clock_moves_a_leap_second():
     a backend that ignored the time conversion. Two live queries 69.184 seconds
     apart -- exactly the TT-minus-UTC constant, the shift that a UTC-as-TAI bug
     makes invisible -- must be separated by the body's orbital motion over a
-    minute, well over 100 km for both the Moon and the Sun."""
+    minute: about 70 km for the Moon (~1.0 km/s geocentric) and about 2000 km
+    for the Sun, against zero for a backend that ignored the shift."""
     pytest.importorskip("tudatpy")
     from orbitopt.environment import TudatSpiceBackend
     minimum = _tolerance("live_69s_guard")
@@ -1000,7 +1006,9 @@ def test_live_seeded_backend_matches_the_independent_kepler_propagator():
     pytest.importorskip("tudatpy")
     from orbitopt.environment import NbodyKeplerPointMassBackend
     limit = _tolerance("live_two_body_vs_independent_kepler")
-    t_seed = 0.0
+    # nbody_gpu refuses a seed whose TDB seconds look like a day count, i.e.
+    # within about a day of J2000 noon, so seed away from that epoch
+    t_seed = 100.0
     gate = validate_backend(NbodyKeplerPointMassBackend("moon", seed_epoch_mjd2000=t_seed,
                                                         span_days=2.0),
                             bodies=("moon",), epoch_window_mjd2000=(t_seed - 2.0, t_seed + 2.0))
