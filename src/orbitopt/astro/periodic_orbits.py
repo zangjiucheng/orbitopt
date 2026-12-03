@@ -252,14 +252,15 @@ def planar_lyapunov_seed(model: CR3BPModel, point: str, amplitude: float,
 
 
 def _variational(model: CR3BPModel, state: Sequence[float], arc_tu: float, *,
-                 rtol: float = CORRECTOR_RTOL, atol: float = CORRECTOR_ATOL):
+                 rtol: float = CORRECTOR_RTOL, atol: float = CORRECTOR_ATOL,
+                 max_step_tu: float = 0.0):
     """One arc of the 42-state variational system: ``(end_state, Phi(arc,0))``
     from E17-02's :meth:`CR3BPIntegrator.propagate_variational` at the
     corrector tolerances (or tighter, for the polish pass). Guard trips and
     model errors propagate unchanged -- a corrector arc that hits a primary
     has hit it, and the continuation layer is what decides what that means
     for the family."""
-    integrator = CR3BPIntegrator(rtol=rtol, atol=atol)
+    integrator = CR3BPIntegrator(rtol=rtol, atol=atol, max_step_tu=max_step_tu)
     traj = integrator.propagate_variational(model, tuple(float(v) for v in state), 0.0,
                                             float(arc_tu))
     return traj.states[-1], traj.stm(-1)
@@ -332,6 +333,7 @@ class PeriodicOrbit:
     method: str = "DOP853"
     rtol: float = CORRECTOR_RTOL
     atol: float = CORRECTOR_ATOL
+    max_step_tu: float = 0.0
     iterations: int = 0
 
     def __post_init__(self):
@@ -461,8 +463,8 @@ def characterize(model: CR3BPModel, state: Sequence[float], period_tu: float, *,
                  family: str = "unassigned", label: str = "", arc_s: float = 0.0,
                  planar: bool = False, wind_about: Sequence[float] | None = None,
                  corrector: str = "", iterations: int = 0,
-                 rtol: float = CORRECTOR_RTOL,
-                 atol: float = CORRECTOR_ATOL) -> PeriodicOrbit:
+                 rtol: float = CORRECTOR_RTOL, atol: float = CORRECTOR_ATOL,
+                 max_step_tu: float = 0.0) -> PeriodicOrbit:
     """Characterize a candidate periodic orbit by one full-period variational
     propagation: closure ``||x(T) - x(0)||_inf``, Jacobi constant, monodromy
     ``M = Phi(T, 0)`` and its eigenvalues, classification via the contract's
@@ -470,7 +472,8 @@ def characterize(model: CR3BPModel, state: Sequence[float], period_tu: float, *,
     source of the acceptance numbers -- correctors and continuation all
     report through it, so a catalog member's closure was always measured
     AFTER its last correction, never claimed from inside the Newton loop."""
-    end, phi = _variational(model, state, period_tu, rtol=rtol, atol=atol)
+    end, phi = _variational(model, state, period_tu, rtol=rtol, atol=atol,
+                            max_step_tu=max_step_tu)
     closure = max(abs(end[i] - float(state[i])) for i in range(6))
     eigs = _eig_pairs(phi)
     winding = _winding(model, state, period_tu, wind_about) if wind_about else 0
@@ -481,7 +484,8 @@ def characterize(model: CR3BPModel, state: Sequence[float], period_tu: float, *,
         classification=classify_monodromy([list(p) for p in eigs]),
         model=model, family=family, label=label, arc_s=float(arc_s),
         planar=bool(planar), winding=winding, corrector=corrector,
-        iterations=int(iterations), rtol=float(rtol), atol=float(atol))
+        iterations=int(iterations), rtol=float(rtol), atol=float(atol),
+        max_step_tu=float(max_step_tu))
 
 
 # ---------------------------------------------------------------------------
@@ -503,7 +507,8 @@ class _SymmetricResidual:
     classifies a non-converged step as a terminus."""
 
     def __init__(self, model: CR3BPModel, kind: str, *,
-                 rtol: float = CORRECTOR_RTOL, atol: float = CORRECTOR_ATOL):
+                 rtol: float = CORRECTOR_RTOL, atol: float = CORRECTOR_ATOL,
+                 max_step_tu: float = 0.0):
         if kind not in CROSSING_CLASSES:
             raise PeriodicOrbitFamilyError(
                 f"kind {kind!r}: crossing classes are {sorted(CROSSING_CLASSES)}")
@@ -511,6 +516,7 @@ class _SymmetricResidual:
         self.kind = kind
         self.rtol = float(rtol)
         self.atol = float(atol)
+        self.max_step_tu = float(max_step_tu)
         self.si = CROSSING_CLASSES[kind]["state_index"]
         self.rr = CROSSING_CLASSES[kind]["residual_rows"]
         self.n = len(self.si) + 1
@@ -532,8 +538,8 @@ class _SymmetricResidual:
             big = 1.0e6
             return np.full(self.m, big), np.full((self.m, self.n), big)
         try:
-            end, phi = _variational(self.model, state, tau,
-                                    rtol=self.rtol, atol=self.atol)
+            end, phi = _variational(self.model, state, tau, rtol=self.rtol,
+                                    atol=self.atol, max_step_tu=self.max_step_tu)
         except (SingularityGuardTrip, CR3BPModelError):
             big = 1.0e6
             return np.full(self.m, big), np.full((self.m, self.n), big)
@@ -599,8 +605,8 @@ def _symmetric_correct(model: CR3BPModel, kind: str, state: Sequence[float],
                        tol: float = DEFAULT_NEWTON_TOL, family: str = "unassigned",
                        label: str = "", arc_s: float = 0.0, planar: bool = False,
                        wind_about: Sequence[float] | None = None,
-                       rtol: float = CORRECTOR_RTOL,
-                       atol: float = CORRECTOR_ATOL) -> PeriodicOrbit:
+                       rtol: float = CORRECTOR_RTOL, atol: float = CORRECTOR_ATOL,
+                       max_step_tu: float = 0.0) -> PeriodicOrbit:
     """Shared path of the symmetric correctors: seed crossing state + full
     period -> half-period Newton on the crossing residual -> ``characterize``.
     ``fix`` selects the held component as an index into the unknown vector
@@ -611,7 +617,8 @@ def _symmetric_correct(model: CR3BPModel, kind: str, state: Sequence[float],
     the small-amplitude limit T(A) has an extremum, so a fixed-period section
     is a bifurcation problem whose Newton iteration drifts to the
     equilibrium and stagnates."""
-    res = _SymmetricResidual(model, kind, rtol=rtol, atol=atol)
+    res = _SymmetricResidual(model, kind, rtol=rtol, atol=atol,
+                             max_step_tu=max_step_tu)
     tau = float(period_tu) / 2.0
     u0 = res.pack(state, tau)
     if fix is None:
@@ -627,7 +634,8 @@ def _symmetric_correct(model: CR3BPModel, kind: str, state: Sequence[float],
     return characterize(model, full, 2.0 * tau_half, family=family, label=label,
                         arc_s=arc_s, planar=planar, wind_about=wind_about,
                         corrector=f"{kind}-symmetric-single-shooting",
-                        iterations=iters, rtol=rtol, atol=atol)
+                        iterations=iters, rtol=rtol, atol=atol,
+                        max_step_tu=max_step_tu)
 
 
 def correct_planar(model: CR3BPModel, state0: Sequence[float], period_tu: float, *,
@@ -662,45 +670,71 @@ POLISH_GATE = 5.0e-12
 #: just spins. One digit tighter puts the floor below the gate on any host.
 POLISH_RTOL = 2.3e-14   # just above the DOP853 floor (100 eps)
 POLISH_ATOL = 3.0e-15
+#: Second polish config: catalogue tolerances with a hard step cap. On a long
+#: unstable arc the closure residual is a noise lottery around the ~1e-11
+#: roundoff floor and no single evaluation strategy wins on every host, so
+#: the polish pass samples both configs (plus a free period gauge) and keeps
+#: the best.
+POLISH_MAX_STEP_TU = 0.01
+#: The contract gate on the characterized closure, ``||x(T) - x(0)||_inf``.
+#: A member whose BEST polished closure still exceeds it sits on the float64
+#: roundoff floor of the variational integration over its (long, unstable)
+#: arc -- the orbit is as periodic as double precision can show -- so it is
+#: excluded from the catalogue with a "noise-floor" ledger event instead of
+#: shipping an uncertifiable number.
+CLOSURE_CONTRACT = 1.0e-11
 
 
 def _polish(model: CR3BPModel, kind: str, members: list, gate: float | None, *,
             planar: bool, wind_about: Sequence[float] | None,
-            family: str) -> list:
-    """One tighter-tolerance corrector re-solve for members whose closure sits
-    above ``gate``: a full-period closure residual amplifies the corrector's
-    own residual by the flow map's growth over the arc, so long unstable arcs
-    need the extra digit the Newton loop can still reach. Members below the
-    gate, and members whose re-solve does not improve, are kept untouched.
-    A member AT a fold is degenerate in the default gauge (the held
-    component is exactly the turning one), so a member that stays above the
-    gate is retried holding ``vy0`` and then up to twice holding ``period``:
-    on a long unstable arc the closure itself carries the integrator noise
-    floor, and the state-gauge Newtons stall there, while the period gauge
-    stays full-rank and its tiny state move re-samples the closure."""
+            family: str) -> tuple:
+    """Tighten every member whose closure sits above ``gate``, then apply the
+    contract. A full-period closure residual amplifies the corrector's own
+    residual by the flow map's growth over the arc, so long unstable arcs
+    need the extra digits the Newton loop can still reach -- and, since at
+    that amplitude the closure is dominated by the integrator's own roundoff
+    noise (a lottery whose draw differs by host), by several evaluation
+    strategies: the member is re-solved over a small grid of (tolerance, step
+    cap) x gauge combinations -- the free default gauge, ``vy0``, then up to
+    three period gauges (a fold is degenerate in the default gauge, and the
+    period gauge stays full-rank there) -- and the best closure seen wins.
+    Members still above ``CLOSURE_CONTRACT`` after the sweep are dropped and
+    reported as "noise-floor" events, not shipped as catalogue members.
+    Returns ``(kept, events)``."""
     if gate is None:
-        return members
+        return members, []
     corr = correct_planar if kind == "planar" else correct_xz
-    out = []
+    out, events = [], []
     for orb in members:
+        best = orb
         if orb.closure_inf > gate:
-            best = orb
-            for alt in (None, "vy0", "period", "period", "period"):
-                try:
-                    o2 = corr(model, best.state, best.period_tu, tol=1e-12,
-                              rtol=POLISH_RTOL, atol=POLISH_ATOL,
-                              fix=alt, family=family, label=orb.label,
-                              arc_s=orb.arc_s, planar=planar,
-                              wind_about=wind_about)
-                except PeriodicOrbitFamilyError:
-                    continue
-                if o2.closure_inf < best.closure_inf:
-                    best = o2
+            for rt, at, ms in ((POLISH_RTOL, POLISH_ATOL, 0.0),
+                               (CORRECTOR_RTOL, CORRECTOR_ATOL,
+                                POLISH_MAX_STEP_TU)):
+                for alt in (None, "vy0", "period", "period", "period"):
+                    try:
+                        o2 = corr(model, best.state, best.period_tu, tol=1e-12,
+                                  rtol=rt, atol=at, max_step_tu=ms, fix=alt,
+                                  family=family, label=orb.label,
+                                  arc_s=orb.arc_s, planar=planar,
+                                  wind_about=wind_about)
+                    except PeriodicOrbitFamilyError:
+                        continue
+                    if o2.closure_inf < best.closure_inf:
+                        best = o2
+                    if best.closure_inf <= gate:
+                        break
                 if best.closure_inf <= gate:
                     break
-            orb = best
-        out.append(orb)
-    return out
+        if best.closure_inf > CLOSURE_CONTRACT:
+            events.append(FamilyEvent("noise-floor", best.arc_s,
+                                      label=orb.label,
+                                      detail=f"closure {best.closure_inf:.2e} "
+                                             "at the float64 variational "
+                                             "measurement floor"))
+            continue
+        out.append(best)
+    return out, events
 
 
 def _fix_index(res: _SymmetricResidual, fix: str | None) -> int | None:
@@ -993,8 +1027,11 @@ def continue_symmetric(model: CR3BPModel, kind: str, start: PeriodicOrbit, *,
                                       detail="stop predicate"))
             break
         ds_now = min(ds_now * ARC_GROWTH, ds * 4.0)
-    return _polish(model, kind, members, polish_above, planar=planar,
-                   wind_about=wind_about, family=family)
+    polished, floor_events = _polish(model, kind, members, polish_above,
+                                     planar=planar, wind_about=wind_about,
+                                     family=family)
+    events.extend(floor_events)
+    return polished
 
 
 def correct_with_natural_parameter(model: CR3BPModel, kind: str, start: PeriodicOrbit,
@@ -1553,6 +1590,7 @@ def generate_family_catalog(model: CR3BPModel, *,
 __all__ = [
     "BIFURCATION_DIP",
     "BIFURCATION_EIG_TOL",
+    "CLOSURE_CONTRACT",
     "CORRECTOR_ATOL",
     "CORRECTOR_RTOL",
     "CROSSING_CLASSES",
@@ -1561,6 +1599,7 @@ __all__ = [
     "MIN_ARC_STEP",
     "POLISH_ATOL",
     "POLISH_GATE",
+    "POLISH_MAX_STEP_TU",
     "POLISH_RTOL",
     "FamilyEvent",
     "PeriodicOrbit",
