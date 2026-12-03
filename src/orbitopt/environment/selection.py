@@ -17,8 +17,9 @@ it puts a model into a propagation stack:
   representative sample, plus the measured median bucketed into the same
   cost-class vocabulary the agent tool contracts use: ``trivial`` …
   ``expensive``). The number is *measured on this machine*, not declared;
-  the report says so, and the digest excludes the raw microseconds so two
-  runs of the same registry agree;
+  the report says so, and the digest excludes the whole measurement --
+  microseconds and class -- so two runs of the same registry agree even
+  when a model times on either side of a class boundary;
 * **limits**: the validity domain (altitude and epoch bands, breach
   policy, note) and the declared input requirements -- what the model
   refuses to be used for.
@@ -209,14 +210,11 @@ def _row(registry: ForceModelRegistry, model_id: str, context: SelectionContext,
 
 
 def _selection_digest(rows: Sequence[Mapping]) -> str:
-    """SHA-256 over the rows with measured microseconds stripped: what
-    replay compares across runs and machines is the applicability, the
-    disclosures and the cost *classes*, not this box's stopwatches."""
-    stripped = []
-    for row in rows:
-        row = {k: v for k, v in row.items() if k != "summary"}
-        row["cost"] = {"cost_class": row["cost"]["cost_class"]}
-        stripped.append(row)
+    """SHA-256 over the rows with the measured cost stripped: what replay
+    compares across runs and machines is the applicability and the
+    disclosures. The cost class is a bucket of this box's stopwatch, so a
+    model timed at 9 us here and 11 us there must not change the digest."""
+    stripped = [{k: v for k, v in row.items() if k not in ("summary", "cost")} for row in rows]
     payload = json.dumps(stripped, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 

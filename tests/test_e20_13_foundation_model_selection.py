@@ -71,6 +71,23 @@ class TestSelectionReport:
         assert first["selection_digest"] == second["selection_digest"]
         assert first["registry_digest"] == registry.canonical_digest()
 
+    def test_digest_survives_a_cost_class_flip(self, monkeypatch):
+        """A machine that times a model at 9 us and one that times it at 11 us
+        put it in different cost classes; the selection they replay is the
+        same, so the digest must be too. The stopwatch is scripted so the
+        flip happens on every run, not just near a real boundary."""
+        import orbitopt.environment.selection as selection
+        registry = default_registry()
+        reports = []
+        for tick_s in (9e-6, 11e-6):
+            clock = iter(i * tick_s for i in range(10 ** 6))
+            monkeypatch.setattr(selection.time, "perf_counter", lambda: next(clock))
+            reports.append(selection_report(registry))
+        fast, slow = reports
+        assert {row["cost"]["cost_class"] for row in fast["models"] if row["applicable"]} == {"trivial"}
+        assert {row["cost"]["cost_class"] for row in slow["models"] if row["applicable"]} == {"cheap"}
+        assert fast["selection_digest"] == slow["selection_digest"]
+
     def test_report_is_strict_json(self):
         text = selection_report_json(selection_report(default_registry()))
         assert json.loads(text)["kind"] == "force-model-selection"
