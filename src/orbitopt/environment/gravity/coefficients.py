@@ -247,8 +247,9 @@ def catalog_field_ids() -> tuple:
 def load_catalog_field(field_id: str) -> GravityField:
     """Load a bundled catalogue field, verifying its sidecar SHA-256.
 
-    Fail-closed: a missing id, a missing sidecar, a byte-size mismatch or a
-    digest mismatch raise instead of returning an unverified field -- the
+    Fail-closed: a missing id, a missing sidecar, a sidecar without a
+    ``license`` statement, a byte-size mismatch or a digest mismatch raise
+    instead of returning an unverified field -- the
     catalogue is the provenance boundary between "EGM2008" as a word and
     the actual NGA coefficient table.
     """
@@ -273,9 +274,14 @@ def load_catalog_field(field_id: str) -> GravityField:
             f"sidecar {str(meta.get('sha256'))[:16]}...) -- data file is truncated or tampered")
     if len(raw) != int(meta.get("bytes", -1)):
         raise SpaceEnvironmentError(f"gravity catalogue field {field_id!r}: byte count mismatch")
+    if not str(meta.get("license", "")).strip():
+        raise SpaceEnvironmentError(
+            f"gravity catalogue field {field_id!r}: sidecar states no license -- a bundled "
+            "coefficient table must say under what terms it ships")
     field = _field_from_text(raw.decode("utf-8", errors="replace"), field_id + ".gfc", name=field_id)
     provenance = (f"{meta.get('citation', '')} | source: {meta.get('source_url', '')} | "
-                  f"retrieved {meta.get('retrieved_utc', '')} | sha256 {digest}")
+                  f"retrieved {meta.get('retrieved_utc', '')} | license: {meta['license']} | "
+                  f"sha256 {digest}")
     body = str(meta.get("body", field.body)).lower()
     return GravityField(name=field.name, body=body, gm_m3_s2=field.gm_m3_s2, radius_m=field.radius_m,
                         n_max=field.n_max, tide_system=field.tide_system, citation=field.citation,

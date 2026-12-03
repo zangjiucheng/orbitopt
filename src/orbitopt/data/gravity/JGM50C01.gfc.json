@@ -8,6 +8,7 @@
   "source_sha256": "2a340ea9ac0487504805704c623d322bc52dc3b18eba35cdfdff1cafc876bac4",
   "truncated_to_degree": 50,
   "citation": "Cheng, Bills & Cheng (1999), JGM50C01 Mars gravity field; ICGEM-format conversion by F. Barthelmes, GFZ (2010).",
+  "license": "NASA PDS archive product SHGMARS50C.A01 (JPL), freely distributed; the ICGEM file header states no licence terms; cite as given",
   "body": "mars",
   "coefficient_rows": 1326,
   "source_max_degree": 50

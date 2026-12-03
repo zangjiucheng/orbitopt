@@ -93,10 +93,39 @@ def test_guidance_required_models_and_monotonicity(fast_report):
     assert "third-body-sun" in _tier(geo, 1000.0)["required_models"]
     coarse = set(_tier(geo, 1000.0)["required_models"])
     fine = set(_tier(geo, 1.0)["required_models"])
+    assert _tier(geo, 1.0)["certifiable"]  # a 1-day GEO run at 60 s sits far below 1 m of noise
     assert coarse <= fine
     degrees = [t["gravity_min_degree"] for t in geo["guidance"]["tiers"]]
     assert all(d is not None for d in degrees)
     assert degrees == sorted(degrees)
+
+
+def test_tiers_below_the_numerical_floor_name_no_required_models():
+    """The sealed LEO-400 run's step-halved variant ended 1.3 km from the
+    reference: the reference itself is only good to ~1 km, so tiers at 1 km
+    and below cannot say which models a 1 km propagation needs."""
+    def row(variant_id, final_dr_m):
+        return {"variant_id": variant_id, "status": "run", "final_dr_m": final_dr_m,
+                "spec": eb.VARIANTS_BY_ID[variant_id].to_dict()}
+
+    rows = [row("gravity-two-body", 7.3e6), row("gravity-degree-2", 1.06e5),
+            row("gravity-degree-4", 4.0e4), row("gravity-degree-8", 6.4e3),
+            row("drag-removed", 2.0e5), row("third-body-moon-removed", 108.0),
+            row("step-halved", 1322.4)]
+    guidance = eb._guidance(rows, gravity_truncated=True)
+    assert guidance["numerical_floor_m"] == 1322.4
+    by_tol = {t["tolerance_m"]: t for t in guidance["tiers"]}
+    assert by_tol[10000.0]["certifiable"]
+    assert "earth-drag-empirical-thermosphere" in by_tol[10000.0]["required_models"]
+    assert by_tol[10000.0]["gravity_min_degree"] == 8
+    for tol in (1000.0, 100.0, 10.0, 1.0):
+        tier = by_tol[tol]
+        assert not tier["certifiable"]
+        assert tier["required_models"] == [] and tier["gravity_min_degree"] is None
+        assert "third-body-moon-removed" in tier["failing_variants"] or tol >= 1000.0
+    without_floor = eb._guidance(rows[:-1], gravity_truncated=True)
+    assert without_floor["numerical_floor_m"] is None
+    assert not any(t["certifiable"] or t["required_models"] for t in without_floor["tiers"])
 
 
 def test_terminated_truncation_never_sets_the_minimum_degree():
@@ -107,7 +136,8 @@ def test_terminated_truncation_never_sets_the_minimum_degree():
     # degree 2 ran one day before leaving the physical domain, close to the
     # reference on its last recorded day: the rule counts it as failing
     rows = [row("gravity-two-body", "run", 5.0e5), row("gravity-degree-2", "terminated", 0.5),
-            row("gravity-degree-4", "run", 0.5), row("gravity-degree-8", "run", 0.1)]
+            row("gravity-degree-4", "run", 0.5), row("gravity-degree-8", "run", 0.1),
+            row("step-halved", "run", 0.01)]  # a 1 cm numerical floor: every tier certifiable
     tier = next(t for t in eb._guidance(rows, gravity_truncated=True)["tiers"]
                 if t["tolerance_m"] == 1.0)
     assert "gravity-degree-2" in tier["failing_variants"]

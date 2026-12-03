@@ -261,8 +261,8 @@ def test_planet_positions_obey_their_own_published_elements():
     latitude inside +-I. A transposed element or a swapped rate breaks one of
     these long before it breaks anything else."""
     provider = AnalyticalKeplerianEphemeris(bodies=("sun",) + PLANET_BODIES)
-    for epoch in (-73048.5, -10000.0, 0.0, 9131.25, 18627.5):
-        centuries = epoch / 36525.0
+    for epoch in (JPL_TABLE1_EPOCH_RANGE_MJD2000[0], -10000.0, 0.0, 9131.25, JPL_TABLE1_EPOCH_RANGE_MJD2000[1]):
+        centuries = (epoch - 0.5) / 36525.0  # MJD2000 0.5 is J2000.0
         # the geocentric positions of the provider, closed back up to the Sun:
         # planet - sun = planet - (-barycentre) = heliocentric planet.
         sun = provider.position_m("sun", epoch)
@@ -294,8 +294,48 @@ def test_the_sun_from_the_fit_matches_almanac_facts():
     assert abs(decl(79.5)) < 0.5
     assert decl(170.0) > 23.2
     assert decl(355.5) < -23.2
-    x, y = provider.position_m("sun", 0.0)[:2]
-    assert 281.0 < math.degrees(math.atan2(y, x)) % 360.0 < 281.6
+
+
+def _astropy_direction_error_deg(body, provider, epochs):
+    """Angle [deg] between the provider's and astropy's geocentric direction
+    of ``body`` at each MJD2000 UTC epoch. astropy (in the locked env for the
+    flightlab frame bridge) evaluates the Sun with ERFA's EPV00 series and the
+    Moon with ERFA's Meeus-based lunar theory: nothing in orbitopt is involved."""
+    pytest.importorskip("astropy")
+    from astropy.coordinates import get_body
+    from astropy.time import Time
+    errors = []
+    for t in epochs:
+        ref = get_body(body, Time(51544.0 + t, format="mjd", scale="utc")).cartesian.xyz.to_value("m")
+        got = provider.position_m(body, t)
+        cos = sum(a * b for a, b in zip(ref, got)) / (_norm(tuple(ref)) * _norm(got))
+        errors.append(math.degrees(math.acos(min(1.0, cos))))
+    return errors
+
+
+#: Mixed times of day across 1990-2022: a half-day epoch slip moves the Sun
+#: 0.5 deg and the Moon 6.6 deg, so it cannot hide in the time-of-day mix.
+_ASTROPY_EPOCHS = tuple(-3652.25 + 397.3 * i for i in range(30))
+
+
+def test_the_sun_direction_matches_astropy():
+    """The published fit of the Earth-Moon barycentre is good to ~20 arcsec,
+    so the Sun's direction must agree with astropy to well under 0.02 deg,
+    including at the MJD2000 origin, 2000-01-01T00:00 UTC (RA 280.73 deg)."""
+    provider = AnalyticalKeplerianEphemeris(bodies=("sun",))
+    errors = _astropy_direction_error_deg("sun", provider, _ASTROPY_EPOCHS + (0.0,))
+    assert max(errors) < 0.02, f"worst Sun direction error {max(errors):.4f} deg"
+
+
+def test_the_moon_direction_matches_astropy_within_the_mean_orbit_error():
+    """A mean lunar orbit omits evection (1.27 deg), variation (0.66 deg) and
+    the annual equation (0.19 deg) plus the latitude terms, so the declared
+    ~2 deg bounds the mean error (measured 0.89 deg over 5000 epochs
+    1975-2049) and 3 deg the worst epoch (measured 2.58 deg there)."""
+    provider = AnalyticalKeplerianEphemeris(bodies=("moon",))
+    errors = _astropy_direction_error_deg("moon", provider, _ASTROPY_EPOCHS)
+    assert sum(errors) / len(errors) < 2.0, f"mean Moon direction error {sum(errors) / len(errors):.2f} deg"
+    assert max(errors) < 3.0, f"worst Moon direction error {max(errors):.2f} deg"
 
 
 def test_the_moon_mean_orbit_is_bounded_and_its_rates_are_the_published_ones():
@@ -303,17 +343,18 @@ def test_the_moon_mean_orbit_is_bounded_and_its_rates_are_the_published_ones():
     can pass: the range stays inside the mean perigee/apogee band, the
     ecliptic latitude inside the mean inclination, and the two published lunar
     rates this set does not store (mean argument of latitude F, mean anomaly l)
-    come out of L - node and L - varpi to 1e-5 relative."""
+    come out of L - node and L - varpi to 1e-8 relative."""
     provider = AnalyticalKeplerianEphemeris(bodies=("moon",))
     a, _, e, _, incl, _, _, l_rate, _, varpi_rate, _, node_rate = LUNAR_MEAN_ELEMENTS
-    for epoch in (-73048.5, 0.0, 4400.0, 18627.5):
+    for epoch in (JPL_TABLE1_EPOCH_RANGE_MJD2000[0], 0.0, 4400.0, JPL_TABLE1_EPOCH_RANGE_MJD2000[1]):
         r = _norm(provider.position_m("moon", epoch))
         assert a * (1 - e) * 0.999 <= r <= a * (1 + e) * 1.001
         assert abs(_ecliptic(provider.position_m("moon", epoch))[2]) <= incl + 0.1
-    assert (l_rate - node_rate) / 483202.0160 == pytest.approx(1.0, rel=1e-5)
-    assert (l_rate - varpi_rate) / 477134.9888 == pytest.approx(1.0, rel=1e-5)
+    # Meeus, Astronomical Algorithms, 2nd ed., eqs. 47.4 (M') and 47.5 (F)
+    assert (l_rate - node_rate) / 483202.0175233 == pytest.approx(1.0, rel=1e-8)
+    assert (l_rate - varpi_rate) / 477198.8675055 == pytest.approx(1.0, rel=1e-8)
     assert 360.0 / (l_rate - node_rate) * 36525.0 == pytest.approx(27.21222, rel=1e-4)
-    assert 360.0 / (l_rate - varpi_rate) * 36525.0 == pytest.approx(27.55455, rel=1e-3)
+    assert 360.0 / (l_rate - varpi_rate) * 36525.0 == pytest.approx(27.55455, rel=1e-5)
     assert 360.0 / l_rate * 36525.0 == pytest.approx(27.32158, rel=1e-4)
     assert 360.0 / abs(node_rate) * 100.0 == pytest.approx(18.6, rel=0.01)
 

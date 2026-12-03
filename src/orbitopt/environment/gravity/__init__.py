@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from .coefficients import GravityField, catalog_field_ids, load_catalog_field, load_gfc
 from .legendre import alf_table
-from .model import SphericalHarmonicGravityModel, prime_meridian_rad
+from .model import SphericalHarmonicGravityModel, body_fixed_rotation, prime_meridian_rad
 
 #: The one gravity field the default registry ships with (task AC: registered
 #: builtin with provenance); lunar/planetary fields stay pluggable loads.
@@ -26,7 +26,8 @@ def builtin_earth_gravity_model() -> SphericalHarmonicGravityModel:
                                          model_id=BUILTIN_EARTH_GRAVITY_MODEL_ID)
 
 
-__all__ = ["GravityField", "SphericalHarmonicGravityModel", "alf_table", "catalog_field_ids",
+__all__ = ["GravityField", "SphericalHarmonicGravityModel", "alf_table", "body_fixed_rotation",
+           "catalog_field_ids",
            "load_catalog_field", "load_gfc", "prime_meridian_rad",
            "builtin_earth_gravity_model", "BUILTIN_EARTH_GRAVITY_FIELD_ID",
            "BUILTIN_EARTH_GRAVITY_MODEL_ID"]

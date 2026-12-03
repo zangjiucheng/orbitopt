@@ -58,12 +58,14 @@ POSITION_UNITS: Mapping[str, float] = {
     "AU": 1.495978707e11,  # IAU 2012 resolution B2, exact by definition
 }
 
-#: Obliquity of the ecliptic of the J2000 epoch in radians (84381.406",
-#: IAU 2006/2000; ECLIPJ2000 is *defined* as the ecliptic-and-equinox of
-#: J2000, so the rotation to the J2000 mean-equatorial frame is exact and
-#: fixed -- unlike MECLIPJ2000 (mean ecliptic of date), which is not and is
-#: therefore refused).
-ECLIPTIC_J2000_OBLIQUITY_RAD = math.radians(84381.406 / 3600.0)
+#: Obliquity of the ecliptic of the J2000 epoch in radians, as the SPICE frame
+#: ECLIPJ2000 defines it: 84381.448" (IAU 1976, NAIF frames required reading).
+#: ECLIPJ2000 is the frame the backends state, so its rotation to the J2000
+#: mean equator uses the frame's own constant, not the IAU 2006 value
+#: 84381.406" (0.042" apart: 30 km at 1 au). The rotation is exact and fixed
+#: -- unlike MECLIPJ2000 (mean ecliptic of date), which is not and is
+#: therefore refused.
+ECLIPTIC_J2000_OBLIQUITY_RAD = math.radians(84381.448 / 3600.0)
 
 #: Backend frame names mapped to the contract frame they may state a force
 #: law in. The equatorial aliases agree with GCRS to frame-bias level
@@ -113,7 +115,7 @@ _GM_M3_S2 = {"sun": 1.327124400419e20, "moon": 4.9028000661e12}
 #: are narrower, and an adapter may only claim what the whole pool delivers.
 #: Construction accepts an override for a caller who loaded a wider, *known*
 #: kernel set -- and the probe still refuses if the epoch cannot be delivered.
-SPICE_STANDARD_KERNELS_COVERAGE_MJD2000 = (-18262.5, 18262.5)
+SPICE_STANDARD_KERNELS_COVERAGE_MJD2000 = (-18262.0, 18263.0)
 
 #: Geocentric distance [m] and speed [m/s] windows, wide enough to bound any
 #: epoch of a circular orbit but tight enough to separate metres, kilometres

@@ -36,6 +36,19 @@ FIXTURE = Path(__file__).parent / "data" / "e20_02_gravity_reference.json"
 GM_EGM2008 = 0.3986004415e15
 R_EGM2008 = 6378136.3
 T_GMST0 = 0.5 - 280.46061837 / 360.98564736629  # MJD2000 at which GMST == 0
+T_J2000 = 0.5  # MJD2000 of J2000.0: precession is exactly zero, Earth turns about GCRS z
+
+
+def _r3_gmst(t):
+    """``R3(GMST)`` from :func:`orbitopt.launch_windows.gmst_deg`, built here."""
+    from orbitopt.launch_windows import gmst_deg
+    g = math.radians(gmst_deg(t) % 360.0)
+    return ((math.cos(g), math.sin(g), 0.0), (-math.sin(g), math.cos(g), 0.0), (0.0, 0.0, 1.0))
+
+
+def _mt(m, v):
+    """``m^T v`` for a 3x3 tuple matrix."""
+    return tuple(sum(m[k][i] * v[k] for k in range(3)) for i in range(3))
 
 
 def _sample(r, v=(0.0, 0.0, 0.0), t=T_GMST0, frame="GCRS"):
@@ -68,10 +81,12 @@ def test_reference_grid_matches_independent_scipy_pipeline():
     models = {lev: _model(tuple(int(x) for x in lev.split("x"))) for lev in
               doc["points"][0]["levels"]}
     worst = {lev: 0.0 for lev in models}
+    rot = _r3_gmst(T_J2000)  # at J2000.0 the Earth frame is R3(GMST) of the GCRS
     for point in doc["points"]:
+        r_gcrs = _mt(rot, point["r_body_m"])
         for lev, a_ref in point["levels"].items():
-            a = _accel(models[lev], point["r_body_m"])  # GMST 0: GCRS == body frame
-            worst[lev] = max(worst[lev], _rel(a, a_ref))
+            a = _accel(models[lev], r_gcrs, t=T_J2000)
+            worst[lev] = max(worst[lev], _rel(a, _mt(rot, a_ref)))
     for lev, err in worst.items():
         assert err < 1e-12, f"{lev}: {err:.2e} vs independent reference"
 
@@ -104,7 +119,8 @@ def test_degree_two_zero_order_matches_analytic_j2_model():
     ref = J2GravityModel(j2=j2, mu_m3_s2=GM_EGM2008, radius_m=R_EGM2008)
     m0 = _model((0, 0))
     for r in ((6678e3, 1200e3, 2000e3), (0, 7078e3, 0), (26460e3, 0, 3000e3)):
-        a_pert = tuple(x - y for x, y in zip(_accel(m20, r), _accel(m0, r)))
+        # at J2000.0 the pole is the GCRS z axis, the analytic model's axis
+        a_pert = tuple(x - y for x, y in zip(_accel(m20, r, t=T_J2000), _accel(m0, r, t=T_J2000)))
         a_ref = ref.acceleration(_sample(r))
         nonzero = [(x, y) for x, y in zip(a_pert, a_ref) if abs(y) > 1e-12]
         assert nonzero
@@ -112,6 +128,54 @@ def test_degree_two_zero_order_matches_analytic_j2_model():
         # perturbation above is a difference of ~equal numbers at high altitude
         # and double-rounding floors out near 1e-12 there
         assert all(abs(x - y) / abs(y) < 2e-11 for x, y in nonzero)
+
+
+# ------------------------------------------------------- published geoid heights
+#
+# The sign convention of every odd-order term is pinned here by quantities
+# published for EGM2008 itself, not by scipy (whose harmonics carry the
+# Condon-Shortley phase that ICGEM coefficients omit). Geoid height comes from
+# Bruns' formula N = (U - U_normal) / gamma on the WGS84 ellipsoid, with the
+# normal field's even zonals and Somigliana gravity from NGA.STND.0036 (WGS84).
+# Published EGM2008 extremes (Pavlis et al. 2012, JGR 117, B04406): the global
+# minimum -106.2 m in the Indian Ocean south of Sri Lanka, the global maximum
+# +85.8 m over New Guinea; the North Atlantic high peaks near +65..70 m over
+# Iceland. Truncation at degree 70 drops the d/o 71..2190 omission signal,
+# which is metres to ~10 m over these broad features, hence the tolerances. A
+# wrong-sign odd order moves each extreme by 60..120 m.
+
+_WGS84_A, _WGS84_F, _WGS84_GM = 6378137.0, 1.0 / 298.257223563, 3.986004418e14
+_WGS84_NORMAL_CBAR = {2: -0.484166774985e-3, 4: 0.790303733511e-6,
+                      6: -0.168724961151e-8, 8: 0.346052468394e-11}
+_WGS84_GAMMA_E, _WGS84_GAMMA_P = 9.7803253359, 9.8321849378
+
+
+def _geoid_height_m(model, lat_deg, lon_deg):
+    from orbitopt.environment.gravity import alf_table
+    e2 = _WGS84_F * (2.0 - _WGS84_F)
+    phi, lam = math.radians(lat_deg), math.radians(lon_deg)
+    nu = _WGS84_A / math.sqrt(1.0 - e2 * math.sin(phi) ** 2)
+    rb = (nu * math.cos(phi) * math.cos(lam), nu * math.cos(phi) * math.sin(lam),
+          nu * (1.0 - e2) * math.sin(phi))
+    r = math.dist(rb, (0.0, 0.0, 0.0))
+    u = model.potential(_sample(rb))  # GMST 0: GCRS == body frame
+    p, _ = alf_table(8, math.hypot(rb[0], rb[1]) / r, rb[2] / r)  # zonal only: phase-free
+    u_normal = _WGS84_GM / r * (1.0 + sum((_WGS84_A / r) ** n * c * p[n][0]
+                                          for n, c in _WGS84_NORMAL_CBAR.items()))
+    k = (1.0 - _WGS84_F) * _WGS84_GAMMA_P / _WGS84_GAMMA_E - 1.0
+    gamma = _WGS84_GAMMA_E * (1.0 + k * math.sin(phi) ** 2) / math.sqrt(1.0 - e2 * math.sin(phi) ** 2)
+    return (u - u_normal) / gamma
+
+
+@pytest.mark.parametrize("region,lats,lons,extreme,published_m,tol_m", [
+    ("Indian Ocean low", range(-4, 13), range(70, 89), min, -106.2, 6.0),
+    ("New Guinea high", range(-10, 3), range(136, 157), max, 85.8, 8.0),
+    ("North Atlantic high", range(56, 73, 2), range(-36, 1, 2), max, 67.0, 8.0),
+])
+def test_geoid_extremes_match_published_egm2008(region, lats, lons, extreme, published_m, tol_m):
+    mo = _model()
+    got = extreme(_geoid_height_m(mo, la, lo) for la in lats for lo in lons)
+    assert abs(got - published_m) < tol_m, f"{region}: {got:.1f} m vs published {published_m} m"
 
 
 # ------------------------------------------------------------------ conventions
@@ -127,7 +191,8 @@ def test_legendre_table_matches_scipy_lpmv_and_derivatives():
             for m in range(n + 1):
                 norm = math.sqrt((2 * n + 1) * (2 if m else 1)
                                  * math.exp(math.lgamma(n - m + 1) - math.lgamma(n + m + 1)))
-                want = norm * float(lpmv(m, n, math.cos(th)))
+                # lpmv carries the Condon-Shortley phase; ICGEM Pbar does not
+                want = (-1) ** m * norm * float(lpmv(m, n, math.cos(th)))
                 got = p[n][m]
                 scale = max(abs(want), 1e-3)
                 assert abs(got - want) <= 5e-11 + 1e-7 * scale  # lpmv loses digits near poles
@@ -146,36 +211,55 @@ def test_legendre_table_matches_scipy_lpmv_and_derivatives():
                     assert abs(dp[n][m] - fd) <= 3e-6 * scale + 1e-10
 
 
+def _scipy_sph_harm_y():
+    """``Y(n, m, colatitude, longitude)`` from whichever scipy is installed:
+    ``sph_harm_y`` from scipy 1.15, else the older ``sph_harm(m, n, azimuth,
+    polar)`` (the locked env pins scipy 1.13), the same orthonormal harmonic
+    with the Condon-Shortley phase under swapped argument names."""
+    special = pytest.importorskip("scipy.special")
+    if hasattr(special, "sph_harm_y"):
+        return special.sph_harm_y
+    return lambda n, m, theta, phi: special.sph_harm(m, n, phi, theta)
+
+
 def test_harmonic_basis_conversion_matches_scipy_sph_harm_y():
-    pytest.importorskip("scipy")
-    from scipy.special import sph_harm_y
+    sph_harm_y = _scipy_sph_harm_y()
     from orbitopt.environment.gravity import alf_table
     th, lam = 1.13, 2.6  # colatitude, longitude
     p, _ = alf_table(6, math.sin(th), math.cos(th))
     for n in range(7):
         for m in range(n + 1):
             scale = 2.0 * math.sqrt(2.0 * math.pi) if m else math.sqrt(4.0 * math.pi)
-            term = scale * (complex(1.0, 0.0) * complex(sph_harm_y(n, m, th, lam))).real
+            # sph_harm_y carries the Condon-Shortley phase; ICGEM Pbar does not
+            term = (-1) ** m * scale * complex(sph_harm_y(n, m, th, lam)).real
             want = p[n][m] * math.cos(m * lam)
             assert abs(term - want) / max(abs(want), 1e-3) < 1e-12
 
 
 # ---------------------------------------------------------------------- frames
 
-def test_inertial_acceleration_is_body_gradient_rotated_back():
-    from orbitopt.launch_windows import gmst_deg
-    f = load_catalog_field("EGM2008_70").truncated(20, 20)
-    mo = _model(field=f)
-    t = 1234.5
-    g = math.radians(gmst_deg(t) % 360.0)
-    cg, sg = math.cos(g), math.sin(g)
-    rb = (5120e3, -3300e3, 3210e3)
-    r_i = (cg * rb[0] - sg * rb[1], sg * rb[0] + cg * rb[1], rb[2])  # R3(g) @ r_body
-    a_body_at_zero = _accel(mo, rb, t=T_GMST0)   # GMST 0 => model sees body frame
-    a_i = _accel(mo, r_i, t=t)
-    want = (cg * a_body_at_zero[0] - sg * a_body_at_zero[1],
-            sg * a_body_at_zero[0] + cg * a_body_at_zero[1], a_body_at_zero[2])
-    assert _rel(a_i, want) < 1e-12
+@pytest.mark.parametrize("t", [1234.5, 9500.25, -5000.0])
+def test_inertial_acceleration_is_body_gradient_rotated_back(t):
+    """The fixture's body-frame accelerations (independent scipy pipeline),
+    placed on the GCRS with ERFA's IAU 1976 precession and IAU 1982 GMST. The
+    Earth's pole drifts 20" a year from the GCRS z axis, which moves J2 by
+    ~4e-6 m/s^2 per year at LEO, so a model that turned about GCRS z fails
+    here by 1e-6..1e-5 relative."""
+    erfa = pytest.importorskip("erfa")
+    import numpy as np
+    jd = 2451544.5 + t
+    g = erfa.gmst82(jd, 0.0)
+    rot = np.array([[math.cos(g), math.sin(g), 0.0], [-math.sin(g), math.cos(g), 0.0],
+                    [0.0, 0.0, 1.0]]) @ erfa.pmat76(jd, 0.0)
+    doc = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    mo = _model((20, 20))
+    worst = 0.0
+    for point in doc["points"][::6]:
+        r_i = tuple(rot.T @ np.asarray(point["r_body_m"]))
+        want = tuple(rot.T @ np.asarray(point["levels"]["20x20"]))
+        worst = max(worst, _rel(_accel(mo, r_i, t=t), want))
+    # 1e-8: the linear GMST of launch_windows omits gmst82's T^2 term (<0.1")
+    assert worst < 1e-8, f"t={t}: {worst:.2e} relative"
 
 
 def test_prime_meridian_lockstep_with_launch_windows():
@@ -313,6 +397,27 @@ def test_j2_secular_raan_drift_matches_formula():
 
 # ---------------------------------------------------------------------- loader
 
+def test_every_catalog_field_states_its_license(tmp_path, monkeypatch):
+    """A bundled coefficient table ships with the terms it ships under: the
+    sidecar names them, the loaded field's provenance repeats them, and a
+    sidecar without them is refused like a digest mismatch."""
+    import orbitopt.environment.gravity.coefficients as coefficients
+    for field_id in catalog_field_ids():
+        sidecar = json.loads(coefficients._data_dir().joinpath(field_id + ".gfc.json")
+                             .read_text(encoding="utf-8"))
+        assert sidecar.get("license", "").strip(), f"{field_id}: sidecar has no license"
+        assert f"license: {sidecar['license']}" in load_catalog_field(field_id).source
+    src = coefficients._data_dir()
+    for name in ("EGM2008_70.gfc", "EGM2008_70.gfc.json"):
+        (tmp_path / name).write_bytes(src.joinpath(name).read_bytes())
+    unlicensed = json.loads((tmp_path / "EGM2008_70.gfc.json").read_text(encoding="utf-8"))
+    del unlicensed["license"]
+    (tmp_path / "EGM2008_70.gfc.json").write_text(json.dumps(unlicensed), encoding="utf-8")
+    monkeypatch.setattr(coefficients, "_data_dir", lambda: tmp_path)
+    with pytest.raises(SpaceEnvironmentError, match="license"):
+        coefficients.load_catalog_field("EGM2008_70")
+
+
 def test_catalog_fields_load_and_digest_verify():
     ids = catalog_field_ids()
     assert "EGM2008_70" in ids and "JGL100K1_70" in ids and "JGM50C01" in ids
@@ -378,8 +483,14 @@ def test_lunar_and_mars_fields_pluggable():
                                        model_id="moon-test")
     j2 = math.sqrt(5.0) * -moon.c_nm[2][0]
     a2 = _accel(m2, r)
-    a_j2 = J2GravityModel(j2=j2, mu_m3_s2=moon.gm_m3_s2, radius_m=moon.radius_m).acceleration(
-        _sample(r))
+    # the zonal term is symmetric about the Moon's own pole: the analytic J2
+    # evaluated in the body frame, rotated back
+    from orbitopt.environment.gravity import body_fixed_rotation
+    rot = body_fixed_rotation("moon", T_GMST0)
+    rb = tuple(sum(rot[i][k] * r[k] for k in range(3)) for i in range(3))
+    a_body = J2GravityModel(j2=j2, mu_m3_s2=moon.gm_m3_s2, radius_m=moon.radius_m).acceleration(
+        _sample(rb))
+    a_j2 = tuple(sum(rot[k][i] * a_body[k] for k in range(3)) for i in range(3))
     assert max(abs((x - y) - z) / abs(z) for x, y, z in zip(a2, a0, a_j2)) < 1e-11
     mars = load_catalog_field("JGM50C01")
     assert mars.body == "mars"
@@ -388,6 +499,55 @@ def test_lunar_and_mars_fields_pluggable():
     a = _accel(m2, (3480e3, 200e3, 1000e3), t=800.0)
     assert all(math.isfinite(c) for c in a)
     assert 0.1 < sum(c * c for c in a) ** 0.5 / (mars.gm_m3_s2 / 3480e3 ** 2) < 2.0
+
+
+# IAU WGCCRE 2009 mean poles (Archinal et al. 2011, Table 2, constant terms):
+# the Moon's precesses on a ~1.54 deg circle about this mean with the 18.6-yr
+# node (its periodic terms), Mars's carries no periodic term at all.
+_IAU_MEAN_POLE_DEG = {"moon": (269.9949, 66.5392, 1.6), "mars": (317.68143, 52.88650, 0.1)}
+
+
+@pytest.mark.parametrize("body,field_id", [("moon", "JGL100K1_70"), ("mars", "JGM50C01")])
+def test_zonal_field_is_symmetric_about_the_published_iau_pole(body, field_id):
+    """A degree-2 zonal field pulls along the radius at a point on its own
+    symmetry axis and off it by about the angle to that axis elsewhere, so the
+    pull's tilt from the radius at a point on the published IAU pole bounds
+    how far the model's pole is from it. The Moon's and Mars's poles sit 24
+    and 37 deg from the GCRS z axis."""
+    field = load_catalog_field(field_id)
+    mo = SphericalHarmonicGravityModel(field=field.truncated(2, 0), field_id=field_id,
+                                       model_id=f"{body}-pole-test")
+    m0 = SphericalHarmonicGravityModel(field=field.truncated(0, 0), field_id=field_id,
+                                       model_id=f"{body}-central")
+    ra_deg, dec_deg, wobble_deg = _IAU_MEAN_POLE_DEG[body]
+    ra, dec = math.radians(ra_deg), math.radians(dec_deg)
+    pole = (math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec))
+    for t in (0.0, 2000.0, 4321.5, 9000.0):
+        r = tuple(2.0 * field.radius_m * c for c in pole)
+        a = tuple(x - y for x, y in zip(_accel(mo, r, t=t), _accel(m0, r, t=t)))
+        cos = abs(sum(x * c for x, c in zip(a, pole))) / math.dist(a, (0.0, 0.0, 0.0))
+        tilt = math.degrees(math.acos(min(1.0, cos)))
+        assert tilt < wobble_deg + 0.5, f"{body} t={t}: zonal pull {tilt:.2f} deg off the IAU pole"
+
+
+@pytest.mark.parametrize("body,frame", [("moon", "IAU_MOON"), ("mars", "IAU_MARS")])
+def test_body_orientation_matches_spice(body, frame):
+    """The full GCRS -> body-fixed rotation, pole and prime meridian, against
+    SPICE's J2000 -> IAU_<BODY> frame from tudat's standard kernel pool. The
+    pool's pck00011 carries the IAU 2015 Mars meridian, 0.003 deg from the IAU
+    2009 one this model uses; the Moon is identical in both."""
+    pytest.importorskip("tudatpy")
+    import numpy as np
+    from tudatpy.interface import spice
+    from orbitopt.environment.gravity import body_fixed_rotation
+    from orbitopt.timescales import utc_mjd2000_to_tdb_seconds
+    spice.load_standard_kernels()
+    for t in (100.0, 2000.25, 4321.5, 7777.75, 9500.0):
+        want = np.array(spice.compute_rotation_matrix_between_frames(
+            "J2000", frame, utc_mjd2000_to_tdb_seconds(t)))
+        got = np.array(body_fixed_rotation(body, t))
+        angle = math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(want @ got.T) - 1.0) / 2.0))))
+        assert angle < 0.005, f"{body} t={t}: {angle:.4f} deg from SPICE {frame}"
 
 
 # --------------------------------------------------------------- registry stack

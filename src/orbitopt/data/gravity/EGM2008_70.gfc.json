@@ -8,6 +8,7 @@
   "source_sha256": "ab5b524da073e63b5bdceb7ca47a0de07a26dd44a1c5798f39fc98dc80af70fd",
   "truncated_to_degree": 70,
   "citation": "Pavlis, Holmes, Kenyon & Factor (2008), EGM2008, EGU 2008.",
+  "license": "NGA EGM2008, released by NGA for public use, distribution unlimited; the ICGEM file header states no licence terms; cite as given",
   "body": "earth",
   "coefficient_rows": 2554,
   "source_max_degree": 2190

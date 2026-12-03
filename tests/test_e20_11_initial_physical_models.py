@@ -9,6 +9,7 @@ SPICE sees the epoch); the live tudatpy path is E20-12's job and is
 skipped when tudatpy is not installed.
 """
 import math
+import sys
 
 import pytest
 
@@ -94,10 +95,12 @@ def test_backend_gate_accepts_a_compliant_backend_and_probes_it():
     assert backend.calls, "the gate must probe before it accepts"
 
 
-def test_missing_library_is_a_refusal_at_construction_not_at_first_sample():
+def test_missing_library_is_a_refusal_at_construction_not_at_first_sample(monkeypatch):
     # The container without tudatpy: construction itself refuses, and the
     # error is part of the environment family, so one except clause covers
-    # every contract violation.
+    # every contract violation. A None entry in sys.modules makes the import
+    # fail, so the refusal is exercised whether or not tudatpy is installed.
+    monkeypatch.setitem(sys.modules, "tudatpy", None)
     with pytest.raises(BackendUnavailableError) as exc:
         TudatSpiceBackend()
     assert isinstance(exc.value, SpaceEnvironmentError)
@@ -122,11 +125,12 @@ def test_equatorial_aliases_agree_and_ecliptic_rotates_exactly():
     # The rotation is exact: the ecliptic pole goes to the equatorial pole,
     # and the obliquity of the ecliptic is the angle it turns through.
     # The equinox axis is shared, and the ecliptic y axis tilts by exactly
-    # the obliquity: z/y = tan(eps) ~ 0.4348, norm preserved.
+    # the obliquity: z/y = tan(eps) ~ 0.4348, norm preserved. eps is the
+    # SPICE ECLIPJ2000 definition, 84381.448" (IAU 1976).
     assert ecliptic_to_equatorial((1.0, 0.0, 0.0)) == (1.0, 0.0, 0.0)
     tilted = ecliptic_to_equatorial((0.0, 1.0, 0.0))
     assert math.isclose(math.sqrt(sum(c * c for c in tilted)), 1.0, rel_tol=1e-15)
-    assert math.isclose(tilted[2] / tilted[1], math.tan(math.radians(84381.406 / 3600.0)),
+    assert math.isclose(tilted[2] / tilted[1], math.tan(math.radians(84381.448 / 3600.0)),
                         rel_tol=1e-12)
 
 

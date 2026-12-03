@@ -4,11 +4,11 @@ The fixture is produced through a deliberately DIFFERENT pipeline than
 ``orbitopt.environment.gravity``:
 
 * basis: ``scipy.special.sph_harm_y`` with ``diff_n=1`` -- orthonormal
-  complex surface harmonics (Condon-Shortley included); empirically
-  ``Y = Pbar e^{im lambda} / (2 sqrt(2 pi))`` (m > 0) or ``/ sqrt(4 pi)``
-  (m = 0) for the ICGEM fully-normalized geodesy Pbar (Condon-Shortley in
-  both bases; constants measured numerically), so each geodesy term is the
-  matching ``sqrt``-factor times ``Re[(Cbar - i Sbar) Y]``;
+  complex surface harmonics, which carry the Condon-Shortley phase; the
+  ICGEM fully-normalized geodesy Pbar does NOT, so
+  ``Y = (-1)^m Pbar e^{im lambda} / (2 sqrt(2 pi))`` (m > 0) or
+  ``/ sqrt(4 pi)`` (m = 0), and each geodesy term is the matching
+  ``(-1)^m sqrt``-factor times ``Re[(Cbar - i Sbar) Y]``;
 * gradient: spherical->Cartesian chain rule implemented independently here,
   cross-checked inside this script against a central finite difference of
   the same generated potential;
@@ -53,7 +53,8 @@ def _level_arrays(field, trunc):
                     continue
                 nn.append(n)
                 mm.append(m)
-                cs.append((2.0 * math.sqrt(2.0 * math.pi) if m else math.sqrt(4.0 * math.pi))
+                cs.append((-1.0) ** m
+                          * (2.0 * math.sqrt(2.0 * math.pi) if m else math.sqrt(4.0 * math.pi))
                           * complex(cn, -sn))
         _CACHE[key] = (np.array(nn), np.array(mm), np.array(cs))
     return _CACHE[key]
@@ -121,7 +122,7 @@ def main():
         "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "field": "EGM2008_70",
         "method": ("scipy sph_harm_y diff_n=1 complex-harmonic basis, converted to ICGEM "
-                   "fully-normalized geodesy form; independent spherical->Cartesian chain "
+                   "fully-normalized geodesy form (Condon-Shortley phase removed); independent spherical->Cartesian chain "
                    "rule; self-checked against central finite differences of the same "
                    "potential. Independent of orbitopt.environment.gravity (alf_table)."),
         "worst_internal_fd_mismatch_rel_to_accel_norm": worst,

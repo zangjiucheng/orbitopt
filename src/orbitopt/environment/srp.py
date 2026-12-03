@@ -32,7 +32,7 @@ The physics, in one place:
 
 Partials follow the E20-01 rule: analytical or absent, never faked. The
 cannonball exposes ``da/dr`` (zero in theta-sun mode; the exact point-radial
-Jacobian ``K (I - 3 s s^T)/rho^3``, ``K = P Cr (A/m) nu``, in provider mode)
+Jacobian ``K (I - 3 s s^T)/rho``, ``K = P(rho) Cr (A/m) nu``, in provider mode)
 and exactly-zero ``da/dv``, whenever the illumination seam is
 state-independent; a state-dependent shadow factor would need ``dnu/dr``
 the model does not own, so those instances declare ``supports_partials =
@@ -399,8 +399,9 @@ class SRPCannonballModel:
     def partials(self, sample) -> tuple:
         """Analytical ``(da/dr, da/dv)``: zero in theta-sun mode (a fixed
         sun vector makes the acceleration constant over state), the exact
-        point-radial kernel ``K (I - 3 s s^T)/rho^3`` in provider mode, and
-        exactly zero in velocity in both, with ``K = P Cr (A/m) nu``.
+        point-radial kernel ``K (I - 3 s s^T)/rho`` in provider mode, and
+        exactly zero in velocity in both, with ``K = P(rho) Cr (A/m) nu`` and
+        ``P(rho)`` the pressure at the spacecraft's Sun distance ``rho``.
         Raises when the illumination seam is state-dependent -- the missing
         ``dnu/dr`` belongs to the shadow model, and a partial without it is
         a lie."""
@@ -417,12 +418,13 @@ class SRPCannonballModel:
         nu = _illumination_factor(self.model_id, self.illumination, sample)
         pressure = self.flux_pa_at_1au / (distance_au * distance_au)
         k = pressure * cr * am * nu
-        rho_m = distance_au * AU_M
-        inv_rho3 = 1.0 / (rho_m * rho_m * rho_m)
-        # a = K (r - r_sun)/rho^3 = -K s with s = (r_sun - r)/rho; since
-        # (r - r_sun)(r - r_sun)^T = rho^2 s s^T, da/dr = K (I - 3 s s^T)/rho^3.
+        inv_rho = 1.0 / (distance_au * AU_M)
+        # a = K (r - r_sun)/rho^3 with K = k rho^2 (k already carries the
+        # 1/rho^2 of the pressure), and s = (r_sun - r)/rho; since
+        # (r - r_sun)(r - r_sun)^T = rho^2 s s^T, da/dr = K (I - 3 s s^T)/rho^3
+        # = k (I - 3 s s^T)/rho.
         j_r = tuple(tuple(
-            k * ((1.0 if i == j else 0.0) - 3.0 * direction[i] * direction[j]) * inv_rho3
+            k * ((1.0 if i == j else 0.0) - 3.0 * direction[i] * direction[j]) * inv_rho
             for j in range(3)) for i in range(3))
         return j_r, j_v
 
