@@ -1,4 +1,5 @@
-"""E17-07: linear and nonlinear stability analysis of CR3BP periodic orbits.
+"""E17-07: linear (Floquet / monodromy and FTLE) stability analysis of CR3BP
+periodic orbits; the file name predates that wording.
 
 The acceptance evidence this file is written against:
 

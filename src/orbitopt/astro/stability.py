@@ -1,5 +1,12 @@
-"""Nonlinear stability analysis of CR3BP periodic orbits and their
-invariant manifolds (E17-07).
+"""Linear (Floquet / monodromy) stability analysis of CR3BP periodic orbits
+and their invariant manifolds (E17-07).
+
+Every stability number here comes from the state-transition matrix, i.e.
+the flow linearised along an orbit: Floquet multipliers, Broucke indices
+and finite-time Lyapunov exponents. Nothing in this module establishes
+nonlinear (Lyapunov or KAM) stability; only the manifold legs are
+nonlinear trajectories, integrated through the full equations from
+linear eigenvector seeds.
 
 The contract (``orbitopt.astro.multibody``) already carries the
 :class:`~orbitopt.astro.multibody.StabilityCertificate` artifact and
@@ -24,8 +31,8 @@ analyses the epic's stability story needs:
   module analyses families; it does not continue them (that is E17-06).
 * :func:`invariant_manifolds` -- hyperbolic stable/unstable manifold
   legs with the parent Jacobi constant tracked as acceptance evidence,
-  and :func:`cauchy_green` / :func:`ftle`, the nonlinear finite-time
-  sensitivity indicators (over one period the FTLE of the period map
+  and :func:`cauchy_green` / :func:`ftle`, finite-time Lyapunov
+  exponents of the linearised flow (the STM) along an arc (over one period the FTLE of the period map
   reproduces ``ln|lambda_max| / T`` -- checked, not assumed).
 
 Pure Python like the rest of ``astro``: only ``math``/``cmath`` and the
