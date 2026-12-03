@@ -16,6 +16,13 @@ Jacobi diagnostics. Its public names are re-exported too.
 Jacobi constants of the five libration points, energy-regime connectivity
 classification, zero-velocity curves and surfaces extracted to ``1e-12``
 boundary residual, and trajectory drift/forbidden-intrusion diagnostics.
+
+:mod:`orbitopt.astro.stability` is the E17-07 stability layer on top of the
+CR3BP model: Floquet/monodromy analysis of periodic orbits (Broucke indices,
+symplectic and reciprocal-pairing evidence, stability certificates), bifurcation
+detection and refinement along continued families, hyperbolic invariant
+manifolds, and FTLE / Cauchy-Green sensitivity indicators. Its public names are
+re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -110,6 +117,30 @@ from orbitopt.astro.multibody import (
     system_from_preset,
     trajectory_from_document,
 )
+from orbitopt.astro.stability import (
+    BIFURCATION_TYPES,
+    INDEX_KINDS,
+    BifurcationEvent,
+    FloquetAnalysis,
+    InvariantManifold,
+    StabilityError,
+    bifurcation_scan,
+    broucke_indices,
+    cauchy_green,
+    char_poly_coeffs,
+    classify_bifurcation,
+    eigenvector,
+    floquet_multipliers,
+    ftle,
+    invariant_manifolds,
+    monodromy_analysis,
+    monodromy_matrix,
+    neimark_sacker_scan,
+    planar_index,
+    propagate_back,
+    refine_bifurcation,
+    vertical_index,
+)
 
 __all__ = [
     "ARTIFACT_KINDS", "CONTRACT_SCHEMA_FILE", "CONTRACT_SCHEMA_VERSION",
@@ -141,4 +172,10 @@ __all__ = [
     "forbidden_intrusion", "jacobi_drift_report", "libration_point_coordinates",
     "pseudo_potential_residual", "sign_grid_plane", "zero_velocity_curves",
     "zero_velocity_surface",
+    "BIFURCATION_TYPES", "INDEX_KINDS", "BifurcationEvent", "FloquetAnalysis",
+    "InvariantManifold", "StabilityError", "bifurcation_scan", "broucke_indices",
+    "cauchy_green", "char_poly_coeffs", "classify_bifurcation", "eigenvector",
+    "floquet_multipliers", "ftle", "invariant_manifolds", "monodromy_analysis",
+    "monodromy_matrix", "neimark_sacker_scan", "planar_index", "propagate_back",
+    "refine_bifurcation", "vertical_index",
 ]
