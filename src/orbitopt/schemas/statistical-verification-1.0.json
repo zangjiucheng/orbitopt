@@ -29,7 +29,9 @@
         "cvar_alpha": { "type": ["number", "null"], "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
         "value_range": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
         "adversarial_samples": { "type": "integer", "minimum": 1 },
-        "traces_max": { "type": "integer", "minimum": 1 }
+        "traces_max": { "type": "integer", "minimum": 1 },
+        "scramble": { "type": "boolean", "description": "Sobol variant (E16C-05): true is Owen scrambling (randomized QMC), false the deterministic sequence; inert for the other methods." },
+        "rqmc_replicates": { "type": "integer", "minimum": 0, "description": "Independently scrambled replicates drawn for randomized-QMC replicate error estimation (E16C-05); 0 draws a single batch, at least 2 requires a scrambled-Sobol provenance." }
       }
     },
     "sampling": {
@@ -39,6 +41,9 @@
         "n_samples": { "type": "integer", "minimum": 0 },
         "method": { "type": "string" },
         "seed": { "type": "integer" },
+        "provenance": { "enum": ["IID", "QMC_SOBOL", "RANDOMIZED_QMC", "LHS"], "description": "What the drawn batch is (E16C-05), derived from the method and scramble — the assumption gate for every interval." },
+        "rqmc_replicates": { "type": "integer", "minimum": 0 },
+        "replicate_seeds": { "type": ["array", "null"], "items": { "type": "integer" }, "description": "One seed per drawn batch: distinct scramble seeds under randomized QMC, null when a single batch was drawn." },
         "cube_digest": { "type": ["string", "null"], "description": "sha256 of the unit cube actually drawn, big-endian float64 bytes; null exactly when no cube was drawn." },
         "cube_status": { "enum": ["ok", "not_run"] },
         "simulator_evaluations": { "type": "integer", "minimum": 0 },
@@ -61,7 +66,9 @@
         "expected_objective": { "type": ["number", "null"] },
         "in_sample_objective": { "type": ["number", "null"] },
         "cvar": { "type": ["number", "null"] },
+        "value_at_risk": { "type": ["number", "null"] },
         "worst_case": { "type": "object" },
+        "dro": { "type": "object" },
         "violation_probability": { "type": "object" },
         "analytical": { "type": "object" }
       }

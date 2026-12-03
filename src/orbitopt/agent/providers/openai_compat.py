@@ -25,9 +25,13 @@ from orbitopt.agent.providers.base import (
     ChatProvider,
     ChatRequest,
     Message,
+    MalformedResponseError,
     ProviderAccountError,
     ProviderError,
+    ProviderFailureKind,
+    ProviderRateLimitError,
     ProviderResponse,
+    ProviderTimeoutError,
     ProviderUnavailableError,
     ToolCall,
     ToolCallError,
@@ -86,6 +90,11 @@ def _redact(text: str, secret: str | None) -> str:
     return text.replace(secret, "[REDACTED]") if secret else text
 
 
+def _is_timeout(exc: BaseException) -> bool:
+    """Whether a transport failure is a timeout, including one urllib wrapped in a ``URLError``."""
+    return isinstance(exc, TimeoutError) or isinstance(getattr(exc, "reason", None), TimeoutError)
+
+
 class OpenAICompatProvider(ChatProvider):
     """``POST {base_url}/chat/completions`` with stdlib ``urllib``.
 
@@ -132,7 +141,7 @@ class OpenAICompatProvider(ChatProvider):
             return None
         key = os.environ.get(self.api_key_env)
         if not key:
-            raise ProviderError(f"{self.name}: environment variable {self.api_key_env} is not set")
+            raise ProviderAccountError(f"{self.name}: environment variable {self.api_key_env} is not set")
         return key
 
     def request_body(self, request: ChatRequest) -> dict:
@@ -181,7 +190,7 @@ class OpenAICompatProvider(ChatProvider):
         data = json.dumps(self.request_body(request)).encode("utf-8")
         names = _tool_names(request)
         attempts = self.max_retries + 1
-        last_error, retry_after = "", None
+        last_error, last_kind, retry_after = "", ProviderFailureKind.NETWORK, None
         for attempt in range(attempts):
             if attempt:
                 time.sleep(self._wait_s(attempt, retry_after))
@@ -195,18 +204,24 @@ class OpenAICompatProvider(ChatProvider):
                 detail = _redact(exc.read(500).decode("utf-8", "replace"), key)
                 if exc.code == 429 or exc.code >= 500:
                     last_error, retry_after = f"HTTP {exc.code}: {detail}", exc.headers.get("Retry-After")
+                    last_kind = (ProviderFailureKind.RATE_LIMIT if exc.code == 429
+                                 else ProviderFailureKind.NETWORK)
                     continue
                 error = ProviderAccountError if exc.code in ACCOUNT_ERRORS else ProviderError
                 raise error(f"{self.name}: HTTP {exc.code} from {url}: {detail}") from None
             except _RETRYABLE_TRANSPORT as exc:
                 last_error = _redact(f"{type(exc).__name__}: {exc}", key)
+                last_kind = (ProviderFailureKind.TIMEOUT if _is_timeout(exc) else ProviderFailureKind.NETWORK)
                 continue
             response = self._parse(payload, time.monotonic() - started, key, names)
             if response.finish_reason in RETRY_FINISH_REASONS:
                 last_error = f"finish_reason {response.finish_reason}"
+                last_kind = ProviderFailureKind.NETWORK
                 continue
             return replace(response, attempts=attempt + 1)
-        raise ProviderUnavailableError(
+        failure = {ProviderFailureKind.RATE_LIMIT: ProviderRateLimitError,
+                   ProviderFailureKind.TIMEOUT: ProviderTimeoutError}.get(last_kind, ProviderUnavailableError)
+        raise failure(
             f"{self.name}: POST {url} failed after {attempts} attempts; last error: {last_error}")
 
     def _parse(self, payload: bytes, latency_s: float, key: str | None, names: dict[str, str]) -> ProviderResponse:
@@ -217,8 +232,8 @@ class OpenAICompatProvider(ChatProvider):
             usage = parse_usage(data["usage"])
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             preview = _redact(payload[:300].decode("utf-8", "replace"), key)
-            raise ProviderError(f"{self.name}: malformed response ({type(exc).__name__}: {exc}); "
-                                f"body starts {preview!r}") from None
+            raise MalformedResponseError(f"{self.name}: malformed response ({type(exc).__name__}: {exc}); "
+                                         f"body starts {preview!r}") from None
         calls = tuple(self._tool_call(index, raw, message.get("content"), names, usage)
                       for index, raw in enumerate(message.get("tool_calls") or ()))
         return ProviderResponse(
