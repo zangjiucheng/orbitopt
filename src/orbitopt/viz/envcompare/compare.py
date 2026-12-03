@@ -16,15 +16,20 @@ floor), and records at every sample:
   (the reference) -- Δr and Δv projected onto the reference's radial,
   in-track and cross-track axes at the same sample time.
 
-A space-weather *scenario* is pure configuration: named quiet / moderate /
-storm scalings of any registered model's density-like parameters
-(``rho*`` and ``scale_height*``), applied as entry parameter overrides
-inside the stack document -- so the scenario travels with the record and
-replays like any other parameter, wherever E20-04/E20-07's richer
-atmosphere and space-weather models register later.
+A space-weather *scenario* (quiet / moderate / storm) reaches the models
+two ways, never both for one model. A model that declares the
+``space_weather`` input reads the scenario's :class:`SpaceWeatherIndices`
+(the shared presets of :mod:`orbitopt.environment.spaceweather`), which
+every sample of the stack carries and
+the record seals per stack. A model that does not, but carries
+density-like parameters (``rho*`` and ``scale_height*``, the exponential
+atmosphere), gets them scaled as entry parameter overrides inside the
+stack document. Both travel with the record and replay like any other
+input.
 
 The experiment seals to ``<root>/<folder>/comparison.json`` (validated
-against ``env-comparison-1.0.json``) plus ``series.json``
+against ``env-comparison-1.1.json``; ``1.0`` records, sealed before the
+weather record existed, still load and replay) plus ``series.json``
 (``env-comparison-series-1.0.json``). Determinism is the point of sealing:
 :func:`replay_experiment` rebuilds every stack from the record, re-propagates
 and re-derives the series, and the stored answers must agree within a tight
@@ -43,11 +48,16 @@ from typing import Any, Iterable, Mapping
 
 import jsonschema
 
-from orbitopt.environment import EnvironmentSample, ForceModelStack, SpacecraftProperties, SpaceEnvironmentError, default_registry
+from orbitopt.environment import (EnvironmentSample, ForceModelStack, SpacecraftProperties,
+                                  SpaceEnvironmentError, SpaceWeatherIndices, default_registry)
 from orbitopt.environment.constants import EARTH_EQUATORIAL_RADIUS_M, MU_EARTH_M3_S2
+from orbitopt.environment.spaceweather import WEATHER_QUIET, WEATHER_REFERENCE, WEATHER_STORM
 
-COMPARISON_SCHEMA_FILE = "env-comparison-1.0.json"
-COMPARISON_SCHEMA_VERSION = "env-comparison-1.0"
+COMPARISON_SCHEMA_FILE = "env-comparison-1.1.json"
+COMPARISON_SCHEMA_VERSION = "env-comparison-1.1"
+#: Every record version this module reads, by its ``schema_version``.
+_COMPARISON_SCHEMAS = {"env-comparison-1.0": "env-comparison-1.0.json",
+                       COMPARISON_SCHEMA_VERSION: COMPARISON_SCHEMA_FILE}
 SERIES_SCHEMA_FILE = "env-comparison-series-1.0.json"
 SERIES_SCHEMA_VERSION = "env-comparison-series-1.0"
 RECORD_FILE = "comparison.json"
@@ -58,18 +68,22 @@ SERIES_FILE = "series.json"
 #: real drift shows up as reordering or a changed model, not rounding.
 REPLAY_TOLERANCE = 1e-9
 
-#: Space-weather scenarios as density-parameter scalings: the exponential
-#: model's accuracy note says unmodelled solar/geomagnetic activity
-#: dominates its error (factor ~2-5), and that factor is exactly what a
-#: scenario is standing in for until the E20-07 space-weather models land.
+#: Space-weather scenarios. ``weather`` is the indices record every sample
+#: carries, read by the models that declare the ``space_weather`` input.
+#: The density scalings stand in for activity in models that read no
+#: indices: the exponential model's accuracy note says unmodelled
+#: solar/geomagnetic activity dominates its error (factor ~2-5).
 SCENARIOS: dict[str, dict[str, Any]] = {
-    "quiet": {"density_scale": 0.5, "height_scale": 0.90,
+    "quiet": {"weather": WEATHER_QUIET, "density_scale": 0.5, "height_scale": 0.90,
               "note": "low solar activity: quiet-time density, contracted profile"},
-    "moderate": {"density_scale": 1.0, "height_scale": 1.0,
+    "moderate": {"weather": WEATHER_REFERENCE, "density_scale": 1.0, "height_scale": 1.0,
                  "note": "mean activity: the registered model defaults, unscaled"},
-    "storm": {"density_scale": 4.0, "height_scale": 1.15,
+    "storm": {"weather": WEATHER_STORM, "density_scale": 4.0, "height_scale": 1.15,
               "note": "geomagnetic storm: ~4x density, inflated profile"},
 }
+
+#: The sample inputs a comparison run supplies to every stack.
+RUN_PROVIDES = ("spacecraft", "space_weather")
 
 _DEFAULT_SUN_DIRECTION = (1.0, 0.0, 0.0)
 
@@ -79,10 +93,15 @@ def scenario_parameters(registry, model_id: str, scenario: str) -> dict:
     """The parameter overrides the scenario applies to one registered model:
     density-like keys (``rho*``) scaled by its density factor, scale-height
     keys by its height factor. A model with neither keeps its defaults --
-    the scenario is a statement about the atmosphere, not about gravity."""
+    the scenario is a statement about the atmosphere, not about gravity.
+    A model that reads the space-weather indices gets the scenario through
+    them alone, so its parameters are never scaled on top."""
     info = SCENARIOS[scenario]
+    model = registry.get(model_id)
+    if "space_weather" in model.metadata.required_inputs:
+        return {}
     overrides: dict[str, float] = {}
-    for key, value in registry.get(model_id).parameters().items():
+    for key, value in model.parameters().items():
         if not isinstance(value, (int, float)) or isinstance(value, bool):
             continue
         if "rho" in key:
@@ -150,19 +169,20 @@ def _unit(v):
     return tuple(c / n for c in v)
 
 
-def _sample(frame: str, y, t_mjd2000: float, craft: SpacecraftProperties) -> EnvironmentSample:
+def _sample(frame: str, y, t_mjd2000: float, craft: SpacecraftProperties,
+            weather: SpaceWeatherIndices | None) -> EnvironmentSample:
     return EnvironmentSample(frame=frame, r_m=(y[0], y[1], y[2]), v_m_s=(y[3], y[4], y[5]),
-                             t_mjd2000=t_mjd2000, spacecraft=craft)
+                             t_mjd2000=t_mjd2000, spacecraft=craft, space_weather=weather)
 
 
-def _acceleration(stack: ForceModelStack, craft, y, t_s: float, t0_mjd2000: float):
-    sample = _sample(stack.frame, y, t0_mjd2000 + t_s / 86400.0, craft)
+def _acceleration(stack: ForceModelStack, craft, weather, y, t_s: float, t0_mjd2000: float):
+    sample = _sample(stack.frame, y, t0_mjd2000 + t_s / 86400.0, craft, weather)
     return stack.acceleration(sample)
 
 
-def _rk4_step(stack: ForceModelStack, craft, y, t_s: float, t0_mjd2000: float, h: float):
+def _rk4_step(stack: ForceModelStack, craft, weather, y, t_s: float, t0_mjd2000: float, h: float):
     def f(offset, state):
-        a = _acceleration(stack, craft, state, t_s + offset, t0_mjd2000)
+        a = _acceleration(stack, craft, weather, state, t_s + offset, t0_mjd2000)
         return (state[3], state[4], state[5], a[0], a[1], a[2])
 
     k1 = f(0.0, y)
@@ -209,13 +229,13 @@ def _ric_project(delta, frame) -> tuple[float, float, float]:
     return tuple(sum(delta[i] * frame[axis][i] for i in range(3)) for axis in range(3))
 
 
-def _compute_series(registry, stacks: list[tuple[str, ForceModelStack]], state: Mapping,
-                    duration_s: float, step_s: float, samples: int,
+def _compute_series(registry, stacks: list[tuple[str, ForceModelStack, SpaceWeatherIndices | None]],
+                    state: Mapping, duration_s: float, step_s: float, samples: int,
                     craft: SpacecraftProperties) -> dict:
-    """Propagate every stack from the same initial state, and assemble the
-    series artifact: per-stack traces and the RIC divergence of each stack
-    against the first. Same knobs, same order, same floats -- this function
-    is what replay calls again."""
+    """Propagate every stack, each under its own space weather, from the
+    same initial state, and assemble the series artifact: per-stack traces
+    and the RIC divergence of each stack against the first. Same knobs,
+    same order, same floats -- this function is what replay calls again."""
     steps = max(int(round(duration_s / step_s)), samples)
     h = duration_s / steps
     t0_mjd2000 = float(state["t_mjd2000"])
@@ -226,8 +246,8 @@ def _compute_series(registry, stacks: list[tuple[str, ForceModelStack]], state: 
     ys = [list(y0) for _ in stacks]
     step = 0
     while step < steps:
-        ys = [list(_rk4_step(stack, craft, y, step * h, t0_mjd2000, h))
-              for (_, stack), y in zip(stacks, ys)]
+        ys = [list(_rk4_step(stack, craft, weather, y, step * h, t0_mjd2000, h))
+              for (_, stack, weather), y in zip(stacks, ys)]
         step += 1
         if step in wanted:
             times.append(wanted[step] * duration_s / samples)
@@ -236,7 +256,7 @@ def _compute_series(registry, stacks: list[tuple[str, ForceModelStack]], state: 
 
     sun = _sun_direction(stacks)
     out_stacks = []
-    for s, (label, stack) in enumerate(stacks):
+    for s, (label, stack, weather) in enumerate(stacks):
         config = stack.to_dict()
         probes = {entry["model"]: _single_model(registry, entry) for entry in config["entries"]
                   if entry["enabled"]}
@@ -252,10 +272,11 @@ def _compute_series(registry, stacks: list[tuple[str, ForceModelStack]], state: 
             r = y[:3]
             altitude_m = _norm(r) - EARTH_EQUATORIAL_RADIUS_M
             altitudes.append(altitude_m / 1e3)
-            totals.append(_norm(_acceleration(stack, craft, y, times[k], t0_mjd2000)))
+            totals.append(_norm(_acceleration(stack, craft, weather, y, times[k], t0_mjd2000)))
             for model_id, probe in probes.items():
                 try:
-                    model_traces[model_id].append(_norm(_acceleration(probe, craft, y, times[k], t0_mjd2000)))
+                    model_traces[model_id].append(
+                        _norm(_acceleration(probe, craft, weather, y, times[k], t0_mjd2000)))
                 except SpaceEnvironmentError:
                     model_traces[model_id].append(None)   # the model declined this sample (validity)
             density.append(None)
@@ -292,7 +313,7 @@ def _compute_series(registry, stacks: list[tuple[str, ForceModelStack]], state: 
 
 
 def _sun_direction(stacks) -> tuple:
-    for _, stack in stacks:
+    for _, stack, _ in stacks:
         for entry in stack.to_dict()["entries"]:
             if "srp" in entry["model"] and "sun_direction" in entry["parameters"]:
                 return _unit(tuple(float(c) for c in entry["parameters"]["sun_direction"]))
@@ -363,7 +384,7 @@ def run_experiment(root: Path | str, name: str, *, orbit: Mapping, spacecraft: M
     if len(stacks) < 2:
         raise ValueError("a comparison needs at least two stacks")
     registry = default_registry()
-    built: list[tuple[str, ForceModelStack]] = []
+    built: list[tuple[str, ForceModelStack, SpaceWeatherIndices]] = []
     record_stacks = []
     labels = []
     for spec in stacks:
@@ -371,9 +392,10 @@ def run_experiment(root: Path | str, name: str, *, orbit: Mapping, spacecraft: M
         scenario = str(spec.get("scenario", "moderate"))
         doc = stack_document(registry, spec.get("enabled", ()), scenario)
         stack = ForceModelStack.from_dict(registry, doc)
-        built.append((label, stack))
+        weather = SCENARIOS[scenario]["weather"]
+        built.append((label, stack, weather))
         labels.append(label)
-        record_stacks.append({"label": label, "scenario": scenario,
+        record_stacks.append({"label": label, "scenario": scenario, "space_weather": weather.to_dict(),
                               "digest": stack.canonical_digest(), "config": stack.to_dict()})
     state, period = orbit_state(orbit)
     duration = float(revolutions) * period
@@ -419,7 +441,8 @@ def load_experiment(directory: Path | str) -> dict:
     this folder still means what it said when it sealed."""
     directory = Path(directory)
     record = _strict_load(directory / RECORD_FILE)
-    jsonschema.validate(instance=record, schema=_schema(COMPARISON_SCHEMA_FILE))
+    schema_file = _COMPARISON_SCHEMAS.get(record.get("schema_version"), COMPARISON_SCHEMA_FILE)
+    jsonschema.validate(instance=record, schema=_schema(schema_file))
     series = _strict_load(directory / SERIES_FILE)
     jsonschema.validate(instance=series, schema=_schema(SERIES_SCHEMA_FILE))
     registry = default_registry()
@@ -437,11 +460,14 @@ def load_experiment(directory: Path | str) -> dict:
 def record_context(record: Mapping):
     """The :class:`~orbitopt.environment.selection.SelectionContext` a
     sealed record was run under: GCRS, the recorded orbit altitude and the
-    recorded epoch, providing the spacecraft the record carries. Replaying
-    a sealed plan means disclosing it against this context (E20-13)."""
+    recorded epoch, providing the spacecraft the record carries and, when
+    every stack sealed one, the space weather. Replaying a sealed plan
+    means disclosing it against this context (E20-13)."""
     from orbitopt.environment.selection import SelectionContext
 
     provides = ["spacecraft"]
+    if all("space_weather" in stack for stack in record["stacks"]):
+        provides.append("space_weather")
     return SelectionContext(frame=record["initial_state"]["frame"],
                             altitude_km=float(record["orbit"]["altitude_km"]),
                             epoch_mjd2000=float(record["initial_state"]["t_mjd2000"]),
@@ -493,7 +519,10 @@ def replay_experiment(directory: Path | str) -> dict:
         digest = stack.canonical_digest()
         digest_report.append({"label": entry["label"], "stored": entry["digest"],
                               "rebuilt": digest, "match": digest == entry["digest"]})
-        built.append((entry["label"], stack))
+        # a 1.0 record sealed no weather: its stacks ran without, and replay does too
+        weather = (SpaceWeatherIndices.from_dict(entry["space_weather"])
+                   if "space_weather" in entry else None)
+        built.append((entry["label"], stack, weather))
     prop = record["propagation"]
     fresh = _compute_series(registry, built, record["initial_state"], prop["duration_s"],
                             prop["step_s"], prop["samples"], craft)

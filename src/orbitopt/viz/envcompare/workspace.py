@@ -461,7 +461,9 @@ class EnvironmentWorkspace(QWidget):
 
         for key in self._scenarios:
             combo.addItem(key.title(), key)
-            combo.setItemData(combo.count() - 1, SCENARIOS[key]["note"], Qt.ToolTipRole)
+            tip = (f"{SCENARIOS[key]['note']}\nweather-driven models read "
+                   f"{_weather_text(SCENARIOS[key]['weather'].to_dict())}")
+            combo.setItemData(combo.count() - 1, tip, Qt.ToolTipRole)
         combo.setCurrentIndex(max(combo.findData("moderate"), 0))  # the sensible default if it exists
         layout.addWidget(caption)
         layout.addWidget(combo, 1)
@@ -487,9 +489,11 @@ class EnvironmentWorkspace(QWidget):
         live in the row tooltip."""
         from orbitopt.environment.selection import (SelectionContext, limits_summary,
                                                     selection_report)
+        from orbitopt.viz.envcompare.compare import RUN_PROVIDES
 
         report = selection_report(self._registry,
-                                  SelectionContext(altitude_km=float(self.altitude.value())))
+                                  SelectionContext(altitude_km=float(self.altitude.value()),
+                                                   provides=RUN_PROVIDES))
         rows = report["models"]
         self.selection_table.setRowCount(len(rows))
         for row, entry in enumerate(rows):
@@ -590,7 +594,8 @@ class EnvironmentWorkspace(QWidget):
         self.tabs.addTab(environment_page, "Environment")
         verification_page = QWidget()
         verification_layout = QVBoxLayout(verification_page)
-        self.table_verification = data_table(["stack", "scenario", "canonical digest", "registry"])
+        self.table_verification = data_table(["stack", "scenario", "space weather", "canonical digest",
+                                              "registry"])
         self.replay_label = QLabel("")
         self.replay_label.setWordWrap(True)
         self.replay_label.setStyleSheet(f"color: {INK_SECONDARY}")
@@ -853,7 +858,8 @@ class EnvironmentWorkspace(QWidget):
                     for row in analysis.eclipse_rows(view)])
 
         fill_table(self.table_verification,
-                   [[row["label"], row["scenario"].title(), row["digest"][:16] + "…", row["match"].upper()]
+                   [[row["label"], row["scenario"].title(), _weather_text(row["space_weather"]),
+                     row["digest"][:16] + "…", row["match"].upper()]
                     for row in analysis.verification_rows(view)])
         record = view["record"]
         note = (f"{record['name']} — sealed {record['created']}; "
@@ -872,3 +878,14 @@ class EnvironmentWorkspace(QWidget):
 
 def _fmt(value: Any) -> str:
     return "" if value is None else f"{value:.6g}"
+
+
+def _weather_text(weather: dict[str, Any] | None) -> str:
+    """The indices a stack ran under, as the verification table and the
+    scenario tooltip show them; a 1.0 record sealed none."""
+    if weather is None:
+        return "not recorded"
+    parts = [f"{name} {weather[key]:g}" for name, key in
+             (("F10.7", "f107_sfui"), ("F10.7a", "f107a_sfui"), ("Ap", "ap_index"), ("Kp", "kp_index"))
+             if weather.get(key) is not None]
+    return " · ".join(parts)

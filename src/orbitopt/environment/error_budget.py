@@ -47,7 +47,8 @@ from orbitopt.environment.gravity.coefficients import load_catalog_field
 from orbitopt.environment.gravity.model import SphericalHarmonicGravityModel
 from orbitopt.environment.registry import ForceModelRegistry
 from orbitopt.environment.shadow import EclipseIllumination, ShadowBody
-from orbitopt.environment.spaceweather import SpaceWeatherIndices
+from orbitopt.environment.spaceweather import (WEATHER_QUIET, WEATHER_REFERENCE, WEATHER_STORM,
+                                               SpaceWeatherIndices)
 from orbitopt.environment.srp import SRPCannonballModel
 from orbitopt.environment.third_body import third_body_models
 
@@ -63,9 +64,6 @@ TOLERANCE_TIERS_M = (100000.0, 10000.0, 1000.0, 100.0, 10.0, 1.0)
 CANONICAL_SPACECRAFT = SpacecraftProperties(mass_kg=1000.0, reference_area_m2=10.0,
                                             drag_cd=2.2, radiation_cr=1.3)
 
-WEATHER_QUIET = SpaceWeatherIndices(f107_sfui=75.0, f107a_sfui=75.0, ap_index=4.0, kp_index=1.0)
-WEATHER_REFERENCE = SpaceWeatherIndices(f107_sfui=150.0, f107a_sfui=150.0, ap_index=18.0, kp_index=3.0)
-WEATHER_STORM = SpaceWeatherIndices(f107_sfui=210.0, f107a_sfui=200.0, ap_index=60.0, kp_index=7.0)
 WEATHER_PRESETS = {"quiet": WEATHER_QUIET, "reference": WEATHER_REFERENCE, "storm": WEATHER_STORM}
 
 _DRAG_MODELS = ("earth-drag-empirical-thermosphere", "earth-drag-exponential",
