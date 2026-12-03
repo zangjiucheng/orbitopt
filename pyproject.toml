@@ -104,6 +104,8 @@ orbitopt = ["schemas/*.json", "data/*.yaml", "data/scenes/*.json.gz", "data/scen
             "data/flightlab/parity/*.yaml",
             "data/flightlab/sixdof/*.yaml",
             "data/flightlab/schemas/*.json",
+            "data/gravity/*.gfc", "data/gravity/*.gfc.json",
+            "data/space_weather/*/daily-indices.csv", "data/space_weather/*/manifest.json",
             "data/flightlab/jsbsim/aircraft/*/*.xml", "data/flightlab/jsbsim/engine/*.xml",
             "viz/assets/textures/*.jpg", "viz/assets/textures/*.png"]
 

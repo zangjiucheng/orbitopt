@@ -1,0 +1,19 @@
+{
+  "file": {
+    "name": "daily-indices.csv",
+    "rows": 1096,
+    "sha256": "7c41374a6618cc2da52fb06f48c2ec06719912a50c373a5c76749555dace3670",
+    "t_end_mjd2000": 9131.5,
+    "t_start_mjd2000": -4047.5
+  },
+  "row_epoch": "ut-day-centre-1200",
+  "schema": "space-weather-cache-1.0",
+  "source": {
+    "license": "CC BY 4.0 (sunspot numbers CC BY-NC 4.0)",
+    "name": "GFZ daily Kp/Ap/SN/F10.7 table Kp_ap_Ap_SN_F107_since_1932.txt; cite Matzka et al. 2021, Space Weather 19, e2020SW002641, doi:10.1029/2020SW002641",
+    "retrieved_utc": "2026-12-03T10:32:32Z",
+    "sha256": "74dae8c8937ddc507cc02b854edb305d23baa608c642cb6856dc58842589b5c3",
+    "url": "https://kp.gfz-potsdam.de/app/files/Kp_ap_Ap_SN_F107_since_1932.txt"
+  },
+  "table_version": "gfz-f107-ap-kp-daily-1.0"
+}

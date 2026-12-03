@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zangjiucheng/orbitopt/raw/main/src/orbitopt/schemas/error-budget-1.0.json",
+  "title": "orbitopt physical model error budget report (E20-08)",
+  "description": "Per-model acceleration budgets and same-start orbit-propagation error budgets of single-cause force-model variants against a high-fidelity reference stack, per canonical orbital regime, with tolerance-tier selection guidance. Written and validated by orbitopt.environment.error_budget.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "generated", "protocol", "spacecraft", "space_weather", "regimes", "provenance"],
+  "properties": {
+    "schema_version": {"const": "error-budget-1.0"},
+    "kind": {"const": "physical-model-error-budget"},
+    "generated": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["generated_by"],
+      "properties": {"generated_by": {"type": "string", "minLength": 1}}
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["integrator", "frame", "ric_frame", "same_start_state", "strict_json", "numerical_floor", "model_divergence"],
+      "properties": {
+        "integrator": {"type": "string", "minLength": 1},
+        "frame": {"const": "GCRS"},
+        "ric_frame": {"type": "string", "minLength": 1},
+        "same_start_state": {"const": true},
+        "strict_json": {"const": true},
+        "numerical_floor": {"type": "string", "minLength": 1},
+        "model_divergence": {"type": "string", "minLength": 1}
+      }
+    },
+    "spacecraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mass_kg", "reference_area_m2", "drag_cd", "radiation_cr"],
+      "properties": {
+        "mass_kg": {"type": "number", "exclusiveMinimum": 0},
+        "reference_area_m2": {"type": "number", "exclusiveMinimum": 0},
+        "drag_cd": {"type": "number", "exclusiveMinimum": 0},
+        "radiation_cr": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "space_weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quiet", "reference", "storm"],
+      "properties": {
+        "quiet": {"$ref": "#/$defs/weather"},
+        "reference": {"$ref": "#/$defs/weather"},
+        "storm": {"$ref": "#/$defs/weather"}
+      }
+    },
+    "regimes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/regime"}
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["models", "gravity_catalog", "orbits", "spacecraft", "weather_presets"],
+      "properties": {
+        "models": {
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1},
+          "additionalProperties": {"type": "object"}
+        },
+        "gravity_catalog": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field_id"],
+          "properties": {"field_id": {"type": "string", "minLength": 1}}
+        },
+        "orbits": {"type": "string", "minLength": 1},
+        "spacecraft": {"type": "string", "minLength": 1},
+        "weather_presets": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    }
+  },
+  "$defs": {
+    "weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["f107_sfui", "f107a_sfui", "ap_index", "kp_index"],
+      "properties": {
+        "f107_sfui": {"type": "number", "minimum": 30, "maximum": 400},
+        "f107a_sfui": {"type": "number", "minimum": 30, "maximum": 400},
+        "ap_index": {"type": "number", "minimum": 0, "maximum": 500},
+        "kp_index": {"type": "number", "minimum": 0, "maximum": 10}
+      }
+    },
+    "ric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["radial", "intrack", "cross"],
+      "properties": {
+        "radial": {"type": "number"},
+        "intrack": {"type": "number"},
+        "cross": {"type": "number"}
+      }
+    },
+    "day": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "dr_m", "dr_norm_m", "dv_m_s", "dv_norm_m_s"],
+      "properties": {
+        "day": {"type": "integer", "minimum": 1},
+        "dr_m": {"$ref": "#/$defs/ric"},
+        "dr_norm_m": {"type": "number", "minimum": 0},
+        "dv_m_s": {"$ref": "#/$defs/ric"},
+        "dv_norm_m_s": {"type": "number", "minimum": 0}
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variant_id", "axis", "change", "disable", "replace", "weather", "step_scale"],
+      "properties": {
+        "variant_id": {"type": "string", "minLength": 1},
+        "axis": {"enum": ["gravity_truncation", "drag_model", "radiation_pressure", "third_body", "space_weather", "numerics"]},
+        "change": {"type": "string", "minLength": 1},
+        "disable": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "replace": {"type": "array", "items": {"type": "array", "prefixItems": [{"type": "string", "minLength": 1}, {"type": "string", "minLength": 1}], "items": false, "minItems": 2, "maxItems": 2}},
+        "weather": {"enum": [null, "quiet", "storm"]},
+        "step_scale": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variant_id", "axis", "change", "status", "reason", "spec", "models", "stack_digest", "error_by_day", "terminated_before_day", "final_dr_m", "final_dv_m_s"],
+      "properties": {
+        "variant_id": {"type": "string", "minLength": 1},
+        "axis": {"enum": ["gravity_truncation", "drag_model", "radiation_pressure", "third_body", "space_weather", "numerics"]},
+        "change": {"type": "string", "minLength": 1},
+        "status": {"enum": ["run", "terminated", "not_applicable"]},
+        "reason": {"type": ["string", "null"]},
+        "spec": {"$ref": "#/$defs/spec"},
+        "models": {"type": ["array", "null"], "items": {"type": "string", "minLength": 1}},
+        "stack_digest": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "error_by_day": {"type": "array", "items": {"$ref": "#/$defs/day"}},
+        "terminated_before_day": {"type": ["integer", "null"], "minimum": 1},
+        "final_dr_m": {"type": ["number", "null"], "minimum": 0},
+        "final_dv_m_s": {"type": ["number", "null"], "minimum": 0}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "not_applicable"}}},
+         "then": {"properties": {"reason": {"type": "string"}, "stack_digest": {"type": "null"}, "error_by_day": {"maxItems": 0}}}},
+        {"if": {"properties": {"status": {"enum": ["run", "terminated"]}}},
+         "then": {"properties": {"models": {"type": "array", "minItems": 1}, "stack_digest": {"type": "string"}}}}
+      ]
+    },
+    "acceleration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "samples", "max_m_s2", "mean_m_s2", "rms_m_s2", "ric_rms_m_s2"],
+      "properties": {
+        "model": {"type": "string", "minLength": 1},
+        "samples": {"type": "integer", "minimum": 0},
+        "max_m_s2": {"type": "number", "minimum": 0},
+        "mean_m_s2": {"type": "number", "minimum": 0},
+        "rms_m_s2": {"type": "number", "minimum": 0},
+        "ric_rms_m_s2": {"$ref": "#/$defs/ric"}
+      }
+    },
+    "tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tolerance_m", "failing_variants", "required_models", "gravity_min_degree"],
+      "properties": {
+        "tolerance_m": {"type": "number", "exclusiveMinimum": 0},
+        "failing_variants": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "required_models": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "gravity_min_degree": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "guidance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tiers", "rule"],
+      "properties": {
+        "tiers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tier"}},
+        "rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "regime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regime_id", "label", "orbit", "effective_step_s", "days_planned", "days_recorded", "status", "space_weather", "reference_stack", "acceleration_budget", "variants", "guidance"],
+      "properties": {
+        "regime_id": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "orbit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["regime_id", "label", "semi_major_axis_m", "eccentricity", "inclination_deg", "raan_deg", "argument_of_periapsis_deg", "epoch_mjd2000", "duration_days", "step_s", "model_ids", "weather"],
+          "properties": {
+            "regime_id": {"type": "string", "minLength": 1},
+            "label": {"type": "string", "minLength": 1},
+            "semi_major_axis_m": {"type": "number", "exclusiveMinimum": 0},
+            "eccentricity": {"type": "number", "minimum": 0, "maximum": 0.99},
+            "inclination_deg": {"type": "number", "minimum": 0, "maximum": 180},
+            "raan_deg": {"type": "number"},
+            "argument_of_periapsis_deg": {"type": "number"},
+            "epoch_mjd2000": {"type": "number"},
+            "duration_days": {"type": "integer", "minimum": 1},
+            "step_s": {"type": "number", "exclusiveMinimum": 0},
+            "model_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+            "weather": {"enum": ["quiet", "reference", "storm"]}
+          }
+        },
+        "effective_step_s": {"type": "number", "exclusiveMinimum": 0},
+        "days_planned": {"type": "integer", "minimum": 1},
+        "days_recorded": {"type": "integer", "minimum": 0},
+        "status": {"enum": ["complete", "terminated"]},
+        "space_weather": {"$ref": "#/$defs/weather"},
+        "reference_stack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["config", "digest", "models"],
+          "properties": {
+            "config": {"type": "object"},
+            "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "models": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+          }
+        },
+        "acceleration_budget": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/acceleration"}},
+        "variants": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/variant"}},
+        "guidance": {"$ref": "#/$defs/guidance"}
+      }
+    }
+  }
+}
