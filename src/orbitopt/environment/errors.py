@@ -35,3 +35,13 @@ class SpacecraftContractError(SpaceEnvironmentError):
 class ConfigSerializationError(SpaceEnvironmentError):
     """A force-model-stack document is malformed, of the wrong schema
     version, or carries a value strict JSON cannot round-trip."""
+
+
+class EphemerisContractError(SpaceEnvironmentError):
+    """An ephemeris provider cannot deliver what a third-body model asked it
+    for: not a provider at all, the wrong frame, an unknown body, a position
+    that is not three finite metres, or an epoch outside its declared range.
+
+    An epoch outside the provider's range raises
+    :class:`ValidityViolationError` instead, so the epoch checks of an ephemeris
+    and those of a model's validity domain stay one failure mode."""
