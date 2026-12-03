@@ -24,7 +24,8 @@ deterministic in the cell index, so the job count never moves a byte.
         --jobs 16 -o benchmarks/results/e17-08
 
 (~2 min at 24 jobs on the full grid, 120 TU arcs; --quick for a smoke
-layout. Then render the charts with --render-only from the artifacts.)"""
+layout; --manifold-only rebuilds the manifold layer against the committed
+grid. Then render the charts with --render-only from the artifacts.)"""
 
 from __future__ import annotations
 
@@ -110,6 +111,9 @@ def main(argv=None) -> int:
                     help="re-render the PNG charts from existing artifacts")
     ap.add_argument("--no-render", action="store_true",
                     help="skip the chart pass (hosts without Qt)")
+    ap.add_argument("--manifold-only", action="store_true",
+                    help="regenerate the manifold artifact and its summary "
+                         "fields; the existing grid artifact is read, not rebuilt")
     args = ap.parse_args(argv)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -133,16 +137,20 @@ def main(argv=None) -> int:
             vxs = [-0.75 + 1.5 * i / (n_v - 1) for i in range(n_v)]
             cfg = {"max_returns": 80, "max_time_tu": 120.0,
                    "escape": ESCAPE_R_DU}
-        t0 = time.time()
-        grid = build_grid_dataset(
-            model, plane, C_GRID, xs, vxs,
-            max_returns=cfg["max_returns"], max_time_tu=cfg["max_time_tu"],
-            escape_radius_du=ESCAPE_R_DU, run_batch=_run_batch_factory(
-                cfg, max(1, args.jobs)),
-            provenance=Provenance("benchmarks/bench_e17_08_poincare_sections.py",
-                                  notes=f"git {git_sha()}, jobs {args.jobs}"))
-        grid_s = time.time() - t0
-        grid.write_json(out / "section_c3p1_grid.json")
+        if args.manifold_only:
+            from orbitopt.astro.poincare import read_json_dataset
+            grid = read_json_dataset(out / "section_c3p1_grid.json")
+        else:
+            t0 = time.time()
+            grid = build_grid_dataset(
+                model, plane, C_GRID, xs, vxs,
+                max_returns=cfg["max_returns"], max_time_tu=cfg["max_time_tu"],
+                escape_radius_du=ESCAPE_R_DU, run_batch=_run_batch_factory(
+                    cfg, max(1, args.jobs)),
+                provenance=Provenance("benchmarks/bench_e17_08_poincare_sections.py",
+                                      notes=f"git {git_sha()}, jobs {args.jobs}"))
+            grid_s = time.time() - t0
+            grid.write_json(out / "section_c3p1_grid.json")
         t0 = time.time()
         legs = manifold_section_dataset(
             model, LYAPUNOV_STATE, LYAPUNOV_PERIOD_TU, plane=plane,
@@ -174,29 +182,36 @@ def main(argv=None) -> int:
         def _sha(p):
             return hashlib.sha256(p.read_bytes()).hexdigest()
 
-        summary = {
-            "campaign": "e17-08-poincare-sections",
-            "git_sha": git_sha(),
-            "quick": bool(args.quick),
-            "jobs": max(1, args.jobs),
-            "plane": plane.to_document(),
-            "grid": {"jacobi_c": C_GRID, "grid": [len(xs), len(vxs)],
-                     "seconds": round(grid_s, 1),
-                     "file": "section_c3p1_grid.json",
-                     "sha256": _sha(out / "section_c3p1_grid.json"),
-                     **_ledger(grid)},
-            "manifold": {"jacobi_c": C_ORBIT, "seconds": round(manifold_s, 1),
-                         "file": "section_c3p1_manifold.json",
-                         "sha256": _sha(out / "section_c3p1_manifold.json"),
-                         **_ledger(manifold)},
-            "acceptance": {
-                "plane_residual_bound": 1e-12,
-                "plane_residual_measured": max(grid.max_plane_residual,
-                                               manifold.max_plane_residual),
-                "jacobi_preserved_across_points": max(
-                    grid.max_jacobi_deviation,
-                    manifold.max_jacobi_deviation)},
-        }
+        manifold_doc = {"jacobi_c": C_ORBIT, "seconds": round(manifold_s, 1),
+                        "file": "section_c3p1_manifold.json",
+                        "sha256": _sha(out / "section_c3p1_manifold.json"),
+                        **_ledger(manifold)}
+        if args.manifold_only:
+            # the grid block and run header stay the grid run's; the
+            # manifold block records the commit that regenerated it
+            summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+            summary["manifold"] = {**manifold_doc, "git_sha": git_sha()}
+        else:
+            summary = {
+                "campaign": "e17-08-poincare-sections",
+                "git_sha": git_sha(),
+                "quick": bool(args.quick),
+                "jobs": max(1, args.jobs),
+                "plane": plane.to_document(),
+                "grid": {"jacobi_c": C_GRID, "grid": [len(xs), len(vxs)],
+                         "seconds": round(grid_s, 1),
+                         "file": "section_c3p1_grid.json",
+                         "sha256": _sha(out / "section_c3p1_grid.json"),
+                         **_ledger(grid)},
+                "manifold": manifold_doc,
+            }
+        summary["acceptance"] = {
+            "plane_residual_bound": 1e-12,
+            "plane_residual_measured": max(grid.max_plane_residual,
+                                           manifold.max_plane_residual),
+            "jacobi_preserved_across_points": max(
+                grid.max_jacobi_deviation,
+                manifold.max_jacobi_deviation)}
         (out / "summary.json").write_text(
             json.dumps(summary, indent=2, allow_nan=False) + "\n",
             encoding="utf-8")
