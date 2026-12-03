@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zangjiucheng/orbitopt/schemas/env-comparison-1.0.json",
+  "title": "Environment comparison experiment record (E20-09 comparison workspace)",
+  "description": "The sealed record of one side-by-side force-model-stack comparison: the orbit and spacecraft both stacks propagate under, the propagation knobs, and the two-or-more labeled force-model stack configurations (each a force-stack-1.0 document, cross-checked against its registry by orbitopt.viz.envcompare.compare) with their canonical digests. Every value must be strict JSON: no NaN/Infinity literals. Re-running the record through the core must reproduce the stored series artifact within tolerance (deterministic replay).",
+  "type": "object",
+  "required": ["schema_version", "kind", "name", "created", "orbit", "initial_state", "spacecraft", "propagation", "registry_digest", "stacks"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "env-comparison-1.0"},
+    "kind": {"const": "environment-comparison"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 120},
+    "created": {"type": "string", "minLength": 1},
+    "orbit": {
+      "type": "object",
+      "required": ["altitude_km", "inclination_deg", "raan_deg"],
+      "additionalProperties": false,
+      "properties": {
+        "altitude_km": {"type": "number", "exclusiveMinimum": 0},
+        "inclination_deg": {"type": "number", "minimum": 0, "maximum": 180},
+        "raan_deg": {"type": "number"}
+      }
+    },
+    "initial_state": {
+      "type": "object",
+      "required": ["frame", "r_m", "v_m_s", "t_mjd2000"],
+      "additionalProperties": false,
+      "properties": {
+        "frame": {"enum": ["GCRS", "LAUNCH_ECI"]},
+        "r_m": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+        "v_m_s": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+        "t_mjd2000": {"type": "number"}
+      }
+    },
+    "spacecraft": {
+      "type": "object",
+      "required": ["mass_kg", "reference_area_m2"],
+      "additionalProperties": false,
+      "properties": {
+        "mass_kg": {"type": "number", "exclusiveMinimum": 0},
+        "reference_area_m2": {"type": "number", "exclusiveMinimum": 0},
+        "drag_cd": {"type": ["number", "null"]},
+        "radiation_cr": {"type": ["number", "null"]}
+      }
+    },
+    "propagation": {
+      "type": "object",
+      "required": ["duration_s", "step_s", "samples"],
+      "additionalProperties": false,
+      "properties": {
+        "duration_s": {"type": "number", "exclusiveMinimum": 0},
+        "step_s": {"type": "number", "exclusiveMinimum": 0},
+        "samples": {"type": "integer", "minimum": 2}
+      }
+    },
+    "registry_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stacks": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["label", "scenario", "digest", "config"],
+        "additionalProperties": false,
+        "properties": {
+          "label": {"type": "string", "minLength": 1, "maxLength": 24},
+          "scenario": {"enum": ["quiet", "moderate", "storm"]},
+          "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "config": {"type": "object"}
+        }
+      }
+    }
+  }
+}
