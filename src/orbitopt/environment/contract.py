@@ -16,7 +16,8 @@ verifier or a report needs to know about trusting that number*:
   package's fidelity ladder and the claimed error, so a report can rank
   and compare models without re-deriving either;
 * ``metadata.required_inputs`` -- inputs beyond ``(r, v, t)`` the model
-  consumes, from the declared vocabulary (currently ``"spacecraft"``);
+  consumes, from the declared vocabulary (``"spacecraft"``,
+  ``"space_weather"``);
 * optional analytical partials ``da/dr``, ``da/dv`` for propagators that
   carry a state-transition matrix; a model without them (``supports_partials
   = False``) is still a first-class citizen -- the propagator falls back to
@@ -39,13 +40,16 @@ from typing import Mapping, Protocol, Sequence, runtime_checkable
 from .errors import ContractRegistrationError
 from .frames import require_inertial_frame
 from .spacecraft import SpacecraftProperties
+from .spaceweather import SpaceWeatherIndices
 from .validity import ValidityDomain
 from orbitopt.data_provenance import PROVENANCES, DataSource
 from orbitopt.model_fidelity import FIDELITIES
 
 #: Inputs a force model may declare beyond ``(r, v, t)``; the stack refuses
 #: a sample that cannot supply one, so this vocabulary is closed on purpose.
-REQUIRED_INPUT_VOCABULARY = ("spacecraft",)
+#: ``"space_weather"`` (E20-04) is the activity feed the empirical
+#: thermospheric models consume; the record lives in :mod:`.spaceweather`.
+REQUIRED_INPUT_VOCABULARY = ("spacecraft", "space_weather")
 
 #: Acceleration units are m/s^2 everywhere in the contract; a model that
 #: thinks in another unit converts in its own ``acceleration``.
@@ -138,10 +142,14 @@ class EnvironmentSample:
     inertial frame, with the optional spacecraft record.
 
     ``t`` is MJD2000 (the package's time label). Positions in metres,
-    velocities m/s -- SI throughout. The spacecraft field is checked
-    against the model's ``required_inputs`` by the stack, not here: the
-    same sample is valid for a gravity-only model and for a comparison
-    sweep that also asks a drag model about it.
+    velocities m/s -- SI throughout. The spacecraft and space_weather
+    fields are checked against the model's ``required_inputs`` by the
+    stack, not here: the same sample is valid for a gravity-only model
+    and for a comparison sweep that also asks a drag model about it.
+    ``space_weather`` (E20-04) is the activity feed of
+    :mod:`.spaceweather`, supplied by the E20-07 consolidation layer; a
+    model declaring ``"space_weather"`` refuses a sample that carries
+    none.
     """
 
     frame: str
@@ -149,6 +157,7 @@ class EnvironmentSample:
     v_m_s: tuple[float, float, float]
     t_mjd2000: float
     spacecraft: SpacecraftProperties | None = None
+    space_weather: SpaceWeatherIndices | None = None
 
     def __post_init__(self):
         require_inertial_frame(self.frame, "sample frame")
@@ -167,14 +176,19 @@ class EnvironmentSample:
     def to_dict(self) -> dict:
         return {"frame": self.frame, "r_m": list(self.r_m), "v_m_s": list(self.v_m_s),
                 "t_mjd2000": self.t_mjd2000,
-                "spacecraft": None if self.spacecraft is None else self.spacecraft.to_dict()}
+                "spacecraft": None if self.spacecraft is None else self.spacecraft.to_dict(),
+                "space_weather": (None if self.space_weather is None
+                                  else self.space_weather.to_dict())}
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "EnvironmentSample":
         spacecraft = doc.get("spacecraft")
+        space_weather = doc.get("space_weather")
         return cls(frame=str(doc["frame"]), r_m=tuple(doc["r_m"]), v_m_s=tuple(doc["v_m_s"]),
                    t_mjd2000=doc["t_mjd2000"],
-                   spacecraft=None if spacecraft is None else SpacecraftProperties.from_dict(dict(spacecraft)))
+                   spacecraft=None if spacecraft is None else SpacecraftProperties.from_dict(dict(spacecraft)),
+                   space_weather=(None if space_weather is None
+                                  else SpaceWeatherIndices.from_dict(dict(space_weather))))
 
 
 @runtime_checkable

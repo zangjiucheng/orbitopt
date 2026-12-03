@@ -42,7 +42,7 @@ import jsonschema
 
 from .contract import EnvironmentSample, check_supports_partials
 from .errors import (ConfigSerializationError, ContractRegistrationError,
-                     FrameContractError, SpacecraftContractError)
+                     FrameContractError, SpacecraftContractError, SpaceEnvironmentError)
 from .frames import require_inertial_frame
 from .registry import ForceModelRegistry
 from .validity import check_domain, enforce_findings
@@ -162,6 +162,10 @@ class ForceModelStack:
             raise SpacecraftContractError(
                 f"this stack's enabled models require a spacecraft record (needs {needed}); "
                 "pass EnvironmentSample(spacecraft=SpacecraftProperties(...))")
+        if "space_weather" in needed and sample.space_weather is None:
+            raise SpaceEnvironmentError(
+                f"this stack's enabled models require a space-weather record (needs {needed}); "
+                "pass EnvironmentSample(space_weather=SpaceWeatherIndices(...))")
         total = [0.0, 0.0, 0.0]
         for member in self._members:
             if not member.enabled:

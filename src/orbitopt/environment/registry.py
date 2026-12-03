@@ -204,7 +204,8 @@ class ForceModelRegistry:
     # -- helpers -----------------------------------------------------------
     @staticmethod
     def _inputs_available(model: ForceModel, sample: EnvironmentSample) -> bool:
-        return all(not (name == "spacecraft" and sample.spacecraft is None)
+        return all(name not in ("spacecraft", "space_weather")
+                   or getattr(sample, name) is not None
                    for name in model.metadata.required_inputs)
 
     @staticmethod
