@@ -254,6 +254,27 @@ class TestHistoricalProvider:
         assert sample.values["ap_index"] == pytest.approx(10.0)
         assert sample.extrapolation == "clamped_low"
 
+    @pytest.mark.parametrize("interpolation", sw.INTERPOLATION_RULES)
+    @pytest.mark.parametrize("policy", sw.OUT_OF_RANGE_POLICIES)
+    def test_missing_day_inside_the_span_fails_closed(self, interpolation, policy):
+        rows = (sw.DailyIndexRow(day=date(2024, 1, 1), ap_index=10.0),
+                sw.DailyIndexRow(day=date(2024, 1, 2), ap_index=20.0),
+                sw.DailyIndexRow(day=date(2024, 1, 4), ap_index=40.0))
+        provider = sw.HistoricalSpaceWeather(sw.DailyIndexTable(version="hole", rows=rows),
+                                             interpolation=interpolation, out_of_range=policy)
+        day2 = sw.row_epoch_mjd2000(date(2024, 1, 2))
+        assert provider.sample(day2).values["ap_index"] == pytest.approx(20.0)
+        assert provider.sample(day2 - 0.5).values["ap_index"] is not None  # day 1..2 is whole
+        with pytest.raises(sw.SpaceWeatherOutOfRange, match="gap"):
+            provider.sample(day2 + 0.25)
+
+    def test_bundled_years_between_storm_windows_fail_closed(self):
+        provider = sw.HistoricalSpaceWeather.from_bundled(out_of_range="clamp")
+        with pytest.raises(sw.SpaceWeatherOutOfRange, match="gap"):
+            provider.sample(sw.row_epoch_mjd2000(date(1995, 1, 1)))
+        with pytest.raises(sw.SpaceWeatherOutOfRange, match="f107a_sfui data gap"):
+            provider.sample(sw.row_epoch_mjd2000(date(2024, 8, 15)))  # no complete 81-day window
+
     def test_bundled_storm_day_answers_official_values(self):
         provider = sw.HistoricalSpaceWeather.from_bundled()
         sample = provider.sample(ONSET_1989)

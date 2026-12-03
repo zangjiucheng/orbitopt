@@ -102,6 +102,10 @@ DEFAULT_SIGMA_REL = {"f107_sfui": 0.10, "f107a_sfui": 0.05, "ap_index": 0.35,
 
 _MJD2000_ZERO = date(2000, 1, 1)
 
+#: Rows sit on whole-day centres, so adjacent days are exactly 1.0 apart;
+#: the slack only absorbs float noise in that difference.
+_DAY_SPACING_SLACK = 1e-9
+
 
 class SpaceWeatherParseError(SpaceEnvironmentError):
     """A space-weather table is malformed: bad header, ragged fields, a value
@@ -663,7 +667,11 @@ class HistoricalSpaceWeather:
     or ``"step"`` (previous row holds); ``out_of_range`` is
     ``"fail_closed"`` (raise :class:`SpaceWeatherOutOfRange`) or ``"clamp"``
     (use the end value and record it in ``extrapolation``). Columns that
-    are entirely absent from the table return ``None`` -- never an error."""
+    are entirely absent from the table return ``None`` -- never an error.
+    An epoch between two rows of a column more than one day apart (a
+    missing day, or the years between the bundled storm windows) raises
+    :class:`SpaceWeatherOutOfRange` under either policy: a gap is missing
+    data, not an end of the table to clamp to."""
 
     def __init__(self, table: DailyIndexTable, record: CacheRecord | None = None, *,
                  interpolation: str = "linear", out_of_range: str = "fail_closed"):
@@ -706,10 +714,13 @@ class HistoricalSpaceWeather:
                     "clamped_low" if below else "clamped_high" if above else "none")
             return value, flag
         idx = bisect_right([p[0] for p in points], t)
-        if self._interpolation == "step":
-            return points[idx - 1][1], "none"
         (t0, v0), (t1, v1) = points[idx - 1], points[idx]
-        if t1 == t0:
+        if t != t0 and t1 - t0 > 1.0 + _DAY_SPACING_SLACK:
+            raise SpaceWeatherOutOfRange(
+                f"epoch {t} falls in a {column} data gap ({t1 - t0:g} days between rows at "
+                f"{t0} and {t1}) of table {self._table.version!r}; missing days are not "
+                "interpolated or held")
+        if self._interpolation == "step":
             return v0, "none"
         return v0 + (v1 - v0) * (t - t0) / (t1 - t0), "none"
 
