@@ -11,6 +11,11 @@ task produces. Everything below is re-exported from there.
 the exact CR3BP field, the 42-state variational system and its state-transition
 matrix, propagation with a singularity guard and events, and the symplectic /
 Jacobi diagnostics. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.hill_regions` is the Jacobi/Hill-region layer: critical
+Jacobi constants of the five libration points, energy-regime connectivity
+classification, zero-velocity curves and surfaces extracted to ``1e-12``
+boundary residual, and trajectory drift/forbidden-intrusion diagnostics.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -41,6 +46,28 @@ from orbitopt.astro.cr3bp import (
     symplectic_defect,
     symplectic_form,
     variational_rhs,
+)
+from orbitopt.astro.hill_regions import (
+    HILL_REGIMES,
+    L45_JACOBI_C,
+    VERTEX_RESIDUAL_TOL,
+    CriticalJacobiValues,
+    HillRegionClassification,
+    HillRegionError,
+    JacobiDriftReport,
+    ZeroVelocityCurves,
+    ZeroVelocitySurface,
+    classify_hill_region,
+    collinear_libration_x,
+    critical_jacobi_values,
+    equilibrium_artifacts,
+    forbidden_intrusion,
+    jacobi_drift_report,
+    libration_point_coordinates,
+    pseudo_potential_residual,
+    sign_grid_plane,
+    zero_velocity_curves,
+    zero_velocity_surface,
 )
 from orbitopt.astro.multibody import (
     ARTIFACT_KINDS,
@@ -107,4 +134,11 @@ __all__ = [
     "event_yz_plane", "jacobi_constant", "jacobi_drift", "primary_apse_rate",
     "pseudo_potential", "pseudo_potential_gradient", "pseudo_potential_hessian",
     "stm_determinant", "symplectic_defect", "symplectic_form", "variational_rhs",
+    "HILL_REGIMES", "L45_JACOBI_C", "VERTEX_RESIDUAL_TOL", "CriticalJacobiValues",
+    "HillRegionClassification", "HillRegionError", "JacobiDriftReport",
+    "ZeroVelocityCurves", "ZeroVelocitySurface", "classify_hill_region",
+    "collinear_libration_x", "critical_jacobi_values", "equilibrium_artifacts",
+    "forbidden_intrusion", "jacobi_drift_report", "libration_point_coordinates",
+    "pseudo_potential_residual", "sign_grid_plane", "zero_velocity_curves",
+    "zero_velocity_surface",
 ]
