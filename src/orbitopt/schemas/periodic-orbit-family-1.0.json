@@ -274,6 +274,11 @@
       "tolerance_abs": {
        "type": "number"
       },
+      "max_step_tu": {
+       "description": "DOP853 step cap in TU (0 = uncapped); optional for documents written before it was recorded",
+       "type": "number",
+       "minimum": 0
+      },
       "iterations": {
        "type": "integer",
        "minimum": 0

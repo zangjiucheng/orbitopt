@@ -16,11 +16,14 @@ Two numbers worth knowing before reading the assertions:
   ``eps / r**5``. Both checks are here, each in the regime where it is valid.
 * ``Phi^T S Phi - S`` measures a relative error absolutely, so it grows like
   ``norm(Phi, inf)**2``. Every periodic orbit near a collinear libration point
-  is unstable, so a long arc there has an enormous ``norm(Phi)`` (3e18 over ten
-  periods of the L2 Lyapunov orbit) and the absolute defect grows with it. The
-  absolute identity is therefore asserted on the three-revolution arc where
-  ``norm(Phi)`` is ~30, and the scaled identity on the ten-revolution Lyapunov
-  arc, where it sits at 1e-16.
+  is unstable, so a long arc there has an enormous ``norm(Phi)`` (above 1e15
+  over a ten-period arc started on the L2 Lyapunov orbit) and the absolute
+  defect grows with it. The absolute identity is therefore asserted on the
+  three-revolution arc where ``norm(Phi)`` is ~30, and the scaled identity on
+  the ten-period arc, where it sits at 1e-17. That arc is a flow arc, not ten
+  revolutions of the orbit: the seed's instability takes the trajectory off
+  the orbit after about four periods (gap 5e-3 at 4T, order 1 from 5T on),
+  which the test asserts rather than hides.
 """
 from __future__ import annotations
 
@@ -376,12 +379,18 @@ def test_jacobi_drift_stays_inside_1e_12_on_the_reference_arcs():
         jacobi_drift((), MU)
 
 
-def test_symplectic_identity_holds_in_the_scaled_sense_over_ten_revolutions():
-    # norm(Phi) reaches 3e18 on this arc -- the L2 Lyapunov orbit is unstable, as
-    # every collinear family is -- so the absolute defect is meaningless here and
-    # the scaled one is the statement that survives.
-    traj = CR3BPIntegrator(rtol=1e-13, atol=1e-14).propagate_variational(
+def test_symplectic_identity_holds_in_the_scaled_sense_over_a_ten_period_flow_arc():
+    # A ten-period arc of the flow from the L2 Lyapunov seed. The orbit is
+    # unstable, as every collinear family is, so the trajectory leaves it after
+    # about four periods and norm(Phi) passes 1e15: the absolute defect is
+    # meaningless here and the scaled one is the statement that survives. It is
+    # a property of the STM along any flow arc, so leaving the orbit is fine --
+    # but the arc is not ten revolutions of the orbit, and the test says so.
+    traj = CR3BPIntegrator(rtol=1e-13, atol=1e-14,
+                           nodes=11).propagate_variational(
         MODEL, LYAPUNOV_STATE, 0.0, 10 * LYAPUNOV_PERIOD_TU)
+    gaps = [max(abs(a - b) for a, b in zip(s, LYAPUNOV_STATE)) for s in traj.states]
+    assert gaps[1] < 1e-9 and gaps[-1] > 1e-2
     norm = max(max(abs(v) for v in block) for block in traj.stms)
     assert norm > 1e15
     assert traj.max_symplectic_defect() / (norm * norm) < 1e-13

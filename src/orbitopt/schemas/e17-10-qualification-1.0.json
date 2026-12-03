@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://zangjiucheng.github.io/orbitopt/schemas/e17-10-qualification-1.0.json",
   "title": "orbitopt E17-10 independent numerical qualification campaign",
-  "description": "Machine-readable output of the E17-10 benchmark qualification (task #522): independent numerical qualification of the E17 CR3BP stack. Six checks (C1 field re-implementation, C2 libration points, C3 Jacobi conservation and time reversibility, C4 rotating/inertial equivalence, C5 periodic orbits vs the committed e17-06 catalog plus the Richardson expansion, C6 tolerance convergence). Every gate value is frozen in the protocol before measurement; each check carries a digest of its rows and the artifact carries a digest over the measurement-bearing sections. Fail-closed: status PASS only when every gate row passes.",
+  "description": "Machine-readable output of the E17-10 benchmark qualification (task #522): independent numerical qualification of the E17 CR3BP stack. Six checks (C1 field re-implementation, C2 libration points, C3 Jacobi conservation and time reversibility, C4 rotating/inertial equivalence, C5 periodic orbits vs an independent corrector, with the committed e17-06 catalog re-measured, C6 tolerance convergence). Every gate value is frozen in the protocol before measurement (optionally with its justification), every row may name the class of reference it is compared against; each check carries a digest of its rows and the artifact carries a digest over the measurement-bearing sections. Fail-closed: status PASS only when every gate row passes.",
   "type": "object",
   "required": [
     "schemaVersion",
@@ -38,7 +38,6 @@
         "arc_tu",
         "tolerance_rungs",
         "c6_rungs",
-        "published_libration",
         "analytic_jacobi",
         "gates",
         "reference_basis",
@@ -101,6 +100,10 @@
           "minProperties": 1,
           "additionalProperties": {"type": "number"}
         },
+        "gate_justification": {
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
         "reference_basis": {
           "type": "array",
           "minItems": 1,
@@ -117,7 +120,8 @@
         "python": {"type": "string"},
         "platform": {"type": "string"},
         "numpy": {"type": "string"},
-        "scipy": {"type": "string"}
+        "scipy": {"type": "string"},
+        "git_sha": {"type": "string", "minLength": 1}
       }
     },
     "system": {
@@ -154,7 +158,8 @@
           "metric": {"type": "string", "minLength": 1},
           "value": {"type": "number"},
           "gate": {"type": "number", "minimum": 0},
-          "passed": {"type": "boolean"}
+          "passed": {"type": "boolean"},
+          "reference": {"enum": ["independent", "published", "analytic", "criterion"]}
         }
       }
     },

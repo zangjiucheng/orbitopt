@@ -60,7 +60,8 @@ a hyperbolic monodromy (the planar Lyapunov families bifurcate from a saddle),
 so ``norm(Phi)`` grows exponentially with the arc and the absolute defect grows
 with it -- ``tests/test_e17_02_cr3bp_model.py`` therefore checks the absolute
 identity on an arc where ``norm(Phi)`` stays small, and the *scaled* identity
-``defect / norm(Phi)**2`` on a 10-revolution arc, where it sits at machine
+``defect / norm(Phi)**2`` on a ten-period flow arc from the L2 Lyapunov seed
+(which leaves the orbit after about four periods), where it sits at machine
 precision. ``det(Phi) = 1`` scales the same way (like ``norm(Phi)**5``).
 """
 from __future__ import annotations

@@ -43,7 +43,11 @@ point always carries ``(+lambda, -lambda, +i*omega_p, -i*omega_p,
 ``1 - 27 mu (1 - mu)`` flips sign at the critical ``mu_c =
 0.5 * (1 - sqrt(23/27)) ~= 0.0385208965``: below it the triangular spectrum is
 purely imaginary (linearly stable), above it a genuine saddle-focus
-(unstable); exactly at ``mu_c`` the pair coalesces (marginal).
+(unstable); at the real ``mu_c`` the pair coalesces (marginal). The double
+``ROUTH_CRIT_MU`` lands on the stable side (discriminant ``+6.7e-16``,
+frequencies split by ``1.8e-8``), so at the default tolerance both
+:attr:`Linearisation.classification` and its certificate read
+``linearly_stable`` there.
 
 Seeding
 -------
@@ -586,10 +590,11 @@ class Linearisation:
         ``|exp(lambda)| != 1`` exactly when ``Re(lambda) != 0``. Note the
         contract's marginality test looks for eigenvalue ``+1`` (a period
         map identity), which the resonance at exactly ``mu_c`` does not
-        produce in unit time: at that single point the certificate says
-        ``linearly_stable`` while :attr:`classification` says
-        ``marginally_stable``; both readings are stated on their own terms
-        rather than averaged into one."""
+        produce in unit time. At the double ``ROUTH_CRIT_MU`` the pair is
+        split by ``1.8e-8``, above the default tolerance, so both readings
+        are ``linearly_stable``; with a looser tolerance
+        :attr:`classification` would read ``marginally_stable`` while the
+        certificate still reads ``linearly_stable``."""
         flow = [cmath.exp(l) for l in self.eigenvalues]
         return StabilityCertificate(
             artifact_id=(artifact_id

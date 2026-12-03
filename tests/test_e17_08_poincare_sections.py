@@ -11,8 +11,8 @@ The acceptance quantities this file is written against:
 * the strict-JSON artifact round-trips bit-exactly and a loader
   recomputes the ledger instead of trusting the stored one;
 * the invariant-manifold legs of the certified E17-02 L2 Lyapunov orbit
-  cross the same section -- the stable legs verifiably converge toward
-  the orbit's own crossing point, the unstable ones diverge.
+  cross the same section -- the forward flow carries every stable-leg
+  crossing onto the orbit, the unstable legs leave it.
 
 Grid constants: C = 3.1 sits between C(L2) = 3.1842 and C(L3) = 3.0242
 (the E17-05 critical values), where the y = 0 section shows KAM islands
@@ -234,7 +234,7 @@ def test_monodromy_hyperbolicity(model):
     assert math.isclose(math.sqrt(sum(c * c for c in xi)), 1.0, rel_tol=1e-12)
 
 
-def test_manifold_legs_cross_and_stable_converges(model):
+def test_manifold_legs_cross(model):
     plane = SectionPlane("y", 0.0, 1)
     legs = manifold_section_dataset(model, LYAPUNOV_STATE, LYAPUNOV_PERIOD_TU,
                                     plane=plane, epsilon=1e-6,
@@ -246,16 +246,56 @@ def test_manifold_legs_cross_and_stable_converges(model):
         assert L.n_returns >= 1
         assert max(abs(r) for r in L.plane_residual) < PLANE_RESIDUAL_BOUND
     x_orbit = LYAPUNOV_STATE[0]
-    # the stable legs pass inside 10% of the seeding distance from the
-    # orbit's own section point (they converge, then roundoff along the
-    # unstable direction carries them away again); the unstable legs end
-    # far outside it
     for L in legs:
-        dmin = min(abs(s0[0] - x_orbit) for s0 in L.states)
-        if L.branch.startswith("stable"):
-            assert dmin < 1.0e-7
-        else:
+        if L.branch.startswith("unstable"):
             assert abs(L.states[-1][0] - x_orbit) > 1.0e-3
+
+
+def _orbit_distance(model):
+    """Distance from a state to the Lyapunov orbit, over 4001 samples of one
+    period (sample spacing ~1e-7 DU, far below the 1e-5 bound below)."""
+    import numpy as np
+    from scipy.integrate import solve_ivp
+
+    from orbitopt.astro.cr3bp import equations_of_motion
+    orbit = solve_ivp(lambda _t, s: equations_of_motion(s, model.mu),
+                      (0.0, LYAPUNOV_PERIOD_TU), LYAPUNOV_STATE, method="DOP853",
+                      rtol=1e-13, atol=1e-14,
+                      t_eval=np.linspace(0.0, LYAPUNOV_PERIOD_TU, 4001)).y.T
+    return lambda s: float(np.min(np.linalg.norm(orbit - np.asarray(s), axis=1)))
+
+
+def test_stable_legs_flow_forward_onto_the_orbit(model):
+    """The defining property of W^s: the FORWARD flow of a stable-leg
+    crossing reaches the orbit. A crossing at epoch ``t_k`` (on the leg's
+    own time axis, where the seed sits at ``t = 0``) is propagated forward
+    by ``|t_k|`` and must land within 10 * epsilon of the orbit, from a
+    crossing 1e-2 DU or more away. Crossings up to 30 TU back keep the
+    integration error of that forward arc well under the bound; further
+    back the chaotic transit amplifies it."""
+    eps = 1e-6
+    legs = manifold_section_dataset(model, LYAPUNOV_STATE, LYAPUNOV_PERIOD_TU,
+                                    plane=SectionPlane("y", 0.0, 1), epsilon=eps,
+                                    max_time_tu=40.0, escape_radius_du=20.0)
+    dist = _orbit_distance(model)
+    integ = CR3BPIntegrator(rtol=1e-13, atol=1e-14)
+    for L in (L for L in legs if L.branch.startswith("stable")):
+        far = [(t, s) for t, s in zip(L.times_tu, L.states)
+               if abs(t) <= 30.0 and dist(s) > 1e-2]
+        assert len(far) >= 2, L.branch
+        for t, s in far:
+            end = integ.propagate(model, s, t, t + abs(t)).states[-1]
+            assert dist(end) < 10.0 * eps, (L.branch, t, dist(s), dist(end))
+        # the seed epoch closes the leg: every crossing precedes it
+        assert L.times_tu[-1] <= 0.0
+
+
+def test_manifold_needs_a_perpendicular_crossing(model):
+    # off the symmetry plane R(orbit) need not be the orbit, so the
+    # mirrored legs would not be its stable manifold
+    off = (LYAPUNOV_STATE[0], 0.0, 0.0, 1e-6, LYAPUNOV_STATE[4], 0.0)
+    with pytest.raises(PoincareSectionError):
+        manifold_section_dataset(model, off, LYAPUNOV_PERIOD_TU)
 
 
 def test_manifold_dataset_roundtrip(model):

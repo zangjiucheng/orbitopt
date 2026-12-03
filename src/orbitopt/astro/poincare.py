@@ -45,11 +45,15 @@ The physics conventions, and why each choice is what it is:
 * FORWARD ONLY, LIKE THE CONTRACT. ``CR3BPIntegrator`` refuses backward
   propagation, and so does this module. The stable manifold of a
   SYMMETRIC periodic orbit (every CR3BP planar Lyapunov orbit is
-  symmetric under ``t -> -t, y -> -y``) is the mirrored image of its
-  unstable manifold, so :func:`symmetric_mirror` turns forward-integrated
-  unstable legs into forward-integrable stable legs: mirroring the state
-  at time tau and propagating forward draws the time-reversed arc, i.e.
-  the stable branch, without a single negative-time step.
+  symmetric under ``R = (x, -y, z, -vx, vy, -vz)`` with ``t -> -t``) is
+  the time-reversed mirror of its unstable manifold: if ``u(t)`` is an
+  unstable leg, ``R u(-t)`` is a stable leg, which reaches the orbit as
+  ``t -> +inf``. :func:`manifold_section_dataset` therefore integrates
+  only forward arcs and maps each crossing ``(t, s)`` to ``(-t, R s)``;
+  the stable legs' crossings carry negative epochs. Propagating the
+  mirrored seed FORWARD instead covers only the last ``epsilon`` of the
+  stable leg: it falls onto the orbit and leaves along the unstable
+  direction.
 
 Strict JSON: :meth:`PoincareSectionDataset.to_document` emits finite
 numbers only, and the point payloads are base64 float64 arrays -- a
@@ -614,14 +618,41 @@ def planar_grid(model: CR3BPModel, jacobi_c: float, plane: SectionPlane,
 
 
 def symmetric_mirror(state: Sequence[float]) -> tuple:
-    """The time-reversal symmetry of the CR3BP flow:
-    ``(x, -y, z, -vx, vy, -vz)`` of a state on a solution is a state on
-    the time-reversed solution. The planar Lyapunov orbits are symmetric
-    periodic orbits, so mirroring a point of the unstable manifold and
-    propagating it FORWARD traces the stable manifold -- the contract's
-    forward-only time axis never bends."""
+    """The time-reversal symmetry ``R`` of the CR3BP flow: if ``u(t)`` is a
+    solution, so is ``R u(-t)`` with ``R = (x, -y, z, -vx, vy, -vz)``.
+    Mirroring alone does not reverse time: propagating ``R u(t0)`` forward
+    draws ``R u(t0 - t)``, i.e. walks ``u`` BACKWARD from ``t0``."""
     s = _six(list(state), "symmetric_mirror state")
     return (s[0], -s[1], s[2], -s[3], s[4], -s[5])
+
+
+def _mirror_plane(plane: SectionPlane) -> SectionPlane:
+    """The plane whose crossings by ``u`` are the crossings of ``plane`` by
+    ``s(t) = R u(-t)``. Along ``s`` the normal rates are
+    ``d/dt s_y = +u_vy`` but ``d/dt s_x = -u_vx`` (and likewise ``z``): a
+    ``y = c`` plane comes from ``y = -c`` with its direction kept, an
+    ``x``/``z`` plane from itself with its direction flipped."""
+    if plane.axis == "y":
+        return SectionPlane("y", -plane.offset_du, plane.direction)
+    return SectionPlane(plane.axis, plane.offset_du, -plane.direction)
+
+
+def _time_reversed_mirror(mu: float, leg: SectionTrajectory, plane: SectionPlane,
+                          branch: str, trajectory_id: str) -> SectionTrajectory:
+    """``R u(-t)`` of a forward leg ``u`` integrated on ``_mirror_plane(plane)``:
+    each crossing ``(t, s)`` becomes ``(-t, R s)`` on ``plane``, reordered so
+    epochs ascend. The escape epoch negates with them: the reversed leg
+    enters the escape sphere at ``-t_escape``."""
+    states = tuple(symmetric_mirror(s) for s in reversed(leg.states))
+    return SectionTrajectory(
+        trajectory_id=trajectory_id, group=leg.group,
+        ic_state=symmetric_mirror(leg.ic_state), plane=plane,
+        times_tu=tuple(0.0 - t for t in reversed(leg.times_tu)), states=states,
+        jacobi_c=tuple(jacobi_constant(s, mu) for s in states),
+        plane_residual=tuple(plane.residual(s) for s in states),
+        branch=branch, terminate=leg.terminate,
+        escape_time_tu=None if leg.escape_time_tu is None
+        else 0.0 - leg.escape_time_tu)
 
 
 def monodromy(model: CR3BPModel, orbit_state: Sequence[float], period_tu: float, *,
@@ -681,12 +712,19 @@ def manifold_section_dataset(model: CR3BPModel, orbit_state: Sequence[float],
                              integrator: "CR3BPIntegrator | None" = None,
                              id_prefix: str = "manifold") -> list:
     """Section crossings of the four local manifold legs of a symmetric
-    planar periodic orbit: unstable +/- (a perturbation ``ic +/- eps * xi_u``
-    propagated forward) and stable +/- (the same legs mirrored through
-    :func:`symmetric_mirror`, hence also forward). Returns
-    :class:`SectionTrajectory` objects with ``group="manifold"`` and
-    ``branch`` in ``{unstable_plus, unstable_minus, stable_plus,
-    stable_minus}``.
+    periodic orbit: unstable +/- (a perturbation ``ic +/- eps * xi_u``
+    propagated forward over ``[0, max_time_tu]``) and stable +/- (the
+    time-reversed mirror ``R u(-t)`` of those legs, so their crossings
+    carry epochs in ``[-max_time_tu, 0]`` and the leg reaches the orbit as
+    ``t -> 0``). Returns :class:`SectionTrajectory` objects with
+    ``group="manifold"`` and ``branch`` in ``{unstable_plus,
+    unstable_minus, stable_plus, stable_minus}``.
+
+    ``orbit_state`` must be a fixed point of :func:`symmetric_mirror`
+    (``y = vx = vz = 0``, the perpendicular crossing every symmetric
+    Lyapunov/halo orbit has): then ``R`` maps the orbit onto itself and
+    its unstable manifold onto its stable one, so the stable legs are
+    exact images of forward arcs and no step runs backward.
 
     The legs are seeded on the most unstable real eigendirection of the
     monodromy (the planar branch): with the two signs this is where the
@@ -700,28 +738,33 @@ def manifold_section_dataset(model: CR3BPModel, orbit_state: Sequence[float],
     if not (math.isfinite(eps) and 0.0 < eps < 1.0e-2):
         raise PoincareSectionError(f"epsilon must be in (0, 1e-2) DU, got {epsilon!r}")
     ic = _six(list(orbit_state), "orbit_state")
+    if max(abs(a - b) for a, b in zip(symmetric_mirror(ic), ic)) > 1.0e-9:
+        raise PoincareSectionError("orbit_state must be a perpendicular crossing "
+                                   "(y = vx = vz = 0): the stable legs are the "
+                                   "time-reversed mirror of the unstable ones")
     directions = monodromy_unstable_directions(
         monodromy(model, ic, period_tu, integrator=integrator))
     if not directions:
         raise PoincareSectionError("the orbit has no real unstable direction; "
                                    "a manifold section needs a hyperbolic orbit")
     _lam, xi = directions[0]
-    legs = []
-    for sign, name in ((+1.0, "unstable_plus"), (-1.0, "unstable_minus")):
-        perturbed = tuple(ic[i] + sign * eps * xi[i] for i in range(6))
-        legs.append((name, perturbed))
-    for sign, name in ((+1.0, "stable_plus"), (-1.0, "stable_minus")):
-        perturbed = tuple(ic[i] + sign * eps * xi[i] for i in range(6))
-        legs.append((name, symmetric_mirror(perturbed)))
-    out = []
-    for k, (name, seed) in enumerate(legs):
-        out.append(integrate_section_map(
-            model, seed, plane, integrator=integrator,
+
+    def forward(seed, on_plane, name):
+        return integrate_section_map(
+            model, seed, on_plane, integrator=integrator,
             max_returns=100000, max_time_tu=max_time_tu,
-            track_deviation=False, deviation_index=k,
-            escape_radius_du=escape_radius_du,
-            trajectory_id=f"{id_prefix}_{name}", group="manifold", branch=name))
-    return out
+            track_deviation=False, escape_radius_du=escape_radius_du,
+            trajectory_id=f"{id_prefix}_{name}", group="manifold", branch=name)
+
+    unstable, stable = [], []
+    for sign, suffix in ((+1.0, "plus"), (-1.0, "minus")):
+        seed = tuple(ic[i] + sign * eps * xi[i] for i in range(6))
+        unstable.append(forward(seed, plane, f"unstable_{suffix}"))
+        name = f"stable_{suffix}"
+        stable.append(_time_reversed_mirror(
+            model.mu, forward(seed, _mirror_plane(plane), name), plane, name,
+            f"{id_prefix}_{name}"))
+    return unstable + stable
 
 
 # ---------------------------------------------------------------------------

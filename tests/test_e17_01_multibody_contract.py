@@ -90,6 +90,30 @@ def test_preset_matches_cited_inputs(system_id):
         assert c.source and c.provenance == "official"
 
 
+# JPL DE431 masses as printed in the NAIF generic kernel gm_de431.tpc, km^3/s^2.
+DE431_GM = {"Sun": 1.3271244004193938e11, "Earth": 398600.435436096,
+            "Moon": 4902.8000661638, "Jupiter": 126686534.9218008}
+
+
+@pytest.mark.parametrize("system_id", PRESETS)
+def test_preset_gm_values_agree_with_de431(system_id):
+    """Every preset GM is the DE431 value to the precision its citation
+    states (GM_Earth is the one 1.9e-10 off, and its citation says so)."""
+    sys = system_from_preset(system_id)
+    for p in (sys.primary_1, sys.primary_2):
+        assert p.gm_km3_s2 == pytest.approx(DE431_GM[p.name], rel=2.0e-10 if
+                                            p.name == "Earth" else 1.0e-8)
+    for c in sys.value_citations:
+        assert "Ramos" not in c.source and "DES 216" not in c.source, c
+
+
+def test_sun_earth_preset_says_its_second_primary_is_earth_only():
+    sys = system_from_preset("sun-earth")
+    assert sys.primary_2.gm_km3_s2 == pytest.approx(DE431_GM["Earth"], rel=2.0e-10)
+    assert "Earth-only" in sys.metadata["label"]
+    assert "barycentre" in sys.metadata["note"]
+
+
 def test_preset_units_are_the_textbook_values():
     em = system_from_preset("earth-moon")
     assert em.tu_s / 86400.0 == pytest.approx(4.3425, abs=5.0e-4)  # ~4.34 d

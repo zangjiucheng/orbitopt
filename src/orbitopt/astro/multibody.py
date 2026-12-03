@@ -1303,34 +1303,34 @@ def _citation(item: str, provenance: str, source: str, accuracy: str = "",
                       accuracy=accuracy, as_of=as_of)
 
 
-_E1 = _citation("gm_km3_s2[primary_1]", "official",
-                "Ramos, Folkner, Ashtekar & Lyon (2022), JPL DES 216; "
-                "https://doi.org/10.1016/j.icarus.2021.144776",
-                "GM_Earth 398600.435513 km^3/s^2", "2022")
-_E2 = _citation("gm_km3_s2[primary_2]", "official",
-                "Ramos, Folkner, Ashtekar & Lyon (2022), JPL DES 216; "
-                "https://doi.org/10.1016/j.icarus.2021.144776",
-                "GM_Moon 4902.800066 km^3/s^2", "2022")
+# The GM sources below were checked against the NAIF generic text kernel
+# gm_de431.tpc (JPL DE431 masses). GM_Earth is the one preset value that
+# does not match it; its origin is unverified and the citation says so.
+_DE431 = "JPL DE431 masses, NAIF generic kernel gm_de431.tpc"
+_GM_EARTH = ("GM_Earth 398600.435513 km^3/s^2; origin unverified: it is "
+             "7.7e-5 km^3/s^2 (1.9e-10 relative) above the DE431 value "
+             "BODY399_GM = 398600.435436 (gm_de431.tpc)")
+_E1 = _citation("gm_km3_s2[primary_1]", "official", _DE431, _GM_EARTH, "2014")
+_E2 = _citation("gm_km3_s2[primary_2]", "official", f"{_DE431}, BODY301_GM",
+                "GM_Moon 4902.800066 km^3/s^2 (BODY301_GM = 4902.8000661638 "
+                "rounded to 6 decimals)", "2014")
 _D_MOON = _citation("distance_km", "official",
-                    "mean Earth-Moon distance, DE440/DE440a theory of time (JPL DES "
-                    "232952); cf. Park et al. (2021) AAS 21-753",
-                    "384400.0 km mean orbital radius", "2022")
-_J1 = _citation("gm_km3_s2[primary_1]", "official",
-                "Ramos et al. (2022) JPL DES 216; IAU 2015 Resolutions B1-B3 "
-                "GM_Sun = 1.327124400419e11 km^3/s^2",
-                "GM_Sun 132712440041.93936 km^3/s^2", "2015/2022")
-_E_GM = _citation("gm_km3_s2[primary_2]", "official",
-                  "Ramos et al. (2022) JPL DES 216",
-                  "GM_Earth 398600.435513 km^3/s^2", "2022")
+                    "NASA GSFC Moon Fact Sheet, semimajor axis 0.3844e6 km; the "
+                    "conventional CR3BP length unit, not an ephemeris fit",
+                    "384400.0 km mean orbital radius", "")
+_J1 = _citation("gm_km3_s2[primary_1]", "official", f"{_DE431}, BODY10_GM",
+                "GM_Sun 132712440041.93936 km^3/s^2 (BODY10_GM = "
+                "1.3271244004193938e11)", "2014")
+_E_GM = _citation("gm_km3_s2[primary_2]", "official", _DE431, _GM_EARTH, "2014")
 _D_AU = _citation("distance_km", "official",
                   "IAU 2012 Resolution B2, nominal astronomical unit "
                   "149597870700 m (exact)", "149597870.7 km (nominal)", "2012")
-_J_GM = _citation("gm_km3_s2[primary_2]", "official",
-                  "Ramos et al. (2022) JPL DES 216",
-                  "GM_Jupiter 126686534.0 km^3/s^2", "2022")
+_J_GM = _citation("gm_km3_s2[primary_2]", "official", f"{_DE431}, BODY599_GM",
+                  "GM_Jupiter 126686534.0 km^3/s^2 (BODY599_GM = "
+                  "126686534.9218 truncated, 7e-9 relative)", "2014")
 _D_JUP = _citation("distance_km", "official",
-                   "JPL planetary ephemeris DE441, Jupiter mean orbital radius",
-                   "778479800.0 km (mean)", "2022")
+                   "NASA GSFC Jupiter Fact Sheet, semimajor axis 778.479e6 km",
+                   "778479800.0 km (mean)", "")
 
 
 PRESET_SYSTEMS: Mapping[str, MultiBodySystem] = {
@@ -1341,16 +1341,20 @@ PRESET_SYSTEMS: Mapping[str, MultiBodySystem] = {
         distance_km=384400.0,
         value_citations=(_E1, _E2, _D_MOON),
         metadata={"label": "Earth-Moon CR3BP",
-                  "note": "GM values are DE441 static (Ramos et al. 2022); "
-                          "distance is the mean orbital radius"}),
+                  "note": "GM_Moon is the DE431 value; GM_Earth is within "
+                          "2e-10 of DE431 (origin unverified); distance is "
+                          "the conventional mean orbital radius"}),
     "sun-earth": MultiBodySystem(
         system_id="sun-earth",
         primary_1=Primary(name="Sun", gm_km3_s2=132712440041.93936),
         primary_2=Primary(name="Earth", gm_km3_s2=398600.435513),
         distance_km=149597870.7,
         value_citations=(_J1, _E_GM, _D_AU),
-        metadata={"label": "Sun-Earth CR3BP",
-                  "note": "GM_Sun is the IAU 2015/DE441 value; distance is the "
+        metadata={"label": "Sun-Earth CR3BP (Earth-only GM, Moon excluded)",
+                  "note": "the second primary is the Earth alone (GM_Earth), "
+                          "not the Earth-Moon barycentre: mu = 3.0035e-6, "
+                          "against 3.0404e-6 for a Sun-(Earth+Moon) model; "
+                          "GM_Sun is the DE431 value; distance is the "
                           "nominal AU (exact by definition)"}),
     "sun-jupiter": MultiBodySystem(
         system_id="sun-jupiter",
@@ -1359,8 +1363,8 @@ PRESET_SYSTEMS: Mapping[str, MultiBodySystem] = {
         distance_km=778479800.0,
         value_citations=(_J1, _J_GM, _D_JUP),
         metadata={"label": "Sun-Jupiter CR3BP",
-                  "note": "GM_Jupiter is DE441; distance is Jupiter's mean "
-                          "orbital radius"}),
+                  "note": "GM_Jupiter is the DE431 planet value, truncated; "
+                          "distance is Jupiter's semimajor axis"}),
 }
 
 

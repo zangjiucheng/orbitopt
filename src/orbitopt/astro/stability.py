@@ -1,5 +1,12 @@
-"""Nonlinear stability analysis of CR3BP periodic orbits and their
-invariant manifolds (E17-07).
+"""Linear (Floquet / monodromy) stability analysis of CR3BP periodic orbits
+and their invariant manifolds (E17-07).
+
+Every stability number here comes from the state-transition matrix, i.e.
+the flow linearised along an orbit: Floquet multipliers, Broucke indices
+and finite-time Lyapunov exponents. Nothing in this module establishes
+nonlinear (Lyapunov or KAM) stability; only the manifold legs are
+nonlinear trajectories, integrated through the full equations from
+linear eigenvector seeds.
 
 The contract (``orbitopt.astro.multibody``) already carries the
 :class:`~orbitopt.astro.multibody.StabilityCertificate` artifact and
@@ -24,8 +31,8 @@ analyses the epic's stability story needs:
   module analyses families; it does not continue them (that is E17-06).
 * :func:`invariant_manifolds` -- hyperbolic stable/unstable manifold
   legs with the parent Jacobi constant tracked as acceptance evidence,
-  and :func:`cauchy_green` / :func:`ftle`, the nonlinear finite-time
-  sensitivity indicators (over one period the FTLE of the period map
+  and :func:`cauchy_green` / :func:`ftle`, finite-time Lyapunov
+  exponents of the linearised flow (the STM) along an arc (over one period the FTLE of the period map
   reproduces ``ln|lambda_max| / T`` -- checked, not assumed).
 
 Pure Python like the rest of ``astro``: only ``math``/``cmath`` and the
@@ -345,7 +352,9 @@ def monodromy_analysis(model: CR3BPModel, initial_state: Sequence[float],
       Broucke indices (hence the reciprocal pairing) against the
       matrix's own power sums;
     * ``factorisation_residual`` -- agreement of the Broucke factorised
-      ``c3 = 2(k1 + k2) + 2 k1 k2 + 4`` with the independent ``c3``;
+      ``c3 = 2(k1 + k2) + 2 k1 k2 + 4`` with the independent ``c3``
+      (``k1 + k2`` and ``k1 k2`` are real for a complex-conjugate index
+      pair too, so the residual is computed in both regimes);
     * ``pair_residual`` -- ``max |lambda_a lambda_b - 1|`` over the
       recovered reciprocal multiplier pairs (complex product).
     """
@@ -361,12 +370,9 @@ def monodromy_analysis(model: CR3BPModel, initial_state: Sequence[float],
     k_idx = broucke_indices(m)
     pal = _power_sum_residual(m, k_idx)
     eigs = floquet_multipliers(k_idx)
-    if all(isinstance(k, float) for k in k_idx):
-        s1 = k_idx[0] + k_idx[1]
-        p = k_idx[0] * k_idx[1]
-        fact_res = abs((2.0 * s1 + 2.0 * p + 4.0) - c[3]) / scale
-    else:
-        fact_res = 0.0
+    ka, kb = (complex(*k) if isinstance(k, tuple) else complex(k) for k in k_idx)
+    s1, p = (ka + kb).real, (ka * kb).real
+    fact_res = abs((2.0 * s1 + 2.0 * p + 4.0) - c[3]) / scale
     pair_res = 0.0
     for t in (0, 1):
         a, b = eigs[2 + 2 * t], eigs[3 + 2 * t]

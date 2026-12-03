@@ -235,6 +235,9 @@ class TestLinearisation:
             .classification == "unstable"
         assert linearisation(("L4", ROUTH_CRIT_MU - 1e-9)) \
             .classification == "linearly_stable"
+        # the double ROUTH_CRIT_MU sits on the stable side: both readings agree
+        assert lin.classification == "linearly_stable"
+        assert lin.to_certificate().classification == "linearly_stable"
 
     def test_certificate_seal(self):
         lin = linearisation(lagrange_point("L1", EARTH_MOON_MU))

@@ -1,11 +1,13 @@
 """E17-10 multibody qualification: the committed artifact is strict, schema-clean,
 digest-consistent and gate-locked.
 
-The scientific verdict lives in the benchmark script and the report; these tests
-pin the artifacts: the campaign document parses with the strict reader, satisfies
-its packaged schema, its protocol digest and per-check digests recompute, the
-verdict counts match the rows, the published reference values and frozen gates
-in the script match the recorded protocol, and a tampered document is refused.
+The scientific verdict lives in the benchmark script and the report. These tests
+pin the artifacts (strict parse, packaged schema, digests, verdict counts, frozen
+gates and their justification, a tampered document is refused) and regenerate
+gates from the library: a live C1/C2 pass, a C5 reference orbit solved by both
+the library and the script's independent corrector, and proofs that the C5 gates
+fail when the library's constant is wrong or the catalog has a duplicate label or
+a planar member in a spatial family.
 """
 
 from __future__ import annotations
@@ -36,6 +38,11 @@ from orbitopt.science.artifact import (
 CAMPAIGN = REPO / "benchmarks" / "results" / "e17-10" / "e17_10_qualification.json"
 REPORT = REPO / "docs" / "benchmarks" / "e17_10_multibody_qualification.md"
 SCHEMA_NAME = "e17-10-qualification-1.0.json"
+
+
+@pytest.fixture(scope="module")
+def bench():
+    return _load_bench()
 
 
 def _load_bench():
@@ -106,13 +113,15 @@ def test_every_recorded_row_satisfies_its_gate(document):
         else:
             assert row["value"] <= row["gate"]
         assert ensure_strict(row) is None
+        assert row["reference"] in ("independent", "analytic", "criterion"), row
 
 
-def test_script_frozen_protocol_matches_the_recorded_protocol(document):
-    bench = _load_bench()
+def test_script_frozen_protocol_matches_the_recorded_protocol(document, bench):
     recorded = document["protocol"]
     assert bench.GATES == recorded["gates"]
-    assert bench.PUBLISHED_LIBRATION == recorded["published_libration"]
+    assert bench.GATE_JUSTIFICATION == recorded["gate_justification"]
+    assert set(bench.GATE_JUSTIFICATION) == set(bench.GATES)
+    assert "published_libration" not in recorded
     assert bench.ANALYTIC_JACOBI == recorded["analytic_jacobi"]
     assert list(bench.C6_RTOLS) == recorded["c6_rungs"]
     assert [list(r) for r in bench.TOLERANCE_RUNGS] == recorded["tolerance_rungs"]
@@ -120,14 +129,43 @@ def test_script_frozen_protocol_matches_the_recorded_protocol(document):
         assert bench.PROTOCOL[key] == recorded[key]
 
 
-def test_published_reference_values_are_the_frozen_numbers(document):
-    lib = document["protocol"]["published_libration"]
-    assert lib["L1"]["x"] == pytest.approx(0.8369, abs=0.0)
-    assert lib["L2"]["x"] == pytest.approx(1.1557, abs=0.0)
-    assert lib["L3"]["x"] == pytest.approx(-1.0047, abs=0.0)
-    assert lib["L4"] == {"x": 0.4878, "y": 0.866}
-    assert lib["L5"] == {"x": 0.4878, "y": -0.866}
+def test_the_record_names_its_commit_and_does_not_call_the_catalog_a_reference(document):
+    assert len(document["environment"]["git_sha"].split("-")[0]) == 40
     assert document["protocol"]["analytic_jacobi"] == {"L4": 3.0, "L5": 3.0}
+    text = REPORT.read_text(encoding="utf-8")
+    for stale in ("independent-reference dataset", "DE441", "DES-216", "machine tolerance"):
+        assert stale not in text
+
+
+def test_field_and_libration_gates_regenerate_from_the_library(bench):
+    rows = bench.check_c1() + bench.check_c2()
+    assert rows and all(r["passed"] for r in rows), [r for r in rows if not r["passed"]]
+
+
+def test_reference_orbit_gate_regenerates_from_the_library(bench):
+    rows = bench.c5_reference_orbit_rows("L2 halo z0=0.15", "xz", 0.15, (1.146, -0.220, 3.16))
+    assert len(rows) == 4
+    assert all(r["passed"] and r["reference"] == "independent" for r in rows), rows
+
+
+def test_reference_orbit_gate_fails_when_the_library_constant_is_wrong(bench, monkeypatch):
+    class OffByOnePpm(bench.CR3BPModel):
+        mu = property(lambda self: bench.MU * (1.0 + 1.0e-6))
+
+    monkeypatch.setattr(bench, "MODEL", OffByOnePpm(system=bench.SYSTEM))
+    rows = bench.c5_reference_orbit_rows("L2 halo z0=0.15", "xz", 0.15, (1.146, -0.220, 3.16))
+    assert not all(r["passed"] for r in rows)
+
+
+def test_catalog_gates_fail_on_duplicates_and_planar_members(bench, monkeypatch):
+    planar = bench.CATALOG["L1-planar-Lyapunov"][:1]
+    halo = bench.CATALOG["L1-halo-N"][:1]
+    monkeypatch.setattr(bench, "CATALOG", {"L1-halo-N": halo + halo + planar})
+    rows = {r["metric"]: r for r in bench.c5_catalog_rows()}
+    assert rows["max_closure_inf_independent"]["passed"]
+    assert rows["duplicate_labels"]["value"] == 1 and not rows["duplicate_labels"]["passed"]
+    flat = rows[f"members_with_abs_z0_below_{bench.SPATIAL_Z_MIN:g}"]
+    assert flat["value"] == 1 and not flat["passed"]
 
 
 def test_tampered_document_is_refused(document):
