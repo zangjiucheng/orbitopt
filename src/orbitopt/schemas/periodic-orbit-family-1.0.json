@@ -1,0 +1,285 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "orbitopt/schemas/periodic-orbit-family-1.0.json",
+ "title": "orbitopt periodic orbit family catalog 1.0",
+ "description": "One CR3BP periodic-orbit family traced by differential correction and continuation (task E17-06), with per-member characterization (T, C_J, closure, monodromy) and continuation events. Downstream E18 NRHO analysis consumes exactly this shape.",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "artifact_kind",
+  "family",
+  "family_kind",
+  "point",
+  "system_id",
+  "mu",
+  "method",
+  "provenance",
+  "notes",
+  "summary",
+  "events",
+  "members"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "const": "1.0"
+  },
+  "artifact_kind": {
+   "const": "periodic_orbit_family"
+  },
+  "family": {
+   "type": "string",
+   "minLength": 1
+  },
+  "family_kind": {
+   "enum": [
+    "planar_lyapunov",
+    "halo",
+    "vertical",
+    "axial",
+    "distant_retrograde"
+   ]
+  },
+  "point": {
+   "type": "string",
+   "minLength": 1
+  },
+  "system_id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "mu": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "exclusiveMaximum": 0.5
+  },
+  "method": {
+   "type": "object"
+  },
+  "provenance": {
+   "type": "object",
+   "required": [
+    "generated_by"
+   ],
+   "additionalProperties": true
+  },
+  "notes": {
+   "type": "string"
+  },
+  "summary": {
+   "$ref": "#/$defs/summary"
+  },
+  "events": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/event"
+   }
+  },
+  "members": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/member"
+   }
+  }
+ },
+ "$defs": {
+  "summary": {
+   "type": "object",
+   "required": [
+    "members",
+    "period_tu_min",
+    "period_tu_max",
+    "jacobi_c_min",
+    "jacobi_c_max",
+    "closure_inf_max",
+    "events"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "members": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "period_tu_min": {
+     "type": "number"
+    },
+    "period_tu_max": {
+     "type": "number"
+    },
+    "jacobi_c_min": {
+     "type": "number"
+    },
+    "jacobi_c_max": {
+     "type": "number"
+    },
+    "closure_inf_max": {
+     "type": "number",
+     "minimum": 0
+    },
+    "events": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "integer"
+     }
+    }
+   }
+  },
+  "event": {
+   "type": "object",
+   "required": [
+    "kind",
+    "at_arc_s",
+    "label",
+    "detail"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {
+     "enum": [
+      "fold",
+      "bifurcation",
+      "collision",
+      "non_convergent",
+      "limit"
+     ]
+    },
+    "at_arc_s": {
+     "type": "number"
+    },
+    "label": {
+     "type": "string"
+    },
+    "detail": {
+     "type": "string"
+    }
+   }
+  },
+  "member": {
+   "type": "object",
+   "required": [
+    "family",
+    "label",
+    "state",
+    "period_tu",
+    "jacobi_c",
+    "closure_inf",
+    "monodromy",
+    "eigenvalues",
+    "classification",
+    "lyapunov_index",
+    "monodromy_trace",
+    "arc_s",
+    "planar",
+    "winding",
+    "corrector",
+    "integrator"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "family": {
+     "type": "string",
+     "minLength": 1
+    },
+    "label": {
+     "type": "string"
+    },
+    "state": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 6,
+     "maxItems": 6
+    },
+    "period_tu": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "jacobi_c": {
+     "type": "number"
+    },
+    "closure_inf": {
+     "type": "number",
+     "minimum": 0
+    },
+    "monodromy": {
+     "type": "array",
+     "minItems": 6,
+     "maxItems": 6,
+     "items": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "eigenvalues": {
+     "type": "array",
+     "minItems": 6,
+     "maxItems": 6,
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "classification": {
+     "enum": [
+      "unstable",
+      "marginally_stable",
+      "linearly_stable"
+     ]
+    },
+    "lyapunov_index": {
+     "type": "number"
+    },
+    "monodromy_trace": {
+     "type": "number"
+    },
+    "arc_s": {
+     "type": "number"
+    },
+    "planar": {
+     "type": "boolean"
+    },
+    "winding": {
+     "type": "integer"
+    },
+    "corrector": {
+     "type": "string"
+    },
+    "integrator": {
+     "type": "object",
+     "required": [
+      "method",
+      "tolerance_rel",
+      "tolerance_abs",
+      "iterations"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "method": {
+       "type": "string"
+      },
+      "tolerance_rel": {
+       "type": "number"
+      },
+      "tolerance_abs": {
+       "type": "number"
+      },
+      "iterations": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    }
+   }
+  }
+ }
+}

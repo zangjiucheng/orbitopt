@@ -11,6 +11,12 @@ task produces. Everything below is re-exported from there.
 the exact CR3BP field, the 42-state variational system and its state-transition
 matrix, propagation with a singularity guard and events, and the symplectic /
 Jacobi diagnostics. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.periodic_orbits` builds on both: symmetry-exploiting and
+general periodic-orbit differential correctors, natural-parameter and
+pseudo-arclength continuation, and the strict-JSON family catalogs (planar
+Lyapunov, halo, vertical, axial, DRO) E18 consumes. Its public names are
+re-exported as well.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -83,6 +89,36 @@ from orbitopt.astro.multibody import (
     system_from_preset,
     trajectory_from_document,
 )
+from orbitopt.astro.periodic_orbits import (
+    BIFURCATION_EIG_TOL,
+    CORRECTOR_ATOL,
+    CORRECTOR_RTOL,
+    CROSSING_CLASSES,
+    DEFAULT_ARC_STEP,
+    DEFAULT_NEWTON_TOL,
+    MIN_ARC_STEP,
+    FamilyEvent,
+    PeriodicOrbit,
+    PeriodicOrbitFamily,
+    PeriodicOrbitFamilyError,
+    build_axial,
+    build_dro,
+    build_halo,
+    build_planar_lyapunov,
+    build_vertical,
+    characterize,
+    collinear_x,
+    continue_symmetric,
+    correct_general_multiple_shooting,
+    correct_general_single_shooting,
+    correct_planar,
+    correct_xz,
+    correct_with_natural_parameter,
+    generate_family_catalog,
+    linear_modes,
+    planar_lyapunov_seed,
+    validate_family_document,
+)
 
 __all__ = [
     "ARTIFACT_KINDS", "CONTRACT_SCHEMA_FILE", "CONTRACT_SCHEMA_VERSION",
@@ -107,4 +143,13 @@ __all__ = [
     "event_yz_plane", "jacobi_constant", "jacobi_drift", "primary_apse_rate",
     "pseudo_potential", "pseudo_potential_gradient", "pseudo_potential_hessian",
     "stm_determinant", "symplectic_defect", "symplectic_form", "variational_rhs",
+    "BIFURCATION_EIG_TOL", "CORRECTOR_ATOL", "CORRECTOR_RTOL", "CROSSING_CLASSES",
+    "DEFAULT_ARC_STEP", "DEFAULT_NEWTON_TOL", "MIN_ARC_STEP", "FamilyEvent",
+    "PeriodicOrbit", "PeriodicOrbitFamily", "PeriodicOrbitFamilyError",
+    "build_axial", "build_dro", "build_halo", "build_planar_lyapunov",
+    "build_vertical", "characterize", "collinear_x", "continue_symmetric",
+    "correct_general_multiple_shooting", "correct_general_single_shooting",
+    "correct_planar", "correct_xz", "correct_with_natural_parameter",
+    "generate_family_catalog", "linear_modes", "planar_lyapunov_seed",
+    "validate_family_document",
 ]
