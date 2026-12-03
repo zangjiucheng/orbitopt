@@ -20,9 +20,11 @@ work has a place to plug in without touching the dynamics engine:
 * :class:`~orbitopt.environment.spacecraft.SpacecraftProperties` -- the
   standardized mass / area / C_D / C_R record the non-gravitational models
   demand.
-* :mod:`~orbitopt.environment.ephemerides` (E20-03) -- pluggable body-position
-  providers: an analytical JPL/DE440-fit fallback, the interface a high-precision
-  DE/SPICE provider implements, and the perturbing-body catalogue with its GMs.
+* :mod:`~orbitopt.environment.ephemerides` and
+  :mod:`~orbitopt.environment.third_body` (E20-03) -- pluggable body-position
+  providers (an analytical JPL-fit fallback plus the interface a DE/SPICE
+  provider implements) and Sun/Moon/planet gravity evaluated through Battin's
+  cancellation-free ``f(q)`` grouping with analytical partials.
 
 Stdlib + jsonschema only, like the rest of the contract layer: importing
 this package must never drag in numpy/astropy/tudat.
@@ -50,6 +52,9 @@ from .models import (BUILTIN_MODEL_CLASSES, CannonballSRPModel,
 from .registry import REGISTRY_SCHEMA_VERSION, ForceModelRegistry, default_registry
 from .spacecraft import SpacecraftProperties
 from .stack import (STACK_SCHEMA_FILE, STACK_SCHEMA_VERSION, ForceModelStack)
+from .third_body import (ThirdBodyGravityModel, third_body_acceleration,
+                         third_body_direct_acceleration, third_body_jacobian,
+                         third_body_models)
 from .validity import (BREACH_POLICIES, ValidityDomain, ValidityFinding,
                        check_domain, enforce_findings)
 
@@ -66,7 +71,9 @@ __all__ = [
     "PERTURBING_BODIES", "PLANET_BODIES", "PerturbingBody", "REGISTRY_SCHEMA_VERSION",
     "REQUIRED_INPUT_VOCABULARY", "SRP_PRESSURE_AT_1AU_PA", "STACK_SCHEMA_FILE",
     "STACK_SCHEMA_VERSION", "SpaceEnvironmentError", "SpacecraftContractError",
-    "SpacecraftProperties", "ValidityDomain", "ValidityFinding", "ValidityViolationError",
-    "builtin_models", "check_domain", "default_registry", "enforce_findings", "known_bodies",
-    "require_ephemeris_provider", "require_perturbing_body"
+    "SpacecraftProperties", "ThirdBodyGravityModel", "ValidityDomain", "ValidityFinding",
+    "ValidityViolationError", "builtin_models", "check_domain", "default_registry",
+    "enforce_findings", "known_bodies", "require_ephemeris_provider",
+    "require_perturbing_body", "third_body_acceleration", "third_body_direct_acceleration",
+    "third_body_jacobian", "third_body_models"
 ]
