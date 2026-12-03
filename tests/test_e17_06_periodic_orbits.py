@@ -157,3 +157,20 @@ def test_stability_certificate_agrees(cr, ref_orbit):
     cert = ref_orbit.to_stability_certificate("cert-1", prov, "po-e17-06-ref")
     assert cert.classification == ref_orbit.classification
     assert cert.lyapunov_index == pytest.approx(ref_orbit.lyapunov_index, abs=1e-15)
+
+
+def test_stable_orbit_label_does_not_depend_on_the_trivial_pair_split(cr, ref_orbit):
+    """A periodic orbit's monodromy always carries the multiplier 1 twice
+    (flow direction and the Jacobi integral). Numerically that defective pair
+    splits by ~1e-6, real or complex at random, which decided the label of a
+    stable orbit. The large-amplitude L2 planar Lyapunov orbit below has its
+    four non-trivial multipliers on the unit circle, so per the contract it is
+    marginally stable, and a hyperbolic orbit stays unstable."""
+    stable = po.correct_planar(cr, (1.2207109940345926, 0.0, 0.0, 0.0, -0.5393542722328135, 0.0),
+                               3.914461155001731, planar=True)
+    assert [p for p in stable.eigenvalues if p == (1.0, 0.0)] == [(1.0, 0.0)] * 2
+    others = [complex(*p) for p in stable.eigenvalues if p != (1.0, 0.0)]
+    assert len(others) == 4 and all(abs(abs(z) - 1.0) < 1e-9 for z in others)
+    assert stable.classification == "marginally_stable"
+    assert ref_orbit.classification == "unstable"
+    assert [p for p in ref_orbit.eigenvalues if p == (1.0, 0.0)] == [(1.0, 0.0)] * 2

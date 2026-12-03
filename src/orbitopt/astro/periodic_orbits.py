@@ -268,9 +268,16 @@ def _variational(model: CR3BPModel, state: Sequence[float], arc_tu: float, *,
 
 def _eig_pairs(phi) -> tuple:
     """Monodromy eigenvalues as six ``[re, im]`` contract pairs, sorted for a
-    deterministic serialization."""
+    deterministic serialization. The trivial pair (the multiplier 1, twice:
+    flow direction and Jacobi integral) is exact in theory; numerically the
+    defective pair splits by ~sqrt(eps), real or complex at random, and that
+    split would decide the classification of a stable orbit. So the two
+    eigenvalues nearest 1 are stored as exactly 1, as
+    :func:`orbitopt.astro.stability.floquet_multipliers` does."""
     np = _require_numpy()
-    eig = np.linalg.eigvals(np.array(phi, dtype=float))
+    eig = list(np.linalg.eigvals(np.array(phi, dtype=float)))
+    for k in sorted(range(6), key=lambda i: abs(eig[i] - 1.0))[:2]:
+        eig[k] = 1.0 + 0.0j
     return tuple(sorted((float(z.real), float(z.imag)) for z in eig))
 
 
