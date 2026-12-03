@@ -26,3 +26,8 @@ EARTH_OMEGA_RAD_S = 7.2921159e-5
 #: the solar constant 1367 W/m^2 / c; a reference figure, since the real
 #: flux varies ~ ±5 % over the solar cycle (hence ``public_estimate``).
 SRP_PRESSURE_AT_1AU_PA = 4.56e-6
+
+#: IAU astronomical unit [m], exact by definition (IAU 2012 Resolution
+#: B3). Used by the SRP sun-distance conversion (provider positions in
+#: metres -> AU for the inverse-square flux scaling, E20-05).
+AU_M = 149597870700.0

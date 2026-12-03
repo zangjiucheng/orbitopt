@@ -25,6 +25,9 @@ work has a place to plug in without touching the dynamics engine:
   providers (an analytical JPL-fit fallback plus the interface a DE/SPICE
   provider implements) and Sun/Moon/planet gravity evaluated through Battin's
   cancellation-free ``f(q)`` grouping with analytical partials.
+* :mod:`orbitopt.environment.srp` (E20-05) -- the shadow-coupled cannonball
+  and faceted box-wing SRP models, opt-in through ``srp_models()``, with
+  the illumination seam E20-06's eclipse functions implement.
 * :class:`~orbitopt.environment.spaceweather.SpaceWeatherIndices` -- the
   F10.7 / Ap / Kp activity record the tiered atmosphere models of
   :mod:`.atmosphere` consume through the ``"space_weather"`` required-input
@@ -37,12 +40,12 @@ from .atmosphere import (ATMOSPHERE_MODEL_CLASSES, EmpiricalThermosphereDragMode
                          HarrisPriesterDragModel, USStdAtmosphere1976DragModel,
                          empirical_density_kg_m3, harris_priester_density_kg_m3,
                          solar_unit_vector_eci, us76_density_kg_m3, us76_state)
-from .constants import (EARTH_EQUATORIAL_RADIUS_M, EARTH_J2_UNNORMALIZED,
+from .constants import (AU_M, EARTH_EQUATORIAL_RADIUS_M, EARTH_J2_UNNORMALIZED,
                         EARTH_OMEGA_RAD_S, MU_EARTH_M3_S2,
                         SRP_PRESSURE_AT_1AU_PA)
 from .contract import (REQUIRED_INPUT_VOCABULARY, EnvironmentSample,
                        ForceModel, ForceModelMetadata)
-from .ephemerides import (AU_M, AnalyticalKeplerianEphemeris, CallableEphemeris, CENTRAL_BODY,
+from .ephemerides import (AnalyticalKeplerianEphemeris, CallableEphemeris, CENTRAL_BODY,
                           EphemerisProvider, FixedPositionEphemeris,
                           J2000_OBLIQUITY_DEG, JPL_KEPLERIAN_ELEMENTS,
                           JPL_TABLE1_EPOCH_RANGE_MJD2000,
@@ -50,7 +53,7 @@ from .ephemerides import (AU_M, AnalyticalKeplerianEphemeris, CallableEphemeris,
                           PLANET_BODIES, PerturbingBody, known_bodies,
                           require_ephemeris_provider, require_perturbing_body)
 from .errors import (ConfigSerializationError, ContractRegistrationError,
-                     EphemerisContractError, FrameContractError,
+                     EphemerisContractError, FrameContractError, IlluminationContractError,
                      SpacecraftContractError, SpaceEnvironmentError,
                      ValidityViolationError)
 from .frames import INERTIAL_FRAMES, MISSION_FRAMES
@@ -64,6 +67,10 @@ from .models import (BUILTIN_MODEL_CLASSES, CannonballSRPModel,
 from .registry import REGISTRY_SCHEMA_VERSION, ForceModelRegistry, default_registry
 from .spacecraft import SpacecraftProperties
 from .spaceweather import SpaceWeatherIndices
+from .srp import (ConstantIllumination, ConstantSunPosition, IlluminationProvider,
+                  SRP_MODEL_CLASSES, SRPBoxwingModel, SRPCannonballModel,
+                  SurfacePanel, SunPositionProvider, nominal_boxwing_panels,
+                  panels_digest, srp_models)
 from .stack import (STACK_SCHEMA_FILE, STACK_SCHEMA_VERSION, ForceModelStack)
 from .third_body import (ThirdBodyGravityModel, third_body_acceleration,
                          third_body_direct_acceleration, third_body_jacobian,
@@ -75,23 +82,27 @@ __all__ = [
     "ATMOSPHERE_MODEL_CLASSES", "AU_M", "AnalyticalKeplerianEphemeris", "BREACH_POLICIES",
     "BUILTIN_EARTH_GRAVITY_FIELD_ID", "BUILTIN_EARTH_GRAVITY_MODEL_ID", "BUILTIN_MODEL_CLASSES",
     "CENTRAL_BODY", "CallableEphemeris", "CannonballSRPModel", "CentralGravityModel",
-    "ConfigSerializationError", "ContractRegistrationError", "EARTH_EQUATORIAL_RADIUS_M",
-    "EARTH_J2_UNNORMALIZED", "EARTH_OMEGA_RAD_S", "EmpiricalThermosphereDragModel",
-    "EnvironmentSample", "EphemerisContractError", "EphemerisProvider",
-    "ExponentialAtmosphereDragModel", "FixedPositionEphemeris", "ForceModel",
-    "ForceModelMetadata", "ForceModelRegistry", "ForceModelStack", "FrameContractError",
-    "GravityField", "HarrisPriesterDragModel", "INERTIAL_FRAMES", "J2000_OBLIQUITY_DEG",
-    "J2GravityModel", "JPL_KEPLERIAN_ELEMENTS", "JPL_TABLE1_EPOCH_RANGE_MJD2000",
-    "LUNAR_MEAN_ELEMENTS", "LUNISOLAR_BODIES", "MISSION_FRAMES", "MU_EARTH_M3_S2",
-    "PERTURBING_BODIES", "PLANET_BODIES", "PerturbingBody", "REGISTRY_SCHEMA_VERSION",
-    "REQUIRED_INPUT_VOCABULARY", "SRP_PRESSURE_AT_1AU_PA", "STACK_SCHEMA_FILE",
+    "ConfigSerializationError", "ConstantIllumination", "ConstantSunPosition",
+    "ContractRegistrationError", "EARTH_EQUATORIAL_RADIUS_M", "EARTH_J2_UNNORMALIZED",
+    "EARTH_OMEGA_RAD_S", "EmpiricalThermosphereDragModel", "EnvironmentSample",
+    "EphemerisContractError", "EphemerisProvider", "ExponentialAtmosphereDragModel",
+    "FixedPositionEphemeris", "ForceModel", "ForceModelMetadata", "ForceModelRegistry",
+    "ForceModelStack", "FrameContractError", "GravityField", "HarrisPriesterDragModel",
+    "INERTIAL_FRAMES", "IlluminationContractError", "IlluminationProvider",
+    "J2000_OBLIQUITY_DEG", "J2GravityModel", "JPL_KEPLERIAN_ELEMENTS",
+    "JPL_TABLE1_EPOCH_RANGE_MJD2000", "LUNAR_MEAN_ELEMENTS", "LUNISOLAR_BODIES",
+    "MISSION_FRAMES", "MU_EARTH_M3_S2", "PERTURBING_BODIES", "PLANET_BODIES", "PerturbingBody",
+    "REGISTRY_SCHEMA_VERSION", "REQUIRED_INPUT_VOCABULARY", "SRPBoxwingModel",
+    "SRPCannonballModel", "SRP_MODEL_CLASSES", "SRP_PRESSURE_AT_1AU_PA", "STACK_SCHEMA_FILE",
     "STACK_SCHEMA_VERSION", "SpaceEnvironmentError", "SpaceWeatherIndices",
     "SpacecraftContractError", "SpacecraftProperties", "SphericalHarmonicGravityModel",
-    "ThirdBodyGravityModel", "USStdAtmosphere1976DragModel", "ValidityDomain", "ValidityFinding",
+    "SunPositionProvider", "SurfacePanel", "ThirdBodyGravityModel",
+    "USStdAtmosphere1976DragModel", "ValidityDomain", "ValidityFinding",
     "ValidityViolationError", "alf_table", "builtin_earth_gravity_model", "builtin_models",
     "catalog_field_ids", "check_domain", "default_registry", "empirical_density_kg_m3",
     "enforce_findings", "harris_priester_density_kg_m3", "known_bodies", "load_catalog_field",
-    "load_gfc", "prime_meridian_rad", "require_ephemeris_provider", "require_perturbing_body",
-    "solar_unit_vector_eci", "third_body_acceleration", "third_body_direct_acceleration",
-    "third_body_jacobian", "third_body_models", "us76_density_kg_m3", "us76_state",
+    "load_gfc", "nominal_boxwing_panels", "panels_digest", "prime_meridian_rad",
+    "require_ephemeris_provider", "require_perturbing_body", "solar_unit_vector_eci",
+    "srp_models", "third_body_acceleration", "third_body_direct_acceleration",
+    "third_body_jacobian", "third_body_models", "us76_density_kg_m3", "us76_state"
 ]
