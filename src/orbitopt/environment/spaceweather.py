@@ -111,3 +111,10 @@ class SpaceWeatherIndices:
     def from_dict(cls, doc: Mapping) -> "SpaceWeatherIndices":
         return cls(f107_sfui=doc.get("f107_sfui"), f107a_sfui=doc.get("f107a_sfui"),
                    ap_index=doc.get("ap_index"), kp_index=doc.get("kp_index"))
+
+
+#: Named activity regimes, shared by the error budget (E20-08), the
+#: selection probe sample and the comparison workspace's scenarios.
+WEATHER_QUIET = SpaceWeatherIndices(f107_sfui=75.0, f107a_sfui=75.0, ap_index=4.0, kp_index=1.0)
+WEATHER_REFERENCE = SpaceWeatherIndices(f107_sfui=150.0, f107a_sfui=150.0, ap_index=18.0, kp_index=3.0)
+WEATHER_STORM = SpaceWeatherIndices(f107_sfui=210.0, f107a_sfui=200.0, ap_index=60.0, kp_index=7.0)

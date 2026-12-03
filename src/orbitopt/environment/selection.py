@@ -44,6 +44,7 @@ from .errors import SpaceEnvironmentError
 from .frames import require_inertial_frame
 from .registry import ForceModelRegistry
 from .spacecraft import SpacecraftProperties
+from .spaceweather import WEATHER_REFERENCE
 from .validity import check_domain
 
 SELECTION_SCHEMA_VERSION = "model-selection-1.0"
@@ -116,13 +117,16 @@ class SelectionContext:
         """The representative evaluation: circular equatorial prograde at
         ``altitude_km`` on the +x axis, epoch ``epoch_mjd2000`` -- enough
         geometry for every built-in model and the adapters to evaluate
-        without favouring one of them."""
+        without favouring one of them. A context that provides space
+        weather carries the reference activity record on the sample."""
         r = EARTH_EQUATORIAL_RADIUS_M + self.altitude_km * 1e3
         v = math.sqrt(MU_EARTH_M3_S2 / r)
         return EnvironmentSample(frame=self.frame, r_m=(r, 0.0, 0.0), v_m_s=(0.0, v, 0.0),
                                  t_mjd2000=self.epoch_mjd2000,
                                  spacecraft=spacecraft if spacecraft is not None
-                                 else COST_PROBE_SPACECRAFT)
+                                 else COST_PROBE_SPACECRAFT,
+                                 space_weather=WEATHER_REFERENCE if "space_weather" in self.provides
+                                 else None)
 
 
 def cost_class(us_per_eval: float) -> str:

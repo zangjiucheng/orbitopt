@@ -78,8 +78,11 @@ def density_summary(view: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def verification_rows(view: dict[str, Any]) -> list[dict[str, Any]]:
-    """The sealed stacks: label, scenario, canonical digest, and whether the
-    live registry still agrees with the sealed configuration."""
+    """The sealed stacks: label, scenario, the space-weather indices the
+    scenario put on every sample (``None`` for a 1.0 record, which sealed
+    none), canonical digest, and whether the live registry still agrees
+    with the sealed configuration."""
     record = view["record"]
-    return [{"label": stack["label"], "scenario": stack["scenario"], "digest": stack["digest"],
+    return [{"label": stack["label"], "scenario": stack["scenario"],
+             "space_weather": stack.get("space_weather"), "digest": stack["digest"],
              "match": "sealed" if view["digests_match"] else "drifted"} for stack in record["stacks"]]
