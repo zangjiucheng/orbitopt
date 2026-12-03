@@ -164,6 +164,19 @@ def test_flood_fill_realms_match_classification(c):
     assert _flood_realms(signs) == classify_hill_region(c, MU).planar_realms
 
 
+@pytest.mark.parametrize("c, regime, realms", ((3.9, "l1_neck_open", 2), (3.6, "l3_neck_open", 1)))
+def test_equal_mass_system_classifies(c, regime, realms):
+    """mu = 0.5 (the Copenhagen problem) is inside the accepted (0, 0.5]:
+    by symmetry C(L2) == C(L3), so the L2 and L3 necks open together."""
+    critical = critical_jacobi_values(0.5)
+    assert critical.c_l2 == pytest.approx(critical.c_l3, abs=1e-15)
+    assert critical.to_document()["ordering_verified"]
+    cls = classify_hill_region(c, 0.5)
+    assert (cls.regime, cls.planar_realms) == (regime, realms)
+    signs = sign_grid_plane((-2.6, 2.6), (-2.6, 2.6), 201, 201, 0.5, c)
+    assert _flood_realms(signs) == realms
+
+
 def test_thresholds_are_classified_at_the_threshold(critical):
     for c_crit, regime, name, attr in ((C_L1, "l1_neck_open", "L1", "c_l1"),
                                         (C_L2, "l2_neck_open", "L2", "c_l2"),

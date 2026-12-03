@@ -231,7 +231,7 @@ class CriticalJacobiValues:
     """The five critical Jacobi thresholds at one ``mu``, with the
     collinear abscissae they come from. Construction refuses a value set
     that breaks the identity ``C(L4/L5) = 3`` or the ordering
-    ``C(L1) > C(L2) > C(L3)``, so a consumer can never be handed
+    ``C(L1) > C(L2) >= C(L3)`` (equal only at mu = 0.5), so a consumer can never be handed
     thresholds out of physical order."""
 
     mu: float
@@ -256,7 +256,7 @@ class CriticalJacobiValues:
             raise HillRegionError(f"x_l3={self.x_l3} not beyond the primary")
         if abs(self.c_l45 - L45_JACOBI_C) > 1.0e-13:
             raise HillRegionError(f"c_l45={self.c_l45} is not 3 to 1e-13")
-        if not (self.c_l1 > self.c_l2 > self.c_l3):
+        if not (self.c_l1 > self.c_l2 >= self.c_l3):  # equal at mu = 0.5 by symmetry
             raise HillRegionError(
                 f"threshold order violated: {self.c_l1}, {self.c_l2}, {self.c_l3}")
 
@@ -292,7 +292,7 @@ class CriticalJacobiValues:
             },
             "jacobi_c": {"L1": self.c_l1, "L2": self.c_l2, "L3": self.c_l3,
                          "L4": self.c_l45, "L5": self.c_l45},
-            "ordering_verified": (self.c_l1 > self.c_l2 > self.c_l3
+            "ordering_verified": (self.c_l1 > self.c_l2 >= self.c_l3
                                   and self.c_l3 >= self.c_l45),
         }
 
