@@ -9,6 +9,7 @@ SPICE sees the epoch); the live tudatpy path is E20-12's job and is
 skipped when tudatpy is not installed.
 """
 import math
+import sys
 
 import pytest
 
@@ -94,10 +95,12 @@ def test_backend_gate_accepts_a_compliant_backend_and_probes_it():
     assert backend.calls, "the gate must probe before it accepts"
 
 
-def test_missing_library_is_a_refusal_at_construction_not_at_first_sample():
+def test_missing_library_is_a_refusal_at_construction_not_at_first_sample(monkeypatch):
     # The container without tudatpy: construction itself refuses, and the
     # error is part of the environment family, so one except clause covers
-    # every contract violation.
+    # every contract violation. A None entry in sys.modules makes the import
+    # fail, so the refusal is exercised whether or not tudatpy is installed.
+    monkeypatch.setitem(sys.modules, "tudatpy", None)
     with pytest.raises(BackendUnavailableError) as exc:
         TudatSpiceBackend()
     assert isinstance(exc.value, SpaceEnvironmentError)
