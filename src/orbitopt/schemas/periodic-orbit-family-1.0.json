@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "orbitopt/schemas/periodic-orbit-family-1.0.json",
+ "$id": "https://github.com/zangjiucheng/orbitopt/schemas/periodic-orbit-family-1.0.json",
  "title": "orbitopt periodic orbit family catalog 1.0",
  "description": "One CR3BP periodic-orbit family traced by differential correction and continuation (task E17-06), with per-member characterization (T, C_J, closure, monodromy) and continuation events. Downstream E18 NRHO analysis consumes exactly this shape.",
  "type": "object",
