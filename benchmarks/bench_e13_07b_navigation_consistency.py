@@ -23,24 +23,27 @@ This benchmark closes that carry-over item:
   ``eci_to_lvlh``'s normal-only convention the cross-track POSITION block is
   hundreds of times what any white-acceleration density implies: under J2
   the LVLH axes roll about the radial axis, so ``rho_dot`` is not
-  ``d(rho)/dt`` (~13 mm/s cross-track). In the rolling convention the
-  residual has the white-acceleration shape. The measured per-axis
-  densities then set the start of a short tuning loop on closed-loop
-  flights of the same train calibration draws (velocity ANEES to 1 per
-  axis; the position axes are not tuned and stay the check);
+  ``d(rho)/dt`` (~13 mm/s cross-track). In the rolling convention that
+  term is gone (radial and along-track have the white-acceleration shape;
+  cross-track keeps a ~3x position block, the J2 dynamics CW leaves out).
+  The measured per-axis densities then set the start of a short tuning
+  loop on closed-loop flights of the same train calibration draws
+  (velocity ANEES to 1 per axis; the position axes are not tuned and stay
+  the check);
 * RE-QUALIFY — re-fly the same 24 reference samples with the rolling-rate
   filter and the per-axis densities, and gate the estimate stream per LVLH
-  axis (ANEES across runs against its chi-square band, per-case per-axis
-  means) as well as by the 6-dof NEES, so over- and under-dispersed axes
-  cannot cancel; plus a Monte-Carlo ensemble of train-arm samples (draws
-  DISJOINT from the calibration ensemble). The previous fix (one scalar
+  axis (ANEES across runs against its chi-square band; per-case per-axis
+  means are recorded) as well as by the 6-dof NEES, so over- and
+  under-dispersed axes cannot cancel; plus a Monte-Carlo ensemble of
+  train-arm samples (draws DISJOINT from the calibration ensemble). The previous fix (one scalar
   ``q`` = 1.03e-5, normal-only rate) is flown again as an ablation arm: it
   passes the 6-dof verdict and must fail the per-axis test;
 * INDEPENDENT DYNAMICS — re-score every qualified reference run against a
   dop853 re-flight of the recorded truth initial state + executed control
   events (the campaign's own ``spot_check`` independent-integration line,
-  E12-05 tolerances). The TudatPy re-flight line is recorded honestly as
-  ``not_checked`` where tudatpy is absent — never imputed (task #261 rule);
+  E12-05 tolerances). This benchmark does not re-fly with TudatPy; that
+  line is recorded as ``not_checked`` with the reason, never imputed
+  (task #261 rule);
 * PRESERVE — the original negative evidence is NEVER modified. This run
   binds to it by SHA-256, reads its statistics, and contrasts them against
   the re-qualified ones; the frozen E13-07 JSON/MD stay exactly as committed.
@@ -48,8 +51,8 @@ This benchmark closes that carry-over item:
 Acceptance gates are declared in the artifact BEFORE the run (see
 ``ACCEPTANCE`` below) and every one is judged in ``verdict``.
 
-Usage (full matrix, ~1 h at 24 jobs):
-    python benchmarks/bench_e13_07b_navigation_consistency.py --jobs 16
+Usage (full matrix, ~7 min at 24 jobs):
+    python benchmarks/bench_e13_07b_navigation_consistency.py --jobs 24
 Quick smoke (a few samples per arm, no verdict authority):
     python benchmarks/bench_e13_07b_navigation_consistency.py --quick
 """

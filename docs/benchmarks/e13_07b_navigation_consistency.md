@@ -1,143 +1,219 @@
-# E13C Q-12 — navigation-consistency re-qualification: measured process noise, 24/24 NEES (task #536)
+# E13C Q-12: navigation-consistency re-qualification, per LVLH axis (task #536)
 
-Epic #533 (QC carryover). The E13-07 independent GNC verification
+Epic #533 (QC carry-over). The E13-07 independent GNC verification
 ([report](e13_07_gnc_independent_reflight.md) /
 [artifact](e13_07_gnc_independent_reflight.json)) matched the campaign verdicts
-24/24
-on TudatPy re-flight but found **Navigation Consistency failing 24/24**: the
-observation NIS passed at ≈1.00/dof while the estimate NEES sat at
-**mean 14.29/dof** with ≈74% gate violations. This benchmark diagnoses that,
-calibrates the estimator's process noise **by measurement instead of by
-taste**, re-qualifies the same 24 reference samples against explicit χ² and
-coverage bounds, and re-scores the qualified estimate stream against an
-independently re-flown (dop853) truth. The machine reading is
-[`e13_07b_navigation_consistency.json`](e13_07b_navigation_consistency.json);
-reproduce with
+24/24 but failed **navigation consistency 24/24**: observation NIS passed at
+about 1.00/dof, while estimate NEES averaged **14.29/dof** with about 74% gate
+violations. This benchmark finds the cause, fixes it in the filter, and
+re-qualifies the same 24 reference samples per LVLH axis, so axes that err in
+opposite directions cannot cancel.
+
+**Verdict: NOT PASSED.** 15 of 17 declared gates pass. The two per-axis ANEES
+gates fail. Averaged over time, every axis is inside its chi-square band on
+both the holdout and the ensemble arm. Epoch by epoch, cross-track is not:
+cross-track rate is inside the band on only 52% of holdout epochs, below the
+declared 70%.
+
+The machine reading is
+[`e13_07b_navigation_consistency.json`](e13_07b_navigation_consistency.json),
+written whole by the bench at commit `b795951`. To reproduce:
 
 ```console
-PYTHONPATH=src python benchmarks/bench_e13_07b_navigation_consistency.py \
-    --jobs 8 --calib-clusters 22 --calib-per-cluster 3 \
-    -o docs/benchmarks/e13_07b_navigation_consistency.json
+PYTHONPATH=src python benchmarks/bench_e13_07b_navigation_consistency.py --jobs 24
 ```
 
-(≈1 h 40 min wall at 8 jobs, CPU only: 92 closed-loop flights + a 66-draw
-calibration ensemble. The artifact binds the frozen E13-07 evidence by
-SHA-256 `f0081577…2c9c`; that file was, and remains, unmodified.)
+The run took 378 s at 24 jobs on CPU only, with Python 3.10.22, numpy 1.26.4
+and scipy 1.13.1, built from `envs/cpu.conda-lock.yml`. It flew 66 tuning
+flights and 116 matrix flights, and ran a 66-draw calibration. The artifact
+binds the frozen E13-07 evidence by SHA-256 `f0081577…2c9c`, and that file is
+unmodified.
 
-## Root cause (diagnosis, not guesswork)
+## Root cause: the filter's LVLH frame does not roll
 
-| stream | frozen mean / dof | verdict |
+The CW model in the EKF assumes `rho_dot = d(rho)/dt`.
+`orbitopt.relative.frames.eci_to_lvlh` produces the `rho_dot` it is fed, but
+removes only the frame rate about the orbit normal, `(r x v)/|r|^2`. Under J2
+the chief accelerates out of its orbit plane, so the LVLH axes also roll about
+the radial axis at `w_x = |r| (a . h_hat) / |h|`:
+
+```
+d(rho)/dt = rho_dot + w_x * (0, rho_z, -rho_y)
+```
+
+At 10 to 20 km along-track, that missing term is about 13 mm/s cross-track
+(rms 12.7, max 19.5 mm/s), four times the 3 mm/s velocity sensor. When the
+term is added, the finite-difference mismatch drops to 0.0004 mm/s
+(`test_rolling_rate_is_the_time_derivative_of_rho_and_eci_to_lvlh_rate_is_not`).
+
+This is a velocity-level error entering position. A white-acceleration
+process noise `Q` cannot represent it, because `Q` puts `q T^3/3` on
+position for every `q T` on velocity. The calibration shows the shape over 66
+train draws: one-interval CW prediction residuals, with the position-block
+second moment divided by its white-acceleration value (1 for white
+acceleration, 0.75 for acceleration held constant over the interval):
+
+| `rho_dot` convention | radial | along | cross |
+|---|---|---|---|
+| normal-only (`eci_to_lvlh`, what the filter used) | 0.76 | 0.74 | **731** |
+| rolling (`d(rho)/dt`) | 0.76 | 0.75 | 2.86 |
+
+The previous fix raised one scalar `q` to 1.03e-5 m²s⁻³. That was enough to
+cover the cross-track position error, but it left velocity over-covered by
+about 10x. The 6-dof NEES passed 24/24 only because the two errors cancelled.
+The ablation arm below re-flies that fix and shows the cancellation.
+
+## The fix
+
+- **`gnc.ekf`**: `RelativeNavEKF(..., chief_accel=...)` runs the filter on the
+  rolling-frame rate. Cartesian readings pick up the roll term when they come
+  in, with `R` mapped through the same linear map, and `make_estimate` takes
+  the term back out, so published estimates keep the `eci_to_lvlh`
+  convention. `q_accel_m2_s3` takes one density or one per LVLH axis.
+  Defaults are unchanged and bit-identical: the baseline arm reproduces the
+  frozen E13-07 counts exactly.
+- **`rendezvous.gnc_campaign`**: `ClosedLoopSampleConfig.lvlh_roll` turns
+  this on. The chief acceleration is the planning model (two-body plus
+  nominal J2), not the truth.
+- **Calibration, train arm only**: `calibrate_q_accel` flies each train draw
+  open loop on the truth plant along its own plan (pre-gate drift, executed
+  gate burn, transfer). It collects one-sensor-period CW residuals per LVLH
+  axis in both conventions and returns the pooled rolling-convention
+  densities.
+- **Tuning, train arm only**: one-interval residuals understate a model error
+  that stays correlated across the filter's memory. The error is also not
+  stationary: on the drift leg q is about 2e-7 radial and along-track, and
+  on the transfer it is about 2e-8 and 1e-8. So the measured q is only the
+  starting point. Three declared rounds of
+  `q_i <- q_i * ANEES(velocity_i)^1.2` set the scale. Each round flies
+  closed loop on train calibration draws (clusters 0–21, index 0). Position
+  axes are not tuned, so they serve as the independent check.
+
+| round | q (radial, along, cross) m²s⁻³ | ANEES (r, a, c, ṙ, ȧ, ċ) |
 |---|---|---|
-| observation NIS | 1.0001 | PASS (24/24) |
-| estimate NEES | 14.293 | **FAIL (24/24)** |
+| measured | 4.59e-8, 3.86e-8, 2.18e-9 | 1.34, 1.90, 6.99, 3.88, 4.48, 12.28 |
+| 1 | 2.34e-7, 2.33e-7, 2.18e-8 | 1.29, 1.21, 1.25, 1.22, 1.19, 1.00 |
+| 2 | 2.96e-7, 2.87e-7, 2.19e-8 | 1.26, 1.17, 1.24, 1.09, 1.08, 1.00 |
+| final (flown on the reported arms) | **3.27e-7, 3.17e-7, 2.20e-8** | |
 
-An NIS/NEES split of exactly this shape localises the fault: the *measurements*
-are as advertised, but the filter's *predicted covariance* shrinks faster than
-the real errors do. With the filter correctly propagating the realized burns,
-the only remaining term is the process noise. The declared
-`q_accel_m2_s3 = 3.0e-8 m²s⁻³` is a guess; the truth plant (perturbed J2 +
-co-rotating differential drag) actually outruns the CW model the filter
-propagates by ≈340× that intensity. Baseline per-axis error²/variance ratios
-confirm: ~20× on position axes, ~5× on velocity; the failure is steady, not a
-transient — mean NEES/dof by stream quarter averages [10.8, 10.5, 32.8, 3.6]
-across the 24 cases, peaking around the mid-course correction where the CW
-model error has accumulated longest.
+No holdout sample contributed to calibration or tuning. The ensemble arm uses
+train index 3, which lies outside the calibration indices 0–2.
 
-## The fix: measure q from the campaign (train arm only)
+## Results: per-axis ANEES across runs
 
-`orbitopt.rendezvous.gnc_campaign.calibrate_q_accel` propagates an ensemble of
-TRAIN-arm draws on the truth plant across the open-loop drift leg (from each
-draw's own gate crossing to mid-course, window [565, 2270] s on the common
-grid), forms each draw's velocity residual (truth minus CW prediction from the
-anchored nominal), and fits the **ensemble second moment** growth through the
-origin: for a white random walk `E[Δv_i(t)²] = q_i·(t−t_anchor)`, so the slope
-*is* the q the filter should carry
-(`orbitopt.gnc.nav_metrics.estimate_q_from_residual_ensemble`). Fitting the
-second moment (not the variance) keeps deterministic model drift inside the
-budget — a bias the declared covariance must absorb too. `q̂` takes the
-**largest per-axis slope**: over-dispersion is the safe side of a NEES gate;
-under-dispersion is what the gate exists to catch.
+The ANEES is computed per LVLH axis over the N runs of an arm, on the 202
+epochs every run scored. The test is the 95% band chi²(N)/N (Bar-Shalom, Li
+& Kirubarajan sec. 5.4). The gate needs the time-averaged ANEES inside the
+band and the per-epoch ANEES inside it on at least 70% of epochs. Values
+outside the band are in bold.
 
-Result over 66 train draws (22 clusters × 3 indices; ensemble validation later
-uses index 3, disjoint from calibration indices 0–2):
+**ANEES** (holdout N = 24, band [0.517, 1.640]; ensemble N = 22, band
+[0.499, 1.672]):
 
-```
-q̂ = 1.0305e-05 m²s⁻³   (344× the declared value)
-per-axis (along, track, cross): [2.23e-06, 1.03e-05, 1.46e-06]   fit R² [0.22, 0.71, 0.84]
-```
-
-No holdout sample, and no reference case, contributed to the calibration;
-`calibration.train_arm_only` is a gate.
-
-## Re-qualification (same 24 reference samples, same verdict API)
-
-| arm | q (m²s⁻³) | est NEES pass | mean/dof | viol frac ≤5% | 3σ coverage min | χ² band (recorded) |
+| arm | radial | along | cross | radial rate | along rate | cross rate |
 |---|---|---|---|---|---|---|
-| baseline (declared, reproduces frozen) | 3.0e-8 | **0/24** | 14.293 | max 0.76 | 0.267 | 0.015 |
-| qualified (calibrated q̂) | 1.0305e-5 | **24/24** | 0.815 | max 0.025 | 0.921 | 0.559 |
+| baseline, q = 3e-8, no roll | 1.45 | **2.39** | **61.9** | **6.00** | **5.88** | 1.60 |
+| previous fix, q = 1.03e-5, no roll | 0.60 | 0.61 | **3.18** | **0.11** | **0.11** | **0.07** |
+| qualified (holdout) | 1.16 | 1.16 | 1.15 | 1.07 | 1.01 | 1.05 |
+| qualified (train ensemble) | 1.08 | 1.10 | 1.57 | 1.09 | 1.06 | 1.09 |
 
-Reproduction is exact where the physics is identical: every baseline rerun
-reproduces its frozen violation/scored counts, and means agree to 1e-4
-relative (`reproduction.*` gates). The NIS line does not regress (observation
-check passes 24/24 at calibrated q — the fix is in the time update only).
-Train-ensemble breadth: baseline fails 22/22 (mean 13.9), qualified passes
-22/22 (mean 0.79) — the failure was systemic, not holdout-specific.
+**Fraction of epochs inside the band** (floor 0.70):
 
-**What the pass does not show: per-axis consistency.** The 6-dof NEES passes
-because two opposite errors cancel. Read per axis
-(`stats.mean_squared_error_over_variance_per_axis` in every `per_sample` row),
-the qualified covariance is still too small on position and far too large on
-velocity. Over all 46 qualified flights (24 reference, 22 ensemble), the
-position-axis error²/variance averages 1.42 / 1.30 / 1.60 (max 2.93), and it
-exceeds 1 on at least one position axis in every flight. The velocity axes sit
-at about 0.09, an over-dispersion of roughly 11×. A single white-acceleration
-`q` cannot fit both. Raising it enough to cover the position error
-over-covers velocity. So this run qualifies the estimate stream against the
-6-dof NEES verdict and 3σ coverage. It does not show that the position
-covariance is consistent, and the position under-dispersion that E13-07 found
-is reduced (from about 20× to about 1.4×), not removed.
+| arm | radial | along | cross | radial rate | along rate | cross rate |
+|---|---|---|---|---|---|---|
+| baseline | 0.74 | 0.49 | 0.07 | 0.49 | 0.38 | 0.49 |
+| previous fix | 0.64 | 0.67 | 0.40 | 0.00 | 0.00 | 0.00 |
+| qualified (holdout) | 0.97 | 0.87 | 0.98 | 0.79 | 0.80 | **0.52** |
+| qualified (train ensemble) | 0.73 | 0.95 | **0.58** | 0.75 | 0.87 | **0.59** |
 
-**Independent dynamics.** Each qualified run is re-flown with scipy dop853 at
-verification tolerances from the recorded truth initial state plus the
-executed control events, under the same declared force model — a propagator
-that never ran in the production fixed-step plant. The reconstruction matches
-the recorded truth to **≤1.0 mm position / 1.0 µm/s velocity** over all 24
-runs, and rescored against that independent track the estimate stream holds:
-re-flight mean/dof ≤ recorded mean/dof (max ratio 0.97). The TudatPy line is
-recorded `not_checked` / `REFLIGHT_BACKEND_MISSING` exactly as in E13-07;
-this run neither restates nor imputes it.
+The same quantity in inertial axes, as the per-case mean of error²/variance
+averaged over cases:
 
-## Acceptance amendment (honest, dated)
+| arm | x | y | z | vx | vy | vz |
+|---|---|---|---|---|---|---|
+| baseline | 23.1 | 19.3 | 22.5 | 5.47 | 4.30 | 4.61 |
+| previous fix | 1.47 | 1.34 | 1.58 | 0.092 | 0.089 | 0.087 |
+| qualified (holdout) | 1.13 | 1.16 | 1.18 | 1.10 | 0.90 | 1.04 |
 
-The declared acceptance included a per-row χ²(6)/90% *band-membership* floor
-of 0.70. The first full run failed it (min 0.559) for a statistical reason
-that contradicts the intent: with the deliberately conservative max-axis q̂,
-two of three axes are over-dispersed, and honest-to-wide rows pile up **under
-the band's lower bound** — over-dispersion, which no consistency intent
-forbids. The floor was replaced (before any re-run; no flight data changed)
-with the upper-tail violation-fraction test the verdict itself runs (≤5%,
-passes), while the band rate is recorded in the artifact. The mean-band
-([0.3, 3.0]) — the E13-02 clustered-average analogue of the χ² check — is the
-distributional gate and passes. See `amendment` in the JSON.
+### Why the per-epoch gate fails
 
-**Correction (acceptance review).** The amendment's stated reason does not
-match the artifact. The rows below the band are not over-dispersed in two of
-three axes. They are over-dispersed on the three velocity axes (about 0.09)
-and under-dispersed on the three position axes (1.3–1.6 mean, up to 2.9),
-per the per-axis ratios above. The declared band floor (0.70) failed at 0.559
-through the band's lower bound, which the velocity over-dispersion drives. At
-the same time the position axes are under-dispersed, which a 6-dof statistic
-cannot show and which no gate in this run tests. The amendment, and the `amendment` field
-(added to the JSON by hand after the run, not written by the bench), are kept
-as the record of what was decided. This paragraph is the reading the data
-supports.
+The holdout cross-track-rate ANEES, averaged over each tenth of the
+4030 s scored span:
 
-## Evidence preservation
+```
+t from (s)  10    410   810   1210  1610  2010  2410  2810  3210  3610
+ANEES       0.80  1.69  2.07  2.04  1.22  0.69  0.46  0.49  0.54  0.56
+```
 
-The frozen E13-07 artifact and its report are byte-bound by digest inside this
-artifact (`frozen_evidence`) and untouched in git; the original 24/24 failure
-is restated, contrasted, and asserted intact by
-`tests/test_e13_07b_navigation_consistency.py::test_evidence_frozen_negative_evidence_is_intact_and_bound`.
-Regression tests lock in: estimator recovery from synthetic random walks, the
-calibration smoke slice, every gate on the committed artifact, and the
-digest-binding.
+Cross-track is under-covered in the first half of the transfer and
+over-covered in the second. A constant per-axis `q` cannot follow that
+pattern. After the roll is removed, the remaining cross-track model error is
+the J2 dynamics that CW leaves out (the rolling residual still has a 2.9x
+position block on that axis), and its size changes with the transfer
+geometry. Fixing this means giving the filter a process model with J2
+cross-track terms, such as Schweighart–Sedwick, or a cross-track `Q` that
+follows the geometry. Neither was attempted here. Lowering the floor or
+narrowing what the gate measures would make the gate pass without making
+cross-track consistent, so this run reports the failure instead.
+
+## Six-dof gates (same 24 reference samples, same verdict API)
+
+| arm | est NEES pass | mean/dof (max) | per-row χ²(6) band rate, min | 3σ coverage, min | obs NIS pass |
+|---|---|---|---|---|---|
+| baseline (reproduces frozen) | **0/24** | 14.29 (17.33) | 0.015 | 0.267 | 24/24 |
+| previous fix | 24/24 | 0.815 (1.11) | 0.559 | 0.921 | 24/24 |
+| qualified | **24/24** | 1.064 (1.43) | **0.777** | 0.926 | 24/24 |
+| train ensemble, baseline | 0/22 | 13.92 | 0.094 | 0.312 | 22/22 |
+| train ensemble, qualified | 21/22 | 1.117 (2.07) | 0.574 | 0.802 | 22/22 |
+
+The per-row band-rate floor is back at **0.70**, the value first declared,
+and the qualified holdout arm clears it at 0.777. The previous fix failed it
+at 0.559. The band-rate and coverage gates apply only to the reference arm.
+On the ensemble they are recorded but not gated, and there the ensemble's
+0.574 and 0.802 would not clear them.
+
+**Independent dynamics.** Each qualified reference run is re-flown with
+scipy dop853 from the recorded truth initial state plus the executed control
+events. The reconstruction matches the recorded truth to within 1.0 mm and
+1.0 µm/s. Re-scored against that track, the mean NEES/dof stays within 1.10x
+of the recorded value. The bench does not re-fly with TudatPy, so the
+artifact records that line as `not_checked` with the reason. The E13-07
+TudatPy line stands as recorded there.
+
+## Acceptance changes
+
+The bench writes these into the artifact under `acceptance_changes`, and all
+were declared before the run:
+
+- `qualified.chi2_band_rate` is gated again at the first-declared floor of
+  0.70. The c39fc54 artifact had dropped it after it failed at 0.559. That
+  record was an `amendment` field added to the JSON by hand, and it argued
+  that the shortfall was harmless over-dispersion. In fact it was
+  under-dispersed position cancelling over-dispersed velocity. This artifact
+  replaces that record, and its JSON has no hand-added fields.
+- `qualified.per_axis_anees` and `ensemble.per_axis_anees` are new. The
+  per-axis test runs across independent runs, not within one: a single
+  run's per-axis time mean is too autocorrelated (lag-1 about 0.9 on
+  position) for a chi-square band. Per-case per-axis means are recorded, not
+  gated.
+- `calibration.q_hat_increases` is dropped. The scalar q was large because it
+  was covering a frame error, so its size is not a criterion.
+- `ablation.previous_fix_cancels` is new. The previous fix passes the 6-dof
+  verdict (24/24) and fails the per-axis test.
+
+## Tests
+
+`tests/test_e13_07b_navigation_consistency.py` covers both layers:
+
+- **Unit layer.** The roll term is the time derivative that `eci_to_lvlh`
+  omits, and a filter without it drifts in cross-track. The interval
+  estimator recovers white acceleration and flags a velocity-level error. A
+  synthetic covariance with position under-dispersed and velocity
+  over-dispersed passes the 6-dof mean, upper-tail and band-rate checks but
+  fails the per-axis ANEES.
+- **Evidence layer.** The verdict follows the gates. The acceptance record
+  equals the bench's own declaration. Each per-axis ANEES gate is rebuilt
+  from the artifact's per-epoch series against a band computed in the test.
+  The frozen E13-07 evidence is intact. The recorded outcome is asserted:
+  both per-axis gates fail, the time-averaged ANEES is in band, and the
+  shortfall is the cross-track epoch rate.

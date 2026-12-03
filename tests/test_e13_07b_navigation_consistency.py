@@ -8,15 +8,18 @@ such density can carry; the per-axis ANEES rejects a covariance whose
 over- and under-dispersed axes cancel in the 6-dof NEES; the campaign
 calibration shows the structural split on two train draws.
 
-Evidence layer (docs/benchmarks/e13_07b_navigation_consistency.json): see the
-second half of this file. Regenerate with
+Evidence layer (docs/benchmarks/e13_07b_navigation_consistency.json): the
+artifact's verdict follows its gates, its acceptance record is the bench's
+own, the per-axis ANEES rebuilds from its per-epoch series against a band
+computed here, and the recorded outcome holds. Regenerate with
 
     PYTHONPATH=src python benchmarks/bench_e13_07b_navigation_consistency.py --jobs 24
 
-(~1 h 15 min at 24 jobs, CPU only; run it detached)."""
+(~7 min at 24 jobs, CPU only)."""
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 
@@ -235,3 +238,174 @@ def test_calibration_shows_the_roll_as_a_position_level_error_on_train_draws():
     assert all(0.5 < v < 1.5 for v in rolling[:2])
     assert out["per_axis_q_m2_s3"] == out["by_convention"]["rolling"]["per_axis_q_m2_s3"]
     assert all(1.0e-11 < q < 1.0e-5 for q in out["per_axis_q_m2_s3"])
+
+
+# ---------------------------------------------------------------------------
+# evidence layer: the committed artifact
+# ---------------------------------------------------------------------------
+
+HOLDOUT_SEED = 20000000
+REF_ARMS = ("baseline_ref", "previous_fix_ref", "qualified_ref")
+
+
+@pytest.fixture(scope="module")
+def doc():
+    assert DOC.exists(), f"run the benchmark first: {DOC}"
+    return json.loads(DOC.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def bench():
+    spec = importlib.util.spec_from_file_location(
+        "bench_e13_07b", REPO / "benchmarks/bench_e13_07b_navigation_consistency.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_evidence_is_authoritative_and_its_verdict_follows_its_gates(doc):
+    assert doc["kind"] == "orbitopt.e13-07b.navigation-consistency-requalification.1.0"
+    assert doc["schema_version"] == 2
+    assert doc["verdict"]["authoritative"] and not doc["verdict"]["quick_run"]
+    failed = sorted(k for k, g in doc["gates"].items() if not g["pass"])
+    assert sorted(doc["verdict"]["failed_gates"]) == failed
+    assert doc["verdict"]["all_pass"] == (not failed)
+    assert len(doc["environment"]["git_sha"]) == 40
+
+
+def test_evidence_declaration_and_its_changes_are_the_bench_s_own(doc, bench):
+    # the acceptance record is written by the bench, not added by hand
+    assert doc["acceptance"] == bench.ACCEPTANCE
+    assert doc["acceptance_changes"] == bench.ACCEPTANCE_CHANGES
+    assert "amendment" not in doc
+    assert set(doc["gates"]) == set(bench.ACCEPTANCE)
+
+
+def test_evidence_frozen_negative_evidence_is_intact_and_bound(doc):
+    raw = FROZEN.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == doc["frozen_evidence"]["sha256"]
+    assert hashlib.sha256(FROZEN.with_suffix(".md").read_bytes()).hexdigest() \
+        == doc["frozen_evidence"]["md_sha256"]
+    frozen = json.loads(raw)
+    assert frozen["kind"] == "orbitopt.e13-07.gnc-independent-reflight.1.0"
+    failed = sum(1 for r in frozen["per_sample"]
+                 if not r["verification"]["status"]["residual"
+                                         ".navigation_inconsistency.estimate_nees"])
+    assert failed == 24 == doc["frozen_evidence"]["n_estimate_nees_failed"]
+    assert doc["frozen_evidence"]["n_reference_cases"] == 24
+
+
+def test_evidence_baseline_reproduces_and_its_cross_track_error_is_the_roll(doc):
+    for name in ("reproduction.frozen_violations_exact",
+                 "reproduction.frozen_mean_nees_per_dof",
+                 "reproduction.original_failure_24_of_24"):
+        assert doc["gates"][name]["pass"], name
+    base = doc["arms"]["baseline_reference"]
+    assert base["n"] == 24 and base["est_pass"] == 0 and base["obs_pass"] == 24
+    # without the roll, cross-track position dominates every other LVLH axis
+    lvlh = base["lvlh_axis_ratio_mean"]
+    assert lvlh[2] > 10.0 * max(lvlh[:2] + lvlh[3:])
+    shape = doc["calibration"]["by_convention"]
+    assert shape["normal_only"]["position_block_over_wna"][2] > 100.0
+    assert shape["rolling"]["position_block_over_wna"][2] < 5.0
+
+
+def _recomputed_axis_gate(a, epoch_floor):
+    """The per-axis ANEES gate rebuilt from the artifact's per-epoch series
+    and a band computed here."""
+    n = a["n_runs"]
+    lo, hi = chi2.ppf(0.025, n) / n, chi2.ppf(0.975, n) / n
+    assert a["confidence"] == 0.95
+    assert a["band"] == pytest.approx([lo, hi])
+    per_epoch = np.asarray(a["per_epoch_anees"])
+    assert per_epoch.shape == (a["n_epochs"], 6) == (len(a["epoch_t_s"]), 6)
+    anees = per_epoch.mean(axis=0)
+    inside = ((per_epoch >= lo) & (per_epoch <= hi)).mean(axis=0)
+    assert a["anees_per_axis"] == pytest.approx(anees.tolist(), rel=1e-9)
+    assert a["epoch_inside_rate_per_axis"] == pytest.approx(inside.tolist(), rel=1e-9)
+    in_band = (anees >= lo) & (anees <= hi)
+    return in_band, inside >= epoch_floor
+
+
+@pytest.mark.parametrize("arm, gate", [
+    ("qualified_reference", "qualified.per_axis_anees"),
+    ("train_qualified_ensemble", "ensemble.per_axis_anees"),
+    ("previous_fix_reference", None),
+])
+def test_evidence_per_axis_anees_recomputes_from_its_epochs(doc, bench, arm, gate):
+    a = doc["arms"][arm]["axis_anees"]
+    assert a["n_runs"] == doc["arms"][arm]["n_scored"]
+    in_band, epochs_ok = _recomputed_axis_gate(a, bench.AXIS_EPOCH_FLOOR)
+    passed = bool(in_band.all() and epochs_ok.all())
+    if gate is not None:
+        assert doc["gates"][gate]["pass"] == passed
+    else:
+        assert doc["gates"]["ablation.previous_fix_cancels"]["per_axis"]["pass"] == passed
+
+
+def test_evidence_previous_fix_passes_6dof_by_cancellation(doc):
+    gate = doc["gates"]["ablation.previous_fix_cancels"]
+    assert gate["pass"] and gate["n_verdict_pass"] >= 20 and gate["n"] == 24
+    prev = doc["arms"]["previous_fix_reference"]
+    assert prev["q_m2_s3"] == pytest.approx(1.0305320260594276e-05) and not prev["lvlh_roll"]
+    lo, hi = prev["axis_anees"]["band"]
+    anees = prev["axis_anees"]["anees_per_axis"]
+    # cross-track position under-dispersed and every velocity axis
+    # over-dispersed: the 6-dof sum hides both
+    assert anees[2] > hi and all(v < lo for v in anees[3:])
+
+
+def test_evidence_qualified_arm_six_dof_gates_and_restored_band_floor(doc):
+    for name in ("qualified.verdict_24_of_24", "qualified.mean_band",
+                 "qualified.nes_violation_fraction", "qualified.coverage_3sigma",
+                 "qualified.nis_not_regressed", "qualified.chi2_band_rate"):
+        assert doc["gates"][name]["pass"], name
+    band = doc["gates"]["qualified.chi2_band_rate"]
+    assert band["floor"] == 0.70 and band["min"] >= band["floor"]
+    qual = doc["arms"]["qualified_reference"]
+    assert qual["n"] == 24 and qual["est_pass"] == 24 and qual["obs_pass"] == 24
+    assert qual["lvlh_roll"] and len(qual["q_m2_s3"]) == 3
+    assert qual["chi2_band_rate_min"] == band["min"]
+
+
+def test_evidence_records_that_cross_track_is_not_consistent_epoch_by_epoch(doc, bench):
+    # the recorded outcome: on the holdout, every axis's time-averaged ANEES
+    # is in band, the cancellation is gone, and the gate still fails because
+    # cross-track rate is in band on too few epochs (the CW model has no J2
+    # cross-track dynamics, so its error is not stationary along the transfer)
+    assert sorted(doc["verdict"]["failed_gates"]) == ["ensemble.per_axis_anees",
+                                                      "qualified.per_axis_anees"]
+    for arm in ("qualified_reference", "train_qualified_ensemble"):
+        a = doc["arms"][arm]["axis_anees"]
+        lo, hi = a["band"]
+        assert all(lo <= v <= hi for v in a["anees_per_axis"]), arm
+        rates = a["epoch_inside_rate_per_axis"]
+        assert rates[5] < bench.AXIS_EPOCH_FLOOR, arm
+        assert min(rates[i] for i in range(6) if i not in (2, 5)) >= bench.AXIS_EPOCH_FLOOR
+
+
+def test_evidence_calibration_and_tuning_are_train_only(doc):
+    cal = doc["calibration"]
+    assert doc["gates"]["calibration.train_arm_only"]["pass"]
+    assert cal["arm"] == "train" and cal["seed_base"] != HOLDOUT_SEED
+    assert cal["tuning"]["seed_base"] == cal["seed_base"]
+    calib_idx = doc["ensemble_index"]["calibration_indices"]
+    assert all(d["index"] in calib_idx for d in cal["draws"])
+    assert cal["tuning"]["index"] in calib_idx
+    assert doc["ensemble_index"]["train_index_used"] not in calib_idx
+    for r in doc["per_sample"]:
+        assert (r["seed_base"] == HOLDOUT_SEED) == (r["arm"] in REF_ARMS), r["arm"]
+        if r["arm"] == "train_qual":
+            assert r["index"] == doc["ensemble_index"]["train_index_used"]
+    assert cal["tuning"]["q_tuned_m2_s3"] == doc["arms"]["qualified_reference"]["q_m2_s3"]
+
+
+def test_evidence_ensemble_and_independent_lines_hold(doc):
+    for name in ("ensemble.train_gate_rate", "ensemble.baseline_wider_failure",
+                 "independent.reflight_mean_ratio", "independent.tudatpy_honest"):
+        assert doc["gates"][name]["pass"], name
+    ind = doc["independent_dynamics"]
+    assert ind["n_rescored"] == 24
+    assert ind["worst_truth_reconstruction_position_error_m"] < 1.0
+    assert ind["tudatpy_reflight"]["status"] == "not_checked"
+    assert ind["tudatpy_reflight"]["reason"]
