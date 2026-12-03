@@ -20,7 +20,14 @@ directory says on its own which calls were made, why, and — because a
 fast-path proposal records ``null`` — which were made by rule.
 ``AdaptiveConfig`` says which triggers may fire, which classes are on the fast
 path and how many consults one run may make; ``to_dict`` of it is what an
-experiment records as its provenance.
+ experiment records as its provenance.
+
+A provider that fails mid-run — down, timed out, refused, out of budget —
+does not end the run (E14C Q-10): by default the step falls back
+deterministically to the rule-based plan the run would have run without the
+consult, and the failure stays in the trace as a ``provider_error`` record
+(``on_provider_failure="strict"`` restores the old refused-step behaviour
+instead).
 
 The model is consulted for one proposal at a time and the rules keep the run
 afterwards: a trigger is a question, not a hand-over of the loop.
@@ -31,9 +38,10 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Any, Mapping
 
+from orbitopt.agent.providers import BudgetExceededError, ProviderError
 from orbitopt.optimization.classify import ProblemClass
 
-from .model import FailureKind, LlmConsult, LlmTrigger, Proposal
+from .model import FailureKind, LlmConsult, LlmTrigger, Proposal, ProviderErrorRecord, ProviderFailureKind
 from .planners import Planner, PlannerState, PlannerUnavailable, RuleBasedPlanner
 
 FAST_PATH_CLASSES = frozenset({ProblemClass.LP, ProblemClass.CONVEX_QP, ProblemClass.MILP, ProblemClass.NLP})
@@ -76,7 +84,10 @@ class AdaptiveConfig:
     may make, whatever fires. ``ambiguity`` is the open reading the compile
     found, if any: the detail of the first ``modeling_ambiguity`` consult. It
     is the one thing the planner cannot see for itself, since the run starts
-    after the compile is over.
+    after the compile is over. ``on_provider_failure`` is what a failed
+    consult does (E14C Q-10): ``"fallback"`` (the default, the safe behaviour
+    for scientific compute) keeps the run going on the rule-based plan,
+    ``"strict"`` refuses the step instead.
     """
 
     triggers: frozenset = frozenset(LlmTrigger)
@@ -84,6 +95,7 @@ class AdaptiveConfig:
     stall_kinds: frozenset = STALL_KINDS
     max_escalations: int = 3
     ambiguity: str | None = None
+    on_provider_failure: str = "fallback"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "triggers", _enum(self.triggers, LlmTrigger, "triggers"))
@@ -91,25 +103,30 @@ class AdaptiveConfig:
         object.__setattr__(self, "stall_kinds", _enum(self.stall_kinds, FailureKind, "stall_kinds"))
         if self.max_escalations < 0:
             raise ValueError(f"max_escalations must not be negative: {self.max_escalations}")
+        if self.on_provider_failure not in ("fallback", "strict"):
+            raise ValueError(f"on_provider_failure must be 'fallback' or 'strict', got {self.on_provider_failure!r}")
 
     def to_dict(self) -> dict:
         """The config as JSON: what an experiment records so a reader can tell which arm ran."""
         return {"triggers": sorted(t.value for t in self.triggers),
                 "fast_path": sorted(c.value for c in self.fast_path),
                 "stall_kinds": sorted(k.value for k in self.stall_kinds),
-                "max_escalations": self.max_escalations, "ambiguity": self.ambiguity}
+                "max_escalations": self.max_escalations, "ambiguity": self.ambiguity,
+                "on_provider_failure": self.on_provider_failure}
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "AdaptiveConfig":
         """The config a ``to_dict`` wrote; a name no trigger, class or failure is a ``ValueError``."""
-        unknown = sorted(set(data) - {"triggers", "fast_path", "stall_kinds", "max_escalations", "ambiguity"})
+        unknown = sorted(set(data) - {"triggers", "fast_path", "stall_kinds", "max_escalations", "ambiguity",
+                                      "on_provider_failure"})
         if unknown:
             raise ValueError(f"unknown adaptive config keys: {unknown}")
         defaults = cls()
         return cls(frozenset(data.get("triggers", defaults.triggers)),
                    frozenset(data.get("fast_path", defaults.fast_path)),
                    frozenset(data.get("stall_kinds", defaults.stall_kinds)),
-                   int(data.get("max_escalations", defaults.max_escalations)), data.get("ambiguity"))
+                   int(data.get("max_escalations", defaults.max_escalations)), data.get("ambiguity"),
+                   str(data.get("on_provider_failure", defaults.on_provider_failure)))
 
 
 class AdaptivePlanner:
@@ -120,14 +137,24 @@ class AdaptivePlanner:
     the rule planner and no call is possible at all. A trigger fires at most
     ``max_escalations`` times per run in total; ``modeling_ambiguity`` and
     ``scientific_hypothesis`` fire once each, since they state a fact that one
-    answer cannot change. A provider that is down becomes a rejected proposal
-    carrying its trigger and the provider's error, and the loop ends there with the
-    incumbent standing: the rules answered every step up to the question, and an
-    unanswered question is not an answer. It is never a ``planner_failed`` run.
+    answer cannot change.
+
+    A consult whose provider fails — down, refused, timed out, budget crossed,
+    or a reply that never validates (E14C Q-10) — never ends the run and never
+    sinks the availability the rules already had. Under the default
+    ``on_provider_failure="fallback"`` the step becomes the rule-based plan
+    the run would have run without the consult, carried inside a proposal that
+    still names the failure: the trace shows the ask, the typed error, what it
+    cost, and the rule plan that answered instead. Under ``"strict"`` the
+    failure is a refused step instead, which the loop counts as a violation:
+    the rules answered every step up to the question, and in strict mode an
+    unanswered question is not an answer. Either way it is never a
+    ``planner_failed`` run.
 
     ``escalations`` is every trigger that fired, in order — the same list the
     trace holds, one entry per LLM call, for a caller that wants it without
-    reading the trace back.
+    reading the trace back. ``provider_errors`` is every failure record, for a
+    caller that wants to know how often the model could not answer.
     """
 
     name = "adaptive"
@@ -138,6 +165,7 @@ class AdaptivePlanner:
         self.config = config or AdaptiveConfig()
         self.rules = rules or RuleBasedPlanner()
         self.escalations: tuple[LlmConsult, ...] = ()
+        self.provider_errors: tuple[ProviderErrorRecord, ...] = ()
 
     @property
     def provider(self) -> str | None:
@@ -155,9 +183,41 @@ class AdaptivePlanner:
         self.escalations += (consult,)
         try:
             answer = self.llm.propose(replace(state, consult=consult))
+        except BudgetExceededError as exc:
+            if self.config.on_provider_failure == "strict":
+                raise  # strict mode lets the loop stop on the budget, as before Q-10
+            return self._on_provider_failure(consult, plan, self._failure_record(exc))
+        except ProviderError as exc:  # a planner that passes the provider failure through
+            return self._on_provider_failure(consult, plan, self._failure_record(exc))
         except PlannerUnavailable as exc:
-            return Proposal(None, 0, f"the {consult.trigger.value} consult could not run: {exc}", trigger=consult)
-        return Proposal(answer.raw, answer.tokens, answer.error, trigger=consult)
+            record = getattr(exc, "record", None) or self._failure_record(exc)
+            return self._on_provider_failure(consult, plan, record)
+        if answer.error is not None and answer.raw is None:  # a failed answer, e.g. malformed output
+            record = answer.provider_error or ProviderErrorRecord(
+                ProviderFailureKind.MALFORMED_OUTPUT, self.provider, "ProposalError", answer.error,
+                answer.tokens)
+            return self._on_provider_failure(consult, plan, record)
+        return Proposal(answer.raw, answer.tokens, answer.error, trigger=consult,
+                        provider_error=answer.provider_error)
+
+    def _failure_record(self, exc: BaseException) -> ProviderErrorRecord:
+        """A record of a provider failure the inner planner did not record itself."""
+        build = getattr(self.llm, "failure_record", None)
+        if callable(build):
+            return build(exc)
+        meter = getattr(getattr(self.llm, "chat", None), "meter", None)
+        return ProviderErrorRecord.of(exc, self.provider, meter=meter)
+
+    def _on_provider_failure(self, consult: LlmConsult, plan: Mapping[str, Any],
+                             record: ProviderErrorRecord) -> Proposal:
+        """The proposal a failed consult produces: the rule plan under ``fallback``, a refused step under ``strict``."""
+        mode = self.config.on_provider_failure
+        fallback = "failed_proposal" if mode == "strict" else "rule_plan"
+        record = replace(record, mode=mode, fallback=fallback)
+        self.provider_errors += (record,)
+        error = f"the {consult.trigger.value} consult could not run: {record.exception}: {record.message}"
+        raw = None if mode == "strict" else dict(plan)
+        return Proposal(raw, record.tokens, error, trigger=consult, provider_error=record)
 
     def consult_for(self, state: PlannerState, plan: Mapping[str, Any] | None = None) -> LlmConsult | None:
         """Why this step needs the model, or ``None`` to run the rule plan.

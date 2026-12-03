@@ -37,7 +37,10 @@ independent leak.
 
 The [E15C generalization benchmark](../benchmarks/e15c_06_generalization.md)
 compares leakage-audited feature sets on in-window, full-domain and shifted
-samples.
+samples. Its E15C-11 follow-up, the
+[surrogate cost and generalization benchmark](../benchmarks/e15c_11_surrogate_cost_generalization.md),
+bills the full end-to-end cost (simulation, surrogate fitting, acquisition) on a
+closed-form-free non-linear panel and keeps the comparison leakage-gated.
 
 ## From Python
 

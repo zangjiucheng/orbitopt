@@ -193,7 +193,10 @@ def simulate_closed_loop(*, run_id: str, clock: ClockSpec, frame: str,
         "filter": {"estimator_id": clock.estimator.estimator_id,
                    "period_s": clock.estimator.period_s,
                    "process": type(filter.process).__name__,
-                   "q_accel_m2_s3": float(filter.q)},
+                   "q_accel_m2_s3": (list(filter.q) if isinstance(filter.q, tuple)
+                                     else float(filter.q)),
+                   **({"rho_dot": "rolling LVLH rate (chief_accel)"}
+                      if getattr(filter, "chief_accel", None) is not None else {})},
         "actuator": "commanded-exact" if actuator is None else "declared",
         "plant": "default-propagate_pair" if plant_default else "injected",
     }

@@ -113,19 +113,23 @@ def validate_pair(wrapper: Any, det: Any, rob: Any, *, tools: Mapping[str, Calla
     inner = wrapper.problem
     xi = _XiKernel(wrapper)
     rows = xi.values(unit_cube(int(n), max(len(names), 1), int(seed), "sobol")) if names else None
-    design_values = {side: _evaluate_rows(inner, x, names, rows, tools)
+    design_values = {side: _evaluate_rows(inner, x, names, rows, tools) if x else []
                      for side, x in (("deterministic", det.x), ("robust", rob.x))}
     sd = xi.sd_map(wrapper) if names else {}
     designs = {}
     for side, x in (("deterministic", dict(det.x)), ("robust", dict(rob.x))):
+        if not x:   # a starved solver proposed no design: nothing to score, seal the failure anyway
+            designs[side] = {"x": {}, "values": [], "nominal_objective": None,
+                             "mean": None, "var95": None, "cvar95": None}
+            continue
         values = design_values[side]
         nominal = float(inner.evaluate(x, tools).objectives[objective])
         summary = _quick_summary(values)
         designs[side] = {"x": {k: float(v) for k, v in x.items()}, "values": [float(v) for v in values],
                          "nominal_objective": nominal, "mean": summary["mean"], "var95": summary["var95"],
                          "cvar95": summary["cvar95"]}
-    salt = _saltelli(inner, dict(rob.x), names, xi, tools, int(saltelli_n), seed + 1) if names else None
-    gradient = _standard_gradient(inner, dict(rob.x), names, sd, tools) if names else {}
+    salt = _saltelli(inner, dict(rob.x), names, xi, tools, int(saltelli_n), seed + 1) if names and rob.x else None
+    gradient = _standard_gradient(inner, dict(rob.x), names, sd, tools) if names and rob.x else {}
     return {"format": VALIDATION_FORMAT, "objective": objective, "sense": _sense(inner),
             "names": names, "seed": int(seed), "method": "sobol-common-random-numbers", "n": int(n),
             "xi": [[float(v) for v in row] for row in rows.tolist()] if rows is not None else [],
@@ -217,7 +221,11 @@ def import_experiment(path: str | Path, root: str | Path) -> dict[str, Any]:
 
     The copy keeps the E15C-07 sealed runs inside untouched: what leaves the
     studio re-enters it through the same byte-level checks, and a tampered or
-    truncated directory is refused with the guard's own findings.
+    truncated directory is refused with the guard's own findings. The outcome
+    reads ``{directory, name, verdict, view}`` — the same contract
+    ``import_sealed_run`` returns, and the contract the page's import handler
+    renders — so an import that graded failed or tampered is reported as such
+    instead of being silently accepted.
     """
     path = Path(path)
     view = load_experiment(path)
@@ -227,7 +235,12 @@ def import_experiment(path: str | Path, root: str | Path) -> dict[str, Any]:
         suffix += 1
         destination = Path(root) / _slug(f"{view['name']}-imported-{suffix}")
     shutil.copytree(path, destination)
-    return load_experiment(destination)
+    view = load_experiment(destination)
+    verdicts = [view["deterministic"]["verdict"], view["robust"]["verdict"]]
+    verdict = ("passed" if all(v == "passed" for v in verdicts)
+               else "tampered" if "tampered" in verdicts
+               else "failed" if "failed" in verdicts else "not_assessed")
+    return {"directory": str(destination), "name": view["name"], "verdict": verdict, "view": view}
 
 
 def import_sealed_run(run_dir: str | Path, root: str | Path) -> dict[str, Any]:

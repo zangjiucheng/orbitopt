@@ -1,0 +1,5674 @@
+{
+  "schemaVersion": "1.0",
+  "format": "orbitopt-e16c-07-calibration-1.0",
+  "created": "2026-12-02T06:05:59Z",
+  "protocol": {
+    "name": "orbitopt-e16c-07-distribution-shift-calibration",
+    "status": "frozen",
+    "solve_seed": 20261202,
+    "gt_seed_base": 777000,
+    "ground_truth": {
+      "n_samples": 8192,
+      "method": "monte-carlo"
+    },
+    "shifts": [
+      "mean",
+      "variance",
+      "tail",
+      "correlation"
+    ],
+    "regimes": [
+      "nominal",
+      "shifted"
+    ],
+    "grids": {
+      "cvar_alpha": [
+        0.5,
+        0.8,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "chance_epsilon": [
+        0.2,
+        0.1,
+        0.05,
+        0.02
+      ],
+      "dro_radius": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ]
+    },
+    "solver_options": {
+      "risk": {
+        "samples": 2048,
+        "validation_samples": 4096
+      },
+      "dro": {
+        "atoms_per_axis": 12
+      },
+      "budgets": {
+        "orbitopt.risk": 600000,
+        "robust-counterpart": 60000,
+        "orbitopt.dro": 60000
+      }
+    },
+    "tolerances": {
+      "cal_rel": 0.08,
+      "cal_abs": 0.5,
+      "cal_mc_sigmas": 4,
+      "cert_slack": 1e-09,
+      "epsilon_slack": 0.02,
+      "coverage_rel": 0.05,
+      "coverage_abs": 0.25,
+      "monotone_cvar_rel": 0.08,
+      "monotone_violation_abs": 0.025,
+      "monotone_dro_pred_rel": 0.02,
+      "monotone_dro_mean_rel": 0.04
+    },
+    "unit_of_independence": "one cell: a (problem, shift) pair at one training regime, solved once per grid point",
+    "gates": [
+      "no miscalibrated in-regime certificate",
+      "in-regime epsilon respected",
+      "predicted risk covers in-regime ground truth",
+      "monotone conservatism per risk parameter"
+    ],
+    "digest": "sha256:cb4c5bfc5a4d74cb"
+  },
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-7.2.11-x86_64-with-glibc2.41",
+    "orbitopt": "unknown",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  },
+  "rows": [
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.5
+      },
+      "x": {
+        "x": 9.487737450162054
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.8665,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.5,
+        "var": 13.194015962362874,
+        "cvar": 26.49133233514713,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.324471663531668,
+          "max": 135.20727396781066,
+          "cvar_se": 0.23769585330931306,
+          "var": 13.2408356567857,
+          "cvar": 26.295173056522437,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.99844229456894,
+          "max": 191.39001431460855,
+          "cvar_se": 0.28984414952976856,
+          "var": 15.50972463656663,
+          "cvar": 32.925819450794954,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.007404658857585736
+      },
+      "stress": {
+        "cvar_ratio": 1.252162112796128,
+        "mean_ratio": 1.2004953102330913
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.8
+      },
+      "x": {
+        "x": 9.70217913900029
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 2.8309,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.8,
+        "var": 24.358776188349395,
+        "cvar": 39.420476462110045,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.639927630441463,
+          "max": 147.09401809006323,
+          "cvar_se": 0.35939262836739405,
+          "var": 24.833924585209022,
+          "cvar": 39.06386832958274,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.70641170379922,
+          "max": 149.87904474240023,
+          "cvar_se": 0.46918394260348556,
+          "var": 30.285327542921593,
+          "cvar": 48.70477533810555,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.009046266421210527
+      },
+      "stress": {
+        "cvar_ratio": 1.2467985742523566,
+        "mean_ratio": 1.1645115868556155
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.9
+      },
+      "x": {
+        "x": 9.77207716089602
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 4.186,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.9,
+        "var": 33.848647205715956,
+        "cvar": 50.03894019068639,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.509248236626366,
+          "max": 129.80598534283362,
+          "cvar_se": 0.5357354229604305,
+          "var": 33.505151897077184,
+          "cvar": 48.61470499048253,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.45342183016405,
+          "max": 198.55396027463883,
+          "cvar_se": 0.7367333650544655,
+          "var": 41.86957284717575,
+          "cvar": 61.39906846182628,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.028462537271501786
+      },
+      "stress": {
+        "cvar_ratio": 1.2629731780506863,
+        "mean_ratio": 1.1590650012306665
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.95
+      },
+      "x": {
+        "x": 9.827346683617005
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 5.3222,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.95,
+        "var": 44.24642278734418,
+        "cvar": 61.16391074238531,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.416344801576635,
+          "max": 120.70553564924919,
+          "cvar_se": 0.7311300202636308,
+          "var": 43.427921363301124,
+          "cvar": 58.207953495449274,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.31077532553039,
+          "max": 222.63112144057106,
+          "cvar_se": 0.937345370846785,
+          "var": 53.167088949318604,
+          "cvar": 72.57557942665635,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.048328454002657825
+      },
+      "stress": {
+        "cvar_ratio": 1.2468326932732714,
+        "mean_ratio": 1.157166395131023
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.99
+      },
+      "x": {
+        "x": 9.914937760612583
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 9.3123,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.99,
+        "var": 73.86361352279252,
+        "cvar": 86.67078292270993,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.925816646730205,
+          "max": 176.0707602533733,
+          "cvar_se": 1.833281329310896,
+          "var": 69.59047401746267,
+          "cvar": 84.46078273807878,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.270315331474016,
+          "max": 176.6843634857646,
+          "cvar_se": 2.12263220120457,
+          "var": 82.16444072107625,
+          "cvar": 99.97422867955088,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.025498791058596516
+      },
+      "stress": {
+        "cvar_ratio": 1.1836763221764215,
+        "mean_ratio": 1.1238783365868055
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.5
+      },
+      "x": {
+        "x": 10.909831191361796
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.1035,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.5,
+        "var": 16.194055988768287,
+        "cvar": 29.573399491821775,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.87002865499974,
+          "max": 172.08230689414836,
+          "cvar_se": 0.2501436251292744,
+          "var": 16.338740841688555,
+          "cvar": 30.473682962509876,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.26372009769645,
+          "max": 157.90199378123413,
+          "cvar_se": 0.22724762528392592,
+          "var": 16.143015266464413,
+          "cvar": 29.3035543067501,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.009124591345891655
+      },
+      "stress": {
+        "cvar_ratio": 1.0399312876353104,
+        "mean_ratio": 1.028513757447784
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.8
+      },
+      "x": {
+        "x": 11.156406366050648
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.389,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.8,
+        "var": 27.502632971608456,
+        "cvar": 42.577259333649266,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 23.04195093591551,
+          "max": 186.3691723979289,
+          "cvar_se": 0.42388419694868823,
+          "var": 29.915929118813523,
+          "cvar": 46.605554048472094,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.62461599749024,
+          "max": 122.69526408885604,
+          "cvar_se": 0.38622492639482814,
+          "var": 27.571754806382785,
+          "cvar": 42.28946182872638,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.006759418276963536
+      },
+      "stress": {
+        "cvar_ratio": 1.1020607033786813,
+        "mean_ratio": 1.0655426639062524
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.9
+      },
+      "x": {
+        "x": 11.245091557093623
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.1954,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.9,
+        "var": 36.9763831532028,
+        "cvar": 53.2120485337286,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 23.084635888649565,
+          "max": 157.95003593464222,
+          "cvar_se": 0.6023514211840915,
+          "var": 40.91803666352634,
+          "cvar": 57.642260793282176,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.713309849485977,
+          "max": 163.3178970180028,
+          "cvar_se": 0.5945672221588483,
+          "var": 36.99670631407475,
+          "cvar": 53.217577624254425,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": 0.00010390674063828673
+      },
+      "stress": {
+        "cvar_ratio": 1.0831432651870867,
+        "mean_ratio": 1.0631560111594893
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.95
+      },
+      "x": {
+        "x": 11.30808715809791
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.2314,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.95,
+        "var": 47.23254042584256,
+        "cvar": 64.36189907529538,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 23.14189606055764,
+          "max": 157.23560109196495,
+          "cvar_se": 0.9026136163376247,
+          "var": 51.78934944740497,
+          "cvar": 69.37713574328814,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.636329549159328,
+          "max": 184.73462561113996,
+          "cvar_se": 0.744506297738108,
+          "var": 47.251847791611766,
+          "cvar": 61.9813574350613,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.036986814783838945
+      },
+      "stress": {
+        "cvar_ratio": 1.119322625613282,
+        "mean_ratio": 1.0695851164578334
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.99
+      },
+      "x": {
+        "x": 11.336012658670283
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.3964,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.99,
+        "var": 76.89517153051226,
+        "cvar": 90.35434708628628,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 23.717033795407534,
+          "max": 217.75515134442395,
+          "cvar_se": 2.0556916853549416,
+          "var": 85.47806675310326,
+          "cvar": 101.95017079834436,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 21.81870895074091,
+          "max": 145.01115128721506,
+          "cvar_se": 1.5924924592089413,
+          "var": 72.15137822352554,
+          "cvar": 88.39775412012027,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.02165466332568939
+      },
+      "stress": {
+        "cvar_ratio": 1.1533117759961213,
+        "mean_ratio": 1.0870044533318808
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.5
+      },
+      "x": {
+        "x": 9.487737450162054
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.9357,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.5,
+        "var": 13.194015962362874,
+        "cvar": 26.49133233514713,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.324471663531668,
+          "max": 135.20727396781066,
+          "cvar_se": 0.23769585330931306,
+          "var": 13.2408356567857,
+          "cvar": 26.295173056522437,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.5690833977776,
+          "max": 324.1192612423236,
+          "cvar_se": 0.5030534390930296,
+          "var": 18.32031625342944,
+          "cvar": 47.248210481764886,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.007404658857585736
+      },
+      "stress": {
+        "cvar_ratio": 1.7968396853750734,
+        "mean_ratio": 1.6136390691484068
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.8
+      },
+      "x": {
+        "x": 9.70217913900029
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 2.0216,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.8,
+        "var": 24.358776188349395,
+        "cvar": 39.420476462110045,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.639927630441463,
+          "max": 147.09401809006323,
+          "cvar_se": 0.35939262836739405,
+          "var": 24.833924585209022,
+          "cvar": 39.06386832958274,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.886742789903536,
+          "max": 264.3735954710053,
+          "cvar_se": 0.8636129006900453,
+          "var": 43.08574377744942,
+          "cvar": 76.01222905862042,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.009046266421210527
+      },
+      "stress": {
+        "cvar_ratio": 1.945844902437811,
+        "mean_ratio": 1.603372254573271
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.9
+      },
+      "x": {
+        "x": 9.77207716089602
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 2.8791,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.9,
+        "var": 33.848647205715956,
+        "cvar": 50.03894019068639,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.509248236626366,
+          "max": 129.80598534283362,
+          "cvar_se": 0.5357354229604305,
+          "var": 33.505151897077184,
+          "cvar": 48.61470499048253,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.871656416136823,
+          "max": 342.8995590776077,
+          "cvar_se": 1.3266580140074427,
+          "var": 63.93126066879712,
+          "cvar": 100.46479977857481,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.028462537271501786
+      },
+      "stress": {
+        "cvar_ratio": 2.06655166987526,
+        "mean_ratio": 1.6138773457598543
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.95
+      },
+      "x": {
+        "x": 9.827346683617005
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.5123,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.95,
+        "var": 44.24642278734418,
+        "cvar": 61.16391074238531,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.416344801576635,
+          "max": 120.70553564924919,
+          "cvar_se": 0.7311300202636308,
+          "var": 43.427921363301124,
+          "cvar": 58.207953495449274,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.509935996529407,
+          "max": 392.02003375622525,
+          "cvar_se": 1.6632605087330457,
+          "var": 86.57185186845506,
+          "cvar": 120.01517916705734,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.048328454002657825
+      },
+      "stress": {
+        "cvar_ratio": 2.06183471433058,
+        "mean_ratio": 1.6023774703655116
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.99
+      },
+      "x": {
+        "x": 9.914937760612583
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 6.9422,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.99,
+        "var": 73.86361352279252,
+        "cvar": 86.67078292270993,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.925816646730205,
+          "max": 176.0707602533733,
+          "cvar_se": 1.833281329310896,
+          "var": 69.59047401746267,
+          "cvar": 84.46078273807878,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.958135779762376,
+          "max": 301.66809657532235,
+          "cvar_se": 3.549866488163506,
+          "var": 141.69985170091056,
+          "cvar": 179.9508570689304,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.025498791058596516
+      },
+      "stress": {
+        "cvar_ratio": 2.1305847665060806,
+        "mean_ratio": 1.5829243376368762
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.5
+      },
+      "x": {
+        "x": 9.49013526381148
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.3205,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.5,
+        "var": 18.351089212087082,
+        "cvar": 47.63366428752039,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.326705297609955,
+          "max": 135.26570493263412,
+          "cvar_se": 0.23764007976574097,
+          "var": 13.240496995667758,
+          "cvar": 26.29551116666142,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.57134861089406,
+          "max": 324.03868771189616,
+          "cvar_se": 0.5030213061107046,
+          "var": 18.330262461925024,
+          "cvar": 47.24862872368,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.00808326568194053
+      },
+      "stress": {
+        "cvar_ratio": 0.5565349064507913,
+        "mean_ratio": 0.6197453331857314
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.8
+      },
+      "x": {
+        "x": 9.703865986509697
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.4956,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.8,
+        "var": 42.82623958383071,
+        "cvar": 76.44220509092118,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.64233857220322,
+          "max": 147.13688051910455,
+          "cvar_se": 0.3593737277743497,
+          "var": 24.837039399678503,
+          "cvar": 39.06451094885926,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.88901263430332,
+          "max": 264.4307412227966,
+          "cvar_se": 0.8635875387277464,
+          "var": 43.084148280477365,
+          "cvar": 76.01238273900977,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.005622840829881561
+      },
+      "stress": {
+        "cvar_ratio": 0.513922989139653,
+        "mean_ratio": 0.623718782560505
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.9
+      },
+      "x": {
+        "x": 9.772556332196185
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 6.3482,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.9,
+        "var": 64.43693782166672,
+        "cvar": 100.24851795338026,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.509960453070708,
+          "max": 129.7964127581604,
+          "cvar_se": 0.5357187402097875,
+          "var": 33.510779225215956,
+          "cvar": 48.614654369439705,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.87241610276008,
+          "max": 342.88299852503224,
+          "cvar_se": 1.3266258844944003,
+          "var": 63.93926463166213,
+          "cvar": 100.46494551708044,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": 0.002158910357166848
+      },
+      "stress": {
+        "cvar_ratio": 0.48389668773746103,
+        "mean_ratio": 0.6196338585200836
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.95
+      },
+      "x": {
+        "x": 9.82196077634916
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 6.337,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.95,
+        "var": 87.95848729031148,
+        "cvar": 125.1441597876369,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.407961075028776,
+          "max": 120.5814691497613,
+          "cvar_se": 0.7311178397830844,
+          "var": 43.38460522003375,
+          "cvar": 58.20907322552644,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.50147710077501,
+          "max": 392.2201128393271,
+          "cvar_se": 1.6637259410377225,
+          "var": 86.63641796433645,
+          "cvar": 120.01740517542596,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.04096679078680752
+      },
+      "stress": {
+        "cvar_ratio": 0.48500526353193457,
+        "mean_ratio": 0.6239674377031513
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.99
+      },
+      "x": {
+        "x": 9.872444461417283
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 12.0963,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.99,
+        "var": 153.82170638885404,
+        "cvar": 182.63647995392267,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.850959626198055,
+          "max": 174.89271530042447,
+          "cvar_se": 1.8365549985083918,
+          "var": 69.33426230728499,
+          "cvar": 84.37591382929257,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.88245933090778,
+          "max": 303.037666613941,
+          "cvar_se": 3.5564972386711036,
+          "var": 142.11591974562467,
+          "cvar": 179.79638073178586,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.015550558261160871
+      },
+      "stress": {
+        "cvar_ratio": 0.46928594160725456,
+        "mean_ratio": 0.6308369541291498
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.5
+      },
+      "x": {
+        "x": 9.56960829711634
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 2.682,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.5,
+        "var": 12.541959939368034,
+        "cvar": 26.772662076270556,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.19255391831647,
+          "max": 301.39775552054164,
+          "cvar_se": 0.3705915072872901,
+          "var": 12.552625512884292,
+          "cvar": 26.12968263234175,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 43.17537990501289,
+          "max": 3745.335793938833,
+          "cvar_se": 2.1270966538420955,
+          "var": 20.411061720916948,
+          "cvar": 73.43923820824382,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.024016268613747525
+      },
+      "stress": {
+        "cvar_ratio": 2.8105675542092174,
+        "mean_ratio": 2.3732445757131124
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.8
+      },
+      "x": {
+        "x": 10.14858841072695
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 4.4111,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.8,
+        "var": 23.323182837949958,
+        "cvar": 41.17346055846799,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 19.070276051359667,
+          "max": 220.9273691537736,
+          "cvar_se": 0.5422257845232547,
+          "var": 23.540655342994203,
+          "cvar": 39.0576938052087,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 45.607460202197544,
+          "max": 1959.8643673332563,
+          "cvar_se": 4.852444809890928,
+          "var": 49.12038246810319,
+          "cvar": 139.3437624651381,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.05138666326710168
+      },
+      "stress": {
+        "cvar_ratio": 3.567639276401807,
+        "mean_ratio": 2.3915469330055052
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.9
+      },
+      "x": {
+        "x": 10.615931360937001
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 2.8817,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.9,
+        "var": 33.542864802858645,
+        "cvar": 54.01298905546766,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 20.305832012501345,
+          "max": 282.12953504800294,
+          "cvar_se": 0.9709920868719114,
+          "var": 32.94392394235666,
+          "cvar": 50.966173623767915,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 48.587220136921154,
+          "max": 4533.917107013781,
+          "cvar_se": 12.854010981891497,
+          "var": 73.42336362745516,
+          "cvar": 229.992292681123,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.05640893949732862
+      },
+      "stress": {
+        "cvar_ratio": 4.51264586545039,
+        "mean_ratio": 2.3927716976584996
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.95
+      },
+      "x": {
+        "x": 11.117135005099307
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 5.2369,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.95,
+        "var": 45.27977792388243,
+        "cvar": 68.23638961614608,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 22.057862773078377,
+          "max": 192.6796468951028,
+          "cvar_se": 1.180150905880123,
+          "var": 44.314310339499926,
+          "cvar": 61.83476019129244,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 48.11019497795632,
+          "max": 6530.455692086245,
+          "cvar_se": 19.43347358470377,
+          "var": 110.10609881115681,
+          "cvar": 313.28221865611783,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": false,
+        "cvar_gap_rel": -0.09381547676928811
+      },
+      "stress": {
+        "cvar_ratio": 5.06644187972826,
+        "mean_ratio": 2.1810905015092765
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.99
+      },
+      "x": {
+        "x": 12.387950687301776
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 5.3257,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.99,
+        "var": 80.14742150054735,
+        "cvar": 102.972041569572,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 29.786482192787695,
+          "max": 213.27816284387745,
+          "cvar_se": 3.4396534126877625,
+          "var": 76.83068902588272,
+          "cvar": 96.76250798952243,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.832102143513836,
+          "max": 3179.763971485122,
+          "cvar_se": 51.392800833432844,
+          "var": 339.1251087881114,
+          "cvar": 669.9311128789424,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.060303102525690516
+      },
+      "stress": {
+        "cvar_ratio": 6.923457512608947,
+        "mean_ratio": 1.8744107404879338
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.5
+      },
+      "x": {
+        "x": 9.76867129587215
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.6349,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.5,
+        "var": 21.519485996605802,
+        "cvar": 80.82149634420178,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 18.454743360293328,
+          "max": 295.0163597325346,
+          "cvar_se": 0.35563512679432785,
+          "var": 13.075909488495698,
+          "cvar": 26.234032292280975,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 43.449276112316994,
+          "max": 3721.4252072023787,
+          "cvar_se": 2.093816303348943,
+          "var": 21.27475514578589,
+          "cvar": 73.40889756323662,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.09171568352801157
+      },
+      "stress": {
+        "cvar_ratio": 0.3573685637995339,
+        "mean_ratio": 0.4247422514609347
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.8
+      },
+      "x": {
+        "x": 11.28113021037909
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.437,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.8,
+        "var": 59.96123555168831,
+        "cvar": 144.82542893682407,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 23.193558820869765,
+          "max": 191.76380337725558,
+          "cvar_se": 0.38679075752774084,
+          "var": 30.581377208227615,
+          "cvar": 43.40075840671088,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 49.63802836909611,
+          "max": 1863.5617975353796,
+          "cvar_se": 4.430922973750944,
+          "var": 59.208871255707166,
+          "cvar": 135.60859548211042,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.06364098848092643
+      },
+      "stress": {
+        "cvar_ratio": 0.3200443028881332,
+        "mean_ratio": 0.46725382902818363
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.9
+      },
+      "x": {
+        "x": 12.776657947842354
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 4.2588,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.9,
+        "var": 101.54017686568866,
+        "cvar": 209.25296549794962,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 32.68405033855819,
+          "max": 220.73108857410722,
+          "cvar_se": 0.5258603756344732,
+          "var": 55.12561306548656,
+          "cvar": 67.6654916144342,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.127235571763805,
+          "max": 4253.019894603157,
+          "cvar_se": 11.55408173817997,
+          "var": 100.90760827575961,
+          "cvar": 211.69524500540464,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": 0.011671421246734768
+      },
+      "stress": {
+        "cvar_ratio": 0.3196363319955849,
+        "mean_ratio": 0.534688834409776
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.95
+      },
+      "x": {
+        "x": 14.429890663165269
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 2.5872,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.95,
+        "var": 152.7554254346088,
+        "cvar": 287.5112141925284,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 48.80127120784636,
+          "max": 142.37532432637144,
+          "cvar_se": 0.5078712822928112,
+          "var": 91.44811706862616,
+          "cvar": 103.34444071071397,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 74.98326702229376,
+          "max": 6014.984280511048,
+          "cvar_se": 16.865467563155136,
+          "var": 150.79586508589745,
+          "cvar": 262.79991291492723,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.0859489997529403
+      },
+      "stress": {
+        "cvar_ratio": 0.3932438164245827,
+        "mean_ratio": 0.6508288201597957
+      }
+    },
+    {
+      "cell": "newsvendor",
+      "domain": "standard-math",
+      "arm": "cvar",
+      "solver_id": "orbitopt.risk",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "cvar_alpha",
+        "value": 0.99
+      },
+      "x": {
+        "x": 19.17261679659779
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 5.5146,
+      "prediction": {
+        "level_name": "cvar_alpha",
+        "level": 0.99,
+        "var": 333.31925821916116,
+        "cvar": 499.984332985217,
+        "validation_samples": 4096
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 129.57121954730434,
+          "max": 306.9705789362552,
+          "cvar_se": 1.161004252293678,
+          "var": 242.73183645204608,
+          "cvar": 254.44994583360398,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 155.94233347290034,
+          "max": 2483.8906611648436,
+          "cvar_se": 36.78066143724785,
+          "var": 325.6080844893721,
+          "cvar": 476.2473657085758,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "cvar_calibrated": true,
+        "cvar_within_band": true,
+        "cvar_gap_rel": -0.04747542214956374
+      },
+      "stress": {
+        "cvar_ratio": 0.5342810567676849,
+        "mean_ratio": 0.8308918858766546
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.2
+      },
+      "x": {
+        "A": 20.661440025648453
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.3652,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.2,
+        "empirical_violation": 0.21142578125,
+        "certified_upper": 0.2221929675038924
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 51.65341480236211,
+          "max": 51.68862776189665,
+          "cvar_se": 0.00014658193241058492,
+          "var": 51.66636510700538,
+          "cvar": 51.67107722687193,
+          "violation": 0.2017822265625,
+          "violations": {
+            "supply": {
+              "rate": 0.2017822265625,
+              "k": 1653,
+              "cp_lower": 0.19313772919906172,
+              "cp_upper": 0.210639369181574
+            }
+          },
+          "violation_max_margin": 8.392264982734321
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 51.653625003830506,
+          "max": 51.68935669323039,
+          "cvar_se": 0.00013798597370913521,
+          "var": 51.66672747287962,
+          "cvar": 51.67108090739194,
+          "violation": 0.4991455078125,
+          "violations": {
+            "supply": {
+              "rate": 0.4991455078125,
+              "k": 4089,
+              "cp_lower": 0.48825904008164306,
+              "cp_upper": 0.5100325837396726
+            }
+          },
+          "violation_max_margin": 11.336534070949346
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000000712297905,
+        "violation_train": 0.2017822265625,
+        "violation_other": 0.4991455078125,
+        "mean_ratio": 1.0000040694592836
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.1
+      },
+      "x": {
+        "A": 22.052621886680758
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.367,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.1,
+        "empirical_violation": 0.097412109375,
+        "certified_upper": 0.10536917422996464
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.13145361166627,
+          "max": 55.166561275433835,
+          "cvar_se": 0.00014236029771125283,
+          "var": 55.14436510574124,
+          "cvar": 55.14910267722231,
+          "violation": 0.099609375,
+          "violations": {
+            "supply": {
+              "rate": 0.099609375,
+              "k": 816,
+              "cp_lower": 0.09320646521210105,
+              "cp_upper": 0.10629867298571562
+            }
+          },
+          "violation_max_margin": 7.13468465412358
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.1315614846445,
+          "max": 55.16428216975446,
+          "cvar_se": 0.0001380287237657414,
+          "var": 55.14404470106229,
+          "cvar": 55.14885914159313,
+          "violation": 0.3426513671875,
+          "violations": {
+            "supply": {
+              "rate": 0.3426513671875,
+              "k": 2807,
+              "cp_lower": 0.3323705446031545,
+              "cp_upper": 0.3530442290039129
+            }
+          },
+          "violation_max_margin": 12.17657000250492
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999955840509209,
+        "violation_train": 0.099609375,
+        "violation_other": 0.3426513671875,
+        "mean_ratio": 1.0000019566503542
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.05
+      },
+      "x": {
+        "A": 23.201483879532383
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.4166,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.05,
+        "empirical_violation": 0.049560546875,
+        "certified_upper": 0.055503757388939104
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.00379813463008,
+          "max": 58.039002836164485,
+          "cvar_se": 0.00014221817280033616,
+          "var": 58.016454614290566,
+          "cvar": 58.02121549568923,
+          "violation": 0.052490234375,
+          "violations": {
+            "supply": {
+              "rate": 0.052490234375,
+              "k": 430,
+              "cp_lower": 0.047759807878980376,
+              "cp_upper": 0.05754208861521865
+            }
+          },
+          "violation_max_margin": 5.0903603923997025
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.00376438756273,
+          "max": 58.044869737873476,
+          "cvar_se": 0.00015207760680127988,
+          "var": 58.01632388244198,
+          "cvar": 58.021332678089216,
+          "violation": 0.22607421875,
+          "violations": {
+            "supply": {
+              "rate": 0.22607421875,
+              "k": 1852,
+              "cp_lower": 0.21705394512160484,
+              "cp_upper": 0.23528974358895996
+            }
+          },
+          "violation_max_margin": 9.866933289911735
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.000002019647451,
+        "violation_train": 0.052490234375,
+        "violation_other": 0.22607421875,
+        "mean_ratio": 0.999999418192111
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.02
+      },
+      "x": {
+        "A": 24.494524300656035
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.3804,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.02,
+        "empirical_violation": 0.01611328125,
+        "certified_upper": 0.019740970090588606
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.23626728783342,
+          "max": 61.27378751526798,
+          "cvar_se": 0.00014355075195280706,
+          "var": 61.249266253891946,
+          "cvar": 61.253944132598924,
+          "violation": 0.021728515625,
+          "violations": {
+            "supply": {
+              "rate": 0.021728515625,
+              "k": 178,
+              "cp_lower": 0.0186813433875604,
+              "cp_upper": 0.025122154214765647
+            }
+          },
+          "violation_max_margin": 5.853763861561308
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.236281151353374,
+          "max": 61.28115616236172,
+          "cvar_se": 0.00014562406225676183,
+          "var": 61.24919930923002,
+          "cvar": 61.253992821860955,
+          "violation": 0.114501953125,
+          "violations": {
+            "supply": {
+              "rate": 0.114501953125,
+              "k": 938,
+              "cp_lower": 0.10768362242464571,
+              "cp_upper": 0.12159581955387037
+            }
+          },
+          "violation_max_margin": 6.892249858461929
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000007948755418,
+        "violation_train": 0.021728515625,
+        "violation_other": 0.114501953125,
+        "mean_ratio": 1.000000226393942
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.2
+      },
+      "x": {
+        "A": 23.411440025648357
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.3799,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.2,
+        "empirical_violation": 0.21142578125,
+        "certified_upper": 0.2221929675038924
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.528414802361866,
+          "max": 58.563627761896406,
+          "cvar_se": 0.00014658193241058492,
+          "var": 58.54136510700514,
+          "cvar": 58.54607722687169,
+          "violation": 0.04248046875,
+          "violations": {
+            "supply": {
+              "rate": 0.04248046875,
+              "k": 348,
+              "cp_lower": 0.03821552553811709,
+              "cp_upper": 0.04707459367046384
+            }
+          },
+          "violation_max_margin": 5.642264982734419
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.528625003830264,
+          "max": 58.564356693230145,
+          "cvar_se": 0.00013798597370913521,
+          "var": 58.54172747287938,
+          "cvar": 58.54608090739169,
+          "violation": 0.196533203125,
+          "violations": {
+            "supply": {
+              "rate": 0.196533203125,
+              "k": 1610,
+              "cp_lower": 0.18797618445530392,
+              "cp_upper": 0.20530662961032065
+            }
+          },
+          "violation_max_margin": 8.586534070949442
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999999371346477,
+        "violation_train": 0.196533203125,
+        "violation_other": 0.04248046875,
+        "mean_ratio": 0.9999964085698514
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.1
+      },
+      "x": {
+        "A": 24.802621886680825
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.3842,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.1,
+        "empirical_violation": 0.097412109375,
+        "certified_upper": 0.10536917422996464
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 62.00645361166644,
+          "max": 62.041561275434006,
+          "cvar_se": 0.00014236029771125283,
+          "var": 62.01936510574141,
+          "cvar": 62.02410267722247,
+          "violation": 0.0174560546875,
+          "violations": {
+            "supply": {
+              "rate": 0.0174560546875,
+              "k": 143,
+              "cp_lower": 0.014731703219064293,
+              "cp_upper": 0.020530933089020258
+            }
+          },
+          "violation_max_margin": 4.384684654123513
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 62.00656148464467,
+          "max": 62.03928216975463,
+          "cvar_se": 0.0001380287237657414,
+          "var": 62.01904470106246,
+          "cvar": 62.0238591415933,
+          "violation": 0.0986328125,
+          "violations": {
+            "supply": {
+              "rate": 0.0986328125,
+              "k": 808,
+              "cp_lower": 0.09225861643910951,
+              "cp_upper": 0.10529411065869278
+            }
+          },
+          "violation_max_margin": 9.426570002504853
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000039264830107,
+        "violation_train": 0.0986328125,
+        "violation_other": 0.0174560546875,
+        "mean_ratio": 0.9999982602973677
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.05
+      },
+      "x": {
+        "A": 25.951483879532447
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.4209,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.05,
+        "empirical_violation": 0.049560546875,
+        "certified_upper": 0.055503757388939104
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 64.87879813463023,
+          "max": 64.91400283616464,
+          "cvar_se": 0.00014221817280034478,
+          "var": 64.89145461429072,
+          "cvar": 64.89621549568939,
+          "violation": 0.0072021484375,
+          "violations": {
+            "supply": {
+              "rate": 0.0072021484375,
+              "k": 59,
+              "cp_lower": 0.005486998751398645,
+              "cp_upper": 0.00928053720035859
+            }
+          },
+          "violation_max_margin": 2.3403603923996386
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 64.87876438756288,
+          "max": 64.91986973787364,
+          "cvar_se": 0.00015207760680128793,
+          "var": 64.89132388244214,
+          "cvar": 64.89633267808937,
+          "violation": 0.0487060546875,
+          "violations": {
+            "supply": {
+              "rate": 0.0487060546875,
+              "k": 399,
+              "cp_lower": 0.04414502982491247,
+              "cp_upper": 0.053591415189397994
+            }
+          },
+          "violation_max_margin": 7.116933289911672
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999981943139906,
+        "violation_train": 0.0487060546875,
+        "violation_other": 0.0072021484375,
+        "mean_ratio": 1.000000520155827
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.02
+      },
+      "x": {
+        "A": 27.244524300656046
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.4597,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.02,
+        "empirical_violation": 0.01611328125,
+        "certified_upper": 0.019740970090588606
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 68.11126728783346,
+          "max": 68.14878751526801,
+          "cvar_se": 0.00014355075195280877,
+          "var": 68.12426625389197,
+          "cvar": 68.12894413259895,
+          "violation": 0.00244140625,
+          "violations": {
+            "supply": {
+              "rate": 0.00244140625,
+              "k": 20,
+              "cp_lower": 0.0014918923612877429,
+              "cp_upper": 0.0037680478051821996
+            }
+          },
+          "violation_max_margin": 3.1037638615612977
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 68.11128115135341,
+          "max": 68.15615616236174,
+          "cvar_se": 0.00014562406225676768,
+          "var": 68.12419930923005,
+          "cvar": 68.12899282186098,
+          "violation": 0.0186767578125,
+          "violations": {
+            "supply": {
+              "rate": 0.0186767578125,
+              "k": 153,
+              "cp_lower": 0.015856275345095525,
+              "cp_upper": 0.021846571894626098
+            }
+          },
+          "violation_max_margin": 4.142249858461918
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999992853371228,
+        "violation_train": 0.0186767578125,
+        "violation_other": 0.00244140625,
+        "mean_ratio": 0.9999997964578008
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.2
+      },
+      "x": {
+        "A": 20.661440025648453
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.445,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.2,
+        "empirical_violation": 0.21142578125,
+        "certified_upper": 0.2221929675038924
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 51.65341480236211,
+          "max": 51.68862776189665,
+          "cvar_se": 0.00014658193241058492,
+          "var": 51.66636510700538,
+          "cvar": 51.67107722687193,
+          "violation": 0.2017822265625,
+          "violations": {
+            "supply": {
+              "rate": 0.2017822265625,
+              "k": 1653,
+              "cp_lower": 0.19313772919906172,
+              "cp_upper": 0.210639369181574
+            }
+          },
+          "violation_max_margin": 8.392264982734321
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 51.653625003830506,
+          "max": 51.68935669323039,
+          "cvar_se": 0.00013798597370913521,
+          "var": 51.66672747287962,
+          "cvar": 51.67108090739194,
+          "violation": 0.196533203125,
+          "violations": {
+            "supply": {
+              "rate": 0.196533203125,
+              "k": 1610,
+              "cp_lower": 0.18797618445530392,
+              "cp_upper": 0.20530662961032065
+            }
+          },
+          "violation_max_margin": 8.586534070949346
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000000712297905,
+        "violation_train": 0.2017822265625,
+        "violation_other": 0.196533203125,
+        "mean_ratio": 1.0000040694592836
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.1
+      },
+      "x": {
+        "A": 22.052621886680758
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.6735,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.1,
+        "empirical_violation": 0.097412109375,
+        "certified_upper": 0.10536917422996464
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.13145361166627,
+          "max": 55.166561275433835,
+          "cvar_se": 0.00014236029771125283,
+          "var": 55.14436510574124,
+          "cvar": 55.14910267722231,
+          "violation": 0.099609375,
+          "violations": {
+            "supply": {
+              "rate": 0.099609375,
+              "k": 816,
+              "cp_lower": 0.09320646521210105,
+              "cp_upper": 0.10629867298571562
+            }
+          },
+          "violation_max_margin": 7.13468465412358
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.1315614846445,
+          "max": 55.16428216975446,
+          "cvar_se": 0.0001380287237657414,
+          "var": 55.14404470106229,
+          "cvar": 55.14885914159313,
+          "violation": 0.0986328125,
+          "violations": {
+            "supply": {
+              "rate": 0.0986328125,
+              "k": 808,
+              "cp_lower": 0.09225861643910951,
+              "cp_upper": 0.10529411065869278
+            }
+          },
+          "violation_max_margin": 9.42657000250492
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999955840509209,
+        "violation_train": 0.099609375,
+        "violation_other": 0.0986328125,
+        "mean_ratio": 1.0000019566503542
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.05
+      },
+      "x": {
+        "A": 23.201483879532383
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.7687,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.05,
+        "empirical_violation": 0.049560546875,
+        "certified_upper": 0.055503757388939104
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.00379813463008,
+          "max": 58.039002836164485,
+          "cvar_se": 0.00014221817280033616,
+          "var": 58.016454614290566,
+          "cvar": 58.02121549568923,
+          "violation": 0.052490234375,
+          "violations": {
+            "supply": {
+              "rate": 0.052490234375,
+              "k": 430,
+              "cp_lower": 0.047759807878980376,
+              "cp_upper": 0.05754208861521865
+            }
+          },
+          "violation_max_margin": 5.0903603923997025
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.00376438756273,
+          "max": 58.044869737873476,
+          "cvar_se": 0.00015207760680127988,
+          "var": 58.01632388244198,
+          "cvar": 58.021332678089216,
+          "violation": 0.0487060546875,
+          "violations": {
+            "supply": {
+              "rate": 0.0487060546875,
+              "k": 399,
+              "cp_lower": 0.04414502982491247,
+              "cp_upper": 0.053591415189397994
+            }
+          },
+          "violation_max_margin": 7.116933289911736
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.000002019647451,
+        "violation_train": 0.052490234375,
+        "violation_other": 0.0487060546875,
+        "mean_ratio": 0.999999418192111
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.02
+      },
+      "x": {
+        "A": 24.494524300656035
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.4571,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.02,
+        "empirical_violation": 0.01611328125,
+        "certified_upper": 0.019740970090588606
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.23626728783342,
+          "max": 61.27378751526798,
+          "cvar_se": 0.00014355075195280706,
+          "var": 61.249266253891946,
+          "cvar": 61.253944132598924,
+          "violation": 0.021728515625,
+          "violations": {
+            "supply": {
+              "rate": 0.021728515625,
+              "k": 178,
+              "cp_lower": 0.0186813433875604,
+              "cp_upper": 0.025122154214765647
+            }
+          },
+          "violation_max_margin": 5.853763861561308
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.236281151353374,
+          "max": 61.28115616236172,
+          "cvar_se": 0.00014562406225676183,
+          "var": 61.24919930923002,
+          "cvar": 61.253992821860955,
+          "violation": 0.0186767578125,
+          "violations": {
+            "supply": {
+              "rate": 0.0186767578125,
+              "k": 153,
+              "cp_lower": 0.015856275345095525,
+              "cp_upper": 0.021846571894626098
+            }
+          },
+          "violation_max_margin": 4.142249858461929
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000007948755418,
+        "violation_train": 0.021728515625,
+        "violation_other": 0.0186767578125,
+        "mean_ratio": 1.000000226393942
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.2
+      },
+      "x": {
+        "A": 20.661440025648453
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.4065,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.2,
+        "empirical_violation": 0.21142578125,
+        "certified_upper": 0.2221929675038924
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 51.65341480236211,
+          "max": 51.68862776189665,
+          "cvar_se": 0.00014658193241058492,
+          "var": 51.66636510700538,
+          "cvar": 51.67107722687193,
+          "violation": 0.2017822265625,
+          "violations": {
+            "supply": {
+              "rate": 0.2017822265625,
+              "k": 1653,
+              "cp_lower": 0.19313772919906172,
+              "cp_upper": 0.210639369181574
+            }
+          },
+          "violation_max_margin": 8.392264982734321
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 51.653625003830506,
+          "max": 51.68935669323039,
+          "cvar_se": 0.00013798597370913521,
+          "var": 51.66672747287962,
+          "cvar": 51.67108090739194,
+          "violation": 0.196533203125,
+          "violations": {
+            "supply": {
+              "rate": 0.196533203125,
+              "k": 1610,
+              "cp_lower": 0.18797618445530392,
+              "cp_upper": 0.20530662961032065
+            }
+          },
+          "violation_max_margin": 8.586534070949346
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999999287702145,
+        "violation_train": 0.196533203125,
+        "violation_other": 0.2017822265625,
+        "mean_ratio": 0.9999959305572768
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.1
+      },
+      "x": {
+        "A": 22.052621886680758
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.4267,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.1,
+        "empirical_violation": 0.097412109375,
+        "certified_upper": 0.10536917422996464
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.13145361166627,
+          "max": 55.166561275433835,
+          "cvar_se": 0.00014236029771125283,
+          "var": 55.14436510574124,
+          "cvar": 55.14910267722231,
+          "violation": 0.099609375,
+          "violations": {
+            "supply": {
+              "rate": 0.099609375,
+              "k": 816,
+              "cp_lower": 0.09320646521210105,
+              "cp_upper": 0.10629867298571562
+            }
+          },
+          "violation_max_margin": 7.13468465412358
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.1315614846445,
+          "max": 55.16428216975446,
+          "cvar_se": 0.0001380287237657414,
+          "var": 55.14404470106229,
+          "cvar": 55.14885914159313,
+          "violation": 0.0986328125,
+          "violations": {
+            "supply": {
+              "rate": 0.0986328125,
+              "k": 808,
+              "cp_lower": 0.09225861643910951,
+              "cp_upper": 0.10529411065869278
+            }
+          },
+          "violation_max_margin": 9.42657000250492
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000044159685797,
+        "violation_train": 0.0986328125,
+        "violation_other": 0.099609375,
+        "mean_ratio": 0.9999980433534743
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.05
+      },
+      "x": {
+        "A": 23.201483879532383
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.4977,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.05,
+        "empirical_violation": 0.049560546875,
+        "certified_upper": 0.055503757388939104
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.00379813463008,
+          "max": 58.039002836164485,
+          "cvar_se": 0.00014221817280033616,
+          "var": 58.016454614290566,
+          "cvar": 58.02121549568923,
+          "violation": 0.052490234375,
+          "violations": {
+            "supply": {
+              "rate": 0.052490234375,
+              "k": 430,
+              "cp_lower": 0.047759807878980376,
+              "cp_upper": 0.05754208861521865
+            }
+          },
+          "violation_max_margin": 5.0903603923997025
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.00376438756273,
+          "max": 58.044869737873476,
+          "cvar_se": 0.00015207760680127988,
+          "var": 58.01632388244198,
+          "cvar": 58.021332678089216,
+          "violation": 0.0487060546875,
+          "violations": {
+            "supply": {
+              "rate": 0.0487060546875,
+              "k": 399,
+              "cp_lower": 0.04414502982491247,
+              "cp_upper": 0.053591415189397994
+            }
+          },
+          "violation_max_margin": 7.116933289911736
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999979803566279,
+        "violation_train": 0.0487060546875,
+        "violation_other": 0.052490234375,
+        "mean_ratio": 1.0000005818082276
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.02
+      },
+      "x": {
+        "A": 24.494524300656035
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.5101,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.02,
+        "empirical_violation": 0.01611328125,
+        "certified_upper": 0.019740970090588606
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.23626728783342,
+          "max": 61.27378751526798,
+          "cvar_se": 0.00014355075195280706,
+          "var": 61.249266253891946,
+          "cvar": 61.253944132598924,
+          "violation": 0.021728515625,
+          "violations": {
+            "supply": {
+              "rate": 0.021728515625,
+              "k": 178,
+              "cp_lower": 0.0186813433875604,
+              "cp_upper": 0.025122154214765647
+            }
+          },
+          "violation_max_margin": 5.853763861561308
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.236281151353374,
+          "max": 61.28115616236172,
+          "cvar_se": 0.00014562406225676183,
+          "var": 61.24919930923002,
+          "cvar": 61.253992821860955,
+          "violation": 0.0186767578125,
+          "violations": {
+            "supply": {
+              "rate": 0.0186767578125,
+              "k": 153,
+              "cp_lower": 0.015856275345095525,
+              "cp_upper": 0.021846571894626098
+            }
+          },
+          "violation_max_margin": 4.142249858461929
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.99999920512509,
+        "violation_train": 0.0186767578125,
+        "violation_other": 0.021728515625,
+        "mean_ratio": 0.9999997736061091
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "correlation",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.2
+      },
+      "x": {
+        "A": 20.661440025648453
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.672,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.2,
+        "empirical_violation": 0.21142578125,
+        "certified_upper": 0.2221929675038924
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 51.65341480236211,
+          "max": 51.68862776189665,
+          "cvar_se": 0.00014658193241058492,
+          "var": 51.66636510700538,
+          "cvar": 51.67107722687193,
+          "violation": 0.2017822265625,
+          "violations": {
+            "supply": {
+              "rate": 0.2017822265625,
+              "k": 1653,
+              "cp_lower": 0.19313772919906172,
+              "cp_upper": 0.210639369181574
+            }
+          },
+          "violation_max_margin": 8.392264982734321
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 51.653625003830506,
+          "max": 51.68935669323039,
+          "cvar_se": 0.00013798597370913521,
+          "var": 51.66672747287962,
+          "cvar": 51.67108090739194,
+          "violation": 0.2374267578125,
+          "violations": {
+            "supply": {
+              "rate": 0.2374267578125,
+              "k": 1945,
+              "cp_lower": 0.2282461699732757,
+              "cp_upper": 0.24679447697229323
+            }
+          },
+          "violation_max_margin": 11.644350352477097
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000000712297905,
+        "violation_train": 0.2017822265625,
+        "violation_other": 0.2374267578125,
+        "mean_ratio": 1.0000040694592836
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "correlation",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.1
+      },
+      "x": {
+        "A": 22.052621886680758
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.5385,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.1,
+        "empirical_violation": 0.097412109375,
+        "certified_upper": 0.10536917422996464
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.13145361166627,
+          "max": 55.166561275433835,
+          "cvar_se": 0.00014236029771125283,
+          "var": 55.14436510574124,
+          "cvar": 55.14910267722231,
+          "violation": 0.099609375,
+          "violations": {
+            "supply": {
+              "rate": 0.099609375,
+              "k": 816,
+              "cp_lower": 0.09320646521210105,
+              "cp_upper": 0.10629867298571562
+            }
+          },
+          "violation_max_margin": 7.13468465412358
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 55.1315614846445,
+          "max": 55.16428216975446,
+          "cvar_se": 0.0001380287237657414,
+          "var": 55.14404470106229,
+          "cvar": 55.14885914159313,
+          "violation": 0.1375732421875,
+          "violations": {
+            "supply": {
+              "rate": 0.1375732421875,
+              "k": 1127,
+              "cp_lower": 0.13018307624933848,
+              "cp_upper": 0.1452222284931872
+            }
+          },
+          "violation_max_margin": 10.10980596351918
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999955840509209,
+        "violation_train": 0.099609375,
+        "violation_other": 0.1375732421875,
+        "mean_ratio": 1.0000019566503542
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "correlation",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.05
+      },
+      "x": {
+        "A": 23.201483879532383
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.4952,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.05,
+        "empirical_violation": 0.049560546875,
+        "certified_upper": 0.055503757388939104
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.00379813463008,
+          "max": 58.039002836164485,
+          "cvar_se": 0.00014221817280033616,
+          "var": 58.016454614290566,
+          "cvar": 58.02121549568923,
+          "violation": 0.052490234375,
+          "violations": {
+            "supply": {
+              "rate": 0.052490234375,
+              "k": 430,
+              "cp_lower": 0.047759807878980376,
+              "cp_upper": 0.05754208861521865
+            }
+          },
+          "violation_max_margin": 5.0903603923997025
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 58.00376438756273,
+          "max": 58.044869737873476,
+          "cvar_se": 0.00015207760680127988,
+          "var": 58.01632388244198,
+          "cvar": 58.021332678089216,
+          "violation": 0.0821533203125,
+          "violations": {
+            "supply": {
+              "rate": 0.0821533203125,
+              "k": 673,
+              "cp_lower": 0.07629534310963619,
+              "cp_upper": 0.08831050181563548
+            }
+          },
+          "violation_max_margin": 8.927164148096221
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.000002019647451,
+        "violation_train": 0.052490234375,
+        "violation_other": 0.0821533203125,
+        "mean_ratio": 0.999999418192111
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "correlation",
+      "train_regime": "nominal",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.02
+      },
+      "x": {
+        "A": 24.494524300656035
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.5435,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.02,
+        "empirical_violation": 0.01611328125,
+        "certified_upper": 0.019740970090588606
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.23626728783342,
+          "max": 61.27378751526798,
+          "cvar_se": 0.00014355075195280706,
+          "var": 61.249266253891946,
+          "cvar": 61.253944132598924,
+          "violation": 0.021728515625,
+          "violations": {
+            "supply": {
+              "rate": 0.021728515625,
+              "k": 178,
+              "cp_lower": 0.0186813433875604,
+              "cp_upper": 0.025122154214765647
+            }
+          },
+          "violation_max_margin": 5.853763861561308
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 61.236281151353374,
+          "max": 61.28115616236172,
+          "cvar_se": 0.00014562406225676183,
+          "var": 61.24919930923002,
+          "cvar": 61.253992821860955,
+          "violation": 0.0401611328125,
+          "violations": {
+            "supply": {
+              "rate": 0.0401611328125,
+              "k": 329,
+              "cp_lower": 0.03601277860717116,
+              "cp_upper": 0.04464049875194524
+            }
+          },
+          "violation_max_margin": 7.868429316346588
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000007948755418,
+        "violation_train": 0.021728515625,
+        "violation_other": 0.0401611328125,
+        "mean_ratio": 1.000000226393942
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "correlation",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.2
+      },
+      "x": {
+        "A": 21.149058306135743
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.545,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.2,
+        "empirical_violation": 0.204345703125,
+        "certified_upper": 0.21498574106392002
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 52.87246050358033,
+          "max": 52.90767346311487,
+          "cvar_se": 0.00014658193241058492,
+          "var": 52.885410808223604,
+          "cvar": 52.89012292809015,
+          "violation": 0.1595458984375,
+          "violations": {
+            "supply": {
+              "rate": 0.1595458984375,
+              "k": 1307,
+              "cp_lower": 0.1516773708128233,
+              "cp_upper": 0.16765740144892435
+            }
+          },
+          "violation_max_margin": 7.904646702247033
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 52.872670705048726,
+          "max": 52.90840239444861,
+          "cvar_se": 0.00013798597370913521,
+          "var": 52.88577317409784,
+          "cvar": 52.89012660861015,
+          "violation": 0.199951171875,
+          "violations": {
+            "supply": {
+              "rate": 0.199951171875,
+              "k": 1638,
+              "cp_lower": 0.19133692478729963,
+              "cp_upper": 0.20877937655784584
+            }
+          },
+          "violation_max_margin": 11.156732071989808
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999999304119646,
+        "violation_train": 0.199951171875,
+        "violation_other": 0.1595458984375,
+        "mean_ratio": 0.99999602438338
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "correlation",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.1
+      },
+      "x": {
+        "A": 22.7951268827747
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.5373,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.1,
+        "empirical_violation": 0.1015625,
+        "certified_upper": 0.10965992065914112
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 56.98771610190112,
+          "max": 57.02282376566869,
+          "cvar_se": 0.00014236029771125283,
+          "var": 57.00062759597609,
+          "cvar": 57.005365167457164,
+          "violation": 0.0655517578125,
+          "violations": {
+            "supply": {
+              "rate": 0.0655517578125,
+              "k": 537,
+              "cp_lower": 0.060286517072922076,
+              "cp_upper": 0.07112854265767506
+            }
+          },
+          "violation_max_margin": 6.392179658029638
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 56.987823974879355,
+          "max": 57.02054465998931,
+          "cvar_se": 0.0001380287237657414,
+          "var": 57.000307191297146,
+          "cvar": 57.00512163182798,
+          "violation": 0.097412109375,
+          "violations": {
+            "supply": {
+              "rate": 0.097412109375,
+              "k": 798,
+              "cp_lower": 0.09107407969295621,
+              "cp_upper": 0.10403813397739485
+            }
+          },
+          "violation_max_margin": 9.367300967425239
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0000042721710298,
+        "violation_train": 0.097412109375,
+        "violation_other": 0.0655517578125,
+        "mean_ratio": 0.9999981070872563
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "correlation",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.05
+      },
+      "x": {
+        "A": 24.154478724758036
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.5018,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.05,
+        "empirical_violation": 0.048095703125,
+        "certified_upper": 0.05396105423396148
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 60.38628524769421,
+          "max": 60.421489949228615,
+          "cvar_se": 0.00014221817280033616,
+          "var": 60.398941727354696,
+          "cvar": 60.40370260875336,
+          "violation": 0.0252685546875,
+          "violations": {
+            "supply": {
+              "rate": 0.0252685546875,
+              "k": 207,
+              "cp_lower": 0.021978745474889434,
+              "cp_upper": 0.028901668740617656
+            }
+          },
+          "violation_max_margin": 4.137365547174049
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 60.38625150062686,
+          "max": 60.427356850937606,
+          "cvar_se": 0.00015207760680127988,
+          "var": 60.39881099550611,
+          "cvar": 60.40381979115334,
+          "violation": 0.05029296875,
+          "violations": {
+            "supply": {
+              "rate": 0.05029296875,
+              "k": 412,
+              "cp_lower": 0.04566000477344013,
+              "cp_upper": 0.05524904589788073
+            }
+          },
+          "violation_max_margin": 7.974169302870568
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999980600167278,
+        "violation_train": 0.05029296875,
+        "violation_other": 0.0252685546875,
+        "mean_ratio": 1.0000005588534893
+      }
+    },
+    {
+      "cell": "reserve",
+      "domain": "resource-allocation",
+      "arm": "chance",
+      "solver_id": "orbitopt.risk",
+      "shift": "correlation",
+      "train_regime": "shifted",
+      "param": {
+        "name": "chance_epsilon",
+        "value": 0.02
+      },
+      "x": {
+        "A": 25.684424783684044
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 0.5742,
+      "prediction": {
+        "level_name": "chance_epsilon",
+        "level": 0.02,
+        "empirical_violation": 0.018310546875,
+        "certified_upper": 0.022145590060250697
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 64.21101849540345,
+          "max": 64.248538722838,
+          "cvar_se": 0.00014355075195280877,
+          "var": 64.22401746146197,
+          "cvar": 64.22869534016894,
+          "violation": 0.0086669921875,
+          "violations": {
+            "supply": {
+              "rate": 0.0086669921875,
+              "k": 71,
+              "cp_lower": 0.006775020492276283,
+              "cp_upper": 0.010919832682111207
+            }
+          },
+          "violation_max_margin": 4.6638633785333
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 64.2110323589234,
+          "max": 64.25590736993173,
+          "cvar_se": 0.00014562406225676768,
+          "var": 64.22395051680004,
+          "cvar": 64.22874402943097,
+          "violation": 0.01953125,
+          "violations": {
+            "supply": {
+              "rate": 0.01953125,
+              "k": 160,
+              "cp_lower": 0.01664543359595326,
+              "cp_upper": 0.022765579582318257
+            }
+          },
+          "violation_max_margin": 6.6785288333185795
+        }
+      },
+      "flags": {
+        "solved": true,
+        "epsilon_respected": true,
+        "certificate_holds": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9999992419396835,
+        "violation_train": 0.01953125,
+        "violation_other": 0.0086669921875,
+        "mean_ratio": 0.9999997840944236
+      }
+    },
+    {
+      "cell": "portfolio",
+      "domain": "standard-math",
+      "arm": "robust",
+      "solver_id": "robust-counterpart",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "",
+        "value": null
+      },
+      "x": {
+        "x1": -0.0,
+        "x2": -0.0,
+        "x3": 1.0
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.9145,
+      "prediction": {
+        "level_name": "",
+        "level": null,
+        "worst_objective": 3.6000000000000005
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 3.203261830642674,
+          "max": 3.599969807569903,
+          "cvar_se": 0.0008015327023978866,
+          "var": 3.522017914053202,
+          "cvar": 3.5605522118063524,
+          "violation": null,
+          "violations": {
+            "diversify": {
+              "rate": 0.0,
+              "k": 0,
+              "cp_lower": 0.0,
+              "cp_upper": 0.000450201296708684
+            }
+          },
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 3.6006070773407006,
+          "max": 3.9997783363838106,
+          "cvar_se": 0.0007843189598141338,
+          "var": 3.920732220946399,
+          "cvar": 3.960115088529537,
+          "violation": null,
+          "violations": {
+            "diversify": {
+              "rate": 0.0,
+              "k": 0,
+              "cp_lower": 0.0,
+              "cp_upper": 0.000450201296708684
+            }
+          },
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 1.112219356143208,
+        "mean_ratio": 1.1240439488576888
+      }
+    },
+    {
+      "cell": "portfolio",
+      "domain": "standard-math",
+      "arm": "robust",
+      "solver_id": "robust-counterpart",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "",
+        "value": null
+      },
+      "x": {
+        "x1": -0.0,
+        "x2": 1.0,
+        "x3": -0.0
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 2.4207,
+      "prediction": {
+        "level_name": "",
+        "level": null,
+        "worst_objective": 3.9000000000000004
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 3.6008871363580415,
+          "max": 4.199747024244104,
+          "cvar_se": 0.0011539304138385618,
+          "var": 4.083788823239045,
+          "cvar": 4.139052088585314,
+          "violation": null,
+          "violations": {
+            "diversify": {
+              "rate": 0.0,
+              "k": 0,
+              "cp_lower": 0.0,
+              "cp_upper": 0.000450201296708684
+            }
+          },
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 3.305414037386466,
+          "max": 3.8999578570559548,
+          "cvar_se": 0.0011788317347882279,
+          "var": 3.785790633433751,
+          "cvar": 3.844254091522612,
+          "violation": null,
+          "violations": {
+            "diversify": {
+              "rate": 0.0,
+              "k": 0,
+              "cp_lower": 0.0,
+              "cp_upper": 0.000450201296708684
+            }
+          },
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0766853569104065,
+        "mean_ratio": 1.0893906468689172
+      }
+    },
+    {
+      "cell": "portfolio",
+      "domain": "standard-math",
+      "arm": "robust",
+      "solver_id": "robust-counterpart",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "param": {
+        "name": "",
+        "value": null
+      },
+      "x": {
+        "x1": -0.0,
+        "x2": -0.0,
+        "x3": 1.0
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.6339,
+      "prediction": {
+        "level_name": "",
+        "level": null,
+        "worst_objective": 3.6000000000000005
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 3.203261830642674,
+          "max": 3.599969807569903,
+          "cvar_se": 0.0008015327023978866,
+          "var": 3.522017914053202,
+          "cvar": 3.5605522118063524,
+          "violation": null,
+          "violations": {
+            "diversify": {
+              "rate": 0.0,
+              "k": 0,
+              "cp_lower": 0.0,
+              "cp_upper": 0.000450201296708684
+            }
+          },
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 3.2008499082769815,
+          "max": 3.7596896709373357,
+          "cvar_se": 0.0010980465437397866,
+          "var": 3.649025109324959,
+          "cvar": 3.704161123941352,
+          "violation": null,
+          "violations": {
+            "diversify": {
+              "rate": 0.0,
+              "k": 0,
+              "cp_lower": 0.0,
+              "cp_upper": 0.000450201296708684
+            }
+          },
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 1.0403333257293097,
+        "mean_ratio": 0.9992470417676694
+      }
+    },
+    {
+      "cell": "portfolio",
+      "domain": "standard-math",
+      "arm": "robust",
+      "solver_id": "robust-counterpart",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "param": {
+        "name": "",
+        "value": null
+      },
+      "x": {
+        "x1": -0.0,
+        "x2": -0.0,
+        "x3": 1.0
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.6617,
+      "prediction": {
+        "level_name": "",
+        "level": null,
+        "worst_objective": 3.7600000000000002
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 3.203261830642674,
+          "max": 3.599969807569903,
+          "cvar_se": 0.0008015327023978866,
+          "var": 3.522017914053202,
+          "cvar": 3.5605522118063524,
+          "violation": null,
+          "violations": {
+            "diversify": {
+              "rate": 0.0,
+              "k": 0,
+              "cp_lower": 0.0,
+              "cp_upper": 0.000450201296708684
+            }
+          },
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 3.2008499082769815,
+          "max": 3.7596896709373357,
+          "cvar_se": 0.0010980465437397866,
+          "var": 3.649025109324959,
+          "cvar": 3.704161123941352,
+          "violation": null,
+          "violations": {
+            "diversify": {
+              "rate": 0.0,
+              "k": 0,
+              "cp_lower": 0.0,
+              "cp_upper": 0.000450201296708684
+            }
+          },
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.9612303819056891,
+        "mean_ratio": 1.0007535256056386
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.05
+      },
+      "x": {
+        "x1": 10.941378389146305,
+        "x2": 8.941375781824126
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.724,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.05,
+        "worst_objective": 6.373329453129021,
+        "reference_objective": 6.307252617415587
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.310473184542647,
+          "max": 8.100798911773227,
+          "cvar_se": 0.012867108245875735,
+          "var": 7.043319357032515,
+          "cvar": 7.296921787271552,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.673585260637799,
+          "max": 11.0898768812657,
+          "cvar_se": 0.021326316208952766,
+          "var": 9.103336095473129,
+          "cvar": 10.023732978788113,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 1.3736933560495463,
+        "mean_ratio": 1.216007902455566
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.1
+      },
+      "x": {
+        "x1": 10.968244499860765,
+        "x2": 8.968244452084017
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.0688,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.1,
+        "worst_objective": 6.434596951505368,
+        "reference_objective": 6.308336646483069
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.303315275227046,
+          "max": 8.063663417915844,
+          "cvar_se": 0.011792255538203749,
+          "var": 7.032525169293382,
+          "cvar": 7.243927559767125,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.6615920229038235,
+          "max": 11.052345104477233,
+          "cvar_se": 0.020869752540375753,
+          "var": 9.066585243230612,
+          "cvar": 10.00692207413838,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 1.3814221624353293,
+        "mean_ratio": 1.2154860876172582
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.2
+      },
+      "x": {
+        "x1": 11.02972874250444,
+        "x2": 9.029728626510227
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 5.7267,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.2,
+        "worst_objective": 6.525751132995827,
+        "reference_objective": 6.314207016438413
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.312880059537951,
+          "max": 7.978778211646191,
+          "cvar_se": 0.011160168344978688,
+          "var": 7.007929165275797,
+          "cvar": 7.188214594958596,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.662180241025574,
+          "max": 10.96646289394714,
+          "cvar_se": 0.02045866193626832,
+          "var": 8.982802399698258,
+          "cvar": 9.95657477962692,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 1.3851248662790192,
+        "mean_ratio": 1.2137376552004981
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.3
+      },
+      "x": {
+        "x1": 11.241981844871644,
+        "x2": 9.241981736129397
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 6.7337,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.3,
+        "worst_objective": 6.610334725058331,
+        "reference_objective": 6.3622823310006815
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.370709296303317,
+          "max": 7.68716621507923,
+          "cvar_se": 0.009565188135115256,
+          "var": 6.924177813616914,
+          "cvar": 7.065535497530654,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.496625685418167,
+          "max": 10.670065513692265,
+          "cvar_se": 0.020699775647886363,
+          "var": 8.699864309760766,
+          "cvar": 9.611663066457135,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 1.3603587540981616,
+        "mean_ratio": 1.176733286161429
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.05
+      },
+      "x": {
+        "x1": 12.441383964476831,
+        "x2": 10.44138432882834
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 1.5491,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.05,
+        "worst_objective": 7.273329453113753,
+        "reference_objective": 7.20725279267767
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.877773223408163,
+          "max": 6.908028599491527,
+          "cvar_se": 0.000207675357851224,
+          "var": 6.890518739469939,
+          "cvar": 6.895180362240027,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.20129954723798,
+          "max": 9.000789148879107,
+          "cvar_se": 0.01239483506753924,
+          "var": 7.943315417359889,
+          "cvar": 8.18428981541918,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.8424897599849807,
+        "mean_ratio": 0.9550738971893061
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.1
+      },
+      "x": {
+        "x1": 12.468242719605863,
+        "x2": 10.468242635738603
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.6069,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.1,
+        "worst_objective": 7.334596951417368,
+        "reference_objective": 7.208336557441616
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.893377539646623,
+          "max": 6.921870097151587,
+          "cvar_se": 0.00018177143271316335,
+          "var": 6.905452690488537,
+          "cvar": 6.9094393412140365,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.2061720081687755,
+          "max": 8.963665902673267,
+          "cvar_se": 0.01218314877331585,
+          "var": 7.932525908465056,
+          "cvar": 8.162669636321946,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.8464680856944974,
+        "mean_ratio": 0.9565935328538404
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.2
+      },
+      "x": {
+        "x1": 12.52972345343716,
+        "x2": 10.529723552804398
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 8.2476,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.2,
+        "worst_objective": 7.425751097929976,
+        "reference_objective": 7.214163400400198
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.929574873640892,
+          "max": 6.954332277741949,
+          "cvar_se": 0.0001564400837367735,
+          "var": 6.9400300346977435,
+          "cvar": 6.9435340704166295,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.229777182371212,
+          "max": 8.878785358900656,
+          "cvar_se": 0.011917173718237244,
+          "var": 7.907931223860469,
+          "cvar": 8.12002813916799,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.8551120699845371,
+        "mean_ratio": 0.9584769625456341
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.3
+      },
+      "x": {
+        "x1": 12.7423058447186,
+        "x2": 10.742305956986163
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.8957,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.3,
+        "worst_objective": 7.510334325673265,
+        "reference_objective": 7.263015642373208
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.055332361180434,
+          "max": 7.071854623211668,
+          "cvar_se": 0.00010738403024858285,
+          "var": 7.062260812802464,
+          "cvar": 7.065125134378077,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 7.262141933539293,
+          "max": 8.586723189562267,
+          "cvar_se": 0.009264644721454537,
+          "var": 7.824051475038833,
+          "cvar": 7.9561370845735615,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.8880094773727442,
+        "mean_ratio": 0.9715222348652076
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.05
+      },
+      "x": {
+        "x1": 10.941378389146305,
+        "x2": 8.941375781824126
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 2.2074,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.05,
+        "worst_objective": 6.373329453129021,
+        "reference_objective": 6.307252617415587
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.310473184542647,
+          "max": 8.100798911773227,
+          "cvar_se": 0.012867108245875735,
+          "var": 7.043319357032515,
+          "cvar": 7.296921787271552,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 12.241087078145446,
+          "max": 70.08269593136563,
+          "cvar_se": 0.27733129943086376,
+          "var": 38.027158241042144,
+          "cvar": 41.055237490059035,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 5.626377627025424,
+        "mean_ratio": 1.9398049433328861
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.1
+      },
+      "x": {
+        "x1": 10.968244499860765,
+        "x2": 8.968244452084017
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 3.8207,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.1,
+        "worst_objective": 6.434596951505368,
+        "reference_objective": 6.308336646483069
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.303315275227046,
+          "max": 8.063663417915844,
+          "cvar_se": 0.011792255538203749,
+          "var": 7.032525169293382,
+          "cvar": 7.243927559767125,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 12.388263673616745,
+          "max": 70.04508210794319,
+          "cvar_se": 0.2830699475874535,
+          "var": 38.01637960015986,
+          "cvar": 41.22206795030984,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 5.690568770905135,
+        "mean_ratio": 1.9653568214022927
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.2
+      },
+      "x": {
+        "x1": 11.02972874250444,
+        "x2": 9.029728626510227
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 5.8651,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.2,
+        "worst_objective": 6.525751132995827,
+        "reference_objective": 6.314207016438413
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.312880059537951,
+          "max": 7.978778211646191,
+          "cvar_se": 0.011160168344978688,
+          "var": 7.007929165275797,
+          "cvar": 7.188214594958596,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 12.742091983419147,
+          "max": 69.95900541674759,
+          "cvar_se": 0.2879231579171145,
+          "var": 37.993336121668925,
+          "cvar": 41.21196717738407,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 5.73326889910713,
+        "mean_ratio": 2.0184277007080915
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.3
+      },
+      "x": {
+        "x1": 11.241981844871644,
+        "x2": 9.241981736129397
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 6.3258,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.3,
+        "worst_objective": 6.610334725058331,
+        "reference_objective": 6.3622823310006815
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.370709296303317,
+          "max": 7.68716621507923,
+          "cvar_se": 0.009565188135115256,
+          "var": 6.924177813616914,
+          "cvar": 7.065535497530654,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 12.382717035545557,
+          "max": 69.66185524927371,
+          "cvar_se": 0.27348147880711093,
+          "var": 37.90660382000234,
+          "cvar": 40.831396897384124,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 5.77895290620992,
+        "mean_ratio": 1.9436951930502908
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.05
+      },
+      "x": {
+        "x1": 11.065635872276305,
+        "x2": 9.06563560649036
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 5.3777,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.05,
+        "worst_objective": 12.45587936964913,
+        "reference_objective": 12.385174470529904
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.322878530445002,
+          "max": 7.929275176067255,
+          "cvar_se": 0.011742483507238693,
+          "var": 6.993631297087198,
+          "cvar": 7.190866378939843,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 12.23374682473856,
+          "max": 69.9087362433051,
+          "cvar_se": 0.27630794533474096,
+          "var": 37.97731747886168,
+          "cvar": 40.95915010953015,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.17556190398752222,
+        "mean_ratio": 0.5168390862608949
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.1
+      },
+      "x": {
+        "x1": 11.065661695937433,
+        "x2": 9.065661562670948
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 5.9115,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.1,
+        "worst_objective": 12.526566622926664,
+        "reference_objective": 12.385174471030163
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.3153454030413885,
+          "max": 7.929239503661491,
+          "cvar_se": 0.010933478463363615,
+          "var": 6.993620940771357,
+          "cvar": 7.1650654531701505,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 12.3835799431505,
+          "max": 69.90869999792362,
+          "cvar_se": 0.2822411004298788,
+          "var": 37.97730702949828,
+          "cvar": 41.14635090031982,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.17413610919053477,
+        "mean_ratio": 0.5099773596999694
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.2
+      },
+      "x": {
+        "x1": 11.065714109970534,
+        "x2": 9.065712359482434
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 6.1154,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.2,
+        "worst_objective": 12.667941127503589,
+        "reference_objective": 12.385174473958951
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.318488311130084,
+          "max": 7.929168399265324,
+          "cvar_se": 0.010827899863253715,
+          "var": 6.993601220181127,
+          "cvar": 7.160989086446758,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 12.74105869655831,
+          "max": 69.90862775134444,
+          "cvar_se": 0.28761121475453305,
+          "var": 37.978856624123466,
+          "cvar": 41.18462759382015,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.17387529048632894,
+        "mean_ratio": 0.4959154856446012
+      }
+    },
+    {
+      "cell": "allocation-dro",
+      "domain": "resource-allocation",
+      "arm": "dro",
+      "solver_id": "orbitopt.dro",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "param": {
+        "name": "dro_radius",
+        "value": 0.3
+      },
+      "x": {
+        "x1": 11.065764572209176,
+        "x2": 9.065765078647324
+      },
+      "termination": "converged",
+      "solver_converged": true,
+      "solve_s": 7.2779,
+      "prediction": {
+        "level_name": "dro_radius",
+        "level": 0.3,
+        "worst_objective": 12.809315629440924,
+        "reference_objective": 12.38517447945779
+      },
+      "ground_truth": {
+        "nominal": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 6.3291192241447,
+          "max": 7.929097315273843,
+          "cvar_se": 0.011473263141877911,
+          "var": 6.99358010302948,
+          "cvar": 7.185012632877865,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        },
+        "shifted": {
+          "n": 8192,
+          "evaluation_failures": 0,
+          "mean": 12.371166611615163,
+          "max": 69.90855552537373,
+          "cvar_se": 0.27511830620932154,
+          "var": 37.97726582899642,
+          "cvar": 40.952654052778335,
+          "violation": null,
+          "violations": {},
+          "violation_max_margin": null
+        }
+      },
+      "flags": {
+        "solved": true,
+        "coverage": true
+      },
+      "stress": {
+        "cvar_ratio": 0.17544681288831915,
+        "mean_ratio": 0.5116024561662886
+      }
+    }
+  ],
+  "monotonicity": [
+    {
+      "cell": "allocation-dro",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "metric": "predicted_worst_and_gt_mean",
+      "levels": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "measured": [
+        6.310473184542647,
+        6.303315275227046,
+        6.312880059537951,
+        6.370709296303317
+      ],
+      "predicted": [
+        6.373329453129021,
+        6.434596951505368,
+        6.525751132995827,
+        6.610334725058331
+      ],
+      "design": {
+        "x1": [
+          10.941378389146305,
+          10.968244499860765,
+          11.02972874250444,
+          11.241981844871644
+        ],
+        "x2": [
+          8.941375781824126,
+          8.968244452084017,
+          9.029728626510227,
+          9.241981736129397
+        ]
+      },
+      "diffs": [
+        0.061267498376346374,
+        0.09115418149045951,
+        0.08458359206250332,
+        -0.007157909315600897,
+        0.009564784310905239,
+        0.057829236765365444
+      ],
+      "tolerance": 0.02,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "allocation-dro",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "metric": "predicted_worst_and_gt_mean",
+      "levels": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "measured": [
+        7.20129954723798,
+        7.2061720081687755,
+        7.229777182371212,
+        7.262141933539293
+      ],
+      "predicted": [
+        7.273329453113753,
+        7.334596951417368,
+        7.425751097929976,
+        7.510334325673265
+      ],
+      "design": {
+        "x1": [
+          12.441383964476831,
+          12.468242719605863,
+          12.52972345343716,
+          12.7423058447186
+        ],
+        "x2": [
+          10.44138432882834,
+          10.468242635738603,
+          10.529723552804398,
+          10.742305956986163
+        ]
+      },
+      "diffs": [
+        0.06126749830361522,
+        0.09115414651260778,
+        0.08458322774328852,
+        0.004872460930795519,
+        0.023605174202436352,
+        0.03236475116808091
+      ],
+      "tolerance": 0.02,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "allocation-dro",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "metric": "predicted_worst_and_gt_mean",
+      "levels": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "measured": [
+        6.310473184542647,
+        6.303315275227046,
+        6.312880059537951,
+        6.370709296303317
+      ],
+      "predicted": [
+        6.373329453129021,
+        6.434596951505368,
+        6.525751132995827,
+        6.610334725058331
+      ],
+      "design": {
+        "x1": [
+          10.941378389146305,
+          10.968244499860765,
+          11.02972874250444,
+          11.241981844871644
+        ],
+        "x2": [
+          8.941375781824126,
+          8.968244452084017,
+          9.029728626510227,
+          9.241981736129397
+        ]
+      },
+      "diffs": [
+        0.061267498376346374,
+        0.09115418149045951,
+        0.08458359206250332,
+        -0.007157909315600897,
+        0.009564784310905239,
+        0.057829236765365444
+      ],
+      "tolerance": 0.02,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "allocation-dro",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "metric": "predicted_worst_and_gt_mean",
+      "levels": [
+        0.05,
+        0.1,
+        0.2,
+        0.3
+      ],
+      "measured": [
+        12.23374682473856,
+        12.3835799431505,
+        12.74105869655831,
+        12.371166611615163
+      ],
+      "predicted": [
+        12.45587936964913,
+        12.526566622926664,
+        12.667941127503589,
+        12.809315629440924
+      ],
+      "design": {
+        "x1": [
+          11.065635872276305,
+          11.065661695937433,
+          11.065714109970534,
+          11.065764572209176
+        ],
+        "x2": [
+          9.06563560649036,
+          9.065661562670948,
+          9.065712359482434,
+          9.065765078647324
+        ]
+      },
+      "diffs": [
+        0.07068725327753356,
+        0.14137450457692502,
+        0.14137450193733514,
+        0.14983311841193903,
+        0.3574787534078112,
+        -0.36989208494314774
+      ],
+      "tolerance": 0.02,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "newsvendor",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "metric": "ground_truth_cvar_own_level",
+      "levels": [
+        0.5,
+        0.8,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "measured": [
+        26.295173056522437,
+        39.06386832958274,
+        48.61470499048253,
+        58.207953495449274,
+        84.46078273807878
+      ],
+      "predicted": [
+        26.49133233514713,
+        39.420476462110045,
+        50.03894019068639,
+        61.16391074238531,
+        86.67078292270993
+      ],
+      "design": {
+        "x": [
+          9.487737450162054,
+          9.70217913900029,
+          9.77207716089602,
+          9.827346683617005,
+          9.914937760612583
+        ]
+      },
+      "diffs": [
+        12.768695273060302,
+        9.55083666089979,
+        9.593248504966745,
+        26.252829242629502
+      ],
+      "tolerance": 0.08,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "newsvendor",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "metric": "ground_truth_cvar_own_level",
+      "levels": [
+        0.5,
+        0.8,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "measured": [
+        29.3035543067501,
+        42.28946182872638,
+        53.217577624254425,
+        61.9813574350613,
+        88.39775412012027
+      ],
+      "predicted": [
+        29.573399491821775,
+        42.577259333649266,
+        53.2120485337286,
+        64.36189907529538,
+        90.35434708628628
+      ],
+      "design": {
+        "x": [
+          10.909831191361796,
+          11.156406366050648,
+          11.245091557093623,
+          11.30808715809791,
+          11.336012658670283
+        ]
+      },
+      "diffs": [
+        12.98590752197628,
+        10.928115795528043,
+        8.763779810806874,
+        26.41639668505897
+      ],
+      "tolerance": 0.08,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "newsvendor",
+      "shift": "tail",
+      "train_regime": "nominal",
+      "metric": "ground_truth_cvar_own_level",
+      "levels": [
+        0.5,
+        0.8,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "measured": [
+        26.12968263234175,
+        39.0576938052087,
+        50.966173623767915,
+        61.83476019129244,
+        96.76250798952243
+      ],
+      "predicted": [
+        26.772662076270556,
+        41.17346055846799,
+        54.01298905546766,
+        68.23638961614608,
+        102.972041569572
+      ],
+      "design": {
+        "x": [
+          9.56960829711634,
+          10.14858841072695,
+          10.615931360937001,
+          11.117135005099307,
+          12.387950687301776
+        ]
+      },
+      "diffs": [
+        12.928011172866949,
+        11.908479818559215,
+        10.868586567524524,
+        34.927747798229994
+      ],
+      "tolerance": 0.08,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "newsvendor",
+      "shift": "tail",
+      "train_regime": "shifted",
+      "metric": "ground_truth_cvar_own_level",
+      "levels": [
+        0.5,
+        0.8,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "measured": [
+        73.40889756323662,
+        135.60859548211042,
+        211.69524500540464,
+        262.79991291492723,
+        476.2473657085758
+      ],
+      "predicted": [
+        80.82149634420178,
+        144.82542893682407,
+        209.25296549794962,
+        287.5112141925284,
+        499.984332985217
+      ],
+      "design": {
+        "x": [
+          9.76867129587215,
+          11.28113021037909,
+          12.776657947842354,
+          14.429890663165269,
+          19.17261679659779
+        ]
+      },
+      "diffs": [
+        62.199697918873795,
+        76.08664952329423,
+        51.10466790952259,
+        213.44745279364855
+      ],
+      "tolerance": 0.08,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "newsvendor",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "metric": "ground_truth_cvar_own_level",
+      "levels": [
+        0.5,
+        0.8,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "measured": [
+        26.295173056522437,
+        39.06386832958274,
+        48.61470499048253,
+        58.207953495449274,
+        84.46078273807878
+      ],
+      "predicted": [
+        26.49133233514713,
+        39.420476462110045,
+        50.03894019068639,
+        61.16391074238531,
+        86.67078292270993
+      ],
+      "design": {
+        "x": [
+          9.487737450162054,
+          9.70217913900029,
+          9.77207716089602,
+          9.827346683617005,
+          9.914937760612583
+        ]
+      },
+      "diffs": [
+        12.768695273060302,
+        9.55083666089979,
+        9.593248504966745,
+        26.252829242629502
+      ],
+      "tolerance": 0.08,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "newsvendor",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "metric": "ground_truth_cvar_own_level",
+      "levels": [
+        0.5,
+        0.8,
+        0.9,
+        0.95,
+        0.99
+      ],
+      "measured": [
+        47.24862872368,
+        76.01238273900977,
+        100.46494551708044,
+        120.01740517542596,
+        179.79638073178586
+      ],
+      "predicted": [
+        47.63366428752039,
+        76.44220509092118,
+        100.24851795338026,
+        125.1441597876369,
+        182.63647995392267
+      ],
+      "design": {
+        "x": [
+          9.49013526381148,
+          9.703865986509697,
+          9.772556332196185,
+          9.82196077634916,
+          9.872444461417283
+        ]
+      },
+      "diffs": [
+        28.763754015329766,
+        24.45256277807067,
+        19.552459658345526,
+        59.778975556359896
+      ],
+      "tolerance": 0.08,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "reserve",
+      "shift": "correlation",
+      "train_regime": "nominal",
+      "metric": "ground_truth_violation",
+      "levels": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "measured": [
+        0.021728515625,
+        0.052490234375,
+        0.099609375,
+        0.2017822265625
+      ],
+      "predicted": [
+        0.025122154214765647,
+        0.05754208861521865,
+        0.10629867298571562,
+        0.210639369181574
+      ],
+      "design": {
+        "A": [
+          24.494524300656035,
+          23.201483879532383,
+          22.052621886680758,
+          20.661440025648453
+        ]
+      },
+      "diffs": [
+        0.03076171875,
+        0.047119140625,
+        0.1021728515625
+      ],
+      "tolerance": 0.025,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "reserve",
+      "shift": "correlation",
+      "train_regime": "shifted",
+      "metric": "ground_truth_violation",
+      "levels": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "measured": [
+        0.01953125,
+        0.05029296875,
+        0.097412109375,
+        0.199951171875
+      ],
+      "predicted": [
+        0.022765579582318257,
+        0.05524904589788073,
+        0.10403813397739485,
+        0.20877937655784584
+      ],
+      "design": {
+        "A": [
+          25.684424783684044,
+          24.154478724758036,
+          22.7951268827747,
+          21.149058306135743
+        ]
+      },
+      "diffs": [
+        0.03076171875,
+        0.047119140625,
+        0.1025390625
+      ],
+      "tolerance": 0.025,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "reserve",
+      "shift": "mean",
+      "train_regime": "nominal",
+      "metric": "ground_truth_violation",
+      "levels": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "measured": [
+        0.021728515625,
+        0.052490234375,
+        0.099609375,
+        0.2017822265625
+      ],
+      "predicted": [
+        0.025122154214765647,
+        0.05754208861521865,
+        0.10629867298571562,
+        0.210639369181574
+      ],
+      "design": {
+        "A": [
+          24.494524300656035,
+          23.201483879532383,
+          22.052621886680758,
+          20.661440025648453
+        ]
+      },
+      "diffs": [
+        0.03076171875,
+        0.047119140625,
+        0.1021728515625
+      ],
+      "tolerance": 0.025,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "reserve",
+      "shift": "mean",
+      "train_regime": "shifted",
+      "metric": "ground_truth_violation",
+      "levels": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "measured": [
+        0.0186767578125,
+        0.0487060546875,
+        0.0986328125,
+        0.196533203125
+      ],
+      "predicted": [
+        0.021846571894626098,
+        0.053591415189397994,
+        0.10529411065869278,
+        0.20530662961032065
+      ],
+      "design": {
+        "A": [
+          27.244524300656046,
+          25.951483879532447,
+          24.802621886680825,
+          23.411440025648357
+        ]
+      },
+      "diffs": [
+        0.030029296875,
+        0.0499267578125,
+        0.097900390625
+      ],
+      "tolerance": 0.025,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "reserve",
+      "shift": "variance",
+      "train_regime": "nominal",
+      "metric": "ground_truth_violation",
+      "levels": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "measured": [
+        0.021728515625,
+        0.052490234375,
+        0.099609375,
+        0.2017822265625
+      ],
+      "predicted": [
+        0.025122154214765647,
+        0.05754208861521865,
+        0.10629867298571562,
+        0.210639369181574
+      ],
+      "design": {
+        "A": [
+          24.494524300656035,
+          23.201483879532383,
+          22.052621886680758,
+          20.661440025648453
+        ]
+      },
+      "diffs": [
+        0.03076171875,
+        0.047119140625,
+        0.1021728515625
+      ],
+      "tolerance": 0.025,
+      "max_violation": 0.0,
+      "monotone": true
+    },
+    {
+      "cell": "reserve",
+      "shift": "variance",
+      "train_regime": "shifted",
+      "metric": "ground_truth_violation",
+      "levels": [
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "measured": [
+        0.0186767578125,
+        0.0487060546875,
+        0.0986328125,
+        0.196533203125
+      ],
+      "predicted": [
+        0.021846571894626098,
+        0.053591415189397994,
+        0.10529411065869278,
+        0.20530662961032065
+      ],
+      "design": {
+        "A": [
+          24.494524300656035,
+          23.201483879532383,
+          22.052621886680758,
+          20.661440025648453
+        ]
+      },
+      "diffs": [
+        0.030029296875,
+        0.0499267578125,
+        0.097900390625
+      ],
+      "tolerance": 0.025,
+      "max_violation": 0.0,
+      "monotone": true
+    }
+  ],
+  "verdict": {
+    "rows": 74,
+    "miscalibrated_certificates": 0,
+    "calibration_failures": 0,
+    "epsilon_violations": 0,
+    "monotonicity_checks": 16,
+    "monotonicity_failures": 0,
+    "max_cvar_gap_rel": 0.093815,
+    "status": "pass"
+  }
+}

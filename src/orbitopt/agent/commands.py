@@ -216,6 +216,9 @@ def solve_file(problem_file: str | Path, output: str | Path, *, budget: Budget, 
         "usage": asdict(outcome.trace.usage), "iterations": len(outcome.trace.iterations),
         "llm_triggers": [r.proposal.trigger.to_dict() for r in outcome.trace.iterations
                          if r.proposal.trigger is not None],
+        "llm_provider_errors": [{"trigger": None if r.proposal.trigger is None else r.proposal.trigger.trigger.value,
+                                 **r.proposal.provider_error.to_dict()} for r in outcome.trace.iterations
+                                if r.proposal.provider_error is not None],
         "budget": [e.to_dict() for e in outcome.budget],
     }
 

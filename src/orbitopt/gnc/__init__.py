@@ -128,9 +128,11 @@ from .guidance import (
 )
 from .nav_metrics import (
                      ConsistencyGate,
+                     axis_anees,
                      chi_square_cdf,
                      chi_square_interval,
                      cluster_stats,
+                     estimate_q_from_interval_residuals,
                      nees,
                      nis,
                      observability_rank,
@@ -269,6 +271,7 @@ __all__ = [
                      "Stacked",
                      "TruthSample",
                      "UpdateReport",
+                     "axis_anees",
                      "chi_square_cdf",
                      "chi_square_interval",
                      "clock_from_document",
@@ -277,6 +280,7 @@ __all__ = [
                      "control_event_from_document",
                      "controller_spec_from_document",
                      "estimate_from_document",
+                     "estimate_q_from_interval_residuals",
                      "estimator_spec_from_document",
                      "frame_covariance",
                      "guidance_input_from",

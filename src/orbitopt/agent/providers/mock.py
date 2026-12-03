@@ -31,9 +31,12 @@ from typing import Union
 from orbitopt.agent.providers.base import (
     ChatProvider,
     ChatRequest,
+    MalformedResponseError,
     ProviderAccountError,
     ProviderError,
+    ProviderRateLimitError,
     ProviderResponse,
+    ProviderTimeoutError,
     ProviderUnavailableError,
     StructuredOutputError,
     ToolCall,
@@ -47,8 +50,8 @@ from orbitopt.agent.providers.base import (
 CASSETTE_FORMAT = "orbitopt.llm-cassette"
 CASSETTE_VERSION = 1
 _RECORDED_ERRORS = {cls.__name__: cls for cls in
-                    (ProviderError, ProviderUnavailableError, ProviderAccountError, StructuredOutputError,
-                     ToolCallError)}
+                    (ProviderError, ProviderUnavailableError, ProviderRateLimitError, ProviderTimeoutError,
+                     MalformedResponseError, ProviderAccountError, StructuredOutputError, ToolCallError)}
 
 
 @dataclass(frozen=True)

@@ -25,6 +25,8 @@ from __future__ import annotations
 import math
 
 from ..cases.fin_radiative import BETA_HI, BETA_LO, FIN_PARAMETER_HI, FIN_PARAMETER_LO, RADIATION_HI, RADIATION_LO
+from ..cases.panel_nonlinear import (A_HI, A_LO, BETA_HI as _PANEL_BETA_HI, BETA_LO as _PANEL_BETA_LO, B_HI, B_LO,
+                                          GAMMA_HI, GAMMA_LO, K0_W_M_K)
 from ..cases.heat_phase import BOUNDARY_T0_K, BOUNDARY_T1_K, LENGTH_M
 from ..cases.surrogate import MU_EARTH
 from ..errors import PhysicsFeatureError
@@ -461,4 +463,122 @@ register_feature_set(PhysicsFeatureSet(
           "pass is the mechanical one. The three columns are a bijection of the three inputs; the declared "
           "bounds are the declared window "
           f"({BETA_LO}-{BETA_HI}, {RADIATION_LO}-{RADIATION_HI}, {FIN_PARAMETER_LO}-{FIN_PARAMETER_HI})",
+))
+
+# e15c.panel-nonlinear (E15C-11): the closed-form-free case, so its feature set cannot encode an answer at
+# all. The four columns are a bijection of the four declared inputs — dimensional-analysis groupings of the
+# source, the share of the source in the mode that cools the centre, and the two physics knobs as declared —
+# and the mechanical leakage audit is what licenses them for a generalization evaluation.
+_PANEL_RISE_SCALE = PhysicsFeature(
+    name="rise_scale",
+    kind="scaling",
+    expression="(A + B) / (2 pi^2 K0)",
+    dimension="K",
+    rationale="the temperature rise dimensional analysis assigns the panel: the source's total amplitude over "
+              "the box's fundamental eigenvalue (2 pi^2) and the reference conductivity, which is the only rise "
+              "scale the problem has before the pattern and the stiffening have been accounted for",
+    provenance="the linear uniform-panel response to a modal source is the mode amplitude over K0 * lambda_1, "
+               "and (A + B) bounds the two-mode source pointwise; measured on 48 window designs at fdm-mid, "
+               "this single column leaves 11.9% of the centre-rise spread unexplained",
+    apply=lambda inputs: (float(inputs["A"]) + float(inputs["B"])) / (2.0 * _PI ** 2 * K0_W_M_K),
+    target_knowledge="none",
+)
+_PANEL_MODE_BALANCE = PhysicsFeature(
+    name="mode_balance",
+    kind="dimensionless-group",
+    expression="B / (A + B)",
+    dimension="1",
+    rationale="the share of the source carried by the third mode, which is negative at the panel centre while "
+              "the fundamental is positive there: it is 0 for a single-mode panel and rises as the centre "
+              "cooling mode takes over, so it separates designs of the same total source amplitude",
+    provenance="sign structure of sin(3 pi x) sin(pi y) against sin(pi x) sin(pi y) on the unit square; the "
+               "two-mode source keeps its declared sign pattern for every design in the box, so the share is "
+               "the whole statement about modal composition the inputs allow",
+    apply=lambda inputs: float(inputs["B"]) / (float(inputs["A"]) + float(inputs["B"])),
+    target_knowledge="none",
+)
+_PANEL_PATTERN = PhysicsFeature(
+    name="pattern_amplitude",
+    kind="dimensionless-group",
+    expression="gamma",
+    dimension="1",
+    rationale="the modulation amplitude of the conductivity as declared: it is what makes the problem have no "
+              "closed form, since the Kirchhoff transform needs a conductivity that depends on temperature "
+              "alone, so this column is the distance from the solvable limit rather than a re-labelled input",
+    provenance="declared input, kept raw because the physics it controls (the divergence cross term "
+               "k grad(pattern) . grad T) has no dimensionless reduction that does not use the answer",
+    apply=lambda inputs: float(inputs["gamma"]),
+    target_knowledge="none",
+)
+_PANEL_STIFFENING = PhysicsFeature(
+    name="stiffening",
+    kind="dimensionless-group",
+    expression="beta",
+    dimension="1",
+    rationale="the conductivity's own temperature sensitivity as declared: at beta = 0 the panel is a linear "
+              "variable-coduction problem, and every non-zero value couples the field to itself, so this is the "
+              "column that says how far from linear the response is allowed to be",
+    provenance="declared input, kept raw: the natural group beta * rise / DELTA_K would need the rise, which is "
+               "the target, and using the rise_scale stand-in instead measured a tighter affine fit (0.035 vs "
+               "0.037 residual), i.e. it leaked slightly more rather than less",
+    apply=lambda inputs: float(inputs["beta"]),
+    target_knowledge="none",
+)
+_PANEL_RISE_ENVELOPE = BoundConstraint(
+    name="rise-within-uniform-panel-envelope",
+    statement="the centre rise sits inside [-B / (8 K_min), (A + B) / (8 K_min)] with K_min = K0 (1 - gamma): "
+              "a panel whose conductivity were frozen at its lowest value everywhere and whose source were "
+              "replaced by its pointwise bound (or its negative bound) can only be hotter (or colder) at the "
+              "centre than the panel actually is",
+    provenance="maximum principle: k >= K_min (1 + beta T / DELTA_K) >= K_min wherever T > 0 and the source is "
+               "bounded by A + B and below by -B, so the solution is boxed by the uniform-panel torsion problems "
+               "-K_min lap psi = (A + B) and -K_min lap psi = B, whose maxima on the unit square are (A + B) / (8 "
+               "K_min) and B / (8 K_min) (the circumscribed-disk comparison); measured on 48 window designs at "
+               "fdm-mid: zero violations, centre rises 27.1-47.7 K against envelopes 152.6-282.8 K, so the "
+               "constraint is a sanity envelope and not a sharpening",
+    tolerance_absolute=0.0,
+    tolerance_relative=0.0,
+    lower=lambda inputs: -float(inputs["B"]) / (8.0 * K0_W_M_K * (1.0 - float(inputs["gamma"]))),
+    upper=lambda inputs: (float(inputs["A"]) + float(inputs["B"])) / (8.0 * K0_W_M_K * (1.0 - float(inputs["gamma"]))),
+)
+_PANEL_RISE_WITH_SOURCE = MonotonicityConstraint(
+    name="rise-grows-with-source",
+    statement="raising the fundamental-mode amplitude A at fixed everything else raises the centre rise, for "
+              "every pattern and stiffening level in the box",
+    provenance="maximum-principle coupling: the solution for the larger A is a super-solution of the smaller-A "
+               "problem because the source enters monotonically and the conductivity does not depend on A, so the "
+               "ordering is exact for the continuous problem and for the conservative scheme; measured over 48 "
+               "window designs at fdm-coarse, a +5% step in A raised the centre by at least 0.891 K at every "
+               "design probed, and the tolerance below is a quarter of that guarantee",
+    tolerance_absolute=0.22,
+    column="A",
+    direction=1,
+    delta_fraction=0.05,
+)
+_PANEL_RISE_WITH_STIFFENING = MonotonicityConstraint(
+    name="rise-falls-as-conduction-stiffens",
+    statement="raising the stiffening beta at fixed everything else lowers the centre rise: a conductivity that "
+              "grows with temperature conducts the heat to the walls faster, and the walls are the only sink",
+    provenance="k(T) is non-decreasing in T wherever T > 0 and the maximum principle localises the maximum where "
+               "T > 0, so the beta-ordering of the solutions is a standard sub-solution argument; measured over "
+               "48 window designs at fdm-coarse, a +5% step in beta lowered the centre by at least 0.029 K at "
+               "every design probed, and the tolerance below is a quarter of that guarantee",
+    tolerance_absolute=0.007,
+    column="beta",
+    direction=-1,
+    delta_fraction=0.05,
+)
+
+register_feature_set(PhysicsFeatureSet(
+    model_id="e15c.panel-nonlinear",
+    output="theta_center",
+    window_fraction=0.25,
+    features=(_PANEL_RISE_SCALE, _PANEL_MODE_BALANCE, _PANEL_PATTERN, _PANEL_STIFFENING),
+    constraints=(_PANEL_RISE_ENVELOPE, _PANEL_RISE_WITH_SOURCE, _PANEL_RISE_WITH_STIFFENING),
+    response=IDENTITY_RESPONSE,
+    notes="the set for a problem that has no closed form to encode: all four columns are declared-input "
+          "groupings, the pair (gamma, beta) raw, and together a bijection of the four inputs, so the only "
+          "admissibility argument available is the mechanical one — the measured affine residual on 48 window "
+          f"designs at fdm-mid is 0.037 against the 0.02 gate. The declared box is ({A_LO}-{A_HI}, "
+          f"{B_LO}-{B_HI}, {GAMMA_LO}-{GAMMA_HI}, {_PANEL_BETA_LO}-{_PANEL_BETA_HI})",
 ))

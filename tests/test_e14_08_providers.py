@@ -23,11 +23,16 @@ from orbitopt.agent.providers import (
     ChatRequest,
     LLMProvider,
     LocalProvider,
+    MalformedResponseError,
     Message,
     MockProvider,
     MockReply,
     OpenAICompatProvider,
+    ProviderAccountError,
     ProviderError,
+    ProviderFailureKind,
+    ProviderRateLimitError,
+    ProviderTimeoutError,
     ProviderUnavailableError,
     RecordingProvider,
     ReplayMismatchError,
@@ -37,6 +42,7 @@ from orbitopt.agent.providers import (
     ToolCallError,
     ToolSpec,
     UsageMeter,
+    classify_provider_error,
     make_provider,
 )
 
@@ -330,6 +336,69 @@ def test_missing_api_key_names_the_variable(monkeypatch, endpoint):
     with pytest.raises(ProviderError, match=f"environment variable {KEY_ENV} is not set"):
         http_provider(endpoint).generate(ASK, max_tokens=8)
     assert endpoint.requests == []
+
+
+# E14C Q-10 failure taxonomy: every failure mode names its own type and its kind.
+def test_persistent_rate_limit_is_a_typed_failure(endpoint):
+    for _ in range(5):
+        endpoint.reply(429, {"error": "slow down"})
+    with pytest.raises(ProviderRateLimitError, match="after 3 attempts; last error: HTTP 429") as caught:
+        http_provider(endpoint, max_retries=2).generate(ASK, max_tokens=8)
+    assert classify_provider_error(caught.value) is ProviderFailureKind.RATE_LIMIT
+
+
+def test_persistent_timeout_is_a_typed_failure(endpoint):
+    for _ in range(3):
+        endpoint.reply(payload=completion("late"), delay=1.0)
+    with pytest.raises(ProviderTimeoutError, match="after 3 attempts") as caught:
+        http_provider(endpoint, max_retries=2, timeout_s=0.3).generate(ASK, max_tokens=8)
+    assert classify_provider_error(caught.value) is ProviderFailureKind.TIMEOUT
+
+
+def test_persistent_server_error_is_a_typed_network_failure(endpoint):
+    for _ in range(5):
+        endpoint.reply(500, {"error": "boom"})
+    with pytest.raises(ProviderUnavailableError) as caught:
+        http_provider(endpoint, max_retries=2).generate(ASK, max_tokens=8)
+    assert classify_provider_error(caught.value) is ProviderFailureKind.NETWORK
+
+
+def test_garbage_body_is_a_malformed_response_failure(endpoint):
+    endpoint.reply(payload=b"gateway said no")
+    with pytest.raises(MalformedResponseError, match="malformed response") as caught:
+        http_provider(endpoint).generate(ASK, max_tokens=8)
+    assert classify_provider_error(caught.value) is ProviderFailureKind.MALFORMED_OUTPUT
+
+
+def test_missing_api_key_is_a_typed_auth_failure(monkeypatch, endpoint):
+    monkeypatch.delenv(KEY_ENV)
+    with pytest.raises(ProviderAccountError) as caught:
+        http_provider(endpoint).generate(ASK, max_tokens=8)
+    assert classify_provider_error(caught.value) is ProviderFailureKind.AUTH
+
+
+def test_budget_refusal_is_a_typed_budget_failure():
+    meter = UsageMeter(max_calls=1)
+    provider = MockProvider(["a", "b"], meter=meter)
+    provider.generate(ASK, max_tokens=8)
+    with pytest.raises(BudgetExceededError) as caught:
+        provider.generate(ASK, max_tokens=8)
+    assert classify_provider_error(caught.value) is ProviderFailureKind.BUDGET_EXCEEDED
+
+
+def test_cassette_round_trips_the_typed_failures(tmp_path):
+    cassette = tmp_path / "typed.jsonl"
+    script = [ProviderRateLimitError("429 slow down"), ProviderTimeoutError("read timed out"),
+              MalformedResponseError("body is not JSON")]
+    recorder = RecordingProvider(MockProvider(list(script)), cassette)
+    for expected in script:
+        with pytest.raises(type(expected), match=str(expected)):
+            recorder.generate(ASK, max_tokens=8)
+    replay = ReplayProvider(cassette)
+    for expected in script:
+        with pytest.raises(type(expected), match=str(expected)) as caught:
+            replay.generate(ASK, max_tokens=8)
+        assert classify_provider_error(caught.value) is classify_provider_error(expected)
 
 
 # Mock provider and failure injection.
