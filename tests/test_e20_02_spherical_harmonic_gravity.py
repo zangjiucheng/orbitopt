@@ -36,6 +36,19 @@ FIXTURE = Path(__file__).parent / "data" / "e20_02_gravity_reference.json"
 GM_EGM2008 = 0.3986004415e15
 R_EGM2008 = 6378136.3
 T_GMST0 = 0.5 - 280.46061837 / 360.98564736629  # MJD2000 at which GMST == 0
+T_J2000 = 0.5  # MJD2000 of J2000.0: precession is exactly zero, Earth turns about GCRS z
+
+
+def _r3_gmst(t):
+    """``R3(GMST)`` from :func:`orbitopt.launch_windows.gmst_deg`, built here."""
+    from orbitopt.launch_windows import gmst_deg
+    g = math.radians(gmst_deg(t) % 360.0)
+    return ((math.cos(g), math.sin(g), 0.0), (-math.sin(g), math.cos(g), 0.0), (0.0, 0.0, 1.0))
+
+
+def _mt(m, v):
+    """``m^T v`` for a 3x3 tuple matrix."""
+    return tuple(sum(m[k][i] * v[k] for k in range(3)) for i in range(3))
 
 
 def _sample(r, v=(0.0, 0.0, 0.0), t=T_GMST0, frame="GCRS"):
@@ -68,10 +81,12 @@ def test_reference_grid_matches_independent_scipy_pipeline():
     models = {lev: _model(tuple(int(x) for x in lev.split("x"))) for lev in
               doc["points"][0]["levels"]}
     worst = {lev: 0.0 for lev in models}
+    rot = _r3_gmst(T_J2000)  # at J2000.0 the Earth frame is R3(GMST) of the GCRS
     for point in doc["points"]:
+        r_gcrs = _mt(rot, point["r_body_m"])
         for lev, a_ref in point["levels"].items():
-            a = _accel(models[lev], point["r_body_m"])  # GMST 0: GCRS == body frame
-            worst[lev] = max(worst[lev], _rel(a, a_ref))
+            a = _accel(models[lev], r_gcrs, t=T_J2000)
+            worst[lev] = max(worst[lev], _rel(a, _mt(rot, a_ref)))
     for lev, err in worst.items():
         assert err < 1e-12, f"{lev}: {err:.2e} vs independent reference"
 
@@ -104,7 +119,8 @@ def test_degree_two_zero_order_matches_analytic_j2_model():
     ref = J2GravityModel(j2=j2, mu_m3_s2=GM_EGM2008, radius_m=R_EGM2008)
     m0 = _model((0, 0))
     for r in ((6678e3, 1200e3, 2000e3), (0, 7078e3, 0), (26460e3, 0, 3000e3)):
-        a_pert = tuple(x - y for x, y in zip(_accel(m20, r), _accel(m0, r)))
+        # at J2000.0 the pole is the GCRS z axis, the analytic model's axis
+        a_pert = tuple(x - y for x, y in zip(_accel(m20, r, t=T_J2000), _accel(m0, r, t=T_J2000)))
         a_ref = ref.acceleration(_sample(r))
         nonzero = [(x, y) for x, y in zip(a_pert, a_ref) if abs(y) > 1e-12]
         assert nonzero
@@ -222,20 +238,28 @@ def test_harmonic_basis_conversion_matches_scipy_sph_harm_y():
 
 # ---------------------------------------------------------------------- frames
 
-def test_inertial_acceleration_is_body_gradient_rotated_back():
-    from orbitopt.launch_windows import gmst_deg
-    f = load_catalog_field("EGM2008_70").truncated(20, 20)
-    mo = _model(field=f)
-    t = 1234.5
-    g = math.radians(gmst_deg(t) % 360.0)
-    cg, sg = math.cos(g), math.sin(g)
-    rb = (5120e3, -3300e3, 3210e3)
-    r_i = (cg * rb[0] - sg * rb[1], sg * rb[0] + cg * rb[1], rb[2])  # R3(g) @ r_body
-    a_body_at_zero = _accel(mo, rb, t=T_GMST0)   # GMST 0 => model sees body frame
-    a_i = _accel(mo, r_i, t=t)
-    want = (cg * a_body_at_zero[0] - sg * a_body_at_zero[1],
-            sg * a_body_at_zero[0] + cg * a_body_at_zero[1], a_body_at_zero[2])
-    assert _rel(a_i, want) < 1e-12
+@pytest.mark.parametrize("t", [1234.5, 9500.25, -5000.0])
+def test_inertial_acceleration_is_body_gradient_rotated_back(t):
+    """The fixture's body-frame accelerations (independent scipy pipeline),
+    placed on the GCRS with ERFA's IAU 1976 precession and IAU 1982 GMST. The
+    Earth's pole drifts 20" a year from the GCRS z axis, which moves J2 by
+    ~4e-6 m/s^2 per year at LEO, so a model that turned about GCRS z fails
+    here by 1e-6..1e-5 relative."""
+    erfa = pytest.importorskip("erfa")
+    import numpy as np
+    jd = 2451544.5 + t
+    g = erfa.gmst82(jd, 0.0)
+    rot = np.array([[math.cos(g), math.sin(g), 0.0], [-math.sin(g), math.cos(g), 0.0],
+                    [0.0, 0.0, 1.0]]) @ erfa.pmat76(jd, 0.0)
+    doc = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    mo = _model((20, 20))
+    worst = 0.0
+    for point in doc["points"][::6]:
+        r_i = tuple(rot.T @ np.asarray(point["r_body_m"]))
+        want = tuple(rot.T @ np.asarray(point["levels"]["20x20"]))
+        worst = max(worst, _rel(_accel(mo, r_i, t=t), want))
+    # 1e-8: the linear GMST of launch_windows omits gmst82's T^2 term (<0.1")
+    assert worst < 1e-8, f"t={t}: {worst:.2e} relative"
 
 
 def test_prime_meridian_lockstep_with_launch_windows():

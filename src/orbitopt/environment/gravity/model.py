@@ -19,8 +19,12 @@
   are undefined; the pipeline nudges x by 1 mm there, a <1e-9 relative
   change of the acceleration for any orbital radius.
 
-Orientation per body: Earth rotates by the linear GMST of
-:mod:`orbitopt.launch_windows` about the GCRS z axis; Moon and Mars use the
+Orientation per body: Earth is precessed from J2000 to the mean equator and
+equinox of date (IAU 1976, Lieske et al. 1977) and then rotated by the linear
+GMST of :mod:`orbitopt.launch_windows`, which is measured from that equinox;
+nutation (pole <= 9.2") and polar motion (<= 0.5") are not modelled. Without
+the precession the pole would drift 20" a year from J2000 -- ~1e-4 m/s^2 of
+misdirected J2 at LEO by 2026. Moon and Mars use the
 IAU WGCCRE 2009 pole and prime meridian (Archinal et al. 2011, the values of
 NAIF's pck00010), ``M = R3(W) R1(90 deg - dec0) R3(90 deg + ra0)`` -- their
 poles sit 24 deg (Moon) and 37 deg (Mars) from the GCRS z axis, so a
@@ -104,7 +108,8 @@ def prime_meridian_rad(body: str, t_mjd2000: float) -> float:
     """Prime-meridian angle of the body-fixed x axis [rad], in [0, 2 pi).
 
     Earth: IAU-82 linear GMST (identical to
-    :func:`orbitopt.launch_windows.gmst_deg`), measured from the GCRS x axis.
+    :func:`orbitopt.launch_windows.gmst_deg`), measured from the mean
+    equinox of date.
     Moon/Mars: the IAU angle ``W``, measured along the body's equator from
     its ascending node on the GCRS equator (see :func:`body_fixed_rotation`
     for the pole that equator belongs to).
@@ -120,6 +125,11 @@ def _r1(a: float) -> tuple:
     return ((1.0, 0.0, 0.0), (0.0, c, s), (0.0, -s, c))
 
 
+def _r2(a: float) -> tuple:
+    c, s = math.cos(a), math.sin(a)
+    return ((c, 0.0, -s), (0.0, 1.0, 0.0), (s, 0.0, c))
+
+
 def _r3(a: float) -> tuple:
     c, s = math.cos(a), math.sin(a)
     return ((c, s, 0.0), (-s, c, 0.0), (0.0, 0.0, 1.0))
@@ -130,16 +140,30 @@ def _matmul(a: tuple, b: tuple) -> tuple:
                  for i in range(3))
 
 
+def precession_iau1976(t_mjd2000: float) -> tuple:
+    """IAU 1976 precession matrix, J2000 mean equator/equinox (GCRS up to
+    the 23 mas frame bias) -> mean equator and equinox of date:
+    ``R3(-z) R2(theta) R3(-zeta)`` with Lieske et al. (1977) angles. The UTC
+    label stands in for TT (69 s is 1e-9 rad of precession)."""
+    t = (float(t_mjd2000) - 0.5) / 36525.0
+    arcsec = math.pi / (180.0 * 3600.0)
+    zeta = (2306.2181 + (0.30188 + 0.017998 * t) * t) * t * arcsec
+    z = (2306.2181 + (1.09468 + 0.018203 * t) * t) * t * arcsec
+    theta = (2004.3109 - (0.42665 + 0.041833 * t) * t) * t * arcsec
+    return _matmul(_r3(-z), _matmul(_r2(theta), _r3(-zeta)))
+
+
 def body_fixed_rotation(body: str, t_mjd2000: float) -> tuple:
     """The 3x3 matrix ``M`` taking a GCRS vector to the body-fixed frame
     (rows are the body-fixed axes in GCRS).
 
-    Earth: ``R3(GMST)`` about the GCRS z axis. Moon/Mars: the IAU frame
-    ``R3(W) R1(90 deg - dec0) R3(90 deg + ra0)`` of their published pole
-    ``(ra0, dec0)`` and prime meridian ``W``.
+    Earth: ``R3(GMST) P`` with ``P`` the IAU 1976 precession to the mean
+    equator and equinox of date (:func:`precession_iau1976`). Moon/Mars: the
+    IAU frame ``R3(W) R1(90 deg - dec0) R3(90 deg + ra0)`` of their published
+    pole ``(ra0, dec0)`` and prime meridian ``W``.
     """
     if body == "earth":
-        return _r3(prime_meridian_rad("earth", t_mjd2000))
+        return _matmul(_r3(prime_meridian_rad("earth", t_mjd2000)), precession_iau1976(t_mjd2000))
     ra, dec, w = (math.radians(a) for a in _iau_orientation_deg(body, t_mjd2000))
     return _matmul(_r3(w), _matmul(_r1(0.5 * math.pi - dec), _r3(0.5 * math.pi + ra)))
 
@@ -278,7 +302,8 @@ class SphericalHarmonicGravityModel:
 
     @property
     def metadata(self) -> ForceModelMetadata:
-        meridian = {"earth": "IAU-82 linear GMST (identical to orbitopt.launch_windows.gmst_deg)",
+        meridian = {"earth": "IAU 1976 precession + IAU-82 linear GMST; nutation and polar motion "
+                             "ignored (<= 2e-6 m/s^2 at 400 km)",
                     "moon": "IAU 2009 pole and meridian with physical libration terms, "
                             "mean-Earth/polar-axis frame (~0.03 deg from the field's principal axes)",
                     "mars": "IAU 2009 pole and linear meridian"}[self.field.body]
@@ -292,9 +317,10 @@ class SphericalHarmonicGravityModel:
                                     "the field is valid through GEO and beyond, limited only by its "
                                     "truncation degree." + polar),
             fidelity="high-fidelity",
-            accuracy=f"complete to degree/order ({self.n_max}, {self.m_max}) of {self.field.name}; "
-                     f"error below the truncated tail, O(1e-9) m/s^2 at LEO for n >= 20; prime "
-                     f"meridian: {meridian}",
+            accuracy=f"complete to degree/order ({self.n_max}, {self.m_max}) of {self.field.name}, "
+                     f"evaluated to 1e-12 relative of that truncated series; the omitted tail is "
+                     f"the model error (EGM2008 at 400 km against d/o 70: ~1e-4 m/s^2 at d/o "
+                     f"10-20, ~2e-5 at d/o 40); orientation: {meridian}",
             reference=(f"{self.field.citation} | normalization: ICGEM fully_normalized; recursion: "
                        "Holmes & Featherstone (1991), J. Geodesy 65:219-225; gradient: normalized "
                        "spherical-harmonic gradient per Montenbruck & Gill, Satellite Orbit, "
