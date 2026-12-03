@@ -44,10 +44,9 @@ from .contract import ForceModelMetadata
 from .ephemerides import (AnalyticalKeplerianEphemeris, LUNISOLAR_BODIES, EphemerisProvider,
                           PerturbingBody, require_ephemeris_provider, require_perturbing_body)
 from .errors import ContractRegistrationError, EphemerisContractError
+from .models import GCRS
 from .validity import ValidityDomain
 from orbitopt.data_provenance import DataSource
-
-GCRS = "GCRS"
 
 _REFERENCE = ("Battin, R. H., An Introduction to Methods of Celestial Mechanics, AIAA Education "
               "Series (1987) -- the f(q) grouping of the third-body indirect term; direct+indirect "
