@@ -44,7 +44,7 @@ single-scene viewer.
 ## The window
 
 - **Workspace bar:** switch between **Missions**, **Runs**, **Vehicles**,
-  **Compare**, **Optimize** and **Robust**. Runs, Vehicles and Compare are the
+  **Compare**, **Optimize**, **Robust**, **Environment** and **Multi-body**. Runs, Vehicles and Compare are the
   [Flight Lab](flightlab.md) views; Optimize is the
   [Optimization Studio](agent/studio.md). The **ORBITOPT** mark returns to Home.
 - **Context list:** select a mission, saved run or catalog vehicle.
@@ -64,11 +64,25 @@ current workspace and selection. Use the top-bar panel buttons to show or
 hide the context list and inspector; `I` also toggles the inspector.
 
 Press **Command/Ctrl+K** to search missions, runs, vehicles and workspaces.
-**Command/Ctrl+1–6** selects the six workspaces in order and
+**Command/Ctrl+1–8** selects the eight workspaces in order and
 **Command/Ctrl+0** returns to Home;
 **Command/Ctrl+B** toggles the context list and **Command/Ctrl+Shift+B** the
 inspector. Vehicles and Compare hide the scene controls and inspector.
 See [Vehicle view](flightlab.md#vehicle-view) for profiles and flight overlays.
+
+## Environment and multi-body studies
+
+Open **Environment** to compare two force-model stacks on the same orbit.
+Review the models and their validity limits, then click **Run the comparison**.
+The result has **Force profiles**, **Divergence**, **Environment** and
+**Verification** tabs. See [Space environment](space-environment.md) for model
+selection, provenance and replay.
+
+Open **Multi-body**, select a system preset and initial state, then click
+**Run study**. Inspect **Trajectory**, **Hill region**, **Poincare**, **Orbit
+family** and **Study**. The trajectory toolbar switches between synodic and
+inertial frames. See [Multi-body astrodynamics](multibody.md) for units,
+interfaces and the recorded qualification.
 
 ## Moving around in 3D
 

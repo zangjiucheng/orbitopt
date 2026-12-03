@@ -40,6 +40,7 @@ commands and executed control events.
 | [Constrained control](benchmarks/e13_05_constrained_control.md) | The baseline, LQR and MPC passed **258**, **260** and **255** of 264 cases. The paired comparisons found no statistically significant difference. |
 | [Post-abort safety](benchmarks/e13_06b_post_abort_safety.md) | On the same injected navigation-fault draws, post-abort keep-out passes rose from **155/264** to **251/264**. The study reports the maneuver cost and false alarms. |
 | [Independent GNC re-flight](benchmarks/e13_07_gnc_independent_reflight.md) | **24/264** closed-loop samples re-flown in TudatPy (all 6 failures + 18 rule-selected successes): **0 verdict flips**, max arrival residual 0.16 m. |
+| [Navigation consistency re-qualification](benchmarks/e13_07b_navigation_consistency.md) | **16/17 gates pass; overall NOT PASSED.** All six holdout axes pass. Train-ensemble cross-track position is in band on 59% of epochs against the declared 70% floor. |
 
 These are simulation results for the declared stress cases. The E12 sealed
 reference and its independent evidence remain described in the

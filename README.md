@@ -36,6 +36,7 @@ and viewer-only options. Use `orbitopt --help` for commands.
 
 - [Quickstart](docs/quickstart.md): run YAML mission configs and inspect outputs.
 - [Mission Control](docs/guide.md): 3D view, timeline, telemetry and verification.
+- [Multi-body studies](docs/multibody.md) and [space environment](docs/space-environment.md): CR3BP orbit families and force-model comparisons.
 - [Flight Lab](docs/flightlab.md): ascent, recovery and run comparisons;
   [Vehicle view](docs/flightlab.md#vehicle-view) shows the catalog and flight overlays.
 - [Orbital rendezvous](docs/rendezvous-quickstart.md): open the precomputed target and chaser replay, or build one from a sealed plan.

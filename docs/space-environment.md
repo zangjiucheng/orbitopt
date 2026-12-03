@@ -1,0 +1,42 @@
+---
+title: Space environment
+nav_order: 16
+---
+
+# Space environment
+
+The **Environment** workspace compares two force-model stacks on one orbit.
+Choose the models, inspect their applicability and provenance, and click
+**Run the comparison**. The result shows force profiles, trajectory
+divergence, environment conditions and verification.
+
+## Select and replay
+
+From an installed checkout, inspect registered models at a chosen altitude
+and epoch.
+
+```bash
+orbitopt env select --frame GCRS --altitude-km 400 --epoch-mjd2000 0 --indent 2
+orbitopt env select --stack force-stack.json --indent 2
+orbitopt env replay path/to/saved-comparison
+```
+
+The selection report discloses applicability, data provenance, measured cost
+and validity limits. Add `--foundation` to include the Tudat/SPICE reference
+third-body models when the backend and required data are installed.
+The selection digest excludes measured runtime cost.
+
+## Interfaces
+
+| Task | Python reference |
+|---|---|
+| Samples, model metadata and validity contracts | [Environment API]({{ site.baseurl }}/api/python/orbitopt.environment/) |
+| Register and compose models | [Registry]({{ site.baseurl }}/api/python/orbitopt.environment.registry/), [force stacks]({{ site.baseurl }}/api/python/orbitopt.environment.stack/) |
+| Gravity and ephemerides | [Gravity]({{ site.baseurl }}/api/python/orbitopt.environment.gravity/), [third bodies]({{ site.baseurl }}/api/python/orbitopt.environment.third_body/) |
+| Atmosphere and historical indices | [Atmosphere]({{ site.baseurl }}/api/python/orbitopt.environment.atmosphere/), [space weather]({{ site.baseurl }}/api/python/orbitopt.environment.space_weather/) |
+| Radiation pressure and eclipses | [SRP]({{ site.baseurl }}/api/python/orbitopt.environment.srp/), [shadow geometry]({{ site.baseurl }}/api/python/orbitopt.environment.shadow/) |
+| Model selection and error budgets | [Selection]({{ site.baseurl }}/api/python/orbitopt.environment.selection/), [error budget]({{ site.baseurl }}/api/python/orbitopt.environment.error_budget/) |
+
+Model accuracy depends on the declared validity domain, data coverage and
+reference backend. Review these disclosures with the comparison's verification
+results when choosing a stack.

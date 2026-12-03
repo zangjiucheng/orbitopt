@@ -28,6 +28,8 @@ The [quickstart](quickstart.md) introduces common workflows. The
 | Task | Python reference |
 |---|---|
 | Load a plan, run stages and verify exchanges | [Cross-environment API]({{ site.baseurl }}/api/python/orbitopt.crossenv/) |
+| Propagate CR3BP states and inspect orbit families | [Multi-body contract]({{ site.baseurl }}/api/python/orbitopt.astro.multibody/), [CR3BP]({{ site.baseurl }}/api/python/orbitopt.astro.cr3bp/), [periodic orbits]({{ site.baseurl }}/api/python/orbitopt.astro.periodic_orbits/) |
+| Select perturbations and compare force-model stacks | [Environment API]({{ site.baseurl }}/api/python/orbitopt.environment/), [selection]({{ site.baseurl }}/api/python/orbitopt.environment.selection/) |
 | Plan, grade and replay rendezvous | [Rendezvous API]({{ site.baseurl }}/api/python/orbitopt.rendezvous/), [relative dynamics]({{ site.baseurl }}/api/python/orbitopt.relative/), [multi-spacecraft mission]({{ site.baseurl }}/api/python/orbitopt.mission.multispacecraft/) |
 | Simulate and replay closed-loop guidance | [GNC API]({{ site.baseurl }}/api/python/orbitopt.gnc/), [run contract](gnc-contract.md) |
 | Describe, solve and verify an optimization problem | [Optimization API]({{ site.baseurl }}/api/python/orbitopt.optimization/), [agent API]({{ site.baseurl }}/api/python/orbitopt.agent/) |
