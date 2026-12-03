@@ -113,7 +113,7 @@ _GM_M3_S2 = {"sun": 1.327124400419e20, "moon": 4.9028000661e12}
 #: are narrower, and an adapter may only claim what the whole pool delivers.
 #: Construction accepts an override for a caller who loaded a wider, *known*
 #: kernel set -- and the probe still refuses if the epoch cannot be delivered.
-SPICE_STANDARD_KERNELS_COVERAGE_MJD2000 = (-18262.5, 18262.5)
+SPICE_STANDARD_KERNELS_COVERAGE_MJD2000 = (-18262.0, 18263.0)
 
 #: Geocentric distance [m] and speed [m/s] windows, wide enough to bound any
 #: epoch of a circular orbit but tight enough to separate metres, kilometres

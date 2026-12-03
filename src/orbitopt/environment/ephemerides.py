@@ -53,10 +53,15 @@ J2000_OBLIQUITY_DEG = 23.43928
 
 #: The epoch span [MJD2000, MJD2000] of the JPL Keplerian fit implemented
 #: below: the JPL validity interval 1800-2050, i.e. 1800-01-01T00:00 to
-#: 2051-01-01T00:00. The elements are a best fit over exactly this window and
-#: are meaningless outside it, so the provider reports it and the third-body
-#: model turns it into a fail-closed validity domain.
-JPL_TABLE1_EPOCH_RANGE_MJD2000 = (-73048.5, 18627.5)
+#: 2051-01-01T00:00 (MJD2000 counts days from 2000-01-01T00:00, see
+#: :mod:`orbitopt.timescales`). The elements are a best fit over exactly this
+#: window and are meaningless outside it, so the provider reports it and the
+#: third-body model turns it into a fail-closed validity domain.
+JPL_TABLE1_EPOCH_RANGE_MJD2000 = (-73048.0, 18628.0)
+
+#: MJD2000 of J2000.0 (2000-01-01T12:00): the element rates are per Julian
+#: century from this instant, not from the MJD2000 origin at midnight.
+_J2000_MJD2000 = 0.5
 
 #: The central body of every geocentric third-body model: perturbing a body by
 #: itself is not a perturbation, so this name is refused.
@@ -389,7 +394,9 @@ class AnalyticalKeplerianEphemeris:
         """
         name = _require_deliverable(self, body)
         t = _require_in_range(self, epoch_mjd2000)
-        centuries = t / 36525.0
+        # UTC label used as the fit's TDB argument: the <= 69 s TT-UTC offset
+        # moves the Moon by < 0.01 deg, far inside the fit's own error
+        centuries = (t - _J2000_MJD2000) / 36525.0
         if name == "moon":
             return _row_position_m(LUNAR_MEAN_ELEMENTS, centuries, 1.0)
         barycentre = _row_position_m(JPL_KEPLERIAN_ELEMENTS[_BARYCENTRE_ROW], centuries, AU_M)
