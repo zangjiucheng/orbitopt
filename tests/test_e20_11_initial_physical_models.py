@@ -122,11 +122,12 @@ def test_equatorial_aliases_agree_and_ecliptic_rotates_exactly():
     # The rotation is exact: the ecliptic pole goes to the equatorial pole,
     # and the obliquity of the ecliptic is the angle it turns through.
     # The equinox axis is shared, and the ecliptic y axis tilts by exactly
-    # the obliquity: z/y = tan(eps) ~ 0.4348, norm preserved.
+    # the obliquity: z/y = tan(eps) ~ 0.4348, norm preserved. eps is the
+    # SPICE ECLIPJ2000 definition, 84381.448" (IAU 1976).
     assert ecliptic_to_equatorial((1.0, 0.0, 0.0)) == (1.0, 0.0, 0.0)
     tilted = ecliptic_to_equatorial((0.0, 1.0, 0.0))
     assert math.isclose(math.sqrt(sum(c * c for c in tilted)), 1.0, rel_tol=1e-15)
-    assert math.isclose(tilted[2] / tilted[1], math.tan(math.radians(84381.406 / 3600.0)),
+    assert math.isclose(tilted[2] / tilted[1], math.tan(math.radians(84381.448 / 3600.0)),
                         rel_tol=1e-12)
 
 

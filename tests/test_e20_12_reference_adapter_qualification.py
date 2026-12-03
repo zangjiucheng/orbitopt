@@ -79,9 +79,15 @@ LUNAR_PERIGEE_MIN_M = 3.564e8
 LUNAR_APOGEE_MAX_M = 4.067e8
 LUNISOLAR_TIDE_RATIO = 2.18
 
-#: Earth's mean obliquity at J2000, 84381.406 arcseconds (IAU 2006, the value in
-#: DE440's frame definitions and in ``adapters.ECLIPTIC_J2000_OBLIQUITY_RAD``).
-OBLIQUITY_J2000_ARCSEC = 84381.406
+#: The obliquity that DEFINES the SPICE frame ECLIPJ2000: 84381.448 arcseconds,
+#: the IAU 1976 value (NAIF frames required reading). The recorded SPICE states
+#: carry it too: the angle between their ecliptic and equatorial y-z components.
+OBLIQUITY_J2000_ARCSEC = 84381.448
+#: Earth's mean obliquity at J2000 in the IAU 2006 precession model, 84381.406
+#: arcseconds -- the value JPL's Keplerian-elements page rounds to 23.43928 deg
+#: for its own mean ecliptic, which E20-03 discloses. It is NOT ECLIPJ2000's
+#: constant: the two differ by 0.042 arcsec, 30 km at 1 au.
+OBLIQUITY_IAU2006_ARCSEC = 84381.406
 
 # ---------------------------------------------------------------------------
 # frozen tolerances
@@ -662,13 +668,33 @@ def test_ecliptic_rotation_matches_the_definition_of_the_frames():
 
 
 def test_obliquity_agrees_between_the_modules_that_disclose_it():
-    """The adapters disclose the rotation as ``ECLIPTIC_J2000_OBLIQUITY_RAD``,
-    E20-03's ephemeris as ``J2000_OBLIQUITY_DEG``: two disclosures of one
-    published constant, allowed to differ by rounding of the disclosure only."""
+    """The adapters disclose the ECLIPJ2000 rotation as
+    ``ECLIPTIC_J2000_OBLIQUITY_RAD``, E20-03's ephemeris the JPL page's mean
+    ecliptic as ``J2000_OBLIQUITY_DEG``: two different published constants
+    (IAU 1976 and IAU 2006), each allowed to differ from its source by rounding
+    of the disclosure only."""
     limit = _tolerance("obliquity_between_modules")
     from orbitopt.environment.adapters import ECLIPTIC_J2000_OBLIQUITY_RAD
-    assert abs(math.degrees(ECLIPTIC_J2000_OBLIQUITY_RAD) - J2000_OBLIQUITY_DEG) <= limit
     assert abs(OBLIQUITY_J2000_ARCSEC / 3600.0 - math.degrees(ECLIPTIC_J2000_OBLIQUITY_RAD)) <= limit
+    assert abs(OBLIQUITY_IAU2006_ARCSEC / 3600.0 - J2000_OBLIQUITY_DEG) <= limit
+
+
+def test_ecliptic_rotation_maps_recorded_spice_ecliptic_onto_recorded_j2000():
+    """The recorded SPICE states, ECLIPJ2000 and J2000 of the same instant,
+    pin the rotation from outside the package: the adapter's rotation of the
+    recorded ecliptic position must land on the recorded J2000 position. An
+    obliquity off by the IAU 1976 / IAU 2006 difference misses the Sun by
+    ~30 km, a hundred times the frozen limit."""
+    doc = _reference_document()
+    limit = _tolerance("frame_vs_recorded_rotated")
+    for row in doc["records"]:
+        for body in ("moon", "sun"):
+            recorded = row["bodies"][body]
+            got = np.asarray(ecliptic_to_equatorial(recorded["geocentric_ecliptic_j2000_m"][:3]))
+            want = np.asarray(recorded["geocentric_j2000_m"][:3])
+            miss = float(np.linalg.norm(got - want))
+            assert miss <= limit, (f"{row['utc_iso']} {body}: rotated ecliptic state misses "
+                                   f"the recorded J2000 one by {miss:.4g} m")
 
 
 def _utc_to_mjd2000(iso):
