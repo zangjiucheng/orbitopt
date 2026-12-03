@@ -11,6 +11,13 @@ task produces. Everything below is re-exported from there.
 the exact CR3BP field, the 42-state variational system and its state-transition
 matrix, propagation with a singularity guard and events, and the symplectic /
 Jacobi diagnostics. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.stability` is the E17-07 stability layer on top of the
+CR3BP model: Floquet/monodromy analysis of periodic orbits (Broucke indices,
+symplectic and reciprocal-pairing evidence, stability certificates), bifurcation
+detection and refinement along continued families, hyperbolic invariant
+manifolds, and FTLE / Cauchy-Green sensitivity indicators. Its public names are
+re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -83,6 +90,30 @@ from orbitopt.astro.multibody import (
     system_from_preset,
     trajectory_from_document,
 )
+from orbitopt.astro.stability import (
+    BIFURCATION_TYPES,
+    INDEX_KINDS,
+    BifurcationEvent,
+    FloquetAnalysis,
+    InvariantManifold,
+    StabilityError,
+    bifurcation_scan,
+    broucke_indices,
+    cauchy_green,
+    char_poly_coeffs,
+    classify_bifurcation,
+    eigenvector,
+    floquet_multipliers,
+    ftle,
+    invariant_manifolds,
+    monodromy_analysis,
+    monodromy_matrix,
+    neimark_sacker_scan,
+    planar_index,
+    propagate_back,
+    refine_bifurcation,
+    vertical_index,
+)
 
 __all__ = [
     "ARTIFACT_KINDS", "CONTRACT_SCHEMA_FILE", "CONTRACT_SCHEMA_VERSION",
@@ -107,4 +138,10 @@ __all__ = [
     "event_yz_plane", "jacobi_constant", "jacobi_drift", "primary_apse_rate",
     "pseudo_potential", "pseudo_potential_gradient", "pseudo_potential_hessian",
     "stm_determinant", "symplectic_defect", "symplectic_form", "variational_rhs",
+    "BIFURCATION_TYPES", "INDEX_KINDS", "BifurcationEvent", "FloquetAnalysis",
+    "InvariantManifold", "StabilityError", "bifurcation_scan", "broucke_indices",
+    "cauchy_green", "char_poly_coeffs", "classify_bifurcation", "eigenvector",
+    "floquet_multipliers", "ftle", "invariant_manifolds", "monodromy_analysis",
+    "monodromy_matrix", "neimark_sacker_scan", "planar_index", "propagate_back",
+    "refine_bifurcation", "vertical_index",
 ]
