@@ -904,7 +904,9 @@ class FamilyEvent:
     ``"fold"`` (turning point in ``C_J`` along the arclength), a
     ``"bifurcation"`` (a non-trivial monodromy eigenvalue at ``+1`` -- the
     halo/vertical families leaving the planar one), or a terminus
-    (``"collision"``, ``"non_convergent"``, ``"limit"``). Events are recorded,
+    (``"collision"``, ``"non_convergent"``, ``"limit"``), or a
+    ``"noise-floor"`` exclusion (a member whose closure sits on the float64
+    measurement floor, see ``CLOSURE_CONTRACT``). Events are recorded,
     never raised: a family that ends is data, not an error."""
 
     kind: str

@@ -141,7 +141,8 @@
       "bifurcation",
       "collision",
       "non_convergent",
-      "limit"
+      "limit",
+      "noise-floor"
      ]
     },
     "at_arc_s": {
