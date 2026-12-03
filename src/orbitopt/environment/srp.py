@@ -461,7 +461,8 @@ class SRPCannonballModel:
             cr=_coefficient_setting(merged, "cr", self.model_id),
             area_to_mass_m2_kg=_coefficient_setting(merged, "area_to_mass_m2_kg", self.model_id),
             flux_pa_at_1au=_positive_number(merged, "flux_pa_at_1au", self.model_id),
-            sun_direction=direction, sun_distance_au=merged["sun_distance_au"],
+            sun_direction=direction,
+            sun_distance_au=merged.get("sun_distance_au", self.sun_distance_au),
             sun=self.sun, illumination=self.illumination, model_id=self.model_id)
 
     def _check_identity_keys(self, theta: Mapping) -> None:
