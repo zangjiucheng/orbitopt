@@ -83,21 +83,75 @@ _EPS_ANGULAR = 1.0e-6  # rad; LOS within this of the radial axis: az undefined
 _FULL_LVLH6 = ("rho_x", "rho_y", "rho_z", "rho_dot_x", "rho_dot_y", "rho_dot_z")
 
 
-def white_noise_acceleration_q(q: float, dt: float) -> np.ndarray:
+def process_noise_density(q) -> float | tuple:
+    """Validate a white-acceleration density [m^2/s^3]: one number for all
+    three LVLH axes (returned as ``float``) or one per axis ``(x, y, z)``
+    (returned as a 3-tuple of floats)."""
+    if np.ndim(q) == 0:
+        val = float(q)
+        if not (math.isfinite(val) and val >= 0.0):
+            raise ValueError(f"process noise density q must be finite and >= 0, got {q!r}")
+        return val
+    vals = tuple(float(v) for v in np.asarray(q, dtype=np.float64).reshape(-1))
+    if len(vals) != 3 or not all(math.isfinite(v) and v >= 0.0 for v in vals):
+        raise ValueError(f"per-axis process noise density must be three finite values >= 0, "
+                         f"got {q!r}")
+    return vals
+
+
+def white_noise_acceleration_q(q, dt: float) -> np.ndarray:
     """The 6x6 white-noise-acceleration process-noise covariance for density
-    ``q`` [m^2/s^3] per axis over interval ``dt`` [s] (piecewise-constant
-    acceleration, per-axis identical, ordered ``(rho, rho_dot)``)."""
-    q = float(q)
+    ``q`` [m^2/s^3] over interval ``dt`` [s], ordered ``(rho, rho_dot)``.
+    ``q`` is one density for all three axes or one per LVLH axis (see
+    :func:`process_noise_density`); the axes stay uncorrelated."""
+    q = process_noise_density(q)
     dt = float(dt)
-    if not (math.isfinite(q) and q >= 0.0):
-        raise ValueError(f"process noise density q must be finite and >= 0, got {q!r}")
     if not (math.isfinite(dt) and dt > 0.0):
         raise ValueError(f"predict interval dt must be finite and > 0, got {dt!r}")
+    if isinstance(q, tuple):
+        qa = np.asarray(q)
+        return np.block([[np.diag(qa * dt ** 3 / 3.0), np.diag(qa * dt * dt / 2.0)],
+                         [np.diag(qa * dt * dt / 2.0), np.diag(qa * dt)]])
     i3 = np.eye(3)
     q3 = q * dt
     top = (q * dt ** 3 / 3.0) * i3
     mid = (q3 * dt / 2.0) * i3
     return np.block([[top, mid], [mid, q3 * i3]])
+
+
+def lvlh_roll_rate(chief_r, chief_v, chief_a) -> float:
+    """Rate [rad/s] at which the chief's LVLH axes roll about the radial
+    axis: ``w_x = |r| (a . h_hat) / |h|`` for chief acceleration ``a``.
+
+    :func:`orbitopt.relative.frames.eci_to_lvlh` removes only the rate about
+    the orbit normal, ``(r x v)/|r|^2``. When the chief accelerates out of
+    its orbit plane (J2 does, every orbit) the axes also roll, so the
+    ``rho_dot`` it returns is not the time derivative of ``rho``::
+
+        d(rho)/dt = rho_dot + w_x * (0, rho_z, -rho_y)
+
+    At a 10-20 km along-track separation in LEO that is about 13 mm/s
+    cross-track, four times a 3 mm/s velocity sensor. Broadcasts over
+    leading axes."""
+    r = np.asarray(chief_r, dtype=np.float64)
+    h = np.cross(r, np.asarray(chief_v, dtype=np.float64))
+    h2 = np.sum(h * h, axis=-1)
+    return np.linalg.norm(r, axis=-1) * np.sum(np.asarray(chief_a, dtype=np.float64) * h,
+                                               axis=-1) / h2
+
+
+def rolling_lvlh_rate(rho, rho_dot, chief_r, chief_v, chief_a) -> np.ndarray:
+    """``d(rho)/dt`` from eci_to_lvlh's ``(rho, rho_dot)`` and the chief's
+    state and acceleration (see :func:`lvlh_roll_rate`); broadcasts."""
+    rho = np.asarray(rho, dtype=np.float64)
+    w_x = np.asarray(lvlh_roll_rate(chief_r, chief_v, chief_a))[..., None]
+    return np.asarray(rho_dot, dtype=np.float64) + w_x * np.stack(
+        (np.zeros_like(rho[..., 0]), rho[..., 2], -rho[..., 1]), axis=-1)
+
+
+def _roll_block(w_x: float) -> np.ndarray:
+    """``W`` with ``d(rho)/dt - rho_dot = W @ rho`` (see :func:`lvlh_roll_rate`)."""
+    return float(w_x) * np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])
 
 
 # ---------------------------------------------------------------------------
@@ -568,9 +622,20 @@ class RelativeNavEKF:
     stacked set) with the Joseph form for numerical hygiene. The filter
     tracks its own elapsed time (the clock's estimator cadence drives when
     the harness calls predict/update -- this class is time-agnostic, it just
-    advances by what it is told)."""
+    advances by what it is told).
 
-    def __init__(self, process: RelativeProcessModel, x0, P0, *, q_accel_m2_s3: float):
+    ``q_accel_m2_s3`` is one white-acceleration density for all three LVLH
+    axes or one per axis. ``chief_accel`` (the chief's inertial
+    acceleration as a function of its position) makes ``rho_dot`` the time
+    derivative of ``rho`` in the rolling LVLH frame, which is what the CW
+    kinematics assume: Cartesian readings are converted with the roll term
+    of :func:`lvlh_roll_rate` on the way in, and :meth:`make_estimate` takes
+    it back out. Without it ``rho_dot`` is
+    :func:`~orbitopt.relative.frames.eci_to_lvlh`'s normal-only rate. ``x0``
+    is in the filter's convention either way."""
+
+    def __init__(self, process: RelativeProcessModel, x0, P0, *, q_accel_m2_s3,
+                 chief_accel=None):
         x0 = np.asarray(x0, dtype=np.float64).reshape(6)
         p0 = np.asarray(P0, dtype=np.float64).reshape(6, 6)
         if not np.all(np.isfinite(x0)):
@@ -580,11 +645,13 @@ class RelativeNavEKF:
         if np.any(np.diag(p0) <= 0.0):
             raise GNCContractError("EKF P0 needs positive variances -- a zero-variance axis "
                                    "claims exact knowledge and never recovers")
-        q = float(q_accel_m2_s3)
-        if not (math.isfinite(q) and q >= 0.0):
-            raise GNCContractError(f"EKF q_accel_m2_s3 must be finite and >= 0, got {q!r}")
+        try:
+            q = process_noise_density(q_accel_m2_s3)
+        except ValueError as exc:
+            raise GNCContractError(f"EKF q_accel_m2_s3: {exc}") from exc
         self.process = process
         self.q = q
+        self.chief_accel = chief_accel
         self.x = x0
         self.P = 0.5 * (p0 + p0.T)
         self.t_s = 0.0
@@ -651,7 +718,8 @@ class RelativeNavEKF:
         ask for it. Only a native full-state (6-dof LVLH) model can be
         propagated; anything else requesting compensation is a bug, not a
         judgement call, and raises."""
-        z, r = model.extract(obs, chief_r, chief_v)
+        z, r = self._rolling_rate(*model.extract(obs, chief_r, chief_v), model,
+                                  chief_r, chief_v)
         if compensate_to is not None:
             z, r = self._compensate(z, r, float(compensate_to) - float(obs.t_sample_s),
                                     model)
@@ -664,7 +732,8 @@ class RelativeNavEKF:
         """One fused update from a :class:`Stacked` model and one observation
         per component (keyed by component class name); see
         :meth:`update_from_observation` for ``compensate_to``."""
-        z, r = stacked.extract_each(obs_by_model, chief_r, chief_v)
+        z, r = self._rolling_rate(*stacked.extract_each(obs_by_model, chief_r, chief_v),
+                                  stacked, chief_r, chief_v)
         if compensate_to is not None:
             sample_s = float(next(iter(obs_by_model.values())).t_sample_s)
             z, r = self._compensate(z, r, float(compensate_to)
@@ -679,6 +748,32 @@ class RelativeNavEKF:
                     z = z + impulse
         self._pending_ids = [obs_by_model[type(m).__name__].record_id for m in stacked.models]
         return self.update(z, r, stacked)
+
+    def _roll(self, chief_r, chief_v) -> np.ndarray:
+        cr = np.asarray(chief_r, dtype=np.float64).reshape(3)
+        return _roll_block(lvlh_roll_rate(cr, chief_v, self.chief_accel(cr)))
+
+    def _rolling_rate(self, z, r, model, chief_r, chief_v):
+        """Move the velocity components of an extracted Cartesian reading to
+        the rolling-frame rate (identity without ``chief_accel``). The
+        reading's own position carries the roll term, through ``R`` too;
+        a velocity-only reading borrows the filter's position."""
+        comps = tuple(model.components)
+        vel = [comps.index(c) for c in _FULL_LVLH6[3:] if c in comps]
+        if self.chief_accel is None or not vel:
+            return z, r
+        if len(vel) != 3:
+            raise GNCContractError(f"EKF: rolling-frame conversion needs all three velocity "
+                                   f"components, {type(model).__name__} has {len(vel)}")
+        w = self._roll(chief_r, chief_v)
+        pos = [comps.index(c) for c in _FULL_LVLH6[:3] if c in comps]
+        if len(pos) == 3:
+            lin = np.eye(len(comps))
+            lin[np.ix_(vel, pos)] = w
+            return lin @ z, lin @ r @ lin.T
+        z = np.array(z, dtype=np.float64)
+        z[vel] += w @ self.x[:3]
+        return z, r
 
     def _compensate(self, z, r, dt, model):
         if dt <= 1.0e-9:
@@ -714,9 +809,14 @@ class RelativeNavEKF:
                 "time update in metadata instead or do not publish")
         cr = np.asarray(chief_r, dtype=np.float64).reshape(3)
         cv = np.asarray(chief_v, dtype=np.float64).reshape(3)
-        dr, dv = lvlh_to_eci(cr, cv, self.x[:3], self.x[3:], inertial_frame,
+        x, p = self.x, self.P
+        if self.chief_accel is not None:   # back to eci_to_lvlh's normal-only rate
+            back = np.eye(6)
+            back[3:, :3] = -self._roll(cr, cv)
+            x, p = back @ x, back @ p @ back.T
+        dr, dv = lvlh_to_eci(cr, cv, x[:3], x[3:], inertial_frame,
                              where=f"make_estimate({record_id})")
-        p_i = frame_covariance(self.P, cr, cv, inertial_frame)
+        p_i = frame_covariance(p, cr, cv, inertial_frame)
         est = Estimate(
             record_id=record_id, estimator_id=estimator_id,
             t_update_s=self.t_s,

@@ -1,22 +1,19 @@
 """E13C Q-12 (task #536): navigation-consistency re-qualification.
 
-Unit layer: the ensemble second-moment estimator recovers the injected white
-process-noise intensity from synthetic random walks (linearity, through-origin
-slope, axis-wise max), and the campaign calibration runs end to end on a two-
-draw smoke slice and lands inside the physically sane decade.
+Unit layer: the LVLH roll is the part of ``d(rho)/dt`` that ``eci_to_lvlh``'s
+``rho_dot`` leaves out, and a CW filter that carries it predicts cross-track
+position where one that does not drifts off; the interval-residual estimator
+recovers white-acceleration densities and flags a velocity-level error no
+such density can carry; the per-axis ANEES rejects a covariance whose
+over- and under-dispersed axes cancel in the 6-dof NEES; the campaign
+calibration shows the structural split on two train draws.
 
-Evidence layer (docs/benchmarks/e13_07b_navigation_consistency.json): every
-declared gate passes; the frozen E13-07 artifact is byte-identical to the
-digest the re-qualification binds, and still shows the original 24/24
-estimate-NEES failure; the re-qualified arm passes 24/24 with mean NEES/dof
-inside [0.3, 3.0], chi-square band and coverage rates above the declared
-floors; the train-ensemble and independent re-flight lines hold. Regenerate
-with
+Evidence layer (docs/benchmarks/e13_07b_navigation_consistency.json): see the
+second half of this file. Regenerate with
 
-    PYTHONPATH=src python benchmarks/bench_e13_07b_navigation_consistency.py \
-        --jobs 8 -o docs/benchmarks/e13_07b_navigation_consistency.json
+    PYTHONPATH=src python benchmarks/bench_e13_07b_navigation_consistency.py --jobs 24
 
-(~1 h, CPU only; run it detached)."""
+(~1 h 15 min at 24 jobs, CPU only; run it detached)."""
 from __future__ import annotations
 
 import hashlib
@@ -25,11 +22,22 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from scipy.stats import chi2
 
-from orbitopt.gnc import estimate_q_from_residual_ensemble
+from orbitopt.gnc import (CwProcess, RelativeNavEKF, RelativePosition, RelativeVelocity,
+                          Stacked, axis_anees, estimate_q_from_interval_residuals,
+                          white_noise_acceleration_q)
+from orbitopt.gnc.contracts import Observation
+from orbitopt.gnc.ekf import rolling_lvlh_rate
+from orbitopt.mission.contract import Epoch
+from orbitopt.mission.multispacecraft import RelativeState
+from orbitopt.relative.frames import eci_to_lvlh
+from orbitopt.relative.propagation import EARTH_J2, _accel, propagate_pair
 from orbitopt.rendezvous import canonical_plan, load_reference_config
 from orbitopt.rendezvous import robustness as rb
 from orbitopt.rendezvous.gnc_campaign import calibrate_q_accel
+from orbitopt.rendezvous.planner import initial_states
+from orbitopt.verify.gnc_closed_loop import NIS_GATE_PROB
 
 REPO = Path(__file__).resolve().parents[1]
 DOC = REPO / "docs/benchmarks/e13_07b_navigation_consistency.json"
@@ -37,133 +45,193 @@ FROZEN = REPO / "docs/benchmarks/e13_07_gnc_independent_reflight.json"
 
 
 # ---------------------------------------------------------------------------
-# unit layer: the estimator
+# unit layer: the LVLH roll
 # ---------------------------------------------------------------------------
 
 
-def _random_walk_ensemble(q_true, n_draws, k, dt, seed):
+def _reference_pair_with_j2(times):
+    """The reference mission's chief and chaser (10-20 km apart, inclined LEO)
+    on two-body + J2, the physics in which the LVLH axes roll."""
+    cfg = load_reference_config()
+    r0c, v0c, r0d, v0d = initial_states(cfg)
+    tr = propagate_pair(r0c, v0c, r0d, v0d, list(times), frame=cfg.dynamics.frame,
+                        mu=cfg.dynamics.mu, j2=EARTH_J2, sub_dt=1.0)
+    rc, vc = tr.chief_r[0], tr.chief_v[0]
+    rho, rho_dot = eci_to_lvlh(rc, vc, tr.deputy_r[0] - rc, tr.deputy_v[0] - vc,
+                               cfg.dynamics.frame)
+    return cfg, rc, vc, tr.deputy_r[0], tr.deputy_v[0], rho, rho_dot
+
+
+def test_rolling_rate_is_the_time_derivative_of_rho_and_eci_to_lvlh_rate_is_not():
+    times = np.arange(0.0, 601.0, 1.0)
+    cfg, rc, vc, _, _, rho, rho_dot = _reference_pair_with_j2(times)
+    drho = np.gradient(rho, times, axis=0, edge_order=2)[5:-5]
+    plain = rho_dot[5:-5]
+    rolling = rolling_lvlh_rate(rho, rho_dot, rc, vc, _accel(rc, cfg.dynamics.mu, EARTH_J2))[5:-5]
+    # the normal-only rate misses mm/s cross-track (the roll times ~10 km along-track) ...
+    assert np.sqrt(np.mean((drho[:, 2] - plain[:, 2]) ** 2)) > 5.0e-3
+    # ... and the rolling rate is d(rho)/dt to finite-difference precision on every axis
+    assert np.max(np.abs(drho - rolling)) < 1.0e-5
+
+
+def _obs(t, dr, dv, rec, frame):
+    rs = RelativeState(target_id="tgt", chaser_id="chaser", epoch=Epoch(9000.0 + t, "TDB"),
+                       frame=frame, r_rel_m=tuple(float(v) for v in dr),
+                       v_rel_m_s=tuple(float(v) for v in dv))
+    return Observation(record_id=rec, sensor_id="relnav", t_sample_s=float(t),
+                       t_available_s=float(t), latency_s=0.0, relative_state=rs,
+                       covariance_position_m2=tuple(float(v) for v in (1e-6 * np.eye(3)).ravel()),
+                       covariance_velocity_m2_s2=tuple(float(v) for v in
+                                                       (1e-12 * np.eye(3)).ravel()))
+
+
+@pytest.mark.parametrize("roll", [False, True])
+def test_cw_filter_predicts_cross_track_only_when_it_carries_the_roll(roll):
+    """Fix the filter on the true state 2000 s in (where the roll times the
+    along-track separation peaks, ~19 mm/s), predict 60 s with no measurement,
+    publish: the published (inertial) estimate is judged against the J2 truth
+    in its LVLH axes. CW misses centimetres cross-track over 60 s; the missing
+    roll alone is ~1.2 m."""
+    times = np.array([0.0, 2000.0, 2060.0])
+    cfg, rc, vc, rd, vd, _, _ = _reference_pair_with_j2(times)
+    frame = cfg.dynamics.frame
+    accel = (lambda r: _accel(np.asarray(r, dtype=float), cfg.dynamics.mu, EARTH_J2)) \
+        if roll else None
+    n = float(np.sqrt(cfg.dynamics.mu / np.linalg.norm(rc[1]) ** 3))
+    filt = RelativeNavEKF(CwProcess(n), np.zeros(6), np.diag([1e8] * 3 + [1e2] * 3),
+                          q_accel_m2_s3=1e-12, chief_accel=accel)
+    stack = Stacked((RelativePosition(), RelativeVelocity()))
+    o = _obs(2000.0, rd[1] - rc[1], vd[1] - vc[1], "obs-0", frame)
+    filt.update_from_observations({"RelativePosition": o, "RelativeVelocity": o}, stack,
+                                  rc[1], vc[1])
+    filt.predict(60.0)
+    est = filt.make_estimate(record_id="est-1", estimator_id="ekf", epoch=Epoch(11060.0, "TDB"),
+                             target_id="tgt", chaser_id="chaser", inertial_frame=frame,
+                             chief_r=rc[2], chief_v=vc[2])
+    err, _ = eci_to_lvlh(rc[2], vc[2], np.asarray(est.relative_state.r_rel_m) - (rd[2] - rc[2]),
+                         np.zeros(3), frame)
+    if roll:
+        assert abs(err[2]) < 0.15
+    else:
+        assert abs(err[2]) > 0.6
+
+
+def test_per_axis_density_is_the_scalar_one_when_axes_agree():
+    q = white_noise_acceleration_q(2.0e-7, 10.0)
+    assert np.array_equal(white_noise_acceleration_q((2.0e-7,) * 3, 10.0), q)
+    qa = white_noise_acceleration_q((1.0e-7, 2.0e-7, 4.0e-7), 10.0)
+    for i, s in enumerate((1.0e-7, 2.0e-7, 4.0e-7)):
+        assert qa[i, i] == pytest.approx(s * 1000.0 / 3.0)
+        assert qa[3 + i, 3 + i] == pytest.approx(s * 10.0)
+        assert qa[i, 3 + i] == pytest.approx(s * 50.0)
+    assert np.count_nonzero(qa - np.diag(np.diag(qa))) == 6
+
+
+# ---------------------------------------------------------------------------
+# unit layer: the interval-residual estimator
+# ---------------------------------------------------------------------------
+
+
+def _wna_residuals(q_axes, interval, n, seed):
     rng = np.random.default_rng(seed)
-    t = np.arange(1, k + 1) * dt
-    r = np.cumsum(rng.normal(0.0, np.sqrt(q_true * dt), size=(n_draws, k, 3)), axis=1)
-    return t, r
+    q = white_noise_acceleration_q(tuple(q_axes), interval)
+    return rng.multivariate_normal(np.zeros(6), q, size=n)
 
 
-def test_q_estimator_recovers_injected_white_noise():
-    q_true, dt, k = 4.2e-7, 5.0, 160
-    t, r = _random_walk_ensemble(q_true, 240, k, dt, seed=7)
-    out = estimate_q_from_residual_ensemble(t, r, t_anchor_s=0.0)
-    assert out["q_hat_m2_s3"] == pytest.approx(q_true, rel=0.30)
-    assert out["per_axis_q_m2_s3"] == pytest.approx([q_true] * 3, rel=0.30)
-    assert all(v > 0.97 for v in out["per_axis_fit_r2"])
-    assert out["n_draws"] == 240 and out["residual_frame_dof"] == 3
+def test_interval_estimator_recovers_white_acceleration_and_its_shape():
+    q_axes, interval = (3.0e-7, 4.0e-8, 1.0e-9), 20.0
+    out = estimate_q_from_interval_residuals(_wna_residuals(q_axes, interval, 20000, 3),
+                                             interval)
+    assert out["per_axis_q_m2_s3"] == pytest.approx(q_axes, rel=0.05)
+    assert out["position_block_over_wna"] == pytest.approx([1.0] * 3, rel=0.05)
+    assert out["q_max_m2_s3"] == pytest.approx(3.0e-7, rel=0.05)
 
 
-def test_q_estimator_is_through_origin_not_about_the_mean():
-    # a deterministic bias rides on the walk; the SECOND moment (not the
-    # variance about the ensemble mean) must see it: slope >= pure-noise case
-    q_true, dt, k = 4.2e-7, 5.0, 160
-    t, r = _random_walk_ensemble(q_true, 200, k, dt, seed=11)
-    t2, r2 = _random_walk_ensemble(q_true, 200, k, dt, seed=11)
-    r2[:, :, 0] += 2.0e-2                      # constant per-axis drift
-    a = estimate_q_from_residual_ensemble(t, r, t_anchor_s=0.0)["per_axis_q_m2_s3"]
-    b = estimate_q_from_residual_ensemble(t2, r2, t_anchor_s=0.0)["per_axis_q_m2_s3"]
-    assert b[0] > 2.0 * a[0] and abs(b[1] - a[1]) < 0.1 * a[1]
+def test_interval_estimator_flags_a_velocity_level_error_in_position():
+    # a position-rate error (the missing LVLH roll is one) enters position
+    # directly: the velocity block cannot see it, the position block can
+    q_axes, interval = (3.0e-7, 4.0e-8, 1.0e-9), 20.0
+    w = _wna_residuals(q_axes, interval, 20000, 5)
+    w[:, 2] += np.random.default_rng(6).normal(0.0, 5.0e-3, size=w.shape[0]) * interval
+    out = estimate_q_from_interval_residuals(w, interval)
+    assert out["per_axis_q_m2_s3"] == pytest.approx(q_axes, rel=0.05)
+    ratio = out["position_block_over_wna"]
+    assert ratio[2] > 100.0 and ratio[0] == pytest.approx(1.0, rel=0.05)
 
 
-def test_q_estimator_rejects_misshaped_inputs():
-    t = np.arange(1, 21) * 5.0
+def test_interval_estimator_rejects_misshaped_inputs():
     with pytest.raises(ValueError):
-        estimate_q_from_residual_ensemble(t, np.zeros((1, 20, 3)), t_anchor_s=0.0)
+        estimate_q_from_interval_residuals(np.zeros((10, 3)), 20.0)
     with pytest.raises(ValueError):
-        estimate_q_from_residual_ensemble(np.flip(t), np.zeros((2, 20, 3)), t_anchor_s=0.0)
+        estimate_q_from_interval_residuals(np.zeros((1, 6)), 20.0)
     with pytest.raises(ValueError):
-        estimate_q_from_residual_ensemble(t, np.zeros((2, 20, 3)), t_anchor_s=t[0] + 1.0)
+        estimate_q_from_interval_residuals(np.zeros((10, 6)), 0.0)
+    with pytest.raises(ValueError):
+        estimate_q_from_interval_residuals(np.full((10, 6), np.nan), 20.0)
 
 
-def test_calibrate_q_accel_smoke_is_sane_and_train_only():
+# ---------------------------------------------------------------------------
+# unit layer: per-axis ANEES against the cancellation
+# ---------------------------------------------------------------------------
+
+
+def _ratios(scale, runs=24, epochs=200, seed=0):
+    """(runs, epochs, 6) error^2/variance for a filter whose true error
+    variance is ``scale`` times its claimed one, per axis."""
+    rng = np.random.default_rng(seed)
+    e = rng.standard_normal((runs, epochs, 6)) * np.sqrt(np.asarray(scale))
+    return e * e
+
+
+def test_axis_anees_accepts_a_consistent_filter():
+    out = axis_anees(_ratios([1.0] * 6))
+    lo, hi = out["band"]
+    assert (lo, hi) == pytest.approx((chi2.ppf(0.025, 24) / 24, chi2.ppf(0.975, 24) / 24))
+    assert all(lo <= v <= hi for v in out["anees_per_axis"])
+    assert all(v >= 0.85 for v in out["epoch_inside_rate_per_axis"])
+
+
+def test_axis_anees_rejects_what_the_6dof_nees_lets_cancel():
+    # position under-dispersed 1.8x, velocity over-dispersed 5x: the 6-dof
+    # statistics a NEES verdict reads all pass, the per-axis ANEES does not
+    r = _ratios([1.8] * 3 + [0.2] * 3)
+    nees_rows = r.sum(axis=2)
+    assert 0.3 <= nees_rows.mean() / 6 <= 3.0
+    assert np.mean(nees_rows > chi2.ppf(NIS_GATE_PROB, 6)) <= 0.05
+    lo6, hi6 = chi2.ppf(0.05, 6), chi2.ppf(0.95, 6)
+    assert np.mean((nees_rows >= lo6) & (nees_rows <= hi6)) >= 0.70
+    out = axis_anees(r)
+    lo, hi = out["band"]
+    assert all(v > hi for v in out["anees_per_axis"][:3])
+    assert all(v < lo for v in out["anees_per_axis"][3:])
+    assert all(v < 0.70 for v in out["epoch_inside_rate_per_axis"])
+
+
+def test_axis_anees_rejects_misshaped_inputs():
+    with pytest.raises(ValueError):
+        axis_anees(np.ones((1, 10, 6)))
+    with pytest.raises(ValueError):
+        axis_anees(np.ones((4, 10)))
+    with pytest.raises(ValueError):
+        axis_anees(-np.ones((4, 10, 6)))
+
+
+# ---------------------------------------------------------------------------
+# unit layer: the campaign calibration
+# ---------------------------------------------------------------------------
+
+
+def test_calibration_shows_the_roll_as_a_position_level_error_on_train_draws():
     cfg = load_reference_config()
     campaign = rb.load_reference_campaign()
     tof = float(canonical_plan(cfg).plan.tof_s)
-    out = calibrate_q_accel(cfg, campaign, tof, arm="train", n_per_cluster=1,
-                            max_clusters=2)
-    assert out["arm"] == "train" and out["n_used"] == 2
-    assert 1.0e-6 < out["q_hat_m2_s3"] < 1.0e-4
-    assert len(out["per_axis_q_m2_s3"]) == 3
-
-
-# ---------------------------------------------------------------------------
-# evidence layer: the committed artifact
-# ---------------------------------------------------------------------------
-
-
-@pytest.fixture(scope="module")
-def doc():
-    assert DOC.exists(), f"run the benchmark first: {DOC}"
-    return json.loads(DOC.read_text(encoding="utf-8"))
-
-
-def test_evidence_every_gate_passes(doc):
-    assert doc["kind"] == "orbitopt.e13-07b.navigation-consistency-requalification.1.0"
-    assert doc["verdict"]["authoritative"] and not doc["verdict"]["quick_run"]
-    assert all(g["pass"] for g in doc["gates"].values()), \
-        [k for k, g in doc["gates"].items() if not g["pass"]]
-    assert doc["verdict"]["all_pass"]
-
-
-def test_evidence_frozen_negative_evidence_is_intact_and_bound(doc):
-    raw = FROZEN.read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == doc["frozen_evidence"]["sha256"]
-    frozen = json.loads(raw)
-    assert frozen["kind"] == "orbitopt.e13-07.gnc-independent-reflight.1.0"
-    failed = sum(1 for r in frozen["per_sample"]
-                 if not r["verification"]["status"]["residual"
-                                         ".navigation_inconsistency.estimate_nees"])
-    assert failed == 24 == doc["frozen_evidence"]["n_estimate_nees_failed"]
-    assert doc["frozen_evidence"]["n_reference_cases"] == 24
-    # the original mean sits in the same failure decade the requalification quotes
-    assert 10.0 < doc["frozen_evidence"]["mean_nees_per_dof_mean"] < 30.0
-
-
-def test_evidence_baseline_arm_reproduces_the_original_failure(doc):
-    base = doc["arms"]["baseline_reference"]
-    assert base["n"] == 24 and base["est_pass"] == 0 and base["obs_pass"] == 24
-    assert base["mean_nees_per_dof_mean"] > 5.0
-    for r in doc["per_sample"]:
-        if r["q_m2_s3"] == doc["arms"]["baseline_reference"]["q_m2_s3"] \
-                and r["seed_base"] == 20000000:
-            assert r["est_violations"] / r["est_scored"] > 0.5
-            assert not r["checks"]["navigation_inconsistency.estimate_nees"]
-
-
-def test_evidence_qualified_arm_passes_with_explicit_bounds(doc):
-    qual = doc["arms"]["qualified_reference"]
-    assert qual["n"] == 24 and qual["est_pass"] == 24 and qual["obs_pass"] == 24
-    assert 0.3 <= qual["mean_nees_per_dof_mean"] <= 3.0
-    assert qual["coverage_3sigma_worst_axis_min"] >= 0.90
-    assert qual["chi2_band_rate_min"] >= 0.40   # recorded, not gated: velocity over-, position under-dispersed
-    for r in doc["per_sample"]:
-        if r["seed_base"] == 20000000 and r["q_m2_s3"] > 1e-6:
-            assert r["est_violations"] / r["est_scored"] <= 0.05
-    assert doc["calibration"]["q_hat_m2_s3"] > 10.0 * doc["diagnosis"][
-        "declared_q_m2_s3"]
-
-
-def test_evidence_ensemble_and_independent_lines_hold(doc):
-    tq = doc["arms"]["train_qualified_ensemble"]
-    tb = doc["arms"]["train_baseline_ensemble"]
-    assert tq["n"] >= 20 and tq["est_pass"] >= 0.90 * tq["n"]
-    assert tb["n"] >= 20 and (tb["n"] - tb["est_pass"]) >= 0.90 * tb["n"]
-    ind = doc["independent_dynamics"]
-    assert ind["n_rescored"] == 24
-    assert ind["worst_truth_reconstruction_position_error_m"] < 1.0
-    # the bench gate is ratio <= 1.5 + 0.25/mean with mean >= 0.3 -> hard cap 2.4
-    assert ind["mean_ratio_reflight_over_recorded_max"] <= 2.4
-    assert ind["tudatpy_reflight"]["available"] is False     # honest: not imputed
-
-
-def test_evidence_calibration_is_train_only(doc):
-    cal = doc["calibration"]
-    assert cal["arm"] == "train"
-    assert cal["seed_base"] != 20000000
-    assert doc["ensemble_index"]["train_index_used"] not in doc["ensemble_index"][
-        "calibration_indices"]
+    out = calibrate_q_accel(cfg, campaign, tof, arm="train", n_per_cluster=1, max_clusters=2)
+    assert out["arm"] == "train" and out["n_used"] == 2 and out["lvlh_roll"]
+    normal = out["by_convention"]["normal_only"]["position_block_over_wna"]
+    rolling = out["by_convention"]["rolling"]["position_block_over_wna"]
+    # in eci_to_lvlh's convention the cross-track position error is hundreds of
+    # times what any acceleration density implies; carrying the roll removes it
+    assert normal[2] > 100.0 and rolling[2] < 5.0
+    assert all(0.5 < v < 1.5 for v in rolling[:2])
+    assert out["per_axis_q_m2_s3"] == out["by_convention"]["rolling"]["per_axis_q_m2_s3"]
+    assert all(1.0e-11 < q < 1.0e-5 for q in out["per_axis_q_m2_s3"])

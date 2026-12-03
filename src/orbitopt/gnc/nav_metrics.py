@@ -152,65 +152,78 @@ def pass_rate(values: Sequence[float], gate: ConsistencyGate) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def estimate_q_from_residual_ensemble(times_s, vel_residuals, *, t_anchor_s: float,
-                                      fit_from: float = 0.15) -> dict:
-    """White-noise acceleration intensity ``q`` [m^2 s^-3] from an ensemble of
-    velocity model residuals.
+def estimate_q_from_interval_residuals(residuals, interval_s: float) -> dict:
+    """Per-axis white-acceleration densities ``q_i`` [m^2 s^-3] from
+    one-interval process-model residuals, and the check that the residuals
+    have the shape such a density can carry.
 
-    A filter's white process-noise assumption says the *unmodelled* velocity
-    error is a zero-drift random walk: its second moment grows linearly,
-    ``E[delta_v_i(t)^2] = q_i * (t - t_anchor)``. So the slope of the
-    ensemble mean-square residual is the ``q`` the filter should carry --
-    calibration by measurement, not by taste (E13-07b / Q-12).
+    ``residuals`` is ``(N, 6)``: rows ``w = x(t + T) - Phi(T) x(t)`` of the
+    true state against the filter's process model over ``T = interval_s``,
+    position block then velocity block, in the filter's own axes. Process
+    noise IS the covariance of that error over the interval the filter
+    predicts across between measurements, so ``q_i = E[w_v,i^2] / T``.
 
-    ``vel_residuals`` is ``(N, K, m)``: per ensemble draw, the velocity
-    residual (truth minus model prediction, in the filter's own frame) at the
-    shared ``times_s`` (``(K,)``), which start at or after ``t_anchor_s``.
-    The second moment (NOT variance about the ensemble mean) is fit because
-    the filter models the error as zero-mean: a deterministic drift is a
-    modelling error the declared covariance must absorb too. The fit is a
-    through-origin least squares in ``t - t_anchor`` over the samples with
-    ``t - t_anchor >= fit_from * span`` (skips the startup transient), per
-    axis; ``q_hat`` is the LARGEST per-axis slope -- an over-dispersed
-    covariance is the safe side of a NEES gate, an under-dispersed one is
-    what the gate exists to catch."""
-    t = np.asarray(times_s, dtype=np.float64).reshape(-1)
-    r = np.asarray(vel_residuals, dtype=np.float64)
-    if r.ndim != 3 or r.shape[1:] != (t.size, r.shape[2]):
-        raise ValueError(f"estimate_q_from_residual_ensemble: residuals must be (N, K, m) "
-                         f"matching len(times_s)={t.size}, got {r.shape}")
-    if t.size < 2 or np.any(np.diff(t) <= 0.0):
-        raise ValueError("estimate_q_from_residual_ensemble: times_s must be strictly increasing")
-    if r.shape[0] < 2:
-        raise ValueError("estimate_q_from_residual_ensemble: need at least two ensemble draws")
-    ta = float(t_anchor_s)
-    if not np.isfinite(ta) or ta > t[0]:
-        raise ValueError(f"estimate_q_from_residual_ensemble: t_anchor_s {ta!r} must be finite "
-                         f"and <= first sample time {t[0]!r}")
-    f = float(fit_from)
-    if not (0.0 <= f < 1.0):
-        raise ValueError(f"fit_from must be in [0, 1), got {fit_from!r}")
-    x = t - ta
-    span = float(x[-1])
-    keep = x >= f * span
-    if np.count_nonzero(keep) < 2:
-        raise ValueError("estimate_q_from_residual_ensemble: fit window holds fewer than 2 samples")
-    m2 = np.mean(r * r, axis=0)                       # (K, m) second moment per axis
-    xk, mk = x[keep], m2[keep]
-    denom = float(np.sum(xk * xk))
-    slopes = np.sum(xk[:, None] * mk, axis=0) / denom  # (m,)
-    pred = slopes[None, :] * xk[:, None]
-    ss_res = np.sum((mk - pred) ** 2, axis=0)
-    ss_tot = np.sum((mk - mk.mean(axis=0)) ** 2, axis=0)
-    r2 = np.where(ss_tot > 0.0, 1.0 - ss_res / np.maximum(ss_tot, 1e-300), 1.0)
+    A white-acceleration ``Q`` fixes the position block to ``q_i T^3 / 3``.
+    ``position_block_over_wna_i = E[w_p,i^2] / (q_i T^3 / 3)`` is 1 for white
+    acceleration and 3/4 for an acceleration that stays constant over the
+    interval; a value far above 1 says the model error enters POSITION
+    directly (a velocity-level error), which no white-acceleration density
+    can represent: raising ``q`` to cover that position error over-covers
+    velocity (E13-07b / Q-12)."""
+    w = np.asarray(residuals, dtype=np.float64)
+    t = float(interval_s)
+    if w.ndim != 2 or w.shape[1] != 6 or w.shape[0] < 2:
+        raise ValueError(f"estimate_q_from_interval_residuals: residuals must be (N>=2, 6), "
+                         f"got {w.shape}")
+    if not (math.isfinite(t) and t > 0.0):
+        raise ValueError(f"interval_s must be finite and > 0, got {interval_s!r}")
+    if not np.all(np.isfinite(w)):
+        raise ValueError("estimate_q_from_interval_residuals: residuals must be finite")
+    q = np.mean(w[:, 3:] ** 2, axis=0) / t
+    pos = np.mean(w[:, :3] ** 2, axis=0)
+    ratio = np.where(q > 0.0, pos / np.maximum(q * t ** 3 / 3.0, 1e-300), np.inf)
     return {
-        "n_draws": int(r.shape[0]),
-        "residual_frame_dof": int(r.shape[2]),
-        "t_anchor_s": ta,
-        "fit_window_s": [float(xk[0] + ta), float(xk[-1] + ta)],
-        "per_axis_q_m2_s3": [float(v) for v in slopes],
-        "per_axis_fit_r2": [float(v) for v in r2],
-        "q_hat_m2_s3": float(np.max(slopes)),
+        "n_residuals": int(w.shape[0]),
+        "interval_s": t,
+        "per_axis_q_m2_s3": [float(v) for v in q],
+        "position_block_over_wna": [float(v) for v in ratio],
+        "q_max_m2_s3": float(np.max(q)),
+    }
+
+
+def axis_anees(ratios, confidence: float = 0.95) -> dict:
+    """Per-axis average NEES across independent runs, against the chi-square
+    band a consistent filter must meet.
+
+    ``ratios`` is ``(N, K, m)``: per run, per common epoch, per axis, the
+    normalised squared error ``e_i^2 / P_ii`` (each ~ chi2(1) when the
+    filter's marginal variance on that axis is right). At one epoch the
+    N-run average times N is chi2(N) for independent runs, so the band is
+    ``chi_square_interval(N, confidence) / N`` (Bar-Shalom, Li & Kirubarajan,
+    sec. 5.4). Reported per axis: the time-averaged ANEES (under
+    consistency its spread is no wider than one epoch's, so the same band
+    is a conservative test of it) and the fraction of epochs whose ANEES
+    lies in the band.
+
+    A 6-dof NEES sums the axes, so a covariance too small on some axes and
+    too large on others can average to a passing value. This statistic does
+    not sum the axes, so that cancellation cannot pass it."""
+    r = np.asarray(ratios, dtype=np.float64)
+    if r.ndim != 3 or r.shape[0] < 2 or r.shape[1] < 1:
+        raise ValueError(f"axis_anees: ratios must be (N>=2 runs, K>=1 epochs, m axes), "
+                         f"got {r.shape}")
+    if not np.all(np.isfinite(r)) or np.any(r < 0.0):
+        raise ValueError("axis_anees: ratios must be finite and >= 0")
+    n = int(r.shape[0])
+    lo, hi = chi_square_interval(n, confidence)
+    band = (lo / n, hi / n)
+    per_epoch = np.mean(r, axis=0)                     # (K, m)
+    inside = (per_epoch >= band[0]) & (per_epoch <= band[1])
+    return {
+        "n_runs": n, "n_epochs": int(r.shape[1]), "confidence": float(confidence),
+        "band": [float(band[0]), float(band[1])],
+        "anees_per_axis": [float(v) for v in np.mean(per_epoch, axis=0)],
+        "epoch_inside_rate_per_axis": [float(v) for v in np.mean(inside, axis=0)],
     }
 
 

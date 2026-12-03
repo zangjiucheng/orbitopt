@@ -58,6 +58,7 @@ from orbitopt.gnc.ekf import (
     RelativePosition,
     RelativeVelocity,
     Stacked,
+    rolling_lvlh_rate,
 )
 from orbitopt.gnc.feed import GuidanceLaw
 from orbitopt.gnc.guidance import CwMidCourseLaw, ManeuverPlan, ReferenceEphemeris
@@ -72,7 +73,7 @@ from orbitopt.mission.multispacecraft import (
     mission_to_dict,
 )
 from orbitopt.relative.frames import eci_to_lvlh
-from orbitopt.relative.propagation import EARTH_J2, propagate_pair
+from orbitopt.relative.propagation import EARTH_J2, _accel, propagate_pair
 
 from . import robustness as rb
 from .config import RendezvousMissionConfig
@@ -120,9 +121,14 @@ class ClosedLoopSampleConfig:
     #   margin, and a velocity-nulling burn parked further out leaves the
     #   closing pass unfinished -- the final burn belongs within a cadence of t_f
     coast_s: float = 60.0            # run continues this long past t_f
-    q_accel_m2_s3: float = 3.0e-8    # CW process noise covering the unmodelled
-    #   differential J2/drag between planning and truth physics (DESIGN
-    #   ASSUMPTION tuned on the drift leg: ~0.15 m/s of velocity growth)
+    q_accel_m2_s3: float | tuple = 3.0e-8    # CW process noise covering the
+    #   unmodelled differential J2/drag between planning and truth physics
+    #   (DESIGN ASSUMPTION tuned on the drift leg: ~0.15 m/s of velocity
+    #   growth); one density or one per LVLH axis (calibrate_q_accel)
+    lvlh_roll: bool = False          # filter rho_dot = d(rho)/dt in the LVLH frame
+    #   as it rolls under the chief's nominal J2 (ekf.lvlh_roll_rate); off,
+    #   it is eci_to_lvlh's normal-only rate and CW mis-predicts cross-track
+    #   position by ~13 mm/s at 10-20 km along-track (E13-07b)
     midcourse_fraction: float = 0.5  # correction at t1 + f * tof
     retarget_cap_m_s: float = 8.0    # terminal nulling burn is the campaign's
     #   arrival dv2 (~5.7 m/s nominal) plus correction margin
@@ -208,6 +214,13 @@ def _reference(cfg: RendezvousMissionConfig, t_end_s: float, step_s: float = 60.
         chief_r_m=tuple(tr.chief_r[0, i, :] for i in range(len(tt))),
         chief_v_m_s=tuple(tr.chief_v[0, i, :] for i in range(len(tt))),
         frame=cfg.dynamics.frame, mu_m3_s2=float(cfg.dynamics.mu))
+
+
+def _nav_chief_accel(cfg: RendezvousMissionConfig):
+    """The chief acceleration navigation knows: the planning model's
+    two-body + nominal J2, never the sample's perturbed truth draw."""
+    mu, j2 = float(cfg.dynamics.mu), (EARTH_J2 if cfg.dynamics.j2 else 0.0)
+    return lambda r: _accel(np.asarray(r, dtype=float), mu, j2)
 
 
 def _execution_draws(model: rb.DisturbanceModel, seed: int, burn_slot: int) -> tuple:
@@ -341,11 +354,15 @@ def fly_closed_loop_sample(cfg: RendezvousMissionConfig, campaign: RobustnessCam
     r0c_b, v0c_b, r0d_b, v0d_b = rb._planning_view(cfg, draws)   # what nav believes
     rho0, rhod0 = eci_to_lvlh(r0c_b, v0c_b, r0d_b - r0c_b, v0d_b - v0c_b, frame,
                               where="gnc_campaign: filter initial belief")
+    chief_accel = _nav_chief_accel(cfg) if clc.lvlh_roll else None
+    if chief_accel is not None:
+        rhod0 = rolling_lvlh_rate(rho0, rhod0, r0c_b, v0c_b, chief_accel(r0c_b))
     nav = model.initial_state
     p0_diag = np.array([s * s if s > 0.0 else 1.0e-6 for s in nav.sigma_pos_lvlh_m]
                        + [s * s if s > 0.0 else 1.0e-10 for s in nav.sigma_vel_lvlh_m_s])
     filt = RelativeNavEKF(CwProcess(ref.mean_motion), np.concatenate((rho0, rhod0)),
-                          np.diag(p0_diag), q_accel_m2_s3=clc.q_accel_m2_s3)
+                          np.diag(p0_diag), q_accel_m2_s3=clc.q_accel_m2_s3,
+                          chief_accel=chief_accel)
     dv1 = tuple(float(x) for x in sol["dv1"])
     gctx = GuidanceContext(cfg=cfg, campaign=campaign, clc=clc, sol=sol, draws=draws,
                            reference=ref, t1_s=t1, tof_s=tof, t_f_s=t_f, dv1_eci_m_s=dv1)
@@ -576,42 +593,44 @@ def attribute_failure(outcome: FlightOutcome, assessment: Mapping[str, Any],
 # ---------------------------------------------------------------------------
 
 
+
+
 def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign,
                       tof_s: float, *, arm: str = "train", n_per_cluster: int = 3,
-                      max_clusters: int | None = None,
-                      fit_from: float = 0.15) -> dict:
-    """Derive the EKF's white process-noise intensity ``q`` [m^2 s^-3] from
-    the campaign itself, by measuring how fast the truth physics outruns the
-    CW model the filter propagates with.
+                      max_clusters: int | None = None, lvlh_roll: bool = True,
+                      interval_s: float | None = None) -> dict:
+    """Per-axis white-acceleration densities ``q_i`` [m^2 s^-3] for the
+    EKF, measured from what the CW process model gets wrong on the
+    campaign's own truth physics.
 
-    E13-07 (Q-12) found the declared ``ClosedLoopSampleConfig.q_accel_m2_s3``
-    far too small for this campaign's unmodelled accelerations — the
-    perturbed-J2 / differential-drag mismatch between planning and truth
-    dynamics — which made every closed-loop estimate NEES fail. The fix is to
-    *measure* the model error instead of guessing it: propagate an ensemble
-    of campaign draws on the truth plant (the same physics
-    :func:`fly_closed_loop_sample` flies, without the loop) across the
-    open-loop drift leg, form each draw's velocity residual — truth minus the
-    CW prediction from the same anchored state — and fit the growth of the
-    ensemble second moment, which is ``q * dt`` for a white random walk
-    (:func:`orbitopt.gnc.nav_metrics.estimate_q_from_residual_ensemble`).
+    Process noise is the covariance of the model error over the interval
+    the filter predicts across between measurements. So: fly train draws
+    open loop on the truth plant along their own plan (the pre-gate drift,
+    the executed gate burn, the transfer to arrival -- the physics and
+    geometry :func:`fly_closed_loop_sample` flies, without the loop's
+    corrections), express the truth in the filter's axes, and collect
+    ``w = x(t + T) - Phi_CW(T) x(t)`` at every grid epoch of each coast leg
+    (no interval spans a burn), ``T`` = the sensor period
+    (:func:`orbitopt.gnc.nav_metrics.estimate_q_from_interval_residuals`,
+    which also reports whether the residual has the shape a
+    white-acceleration ``Q`` can carry).
 
-    Conventions that keep the estimate honest:
+    The residuals are formed twice, once per ``rho_dot`` convention: with
+    :func:`orbitopt.relative.frames.eci_to_lvlh`'s normal-only rate
+    (``normal_only``) and with the rolling-frame rate the EKF uses under
+    ``lvlh_roll`` (``rolling``). The returned ``per_axis_q_m2_s3`` pools both
+    legs in the convention matching ``lvlh_roll``; ``by_leg`` keeps them
+    apart, because the model error is not stationary (it shrinks with
+    range). E13-07b found the normal-only residual's cross-track POSITION
+    block hundreds of times what any acceleration density implies: the LVLH
+    roll under J2 is a velocity-level error, so a scalar ``q`` raised to
+    cover it over-covers every velocity axis.
 
-    * the ensemble is drawn from ONE campaign arm — by default ``train``, the
-      arm that exists so calibration and reported results stay disjoint;
-    * residuals start at each draw's own gate crossing (the first truth
-      sample at or after it) and end before the mid-course burn, so no
-      commanded maneuver (which CW would need re-segmented for) enters the
-      fit; the shared fit anchor is the LATEST anchor, so every draw
-      contributes at least one fit sample;
-    * the second moment (not the mean-removed variance) is fit: the filter
-      models this error as zero-mean, so a deterministic drift component is
-      part of what the declared covariance must absorb;
-    * ``q_hat`` is the largest per-axis slope (over-dispersion is the safe
-      side of a NEES gate).
+    Conventions: one campaign arm (``train`` by default: calibration and
+    reported results stay disjoint); the second moment, not the variance
+    about the mean, so a deterministic model error counts too.
     """
-    from orbitopt.gnc.nav_metrics import estimate_q_from_residual_ensemble
+    from orbitopt.gnc.nav_metrics import estimate_q_from_interval_residuals
     from orbitopt.relative.cw import cw_state_transition
 
     model = campaign.disturbances
@@ -622,13 +641,33 @@ def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign
     period = 2.0 * math.pi * math.sqrt(float(np.linalg.norm(r0c)) ** 3 / mu)
     dt_s = float(campaign.sample_dt_s)
     sub_dt = min(dt_s, period / 500.0)
+    interval = float(ClosedLoopSampleConfig().sensor_period_s if interval_s is None
+                     else interval_s)
+    lag = int(round(interval / dt_s))
+    if lag < 1 or abs(lag * dt_s - interval) > 1.0e-9:
+        raise ValueError(f"calibrate_q_accel: interval_s {interval} must be a whole number of "
+                         f"truth samples ({dt_s} s)")
     drag_on = model.drag if (model.drag is not None and model.drag.enabled
                              and model.is_active("drag")) else None
     n_clusters = int(plan.n_clusters if max_clusters is None
                      else min(int(max_clusters), int(plan.n_clusters)))
     n_ref = float(_reference(cfg, float(tof_s) + 3600.0).mean_motion)
+    phi = cw_state_transition(n_ref, interval)
+    nav_accel = _nav_chief_accel(cfg)
 
-    recs: list[tuple[int, np.ndarray]] = []
+    def leg_residuals(y: np.ndarray) -> dict:
+        rho, rho_dot = eci_to_lvlh(y[:, 0:3], y[:, 6:9], y[:, 3:6] - y[:, 0:3],
+                                   y[:, 9:12] - y[:, 6:9], frame,
+                                   where="gnc_campaign: q calibration sample")
+        rolling = rolling_lvlh_rate(rho, rho_dot, y[:, 0:3], y[:, 6:9], nav_accel(y[:, 0:3]))
+        out = {}
+        for name, rate in (("normal_only", rho_dot), ("rolling", rolling)):
+            x = np.hstack((rho, rate))
+            out[name] = x[lag:] - x[:-lag] @ phi.T
+        return out
+
+    resid: dict = {(leg, conv): [] for leg in ("drift", "transfer")
+                   for conv in ("normal_only", "rolling")}
     draws_used: list[dict] = []
     skipped: list[dict] = []
     for c in range(n_clusters):
@@ -640,50 +679,46 @@ def calibrate_q_accel(cfg: RendezvousMissionConfig, campaign: RobustnessCampaign
                 skipped.append({"cluster": int(c), "index": int(i), "reason": str(exc)[:200]})
                 continue
             t1, tof = float(sol["t1"]), float(sol["tof"])
-            t_meas = t1 + float(ClosedLoopSampleConfig().midcourse_fraction) * tof
             j2_truth = (EARTH_J2 * draws.j2_factor) if model.is_active("j2") \
                 else (EARTH_J2 if cfg.dynamics.j2 else 0.0)
 
             def deriv(y: np.ndarray, _j2=j2_truth, _f=draws.drag_factor) -> np.ndarray:
                 return rb._truth_deriv(y, mu, _j2, drag_on, _f)
 
-            ts = rb._grid(0.0, t_meas, dt_s)
-            y = rb._integrate_pair(y0, ts, deriv, sub_dt=sub_dt, integrator="rk4")
-            at = next(k for k in range(ts.size) if ts[k] >= t1)
-            rel = np.array([np.concatenate(eci_to_lvlh(
-                row[0:3], row[6:9], row[3:6] - row[0:3], row[9:12] - row[6:9], frame,
-                where="gnc_campaign: q calibration sample")) for row in y])
-            x_a = rel[at]
-            phi = cw_state_transition(n_ref, np.asarray(ts[at:], dtype=float) - float(ts[at]))
-            pred = np.einsum("kij,j->ki", phi, x_a)
-            resid = rel[at:, 3:6] - pred[:, 3:6]
-            if resid.shape[0] < 4:
-                skipped.append({"cluster": int(c), "index": int(i),
-                                "reason": "measurement window too short after anchoring"})
-                continue
-            recs.append((int(at), resid))
+            dv1, _dv2 = rb._executed_burns(sol, draws)
+            grid_a = rb._grid(0.0, t1, dt_s)
+            leg_a = rb._integrate_pair(y0, grid_a, deriv, sub_dt=sub_dt, integrator="rk4")
+            after1 = leg_a[-1].copy()
+            after1[9:12] += dv1
+            grid_b = rb._grid(0.0, tof, dt_s)
+            leg_b = rb._integrate_pair(after1, grid_b, deriv, sub_dt=sub_dt, integrator="rk4")
+            for leg, grid, y in (("drift", grid_a, leg_a), ("transfer", grid_b, leg_b)):
+                uniform = np.abs(np.round(grid / dt_s) * dt_s - grid) <= 1.0e-9
+                if np.count_nonzero(uniform) > lag:
+                    for conv, w in leg_residuals(y[uniform]).items():
+                        resid[(leg, conv)].append(w)
             draws_used.append({"cluster": int(c), "index": int(i), "seed": int(draws.seed),
-                               "t1_s": t1, "anchor_s": float(ts[at])})
-    if len(recs) < 2:
-        raise ValueError(f"calibrate_q_accel: only {len(recs)} usable draws from arm {arm!r}; "
-                         f"{len(skipped)} skipped")
-    k0 = max(a for a, _ in recs)
-    n_fit = min(r.shape[0] + a - k0 for a, r in recs)
-    tt = (np.arange(n_fit, dtype=float) + k0) * dt_s
-    res = np.stack([r[k0 - a: k0 - a + n_fit] for a, r in recs])
-    out = estimate_q_from_residual_ensemble(tt, res, t_anchor_s=float(tt[0]),
-                                            fit_from=float(fit_from))
-    stride = max(1, n_fit // 12)
-    out.update({
+                               "t1_s": t1, "tof_s": tof})
+    if len(draws_used) < 2:
+        raise ValueError(f"calibrate_q_accel: only {len(draws_used)} usable draws from arm "
+                         f"{arm!r}; {len(skipped)} skipped")
+    convs = ("normal_only", "rolling")
+    by_convention = {conv: estimate_q_from_interval_residuals(
+        np.vstack(resid[("drift", conv)] + resid[("transfer", conv)]), interval)
+        for conv in convs}
+    by_leg = {leg: {conv: estimate_q_from_interval_residuals(np.vstack(resid[(leg, conv)]),
+                                                             interval)
+                    for conv in convs}
+              for leg in ("drift", "transfer") if resid[(leg, "rolling")]}
+    used = by_convention["rolling" if lvlh_roll else "normal_only"]
+    return {
         "arm": str(arm), "seed_base": int(plan.seed_base),
         "n_clusters_used": n_clusters, "n_per_cluster": int(n_per_cluster),
         "n_used": len(draws_used), "skipped": skipped, "draws": draws_used,
-        "window_s": [float(tt[0]), float(tt[n_fit - 1])],
-        "second_moment_m2_s2": [[float(v) for v in row]
-                                for row in np.mean(res * res, axis=0)[::stride]],
-        "second_moment_times_s": [float(t) for t in tt[::stride]],
-        "method": "ensemble velocity-residual second-moment growth over the open-loop drift "
-                  "leg (truth plant vs CW(n_ref), single-arm campaign draws)",
-        "mean_anchor_s": float(np.mean([d["anchor_s"] for d in draws_used])),
-    })
-    return out
+        "interval_s": interval, "lvlh_roll": bool(lvlh_roll),
+        "per_axis_q_m2_s3": list(used["per_axis_q_m2_s3"]),
+        "by_convention": by_convention, "by_leg": by_leg,
+        "method": "one-interval CW(n_ref) prediction residuals of the truth plant along each "
+                  "draw's own open-loop plan (pre-gate drift and transfer legs), per LVLH axis, "
+                  "single-arm campaign draws",
+    }
