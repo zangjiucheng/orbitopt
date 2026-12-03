@@ -28,6 +28,11 @@ symplectic and reciprocal-pairing evidence, stability certificates), bifurcation
 detection and refinement along continued families, hyperbolic invariant
 manifolds, and FTLE / Cauchy-Green sensitivity indicators. Its public names are
 re-exported too.
+
+:mod:`orbitopt.astro.frames` carries states between the rotating and
+inertial frames of the contract (barycentric and primary-centred, position,
+velocity, acceleration, STM and covariance) with frame-tagged objects that
+fail closed on mismatched frames. Its public names are re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -102,6 +107,32 @@ from orbitopt.astro.poincare import (
     poincare_from_document,
     read_json_dataset,
     symmetric_mirror,
+)
+from orbitopt.astro.frames import (
+    COV_SYMMETRY_RTOL,
+    EPOCH_MATCH_ATOL,
+    EPOCH_MATCH_RTOL,
+    FRAME_BARYCENTRIC_INERTIAL,
+    FRAME_KINDS,
+    FRAME_PRIMARY_INERTIAL,
+    FRAME_PRIMARY_SYNODIC,
+    INERTIAL_KINDS,
+    PRIMARY_KINDS,
+    ROTATING_KINDS,
+    Frame,
+    FrameCov,
+    FrameMismatchError,
+    FrameState,
+    FrameStm,
+    compose_stm,
+    frame_equations_of_motion,
+    rotation_angle,
+    rotation_matrix,
+    state_difference,
+    transform_acceleration,
+    transform_cov,
+    transform_state,
+    transform_stm,
 )
 from orbitopt.astro.multibody import (
     ARTIFACT_KINDS,
@@ -212,4 +243,11 @@ __all__ = [
     "floquet_multipliers", "ftle", "invariant_manifolds", "monodromy_analysis",
     "monodromy_matrix", "neimark_sacker_scan", "planar_index", "propagate_back",
     "refine_bifurcation", "vertical_index",
+    "COV_SYMMETRY_RTOL", "EPOCH_MATCH_ATOL", "EPOCH_MATCH_RTOL",
+    "FRAME_BARYCENTRIC_INERTIAL", "FRAME_KINDS", "FRAME_PRIMARY_INERTIAL",
+    "FRAME_PRIMARY_SYNODIC", "INERTIAL_KINDS", "PRIMARY_KINDS", "ROTATING_KINDS",
+    "Frame", "FrameCov", "FrameMismatchError", "FrameState", "FrameStm",
+    "compose_stm", "frame_equations_of_motion", "rotation_angle",
+    "rotation_matrix", "state_difference", "transform_acceleration",
+    "transform_cov", "transform_state", "transform_stm",
 ]
