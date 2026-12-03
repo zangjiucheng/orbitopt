@@ -79,7 +79,7 @@ class _PluggedModel:
 def test_default_registry_full_disclosure():
     registry = default_registry()
     assert registry.ids() == tuple(sorted(registry.ids()))
-    assert len(registry) == 4
+    assert len(registry) == 7  # E20-04 added the three tiered atmosphere models
     for model in builtin_models():
         meta = model.metadata
         assert meta.reference.strip() and meta.accuracy.strip()
@@ -156,7 +156,12 @@ def test_third_party_model_plugs_in_without_touching_anything():
 
 def test_capability_lookup():
     registry = default_registry()
-    assert set(m.model_id for m in registry.suitable_for(provides=("spacecraft",))) == set(registry.ids())
+    # the empirical thermosphere model also demands the space-weather feed (E20-04),
+    # so a spacecraft-only sample cannot run it
+    assert set(m.model_id for m in registry.suitable_for(provides=("spacecraft",))) == \
+        set(registry.ids()) - {"earth-drag-empirical-thermosphere"}
+    assert set(m.model_id for m in registry.suitable_for(
+        provides=("spacecraft", "space_weather"))) == set(registry.ids())
     assert set(m.model_id for m in registry.suitable_for()) == {"earth-j2", "earth-two-body"}
     assert registry.suitable_for(needs_partials=True) == (registry.get("earth-j2"),
                                                            registry.get("earth-two-body"))
