@@ -30,16 +30,17 @@
   },
   "manifold": {
     "jacobi_c": 3.184163177674,
-    "seconds": 1.9,
+    "seconds": 1.1,
     "file": "section_c3p1_manifold.json",
-    "sha256": "37263bce0ed60cc2168b5f7d5b07f8961f5999ccc396b74979bce3004caac8a8",
+    "sha256": "12c9076363ca43cd1ed0de5dcfb2c12a59f79c7088e206468b26b2e021ddb2e1",
     "n_trajectories": 4,
-    "n_points": 73,
-    "max_plane_residual": 1.8796596223946693e-14,
-    "max_jacobi_deviation": 4.2943426592501055e-12,
+    "n_points": 64,
+    "max_plane_residual": 2.2426505097428162e-14,
+    "max_jacobi_deviation": 4.40003589119442e-12,
     "terminations": {
       "max_time": 4
-    }
+    },
+    "git_sha": "47233fe"
   },
   "acceptance": {
     "plane_residual_bound": 1e-12,
