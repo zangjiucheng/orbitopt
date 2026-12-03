@@ -82,6 +82,11 @@ class TestParsers:
         row = sw.parse_swpc_cssi_csv(text).rows[0]
         assert row.day == date(1994, 6, 4) and row.ap_index == 32.0
 
+    def test_swpc_cssi_keeps_negative_dst(self):
+        text = "date,f107,dst\n1989-03-14,266.7,-589\n1989-03-15,258.5,-1\n1989-03-16,250.0,\n"
+        rows = sw.parse_swpc_cssi_csv(text).rows
+        assert [row.dst_nt for row in rows] == [-589.0, -1.0, None]
+
     def test_swpc_cssi_without_any_index_column_fails(self):
         with pytest.raises(sw.SpaceWeatherParseError, match="no index column"):
             sw.parse_swpc_cssi_csv("yr,mo,da,unknown\n1994,6,4,1\n")

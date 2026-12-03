@@ -236,6 +236,18 @@ def _sentinel_or_none(token: str) -> float | None:
     return None if value < 0.0 else value
 
 
+def _signed_or_none(token: str) -> float | None:
+    """Dst is negative in every storm, so no negative value can be a
+    missing-data sentinel: only a blank cell is missing."""
+    token = token.strip()
+    if not token:
+        return None
+    try:
+        return float(token)
+    except ValueError:
+        raise SpaceWeatherParseError(f"not a number: {token!r}") from None
+
+
 def parse_gfz_kp_daily(text: str, *, version: str = "gfz-kp-daily") -> DailyIndexTable:
     """Parse GFZ ``Kp_ap_Ap_SN_F107_since_1932.txt`` (whitespace-separated,
     28 fields, ``#`` comments): ``YYYY MM DD mjd mjd Bsr dB Kp1..Kp8
@@ -287,7 +299,8 @@ def parse_swpc_cssi_csv(text: str, *, version: str = "swpc-cssi") -> DailyIndexT
     from ``swpc_date``/``date`` (ISO ``YYYY-MM-DD`` or ``MM/DD/YY[YY]``) or
     ``yr,mo,da``; F10.7 from ``7cm_flux(Day)``; F10.7A from the 81-day mean;
     Ap from the observed column when present, falling back to
-    ``estimated_ap``; Kp/Dst when present. ``-1`` and blank mean missing."""
+    ``estimated_ap``; Kp/Dst when present. ``-1`` and blank mean missing,
+    except for Dst, where only blank does (a negative Dst is a storm)."""
     lines = [ln for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
     if not lines:
         raise SpaceWeatherParseError("SWPC CSSI table is empty")
@@ -329,7 +342,7 @@ def parse_swpc_cssi_csv(text: str, *, version: str = "swpc-cssi") -> DailyIndexT
             f107a_sfui=_sentinel_or_none(fields[f107a_idx]) if f107a_idx is not None else None,
             ap_index=_sentinel_or_none(fields[ap_idx]) if ap_idx is not None else None,
             kp_index=_sentinel_or_none(fields[kp_idx]) if kp_idx is not None else None,
-            dst_nt=_sentinel_or_none(fields[dst_idx]) if dst_idx is not None else None))
+            dst_nt=_signed_or_none(fields[dst_idx]) if dst_idx is not None else None))
     return DailyIndexTable(version=version, rows=tuple(rows))
 
 
