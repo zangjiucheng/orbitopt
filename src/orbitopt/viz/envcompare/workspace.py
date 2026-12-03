@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
     QSplitter,
     QStackedWidget,
     QTableWidget,
+    QTableWidgetItem,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -358,6 +359,18 @@ class EnvironmentWorkspace(QWidget):
                               for row, label in enumerate(self._models)
                               for stack, column in (("A", 1), ("B", 2))}
         col.addWidget(self.stack_table)
+        col.addWidget(_header("Registered models — provenance, cost and limits"))
+        self.selection_table = QTableWidget(len(self._models), 5)
+        self.selection_table.setHorizontalHeaderLabels(["model", "applies", "fidelity", "cost",
+                                                        "limits"])
+        selection_header = self.selection_table.horizontalHeader()
+        selection_header.setSectionResizeMode(0, QHeaderView.Stretch)
+        for column_index in range(1, 5):
+            selection_header.setSectionResizeMode(column_index, QHeaderView.ResizeToContents)
+        selection_header.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.selection_table.verticalHeader().setVisible(False)
+        self.selection_table.setMinimumHeight(140)
+        col.addWidget(self.selection_table)
         self.scenario_a, self.scenario_b = (self._scenario_row(col, stack) for stack in ("A", "B"))
 
         form = QFormLayout()
@@ -370,6 +383,7 @@ class EnvironmentWorkspace(QWidget):
         self.altitude.setSuffix(" km")
         self.altitude.setValue(500.0)
         form.addRow("Circular altitude", self.altitude)
+        self.altitude.editingFinished.connect(self._refresh_selection)
         self.inclination = QDoubleSpinBox()
         self.inclination.setRange(0.0, 120.0)
         self.inclination.setSuffix("°")
@@ -428,6 +442,7 @@ class EnvironmentWorkspace(QWidget):
 
         self.advanced_button.toggled.connect(show_advanced)
         show_advanced(False)
+        self._refresh_selection()
         col.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -463,6 +478,51 @@ class EnvironmentWorkspace(QWidget):
 
     def _check_at(self, row: int, column: int) -> QCheckBox:
         return self.stack_table.cellWidget(row, column).findChild(QCheckBox)
+
+    # --------------------------------------------------------------- selection
+    def _refresh_selection(self) -> None:
+        """E20-13: every registered model with its applicability at the
+        current circular altitude, fidelity, measured per-evaluation cost
+        and validity limits; reference, accuracy and provenance records
+        live in the row tooltip."""
+        from orbitopt.environment.selection import (SelectionContext, limits_summary,
+                                                    selection_report)
+
+        report = selection_report(self._registry,
+                                  SelectionContext(altitude_km=float(self.altitude.value())))
+        rows = report["models"]
+        self.selection_table.setRowCount(len(rows))
+        for row, entry in enumerate(rows):
+            provenance = [f"{item['item']}: {item['provenance']} — {item['source']}"
+                          for item in entry["provenance"]]
+            tooltip = "\n".join(filter(None, [entry["summary"],
+                                              f"reference: {entry['reference']}",
+                                              f"accuracy: {entry['accuracy']}"] + provenance))
+            if entry["warnings"]:
+                tooltip += "\nwarnings: " + "; ".join(entry["warnings"])
+            applies = ("yes" if entry["applicable"]
+                       else "no — " + "; ".join(entry["reasons"][:1]))
+            values = [entry["model_id"], applies, entry["fidelity"],
+                      self._cost_text(entry["cost"]), limits_summary(entry["limits"])]
+            for column, text in enumerate(values):
+                item = QTableWidgetItem(text)
+                if column == 0:
+                    item.setToolTip(tooltip)
+                elif column == 1:
+                    item.setToolTip("; ".join(entry["reasons"]) if entry["reasons"]
+                                    else f"applies at {float(self.altitude.value()):.0f} km")
+                else:
+                    item.setToolTip(f"{entry['model_id']}: {text}")
+                self.selection_table.setItem(row, column, item)
+
+    @staticmethod
+    def _cost_text(cost: dict) -> str:
+        if cost["us_per_eval"] is None:
+            return "unmeasurable"
+        microseconds = cost["us_per_eval"]
+        value = (f"{microseconds:,.0f} µs" if microseconds < 10000.0
+                 else f"{microseconds / 1000.0:,.1f} ms")
+        return f"{value}/eval · {cost['cost_class']}"
 
     def _folder_row(self) -> QWidget:
         row = QWidget()
@@ -672,6 +732,11 @@ class EnvironmentWorkspace(QWidget):
             self.status.setText("replay disagrees with the stored series")
             self._replay_note = (f"replay: INCONSISTENT — worst series {report['worst_series']!r}, "
                                  f"max relative deviation {report['max_rel_deviation']:.3g}")
+        selection = report.get("selection") or {}
+        if selection:
+            self._replay_note += ("\nsealed plan: the live registry "
+                                  + ("supports" if selection.get("supported") else "REFUSES")
+                                  + " every model the sealed stacks enable")
         if self._view is not None:
             self._render(self._view)
 

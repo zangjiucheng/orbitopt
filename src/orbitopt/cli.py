@@ -1430,6 +1430,25 @@ def build_parser() -> argparse.ArgumentParser:
     agent_replay.add_argument("--expect-digest", default=None, metavar="SHA256",
                               help="the manifest digest `agent solve` printed; a different manifest diverges")
     agent_replay.add_argument("--json", action="store_true", help="print the replay report as JSON")
+    env = sub.add_parser("env", help="E20 space environment: registry model selection and replays")
+    env_sub = env.add_subparsers(dest="env_command", required=True)
+    env_select = env_sub.add_parser(
+        "select", help="print the selection report: applicability, provenance, measured cost "
+                       "and validity limits of every registered model")
+    env_select.add_argument("--frame", default="GCRS", metavar="FRAME")
+    env_select.add_argument("--altitude-km", type=float, default=400.0, metavar="KM",
+                            dest="altitude_km", help="circular altitude the validity domain is probed at")
+    env_select.add_argument("--epoch-mjd2000", type=float, default=0.0, metavar="MJD",
+                            dest="epoch_mjd2000")
+    env_select.add_argument("--stack", default=None, metavar="FILE",
+                            help="replay a saved force-stack-1.0 document and disclose only its enabled models")
+    env_select.add_argument("--foundation", action="store_true",
+                            help="add the reference third-body models from the tudat/SPICE backend")
+    env_select.add_argument("--indent", type=int, default=None, metavar="N")
+    env_replay = env_sub.add_parser(
+        "replay", help="replay a sealed environment comparison; the report includes the "
+                       "selection disclosure of the sealed plan's models")
+    env_replay.add_argument("directory", metavar="DIR")
     return parser
 
 
@@ -1472,6 +1491,38 @@ def main(argv=None):
         _cmd_optimization(args)
     elif args.command == "agent":
         _cmd_agent(args)
+    elif args.command == "env":
+        _cmd_env(args)
+
+
+def _cmd_env(args):
+    from orbitopt.environment import default_registry
+
+    registry = default_registry()
+    if args.env_command == "select":
+        from orbitopt.environment.selection import (SelectionContext, selection_report,
+                                                    selection_report_json)
+
+        if args.foundation:
+            from orbitopt.environment.adapters import TudatSpiceBackend, foundation_models
+            for model in foundation_models(TudatSpiceBackend()):
+                registry.register(model)
+        context = SelectionContext(frame=args.frame, altitude_km=args.altitude_km,
+                                   epoch_mjd2000=args.epoch_mjd2000)
+        model_ids = None
+        report = selection_report(registry, context)
+        if args.stack:
+            from orbitopt.environment import ForceModelStack
+            doc = json.loads(Path(args.stack).read_text(encoding="utf-8"))
+            stack = ForceModelStack.from_dict(registry, doc)   # legacy config replay, fail closed
+            model_ids = [entry["model"] for entry in stack.to_dict()["entries"] if entry["enabled"]]
+            report = selection_report(registry, context, model_ids=model_ids)
+            report["stack"] = {"file": str(args.stack), "digest": stack.canonical_digest(),
+                               "enabled": model_ids}
+        print(selection_report_json(report, indent=args.indent))
+    elif args.env_command == "replay":
+        from orbitopt.viz.envcompare.compare import replay_experiment
+        print(json.dumps(replay_experiment(args.directory), sort_keys=True))
 
 
 if __name__ == "__main__":
