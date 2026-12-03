@@ -438,8 +438,14 @@ def test_lunar_and_mars_fields_pluggable():
                                        model_id="moon-test")
     j2 = math.sqrt(5.0) * -moon.c_nm[2][0]
     a2 = _accel(m2, r)
-    a_j2 = J2GravityModel(j2=j2, mu_m3_s2=moon.gm_m3_s2, radius_m=moon.radius_m).acceleration(
-        _sample(r))
+    # the zonal term is symmetric about the Moon's own pole: the analytic J2
+    # evaluated in the body frame, rotated back
+    from orbitopt.environment.gravity import body_fixed_rotation
+    rot = body_fixed_rotation("moon", T_GMST0)
+    rb = tuple(sum(rot[i][k] * r[k] for k in range(3)) for i in range(3))
+    a_body = J2GravityModel(j2=j2, mu_m3_s2=moon.gm_m3_s2, radius_m=moon.radius_m).acceleration(
+        _sample(rb))
+    a_j2 = tuple(sum(rot[k][i] * a_body[k] for k in range(3)) for i in range(3))
     assert max(abs((x - y) - z) / abs(z) for x, y, z in zip(a2, a0, a_j2)) < 1e-11
     mars = load_catalog_field("JGM50C01")
     assert mars.body == "mars"
@@ -448,6 +454,55 @@ def test_lunar_and_mars_fields_pluggable():
     a = _accel(m2, (3480e3, 200e3, 1000e3), t=800.0)
     assert all(math.isfinite(c) for c in a)
     assert 0.1 < sum(c * c for c in a) ** 0.5 / (mars.gm_m3_s2 / 3480e3 ** 2) < 2.0
+
+
+# IAU WGCCRE 2009 mean poles (Archinal et al. 2011, Table 2, constant terms):
+# the Moon's precesses on a ~1.54 deg circle about this mean with the 18.6-yr
+# node (its periodic terms), Mars's carries no periodic term at all.
+_IAU_MEAN_POLE_DEG = {"moon": (269.9949, 66.5392, 1.6), "mars": (317.68143, 52.88650, 0.1)}
+
+
+@pytest.mark.parametrize("body,field_id", [("moon", "JGL100K1_70"), ("mars", "JGM50C01")])
+def test_zonal_field_is_symmetric_about_the_published_iau_pole(body, field_id):
+    """A degree-2 zonal field pulls along the radius at a point on its own
+    symmetry axis and off it by about the angle to that axis elsewhere, so the
+    pull's tilt from the radius at a point on the published IAU pole bounds
+    how far the model's pole is from it. The Moon's and Mars's poles sit 24
+    and 37 deg from the GCRS z axis."""
+    field = load_catalog_field(field_id)
+    mo = SphericalHarmonicGravityModel(field=field.truncated(2, 0), field_id=field_id,
+                                       model_id=f"{body}-pole-test")
+    m0 = SphericalHarmonicGravityModel(field=field.truncated(0, 0), field_id=field_id,
+                                       model_id=f"{body}-central")
+    ra_deg, dec_deg, wobble_deg = _IAU_MEAN_POLE_DEG[body]
+    ra, dec = math.radians(ra_deg), math.radians(dec_deg)
+    pole = (math.cos(dec) * math.cos(ra), math.cos(dec) * math.sin(ra), math.sin(dec))
+    for t in (0.0, 2000.0, 4321.5, 9000.0):
+        r = tuple(2.0 * field.radius_m * c for c in pole)
+        a = tuple(x - y for x, y in zip(_accel(mo, r, t=t), _accel(m0, r, t=t)))
+        cos = abs(sum(x * c for x, c in zip(a, pole))) / math.dist(a, (0.0, 0.0, 0.0))
+        tilt = math.degrees(math.acos(min(1.0, cos)))
+        assert tilt < wobble_deg + 0.5, f"{body} t={t}: zonal pull {tilt:.2f} deg off the IAU pole"
+
+
+@pytest.mark.parametrize("body,frame", [("moon", "IAU_MOON"), ("mars", "IAU_MARS")])
+def test_body_orientation_matches_spice(body, frame):
+    """The full GCRS -> body-fixed rotation, pole and prime meridian, against
+    SPICE's J2000 -> IAU_<BODY> frame from tudat's standard kernel pool. The
+    pool's pck00011 carries the IAU 2015 Mars meridian, 0.003 deg from the IAU
+    2009 one this model uses; the Moon is identical in both."""
+    pytest.importorskip("tudatpy")
+    import numpy as np
+    from tudatpy.interface import spice
+    from orbitopt.environment.gravity import body_fixed_rotation
+    from orbitopt.timescales import utc_mjd2000_to_tdb_seconds
+    spice.load_standard_kernels()
+    for t in (100.0, 2000.25, 4321.5, 7777.75, 9500.0):
+        want = np.array(spice.compute_rotation_matrix_between_frames(
+            "J2000", frame, utc_mjd2000_to_tdb_seconds(t)))
+        got = np.array(body_fixed_rotation(body, t))
+        angle = math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(want @ got.T) - 1.0) / 2.0))))
+        assert angle < 0.005, f"{body} t={t}: {angle:.4f} deg from SPICE {frame}"
 
 
 # --------------------------------------------------------------- registry stack
