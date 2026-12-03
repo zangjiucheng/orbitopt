@@ -434,13 +434,54 @@ def load_experiment(directory: Path | str) -> dict:
     return {"directory": str(directory), "record": record, "series": series, "digests_match": match}
 
 
+def record_context(record: Mapping):
+    """The :class:`~orbitopt.environment.selection.SelectionContext` a
+    sealed record was run under: GCRS, the recorded orbit altitude and the
+    recorded epoch, providing the spacecraft the record carries. Replaying
+    a sealed plan means disclosing it against this context (E20-13)."""
+    from orbitopt.environment.selection import SelectionContext
+
+    provides = ["spacecraft"]
+    return SelectionContext(frame=record["initial_state"]["frame"],
+                            altitude_km=float(record["orbit"]["altitude_km"]),
+                            epoch_mjd2000=float(record["initial_state"]["t_mjd2000"]),
+                            provides=tuple(provides))
+
+
+def replay_selection(record: Mapping, registry) -> dict:
+    """E20-13's replay disclosure: re-check every model a sealed record
+    enabled against the live registry at the record's own context --
+    registered, frame-compatible, inputs provided, in validity. Costs are
+    not re-measured here (replay grades consistency, not speed); the
+    Workbench shows the measured costs on its selection panel."""
+    from orbitopt.environment.selection import selection_report
+
+    context = record_context(record)
+    stacks = []
+    supported = True
+    for entry in record["stacks"]:
+        enabled = [e["model"] for e in entry["config"]["entries"] if e["enabled"]]
+        rows = selection_report(registry, context, model_ids=enabled, measure=False)["models"]
+        stack_ok = all(row["applicable"] for row in rows)
+        supported = supported and stack_ok
+        stacks.append({"label": entry["label"], "supported": stack_ok,
+                       "models": [{"model_id": row["model_id"], "applicable": row["applicable"],
+                                   "reasons": row["reasons"]} for row in rows]})
+    return {"supported": supported, "context": context.to_dict(), "stacks": stacks}
+
+
 def replay_experiment(directory: Path | str) -> dict:
     """Re-derive a sealed experiment's series from its record and grade the
     match: rebuild the stacks, propagate again under the recorded knobs,
     and every numeric trace must land inside :data:`REPLAY_TOLERANCE`
     relative of the stored one. A mismatch names the first series that
     moved -- a changed registry, a re-ordered stack, anything that would
-    make the stored answer untrustworthy."""
+    make the stored answer untrustworthy.
+
+    The report also carries a ``selection`` section (E20-13): the models
+    the sealed plan enabled, disclosed against the live registry at the
+    record's own context -- replaying a sealed plan shows that its model
+    choices still hold."""
     view = load_experiment(directory)
     record = view["record"]
     registry = default_registry()
@@ -461,6 +502,7 @@ def replay_experiment(directory: Path | str) -> dict:
               and all(d["match"] for d in digest_report) and view["digests_match"],
               "max_rel_deviation": worst["max"], "worst_series": worst["path"],
               "digests": digest_report}
+    report["selection"] = replay_selection(record, registry)
     return report
 
 
