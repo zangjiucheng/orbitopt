@@ -235,7 +235,8 @@ from orbitopt.astro.stability import (
     vertical_index,
 )
 from orbitopt.astro.periodic_orbits import (
-    BIFURCATION_EIG_TOL,
+    CATALOG_ATOL,
+    CATALOG_RTOL,
     CORRECTOR_ATOL,
     CORRECTOR_RTOL,
     CROSSING_CLASSES,
@@ -314,7 +315,7 @@ __all__ = [
     "compose_stm", "frame_equations_of_motion", "rotation_angle",
     "rotation_matrix", "state_difference", "transform_acceleration",
     "transform_cov", "transform_state", "transform_stm",
-    "BIFURCATION_EIG_TOL", "CORRECTOR_ATOL", "CORRECTOR_RTOL", "CROSSING_CLASSES",
+    "CATALOG_ATOL", "CATALOG_RTOL", "CORRECTOR_ATOL", "CORRECTOR_RTOL", "CROSSING_CLASSES",
     "DEFAULT_ARC_STEP", "DEFAULT_NEWTON_TOL", "MIN_ARC_STEP", "FamilyEvent",
     "PeriodicOrbit", "PeriodicOrbitFamily", "PeriodicOrbitFamilyError",
     "build_axial", "build_dro", "build_halo", "build_planar_lyapunov",

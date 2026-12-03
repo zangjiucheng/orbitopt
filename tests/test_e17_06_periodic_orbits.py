@@ -157,6 +157,70 @@ def test_general_shooting_jacobians_match_finite_differences(cr, ref_orbit):
     assert np.all(np.abs(jac - fd) <= 1.0e-5 * np.maximum(1.0, np.abs(jac)))
 
 
+@pytest.fixture(scope="module")
+def l2_planar(cr):
+    """The L2 planar Lyapunov family out to 0.06 DU: past the halo branch
+    point (x0 - x_L ~ 0.025)."""
+    return po.build_planar_lyapunov(cr, "L2", amplitude_max=0.06)
+
+
+def test_planar_family_stays_on_its_branch(cr, l2_planar):
+    """Along the L2 Lyapunov family the Jacobi constant falls and the period
+    grows monotonically, and each orbit is listed once (one crossing side):
+    the old continuation jumped branches (|du|/ds up to 8.5, a C_J 'fold'
+    that is not on the family) and listed every orbit at both crossings."""
+    ms = l2_planar.members
+    x_l = linear_modes(cr.mu, "L2")["x"]
+    assert len(ms) >= 6 and all(m.state[0] > x_l for m in ms)
+    assert all(b.jacobi_c < a.jacobi_c for a, b in zip(ms, ms[1:]))
+    assert all(b.period_tu > a.period_tu for a, b in zip(ms, ms[1:]))
+    assert len({m.label for m in ms}) == len(ms)
+    assert not [e for e in l2_planar.events if e.kind in ("fold", "non_convergent")]
+    for a, b in zip(ms, ms[1:]):
+        du = math.dist((a.state[0], a.state[4], a.period_tu / 2),
+                       (b.state[0], b.state[4], b.period_tu / 2))
+        assert du <= po.STEP_DEVIATION_MAX * po.MAX_ARC_STEP + 1e-12
+    for m in ms:
+        assert m.closure_inf < po.CLOSURE_CONTRACT
+        assert m.rtol == po.CATALOG_RTOL and m.to_document()["integrator"]["max_step_tu"] == 0.0
+
+
+def test_halo_family_leaves_the_planar_branch(cr, l2_planar):
+    """The halo branch starts at the vertical-critical planar orbit (k_v = 2)
+    and every member is spatial: |z0| >= 1e-3 DU, growing along the family,
+    and the orbit's own z excursion matches. (The old builder slid back onto
+    the planar family: 27 of 28 L1 'halo' members had |z0| < 1e-6.)"""
+    crit = po.locate_vertical_critical(cr, l2_planar)
+    assert abs(crit.vertical_index - 2.0) < 1.0e-9
+    fam = po.build_halo(cr, "L2", l2_planar, n_steps=6)
+    ms = fam.members
+    assert len(ms) >= 5 and len({m.label for m in ms}) == len(ms)
+    assert all(m.state[2] >= 1.0e-3 for m in ms)
+    assert all(b.state[2] > a.state[2] for a, b in zip(ms, ms[1:]))
+    assert all(m.closure_inf < po.CLOSURE_CONTRACT for m in ms)
+    assert fam.events[0].kind == "bifurcation" and crit.label == fam.events[0].label
+    south = po.build_halo(cr, "L2", l2_planar, n_steps=6, north=False)
+    assert [m.state[2] for m in south.members] == [-m.state[2] for m in ms]
+    assert all(m.label.startswith("L2-halo-S:") for m in south.members)
+
+
+def test_vertical_family_has_no_equilibrium_members_or_duplicates(cr):
+    """Every vertical member is a genuine orbit away from the equilibrium
+    (|z0| >= 5e-3) and appears once; the C_J ledger carries no noise folds.
+    (The old builder continued through the equilibrium, where every period
+    solves the residual: 18 of 57 L1 members sat on L1, with 12 'folds' of
+    1e-16 in C_J, and its labels repeated.)"""
+    fam = po.build_vertical(cr, "L1", n_steps=6)
+    ms = fam.members
+    x_l = linear_modes(cr.mu, "L1")["x"]
+    assert len(ms) >= 5 and len({m.label for m in ms}) == len(ms)
+    assert all(abs(m.state[2]) >= 5.0e-3 for m in ms)
+    assert all(max(abs(m.state[0] - x_l), abs(m.state[2])) > 1.0e-3 for m in ms)
+    periods = sorted(m.period_tu for m in ms)
+    assert all(b - a > 1.0e-6 for a, b in zip(periods, periods[1:]))
+    assert not [e for e in fam.events if e.kind == "fold"]
+
+
 def test_linear_modes_convention(cr):
     lm = linear_modes(cr.mu, "L2")
     assert abs(lm["omega"] - 1.8626458693) < 1e-9

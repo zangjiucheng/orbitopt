@@ -34,12 +34,17 @@ provides
 
 Conventions are the contract's (:mod:`orbitopt.astro.multibody`): canonical
 synodic units, ``mu`` derived from the system, ``C_J = 2*Omega - |v|^2``,
-time in TU. The numerics: DOP853 at ``rtol = 1e-13 / atol = 1e-14`` (the
-closure criterion is ``1e-11`` and the corrector residual is dominated by
-integration error, so the tolerance sits below it, not on top of it), Newton
-to ``1e-13`` max-residual, pseudo-arclength steps with step-halving fallback
-and an arclength floor that turns a failed step into a recorded terminus
-instead of an exception.
+time in TU. The numerics: DOP853 at ``rtol = 1e-13 / atol = 1e-14`` for the
+standalone correctors and one notch tighter (``CATALOG_RTOL`` /
+``CATALOG_ATOL``) for every catalog member (the closure criterion is
+``1e-11`` and the corrector residual is dominated by integration error, so
+the tolerance sits below it, not on top of it), Newton to ``1e-13``
+max-residual, pseudo-arclength steps accepted only when they stay on their
+branch (bounded sideways deviation and tangent turn, else halved), and an
+arclength floor that turns a failed step into a recorded terminus instead of
+an exception. The halo branches are seeded off the planar family's
+vertical-critical orbit with ``z0`` held away from zero, so the planar
+branch the xz residual also admits cannot be reached.
 
     from orbitopt.astro.multibody import system_from_preset
     from orbitopt.astro.cr3bp import CR3BPModel
@@ -87,15 +92,29 @@ DEFAULT_NEWTON_TOL = 1.0e-13
 CORRECTOR_RTOL = 1.0e-13
 CORRECTOR_ATOL = 1.0e-14
 #: Pseudo-arclength step (in the mixed DU/VU/TU space of the corrector
-#: unknowns), its growth factor, and the floor below which a failed step
-#: means the family has ended rather than the step being too large.
+#: unknowns): the starting step, its growth factor after an easy step, its
+#: cap, and the floor below which a step that still fails means the family
+#: has ended rather than the step being too large.
 DEFAULT_ARC_STEP = 2.0e-3
 ARC_GROWTH = 1.25
-MIN_ARC_STEP = 2.0e-4
-#: Eigenvalue distance from +1 that flags a member as sitting at a
-#: symmetry-breaking bifurcation (recorded as an event, not a failure).
-BIFURCATION_EIG_TOL = 0.05
-BIFURCATION_DIP = 0.30
+MAX_ARC_STEP = 5.0e-2
+MIN_ARC_STEP = 2.0e-5
+#: Step control that keeps a pseudo-arclength step on its branch: a
+#: converged step is accepted only if it moved at most
+#: ``STEP_DEVIATION_MAX * ds`` in the unknown space (the arclength
+#: constraint fixes the tangential part at ``ds``, so anything beyond it is
+#: a jump sideways) and its secant turned the tangent by at most
+#: ``acos(TANGENT_COS_MIN)``; otherwise the step is halved. Newton gets
+#: ``STEP_NEWTON_ITER`` iterations, and a step that converged in at most
+#: ``EASY_STEP_ITER`` grows the next one.
+STEP_DEVIATION_MAX = 1.1
+TANGENT_COS_MIN = 0.97
+STEP_NEWTON_ITER = 10
+EASY_STEP_ITER = 3
+#: A turning point of ``C_J`` along the arclength is recorded as a fold only
+#: when the ``C_J`` changes on both sides exceed this (Newton converges each
+#: member to 1e-13, so smaller wiggles are noise, not folds).
+FOLD_NOISE_FLOOR = 1.0e-9
 
 #: The crossing classes the symmetric correctors solve, as the data their
 #: residual is built from: the free state components (the crossing form is
@@ -392,13 +411,14 @@ class PeriodicOrbit:
         return sum(re for re, _ in self.eigenvalues)
 
     @property
-    def bifurcation_closeness(self) -> float:
-        """``min |lambda - 1|`` over the eigenvalues EXCLUDING the two
-        closest to ``+1`` (the trivial pair every periodic flow carries).
-        Small values mark symmetry-breaking bifurcations from a planar orbit
-        into the vertical / halo families."""
-        dists = sorted(math.hypot(re - 1.0, im) for re, im in self.eigenvalues)
-        return dists[2]
+    def vertical_index(self) -> float:
+        """``k_v = M_zz + M_vzvz``, as :func:`orbitopt.astro.stability.vertical_index`:
+        for a planar orbit the out-of-plane variations decouple and their
+        2x2 monodromy block has multipliers ``(k_v +- sqrt(k_v^2 - 4)) / 2``.
+        Where ``k_v`` crosses ``+2`` that pair passes through ``+1``: the
+        vertical-critical orbits where the halo and axial families branch
+        off the planar one. Meaningless for a spatial orbit."""
+        return self.monodromy[2][2] + self.monodromy[5][5]
 
     def to_artifact(self, artifact_id: str, provenance: Provenance,
                     nodes: int = 61) -> PeriodicOrbitArtifact:
@@ -463,7 +483,8 @@ class PeriodicOrbit:
             "winding": int(self.winding),
             "corrector": self.corrector,
             "integrator": {"method": self.method, "tolerance_rel": self.rtol,
-                           "tolerance_abs": self.atol, "iterations": self.iterations},
+                           "tolerance_abs": self.atol, "max_step_tu": self.max_step_tu,
+                           "iterations": self.iterations},
         }
 
 
@@ -675,78 +696,21 @@ def correct_xz(model: CR3BPModel, state0: Sequence[float], period_tu: float, *,
                               fix=_fix_index(res, fix), **kw)
 
 
-POLISH_GATE = 5.0e-12
-#: The polish pass integrates a notch tighter than the catalogue tolerances:
-#: at 1e-13/1e-14 the closure of a long unstable member fluctuates on the
-#: ~1e-11 integrator noise floor, and a Newton loop driven to 1e-14 there
-#: just spins. One digit tighter puts the floor below the gate on any host.
-POLISH_RTOL = 2.3e-14   # just above the DOP853 floor (100 eps)
-POLISH_ATOL = 3.0e-15
-#: Second polish config: catalogue tolerances with a hard step cap. On a long
-#: unstable arc the closure residual is a noise lottery around the ~1e-11
-#: roundoff floor and no single evaluation strategy wins on every host, so
-#: the polish pass samples both configs (plus a free period gauge) and keeps
-#: the best.
-POLISH_MAX_STEP_TU = 0.01
+#: Integration tolerances of every catalog member (continuation steps and
+#: characterization alike): one notch tighter than the corrector defaults,
+#: just above the DOP853 floor (100 eps). A long unstable member's closure
+#: is its half-period residual amplified by the flow, so the catalog needs
+#: the extra digit; integrating every step at it (rather than re-solving
+#: noisy members afterwards under several configurations and keeping the
+#: best) keeps each recorded closure a single deterministic measurement.
+CATALOG_RTOL = 2.3e-14
+CATALOG_ATOL = 3.0e-15
 #: The contract gate on the characterized closure, ``||x(T) - x(0)||_inf``.
-#: A member whose BEST polished closure still exceeds it sits on the float64
-#: roundoff floor of the variational integration over its (long, unstable)
-#: arc -- the orbit is as periodic as double precision can show -- so it is
-#: excluded from the catalogue with a "noise-floor" ledger event instead of
-#: shipping an uncertifiable number.
+#: A member above it sits on the float64 roundoff floor of the variational
+#: integration over its (long, unstable) arc, so it is excluded from the
+#: catalog with a "noise-floor" ledger event instead of shipping an
+#: uncertifiable number.
 CLOSURE_CONTRACT = 1.0e-11
-
-
-def _polish(model: CR3BPModel, kind: str, members: list, gate: float | None, *,
-            planar: bool, wind_about: Sequence[float] | None,
-            family: str) -> tuple:
-    """Tighten every member whose closure sits above ``gate``, then apply the
-    contract. A full-period closure residual amplifies the corrector's own
-    residual by the flow map's growth over the arc, so long unstable arcs
-    need the extra digits the Newton loop can still reach -- and, since at
-    that amplitude the closure is dominated by the integrator's own roundoff
-    noise (a lottery whose draw differs by host), by several evaluation
-    strategies: the member is re-solved over a small grid of (tolerance, step
-    cap) x gauge combinations -- the free default gauge, ``vy0``, then up to
-    three period gauges (a fold is degenerate in the default gauge, and the
-    period gauge stays full-rank there) -- and the best closure seen wins.
-    Members still above ``CLOSURE_CONTRACT`` after the sweep are dropped and
-    reported as "noise-floor" events, not shipped as catalogue members.
-    Returns ``(kept, events)``."""
-    if gate is None:
-        return members, []
-    corr = correct_planar if kind == "planar" else correct_xz
-    out, events = [], []
-    for orb in members:
-        best = orb
-        if orb.closure_inf > gate:
-            for rt, at, ms in ((POLISH_RTOL, POLISH_ATOL, 0.0),
-                               (CORRECTOR_RTOL, CORRECTOR_ATOL,
-                                POLISH_MAX_STEP_TU)):
-                for alt in (None, "vy0", "period", "period", "period"):
-                    try:
-                        o2 = corr(model, best.state, best.period_tu, tol=1e-12,
-                                  rtol=rt, atol=at, max_step_tu=ms, fix=alt,
-                                  family=family, label=orb.label,
-                                  arc_s=orb.arc_s, planar=planar,
-                                  wind_about=wind_about)
-                    except PeriodicOrbitFamilyError:
-                        continue
-                    if o2.closure_inf < best.closure_inf:
-                        best = o2
-                    if best.closure_inf <= gate:
-                        break
-                if best.closure_inf <= gate:
-                    break
-        if best.closure_inf > CLOSURE_CONTRACT:
-            events.append(FamilyEvent("noise-floor", best.arc_s,
-                                      label=orb.label,
-                                      detail=f"closure {best.closure_inf:.2e} "
-                                             "at the float64 variational "
-                                             "measurement floor"))
-            continue
-        out.append(best)
-    return out, events
 
 
 def _fix_index(res: _SymmetricResidual, fix: str | None) -> int | None:
@@ -972,121 +936,135 @@ class FamilyEvent:
                 "detail": self.detail}
 
 
-def _palc_step(res: _SymmetricResidual, u_prev: Sequence[float],
-               tangent: Sequence[float], ds: float, tol: float):
+def _palc_step(res: _SymmetricResidual, u_prev, tangent, ds: float, tol: float):
     """One pseudo-arclength step: Newton on the augmented system
     ``[r(u); (u - u_prev).t - ds]`` (square: m residuals + 1 constraint on
-    n = m+1 unknowns, Jacobian rows ``[J_r; t]``). Returns ``(u, ok)``."""
+    n = m+1 unknowns, Jacobian rows ``[J_r; t]``), from the predictor
+    ``u_prev + ds * t``. Returns ``(u, converged, iterations)``."""
     np = _require_numpy()
-    t = np.array(tangent, dtype=float)
-    t = t / float(np.linalg.norm(t))
-    up = np.array(u_prev, dtype=float)
 
     def res_aug(u):
         r, j = res.residual(u)
-        ra = np.append(r, float(np.dot(u - up, t)) - ds)
-        ja = np.vstack([j, t])
-        return ra, ja
+        return np.append(r, float(np.dot(u - u_prev, tangent)) - ds), np.vstack([j, tangent])
 
-    u0 = np.array(u_prev, dtype=float) + ds * t
-    u, norm, _ = _newton(res_aug, u0, tol, max_iter=12)
-    return u, norm <= 100.0 * tol
+    u, norm, iters = _newton(res_aug, u_prev + ds * tangent, tol,
+                             max_iter=STEP_NEWTON_ITER)
+    return np.array(u, dtype=float), norm <= 100.0 * tol, iters
+
+
+def _accept_step(u_prev, u_new, tangent, ds: float):
+    """Branch-safety test of a converged step (see ``STEP_DEVIATION_MAX``):
+    returns the new unit secant tangent, or ``None`` when the step jumped
+    sideways or turned too sharply to be the same branch."""
+    np = _require_numpy()
+    du = u_new - u_prev
+    norm = float(np.linalg.norm(du))
+    if not (0.0 < norm <= STEP_DEVIATION_MAX * ds):
+        return None
+    t_new = du / norm
+    if float(np.dot(t_new, tangent)) < TANGENT_COS_MIN:
+        return None
+    return t_new
 
 
 def continue_symmetric(model: CR3BPModel, kind: str, start: PeriodicOrbit, *,
                        direction: Sequence[float] | None = None,
-                       ds: float = DEFAULT_ARC_STEP, n_steps: int = 40,
-                       family: str = "unassigned", planar: bool = False,
+                       ds: float = DEFAULT_ARC_STEP, ds_max: float = MAX_ARC_STEP,
+                       n_steps: int = 40, family: str = "unassigned",
+                       label_prefix: str | None = None, planar: bool = False,
                        wind_about: Sequence[float] | None = None,
                        stop=lambda orbit, index: False,
                        events: list | None = None,
                        time_budget: float | None = None,
-                       polish_above: float = POLISH_GATE) -> list:
+                       rtol: float = CORRECTOR_RTOL, atol: float = CORRECTOR_ATOL
+                       ) -> list:
     """Pseudo-arclength continuation of a symmetric family from a converged
-    member. The arclength parameter ``s`` lives in the corrector's unknown
-    space (free crossing components + half period). Each step: predict along
-    the running tangent, Newton the augmented system, on failure halve the
-    step (up to 4 times); a step that still fails below ``MIN_ARC_STEP`` ends
-    the family and is recorded as an event -- at a fold or bifurcation this
-    is exactly where a natural-parameter march would have diverged, and
-    pseudo-arclength walks through it instead. Returns the new members (each
-    fully characterized) in arclength order.
+    member, in the corrector's unknown space (free crossing components +
+    half period). Each step: predict along the running secant tangent,
+    Newton the augmented system, and accept only a step that stays on the
+    branch (:func:`_accept_step`); a rejected step is halved, and one that
+    still fails below ``MIN_ARC_STEP`` ends the family as a recorded
+    ``"non_convergent"`` event. Easy steps grow by ``ARC_GROWTH`` up to
+    ``ds_max``. Every member is solved and characterized at ``rtol`` /
+    ``atol``; members whose closure exceeds ``CLOSURE_CONTRACT`` are
+    excluded with a ``"noise-floor"`` event. Returns the members in
+    arclength order, labeled ``<label_prefix>:<step>`` (``label_prefix``
+    defaults to ``family``; give each continuation from one seed its own).
 
-    ``direction`` (in the same space) overrides the initial tangent;
-    ``stop(orbit, index)`` ends a family gracefully (recorded as a
-    ``"limit"`` event)."""
-    res = _SymmetricResidual(model, kind)
+    Events recorded along the way: ``"fold"`` (a ``C_J`` turning point whose
+    changes on both sides exceed ``FOLD_NOISE_FLOOR``), ``"bifurcation"``
+    (planar members only: :attr:`PeriodicOrbit.vertical_index` crossing
+    ``+2`` between two members, the halo/axial branch points),
+    ``"limit"`` (``stop(orbit, index)`` or the time budget)."""
     np = _require_numpy()
+    if direction is None:
+        raise PeriodicOrbitFamilyError("continue_symmetric needs an initial tangent")
+    res = _SymmetricResidual(model, kind, rtol=rtol, atol=atol)
     events = events if events is not None else []
-    u = res.pack(start.state, start.period_tu / 2.0)
-    tangent = np.array(direction, dtype=float) if direction is not None else None
+    prefix = label_prefix or family
+    u = np.array(res.pack(start.state, start.period_tu / 2.0), dtype=float)
+    tangent = np.array(direction, dtype=float)
+    tangent = tangent / float(np.linalg.norm(tangent))
     members, s_now, ds_now = [], float(start.arc_s), float(ds)
-    prev_c = float(start.jacobi_c)
-    sign_prev = 0.0
-    close_prev, in_dip = None, False
+    prev, c_sign = start, 0.0
     t_wall = time.monotonic()
     for step in range(1, n_steps + 1):
         if time_budget is not None and time.monotonic() - t_wall > time_budget:
-            events.append(FamilyEvent("limit", s_now, label=f"step {step}",
+            events.append(FamilyEvent("limit", s_now, label=f"{prefix}:{step:03d}",
                                       detail="time budget exhausted"))
             break
-        if tangent is None:
-            raise PeriodicOrbitFamilyError("continue_symmetric needs an initial tangent")
-        ok, tried = False, ds_now
-        for _ in range(5):
-            u_new, ok = _palc_step(res, u, tangent, tried, DEFAULT_NEWTON_TOL)
-            if ok:
+        t_new, tried = None, ds_now
+        while tried >= MIN_ARC_STEP:
+            u_new, ok, iters = _palc_step(res, u, tangent, tried, DEFAULT_NEWTON_TOL)
+            t_new = _accept_step(u, u_new, tangent, tried) if ok else None
+            if t_new is not None:
                 break
             tried *= 0.5
-            if tried < MIN_ARC_STEP:
-                break
-        if not ok:
-            events.append(FamilyEvent("non_convergent", s_now, label=f"step {step}",
-                                      detail="family ends (fold/collision/boundary); "
-                                             "step halved below the arclength floor"))
+        if t_new is None:
+            events.append(FamilyEvent("non_convergent", s_now, label=f"{prefix}:{step:03d}",
+                                      detail="no branch-safe step above the arclength "
+                                             "floor: the family ends here (fold, "
+                                             "collision or boundary)"))
             break
-        sgn = 1.0 if float(np.dot(np.array(u_new) - np.array(u), tangent)) >= 0.0 else -1.0
-        t_new = np.array(u_new) - np.array(u)
-        t_new = t_new / float(np.linalg.norm(t_new))
-        tangent = t_new
-        u = u_new
-        s_now += sgn * tried
+        s_now += float(np.linalg.norm(u_new - u))
+        u, tangent = u_new, t_new
         full, tau = res.unpack(u)
         orb = characterize(model, full, 2.0 * tau, family=family,
-                           label=f"{family}:{step:03d}", arc_s=abs(s_now),
+                           label=f"{prefix}:{step:03d}", arc_s=s_now,
                            planar=planar, wind_about=wind_about,
-                           corrector=f"{kind}-symmetric-PALC")
+                           corrector=f"{kind}-symmetric-PALC", iterations=iters,
+                           rtol=rtol, atol=atol)
         members.append(orb)
-        c = orb.jacobi_c
-        d_c = c - prev_c
-        sign = 1.0 if d_c > 0 else (-1.0 if d_c < 0 else 0.0)
-        if sign_prev != 0.0 and sign != 0.0 and sign != sign_prev:
-            events.append(FamilyEvent("fold", orb.arc_s, label=orb.label,
-                                      detail=f"C_J turning point at {c:.9f}"))
-        if sign != 0.0:
-            sign_prev = sign
-        prev_c = c
-        if orb.planar:
-            close = orb.bifurcation_closeness
-            if close < BIFURCATION_EIG_TOL or (close < BIFURCATION_DIP and close_prev is not None
-                                               and close < close_prev and not in_dip):
-                events.append(FamilyEvent("bifurcation", orb.arc_s, label=orb.label,
-                                          detail=f"|lambda-1| = {close:.3g} out of plane: "
-                                                 "vertical/halo branch point"))
-                in_dip = True
-            elif close_prev is not None and close > close_prev + 0.02:
-                in_dip = False
-            close_prev = close
+        d_c = orb.jacobi_c - prev.jacobi_c
+        if abs(d_c) > FOLD_NOISE_FLOOR:
+            sign = math.copysign(1.0, d_c)
+            if c_sign != 0.0 and sign != c_sign:
+                events.append(FamilyEvent("fold", prev.arc_s, label=prev.label,
+                                          detail=f"C_J turning point near {prev.jacobi_c:.9f}"))
+            c_sign = sign
+        if planar and (prev.vertical_index - 2.0) * (orb.vertical_index - 2.0) < 0.0:
+            events.append(FamilyEvent("bifurcation", orb.arc_s, label=orb.label,
+                                      detail=f"vertical index crosses +2 between "
+                                             f"{prev.label or 'start'} "
+                                             f"({prev.vertical_index:.6f}) and "
+                                             f"{orb.label} ({orb.vertical_index:.6f}): "
+                                             "halo/axial branch point"))
+        prev = orb
         if stop(orb, step):
             events.append(FamilyEvent("limit", orb.arc_s, label=orb.label,
                                       detail="stop predicate"))
             break
-        ds_now = min(ds_now * ARC_GROWTH, ds * 4.0)
-    polished, floor_events = _polish(model, kind, members, polish_above,
-                                     planar=planar, wind_about=wind_about,
-                                     family=family)
-    events.extend(floor_events)
-    return polished
+        ds_now = min(tried * ARC_GROWTH, ds_max) if iters <= EASY_STEP_ITER else tried
+    kept = []
+    for orb in members:
+        if orb.closure_inf > CLOSURE_CONTRACT:
+            events.append(FamilyEvent("noise-floor", orb.arc_s, label=orb.label,
+                                      detail=f"closure {orb.closure_inf:.2e} above the "
+                                             f"{CLOSURE_CONTRACT:g} contract: float64 "
+                                             "variational measurement floor"))
+        else:
+            kept.append(orb)
+    return kept
 
 
 def correct_with_natural_parameter(model: CR3BPModel, kind: str, start: PeriodicOrbit,
@@ -1252,12 +1230,303 @@ def _family_schema() -> dict:
 # ---------------------------------------------------------------------------
 
 
-_METHOD = {"correctors": ("planar-symmetric", "xz-symmetric"),
-           "continuation": ("natural-parameter", "pseudo-arclength"),
-           "integrator": {"method": "DOP853", "tolerance_rel": CORRECTOR_RTOL,
-                          "tolerance_abs": CORRECTOR_ATOL},
-           "newton_tol": DEFAULT_NEWTON_TOL,
-           "arc_step": DEFAULT_ARC_STEP, "arc_step_min": MIN_ARC_STEP}
+def _method(**extra) -> dict:
+    """The method block of a family catalog: every parameter that decides
+    which members exist and what their numbers are -- correctors,
+    integrator (tolerances and step cap), Newton tolerance, arclength step
+    schedule and branch-safety thresholds, fold noise floor, closure
+    contract -- plus the builder's own seed and stop parameters in
+    ``extra``. No polish or best-of-N selection runs: each member is one
+    corrector solve and one characterization at the recorded tolerances."""
+    return {"correctors": ("planar-symmetric", "xz-symmetric"),
+            "continuation": ("pseudo-arclength",),
+            "integrator": {"method": "DOP853", "tolerance_rel": CATALOG_RTOL,
+                           "tolerance_abs": CATALOG_ATOL, "max_step_tu": 0.0},
+            "newton_tol": DEFAULT_NEWTON_TOL,
+            "arc_step": {"max": MAX_ARC_STEP, "min": MIN_ARC_STEP,
+                         "growth": ARC_GROWTH},
+            "step_control": {"deviation_max_over_ds": STEP_DEVIATION_MAX,
+                             "tangent_cos_min": TANGENT_COS_MIN,
+                             "newton_iterations": STEP_NEWTON_ITER,
+                             "easy_step_iterations": EASY_STEP_ITER},
+            "fold_noise_floor": FOLD_NOISE_FLOOR,
+            "closure_contract": CLOSURE_CONTRACT,
+            "selection": "none: every converged branch-safe step is a member "
+                         "unless its closure exceeds the contract",
+            **extra}
+
+
+#: Kept for callers that build a family document by hand (tests).
+_METHOD = _method()
+
+
+def _amplitude(orbit: PeriodicOrbit, x_ref: float) -> float:
+    """x-axis excursion of a planar orbit past its libration point -- the
+    classical family parameter, computed from the crossing state."""
+    return abs(orbit.state[0] - x_ref)
+
+
+def _crossing_side(point: str) -> int:
+    """Which x-axis crossing of a collinear-point orbit the catalogs track:
+    the one away from the Moon (L1: Earth side, ``-1``; L2: far side,
+    ``+1``). Every orbit crosses twice, so tracking both crossings would
+    list every orbit twice; the far-from-Moon crossing is the halo apolune
+    and stays well conditioned as the families approach the Moon."""
+    if point == "L1":
+        return -1
+    if point == "L2":
+        return 1
+    raise PeriodicOrbitFamilyError(f"point {point!r}: family builders cover L1/L2")
+
+
+def _min_distance(model: CR3BPModel, orbit: PeriodicOrbit, center: Sequence[float],
+                  nodes: int = 401) -> float:
+    """Smallest distance (DU) from ``center`` over one period sampled on
+    ``nodes`` points: the perilune radius when ``center`` is the Moon."""
+    traj = CR3BPIntegrator(rtol=CORRECTOR_RTOL, atol=CORRECTOR_ATOL,
+                           nodes=nodes).propagate(model, orbit.state, 0.0,
+                                                  orbit.period_tu)
+    return min(math.dist(s[:3], center) for s in traj.states)
+
+
+def build_planar_lyapunov(model: CR3BPModel, point: str, *, amplitude_max: float = 0.15,
+                          n_steps: int = 80, ds: float = 1.0e-2,
+                          seed_amplitude: float = 1.0e-4,
+                          time_budget: float | None = None,
+                          period_max: float = 5.6) -> PeriodicOrbitFamily:
+    """Planar Lyapunov family about collinear ``point``, tracked on its
+    x-axis crossing away from the Moon (:func:`_crossing_side`), so each
+    orbit appears once: a linear seed at ``seed_amplitude`` DU converged by
+    the planar corrector, then pseudo-arclength (analytic initial tangent)
+    out to ``amplitude_max`` DU or ``period_max`` TU. The ledger records
+    where the vertical index crosses ``+2`` -- the halo and axial branch
+    points, located exactly by :func:`locate_vertical_critical`."""
+    lm = linear_modes(model.mu, point)
+    family = f"{point}-planar-Lyapunov"
+    side = _crossing_side(point)
+    events: list = []
+    seed_state, seed_t = planar_lyapunov_seed(model, point, seed_amplitude, side)
+    start = correct_planar(model, seed_state, seed_t, family=family,
+                           label=f"{family}:000", planar=True,
+                           wind_about=(lm["x"], 0.0), rtol=CATALOG_RTOL,
+                           atol=CATALOG_ATOL)
+    # at the seed the linear family is exact to O(A^2), so d/dA (x0, vy0,
+    # tau) = (side, vy0/A, 0) is a predictor good to 1e-8
+    tangent = (float(side), float(start.state[4]) / seed_amplitude, 0.0)
+    got = continue_symmetric(model, "planar", start, direction=tangent, ds=ds,
+                             n_steps=n_steps, family=family, planar=True,
+                             wind_about=(lm["x"], 0.0), events=events,
+                             time_budget=time_budget, rtol=CATALOG_RTOL,
+                             atol=CATALOG_ATOL,
+                             stop=lambda o, i: (_amplitude(o, lm["x"]) > amplitude_max
+                                                or o.period_tu > period_max))
+    if len(got) < 2:
+        raise PeriodicOrbitFamilyError(f"{family}: continuation died immediately")
+    return PeriodicOrbitFamily(
+        family=family, family_kind="planar_lyapunov", point=point,
+        members=tuple([start] + got), events=tuple(events),
+        method=_method(seed={"amplitude_du": seed_amplitude, "crossing_side": side},
+                       arc_step_initial=ds, n_steps=n_steps,
+                       stop={"amplitude_max_du": amplitude_max,
+                             "period_max_tu": period_max}),
+        notes=f"one crossing per orbit (side {side:+d} of {point}); linear seed at "
+              f"{seed_amplitude:g} DU, PALC to {amplitude_max} DU or {period_max} TU")
+
+
+def locate_vertical_critical(model: CR3BPModel, planar: PeriodicOrbitFamily, *,
+                             which: int = 0, tol: float = 1.0e-10) -> PeriodicOrbit:
+    """The planar orbit where the vertical index crosses ``+2`` for the
+    ``which``-th time along ``planar`` (0: the halo branch point, 1: the
+    axial one): the bracketing members are found in the family, then the
+    crossing is refined by Illinois false position on ``x0`` with the
+    planar corrector, seeds interpolated between the bracket, to
+    ``|vertical_index - 2| <= tol``."""
+    ms = planar.members
+    brackets = [k for k in range(len(ms) - 1)
+                if (ms[k].vertical_index - 2.0) * (ms[k + 1].vertical_index - 2.0) < 0.0]
+    if len(brackets) <= which:
+        raise PeriodicOrbitFamilyError(
+            f"{planar.family}: vertical index crosses +2 only {len(brackets)} times")
+    a, b = ms[brackets[which]], ms[brackets[which] + 1]
+    fa, fb = a.vertical_index - 2.0, b.vertical_index - 2.0
+    for _ in range(60):
+        w = fb / (fb - fa)
+        x0 = b.state[0] - w * (b.state[0] - a.state[0])
+        guess = (x0, 0.0, 0.0, 0.0, w * a.state[4] + (1.0 - w) * b.state[4], 0.0)
+        c = correct_planar(model, guess, w * a.period_tu + (1.0 - w) * b.period_tu,
+                           fix="x0", family=planar.family, planar=True,
+                           label=f"{planar.family}:vertical-critical-{which}",
+                           rtol=CATALOG_RTOL, atol=CATALOG_ATOL)
+        fc = c.vertical_index - 2.0
+        if abs(fc) <= tol:
+            return c
+        if fc * fb < 0.0:
+            a, fa = b, fb
+        else:
+            fa *= 0.5
+        b, fb = c, fc
+    raise PeriodicOrbitFamilyError(
+        f"{planar.family}: vertical-critical orbit not refined below {tol:g} "
+        f"(last |k - 1| = {abs(fb):.3g})")
+
+
+def _xz_seed_pair(model: CR3BPModel, base: Sequence[float], tau: float,
+                  z0: float, family: str):
+    """Two xz-corrector solutions with ``z0`` held at ``z0`` and ``2 z0``
+    from the crossing ``base`` (half period ``tau``): with ``z0`` held away
+    from zero the planar branch is not a solution, so Newton can only land
+    on a spatial orbit. Returns ``(u_first, unit_tangent)``."""
+    np = _require_numpy()
+    res = _SymmetricResidual(model, "xz", rtol=CATALOG_RTOL, atol=CATALOG_ATOL)
+    out = []
+    u = np.array([base[0], z0, base[4], tau], dtype=float)
+    for z in (z0, 2.0 * z0):
+        u, norm, _ = _newton(res.residual, u, DEFAULT_NEWTON_TOL, fix=(1, z))
+        if norm > 100.0 * DEFAULT_NEWTON_TOL:
+            raise PeriodicOrbitFamilyError(
+                f"{family}: no spatial orbit with z0 = {z:g} near the seed "
+                f"(residual {norm:.3g})")
+        u = np.array(u, dtype=float)
+        out.append(u)
+    t = out[1] - out[0]
+    return out[0], t / float(np.linalg.norm(t))
+
+
+def _spatial_family(model: CR3BPModel, point: str, family: str,
+                    u_first, tangent, *, ds: float, n_steps: int, stop,
+                    z_min: float, time_budget: float | None, events: list) -> list:
+    """Characterize the first spatial member and continue away from it;
+    every member must keep ``|z0| >= z_min`` (a member below it would be
+    the planar branch the xz residual also admits, i.e. the continuation
+    slid back through the branch point -- an error, not a member)."""
+    lm = linear_modes(model.mu, point)
+    res = _SymmetricResidual(model, "xz")
+    full, tau = res.unpack(u_first)
+    first = characterize(model, full, 2.0 * tau, family=family, label=f"{family}:000",
+                         wind_about=(lm["x"], 0.0), corrector="xz-symmetric-single-shooting",
+                         rtol=CATALOG_RTOL, atol=CATALOG_ATOL)
+    got = continue_symmetric(model, "xz", first, direction=tangent, ds=ds,
+                             n_steps=n_steps, family=family,
+                             wind_about=(lm["x"], 0.0), events=events, stop=stop,
+                             time_budget=time_budget, rtol=CATALOG_RTOL,
+                             atol=CATALOG_ATOL)
+    members = [first] + got
+    flat = [m.label for m in members if abs(m.state[2]) < z_min]
+    if flat:
+        raise PeriodicOrbitFamilyError(
+            f"{family}: members {flat[:3]} have |z0| < {z_min:g}: the continuation "
+            "slid onto the planar branch")
+    if len(members) < 2:
+        raise PeriodicOrbitFamilyError(f"{family}: fewer than 2 members")
+    return members
+
+
+def _mirror_family(model: CR3BPModel, point: str, members: list, family: str) -> list:
+    """The z -> -z image of a spatial family (an exact symmetry of the
+    CR3BP), every member re-characterized from its mirrored state."""
+    lm = linear_modes(model.mu, point)
+    return [characterize(model, (o.state[0], 0.0, -o.state[2], 0.0, o.state[4], 0.0),
+                         o.period_tu, family=family,
+                         label=family + o.label[o.label.rindex(":"):],
+                         arc_s=o.arc_s, wind_about=(lm["x"], 0.0),
+                         corrector=o.corrector + "+z-mirror", iterations=o.iterations,
+                         rtol=o.rtol, atol=o.atol)
+            for o in members]
+
+
+def build_halo(model: CR3BPModel, point: str, planar: PeriodicOrbitFamily, *,
+               north: bool = True, seed_z0: float = 2.0e-3, z_min: float = 1.0e-3,
+               perilune_min_km: float = 2000.0, n_steps: int = 200,
+               ds: float = 5.0e-3, time_budget: float | None = None
+               ) -> PeriodicOrbitFamily:
+    """Northern (z0 > 0 at the tracked crossing) or Southern (its exact
+    z -> -z mirror) halo family about ``point``. The planar family's first
+    vertical-critical orbit (:func:`locate_vertical_critical`) is where the
+    halo branch leaves it; the xz corrector is solved there with ``z0``
+    held at ``seed_z0`` and ``2 seed_z0`` (so the planar branch, which the
+    xz residual also admits, is excluded), and pseudo-arclength continues
+    away from the branch point -- through the ``C_J`` fold and into the
+    near-rectilinear regime -- until the perilune radius drops below
+    ``perilune_min_km``. Every member has ``|z0| >= z_min``."""
+    lm = linear_modes(model.mu, point)
+    family = f"{point}-halo-{'N' if north else 'S'}"
+    north_family = f"{point}-halo-N"
+    crit = locate_vertical_critical(model, planar, which=0)
+    u_first, tangent = _xz_seed_pair(model, crit.state, crit.period_tu / 2.0,
+                                     seed_z0, north_family)
+    moon = (1.0 - model.mu, 0.0, 0.0)
+    r_stop = perilune_min_km / model.system.du_km
+    events = [FamilyEvent("bifurcation", 0.0, label=crit.label,
+                          detail=f"branches from {planar.family} at the vertical-critical "
+                                 f"orbit x0 = {crit.state[0]:.12f}, C_J = "
+                                 f"{crit.jacobi_c:.12f}, T = {crit.period_tu:.12f}")]
+    members = _spatial_family(model, point, north_family, u_first, tangent,
+                              ds=ds, n_steps=n_steps, z_min=z_min,
+                              time_budget=time_budget, events=events,
+                              stop=lambda o, i: _min_distance(model, o, moon) < r_stop)
+    if len(members) > 2 and _min_distance(model, members[-1], moon) < r_stop:
+        # the member that tripped the stop is inside it: excluded, and its
+        # limit event says so
+        events = [FamilyEvent(e.kind, e.at_arc_s, e.label,
+                              f"perilune below {perilune_min_km:g} km; this orbit "
+                              "is excluded") if e.label == members[-1].label
+                  and e.kind == "limit" else e for e in events]
+        members = members[:-1]
+    perilune_km = _min_distance(model, members[-1], moon) * model.system.du_km
+    if not north:
+        members = _mirror_family(model, point, members, family)
+        events = [FamilyEvent(e.kind, e.at_arc_s, e.label.replace(north_family, family),
+                              e.detail) for e in events]
+    zs = [abs(m.state[2]) for m in members]
+    ts = [m.period_tu for m in members]
+    return PeriodicOrbitFamily(
+        family=family, family_kind="halo", point=point, members=tuple(members),
+        events=tuple(events),
+        method=_method(seed={"from": planar.family, "vertical_critical_x0": crit.state[0],
+                             "vertical_critical_vy0": crit.state[4],
+                             "vertical_critical_period_tu": crit.period_tu,
+                             "z0_held": [seed_z0, 2.0 * seed_z0], "mirror": not north},
+                       arc_step_initial=ds, n_steps=n_steps, z0_min=z_min,
+                       stop={"perilune_min_km": perilune_min_km}),
+        notes=f"branches from the vertical-critical {planar.family} orbit "
+              f"(C_J = {crit.jacobi_c:.6f}, T = {crit.period_tu:.6f}); |z0| from "
+              f"{min(zs):.4f} to {max(zs):.4f} DU, T from {min(ts):.4f} to "
+              f"{max(ts):.4f} TU, last perilune {perilune_km:.0f} km")
+
+
+def build_vertical(model: CR3BPModel, point: str,
+                   planar: PeriodicOrbitFamily | None = None, *,
+                   seed_z0: float = 1.0e-2, z_max: float = 0.5, n_steps: int = 200,
+                   ds: float = 5.0e-3, time_budget: float | None = None
+                   ) -> PeriodicOrbitFamily:
+    """Vertical family about collinear ``point``: the xz corrector at the
+    equilibrium with ``z0`` held at ``seed_z0`` and ``2 seed_z0`` (period
+    guess ``2*pi/nu``), then pseudo-arclength in the growing-amplitude
+    direction until ``|z0| > z_max``. A vertical orbit's two xz crossings
+    are z-mirrors of each other (``(x0, -z0, vy0)``), so tracking the
+    ``z0 > 0`` crossing in one direction lists each orbit once; continuing
+    toward ``z0 -> 0`` would only reach the equilibrium, where every
+    period solves the residual. ``planar`` is accepted for signature
+    compatibility and unused."""
+    lm = linear_modes(model.mu, point)
+    family = f"{point}-vertical"
+    u_first, tangent = _xz_seed_pair(model, (lm["x"], 0.0, 0.0, 0.0, 0.0, 0.0),
+                                     math.pi / lm["nu"], seed_z0, family)
+    events: list = []
+    members = _spatial_family(model, point, family, u_first, tangent,
+                              ds=ds, n_steps=n_steps, z_min=0.5 * seed_z0,
+                              time_budget=time_budget, events=events,
+                              stop=lambda o, i: abs(o.state[2]) > z_max)
+    zs = [abs(m.state[2]) for m in members]
+    return PeriodicOrbitFamily(
+        family=family, family_kind="vertical", point=point, members=tuple(members),
+        events=tuple(events),
+        method=_method(seed={"from": f"{point} equilibrium", "period_guess_tu":
+                             2.0 * math.pi / lm["nu"], "z0_held": [seed_z0, 2.0 * seed_z0]},
+                       arc_step_initial=ds, n_steps=n_steps, z0_min=0.5 * seed_z0,
+                       stop={"z0_max_du": z_max}),
+        notes=f"seeded at the {point} equilibrium (z0 = {seed_z0:g} DU), PALC with "
+              f"growing amplitude; |z0| from {min(zs):.4f} to {max(zs):.4f} DU")
 
 
 def _tangent_natural(res: _SymmetricResidual, u0: Sequence[float], fix_pos: int,
@@ -1272,178 +1541,6 @@ def _tangent_natural(res: _SymmetricResidual, u0: Sequence[float], fix_pos: int,
     np = _require_numpy()
     t = np.array(u1, dtype=float) - np.array(u0, dtype=float)
     return tuple(float(v) for v in (t / float(np.linalg.norm(t)))), tuple(u1)
-
-
-def _amplitude(orbit: PeriodicOrbit, x_ref: float) -> float:
-    """x-axis excursion of a planar orbit past its libration point -- the
-    classical family parameter, computed from the crossing state."""
-    return abs(orbit.state[0] - x_ref)
-
-
-def build_planar_lyapunov(model: CR3BPModel, point: str, *, amplitude_max: float = 0.15,
-                          n_steps: int = 40, ds: float = 3.0e-2,
-                          time_budget: float = 70.0,
-                          period_max: float = 5.6) -> PeriodicOrbitFamily:
-    """Planar Lyapunov family about collinear ``point``: BOTH branches (Earth
-    side and anti-Earth side, which meet at the equilibrium itself and so are
-    continued separately -- the honest topology of a family through its
-    organizing center). Per branch: a linear seed at 1e-4 DU converged with
-    the fixed-amplitude corrector (reproducing the E17-02 reference orbit at
-    L2 to 1e-12), a natural-parameter WARM-UP ladder in ``x0`` to 3e-3 DU
-    (the strong-nonlinear first Newton steps from a bare linear seed are not
-    reliable, warm starts are), then pseudo-arclength out to
-    ``amplitude_max``. Events recorded per branch: the vertical/halo
-    bifurcation (out-of-plane monodromy pair at ``+1`` -- the branch point
-    the halo and vertical builders seed from) and the amplitude limit.
-    Every member re-closes with ``|z| = 0`` to integration accuracy and is
-    labeled planar."""
-    lm = linear_modes(model.mu, point)
-    family = f"{point}-planar-Lyapunov"
-    events: list = []
-    members: list = []
-    for branch in (1, -1):
-        seed_state, seed_T = planar_lyapunov_seed(model, point, 1.0e-4, branch)
-        start = correct_planar(model, seed_state, seed_T, family=family,
-                               label=f"{family}:b{branch:+d}:000", planar=True,
-                               wind_about=(lm["x"], 0.0))
-        # tangent from linear theory, not a probe Newton: at the seed the
-        # linear family is exact to O(A^2) and d/dA (x0, vy0, tau) =
-        # (branch, vy0/1e-4, 0) -- a predictor good to 1e-8, where a probe
-        # step large enough to measure anything leaves the corrector's
-        # convergence basin.
-        tangent = (float(branch), float(start.state[4]) / 1.0e-4, 0.0)
-        got = continue_symmetric(model, "planar", start, direction=tangent, ds=ds,
-                                 n_steps=n_steps, family=family, planar=True,
-                                 wind_about=(lm["x"], 0.0), events=events,
-                                 time_budget=time_budget,
-                                 stop=lambda o, i: (_amplitude(o, lm["x"]) > amplitude_max
-                                                    or o.period_tu > period_max))
-        if len(got) < 2:
-            raise PeriodicOrbitFamilyError(
-                f"{family}: branch {branch:+d} continuation died immediately")
-        members += [start] + got
-    return PeriodicOrbitFamily(family=family, family_kind="planar_lyapunov", point=point,
-                               members=tuple(sorted(members, key=lambda o: math.copysign(
-                                   _amplitude(o, lm["x"]), o.state[0] - lm["x"]))),
-                               events=tuple(events),
-                               method=_METHOD,
-                               notes="two branches from linear seeds at 1e-4 DU, PALC "
-                                     f"to {amplitude_max} DU (analytic initial tangent)")
-
-
-def _scan_xz_seed(model: CR3BPModel, point: str, planar: PeriodicOrbitFamily,
-                  period_guess: float, z0_grid: Sequence[float]) -> PeriodicOrbit:
-    """Find a converged 3-D (halo/vertical) member near the planar family's
-    bifurcation: walk the planar members around the point of minimum
-    bifurcation closeness and try the xz corrector at a grid of z0 offsets.
-    Returns the first converged orbit."""
-    ks = [m.bifurcation_closeness for m in planar.members]
-    k0 = int(min(range(len(ks)), key=lambda k: ks[k]))
-    errs = []
-    for k in list(range(k0, min(k0 + 8, len(ks)))) + list(range(max(k0 - 2, 0), k0)):
-        base = planar.members[k]
-        for z0 in z0_grid:
-            for sgn in (1.0,):
-                seed = (base.state[0], 0.0, sgn * z0, 0.0, base.state[4], 0.0)
-                try:
-                    return correct_xz(model, seed, period_guess, fix="x0",
-                                      family=f"scan-{point}", planar=False)
-                except PeriodicOrbitFamilyError as exc:
-                    errs.append(f"x0={base.state[0]:.5f} z0={z0}: {exc}")
-    raise PeriodicOrbitFamilyError(
-        f"{point}: no 3-D member found near bifurcation member {k0}; "
-        + " || ".join(errs[-3:]))
-
-
-def build_halo(model: CR3BPModel, point: str, planar: PeriodicOrbitFamily, *,
-               zmax: float = 0.50, n_steps: int = 60, ds: float = 2.0e-3,
-               north: bool = True) -> PeriodicOrbitFamily:
-    """Northern (or mirrored Southern) halo family about ``point``: seeded by
-    the xz corrector just past the planar family's bifurcation, extended by
-    pseudo-arclength through the ``C_J`` fold toward the near-rectilinear
-    regime (``|z|`` up to ``zmax``) and back toward the branch point in the
-    opposite direction (where termination at the planar orbit is the honest
-    terminus, recorded as an event). Northern = z > 0 crossings; the southern
-    family is built by the exact z -> -z mirror of the equations (states
-    re-characterized, nothing copied blindly)."""
-    lm = linear_modes(model.mu, point)
-    branch = "N" if north else "S"
-    family = f"{point}-halo-{branch}"
-    seed = _scan_xz_seed(model, point, planar, 2.0 * math.pi / lm["nu"] * 0.9,
-                         (0.01, 0.02, 0.05, 0.10, 0.20))
-    res = _SymmetricResidual(model, "xz")
-    u0 = res.pack(seed.state, seed.period_tu / 2.0)
-    tangent, u1 = _tangent_natural(res, u0, 1, float(seed.state[2]) + 0.002)
-    seed2 = correct_xz(model, res.unpack(u1)[0], 2.0 * u1[-1], family=family)
-    events: list = []
-    fwd = continue_symmetric(model, "xz", seed2, direction=tangent, ds=ds,
-                             n_steps=n_steps, family=family, wind_about=(lm["x"], 0.0),
-                             events=events,
-                             stop=lambda o, i: abs(o.state[2]) > zmax)
-    back = continue_symmetric(model, "xz", seed2,
-                              direction=tuple(-v for v in tangent), ds=ds,
-                              n_steps=n_steps, family=family,
-                              wind_about=(lm["x"], 0.0), events=events)
-    north_members = [o for o in (back + [seed2] + fwd) if o.state[2] > 0.0]
-    if len(north_members) < 2:
-        raise PeriodicOrbitFamilyError(f"{family}: fewer than 2 members")
-    if not north:
-        mirrored = [characterize(model, (o.state[0], 0.0, -o.state[2], 0.0,
-                                         o.state[4], 0.0), o.period_tu,
-                                 family=family, label=o.label.replace("-N", "-S"),
-                                 arc_s=o.arc_s, wind_about=(lm["x"], 0.0),
-                                 corrector=o.corrector + "+z-mirror")
-                    for o in north_members]
-        members = mirrored
-    else:
-        members = north_members
-    members = sorted(members, key=lambda o: abs(o.state[2]))
-    return PeriodicOrbitFamily(family=family, family_kind="halo", point=point,
-                               members=tuple(members), events=tuple(events),
-                               method=_METHOD,
-                               notes="xz-corrector seed past planar bifurcation; PALC "
-                                     "through C_J fold to near-rectilinear regime")
-
-
-def build_vertical(model: CR3BPModel, point: str, planar: PeriodicOrbitFamily, *,
-                   n_steps: int = 28, ds: float = 2.0e-3) -> PeriodicOrbitFamily:
-    """Vertical (Lissajous-type, z-dominant) family about ``point``: seeded
-    at the linear vertical period ``2*pi/nu`` with an xz-corrector probe
-    (falling back to the bifurcation scan if the linear seed is too crude),
-    grown by pseudo-arclength in ``|z|`` until the orbit clips a primary or
-    the family folds, and shrunk back toward the planar branch point."""
-    lm = linear_modes(model.mu, point)
-    family = f"{point}-vertical"
-    period = 2.0 * math.pi / lm["nu"]
-    seed = None
-    for z0 in (0.05, 0.02, 0.10, 0.20):
-        try:
-            seed = correct_xz(model, (lm["x"], 0.0, z0, 0.0, 0.0, 0.0), period,
-                              fix="z0", family=family)
-            break
-        except PeriodicOrbitFamilyError:
-            continue
-    if seed is None:
-        seed = _scan_xz_seed(model, point, planar, period, (0.02, 0.05, 0.10))
-    res = _SymmetricResidual(model, "xz")
-    u0 = res.pack(seed.state, seed.period_tu / 2.0)
-    tangent, u1 = _tangent_natural(res, u0, 1, float(seed.state[2]) + 0.002)
-    seed2 = correct_xz(model, res.unpack(u1)[0], 2.0 * u1[-1], family=family)
-    events: list = []
-    fwd = continue_symmetric(model, "xz", seed2, direction=tangent, ds=ds,
-                             n_steps=n_steps, family=family,
-                             wind_about=(lm["x"], 0.0), events=events,
-                             stop=lambda o, i: abs(o.state[2]) > 0.6)
-    back = continue_symmetric(model, "xz", seed2,
-                              direction=tuple(-v for v in tangent), ds=ds,
-                              n_steps=n_steps, family=family,
-                              wind_about=(lm["x"], 0.0), events=events)
-    members = sorted({o.state[2]: o for o in back + [seed2] + fwd}.values(),
-                     key=lambda o: abs(o.state[2]))
-    return PeriodicOrbitFamily(family=family, family_kind="vertical", point=point,
-                               members=tuple(members), events=tuple(events),
-                               method=_METHOD,
-                               notes="linear 2*pi/nu seed; PALC to collision/fold")
 
 
 def _scan_planar_seed(model: CR3BPModel, x0_grid: Sequence[float],
@@ -1523,11 +1620,13 @@ def build_dro(model: CR3BPModel, *, n_steps: int = 36, ds: float = 4.0e-3,
                          or o.state[0] < moon - 0.2)
     fwd = continue_symmetric(model, "planar", seed2, direction=tangent, ds=ds,
                              n_steps=n_steps, family=family, planar=True,
+                             label_prefix=f"{family}:fwd",
                              wind_about=(moon, 0.0), events=events, stop=stop,
                              time_budget=budget / 2)
     back = continue_symmetric(model, "planar", seed2,
                               direction=tuple(-v for v in tangent), ds=ds,
                               n_steps=n_steps, family=family, planar=True,
+                              label_prefix=f"{family}:bwd",
                               wind_about=(moon, 0.0), events=events, stop=stop,
                              time_budget=budget / 2)
     members = sorted({m.state[0]: m for m in back + [seed2] + fwd}.values(),
@@ -1535,7 +1634,7 @@ def build_dro(model: CR3BPModel, *, n_steps: int = 36, ds: float = 4.0e-3,
     return PeriodicOrbitFamily(family=family, family_kind="distant_retrograde",
                                point="Earth-Moon L2 vicinity",
                                members=tuple(members), events=tuple(events),
-                               method=_METHOD,
+                               method=_method(),
                                notes="grid-seeded apolune crossing, PALC both ways; "
                                      "|winding| = 1 about the Moon")
 
@@ -1578,17 +1677,17 @@ def build_axial(model: CR3BPModel, point: str, *, n_steps: int = 24,
     seed2 = correct_xz(model, res.unpack(u1)[0], 2.0 * u1[-1], family=family)
     events: list = []
     fwd = continue_symmetric(model, "xz", seed2, direction=tangent, ds=ds,
-                             n_steps=n_steps, family=family,
+                             n_steps=n_steps, family=family, label_prefix=f"{family}:fwd",
                              wind_about=(lm["x"], 0.0), events=events)
     back = continue_symmetric(model, "xz", seed2,
                               direction=tuple(-v for v in tangent), ds=ds,
-                              n_steps=n_steps, family=family,
+                              n_steps=n_steps, family=family, label_prefix=f"{family}:bwd",
                               wind_about=(lm["x"], 0.0), events=events)
     members = sorted({m.state[2]: m for m in back + [seed2] + fwd}.values(),
                      key=lambda m: abs(m.state[2]))
     return PeriodicOrbitFamily(family=family, family_kind="axial", point=point,
                                members=tuple(members), events=tuple(events),
-                               method=_METHOD,
+                               method=_method(),
                                notes="xz-symmetric short-period/axial branch: grid seed at T ~ 2*pi with "
                                      "free period, z0 or x0 held; PALC both ways")
 
@@ -1625,7 +1724,7 @@ def generate_family_catalog(model: CR3BPModel, *,
                 fam = build_halo(model, point, planar[point], north=north)
                 out[fam.family] = fam
         if "vertical" in want:
-            fam = build_vertical(model, point, planar[point])
+            fam = build_vertical(model, point)
             out[fam.family] = fam
         if "axial" in want:
             fam = build_axial(model, point)
@@ -1642,8 +1741,8 @@ def generate_family_catalog(model: CR3BPModel, *,
 
 
 __all__ = [
-    "BIFURCATION_DIP",
-    "BIFURCATION_EIG_TOL",
+    "CATALOG_ATOL",
+    "CATALOG_RTOL",
     "CLOSURE_CONTRACT",
     "CORRECTOR_ATOL",
     "CORRECTOR_RTOL",
@@ -1651,10 +1750,7 @@ __all__ = [
     "DEFAULT_ARC_STEP",
     "DEFAULT_NEWTON_TOL",
     "MIN_ARC_STEP",
-    "POLISH_ATOL",
-    "POLISH_GATE",
-    "POLISH_MAX_STEP_TU",
-    "POLISH_RTOL",
+    "MAX_ARC_STEP",
     "FamilyEvent",
     "PeriodicOrbit",
     "PeriodicOrbitFamily",
@@ -1674,6 +1770,7 @@ __all__ = [
     "correct_xz",
     "generate_family_catalog",
     "linear_modes",
+    "locate_vertical_critical",
     "planar_lyapunov_seed",
     "validate_family_document",
 ]
