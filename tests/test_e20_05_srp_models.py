@@ -428,12 +428,19 @@ def test_provider_mode_partials_match_central_differences():
     j_r, j_v = m.partials(s)
     assert all(x == 0.0 for row in j_v for x in row)
     h = 2.0e8
-    for i in range(3):
-        for j in range(3):
-            def a_at(shift):
-                r = list(s.r_m)
-                r[i] += shift
-                return m.acceleration(EnvironmentSample("GCRS", tuple(r), s.v_m_s, s.t_mjd2000,
-                                                        s.spacecraft))[j]
-            fd = (a_at(h) - a_at(-h)) / (2.0 * h)
-            assert fd == pytest.approx(j_r[i][j], rel=5e-3)
+    fd = [[0.0] * 3 for _ in range(3)]  # fd[i][j] = d a_i / d r_j, the j_r layout
+    for j in range(3):
+        def a_at(shift):
+            r = list(s.r_m)
+            r[j] += shift
+            return m.acceleration(EnvironmentSample("GCRS", tuple(r), s.v_m_s, s.t_mjd2000,
+                                                    s.spacecraft))
+        ap, am = a_at(h), a_at(-h)
+        for i in range(3):
+            fd[i][j] = (ap[i] - am[i]) / (2.0 * h)
+    # every entry is ~1e-19 s^-2: an absolute tolerance (pytest.approx's 1e-12
+    # default) passes any matrix that small, so compare against the matrix scale
+    scale = max(abs(x) for row in fd for x in row)
+    assert scale > 0.0
+    worst = max(abs(fd[i][j] - j_r[i][j]) for i in range(3) for j in range(3))
+    assert worst <= 5e-3 * scale, f"Jacobian off by {worst:.3g} against FD scale {scale:.3g}"
