@@ -435,7 +435,10 @@ GUIDANCE_RULE = ("a model is required at tolerance T when a variant that drops o
                  "before the horizon (model rejected the state or the state stopped being "
                  "physical) counts as failing every tolerance; gravity_min_degree is the lowest "
                  "tested truncation whose final error stays within T (0 = two-body suffices, "
-                 "capped at the reference degree)")
+                 "capped at the reference degree); a tier is certifiable only when T exceeds the "
+                 "numerical floor (the step-halved variant's final error, the reference's own "
+                 "integration error): at or below it no model choice can be told apart from "
+                 "integration noise, so the tier names no required models and no minimum degree")
 
 
 def _affected_models(spec: Mapping) -> list:
@@ -451,15 +454,19 @@ def _guidance(rows: list, *, gravity_truncated: bool) -> dict:
         return (row is not None and row["status"] == "run"
                 and row["final_dr_m"] is not None and row["final_dr_m"] <= tolerance)
 
+    floor_row = by_id.get("step-halved")
+    floor = (floor_row["final_dr_m"] if floor_row is not None and floor_row["status"] == "run"
+             else None)
     for tolerance in TOLERANCE_TIERS_M:
         failing = sorted(row["variant_id"] for row in rows
                          if row["status"] == "terminated"
                          or (row["status"] == "run" and row["final_dr_m"] is not None
                              and row["final_dr_m"] > tolerance))
+        certifiable = floor is not None and tolerance > floor
         required = sorted({m for row in rows if row["variant_id"] in failing
-                           for m in _affected_models(row["spec"])})
+                           for m in _affected_models(row["spec"])}) if certifiable else []
         min_degree = None
-        if gravity_truncated:
+        if gravity_truncated and certifiable:
             if within("gravity-two-body", tolerance):
                 min_degree = 0
             else:
@@ -468,9 +475,10 @@ def _guidance(rows: list, *, gravity_truncated: bool) -> dict:
                     if within(f"gravity-degree-{degree}", tolerance):
                         min_degree = degree
                         break
-        tiers.append({"tolerance_m": float(tolerance), "failing_variants": failing,
-                      "required_models": required, "gravity_min_degree": min_degree})
-    return {"tiers": tiers, "rule": GUIDANCE_RULE}
+        tiers.append({"tolerance_m": float(tolerance), "certifiable": certifiable,
+                      "failing_variants": failing, "required_models": required,
+                      "gravity_min_degree": min_degree})
+    return {"tiers": tiers, "numerical_floor_m": floor, "rule": GUIDANCE_RULE}
 
 
 def _daily_errors(ref_states: list, var_states: list) -> list:
@@ -692,7 +700,7 @@ def verify_report(report: Mapping | str | Path, *,
         recomputed = _guidance(block["variants"],
                                gravity_truncated="earth-gravity-egm2008-10" in
                                                  block["reference_stack"]["models"])
-        if recomputed["tiers"] != stored["tiers"] or stored["rule"] != GUIDANCE_RULE:
+        if recomputed != stored:
             guidance.append(f"{rid}: stored guidance does not match its variant table")
     note("stack_digests", not digests, "; ".join(digests))
     used = _used_model_ids(report["regimes"])
@@ -724,7 +732,13 @@ def format_budget(report: Mapping) -> str:
             final = row["final_dr_m"]
             lines.append(f"  dr_final {final:12.1f} m  {row['variant_id']}"
                          + ("  (terminated)" if row["status"] == "terminated" else ""))
+        floor = block["guidance"]["numerical_floor_m"]
         for tier in block["guidance"]["tiers"]:
+            if not tier["certifiable"]:
+                limit = "unmeasured" if floor is None else f"{floor:.3g} m"
+                lines.append(f"  tol {tier['tolerance_m']:>10g} m: not certifiable, numerical floor "
+                             f"{limit}")
+                continue
             req = ", ".join(tier["required_models"]) or "-"
             lines.append(f"  tol {tier['tolerance_m']:>10g} m: gravity>={tier['gravity_min_degree']} "
                          f"deg, needs [{req}], fails {len(tier['failing_variants'])} variant(s)")

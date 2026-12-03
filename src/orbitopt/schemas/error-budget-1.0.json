@@ -166,9 +166,10 @@
     "tier": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["tolerance_m", "failing_variants", "required_models", "gravity_min_degree"],
+      "required": ["tolerance_m", "certifiable", "failing_variants", "required_models", "gravity_min_degree"],
       "properties": {
         "tolerance_m": {"type": "number", "exclusiveMinimum": 0},
+        "certifiable": {"type": "boolean"},
         "failing_variants": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "required_models": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "gravity_min_degree": {"type": ["integer", "null"], "minimum": 0}
@@ -177,9 +178,10 @@
     "guidance": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["tiers", "rule"],
+      "required": ["tiers", "numerical_floor_m", "rule"],
       "properties": {
         "tiers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tier"}},
+        "numerical_floor_m": {"type": ["number", "null"], "minimum": 0},
         "rule": {"type": "string", "minLength": 1}
       }
     },
