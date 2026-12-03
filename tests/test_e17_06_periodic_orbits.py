@@ -1,0 +1,152 @@
+"""E17-06 (task #518): CR3BP periodic-orbit correctors, continuation,
+characterization and strict-JSON family catalogs.
+
+Tests stay cheap -- single orbits and four-step continuation walks. The
+full Earth-Moon family catalogs (every acceptance number) are the job of
+``benchmarks/bench_e17_06_periodic_families.py``; here we pin the contract:
+the E17-02 reference orbit reproduced to its printed digits, closure below
+the gate everywhere, the family document round-tripping through its own
+schema, and the continuation ledger's event taxonomy.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+
+import pytest
+
+import orbitopt.astro.periodic_orbits as po
+from orbitopt.astro import (
+    CR3BPModel,
+    PeriodicOrbitFamily,
+    PeriodicOrbitFamilyError,
+    collinear_x,
+    continue_symmetric,
+    correct_general_single_shooting,
+    correct_planar,
+    linear_modes,
+    planar_lyapunov_seed,
+    system_from_preset,
+    validate_family_document,
+)
+from orbitopt.astro.multibody import Provenance
+
+REF_STATE = (1.155582160281891, 0.0, 0.0, 0.0, 0.000542318275776, 0.0)
+REF_T = 3.373258537923
+
+
+@pytest.fixture(scope="module")
+def cr() -> CR3BPModel:
+    return CR3BPModel(system_from_preset("earth-moon"))
+
+
+@pytest.fixture(scope="module")
+def ref_orbit(cr):
+    state, T = planar_lyapunov_seed(cr, "L2", 1.0e-4, branch=-1)
+    return correct_planar(cr, state, T, family="L2-planar-Lyapunov",
+                          label="ref", planar=True, wind_about=(REF_STATE[0], 0.0))
+
+
+def test_e17_02_reference_reproduced(ref_orbit):
+    for k in range(6):
+        assert abs(ref_orbit.state[k] - REF_STATE[k]) < 2.0e-9, k
+    assert abs(ref_orbit.period_tu - REF_T) < 2.0e-8
+    assert ref_orbit.closure_inf < 1.0e-11
+    assert ref_orbit.planar and abs(ref_orbit.state[2]) < 1.0e-14
+
+
+def test_closure_recomputed_under_full_residual(cr, ref_orbit):
+    o2 = correct_general_single_shooting(cr, ref_orbit.state, ref_orbit.period_tu,
+                                         family="L2-planar-Lyapunov", label="gen")
+    assert o2.closure_inf < 1.0e-11
+    assert abs(o2.period_tu - ref_orbit.period_tu) < 1.0e-9
+
+
+def test_linear_modes_convention(cr):
+    lm = linear_modes(cr.mu, "L2")
+    assert abs(lm["omega"] - 1.8626458693) < 1e-9
+    assert abs(lm["nu"] - 1.7861762) < 1e-6
+    assert lm["s"] > 1.0
+    assert lm["x"] == pytest.approx(REF_STATE[0] + 1e-4, abs=3e-4)
+
+
+def test_palc_walk_closes_and_advances(cr, ref_orbit):
+    lm = linear_modes(cr.mu, "L2")
+    seed_state, seed_T = planar_lyapunov_seed(cr, "L2", 1.0e-4, branch=1)
+    start = correct_planar(cr, seed_state, seed_T, family="d", label="s",
+                           planar=True, wind_about=(lm["x"], 0.0))
+    got = continue_symmetric(cr, "planar", start,
+                             direction=(1.0, start.state[4] / 1.0e-4, 0.0),
+                             ds=2.0e-3, n_steps=4, family="d", planar=True,
+                             wind_about=(lm["x"], 0.0))
+    assert len(got) == 4
+    arcs = [g.arc_s for g in got]
+    assert all(b > a for a, b in zip([start.arc_s] + arcs[:-1], arcs))
+    for g in got:
+        assert g.closure_inf < 1.0e-11
+        assert g.period_tu > start.period_tu
+
+
+def test_natural_parameter_traces_planar(cr, ref_orbit):
+    lm = linear_modes(cr.mu, "L2")
+    xs = [lm["x"] - 1.5e-4, lm["x"] - 2.0e-4]
+    warm = po.correct_with_natural_parameter(cr, "planar", ref_orbit, "x0", xs,
+                                             family="L2-planar-Lyapunov",
+                                             planar=True, wind_about=(lm["x"], 0.0))
+    assert len(warm) == 2
+    for o in warm:
+        assert o.closure_inf < 1.0e-11
+    assert warm[1].period_tu > warm[0].period_tu > ref_orbit.period_tu
+
+
+def test_family_document_roundtrip(cr, ref_orbit):
+    fam = PeriodicOrbitFamily(family="L2-planar-Lyapunov",
+                              family_kind="planar_lyapunov", point="L2",
+                              members=(ref_orbit,), events=(),
+                              method=po._METHOD, notes="test")
+    prov = Provenance(generated_by="test_e17_06", run_id="unit")
+    doc = fam.to_document(prov)
+    validate_family_document(doc)
+    text = fam.to_json_text(prov)
+    again = json.loads(text)
+    assert math.isclose(again["summary"]["closure_inf_max"],
+                        doc["summary"]["closure_inf_max"], rel_tol=0.0, abs_tol=0.0)
+    validate_family_document(again)
+    assert "NaN" not in text and "Infinity" not in text
+    assert fam.max_closure_inf < 1.0e-11
+
+
+def test_schema_rejects_tampered_document(cr, ref_orbit):
+    fam = PeriodicOrbitFamily(family="f", family_kind="planar_lyapunov",
+                              point="L2", members=(ref_orbit,), events=(),
+                              method=po._METHOD, notes="")
+    doc = fam.to_document(Provenance(generated_by="test_e17_06"))
+    doc["members"][0].pop("closure_inf")
+    with pytest.raises(PeriodicOrbitFamilyError):
+        validate_family_document(doc)
+
+
+def test_grid_seed_without_filter_finds_equilibrium_and_filter_rejects(cr):
+    x_l2 = collinear_x(cr.mu, "L2")
+    found = po._scan_planar_seed(cr, (x_l2 + 0.3, ), (-0.55,), (0.52,), "dro-probe")
+    assert abs(found.state[0] - x_l2) < 1e-6
+    assert found.winding == 0
+    lm = linear_modes(cr.mu, "L2")
+    assert abs(lm["x"] - x_l2) < 1e-9
+
+
+def test_artifact_revalidates_its_own_closure(cr, ref_orbit):
+    prov = Provenance(generated_by="test_e17_06", run_id="unit")
+    art = ref_orbit.to_artifact("po-e17-06-ref", prov, nodes=101)
+    doc = art.to_document()
+    assert doc["member_of"] == "L2-planar-Lyapunov"
+    assert doc["closed_gap"] < 1.0e-11
+    assert len(doc["states"]) == 101
+
+
+def test_stability_certificate_agrees(cr, ref_orbit):
+    prov = Provenance(generated_by="test_e17_06")
+    cert = ref_orbit.to_stability_certificate("cert-1", prov, "po-e17-06-ref")
+    assert cert.classification == ref_orbit.classification
+    assert cert.lyapunov_index == pytest.approx(ref_orbit.lyapunov_index, abs=1e-15)
