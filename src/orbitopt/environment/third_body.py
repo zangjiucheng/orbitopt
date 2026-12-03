@@ -37,8 +37,8 @@ from __future__ import annotations
 
 import cmath
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Mapping
 
 from .contract import ForceModelMetadata
 from .ephemerides import (AnalyticalKeplerianEphemeris, LUNISOLAR_BODIES, EphemerisProvider,
@@ -258,7 +258,7 @@ class ThirdBodyGravityModel:
         return {"body": self.body, "mu_m3_s2": self.mu_m3_s2,
                 "ephemeris": self.ephemeris.provider_id}
 
-    def with_parameters(self, theta: Mapping) -> "ThirdBodyGravityModel":
+    def with_parameters(self, theta: Mapping) -> ThirdBodyGravityModel:
         """Rebuild with a new ``mu_m3_s2``; ``body`` and ``ephemeris`` must be
         confirmed unchanged, since they identify the model and the provider
         object behind an id cannot be reconstructed from a configuration

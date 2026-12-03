@@ -481,7 +481,7 @@ def test_stack_round_trip_and_toggling_of_the_lunisolar_pair():
     assert parsed.canonical_digest() == stack.canonical_digest()
     assert parsed.to_json() == text
     doc = json.loads(text)
-    entry = [e for e in doc["entries"] if e["model"] == "third-body-sun"][0]
+    entry = next(e for e in doc["entries"] if e["model"] == "third-body-sun")
     assert entry["parameters"]["body"] == "sun"
     assert isinstance(entry["parameters"]["mu_m3_s2"], float)
     assert isinstance(entry["parameters"]["ephemeris"], str)

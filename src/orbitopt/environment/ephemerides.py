@@ -36,8 +36,9 @@ for.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Callable, Mapping, Protocol, Sequence, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 from .errors import EphemerisContractError, ValidityViolationError
 from .frames import require_inertial_frame
