@@ -28,6 +28,12 @@ work has a place to plug in without touching the dynamics engine:
 * :mod:`orbitopt.environment.srp` (E20-05) -- the shadow-coupled cannonball
   and faceted box-wing SRP models, opt-in through ``srp_models()``, with
   the illumination seam E20-06's eclipse functions implement.
+* :mod:`~orbitopt.environment.shadow` -- eclipse and shadow geometry
+  (E20-06): conical umbra/penumbra/antumbra with exact disk-overlap
+  illumination fractions, a cylindrical fast baseline, oblate and
+  multi-occulter (Earth + Moon) support, :class:`EclipseIllumination` as
+  the illumination provider the SRP models consume, and continuous
+  boundary event functions for exact eclipse entry/exit epochs.
 * :class:`~orbitopt.environment.spaceweather.SpaceWeatherIndices` -- the
   F10.7 / Ap / Kp activity record the tiered atmosphere models of
   :mod:`.atmosphere` consume through the ``"space_weather"`` required-input
@@ -65,6 +71,13 @@ from .models import (BUILTIN_MODEL_CLASSES, CannonballSRPModel,
                      CentralGravityModel, ExponentialAtmosphereDragModel,
                      J2GravityModel, builtin_models)
 from .registry import REGISTRY_SCHEMA_VERSION, ForceModelRegistry, default_registry
+from .shadow import (CombinedShadow, EclipseIllumination, MOON_MEAN_RADIUS_M,
+                     ShadowBody, ShadowEvent, ShadowResult, ShadowState,
+                     SUN_RADIUS_M, angular_separation, apparent_angular_radius,
+                     circle_overlap_area, combined_illumination_fraction,
+                     conical_shadow_fraction, cylindrical_shadow_fraction,
+                     locate_shadow_events, penumbra_boundary_event,
+                     umbra_boundary_event)
 from .spacecraft import SpacecraftProperties
 from .spaceweather import SpaceWeatherIndices
 from .srp import (ConstantIllumination, ConstantSunPosition, IlluminationProvider,
@@ -82,27 +95,31 @@ __all__ = [
     "ATMOSPHERE_MODEL_CLASSES", "AU_M", "AnalyticalKeplerianEphemeris", "BREACH_POLICIES",
     "BUILTIN_EARTH_GRAVITY_FIELD_ID", "BUILTIN_EARTH_GRAVITY_MODEL_ID", "BUILTIN_MODEL_CLASSES",
     "CENTRAL_BODY", "CallableEphemeris", "CannonballSRPModel", "CentralGravityModel",
-    "ConfigSerializationError", "ConstantIllumination", "ConstantSunPosition",
+    "CombinedShadow", "ConfigSerializationError", "ConstantIllumination", "ConstantSunPosition",
     "ContractRegistrationError", "EARTH_EQUATORIAL_RADIUS_M", "EARTH_J2_UNNORMALIZED",
-    "EARTH_OMEGA_RAD_S", "EmpiricalThermosphereDragModel", "EnvironmentSample",
-    "EphemerisContractError", "EphemerisProvider", "ExponentialAtmosphereDragModel",
-    "FixedPositionEphemeris", "ForceModel", "ForceModelMetadata", "ForceModelRegistry",
-    "ForceModelStack", "FrameContractError", "GravityField", "HarrisPriesterDragModel",
-    "INERTIAL_FRAMES", "IlluminationContractError", "IlluminationProvider",
-    "J2000_OBLIQUITY_DEG", "J2GravityModel", "JPL_KEPLERIAN_ELEMENTS",
+    "EARTH_OMEGA_RAD_S", "EclipseIllumination", "EmpiricalThermosphereDragModel",
+    "EnvironmentSample", "EphemerisContractError", "EphemerisProvider",
+    "ExponentialAtmosphereDragModel", "FixedPositionEphemeris", "ForceModel",
+    "ForceModelMetadata", "ForceModelRegistry", "ForceModelStack", "FrameContractError",
+    "GravityField", "HarrisPriesterDragModel", "INERTIAL_FRAMES", "IlluminationContractError",
+    "IlluminationProvider", "J2000_OBLIQUITY_DEG", "J2GravityModel", "JPL_KEPLERIAN_ELEMENTS",
     "JPL_TABLE1_EPOCH_RANGE_MJD2000", "LUNAR_MEAN_ELEMENTS", "LUNISOLAR_BODIES",
-    "MISSION_FRAMES", "MU_EARTH_M3_S2", "PERTURBING_BODIES", "PLANET_BODIES", "PerturbingBody",
-    "REGISTRY_SCHEMA_VERSION", "REQUIRED_INPUT_VOCABULARY", "SRPBoxwingModel",
-    "SRPCannonballModel", "SRP_MODEL_CLASSES", "SRP_PRESSURE_AT_1AU_PA", "STACK_SCHEMA_FILE",
-    "STACK_SCHEMA_VERSION", "SpaceEnvironmentError", "SpaceWeatherIndices",
+    "MISSION_FRAMES", "MOON_MEAN_RADIUS_M", "MU_EARTH_M3_S2", "PERTURBING_BODIES",
+    "PLANET_BODIES", "PerturbingBody", "REGISTRY_SCHEMA_VERSION", "REQUIRED_INPUT_VOCABULARY",
+    "SRPBoxwingModel", "SRPCannonballModel", "SRP_MODEL_CLASSES", "SRP_PRESSURE_AT_1AU_PA",
+    "STACK_SCHEMA_FILE", "STACK_SCHEMA_VERSION", "SUN_RADIUS_M", "ShadowBody", "ShadowEvent",
+    "ShadowResult", "ShadowState", "SpaceEnvironmentError", "SpaceWeatherIndices",
     "SpacecraftContractError", "SpacecraftProperties", "SphericalHarmonicGravityModel",
     "SunPositionProvider", "SurfacePanel", "ThirdBodyGravityModel",
     "USStdAtmosphere1976DragModel", "ValidityDomain", "ValidityFinding",
-    "ValidityViolationError", "alf_table", "builtin_earth_gravity_model", "builtin_models",
-    "catalog_field_ids", "check_domain", "default_registry", "empirical_density_kg_m3",
+    "ValidityViolationError", "alf_table", "angular_separation", "apparent_angular_radius",
+    "builtin_earth_gravity_model", "builtin_models", "catalog_field_ids", "check_domain",
+    "circle_overlap_area", "combined_illumination_fraction", "conical_shadow_fraction",
+    "cylindrical_shadow_fraction", "default_registry", "empirical_density_kg_m3",
     "enforce_findings", "harris_priester_density_kg_m3", "known_bodies", "load_catalog_field",
-    "load_gfc", "nominal_boxwing_panels", "panels_digest", "prime_meridian_rad",
-    "require_ephemeris_provider", "require_perturbing_body", "solar_unit_vector_eci",
-    "srp_models", "third_body_acceleration", "third_body_direct_acceleration",
-    "third_body_jacobian", "third_body_models", "us76_density_kg_m3", "us76_state"
+    "load_gfc", "locate_shadow_events", "nominal_boxwing_panels", "panels_digest",
+    "penumbra_boundary_event", "prime_meridian_rad", "require_ephemeris_provider",
+    "require_perturbing_body", "solar_unit_vector_eci", "srp_models", "third_body_acceleration",
+    "third_body_direct_acceleration", "third_body_jacobian", "third_body_models",
+    "umbra_boundary_event", "us76_density_kg_m3", "us76_state"
 ]
