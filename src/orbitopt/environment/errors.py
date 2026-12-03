@@ -52,3 +52,16 @@ class EphemerisContractError(SpaceEnvironmentError):
     An epoch outside the provider's range raises
     :class:`ValidityViolationError` instead, so the epoch checks of an ephemeris
     and those of a model's validity domain stay one failure mode."""
+
+
+class UnitContractError(SpaceEnvironmentError):
+    """A backend's declared or delivered units violate the unit contract:
+    a length unit outside the adapter's closed vocabulary, or a probe state
+    whose magnitude is what the numbers would be in a *different* unit (the
+    km-given-as-m case). Refused at registration, before dispatch (E20-11)."""
+
+
+class BackendUnavailableError(SpaceEnvironmentError):
+    """The library an adapter's backend needs is not installed. Raised at
+    construction -- an unavailable backend is a configuration refusal, not
+    an ImportError at the first acceleration call (E20-11)."""
