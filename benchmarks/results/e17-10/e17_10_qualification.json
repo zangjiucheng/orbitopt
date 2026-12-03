@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0",
   "format": "orbitopt-e17-10-qualification-1.0",
-  "created": "2026-12-03T17:52:42Z",
+  "created": "2026-12-03T22:15:48Z",
   "protocol": {
     "name": "orbitopt-e17-10-multibody-qualification",
     "version": "1.0",
-    "system": "earth-moon (DE441 GMs, mean distance 384400 km)",
+    "system": "earth-moon (GM_Moon from DE431, GM_Earth within 2e-10 of DE431; mean distance 384400 km)",
     "mu": 0.01215058426722356,
     "arc_tu": 8.0,
     "tolerance_rungs": [
@@ -30,28 +30,6 @@
       1e-07,
       1e-08
     ],
-    "published_libration": {
-      "L1": {
-        "x": 0.8369,
-        "y": 0.0
-      },
-      "L2": {
-        "x": 1.1557,
-        "y": 0.0
-      },
-      "L3": {
-        "x": -1.0047,
-        "y": 0.0
-      },
-      "L4": {
-        "x": 0.4878,
-        "y": 0.866
-      },
-      "L5": {
-        "x": 0.4878,
-        "y": -0.866
-      }
-    },
     "analytic_jacobi": {
       "L4": 3.0,
       "L5": 3.0
@@ -60,37 +38,66 @@
       "c1_field_max_abs_err": 1e-12,
       "c2_decimal_vs_double": 1e-12,
       "c2_residual": 1e-12,
-      "c2_published_pos": 0.0005,
-      "c2_published_c": 0.0001,
+      "c2_analytic_pos": 1e-12,
       "c2_analytic_c": 1e-12,
       "c3_jacobi_factor": 100.0,
-      "c3_reverse_factor": 1000.0,
+      "c3_reverse_factor": 10.0,
       "c4_inertial_position": 1e-08,
       "c4_frame_identity": 1e-09,
-      "c5_closure_margin": 10.0,
-      "c5_period": 1e-06,
-      "c5_trace": 1e-06,
-      "c5_lyapunov": 1e-06,
-      "c5_jacobi": 1e-12,
+      "c5_orbit_state": 1e-09,
+      "c5_orbit_period": 1e-09,
+      "c5_orbit_jacobi": 1e-09,
+      "c5_multiplier_rel": 1e-06,
+      "c5_critical": 1e-08,
+      "c5_catalog_closure": 1e-10,
+      "c5_catalog_jacobi": 1e-12,
+      "c5_catalog_count": 0.0,
+      "c5_linear_frequency_rel": 1e-08,
       "c5_richardson_period_rel": 0.03,
-      "c5_richardson_state": 0.02,
+      "c5_seed_closure": 1e-08,
+      "c6_rung_factor": 1000.0,
       "c6_slope_min_dop853": 0.68,
       "c6_slope_min_rk45": 0.6
     },
+    "gate_justification": {
+      "c1_field_max_abs_err": "two double-precision transcriptions of the same formulas differ by roundoff, ~1e-15 on |x| <= 1.2 away from the primaries",
+      "c2_decimal_vs_double": "the double root is the 60-digit root rounded, ~1e-16",
+      "c2_residual": "equilibrium residual of a double root, ~1e-16 times the gradient's scale",
+      "c2_analytic_pos": "the triangular points are exact closed forms; roundoff only",
+      "c2_analytic_c": "C(L4) = 3 holds exactly; roundoff only",
+      "c3_jacobi_factor": "error-control check: 100x the declared tolerance; a field or tolerance-plumbing defect exceeds it by orders of magnitude",
+      "c3_reverse_factor": "retrace error <= 2 (rtol + atol) G, G the STM norm over the arc; 10x margin for the error controller's slack",
+      "c4_inertial_position": "two integrations at rtol 1e-12 over 4 TU of a mildly unstable arc agree to ~1e-10",
+      "c4_frame_identity": "identity holds exactly; roundoff of a sum of O(1) terms",
+      "c5_orbit_state": "both correctors converge the half-period residual below 1e-12 at rtol 1e-13; the converged orbits then differ by integration error times the half-period STM growth (<= ~1e3), <= ~1e-10",
+      "c5_orbit_period": "as c5_orbit_state",
+      "c5_orbit_jacobi": "C is a smooth function of the crossing state: as c5_orbit_state",
+      "c5_multiplier_rel": "the monodromy's relative error is ~1e-13 times its norm squared growth along one period; 1e-6 leaves margin for multipliers up to ~1e3",
+      "c5_critical": "both locators stop at |k_v - 2| <= 1e-10 or a 1e-11 bracket; dk_v/dx0 ~ 10 gives x0 within ~1e-10, plus integration error in k_v",
+      "c5_catalog_closure": "the e17-06 contract is 1e-11 at rtol 2.3e-14 on the generating host; this check integrates at rtol 1e-13, and the closure of an unstable member is dominated by integration error amplified by its monodromy (observed to move ~3-5x across builds and tolerances), hence 10x",
+      "c5_catalog_jacobi": "stored C recomputed from the stored state: roundoff only",
+      "c5_catalog_count": "a defect count: any duplicate label or planar member in a spatial family fails",
+      "c5_linear_frequency_rel": "5-point finite differences with h = 1e-3: truncation O(h^4) ~ 1e-10 relative, roundoff ~ 1e-10",
+      "c5_seed_closure": "the library corrector converges a Richardson seed to its own closure contract (1e-11); 1e-8 only asks that it converge",
+      "c6_rung_factor": "sanity bound: on a 2 TU non-stiff arc the global error stays within 1e3 x the tolerance; it catches broken error control, the slope rows catch a wrong order",
+      "c5_richardson_period_rel": "third-order Lindstedt-Poincare correction at A = 0.01 is O(A^2) of the linear period, a few percent at most",
+      "c6_slope_min_dop853": "0.75 x the expected (p-1)/p = 7/8",
+      "c6_slope_min_rk45": "0.75 x the expected (p-1)/p = 4/5"
+    },
     "reference_basis": [
       "Murray & Dermott, Solar System Dynamics (2000), ch. 4 (field)",
-      "Koon, Lo, Marsden & Ross (2006), Sec. 3.4 (libration table)",
+      "Decimal(60) Newton solve of the collinear equilibrium quintic",
       "Richardson & Cary (1975) third-order Lyapunov expansion",
-      "Broucke (1969) stability indices",
-      "committed catalog benchmarks/results/e17-06 (periodic orbits)"
+      "independent symmetric periodic-orbit corrector in this script (reference field, hand-derived Hessian, scipy DOP853)"
     ],
-    "digest": "040beb1b069e795d51cdbd0ce198aac2fd14a7b1f4b963e789b01ff60ccd64d9"
+    "digest": "f53ee79d13af6ee575f617b44c5c743bd0a29a1c42521a8c952f0250276f7fbe"
   },
   "environment": {
-    "python": "3.13.18",
-    "platform": "Linux-7.2.11-x86_64-with-glibc2.41",
-    "numpy": "2.5.5",
-    "scipy": "1.18.1"
+    "python": "3.10.22",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "git_sha": "224e73841e29a202ed0604a67004b01da253ebb0"
   },
   "system": {
     "schema_version": "1.0",
@@ -124,29 +131,29 @@
         {
           "item": "gm_km3_s2[primary_1]",
           "provenance": "official",
-          "source": "Ramos, Folkner, Ashtekar & Lyon (2022), JPL DES 216; https://doi.org/10.1016/j.icarus.2021.144776",
-          "accuracy": "GM_Earth 398600.435513 km^3/s^2",
-          "as_of": "2022"
+          "source": "JPL DE431 masses, NAIF generic kernel gm_de431.tpc",
+          "accuracy": "GM_Earth 398600.435513 km^3/s^2; origin unverified: it is 7.7e-5 km^3/s^2 (1.9e-10 relative) above the DE431 value BODY399_GM = 398600.435436 (gm_de431.tpc)",
+          "as_of": "2014"
         },
         {
           "item": "gm_km3_s2[primary_2]",
           "provenance": "official",
-          "source": "Ramos, Folkner, Ashtekar & Lyon (2022), JPL DES 216; https://doi.org/10.1016/j.icarus.2021.144776",
-          "accuracy": "GM_Moon 4902.800066 km^3/s^2",
-          "as_of": "2022"
+          "source": "JPL DE431 masses, NAIF generic kernel gm_de431.tpc, BODY301_GM",
+          "accuracy": "GM_Moon 4902.800066 km^3/s^2 (BODY301_GM = 4902.8000661638 rounded to 6 decimals)",
+          "as_of": "2014"
         },
         {
           "item": "distance_km",
           "provenance": "official",
-          "source": "mean Earth-Moon distance, DE440/DE440a theory of time (JPL DES 232952); cf. Park et al. (2021) AAS 21-753",
+          "source": "NASA GSFC Moon Fact Sheet, semimajor axis 0.3844e6 km; the conventional CR3BP length unit, not an ephemeris fit",
           "accuracy": "384400.0 km mean orbital radius",
-          "as_of": "2022"
+          "as_of": ""
         }
       ]
     },
     "metadata": {
       "label": "Earth-Moon CR3BP",
-      "note": "GM values are DE441 static (Ramos et al. 2022); distance is the mean orbital radius"
+      "note": "GM_Moon is the DE431 value; GM_Earth is within 2e-10 of DE431 (origin unverified); distance is the conventional mean orbital radius"
     }
   },
   "checks": [
@@ -155,15 +162,15 @@
       "title": "Independent field re-implementation (Murray & Dermott ch. 4)",
       "n_rows": 3,
       "n_failed": 0,
-      "digest": "f3d964b7bb76cbbbfa546515e68cf7235ef762e62679c34ddb38ff5990b6e126",
+      "digest": "2be171f6ddaac9e6311fa7a74076c24af711b505f2b459ad27f39973cb14ac0e",
       "passed": true
     },
     {
       "id": "C2",
-      "title": "Libration points: Decimal(60) solver and published table",
-      "n_rows": 18,
+      "title": "Libration points: Decimal(60) solver and analytic triangular points",
+      "n_rows": 10,
       "n_failed": 0,
-      "digest": "7290fd1eee4ecf64b7f670bf5f3f87f7e57ae49edabe0eb616c82d446efaa91f",
+      "digest": "74b981db6cdca1df32dae606116be43d0dd7d3dd4beb11e1a5eea6a05de8b7d2",
       "passed": true
     },
     {
@@ -171,7 +178,7 @@
       "title": "Jacobi conservation and time reversibility",
       "n_rows": 48,
       "n_failed": 0,
-      "digest": "9d81b74d8af57a87ec26a9680c9d674d70c67f4d9c95f5a21f6ba750faf9d1e5",
+      "digest": "812931fca9b2f80daa885750b901d598b6658e64b38d0369a3939ca34b327491",
       "passed": true
     },
     {
@@ -179,15 +186,15 @@
       "title": "Rotating vs inertial frame equivalence",
       "n_rows": 3,
       "n_failed": 0,
-      "digest": "c8b1ce8d2fc5a1a71010c132f5b0b1a7c218bb5ad06fe6f3923cfcb27b00fc12",
+      "digest": "8b5fd6220605bc20239b52bd6775dd55d34f55968cf3651c73b716aefe654af9",
       "passed": true
     },
     {
       "id": "C5",
-      "title": "Periodic orbits vs committed e17-06 catalog + Richardson",
-      "n_rows": 48,
+      "title": "Periodic orbits vs an independent corrector; catalog re-measured",
+      "n_rows": 72,
       "n_failed": 0,
-      "digest": "bef8e857f20b1363597ff3feeef2169958791b03017712a927323aaadde50f15",
+      "digest": "58f6cf916cedabb16b5b3b4b80bd086f7eeaf2ffa371c65f0051343e3124b2ca",
       "passed": true
     },
     {
@@ -195,7 +202,7 @@
       "title": "Tolerance-convergence ladder (error vs tolerance slope)",
       "n_rows": 8,
       "n_failed": 0,
-      "digest": "5b4f386763de187e680f3704f853c4227d666628b1d401ace59afca5f3d969c4",
+      "digest": "7d1488534224bfc08835474cfef23924a70e9ecd400cb88a5f7339c2d080249c",
       "passed": true
     }
   ],
@@ -206,7 +213,8 @@
       "metric": "max_abs_error_vs_independent",
       "value": 1.7763568394002505e-15,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C1",
@@ -214,7 +222,8 @@
       "metric": "max_abs_error_vs_independent",
       "value": 1.4210854715202004e-14,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C1",
@@ -222,7 +231,8 @@
       "metric": "max_abs_error_vs_independent",
       "value": 3.552713678800501e-15,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C2",
@@ -230,7 +240,8 @@
       "metric": "abs_decimal_minus_double",
       "value": 1.1102230246251565e-16,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C2",
@@ -238,7 +249,8 @@
       "metric": "abs_residual",
       "value": 1.055505292456246e-15,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C2",
@@ -246,7 +258,8 @@
       "metric": "abs_decimal_minus_double",
       "value": 0.0,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C2",
@@ -254,7 +267,8 @@
       "metric": "abs_residual",
       "value": 5.085416604199154e-16,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C2",
@@ -262,7 +276,8 @@
       "metric": "abs_decimal_minus_double",
       "value": 0.0,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C2",
@@ -270,71 +285,17 @@
       "metric": "abs_residual",
       "value": 2.033609995678268e-16,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C2",
-      "subject": "L1 vs published",
-      "metric": "abs_position_error",
-      "value": 1.5132377670257213e-05,
-      "gate": 0.0005,
-      "passed": true
-    },
-    {
-      "check": "C2",
-      "subject": "L1 vs published position",
-      "metric": "jacobi_error_vs_reference_field_at_published_pos",
-      "value": -2.5863231556400024e-09,
-      "gate": 0.0001,
-      "passed": true
-    },
-    {
-      "check": "C2",
-      "subject": "L2 vs published",
-      "metric": "abs_position_error",
-      "value": 1.7839718108536573e-05,
-      "gate": 0.0005,
-      "passed": true
-    },
-    {
-      "check": "C2",
-      "subject": "L2 vs published position",
-      "metric": "jacobi_error_vs_reference_field_at_published_pos",
-      "value": -2.3488171407848313e-09,
-      "gate": 0.0001,
-      "passed": true
-    },
-    {
-      "check": "C2",
-      "subject": "L3 vs published",
-      "metric": "abs_position_error",
-      "value": 0.00036264525097706723,
-      "gate": 0.0005,
-      "passed": true
-    },
-    {
-      "check": "C2",
-      "subject": "L3 vs published position",
-      "metric": "jacobi_error_vs_reference_field_at_published_pos",
-      "value": -3.974438413933967e-07,
-      "gate": 0.0001,
-      "passed": true
-    },
-    {
-      "check": "C2",
-      "subject": "L4 vs published",
-      "metric": "abs_position_error",
-      "value": 5.5563179441392466e-05,
-      "gate": 0.0005,
-      "passed": true
-    },
-    {
-      "check": "C2",
-      "subject": "L4 vs published position",
-      "metric": "jacobi_error_vs_reference_field_at_published_pos",
-      "value": -6.465783464193464e-09,
-      "gate": 0.0001,
-      "passed": true
+      "subject": "L4 position (1/2 - mu, +sqrt(3)/2)",
+      "metric": "max_abs_position_error_vs_analytic",
+      "value": 0.0,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "analytic"
     },
     {
       "check": "C2",
@@ -342,23 +303,17 @@
       "metric": "abs_jacobi_error_vs_analytic",
       "value": 0.0,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "analytic"
     },
     {
       "check": "C2",
-      "subject": "L5 vs published",
-      "metric": "abs_position_error",
-      "value": 5.5563179441392466e-05,
-      "gate": 0.0005,
-      "passed": true
-    },
-    {
-      "check": "C2",
-      "subject": "L5 vs published position",
-      "metric": "jacobi_error_vs_reference_field_at_published_pos",
-      "value": -6.465783464193464e-09,
-      "gate": 0.0001,
-      "passed": true
+      "subject": "L5 position (1/2 - mu, -sqrt(3)/2)",
+      "metric": "max_abs_position_error_vs_analytic",
+      "value": 0.0,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "analytic"
     },
     {
       "check": "C2",
@@ -366,295 +321,332 @@
       "metric": "abs_jacobi_error_vs_analytic",
       "value": 0.0,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "analytic"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / DOP853 / tight",
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / DOP853 / tight",
       "metric": "jacobi_drift_inf",
-      "value": 8.881784197001252e-16,
+      "value": 4.440892098500626e-16,
       "gate": 1.0999999999999999e-11,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / DOP853 / tight",
-      "metric": "reversal_state_error_inf",
-      "value": 9.124470187476006e-09,
-      "gate": 0.00033166247903554,
-      "passed": true
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / DOP853 / tight",
+      "metric": "reversal_state_error_inf (G = 7.59e+07)",
+      "value": 1.5730651549800644e-09,
+      "gate": 0.0001668812561449701,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / DOP853 / standard",
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / DOP853 / standard",
       "metric": "jacobi_drift_inf",
-      "value": 8.881784197001252e-16,
+      "value": 4.440892098500626e-16,
       "gate": 1.1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / DOP853 / standard",
-      "metric": "reversal_state_error_inf",
-      "value": 2.2758521115581677e-08,
-      "gate": 0.0033166247903554,
-      "passed": true
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / DOP853 / standard",
+      "metric": "reversal_state_error_inf (G = 7.59e+07)",
+      "value": 1.8860751800692168e-08,
+      "gate": 0.01668812561449701,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / DOP853 / loose",
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / DOP853 / loose",
       "metric": "jacobi_drift_inf",
-      "value": 7.682743330406083e-14,
+      "value": 7.638334409421077e-14,
       "gate": 1.1000000000000002e-07,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / DOP853 / loose",
-      "metric": "reversal_state_error_inf",
-      "value": 6.149680176293975e-07,
-      "gate": 0.033166247903554005,
-      "passed": true
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / DOP853 / loose",
+      "metric": "reversal_state_error_inf (G = 7.59e+07)",
+      "value": 6.697114440828349e-07,
+      "gate": 1.6688125614497014,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / RK45 / tight",
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / RK45 / tight",
       "metric": "jacobi_drift_inf",
       "value": 8.881784197001252e-16,
       "gate": 1.0999999999999999e-11,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / RK45 / tight",
-      "metric": "reversal_state_error_inf",
-      "value": 1.652241968099954e-08,
-      "gate": 0.00033166247903554,
-      "passed": true
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / RK45 / tight",
+      "metric": "reversal_state_error_inf (G = 7.59e+07)",
+      "value": 3.1535487258840686e-08,
+      "gate": 0.0001668812561449701,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / RK45 / standard",
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / RK45 / standard",
       "metric": "jacobi_drift_inf",
       "value": 7.549516567451064e-15,
       "gate": 1.1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / RK45 / standard",
-      "metric": "reversal_state_error_inf",
-      "value": 3.3979177649205196e-08,
-      "gate": 0.0033166247903554,
-      "passed": true
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / RK45 / standard",
+      "metric": "reversal_state_error_inf (G = 7.59e+07)",
+      "value": 1.340858889450234e-08,
+      "gate": 0.01668812561449701,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / RK45 / loose",
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / RK45 / loose",
       "metric": "jacobi_drift_inf",
       "value": 7.087663789206999e-13,
       "gate": 1.1000000000000002e-07,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-Lyapunov(e17-08) / RK45 / loose",
-      "metric": "reversal_state_error_inf",
-      "value": 3.3785473177561966e-06,
-      "gate": 0.033166247903554005,
-      "passed": true
+      "subject": "L2-Lyapunov(E17-02 reference crossing) / RK45 / loose",
+      "metric": "reversal_state_error_inf (G = 7.59e+07)",
+      "value": 3.383042041945725e-06,
+      "gate": 1.6688125614497014,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / DOP853 / tight",
+      "subject": "L2 halo z0=0.15 crossing / DOP853 / tight",
       "metric": "jacobi_drift_inf",
-      "value": 1.949551631241775e-13,
+      "value": 1.0835776720341528e-13,
       "gate": 1.0999999999999999e-11,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / DOP853 / tight",
-      "metric": "reversal_state_error_inf",
-      "value": 5.811869388527846e-11,
-      "gate": 0.00033166247903554,
-      "passed": true
+      "subject": "L2 halo z0=0.15 crossing / DOP853 / tight",
+      "metric": "reversal_state_error_inf (G = 2.04e+03)",
+      "value": 1.9586840829810548e-12,
+      "gate": 4.482992857401122e-09,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / DOP853 / standard",
+      "subject": "L2 halo z0=0.15 crossing / DOP853 / standard",
       "metric": "jacobi_drift_inf",
-      "value": 2.8490099168720917e-11,
+      "value": 1.2730705378771745e-11,
       "gate": 1.1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / DOP853 / standard",
-      "metric": "reversal_state_error_inf",
-      "value": 1.0090795535960817e-08,
-      "gate": 0.0033166247903554,
-      "passed": true
+      "subject": "L2 halo z0=0.15 crossing / DOP853 / standard",
+      "metric": "reversal_state_error_inf (G = 2.04e+03)",
+      "value": 4.6321270777416323e-10,
+      "gate": 4.482992857401122e-07,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / DOP853 / loose",
+      "subject": "L2 halo z0=0.15 crossing / DOP853 / loose",
       "metric": "jacobi_drift_inf",
-      "value": 3.993045449846022e-09,
+      "value": 1.1929763843454566e-09,
       "gate": 1.1000000000000002e-07,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / DOP853 / loose",
-      "metric": "reversal_state_error_inf",
-      "value": 1.408876929204217e-06,
-      "gate": 0.033166247903554005,
-      "passed": true
+      "subject": "L2 halo z0=0.15 crossing / DOP853 / loose",
+      "metric": "reversal_state_error_inf (G = 2.04e+03)",
+      "value": 6.640477918928855e-08,
+      "gate": 4.482992857401122e-05,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / RK45 / tight",
+      "subject": "L2 halo z0=0.15 crossing / RK45 / tight",
       "metric": "jacobi_drift_inf",
-      "value": 2.566391543723512e-12,
+      "value": 6.217248937900877e-14,
       "gate": 1.0999999999999999e-11,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / RK45 / tight",
-      "metric": "reversal_state_error_inf",
-      "value": 8.665231310267529e-10,
-      "gate": 0.00033166247903554,
-      "passed": true
+      "subject": "L2 halo z0=0.15 crossing / RK45 / tight",
+      "metric": "reversal_state_error_inf (G = 2.04e+03)",
+      "value": 2.525056335897502e-12,
+      "gate": 4.482992857401122e-09,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / RK45 / standard",
+      "subject": "L2 halo z0=0.15 crossing / RK45 / standard",
       "metric": "jacobi_drift_inf",
-      "value": 2.438245161329178e-10,
+      "value": 3.623767952376511e-12,
       "gate": 1.1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / RK45 / standard",
-      "metric": "reversal_state_error_inf",
-      "value": 8.387787913018141e-08,
-      "gate": 0.0033166247903554,
-      "passed": true
+      "subject": "L2 halo z0=0.15 crossing / RK45 / standard",
+      "metric": "reversal_state_error_inf (G = 2.04e+03)",
+      "value": 1.877226460215986e-10,
+      "gate": 4.482992857401122e-07,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / RK45 / loose",
+      "subject": "L2 halo z0=0.15 crossing / RK45 / loose",
       "metric": "jacobi_drift_inf",
-      "value": 2.334293114358843e-08,
+      "value": 5.726765728297778e-10,
       "gate": 1.1000000000000002e-07,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=3.349) / RK45 / loose",
-      "metric": "reversal_state_error_inf",
-      "value": 8.0262565747731e-06,
-      "gate": 0.033166247903554005,
-      "passed": true
+      "subject": "L2 halo z0=0.15 crossing / RK45 / loose",
+      "metric": "reversal_state_error_inf (G = 2.04e+03)",
+      "value": 9.184789744737243e-09,
+      "gate": 4.482992857401122e-05,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / DOP853 / tight",
+      "subject": "L1 planar x0=0.81 crossing / DOP853 / tight",
       "metric": "jacobi_drift_inf",
-      "value": 2.930988785010413e-14,
+      "value": 1.971756091734278e-13,
       "gate": 1.0999999999999999e-11,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / DOP853 / tight",
-      "metric": "reversal_state_error_inf",
-      "value": 3.79585252119341e-13,
-      "gate": 0.00033166247903554,
-      "passed": true
+      "subject": "L1 planar x0=0.81 crossing / DOP853 / tight",
+      "metric": "reversal_state_error_inf (G = 7.97e+03)",
+      "value": 6.965241126921651e-10,
+      "gate": 1.7531606481263714e-08,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / DOP853 / standard",
+      "subject": "L1 planar x0=0.81 crossing / DOP853 / standard",
       "metric": "jacobi_drift_inf",
-      "value": 4.284128607423554e-12,
+      "value": 2.646505237180463e-11,
       "gate": 1.1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / DOP853 / standard",
-      "metric": "reversal_state_error_inf",
-      "value": 3.365731998661303e-11,
-      "gate": 0.0033166247903554,
-      "passed": true
+      "subject": "L1 planar x0=0.81 crossing / DOP853 / standard",
+      "metric": "reversal_state_error_inf (G = 7.97e+03)",
+      "value": 1.0530059721576557e-07,
+      "gate": 1.7531606481263716e-06,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / DOP853 / loose",
+      "subject": "L1 planar x0=0.81 crossing / DOP853 / loose",
       "metric": "jacobi_drift_inf",
-      "value": 6.014198028481132e-10,
+      "value": 2.447343216971376e-09,
       "gate": 1.1000000000000002e-07,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / DOP853 / loose",
-      "metric": "reversal_state_error_inf",
-      "value": 1.0855907298101819e-08,
-      "gate": 0.033166247903554005,
-      "passed": true
+      "subject": "L1 planar x0=0.81 crossing / DOP853 / loose",
+      "metric": "reversal_state_error_inf (G = 7.97e+03)",
+      "value": 6.422351649802878e-06,
+      "gate": 0.00017531606481263718,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / RK45 / tight",
+      "subject": "L1 planar x0=0.81 crossing / RK45 / tight",
       "metric": "jacobi_drift_inf",
-      "value": 4.085620730620576e-14,
+      "value": 2.1893598045608087e-13,
       "gate": 1.0999999999999999e-11,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / RK45 / tight",
-      "metric": "reversal_state_error_inf",
-      "value": 5.846564009835686e-13,
-      "gate": 0.00033166247903554,
-      "passed": true
+      "subject": "L1 planar x0=0.81 crossing / RK45 / tight",
+      "metric": "reversal_state_error_inf (G = 7.97e+03)",
+      "value": 8.448337065732406e-10,
+      "gate": 1.7531606481263714e-08,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / RK45 / standard",
+      "subject": "L1 planar x0=0.81 crossing / RK45 / standard",
       "metric": "jacobi_drift_inf",
-      "value": 3.8551384307083936e-12,
+      "value": 2.1239454639498945e-11,
       "gate": 1.1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / RK45 / standard",
-      "metric": "reversal_state_error_inf",
-      "value": 5.960561731688241e-11,
-      "gate": 0.0033166247903554,
-      "passed": true
+      "subject": "L1 planar x0=0.81 crossing / RK45 / standard",
+      "metric": "reversal_state_error_inf (G = 7.97e+03)",
+      "value": 8.343418242656286e-08,
+      "gate": 1.7531606481263716e-06,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / RK45 / loose",
+      "subject": "L1 planar x0=0.81 crossing / RK45 / loose",
       "metric": "jacobi_drift_inf",
-      "value": 3.6362912680942827e-10,
+      "value": 1.880890110328437e-09,
       "gate": 1.1000000000000002e-07,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
-      "subject": "L2-planar-Lyapunov(C=2.857) / RK45 / loose",
-      "metric": "reversal_state_error_inf",
-      "value": 5.966747963770391e-09,
-      "gate": 0.033166247903554005,
-      "passed": true
+      "subject": "L1 planar x0=0.81 crossing / RK45 / loose",
+      "metric": "reversal_state_error_inf (G = 7.97e+03)",
+      "value": 7.940437872343102e-06,
+      "gate": 0.00017531606481263718,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
@@ -662,47 +654,53 @@
       "metric": "jacobi_drift_inf",
       "value": 8.881784197001252e-16,
       "gate": 1.0999999999999999e-11,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / DOP853 / tight",
-      "metric": "reversal_state_error_inf",
-      "value": 7.000476587304405e-15,
-      "gate": 0.00033166247903554,
-      "passed": true
+      "metric": "reversal_state_error_inf (G = 55.5)",
+      "value": 1.1804359573153178e-14,
+      "gate": 1.2214680128870893e-10,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / DOP853 / standard",
       "metric": "jacobi_drift_inf",
-      "value": 3.3306690738754696e-14,
+      "value": 3.2862601528904634e-14,
       "gate": 1.1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / DOP853 / standard",
-      "metric": "reversal_state_error_inf",
-      "value": 5.48029070041034e-13,
-      "gate": 0.0033166247903554,
-      "passed": true
+      "metric": "reversal_state_error_inf (G = 55.5)",
+      "value": 5.281361285802699e-13,
+      "gate": 1.2214680128870892e-08,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / DOP853 / loose",
       "metric": "jacobi_drift_inf",
-      "value": 1.937117133365973e-12,
+      "value": 1.936228954946273e-12,
       "gate": 1.1000000000000002e-07,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / DOP853 / loose",
-      "metric": "reversal_state_error_inf",
-      "value": 1.2165205301450932e-10,
-      "gate": 0.033166247903554005,
-      "passed": true
+      "metric": "reversal_state_error_inf (G = 55.5)",
+      "value": 1.216207950321957e-10,
+      "gate": 1.2214680128870894e-06,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
@@ -710,63 +708,71 @@
       "metric": "jacobi_drift_inf",
       "value": 1.3322676295501878e-15,
       "gate": 1.0999999999999999e-11,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / RK45 / tight",
-      "metric": "reversal_state_error_inf",
-      "value": 1.0447198661722723e-13,
-      "gate": 0.00033166247903554,
-      "passed": true
+      "metric": "reversal_state_error_inf (G = 55.5)",
+      "value": 5.67323965583455e-14,
+      "gate": 1.2214680128870893e-10,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / RK45 / standard",
       "metric": "jacobi_drift_inf",
-      "value": 1.3322676295501878e-13,
+      "value": 1.3278267374516872e-13,
       "gate": 1.1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / RK45 / standard",
-      "metric": "reversal_state_error_inf",
-      "value": 9.425349389857729e-12,
-      "gate": 0.0033166247903554,
-      "passed": true
+      "metric": "reversal_state_error_inf (G = 55.5)",
+      "value": 9.435341397079355e-12,
+      "gate": 1.2214680128870892e-08,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / RK45 / loose",
       "metric": "jacobi_drift_inf",
-      "value": 1.1814993428060916e-11,
+      "value": 1.1815437517270766e-11,
       "gate": 1.1000000000000002e-07,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C3",
       "subject": "L4-perturbed / RK45 / loose",
-      "metric": "reversal_state_error_inf",
-      "value": 9.426895930531032e-10,
-      "gate": 0.033166247903554005,
-      "passed": true
+      "metric": "reversal_state_error_inf (G = 55.5)",
+      "value": 9.426904812315229e-10,
+      "gate": 1.2214680128870894e-06,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C4",
       "subject": "L2-Lyapunov arc, synodic->inertial",
       "metric": "max_position_error_vs_independent_inertial",
-      "value": 1.007664460194616e-10,
+      "value": 1.0119082637794558e-10,
       "gate": 1e-08,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C4",
       "subject": "L2-Lyapunov arc, synodic->inertial",
       "metric": "max_velocity_error_vs_independent_inertial",
-      "value": 2.398706727416003e-10,
+      "value": 2.408794177431325e-10,
       "gate": 1e-07,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C4",
@@ -774,327 +780,584 @@
       "metric": "max_identity_error",
       "value": 8.881784197001252e-16,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "analytic"
     },
     {
       "check": "C5",
-      "subject": "L1-halo-N / L1-halo-N:029",
-      "metric": "closure_inf_recomputed",
-      "value": 3.92227049450522e-13,
+      "subject": "L1 planar Lyapunov x0=0.81",
+      "metric": "max_abs_crossing_state_error_vs_independent",
+      "value": 1.383337888682945e-13,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L1-halo-N / L1-halo-N:029",
-      "metric": "abs_jacobi_error_vs_catalog",
-      "value": 0.0,
-      "gate": 1e-12,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-halo-N / L1-halo-N:029",
-      "metric": "abs_monodromy_trace_error_vs_catalog",
-      "value": 2.7184796635992825e-09,
-      "gate": 0.002572831650408028,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-halo-N / L1-halo-N:029",
-      "metric": "abs_lyapunov_index_error_vs_catalog",
-      "value": 1.0587086762825493e-12,
-      "gate": 7.85121449771393e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-halo-N / L1-halo-N:029",
-      "metric": "broucke_sum_residual_vs_trace",
-      "value": 0.0,
-      "gate": 2.5728316504053104e-05,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-halo-S / L1-halo-S:029",
-      "metric": "closure_inf_recomputed",
-      "value": 3.92227049450522e-13,
+      "subject": "L1 planar Lyapunov x0=0.81",
+      "metric": "abs_period_error_vs_independent",
+      "value": 3.601563491884008e-13,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L1-halo-S / L1-halo-S:029",
-      "metric": "abs_jacobi_error_vs_catalog",
-      "value": 0.0,
-      "gate": 1e-12,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-halo-S / L1-halo-S:029",
-      "metric": "abs_monodromy_trace_error_vs_catalog",
-      "value": 2.7184796635992825e-09,
-      "gate": 0.002572831650408028,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-halo-S / L1-halo-S:029",
-      "metric": "abs_lyapunov_index_error_vs_catalog",
-      "value": 1.0587086762825493e-12,
-      "gate": 7.85121449771393e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-halo-S / L1-halo-S:029",
-      "metric": "broucke_sum_residual_vs_trace",
-      "value": 0.0,
-      "gate": 2.5728316504053104e-05,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-planar-Lyapunov / L1-planar-Lyapunov:b-1:000",
-      "metric": "closure_inf_recomputed",
-      "value": 1.3159212014870504e-12,
+      "subject": "L1 planar Lyapunov x0=0.81",
+      "metric": "abs_jacobi_error_vs_independent",
+      "value": 7.549516567451064e-14,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L1-planar-Lyapunov / L1-planar-Lyapunov:b-1:000",
-      "metric": "abs_jacobi_error_vs_catalog",
-      "value": 0.0,
-      "gate": 1e-12,
-      "passed": true
+      "subject": "L1 planar Lyapunov x0=0.81",
+      "metric": "rel_max_multiplier_error_vs_independent",
+      "value": 1.995871573339868e-11,
+      "gate": 1e-06,
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L1-planar-Lyapunov / L1-planar-Lyapunov:b-1:000",
-      "metric": "abs_monodromy_trace_error_vs_catalog",
-      "value": 1.8098944565281272e-09,
-      "gate": 0.0026793758247572767,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-planar-Lyapunov / L1-planar-Lyapunov:b-1:000",
-      "metric": "abs_lyapunov_index_error_vs_catalog",
-      "value": 6.767919558114954e-13,
-      "gate": 7.891856611221007e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-planar-Lyapunov / L1-planar-Lyapunov:b-1:000",
-      "metric": "broucke_sum_residual_vs_trace",
-      "value": 0.0,
-      "gate": 2.6793758247554685e-05,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-vertical / ",
-      "metric": "closure_inf_recomputed",
-      "value": 8.040950717769224e-13,
+      "subject": "L2 planar Lyapunov x0=1.20",
+      "metric": "max_abs_crossing_state_error_vs_independent",
+      "value": 2.1094237467877974e-15,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L1-vertical / ",
-      "metric": "abs_jacobi_error_vs_catalog",
-      "value": 0.0,
-      "gate": 1e-12,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-vertical / ",
-      "metric": "abs_monodromy_trace_error_vs_catalog",
-      "value": 2.8212525648996234e-09,
-      "gate": 0.0029929833406693164,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-vertical / ",
-      "metric": "abs_lyapunov_index_error_vs_catalog",
-      "value": 9.43245481721533e-13,
-      "gate": 8.002709669585074e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L1-vertical / ",
-      "metric": "broucke_sum_residual_vs_trace",
-      "value": 4.547473508864641e-13,
-      "gate": 2.9929833406664942e-05,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-halo-N / L2-halo-N:015",
-      "metric": "closure_inf_recomputed",
-      "value": 5.514244659846068e-13,
+      "subject": "L2 planar Lyapunov x0=1.20",
+      "metric": "abs_period_error_vs_independent",
+      "value": 7.105427357601002e-15,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L2-halo-N / L2-halo-N:015",
-      "metric": "abs_jacobi_error_vs_catalog",
-      "value": 0.0,
-      "gate": 1e-12,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-halo-N / L2-halo-N:015",
-      "metric": "abs_monodromy_trace_error_vs_catalog",
-      "value": 3.2594016374787316e-10,
-      "gate": 0.0007177344498044198,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-halo-N / L2-halo-N:015",
-      "metric": "abs_lyapunov_index_error_vs_catalog",
-      "value": 4.556355293061642e-13,
-      "gate": 6.571012349165856e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-halo-N / L2-halo-N:015",
-      "metric": "broucke_sum_residual_vs_trace",
-      "value": 0.0,
-      "gate": 7.177344498047453e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-halo-S / L2-halo-S:015",
-      "metric": "closure_inf_recomputed",
-      "value": 5.514244659846068e-13,
+      "subject": "L2 planar Lyapunov x0=1.20",
+      "metric": "abs_jacobi_error_vs_independent",
+      "value": 1.7763568394002505e-15,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L2-halo-S / L2-halo-S:015",
-      "metric": "abs_jacobi_error_vs_catalog",
-      "value": 0.0,
-      "gate": 1e-12,
-      "passed": true
+      "subject": "L2 planar Lyapunov x0=1.20",
+      "metric": "rel_max_multiplier_error_vs_independent",
+      "value": 1.883475970423583e-13,
+      "gate": 1e-06,
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L2-halo-S / L2-halo-S:015",
-      "metric": "abs_monodromy_trace_error_vs_catalog",
-      "value": 3.2594016374787316e-10,
-      "gate": 0.0007177344498044198,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-halo-S / L2-halo-S:015",
-      "metric": "abs_lyapunov_index_error_vs_catalog",
-      "value": 4.556355293061642e-13,
-      "gate": 6.571012349165856e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-halo-S / L2-halo-S:015",
-      "metric": "broucke_sum_residual_vs_trace",
-      "value": 0.0,
-      "gate": 7.177344498047453e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-planar-Lyapunov / L2-planar-Lyapunov:001",
-      "metric": "closure_inf_recomputed",
-      "value": 2.219979300215058e-13,
+      "subject": "L1 halo z0=0.10",
+      "metric": "max_abs_crossing_state_error_vs_independent",
+      "value": 1.27675647831893e-15,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L2-planar-Lyapunov / L2-planar-Lyapunov:001",
-      "metric": "abs_jacobi_error_vs_catalog",
-      "value": 0.0,
-      "gate": 1e-12,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-planar-Lyapunov / L2-planar-Lyapunov:001",
-      "metric": "abs_monodromy_trace_error_vs_catalog",
-      "value": 4.500179784372449e-09,
-      "gate": 0.0014490321201234466,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-planar-Lyapunov / L2-planar-Lyapunov:001",
-      "metric": "abs_lyapunov_index_error_vs_catalog",
-      "value": 3.113953539468639e-12,
-      "gate": 7.275930690005617e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-planar-Lyapunov / L2-planar-Lyapunov:001",
-      "metric": "broucke_sum_residual_vs_trace",
-      "value": 0.0,
-      "gate": 1.4490321201189468e-05,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-vertical / L2-vertical:017",
-      "metric": "closure_inf_recomputed",
-      "value": 6.236768913814306e-13,
+      "subject": "L1 halo z0=0.10",
+      "metric": "abs_period_error_vs_independent",
+      "value": 1.7763568394002505e-15,
       "gate": 1e-09,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L2-vertical / L2-vertical:017",
-      "metric": "abs_jacobi_error_vs_catalog",
+      "subject": "L1 halo z0=0.10",
+      "metric": "abs_jacobi_error_vs_independent",
+      "value": 4.440892098500626e-16,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L1 halo z0=0.10",
+      "metric": "rel_max_multiplier_error_vs_independent",
+      "value": 5.4003372495008245e-14,
+      "gate": 1e-06,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo z0=0.15",
+      "metric": "max_abs_crossing_state_error_vs_independent",
+      "value": 1.1934897514720433e-15,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo z0=0.15",
+      "metric": "abs_period_error_vs_independent",
+      "value": 2.6645352591003757e-15,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo z0=0.15",
+      "metric": "abs_jacobi_error_vs_independent",
+      "value": 8.881784197001252e-16,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo z0=0.15",
+      "metric": "rel_max_multiplier_error_vs_independent",
+      "value": 9.991647401300562e-14,
+      "gate": 1e-06,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo near-rectilinear z0=0.19",
+      "metric": "max_abs_crossing_state_error_vs_independent",
+      "value": 1.5265566588595902e-15,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo near-rectilinear z0=0.19",
+      "metric": "abs_period_error_vs_independent",
+      "value": 6.217248937900877e-15,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo near-rectilinear z0=0.19",
+      "metric": "abs_jacobi_error_vs_independent",
+      "value": 4.440892098500626e-16,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo near-rectilinear z0=0.19",
+      "metric": "rel_max_multiplier_error_vs_independent",
+      "value": 1.0155729168617975e-13,
+      "gate": 1e-06,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L1 vertical z0=0.10",
+      "metric": "max_abs_crossing_state_error_vs_independent",
+      "value": 5.0306980803327406e-17,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L1 vertical z0=0.10",
+      "metric": "abs_period_error_vs_independent",
+      "value": 4.440892098500626e-16,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L1 vertical z0=0.10",
+      "metric": "abs_jacobi_error_vs_independent",
       "value": 0.0,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L1 vertical z0=0.10",
+      "metric": "rel_max_multiplier_error_vs_independent",
+      "value": 7.204446758822019e-13,
+      "gate": 1e-06,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 vertical z0=0.10",
+      "metric": "max_abs_crossing_state_error_vs_independent",
+      "value": 4.270889197854899e-15,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 vertical z0=0.10",
+      "metric": "abs_period_error_vs_independent",
+      "value": 1.3322676295501878e-15,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 vertical z0=0.10",
+      "metric": "abs_jacobi_error_vs_independent",
+      "value": 8.881784197001252e-16,
+      "gate": 1e-09,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 vertical z0=0.10",
+      "metric": "rel_max_multiplier_error_vs_independent",
+      "value": 1.1191677193389858e-12,
+      "gate": 1e-06,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L1 halo branch point (vertical-critical planar orbit)",
+      "metric": "abs_x0_error_vs_independent",
+      "value": 1.847966224488573e-12,
+      "gate": 1e-08,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L1 halo branch point (vertical-critical planar orbit)",
+      "metric": "abs_period_error_vs_independent",
+      "value": 1.66644475996236e-11,
+      "gate": 1e-08,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L1 halo branch point (vertical-critical planar orbit)",
+      "metric": "abs_jacobi_error_vs_independent",
+      "value": 4.332978420507061e-12,
+      "gate": 1e-08,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo branch point (vertical-critical planar orbit)",
+      "metric": "abs_x0_error_vs_independent",
+      "value": 4.320099833421409e-12,
+      "gate": 1e-08,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo branch point (vertical-critical planar orbit)",
+      "metric": "abs_period_error_vs_independent",
+      "value": 1.9870327605531202e-11,
+      "gate": 1e-08,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "L2 halo branch point (vertical-critical planar orbit)",
+      "metric": "abs_jacobi_error_vs_independent",
+      "value": 8.450573574236842e-12,
+      "gate": 1e-08,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-halo-N (56 members)",
+      "metric": "max_closure_inf_independent",
+      "value": 4.384928184442138e-12,
+      "gate": 1e-10,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-halo-N (56 members)",
+      "metric": "max_abs_stored_jacobi_error_vs_independent",
+      "value": 4.440892098500626e-16,
       "gate": 1e-12,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
-      "subject": "L2-vertical / L2-vertical:017",
-      "metric": "abs_monodromy_trace_error_vs_catalog",
-      "value": 8.615188562544063e-10,
-      "gate": 0.0016414852734200707,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-vertical / L2-vertical:017",
-      "metric": "abs_lyapunov_index_error_vs_catalog",
-      "value": 5.258016244624741e-13,
-      "gate": 7.401002161426497e-06,
-      "passed": true
-    },
-    {
-      "check": "C5",
-      "subject": "L2-vertical / L2-vertical:017",
-      "metric": "broucke_sum_residual_vs_trace",
+      "subject": "catalog L1-halo-N (56 members)",
+      "metric": "duplicate_labels",
       "value": 0.0,
-      "gate": 1.6414852734192105e-05,
-      "passed": true
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-halo-N (56 members)",
+      "metric": "members_with_abs_z0_below_0.001",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-halo-S (56 members)",
+      "metric": "max_closure_inf_independent",
+      "value": 4.384928184442138e-12,
+      "gate": 1e-10,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-halo-S (56 members)",
+      "metric": "max_abs_stored_jacobi_error_vs_independent",
+      "value": 4.440892098500626e-16,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-halo-S (56 members)",
+      "metric": "duplicate_labels",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-halo-S (56 members)",
+      "metric": "members_with_abs_z0_below_0.001",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-planar-Lyapunov (40 members)",
+      "metric": "max_closure_inf_independent",
+      "value": 3.5664184279415867e-12,
+      "gate": 1e-10,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-planar-Lyapunov (40 members)",
+      "metric": "max_abs_stored_jacobi_error_vs_independent",
+      "value": 8.881784197001252e-16,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-planar-Lyapunov (40 members)",
+      "metric": "duplicate_labels",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-vertical (51 members)",
+      "metric": "max_closure_inf_independent",
+      "value": 7.384434209944946e-12,
+      "gate": 1e-10,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-vertical (51 members)",
+      "metric": "max_abs_stored_jacobi_error_vs_independent",
+      "value": 4.440892098500626e-16,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-vertical (51 members)",
+      "metric": "duplicate_labels",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L1-vertical (51 members)",
+      "metric": "members_with_abs_z0_below_0.001",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-halo-N (51 members)",
+      "metric": "max_closure_inf_independent",
+      "value": 5.609742271400764e-12,
+      "gate": 1e-10,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-halo-N (51 members)",
+      "metric": "max_abs_stored_jacobi_error_vs_independent",
+      "value": 8.881784197001252e-16,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-halo-N (51 members)",
+      "metric": "duplicate_labels",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-halo-N (51 members)",
+      "metric": "members_with_abs_z0_below_0.001",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-halo-S (51 members)",
+      "metric": "max_closure_inf_independent",
+      "value": 5.609742271400764e-12,
+      "gate": 1e-10,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-halo-S (51 members)",
+      "metric": "max_abs_stored_jacobi_error_vs_independent",
+      "value": 8.881784197001252e-16,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-halo-S (51 members)",
+      "metric": "duplicate_labels",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-halo-S (51 members)",
+      "metric": "members_with_abs_z0_below_0.001",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-planar-Lyapunov (37 members)",
+      "metric": "max_closure_inf_independent",
+      "value": 1.3889749701963272e-11,
+      "gate": 1e-10,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-planar-Lyapunov (37 members)",
+      "metric": "max_abs_stored_jacobi_error_vs_independent",
+      "value": 8.881784197001252e-16,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-planar-Lyapunov (37 members)",
+      "metric": "duplicate_labels",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-vertical (54 members)",
+      "metric": "max_closure_inf_independent",
+      "value": 3.4967397900820263e-12,
+      "gate": 1e-10,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-vertical (54 members)",
+      "metric": "max_abs_stored_jacobi_error_vs_independent",
+      "value": 4.440892098500626e-16,
+      "gate": 1e-12,
+      "passed": true,
+      "reference": "independent"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-vertical (54 members)",
+      "metric": "duplicate_labels",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
+    },
+    {
+      "check": "C5",
+      "subject": "catalog L2-vertical (54 members)",
+      "metric": "members_with_abs_z0_below_0.001",
+      "value": 0.0,
+      "gate": 0.0,
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C5",
@@ -1102,7 +1365,8 @@
       "metric": "rel_error_lib_vs_independent_fd",
       "value": 1.4041645908219903e-09,
       "gate": 1e-08,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
@@ -1110,7 +1374,8 @@
       "metric": "rel_period_error_vs_independent_linear",
       "value": 1.404164612499031e-09,
       "gate": 1e-08,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
@@ -1118,15 +1383,17 @@
       "metric": "rel_period_error_vs_independent_linear",
       "value": 0.0005972525828302773,
       "gate": 0.03,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
       "subject": "L1 Richardson seed -> corrector",
       "metric": "closure_inf",
-      "value": 6.037246982719402e-13,
+      "value": 8.664992551601913e-13,
       "gate": 1e-08,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C5",
@@ -1134,7 +1401,8 @@
       "metric": "rel_error_lib_vs_independent_fd",
       "value": 8.628212461573399e-10,
       "gate": 1e-08,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
@@ -1142,7 +1410,8 @@
       "metric": "rel_period_error_vs_independent_linear",
       "value": 8.628212929965359e-10,
       "gate": 1e-08,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
@@ -1150,87 +1419,97 @@
       "metric": "rel_period_error_vs_independent_linear",
       "value": 0.00014551756354263032,
       "gate": 0.03,
-      "passed": true
+      "passed": true,
+      "reference": "independent"
     },
     {
       "check": "C5",
       "subject": "L2 Richardson seed -> corrector",
       "metric": "closure_inf",
-      "value": 6.432319412351395e-14,
+      "value": 3.628810305630198e-13,
       "gate": 1e-08,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C6",
       "subject": "DOP853 rtol=1e-06",
       "metric": "final_state_error_inf_vs_reference",
-      "value": 1.9955232351335757e-08,
+      "value": 1.9955187567091085e-08,
       "gate": 0.0011,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C6",
       "subject": "DOP853 rtol=1e-07",
       "metric": "final_state_error_inf_vs_reference",
-      "value": 2.4588915246645266e-09,
+      "value": 2.45888728193748e-09,
       "gate": 0.00010999999999999999,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C6",
       "subject": "DOP853 rtol=1e-08",
       "metric": "final_state_error_inf_vs_reference",
-      "value": 2.553952736415125e-10,
+      "value": 2.553926076154754e-10,
       "gate": 1.1000000000000001e-05,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C6",
       "subject": "DOP853 ladder slope",
       "metric": "observed_error_vs_tolerance_slope",
-      "value": 0.9464219664942846,
+      "value": 0.9464237459375773,
       "gate": 0.68,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C6",
       "subject": "RK45 rtol=1e-06",
       "metric": "final_state_error_inf_vs_reference",
-      "value": 2.2632543460166486e-07,
+      "value": 2.263254155131472e-07,
       "gate": 0.0011,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C6",
       "subject": "RK45 rtol=1e-07",
       "metric": "final_state_error_inf_vs_reference",
-      "value": 2.5335085528078137e-08,
+      "value": 2.5335061792344706e-08,
       "gate": 0.00010999999999999999,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C6",
       "subject": "RK45 rtol=1e-08",
       "metric": "final_state_error_inf_vs_reference",
-      "value": 2.609163573510844e-09,
+      "value": 2.6091525074929504e-09,
       "gate": 1.1000000000000001e-05,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     },
     {
       "check": "C6",
       "subject": "RK45 ladder slope",
       "metric": "observed_error_vs_tolerance_slope",
-      "value": 0.969116028141519,
+      "value": 0.9691169307967051,
       "gate": 0.6,
-      "passed": true
+      "passed": true,
+      "reference": "criterion"
     }
   ],
   "verdict": {
     "status": "PASS",
     "failed_checks": [],
-    "n_rows": 128,
+    "n_rows": 144,
     "n_failed_rows": 0,
-    "wall_time_s": 43.037
+    "wall_time_s": 25.355
   },
-  "artifact_digest": "bc32a6dd4d2fc4e54f8d398676a14123067ca908343a9209bd6bb6f03edc7b60"
+  "artifact_digest": "e5fc77545e405bfc743cd06e677d5aed102c96b1157bf6fa6d8e466aaf8fe4df"
 }
