@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from importlib.resources import files
+from pathlib import Path
 
 import jsonschema
 import pytest
@@ -162,3 +163,92 @@ def test_experiment_dirs_lists_sealed_directories(tmp_path):
     assert all((directory / RECORD_FILE).is_file() for directory in directories)
     assert {d.name for d in directories} == {first["directory"].split("/")[-1],
                                              second["directory"].split("/")[-1]}
+
+
+# ----------------------------------------------------------- space weather
+WEATHER_DRAG = "earth-drag-empirical-thermosphere"
+LEGACY_RECORD = Path(__file__).parent / "data" / "envcompare" / "pre-weather-1.0"
+
+
+def _weather_run(tmp_path, scenario_a="quiet", scenario_b="storm"):
+    enabled = ("earth-two-body", "earth-drag-harris-priester", WEATHER_DRAG)
+    return _run(tmp_path, _stacks(a=enabled, b=enabled, scenario_a=scenario_a, scenario_b=scenario_b),
+                samples=24, revolutions=1)
+
+
+def _trace(view, label, model):
+    stack = next(s for s in view["series"]["stacks"] if s["label"] == label)
+    return next(m["a_m_s2"] for m in stack["models"] if m["model"] == model)
+
+
+def test_a_weather_driven_drag_model_runs_and_a_storm_raises_its_drag(tmp_path):
+    from orbitopt.environment.error_budget import WEATHER_QUIET, WEATHER_STORM
+
+    view = load_experiment(_weather_run(tmp_path)["directory"])
+    stacks = {s["label"]: s for s in view["record"]["stacks"]}
+    assert stacks["A"]["space_weather"] == WEATHER_QUIET.to_dict()
+    assert stacks["B"]["space_weather"] == WEATHER_STORM.to_dict()
+    # the scenario reaches a weather-driven model through its indices only, never
+    # also as a scaling of its parameters: quiet and storm seal the same ones
+    quiet_entry, storm_entry = (next(e for e in stacks[label]["config"]["entries"] if e["model"] == WEATHER_DRAG)
+                                for label in ("A", "B"))
+    assert quiet_entry["parameters"] == storm_entry["parameters"]
+    quiet, storm = _trace(view, "A", WEATHER_DRAG), _trace(view, "B", WEATHER_DRAG)
+    assert None not in quiet and None not in storm
+    assert sum(storm) > 2.0 * sum(quiet)
+    # Harris-Priester reads no space weather: the scenario leaves it alone
+    assert _trace(view, "A", "earth-drag-harris-priester")[0] == \
+           pytest.approx(_trace(view, "B", "earth-drag-harris-priester")[0], rel=1e-12)
+
+
+def test_a_scenario_never_scales_a_weather_driven_model_on_top_of_its_indices():
+    from types import SimpleNamespace
+
+    from orbitopt.viz.envcompare.compare import scenario_parameters
+
+    def model(required_inputs):
+        return SimpleNamespace(metadata=SimpleNamespace(required_inputs=required_inputs),
+                               parameters=lambda: {"rho0_kg_m3": 1e-12, "scale_height_m": 6.0e4})
+
+    registry = SimpleNamespace(get={"reads-weather": model(("spacecraft", "space_weather")),
+                                    "reads-none": model(("spacecraft",))}.__getitem__)
+    assert scenario_parameters(registry, "reads-weather", "storm") == {}
+    assert scenario_parameters(registry, "reads-none", "storm") == \
+           {"rho0_kg_m3": pytest.approx(4e-12), "scale_height_m": pytest.approx(6.9e4)}
+
+
+def test_a_moderate_scenario_runs_the_reference_weather(tmp_path):
+    from orbitopt.environment.error_budget import WEATHER_REFERENCE
+
+    view = load_experiment(_weather_run(tmp_path, "moderate", "moderate")["directory"])
+    assert [s["space_weather"] for s in view["record"]["stacks"]] == [WEATHER_REFERENCE.to_dict()] * 2
+
+
+def test_a_weather_driven_record_replays_with_the_weather_it_sealed(tmp_path):
+    report = replay_experiment(_weather_run(tmp_path)["directory"])
+    assert report["consistent"] is True and report["max_rel_deviation"] <= REPLAY_TOLERANCE
+    assert report["selection"]["supported"] is True
+    assert "space_weather" in report["selection"]["context"]["provides"]
+
+
+def test_a_record_sealed_before_space_weather_still_replays():
+    view = load_experiment(LEGACY_RECORD)
+    assert view["record"]["schema_version"] == "env-comparison-1.0" and view["digests_match"] is True
+    assert all("space_weather" not in s for s in view["record"]["stacks"])
+    report = replay_experiment(LEGACY_RECORD)
+    assert report["consistent"] is True and report["max_rel_deviation"] <= REPLAY_TOLERANCE
+    assert report["selection"]["supported"] is True
+    assert report["selection"]["context"]["provides"] == ["spacecraft"]
+
+
+def test_a_record_missing_the_weather_its_models_need_fails_closed(tmp_path):
+    from orbitopt.environment import SpaceEnvironmentError
+
+    directory = Path(_weather_run(tmp_path)["directory"])
+    record = json.loads((directory / RECORD_FILE).read_text(encoding="utf-8"))
+    record["schema_version"] = "env-comparison-1.0"
+    for stack in record["stacks"]:
+        del stack["space_weather"]
+    (directory / RECORD_FILE).write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(SpaceEnvironmentError):
+        replay_experiment(directory)

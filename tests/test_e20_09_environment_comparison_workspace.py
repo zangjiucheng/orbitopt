@@ -132,6 +132,27 @@ def test_run_panels_replay_and_reopen(workspace, qapp):
     assert "replay:" in ws.replay_label.text()  # the note survives a re-render
 
 
+def test_a_weather_driven_drag_stack_runs_and_shows_its_indices(workspace, qapp):
+    from orbitopt.environment.error_budget import WEATHER_QUIET, WEATHER_STORM
+
+    weather_drag = "earth-drag-empirical-thermosphere"
+    enabled = ["earth-two-body", "earth-drag-harris-priester", weather_drag]
+    ws = workspace
+    ws.set_spec({**SPEC, "name": "weather smoke", "samples": 40,
+                 "stacks": [{"label": "A", "enabled": enabled, "scenario": "quiet"},
+                            {"label": "B", "enabled": enabled, "scenario": "storm"}]})
+    ws._run()
+    assert _settle(qapp, ws, lambda: ws.history.count() == 1 and ws._thread is None), ws.status.text()
+    assert "sealed" in ws.status.text() and "space-weather" not in ws.status.text()
+    applies = {ws.selection_table.item(r, 0).text(): ws.selection_table.item(r, 1).text()
+               for r in range(ws.selection_table.rowCount())}
+    assert applies[weather_drag] == "yes"  # the page supplies the space weather the model needs
+    rows = {ws.table_verification.item(r, 0).text(): ws.table_verification.item(r, 2).text()
+            for r in range(ws.table_verification.rowCount())}
+    for label, weather in (("A", WEATHER_QUIET), ("B", WEATHER_STORM)):
+        assert f"F10.7 {weather.f107_sfui:g}" in rows[label] and f"Ap {weather.ap_index:g}" in rows[label]
+
+
 def test_the_environment_tab_in_the_window(qapp):
     """The workspace bar, the breadcrumb and the full-page chrome, driven the
     way a user drives them (the Robust tab's pattern)."""
