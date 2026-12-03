@@ -11,10 +11,10 @@ provides
   vertical and axial orbits) -- driven by the variational propagation of
   E17-02, so the Newton Jacobian is the STM itself, not a finite-difference
   shadow of it;
-* general periodic-orbit correctors -- single shooting with a transversal
-  phase condition, and multiple shooting with a block-cyclic system -- for
-  orbits of unknown symmetry, which also serve to validate the symmetric
-  ones against an independent discretization;
+* general periodic-orbit correctors -- single shooting and multiple
+  shooting on the full closure residual with a transversal phase condition
+  and an energy condition -- for orbits of unknown symmetry (the family
+  builders below do not use them: every catalog member is symmetric);
 * natural-parameter and pseudo-arclength continuation. Pseudo-arclength is
   what crosses folds and branch points: the halo family folds in ``C_J``
   toward the near-rectilinear regime, and the vertical and halo families
@@ -70,6 +70,7 @@ from orbitopt.astro.cr3bp import (
     eom_jacobian,
     equations_of_motion,
     jacobi_constant,
+    pseudo_potential_gradient,
 )
 from orbitopt.astro.multibody import (
     PeriodicOrbitArtifact,
@@ -585,9 +586,13 @@ def _newton(res_fun, u0: Sequence[float], tol: float, max_iter: int = 40,
         if diverge_abort is not None and norm > diverge_abort:
             return tuple(u), norm, it
         jj = j[np.ix_(range(len(r)), free)]
-        try:
-            step = np.linalg.solve(jj, r)
-        except np.linalg.LinAlgError:
+        step = None
+        if jj.shape[0] == jj.shape[1]:
+            try:
+                step = np.linalg.solve(jj, r)
+            except np.linalg.LinAlgError:
+                step = None
+        if step is None:
             step = np.linalg.lstsq(jj, r, rcond=None)[0]
         lam, ok, trial, n2 = 1.0, False, u, norm
         for _ in range(7):
@@ -770,53 +775,90 @@ def _fix_index(res: _SymmetricResidual, fix: str | None) -> int | None:
 
 def _phase_row(model: CR3BPModel, state: Sequence[float]) -> int:
     """State component used as the phase condition of the general correctors:
-    the component whose seed rate ``f(x0)_i`` is largest, i.e. where the
+    the component whose seed rate ``|f(x0)_i|`` is largest, i.e. where the
     imposed section is most transverse to the flow. (A component with zero
     rate -- z of a planar orbit, for instance -- would make the phase
-    condition tangent to the family and the Newton system singular; this
+    condition tangent to the flow and the Newton system singular; this
     rule cannot pick one.)"""
     f = equations_of_motion(state, model.mu)
-    rates = [abs(f[0]), abs(f[3]), abs(f[5]), abs(f[4]), abs(f[1]), abs(f[2])]
-    return int(max(range(6), key=lambda i: rates[i]))
+    return int(max(range(6), key=lambda k: abs(f[k])))
+
+
+def _jacobi_gradient(model: CR3BPModel, state: Sequence[float]) -> tuple:
+    """``dC/dx`` of ``C = 2*Omega - |v|^2``: ``(2*grad Omega, -2*v)``."""
+    gx, gy, gz = pseudo_potential_gradient(state[0], state[1], state[2], model.mu)
+    return (2.0 * gx, 2.0 * gy, 2.0 * gz,
+            -2.0 * state[3], -2.0 * state[4], -2.0 * state[5])
+
+
+def _general_constraints(model: CR3BPModel, x0: Sequence[float],
+                         state0: Sequence[float], i: int):
+    """The two scalar conditions that make a general periodic orbit
+    isolated: the phase (``x0[i]`` held on the seed's value, a section
+    transverse to the flow) and the energy (``C(x0) = C(seed)``; periodic
+    orbits come in one-parameter families, and without this row the
+    closure system is rank-deficient along the family). Returns
+    ``(rows, jacobian_rows)`` over the 6 state unknowns."""
+    np = _require_numpy()
+    r = np.array([x0[i] - state0[i],
+                  jacobi_constant(x0, model.mu) - jacobi_constant(state0, model.mu)])
+    j = np.zeros((2, 6))
+    j[0, i] = 1.0
+    j[1, :] = _jacobi_gradient(model, x0)
+    return r, j
+
+
+def _single_shooting_residual(model: CR3BPModel, state0: Sequence[float], i: int):
+    """``u = (x0[6], T) -> (r, J)`` for single shooting: the 6 closure
+    errors ``x(T) - x0`` (Jacobian ``[Phi - I | f(x(T))]`` from one
+    variational propagation), then the phase and energy rows of
+    :func:`_general_constraints`. 8 equations in 7 unknowns, consistent at
+    a periodic orbit and full column rank there, so Newton runs in the
+    least-squares sense and converges quadratically."""
+    np = _require_numpy()
+    state0 = tuple(float(v) for v in state0)
+
+    def res(u):
+        x0, period = tuple(float(v) for v in u[:6]), float(u[6])
+        if not (math.isfinite(period) and period > 1.0e-4):
+            return np.full(8, 1.0e6), np.full((8, 7), 1.0e6)
+        try:
+            end, phi = _variational(model, x0, period)
+        except (SingularityGuardTrip, CR3BPModelError):
+            return np.full(8, 1.0e6), np.full((8, 7), 1.0e6)
+        f_end = equations_of_motion(end, model.mu)
+        r = np.empty(8)
+        j = np.zeros((8, 7))
+        for k in range(6):
+            r[k] = end[k] - x0[k]
+            for m in range(6):
+                j[k, m] = phi[k][m] - (1.0 if k == m else 0.0)
+            j[k, 6] = f_end[k]
+        r[6:], j[6:, :6] = _general_constraints(model, x0, state0, i)
+        return r, j
+    return res
 
 
 def correct_general_single_shooting(model: CR3BPModel, state0: Sequence[float],
                                     period_tu: float, *, phase_index: int | None = None,
                                     tol: float = DEFAULT_NEWTON_TOL, **kw
                                     ) -> PeriodicOrbit:
-    """Full 6-state closure Newton with free period (single shooting): 7
-    unknowns ``(x0..z0, vx0..vz0, T)``, 7 residuals -- the 6 closure errors
-    ``x(T) - x0`` with the phase-condition component replaced by the section
-    condition ``x0[i] - x0_guess[i]``, and the period free. Jacobian from the
-    STM (closure columns ``Phi - I``, period column ``f(x(T))``) exactly as in
-    the symmetric correctors. This is the corrector for orbits whose symmetry
-    is not known (or trusted): the catalog builders use it to confirm that a
-    symmetric-corrector orbit closes under the FULL residual, independent of
-    the symmetry argument. Raises :class:`PeriodicOrbitFamilyError` on
-    non-convergence."""
+    """Full 6-state closure Newton with free period (single shooting), for
+    orbits whose symmetry is not known or not trusted: unknowns
+    ``(x0..z0, vx0..vz0, T)``, residuals the 6 closure errors plus a phase
+    condition (``x0[i]`` held, ``i`` the most transverse component unless
+    ``phase_index`` names one) and an energy condition (the Jacobi constant
+    held at the seed's). The converged orbit is the periodic orbit through
+    the seed's section at the seed's energy. One full-period arc carries the
+    orbit's instability into the Newton model, so on a collinear-point orbit
+    (``|lambda| ~ 1e3`` per period) the basin is small (a 1e-6 perturbation
+    converges, 1e-5 does not); use multiple shooting there. Raises
+    :class:`PeriodicOrbitFamilyError` on non-convergence."""
     np = _require_numpy()
     state0 = tuple(float(v) for v in state0)
     i = phase_index if phase_index is not None else _phase_row(model, state0)
-
-    def res(u):
-        x0, period = u[:6], float(u[6])
-        try:
-            end, phi = _variational(model, x0, period)
-        except (SingularityGuardTrip, CR3BPModelError):
-            big = 1.0e6
-            return np.full(7, big), np.full((7, 7), big)
-        r = np.array([end[k] - x0[k] for k in range(6)] + [x0[i] - state0[i]])
-        j = np.empty((7, 7))
-        for k in range(6):
-            for m in range(6):
-                j[k, m] = phi[k][m] - (1.0 if k == m else 0.0)
-            j[k, 6] = equations_of_motion(end, model.mu)[k]
-        j[i, :] = 0.0
-        j[i, i] = 1.0
-        return r, j
-
     u0 = np.array(list(state0) + [float(period_tu)])
-    u, norm, iters = _newton(res, u0, tol)
+    u, norm, iters = _newton(_single_shooting_residual(model, state0, i), u0, tol)
     if norm > 100.0 * tol:
         raise PeriodicOrbitFamilyError(
             f"general single shooting did not converge from seed {state0}: "
@@ -825,21 +867,57 @@ def correct_general_single_shooting(model: CR3BPModel, state0: Sequence[float],
         f"general-single-shooting(phase={i})"), iterations=iters, **kw)
 
 
+def _multiple_shooting_residual(model: CR3BPModel, state0: Sequence[float],
+                                n: int, i: int):
+    """``u = (X_0, ..., X_{n-1}, T) -> (r, J)`` for multiple shooting: the
+    cyclic continuity defects ``phi(X_k, T/n) - X_{k+1}`` (``X_n = X_0``),
+    then the phase and energy rows on ``X_0``. ``6n + 2`` equations in
+    ``6n + 1`` unknowns, Jacobian blocks ``Phi_k`` and ``-I`` plus the
+    period column ``f(phi(X_k, T/n)) / n``."""
+    np = _require_numpy()
+    state0 = tuple(float(v) for v in state0)
+    rows, cols = 6 * n + 2, 6 * n + 1
+
+    def res(u):
+        xs = [tuple(float(v) for v in u[6 * k:6 * k + 6]) for k in range(n)]
+        period = float(u[6 * n])
+        if not (math.isfinite(period) and period > 1.0e-4):
+            return np.full(rows, 1.0e6), np.full((rows, cols), 1.0e6)
+        r = np.empty(rows)
+        j = np.zeros((rows, cols))
+        for k in range(n):
+            try:
+                end, phi = _variational(model, xs[k], period / n)
+            except (SingularityGuardTrip, CR3BPModelError):
+                return np.full(rows, 1.0e6), np.full((rows, cols), 1.0e6)
+            f_end = equations_of_motion(end, model.mu)
+            base, nxt = 6 * k, 6 * ((k + 1) % n)
+            for a in range(6):
+                r[base + a] = end[a] - xs[(k + 1) % n][a]
+                for b in range(6):
+                    j[base + a, base + b] = phi[a][b]
+                j[base + a, nxt + a] -= 1.0
+                j[base + a, 6 * n] = f_end[a] / n
+        r[6 * n:], j[6 * n:, :6] = _general_constraints(model, xs[0], state0, i)
+        return r, j
+    return res
+
+
 def correct_general_multiple_shooting(model: CR3BPModel, state0: Sequence[float],
                                       period_tu: float, segments: int = 6, *,
+                                      seed_states: Sequence | None = None,
                                       tol: float = DEFAULT_NEWTON_TOL, **kw
                                       ) -> PeriodicOrbit:
     """Multiple-shooting periodic-orbit corrector: the period is cut into
-    ``segments`` arcs, an unknown crossing state is carried on every segment
-    interface, and Newton solves the cyclic continuity system ``X_{k+1} =
-    phi(X_k, T/N)`` (with ``X_N = X_0``) plus one phase condition. Unknowns
-    ``6N + 1``; segment Jacobians from one variational propagation each, so
-    the assembled system is block-cyclic and solved densely (N is single
-    digits -- the structure that matters is that a long shooting arc is
-    replaced by short stable arcs, which is exactly why multiple shooting
-    survives where single shooting would diverge). The seed may be the coarse
-    state history of any approximate orbit (e.g. nodes of a contract
-    artifact); it converges quadratically from there. Raises
+    ``segments`` arcs with an unknown state on every interface, and Newton
+    solves the cyclic continuity system plus the phase and energy
+    conditions of :func:`correct_general_single_shooting` (least-squares
+    Newton on ``6N + 2`` equations in ``6N + 1`` unknowns). The interface
+    seeds are ``seed_states`` when given (e.g. nodes of a contract
+    artifact), otherwise the seed's own trajectory sampled at ``T/N`` -- a
+    seed with every interface on one point admits the spurious solution
+    ``T = 0`` (every continuity defect vanishes when the arcs have zero
+    length), which is where the iteration then goes. Raises
     :class:`PeriodicOrbitFamilyError` on non-convergence."""
     np = _require_numpy()
     n = int(segments)
@@ -847,51 +925,19 @@ def correct_general_multiple_shooting(model: CR3BPModel, state0: Sequence[float]
         raise PeriodicOrbitFamilyError(f"segments: >= 2, got {segments}")
     state0 = tuple(float(v) for v in state0)
     i = _phase_row(model, state0)
-    # Seed: the state itself on every interface (a degenerate guess the
-    # damping and the short arcs sort out) unless the caller passed a history
-    # via kw['seed_states'] handled below.
-    seed_states = kw.pop("seed_states", None)
     if seed_states is not None:
         if len(seed_states) != n:
             raise PeriodicOrbitFamilyError(
                 f"seed_states: {n} states expected, got {len(seed_states)}")
         guess = [tuple(float(v) for v in s) for s in seed_states]
     else:
-        guess = [state0] * n
-
-    def segment(xk, tau):
-        try:
-            return _variational(model, xk, tau)
-        except (SingularityGuardTrip, CR3BPModelError):
-            return None, None
-
-    def res(u):
-        xs = [tuple(u[6 * k:6 * k + 6]) for k in range(n)]
-        period = float(u[6 * n])
-        tau = period / n
-        r = np.empty(6 * n + 1)
-        j = np.zeros((6 * n + 1, 6 * n + 1))
-        for k in range(n):
-            end, phi = segment(xs[k], tau)
-            nxt = xs[(k + 1) % n]
-            base = 6 * k
-            if end is None:
-                r[base:base + 6] = 1.0e6
-                j[base:base + 6, :] = 1.0e6
-                j[base:base + 6, base:base + 6] = 0.0
-                continue
-            r[base:base + 6] = np.array(end) - np.array(nxt)
-            for a in range(6):
-                for b in range(6):
-                    j[base + a, base + b] = phi[a][b]
-                j[base + a, 6 * n] = equations_of_motion(end, model.mu)[a] / n
-                j[base + a, base + 6 + a if k + 1 < n else a] -= 1.0
-        r[6 * n] = xs[0][i] - state0[i]
-        j[6 * n, i] = 1.0
-        return r, j
-
+        traj = CR3BPIntegrator(rtol=CORRECTOR_RTOL, atol=CORRECTOR_ATOL,
+                               nodes=n + 1).propagate(model, state0, 0.0,
+                                                      float(period_tu))
+        guess = [tuple(s) for s in traj.states[:n]]
     u0 = np.array([v for s in guess for v in s] + [float(period_tu)])
-    u, norm, iters = _newton(res, u0, tol, max_iter=60)
+    u, norm, iters = _newton(_multiple_shooting_residual(model, state0, n, i), u0,
+                             tol, max_iter=60)
     if norm > 100.0 * tol:
         raise PeriodicOrbitFamilyError(
             f"multiple shooting ({n} segments) did not converge: residual "
@@ -1206,8 +1252,7 @@ def _family_schema() -> dict:
 # ---------------------------------------------------------------------------
 
 
-_METHOD = {"correctors": ("planar-symmetric", "xz-symmetric", "general-single-shooting",
-                          "general-multiple-shooting"),
+_METHOD = {"correctors": ("planar-symmetric", "xz-symmetric"),
            "continuation": ("natural-parameter", "pseudo-arclength"),
            "integrator": {"method": "DOP853", "tolerance_rel": CORRECTOR_RTOL,
                           "tolerance_abs": CORRECTOR_ATOL},

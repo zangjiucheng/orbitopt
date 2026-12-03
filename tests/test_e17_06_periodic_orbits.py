@@ -63,6 +63,100 @@ def test_closure_recomputed_under_full_residual(cr, ref_orbit):
     assert abs(o2.period_tu - ref_orbit.period_tu) < 1.0e-9
 
 
+def _perturbed(orbit, eps):
+    seed = list(orbit.state)
+    seed[0] += eps
+    seed[4] += eps
+    return tuple(seed), orbit.period_tu * (1.0 + eps)
+
+
+#: A linearly stable planar orbit of the L2 region (see the last test below):
+#: well conditioned, so single shooting has a wide basin around it.
+STABLE_STATE = (1.2207109940345926, 0.0, 0.0, 0.0, -0.5393542722328135, 0.0)
+STABLE_T = 3.914461155001731
+
+
+@pytest.fixture(scope="module")
+def stable_orbit(cr):
+    return correct_planar(cr, STABLE_STATE, STABLE_T, planar=True)
+
+
+def _assert_on_seed_energy(cr, o, seed):
+    assert o.closure_inf < 1.0e-11
+    assert abs(o.jacobi_c - po.jacobi_constant(seed, cr.mu)) < 1.0e-12
+
+
+@pytest.mark.parametrize("eps", [1.0e-4, 1.0e-3])
+def test_general_single_shooting_converges_on_a_stable_orbit(cr, stable_orbit, eps):
+    """The corrector lands on the periodic orbit through the seed's section
+    at the seed's energy (closed, on the seed's Jacobi constant), on the
+    stable orbit's family (period within the energy shift's change), and
+    multiple shooting agrees with it."""
+    seed, period = _perturbed(stable_orbit, eps)
+    o = correct_general_single_shooting(cr, seed, period)
+    _assert_on_seed_energy(cr, o, seed)
+    assert abs(o.period_tu - stable_orbit.period_tu) < 100.0 * eps
+    multi = po.correct_general_multiple_shooting(cr, seed, period, segments=4)
+    assert abs(multi.period_tu - o.period_tu) < 1.0e-9
+
+
+def test_general_shooting_on_an_unstable_orbit(cr, ref_orbit):
+    """On the E17-02 L2 Lyapunov orbit (|lambda| ~ 1.5e3 per period) single
+    shooting converges from a 1e-6 perturbation; multiple shooting reaches
+    the same orbit from it and converges from 1e-5, where one full-period
+    arc no longer does -- and never to the zero-period solution a collapsed
+    interface seed admits."""
+    seed, period = _perturbed(ref_orbit, 1.0e-6)
+    single = correct_general_single_shooting(cr, seed, period)
+    _assert_on_seed_energy(cr, single, seed)
+    multi = po.correct_general_multiple_shooting(cr, seed, period, segments=4)
+    _assert_on_seed_energy(cr, multi, seed)
+    assert abs(multi.period_tu - single.period_tu) < 1.0e-9
+    assert max(abs(a - b) for a, b in zip(multi.state, single.state)) < 1.0e-9
+    seed, period = _perturbed(ref_orbit, 1.0e-5)
+    multi = po.correct_general_multiple_shooting(cr, seed, period, segments=8)
+    _assert_on_seed_energy(cr, multi, seed)
+    assert abs(multi.period_tu - ref_orbit.period_tu) < 1.0e-6
+
+
+def _fd_jacobian(res, u, h):
+    import numpy as np
+    u = np.array(u, dtype=float)
+    cols = []
+    for k in range(len(u)):
+        up, um = u.copy(), u.copy()
+        step = h * max(1.0, abs(u[k]))
+        up[k] += step
+        um[k] -= step
+        cols.append((res(up)[0] - res(um)[0]) / (2.0 * step))
+    return np.array(cols).T
+
+
+def test_general_shooting_jacobians_match_finite_differences(cr, ref_orbit):
+    """Each analytic Jacobian is the derivative of its own residual, row by
+    row (the old single-shooting Jacobian left its phase row unset and
+    replaced a closure row the residual still carried). Central differences
+    at h = 1e-6 on short arcs: truncation ~h^2 and integration noise
+    ~1e-13/h both sit below 1e-5 of the entry."""
+    import numpy as np
+    seed, period = _perturbed(ref_orbit, 1.0e-5)
+    i = po._phase_row(cr, seed)
+    res = po._single_shooting_residual(cr, seed, i)
+    u = np.array(list(seed) + [period / 4.0])
+    _, jac = res(u)
+    fd = _fd_jacobian(res, u, 1.0e-6)
+    assert jac.shape == fd.shape == (8, 7)
+    assert np.all(np.abs(jac - fd) <= 1.0e-5 * np.maximum(1.0, np.abs(jac)))
+    n = 3
+    res_m = po._multiple_shooting_residual(cr, seed, n, i)
+    traj = po.CR3BPIntegrator(nodes=n + 1).propagate(cr, seed, 0.0, period)
+    u = np.array([v for s in traj.states[:n] for v in s] + [period * 1.001])
+    _, jac = res_m(u)
+    fd = _fd_jacobian(res_m, u, 1.0e-6)
+    assert jac.shape == fd.shape == (6 * n + 2, 6 * n + 1)
+    assert np.all(np.abs(jac - fd) <= 1.0e-5 * np.maximum(1.0, np.abs(jac)))
+
+
 def test_linear_modes_convention(cr):
     lm = linear_modes(cr.mu, "L2")
     assert abs(lm["omega"] - 1.8626458693) < 1e-9
