@@ -81,7 +81,7 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
             for i in range(page.tree.topLevelItemCount())}
     assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection"],
                     "SEQUENCE": ["Compile", "Confirm", "Solve (agent)", "Verify"], "RUNS": ["(none)"],
-                    "LIBRARY": ["Science studies"]}
+                    "LIBRARY": ["Science studies", "Constellation coverage"]}
     assert page._items["statement"].text(1) == "empty" and page._items["connection"].text(1) == "mock"
     assert page.editors.currentWidget() is page._pages["start"]
     assert page.breadcrumb.text() == "OPTIMIZE  ›  UNTITLED PROJECT"
