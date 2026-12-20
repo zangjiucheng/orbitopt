@@ -42,9 +42,14 @@ re-exported as well.
 
 :mod:`orbitopt.astro.lagrange` is the E17-04 libration-point layer on top of
 the contract: the five CR3BP equilibria (collinear roots of the quintic via
-a bracketed solve, triangular points in closed form), their linearisation and
-the Routh stability criterion, per-point classification, and a Richardson
+a bracketed solve, triangular points in closed form), their linearisation
+and the Routh stability criterion, per-point classification, and a Richardson
 planar-Lyapunov seed. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.external_cr3bp` is the R02-03 external-reference
+layer: per-orbit pass/fail comparison of the in-house periodic-orbit
+machinery against the pinned, vendored NASA/JPL Three-Body Periodic
+Orbits API catalog. Its public names are re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -145,6 +150,31 @@ from orbitopt.astro.frames import (
     transform_cov,
     transform_state,
     transform_stm,
+)
+from orbitopt.astro.external_cr3bp import (
+    CATALOG_RESOURCE,
+    CATALOG_SHA256,
+    INDEPENDENT_ATOL,
+    INDEPENDENT_RTOL,
+    REQUIRED_COVERAGE,
+    TOLERANCES,
+    CatalogComparison,
+    ExternalCatalog,
+    ExternalEntry,
+    ExternalReferenceError,
+    OrbitComparison,
+    Tolerances,
+    catalog_from_document,
+    compare_catalog,
+    compare_entry,
+    crossing_kind,
+    crossing_seed,
+    independent_closure,
+    independent_jacobi,
+    independent_rhs,
+    jpl_system,
+    load_jpl_catalog,
+    nonfree_max,
 )
 from orbitopt.astro.lagrange import (
     COLLINEAR_POINTS,
@@ -324,6 +354,12 @@ __all__ = [
     "correct_planar", "correct_xz", "correct_with_natural_parameter",
     "generate_family_catalog", "linear_modes", "planar_lyapunov_seed",
     "validate_family_document",
+    "CATALOG_RESOURCE", "CATALOG_SHA256", "INDEPENDENT_ATOL", "INDEPENDENT_RTOL",
+    "REQUIRED_COVERAGE", "TOLERANCES", "CatalogComparison", "ExternalCatalog",
+    "ExternalEntry", "ExternalReferenceError", "OrbitComparison", "Tolerances",
+    "catalog_from_document", "compare_catalog", "compare_entry", "crossing_kind",
+    "crossing_seed", "independent_closure", "independent_jacobi",
+    "independent_rhs", "jpl_system", "load_jpl_catalog", "nonfree_max",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",

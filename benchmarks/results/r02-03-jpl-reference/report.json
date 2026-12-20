@@ -1,0 +1,349 @@
+{
+  "all_passed": true,
+  "api_version": "1.0",
+  "catalog_sha256": "3bfe50b3831a92b33c6af4820541a5d5ea704c52ad051ed9e6191c8644cc6f4d",
+  "entries": [
+    {
+      "branch": null,
+      "checks": {
+        "corrected_closure": true,
+        "corrected_jacobi": true,
+        "corrected_period": true,
+        "corrected_state": true,
+        "independent_closure": true,
+        "independent_jacobi": true,
+        "mu": true,
+        "nonfree": true
+      },
+      "corrected_closure_inf": 7.36962574299227e-14,
+      "corrected_jacobi_c": 3.077957503865354,
+      "corrected_period_tu": 3.399182444845669,
+      "corrected_state": [
+        0.7978672366928228,
+        0.0,
+        0.0,
+        0.0,
+        0.3709867407335556,
+        0.0
+      ],
+      "error": null,
+      "family": "lyapunov",
+      "id": "earth-moon-L1-lyapunov",
+      "libration_point": 1,
+      "measured": {
+        "corrected_closure_inf": 7.36962574299227e-14,
+        "corrected_jacobi_diff": 2.6645352591003757e-14,
+        "corrected_period_diff": 8.748557434046234e-14,
+        "corrected_state_inf_diff": 2.9531932455029164e-14,
+        "independent_closure_inf": 1.102868498867637e-12,
+        "independent_jacobi_c": 3.077957503865332,
+        "independent_jacobi_diff": 4.884981308350689e-15,
+        "jacobi_convention_offset": 0.012002948878967239,
+        "mu_rel_error": 0.0,
+        "nonfree_max": 1.1213954329336268e-14
+      },
+      "passed": true
+    },
+    {
+      "branch": null,
+      "checks": {
+        "corrected_closure": true,
+        "corrected_jacobi": true,
+        "corrected_period": true,
+        "corrected_state": true,
+        "independent_closure": true,
+        "independent_jacobi": true,
+        "mu": true,
+        "nonfree": true
+      },
+      "corrected_closure_inf": 1.662047778051845e-13,
+      "corrected_jacobi_c": 3.170965008970311,
+      "corrected_period_tu": 3.400043580642183,
+      "corrected_state": [
+        1.1278388463328772,
+        0.0,
+        0.0,
+        0.0,
+        0.14048670979575967,
+        0.0
+      ],
+      "error": null,
+      "family": "lyapunov",
+      "id": "earth-moon-L2-lyapunov",
+      "libration_point": 2,
+      "measured": {
+        "corrected_closure_inf": 1.662047778051845e-13,
+        "corrected_jacobi_diff": 3.552713678800501e-15,
+        "corrected_period_diff": 0.0,
+        "corrected_state_inf_diff": 4.1540269162055293e-16,
+        "independent_closure_inf": 2.419435321188642e-12,
+        "independent_jacobi_c": 3.170965008970311,
+        "independent_jacobi_diff": 3.552713678800501e-15,
+        "jacobi_convention_offset": 0.012002948878967239,
+        "mu_rel_error": 0.0,
+        "nonfree_max": 4.1540269162055293e-16
+      },
+      "passed": true
+    },
+    {
+      "branch": "N",
+      "checks": {
+        "corrected_closure": true,
+        "corrected_jacobi": true,
+        "corrected_period": true,
+        "corrected_state": true,
+        "independent_closure": true,
+        "independent_jacobi": true,
+        "mu": true,
+        "nonfree": true
+      },
+      "corrected_closure_inf": 7.405187574249794e-14,
+      "corrected_jacobi_c": 2.8731031405319865,
+      "corrected_period_tu": 2.5000272430161163,
+      "corrected_state": [
+        0.9027657222201744,
+        0.0,
+        0.3808243736538728,
+        0.0,
+        0.0989225314507586,
+        0.0
+      ],
+      "error": null,
+      "family": "halo",
+      "id": "earth-moon-L1-halo-N",
+      "libration_point": 1,
+      "measured": {
+        "corrected_closure_inf": 7.405187574249794e-14,
+        "corrected_jacobi_diff": 4.929390229335695e-14,
+        "corrected_period_diff": 4.707345624410664e-14,
+        "corrected_state_inf_diff": 9.535084552573014e-12,
+        "independent_closure_inf": 6.737388424937762e-13,
+        "independent_jacobi_c": 2.873103140531941,
+        "independent_jacobi_diff": 3.9968028886505635e-15,
+        "jacobi_convention_offset": 0.012002948878967239,
+        "mu_rel_error": 0.0,
+        "nonfree_max": 9.535084552573014e-12
+      },
+      "passed": true
+    },
+    {
+      "branch": "S",
+      "checks": {
+        "corrected_closure": true,
+        "corrected_jacobi": true,
+        "corrected_period": true,
+        "corrected_state": true,
+        "independent_closure": true,
+        "independent_jacobi": true,
+        "mu": true,
+        "nonfree": true
+      },
+      "corrected_closure_inf": 7.405187574249794e-14,
+      "corrected_jacobi_c": 2.8731031405319865,
+      "corrected_period_tu": 2.5000272430161163,
+      "corrected_state": [
+        0.9027657222201744,
+        0.0,
+        -0.3808243736538728,
+        0.0,
+        0.0989225314507586,
+        0.0
+      ],
+      "error": null,
+      "family": "halo",
+      "id": "earth-moon-L1-halo-S",
+      "libration_point": 1,
+      "measured": {
+        "corrected_closure_inf": 7.405187574249794e-14,
+        "corrected_jacobi_diff": 4.929390229335695e-14,
+        "corrected_period_diff": 4.707345624410664e-14,
+        "corrected_state_inf_diff": 9.535084552573014e-12,
+        "independent_closure_inf": 6.737388424937762e-13,
+        "independent_jacobi_c": 2.873103140531941,
+        "independent_jacobi_diff": 3.9968028886505635e-15,
+        "jacobi_convention_offset": 0.012002948878967239,
+        "mu_rel_error": 0.0,
+        "nonfree_max": 9.535084552573014e-12
+      },
+      "passed": true
+    },
+    {
+      "branch": "N",
+      "checks": {
+        "corrected_closure": true,
+        "corrected_jacobi": true,
+        "corrected_period": true,
+        "corrected_state": true,
+        "independent_closure": true,
+        "independent_jacobi": true,
+        "mu": true,
+        "nonfree": true
+      },
+      "corrected_closure_inf": 7.120606188015799e-15,
+      "corrected_jacobi_c": 3.033323834021705,
+      "corrected_period_tu": 1.9989829989409311,
+      "corrected_state": [
+        1.0573393836317262,
+        0.0,
+        0.19874983690572695,
+        0.0,
+        -0.16821686065200248,
+        0.0
+      ],
+      "error": null,
+      "family": "halo",
+      "id": "earth-moon-L2-halo-N",
+      "libration_point": 2,
+      "measured": {
+        "corrected_closure_inf": 7.120606188015799e-15,
+        "corrected_jacobi_diff": 7.549516567451064e-15,
+        "corrected_period_diff": 2.0250467969162855e-13,
+        "corrected_state_inf_diff": 1.3898533844445137e-13,
+        "independent_closure_inf": 1.1041167979897182e-13,
+        "independent_jacobi_c": 3.033323834021699,
+        "independent_jacobi_diff": 1.7763568394002505e-15,
+        "jacobi_convention_offset": 0.012002948878967239,
+        "mu_rel_error": 0.0,
+        "nonfree_max": 1.3898533844445137e-13
+      },
+      "passed": true
+    },
+    {
+      "branch": "S",
+      "checks": {
+        "corrected_closure": true,
+        "corrected_jacobi": true,
+        "corrected_period": true,
+        "corrected_state": true,
+        "independent_closure": true,
+        "independent_jacobi": true,
+        "mu": true,
+        "nonfree": true
+      },
+      "corrected_closure_inf": 7.120606188015799e-15,
+      "corrected_jacobi_c": 3.033323834021705,
+      "corrected_period_tu": 1.9989829989409311,
+      "corrected_state": [
+        1.0573393836317262,
+        0.0,
+        -0.19874983690572695,
+        0.0,
+        -0.16821686065200248,
+        0.0
+      ],
+      "error": null,
+      "family": "halo",
+      "id": "earth-moon-L2-halo-S",
+      "libration_point": 2,
+      "measured": {
+        "corrected_closure_inf": 7.120606188015799e-15,
+        "corrected_jacobi_diff": 7.549516567451064e-15,
+        "corrected_period_diff": 2.0250467969162855e-13,
+        "corrected_state_inf_diff": 1.3898533844445137e-13,
+        "independent_closure_inf": 1.1041167979897182e-13,
+        "independent_jacobi_c": 3.033323834021699,
+        "independent_jacobi_diff": 1.7763568394002505e-15,
+        "jacobi_convention_offset": 0.012002948878967239,
+        "mu_rel_error": 0.0,
+        "nonfree_max": 1.3898533844445137e-13
+      },
+      "passed": true
+    },
+    {
+      "branch": null,
+      "checks": {
+        "corrected_closure": true,
+        "corrected_jacobi": true,
+        "corrected_period": true,
+        "corrected_state": true,
+        "independent_closure": true,
+        "independent_jacobi": true,
+        "mu": true,
+        "nonfree": true
+      },
+      "corrected_closure_inf": 4.456070928915423e-15,
+      "corrected_jacobi_c": 2.915276605732847,
+      "corrected_period_tu": 4.000192145775379,
+      "corrected_state": [
+        0.7622167716631828,
+        0.0,
+        0.0,
+        0.0,
+        0.5803228872690479,
+        0.0
+      ],
+      "error": null,
+      "family": "dro",
+      "id": "earth-moon-dro",
+      "libration_point": null,
+      "measured": {
+        "corrected_closure_inf": 4.456070928915423e-15,
+        "corrected_jacobi_diff": 1.0036416142611415e-13,
+        "corrected_period_diff": 2.282618538629322e-13,
+        "corrected_state_inf_diff": 5.527035716154647e-13,
+        "independent_closure_inf": 1.2093328364656818e-12,
+        "independent_jacobi_c": 2.91527660573295,
+        "independent_jacobi_diff": 2.6645352591003757e-15,
+        "jacobi_convention_offset": 0.012002948878967239,
+        "mu_rel_error": 0.0,
+        "nonfree_max": 5.527035716154647e-13
+      },
+      "passed": true
+    }
+  ],
+  "generated_from_git_sha": "c8eb1728a7bc375beb0c79f21c2135594e1ab802",
+  "mass_ratio": 0.01215058560962404,
+  "missing_coverage": [],
+  "passed": 7,
+  "required_coverage": [
+    [
+      "dro",
+      null,
+      null
+    ],
+    [
+      "halo",
+      1,
+      "N"
+    ],
+    [
+      "halo",
+      1,
+      "S"
+    ],
+    [
+      "halo",
+      2,
+      "N"
+    ],
+    [
+      "halo",
+      2,
+      "S"
+    ],
+    [
+      "lyapunov",
+      1,
+      null
+    ],
+    [
+      "lyapunov",
+      2,
+      null
+    ]
+  ],
+  "retrieved_on": "2026-12-20",
+  "source": "NASA/JPL Three-Body Periodic Orbits API",
+  "tolerances": {
+    "corrected_closure": 1e-11,
+    "independent_atol": 3e-15,
+    "independent_closure": 1e-10,
+    "independent_rtol": 2.3e-14,
+    "jacobi": 1e-10,
+    "mu_rel": 1e-12,
+    "nonfree": 1e-09,
+    "period": 1e-09,
+    "state_inf": 1e-09
+  },
+  "total": 7
+}

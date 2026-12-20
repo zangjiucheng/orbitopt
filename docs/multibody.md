@@ -37,3 +37,15 @@ The report identifies the convergence checks that compare the library with
 itself, the loose reversal bounds on strongly unstable arcs, and the use of
 an independent periodic-orbit corrector in place of a published orbit table.
 Its verdict applies to those recorded cases and gates.
+
+The published-orbit-table comparison is R02-03:
+`orbitopt.astro.external_cr3bp` compares the in-house periodic-orbit
+correctors against seven pinned Earth–Moon entries from the NASA/JPL
+Three-Body Periodic Orbits API (version 1.0, retrieved 2026-12-20;
+L1/L2 halo north and south, L1/L2 Lyapunov, DRO), vendored with SHA-256
+digests in `src/orbitopt/data/jpl_cr3bp_reference.json`. Each orbit is
+judged on independent propagation with a separately written right-hand
+side and on an in-house correction at the JPL mass ratio, against
+tolerances frozen in `TOLERANCES`. The per-orbit report is
+`benchmarks/results/r02-03-jpl-reference/report.json` (regenerate with
+`benchmarks/bench_r02_03_external_cr3bp.py`).
