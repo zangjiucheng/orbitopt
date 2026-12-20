@@ -216,6 +216,7 @@ class WorkbenchPage(QWidget):
         self._runs_section = self._section("RUNS")
         library = self._section("LIBRARY")
         self._node(library, "science", "Science studies")
+        self._node(library, "subsystems", "Subsystem budgets")
         col.addWidget(self.tree, 1)
         return panel
 
@@ -446,6 +447,9 @@ class WorkbenchPage(QWidget):
         elif key == "science":
             page = "science"
             self._ensure_science()
+        elif key == "subsystems":
+            page = "subsystems"
+            self._ensure_subsystems()
         else:
             page = key
         self.editors.setCurrentWidget(self._pages[page])
@@ -464,6 +468,16 @@ class WorkbenchPage(QWidget):
         except (ScienceRecordError, OSError) as exc:
             widget = muted(f"<b>Science record not readable</b><br><br>{esc(str(exc))}", color=INK_SECONDARY)
         self._pages["science"] = widget
+        self.editors.addWidget(widget)
+
+    def _ensure_subsystems(self) -> None:
+        """Library > Subsystem budgets: E22-01 reference budgets for a named consumer."""
+        if "subsystems" in self._pages:
+            return
+        from orbitopt.viz.workbench.subsystems_panel import SubsystemBudgetsPanel
+
+        widget = self._scroll(SubsystemBudgetsPanel())
+        self._pages["subsystems"] = widget
         self.editors.addWidget(widget)
 
     def _current_run_dir(self) -> str | None:

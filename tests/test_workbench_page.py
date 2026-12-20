@@ -81,7 +81,7 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
             for i in range(page.tree.topLevelItemCount())}
     assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection"],
                     "SEQUENCE": ["Compile", "Confirm", "Solve (agent)", "Verify"], "RUNS": ["(none)"],
-                    "LIBRARY": ["Science studies"]}
+                    "LIBRARY": ["Science studies", "Subsystem budgets"]}
     assert page._items["statement"].text(1) == "empty" and page._items["connection"].text(1) == "mock"
     assert page.editors.currentWidget() is page._pages["start"]
     assert page.breadcrumb.text() == "OPTIMIZE  ›  UNTITLED PROJECT"
@@ -93,6 +93,18 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
     assert [page.dock.tabText(i) for i in range(page.dock.count())] == ["Log", "Convergence", "Verification"]
     assert page.verification_label.text().startswith("<b>NOT RUN</b>")
     assert not (tmp_path / "project").exists()         # an untitled project is written on its first run only
+
+
+def test_library_subsystem_budgets_opens_and_computes(workbench):
+    """E22-01: LIBRARY > Subsystem budgets renders the typed reference budgets."""
+    app, page = workbench
+    page.show_node("subsystems")
+    app.processEvents()
+    assert "subsystems" in page._pages
+    panel = page._pages["subsystems"].widget()
+    panel.compute_button.click()
+    assert panel.report["consumer"]["consumer_id"] == "leo-reference-bus"
+    assert panel.summary_table.rowCount() == 18
 
 
 def test_four_clicks_reach_a_verified_chip_and_the_fifth_replays_it(workbench, tmp_path):
