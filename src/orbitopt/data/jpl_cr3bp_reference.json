@@ -1,0 +1,251 @@
+{
+  "api_documentation": "https://ssd-api.jpl.nasa.gov/doc/periodic_orbits.html",
+  "api_version": "1.0",
+  "entries": [
+    {
+      "branch": null,
+      "family": "lyapunov",
+      "id": "earth-moon-L1-lyapunov",
+      "jacobi_c": 3.06595455498636,
+      "libration_point": 1,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 3.3991824448457564,
+      "query": {
+        "family": "lyapunov",
+        "libr": "1",
+        "sys": "earth-moon"
+      },
+      "stability_index": 369.957011534868,
+      "state": [
+        0.7978672366928228,
+        1.0764410293322812e-27,
+        -3.10007027265417e-33,
+        -1.1213954329336268e-14,
+        0.3709867407335851,
+        -1.3942284588323375e-31
+      ],
+      "target_period_tu": 3.4,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": null,
+      "family": "lyapunov",
+      "id": "earth-moon-L2-lyapunov",
+      "jacobi_c": 3.15896206009134,
+      "libration_point": 2,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 3.400043580642183,
+      "query": {
+        "family": "lyapunov",
+        "libr": "2",
+        "sys": "earth-moon"
+      },
+      "stability_index": 645.573454626571,
+      "state": [
+        1.1278388463328772,
+        1.0202464210573163e-30,
+        5.453300495088969e-33,
+        4.1540269162055293e-16,
+        0.14048670979575967,
+        -2.430569669195244e-33
+      ],
+      "target_period_tu": 3.4,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": "N",
+      "family": "halo",
+      "id": "earth-moon-L1-halo-N",
+      "jacobi_c": 2.86110019165297,
+      "libration_point": 1,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 2.5000272430160693,
+      "query": {
+        "branch": "N",
+        "family": "halo",
+        "libr": "1",
+        "sys": "earth-moon"
+      },
+      "stability_index": 9.7020513534152,
+      "state": [
+        0.9027657222201744,
+        2.470802079413493e-27,
+        0.38082437365384747,
+        2.643828442152371e-12,
+        0.09892253145110826,
+        -9.535084552573014e-12
+      ],
+      "target_period_tu": 2.5,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": "S",
+      "family": "halo",
+      "id": "earth-moon-L1-halo-S",
+      "jacobi_c": 2.86110019165297,
+      "libration_point": 1,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 2.5000272430160693,
+      "query": {
+        "branch": "S",
+        "family": "halo",
+        "libr": "1",
+        "sys": "earth-moon"
+      },
+      "stability_index": 9.70205135341529,
+      "state": [
+        0.9027657222201744,
+        2.470802079413493e-27,
+        -0.38082437365384747,
+        2.643828442152371e-12,
+        0.09892253145110826,
+        9.535084552573014e-12
+      ],
+      "target_period_tu": 2.5,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": "N",
+      "family": "halo",
+      "id": "earth-moon-L2-halo-N",
+      "jacobi_c": 3.02132088514273,
+      "libration_point": 2,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 1.9989829989411336,
+      "query": {
+        "branch": "N",
+        "family": "halo",
+        "libr": "2",
+        "sys": "earth-moon"
+      },
+      "stability_index": 1.5303317528539,
+      "state": [
+        1.0573393836317262,
+        -3.055034492861441e-27,
+        0.1987498369057469,
+        1.2020769457892548e-14,
+        -0.16821686065197056,
+        -1.3898533844445137e-13
+      ],
+      "target_period_tu": 2.0,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": "S",
+      "family": "halo",
+      "id": "earth-moon-L2-halo-S",
+      "jacobi_c": 3.02132088514273,
+      "libration_point": 2,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 1.9989829989411336,
+      "query": {
+        "branch": "S",
+        "family": "halo",
+        "libr": "2",
+        "sys": "earth-moon"
+      },
+      "stability_index": 1.53033175287052,
+      "state": [
+        1.0573393836317262,
+        -3.055034492861441e-27,
+        -0.1987498369057469,
+        1.2020769457892548e-14,
+        -0.16821686065197056,
+        1.3898533844445137e-13
+      ],
+      "target_period_tu": 2.0,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": null,
+      "family": "dro",
+      "id": "earth-moon-dro",
+      "jacobi_c": 2.90327365685398,
+      "libration_point": null,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 4.000192145775607,
+      "query": {
+        "family": "dro",
+        "sys": "earth-moon"
+      },
+      "stability_index": 1.00000000005556,
+      "state": [
+        0.7622167716631828,
+        -2.2454091755627993e-23,
+        4.693255612868874e-25,
+        -5.527035716154647e-13,
+        0.5803228872689591,
+        -1.8697781395827293e-25
+      ],
+      "target_period_tu": 4.0,
+      "tunit_s": 382981.289129055
+    }
+  ],
+  "lunit_km": 389703.264829278,
+  "mass_ratio": 0.01215058560962404,
+  "raw_responses": [
+    {
+      "bytes": 677630,
+      "count": 3108,
+      "entry_id": "earth-moon-L1-lyapunov",
+      "sha256": "9f382ed536bc9ee3b7f082b872b3e6902180dd0dc0adc9050b25891053229775",
+      "url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=earth-moon&family=lyapunov&libr=1"
+    },
+    {
+      "bytes": 937630,
+      "count": 4298,
+      "entry_id": "earth-moon-L2-lyapunov",
+      "sha256": "4e1d48803ef8f7293ef4092853e13ebb88853aef34ef49738fbaa7c29f1806d1",
+      "url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=earth-moon&family=lyapunov&libr=2"
+    },
+    {
+      "bytes": 1249917,
+      "count": 5731,
+      "entry_id": "earth-moon-L1-halo-N",
+      "sha256": "fd780cbac6cb921a699e1053690e9f0e56923b99dc98c20656cb81be2829464a",
+      "url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=earth-moon&family=halo&libr=1&branch=N"
+    },
+    {
+      "bytes": 1249931,
+      "count": 5731,
+      "entry_id": "earth-moon-L1-halo-S",
+      "sha256": "055f57861cef570637dd8e764980aa56a474d430c6d3079a8438cd661e5ecc3f",
+      "url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=earth-moon&family=halo&libr=1&branch=S"
+    },
+    {
+      "bytes": 334462,
+      "count": 1535,
+      "entry_id": "earth-moon-L2-halo-N",
+      "sha256": "4742b49d119d8694e219d97bacf7394e85ff4a7226dc01f487b24e7c294adff9",
+      "url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=earth-moon&family=halo&libr=2&branch=N"
+    },
+    {
+      "bytes": 334366,
+      "count": 1535,
+      "entry_id": "earth-moon-L2-halo-S",
+      "sha256": "c5d6ddb1244533696f4cfc83939b093b6bfa5bc64112091c1a423f451ecd4c25",
+      "url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=earth-moon&family=halo&libr=2&branch=S"
+    },
+    {
+      "bytes": 2370438,
+      "count": 10998,
+      "entry_id": "earth-moon-dro",
+      "sha256": "16547319bb5e0533433ff4a4005a05818f16e1744a9744f41d3fcfaafd69cab9",
+      "url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api?sys=earth-moon&family=dro"
+    }
+  ],
+  "retrieved_on": "2026-12-20",
+  "schema_version": "1.0",
+  "source": "NASA/JPL Three-Body Periodic Orbits API",
+  "source_url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api",
+  "system": "earth-moon",
+  "system_name": "Earth-Moon",
+  "tunit_s": 382981.289129055
+}
