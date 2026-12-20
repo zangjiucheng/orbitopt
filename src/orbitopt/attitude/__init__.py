@@ -24,6 +24,13 @@ from .propagation import (OrbitHistory, OrbitSample, apply_dcm, dcm_from_quatern
                           history_target, pointing_error_rad, propagate_constant_torque,
                           propagate_torque_free, quat_inverse, quat_mul, quat_normalize,
                           run_stage, shortest_arc_quaternion)
+from .qualification import (QualificationReport, axis_angle_quaternion,
+                            axisymmetric_omega, body_vector_in_inertial,
+                            constant_torque_isotropic_omega,
+                            constant_torque_principal_axis_state, independent_dcm,
+                            inertial_angular_momentum, kinetic_energy,
+                            principal_axis_state, qualify_propagation,
+                            reference_propagate)
 
 __all__ = [
     "ACTUATOR_FIDELITIES", "ACTUATOR_KINDS", "MISSION_FRAMES", "NOT_MODELLED",
@@ -32,8 +39,13 @@ __all__ = [
     "AttitudeCapability", "AttitudeContractError", "AttitudeHistory", "AttitudePlanner",
     "AttitudeSample", "AttitudeStage", "AttitudeState", "InertiaTensor", "OrbitHistory",
     "OrbitSample", "PointingStage", "PointingTarget", "SlewStage", "apply_dcm",
-    "capability_report", "check_stage_supported", "dcm_from_quaternion",
-    "history_target", "pointing_error_rad", "propagate_constant_torque",
-    "propagate_torque_free", "quat_inverse", "quat_mul", "quat_normalize", "run_stage",
-    "shortest_arc_quaternion", "validate_document",
+    "QualificationReport", "axis_angle_quaternion", "axisymmetric_omega",
+    "body_vector_in_inertial", "capability_report", "check_stage_supported",
+    "constant_torque_isotropic_omega", "constant_torque_principal_axis_state",
+    "dcm_from_quaternion", "history_target", "independent_dcm",
+    "inertial_angular_momentum", "kinetic_energy", "principal_axis_state",
+    "pointing_error_rad", "propagate_constant_torque", "propagate_torque_free",
+    "qualify_propagation", "quat_inverse", "quat_mul", "quat_normalize",
+    "reference_propagate", "run_stage", "shortest_arc_quaternion",
+    "validate_document",
 ]

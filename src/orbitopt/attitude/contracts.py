@@ -22,9 +22,9 @@ re-deriving it from ad-hoc dictionaries:
   plus the frame, timescale, fidelity and not-modelled disclosure of the
   run that made it.
 
-Conventions (same as ``orbitopt.flightlab.sixdof.rigidbody``): quaternions
-are scalar-first ``(w, x, y, z)`` and ``R(q)`` maps inertial vectors to
-body vectors, ``v_body = R(q) v_inertial``; ``omega`` is body rates
+Conventions (same formula as ``orbitopt.flightlab.sixdof.rigidbody``):
+quaternions are scalar-first ``(w, x, y, z)`` and ``R(q)`` is the active
+body -> inertial map, ``v_inertial = R(q) v_body``; ``omega`` is body rates
 ``(p, q, r)`` in rad/s. Times are elapsed seconds from the stage start
 unless a field says otherwise; the epoch/timescale live on the artifact.
 
@@ -212,7 +212,8 @@ class PointingTarget:
     """What a pointing stage tracks.
 
     ``body_axis`` is the body-fixed unit vector that must end up pointing
-    along the target direction in the inertial frame (``R(q) d = body_axis``).
+    along the target direction in the inertial frame (``R(q) body_axis`` is
+    the target direction).
     For ``fixed_inertial`` the direction is ``fixed_direction``; for the
     other modes the direction is derived from the orbit history at each
     instant (``sun`` needs the history to carry Sun directions).
@@ -251,8 +252,8 @@ class PointingTarget:
 
 @dataclass(frozen=True)
 class AttitudeState:
-    """Attitude state at one instant: scalar-first quaternion (inertial
-    -> body) and body rates (p, q, r) in rad/s."""
+    """Attitude state at one instant: scalar-first quaternion (active
+    body -> inertial) and body rates (p, q, r) in rad/s."""
 
     t_s: float
     quaternion: tuple[float, float, float, float]
@@ -390,7 +391,7 @@ class PointingStage(AttitudeStage):
 
 @dataclass(frozen=True)
 class SlewStage(AttitudeStage):
-    """Rotate to a fixed desired quaternion (inertial -> body)."""
+    """Rotate to a fixed desired quaternion (active body -> inertial)."""
 
     desired_quaternion: tuple[float, float, float, float] = (1.0, 0.0, 0.0, 0.0)
 

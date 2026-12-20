@@ -1,14 +1,15 @@
 # Attitude dynamics (E21)
 
 Typed rigid-body pointing and slew stages driven by orbit histories,
-in `orbitopt.attitude`. Independent qualification of the propagation
-is E21-02; this page covers the E21-01 contracts.
+in `orbitopt.attitude`. The E21-02 qualification of the propagation is
+`qualify_propagation()` in `orbitopt.attitude.qualification`; this page
+covers the contracts.
 
 ## Conventions
 
-Quaternions are scalar-first `(w, x, y, z)` and `R(q)` maps inertial
-vectors to body vectors, `v_body = R(q) v_inertial` — the same
-convention as `orbitopt.flightlab.sixdof.rigidbody`. Rates are body
+Quaternions are scalar-first `(w, x, y, z)` and `R(q)` is the active
+body -> inertial map, `v_inertial = R(q) v_body` — the same formula as
+`orbitopt.flightlab.sixdof.rigidbody`. Rates are body
 `(p, q, r)` in rad/s. Frames use the package's one vocabulary
 (`GCRS`, `ECEF`, `LAUNCH_ECI`); times are elapsed seconds from the
 stage start, with the epoch timescale declared on the artifact
@@ -32,6 +33,20 @@ without a torque limit, or `saturated_lagged` without a lag constant,
 fails at construction. The fidelity is applied inside the RK4
 integration (the lag state advances once per step), not clamped
 after the fact.
+
+## Qualification (E21-02)
+
+`orbitopt.attitude.qualification.qualify_propagation()` checks the
+production propagators against references that do not reuse the RK4
+quaternion integrator: closed-form torque-free (principal-axis and
+axisymmetric) and constant-torque (principal-axis and isotropic)
+fixtures, inertial angular-momentum and energy invariants, a
+rotation-matrix Lie-group reference integrator, and sandwich-DCM
+frame/sign checks (including that a pointing stage really puts the body
+axis on its target). It returns a JSON-safe report; the battery runs in
+`tests/test_e21_02_attitude_qualification.py`. Qualification pinned the
+active body -> inertial convention above: pointing desired attitudes
+and pointing errors are computed with `R(q)`, not its inverse.
 
 ## Histories, planner, Workbench
 

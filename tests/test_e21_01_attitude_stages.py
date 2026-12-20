@@ -36,7 +36,7 @@ def orbit() -> OrbitHistory:
 
 
 def slew_stage(**kw) -> SlewStage:
-    # 90 degrees about body y: R(q) maps +x (inertial) to -z, i.e. a pitch.
+    # 90 degrees about body y: R(q) maps body +x to inertial -z, i.e. a pitch.
     params = dict(stage_id="slew-1", kind="slew", start_s=0.0, end_s=10.0,
                   inertia=InertiaTensor(I), desired_quaternion=(math.cos(math.pi / 4),
                                                                 0.0, math.sin(math.pi / 4), 0.0))

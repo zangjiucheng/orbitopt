@@ -8,7 +8,8 @@ after every step, as in ``orbitopt.flightlab.sixdof.rigidbody``):
 
 A stage run drives that plant with a PD controller on the attitude error
 ``q_err = q_desired^-1 (x) q`` (sign verified against the rotation matrix
-in ``contracts``: ``R(q)`` maps inertial -> body). The commanded torque
+in ``contracts``: ``R(q)`` is the active body -> inertial map,
+``v_inertial = R(q) v_body``). The commanded torque
 passes through the stage's declared :class:`ActuatorSpec` fidelity:
 ``ideal`` applies it directly, ``saturated`` clamps it to
 ``max_torque_n_m``, ``saturated_lagged`` adds a first-order lag state.
@@ -65,8 +66,9 @@ def quat_normalize(q: Quat) -> Quat:
 
 
 def dcm_from_quaternion(q: Quat) -> tuple[tuple[float, ...], ...]:
-    """``R(q)`` with ``v_body = R(q) v_inertial`` (scalar-first, same
-    convention as ``orbitopt.flightlab.sixdof.rigidbody.dcm_from_quaternion``)."""
+    """``R(q)`` with ``v_inertial = R(q) v_body``: the active
+    body -> inertial map (scalar-first, same formula as
+    ``orbitopt.flightlab.sixdof.rigidbody.dcm_from_quaternion``)."""
     w, x, y, z = quat_normalize(q)
     return ((1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y - w * z), 2.0 * (x * z + w * y)),
             (2.0 * (x * y + w * z), 1.0 - 2.0 * (x * x + z * z), 2.0 * (y * z - w * x)),
@@ -97,7 +99,7 @@ def pointing_error_rad(q: Quat, body_axis: Sequence[float], target_dir: Sequence
     """Angle between ``body_axis`` as seen inertially and ``target_dir``."""
     b = _unit(_vec3(body_axis, "pointing_error body_axis"), "pointing_error body_axis")
     d = _unit(_vec3(target_dir, "pointing_error target_dir"), "pointing_error target_dir")
-    body_inertial = apply_dcm(dcm_from_quaternion(quat_inverse(q)), b)
+    body_inertial = apply_dcm(dcm_from_quaternion(q), b)
     dot = max(-1.0, min(1.0, sum(body_inertial[i] * d[i] for i in range(3))))
     return math.acos(dot)
 
@@ -281,7 +283,8 @@ def _desired_quaternion(stage: AttitudeStage, history: OrbitHistory | None, t_s:
             raise AttitudeContractError(
                 f"orbit history frame {history.frame!r} != stage frame {stage.frame!r}")
         direction = history.target_direction(stage.target, t_s)
-        return shortest_arc_quaternion(direction, stage.target.body_axis)
+        # Active map: R(q_desired) must send the body axis to the target.
+        return shortest_arc_quaternion(stage.target.body_axis, direction)
     # hold: desired is the initial attitude, set by run_stage via closure.
     raise AttitudeContractError(f"stage kind {stage.kind!r} has no desired-attitude law here")
 
