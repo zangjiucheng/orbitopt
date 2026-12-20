@@ -1430,6 +1430,27 @@ def build_parser() -> argparse.ArgumentParser:
     agent_replay.add_argument("--expect-digest", default=None, metavar="SHA256",
                               help="the manifest digest `agent solve` printed; a different manifest diverges")
     agent_replay.add_argument("--json", action="store_true", help="print the replay report as JSON")
+    plan = sub.add_parser("plan", help="E18 mission-plan review: draft a plan from natural language")
+    plan_sub = plan.add_subparsers(dest="plan_command", required=True)
+    plan_draft = plan_sub.add_parser(
+        "draft", help="draft a mission plan from a natural-language statement, with a review report; "
+                      "exit 0 only when the draft validates")
+    plan_draft.add_argument("--prompt-file", required=True, metavar="FILE", help="the plan statement")
+    plan_draft.add_argument("-o", "--output", required=True, metavar="PLAN_JSON",
+                            help="where the plan goes; written only when the draft validates")
+    plan_draft.add_argument("--report", default=None, metavar="FILE",
+                            help="review report JSON (default: <output stem>.draft.json)")
+    plan_draft.add_argument("--provider", required=True, choices=["mock", "env", "openai-compatible", "local", "replay"],
+                            help="LLM provider; env: the one the LLM_* variables configure")
+    plan_draft.add_argument("--model", default=None, help="model name (openai-compatible, local)")
+    plan_draft.add_argument("--base-url", default=None, metavar="URL", help="API base URL")
+    plan_draft.add_argument("--api-key-env", default=None, metavar="NAME",
+                            help="environment variable holding the API key (default LLM_API_KEY)")
+    plan_draft.add_argument("--mock-replies", default=None, metavar="FILE",
+                            help="mock provider: JSON list of replies, strings or objects")
+    plan_draft.add_argument("--cassette", default=None, metavar="FILE",
+                            help="record every model call to this cassette (served back with --provider replay)")
+    plan_draft.add_argument("--json", action="store_true", help="print the review report as JSON")
     env = sub.add_parser("env", help="E20 space environment: registry model selection and replays")
     env_sub = env.add_subparsers(dest="env_command", required=True)
     env_select = env_sub.add_parser(
@@ -1510,10 +1531,41 @@ def main(argv=None):
         _cmd_optimization(args)
     elif args.command == "agent":
         _cmd_agent(args)
+    elif args.command == "plan":
+        _cmd_plan(args)
     elif args.command == "env":
         _cmd_env(args)
     elif args.command == "cislunar":
         _cmd_cislunar(args)
+
+
+def _cmd_plan(args):
+    """`orbitopt plan draft`: natural language to a reviewed mission plan (E18-04)."""
+    from orbitopt.mission.review import draft_plan_file
+
+    summary = _e14_call(draft_plan_file, args.prompt_file, args.output, _agent_provider(args),
+                        report=args.report)
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print(f"{summary['outcome'].upper()} after {summary['attempts']} round(s), "
+              f"{summary['usage']['total']} tokens")
+        if summary["plan_path"]:
+            print(f"  plan         {summary['plan_path']}  ({summary['plan_digest']})")
+            review = summary.get("review") or {}
+            for row in review.get("applicability", []):
+                print(f"  applicable   {row['stage_id']}: {row['status']} {row['tool_id'] or '-'}")
+            for row in review.get("budgets", []):
+                print(f"  budget       {row['kind']}: required {row['required']:g} "
+                      f"[{row['status']}]")
+        for q in summary["questions"]:
+            print(f"  question     {q['text']}" + (f" ({q['about']})" if q.get("about") else ""))
+        if summary["unsupported"]:
+            print(f"  unsupported  {summary['unsupported']['category']}: {summary['unsupported']['explanation']}")
+        for e in summary["errors"]:
+            print(f"  error        {e['path'] or '/'}: [{e['code']}] {e['message']}")
+        print(f"  report       {summary['report_path']}")
+    raise SystemExit(0 if summary["accepted"] else 1)
 
 
 def _cmd_env(args):

@@ -37,6 +37,29 @@ rejects a stage whose `tool_id` is not in `supported_tools`. The default
 `SUPPORTED_TOOLS` is empty, so no tool validates until an executor
 supplies the ids it supports.
 
+## Natural-language review and approval (E18-04)
+
+`orbitopt.mission.review.draft_plan(prompt, provider, registry=...)` drafts
+a plan through an E14 provider (mock, replay, `env`, openai-compatible or
+local) against the E14 tool registry, which defaults to the built-in tools.
+The model returns a structured draft; missing requirements (no id/version,
+a constant binding without a value, a null budget limit or constraint
+value, ...) come back as `NeedsClarification`, unknown tools and IR errors
+get one repair turn each, and a valid draft is parsed with `parse_plan`.
+`review_plan(plan, registry=...)` is provider-free: it reports validity,
+per-stage applicability (registered / tool-less / unregistered, with the
+spec's cost class, domain and assumptions) and resource budgets (stage
+requirements summed against the matching budget), rendered by
+`render_review_report`. Graphical edits are `PlanEdit` operations on a
+`PlanDraft` (`orbitopt.mission.plan_editing`), rendered by
+`orbitopt.viz.plan_review.PlanReviewPanel`; every edit re-validates and
+moves the digest. Approval is `approve_resolved(plan, approver,
+approved_at, expected_digest=...)`, which re-validates and binds the
+approval to the resolved digest, so an approval taken on a plan that was
+edited afterwards is refused. CLI: `orbitopt plan draft --prompt-file P
+-o PLAN.json --provider mock --mock-replies R.json` (add `--cassette` to
+record, `--provider replay` to replay a recording with no model call).
+
 ## Worked example
 
 ```json
