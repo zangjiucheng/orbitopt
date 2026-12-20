@@ -30,6 +30,31 @@ For scene files without the compute stack, install from the checkout with
 commands (`'.[solvers]'` adds only the optimization solvers).
 Python 3.10–3.12 is supported; the locked compute environment uses Python 3.10.
 
+## Python and platform support
+
+`support-matrix.json` at the repository root is the single source of truth.
+`scripts/check_support_matrix.py` (run by CI) fails if `pyproject.toml`, the
+CI workflows, `envs/` or this table drift from it. Change the matrix first,
+then update the files the check names.
+
+| Python | Status | CI |
+|---|---|---|
+| 3.10 | supported | Locked conda envs, full test suite |
+| 3.11 | supported | No dedicated CI job (pip/viewer; gfold wheels are >=3.11) |
+| 3.12 | supported | Landing, cross-env, pages, translate, lockfile-drift |
+| 3.13 | experimental | No CI; excluded by `requires-python` — no pykep/tudatpy pairing for the full stack |
+
+| Platform | Status | Locked envs | CI |
+|---|---|---|---|
+| linux-64 | supported | CPU and GPU | Full suite, Gate B, GPU (self-hosted) |
+| osx-arm64 | supported | CPU only (no CUDA on macOS) | Full suite |
+| osx-64 | supported | CPU only (no CUDA on macOS) | Full suite |
+| win-64 | experimental | CPU and GPU | No CI job; lockfiles only — verify locally with `scripts/setup_env.ps1` |
+
+The pip-installable package (`pip install -e .`, `[viewer]`, `[solvers]`)
+accepts Python 3.10–3.12. The full compute stack is only available as the
+locked conda environments, which pin Python 3.10.
+
 ## Open a mission
 
 ```bash

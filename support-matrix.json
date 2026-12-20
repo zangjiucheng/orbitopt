@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "description": "Single source of truth for supported vs experimental Python versions and platforms. pyproject.toml, .github/workflows/*, envs/*.yml and the docs must agree with this file; scripts/check_support_matrix.py fails on drift. To change support, edit this file first, then update every file the check names. Do not add a version or platform here until a CI job qualifies it (see ci_platforms / ci_python).",
+  "python": {
+    "versions": [
+      {
+        "version": "3.10",
+        "status": "supported",
+        "stacks": ["locked-cpu", "locked-gpu", "pip"],
+        "ci": "locked conda envs, full test suite"
+      },
+      {
+        "version": "3.11",
+        "status": "supported",
+        "stacks": ["pip", "flightlab-landing"],
+        "ci": "none (gfold wheels are >=3.11, but landing CI uses 3.12)"
+      },
+      {
+        "version": "3.12",
+        "status": "supported",
+        "stacks": ["pip", "flightlab-landing", "ci-tooling"],
+        "ci": "flightlab-landing, cross-env, pages, translate, lockfile-drift"
+      },
+      {
+        "version": "3.13",
+        "status": "experimental",
+        "stacks": [],
+        "ci": "none; excluded by requires-python (no pykep/tudatpy pairing for the full stack)"
+      }
+    ]
+  },
+  "platforms": [
+    {
+      "id": "linux-64",
+      "os": "Linux",
+      "arch": "x86_64",
+      "status": "supported",
+      "stacks": ["locked-cpu", "locked-gpu", "pip", "flightlab-landing", "ci-tooling"]
+    },
+    {
+      "id": "osx-arm64",
+      "os": "macOS",
+      "arch": "arm64",
+      "status": "supported",
+      "stacks": ["locked-cpu", "pip"]
+    },
+    {
+      "id": "osx-64",
+      "os": "macOS",
+      "arch": "x86_64",
+      "status": "supported",
+      "stacks": ["locked-cpu", "pip"]
+    },
+    {
+      "id": "win-64",
+      "os": "Windows",
+      "arch": "x86_64",
+      "status": "experimental",
+      "stacks": ["locked-cpu", "locked-gpu", "pip"],
+      "ci": "none (lockfiles and scripts/setup_env.ps1 only; verify locally before relying on it)"
+    }
+  ],
+  "stacks": [
+    {
+      "id": "locked-cpu",
+      "python": ["3.10"],
+      "platforms": ["linux-64", "win-64", "osx-64", "osx-arm64"],
+      "ci_platforms": ["linux-64", "osx-arm64", "osx-64"],
+      "source": "envs/cpu.yml + envs/cpu.conda-lock.yml"
+    },
+    {
+      "id": "locked-gpu",
+      "python": ["3.10"],
+      "platforms": ["linux-64", "win-64"],
+      "ci_platforms": ["linux-64"],
+      "source": "envs/gpu.yml + envs/gpu.conda-lock.yml"
+    },
+    {
+      "id": "pip",
+      "python": ["3.10", "3.11", "3.12"],
+      "platforms": ["linux-64", "osx-arm64", "osx-64", "win-64"],
+      "ci_platforms": [],
+      "source": "pyproject.toml requires-python"
+    },
+    {
+      "id": "flightlab-landing",
+      "python": ["3.11", "3.12"],
+      "platforms": ["linux-64"],
+      "ci_python": "3.12",
+      "source": "envs/flightlab-landing-ci.txt"
+    },
+    {
+      "id": "ci-tooling",
+      "python": ["3.12"],
+      "platforms": ["linux-64"],
+      "ci_python": "3.12",
+      "source": "setup-python steps in .github/workflows/{ci,pages,translate}.yml"
+    }
+  ]
+}

@@ -1,5 +1,12 @@
 # Conda environments
 
+Python and platform support is defined once in
+[`support-matrix.json`](../support-matrix.json); this file, `pyproject.toml`,
+the CI workflows and `docs/quickstart.md` must agree with it, and
+`python scripts/check_support_matrix.py` fails on drift. The locked envs
+below pin Python 3.10 on linux-64, win-64, osx-64 and osx-arm64 (GPU:
+linux-64 and win-64 only); Windows has no CI job and is experimental.
+
 | File | Edited by | Purpose |
 |---|---|---|
 | `cpu.yml` | humans | CPU-only spec: tudatpy/pykep/pygmo compute stack + PyVista/PySide6 viewer |
