@@ -1,0 +1,82 @@
+# Mission Plan IR v0 (E18-02)
+
+A mission plan is the contract between the planner (E18-04), deterministic
+execution (E18-03) and independent verification (E18-05). It is a typed,
+serializable, digestable document: `orbitopt.mission.plan.MissionPlan`,
+packaged schema `schemas/mission-plan-1.0.json`.
+
+Construction never validates. `validate_plan(plan, supported_tools=...)`
+returns every semantic error as a typed `PlanError` (code + JSON-pointer
+path); `parse_plan(data, ...)` is the boundary for untrusted JSON and
+raises one `InvalidPlanError` carrying all of them. The JSON Schema checks
+structure only.
+
+## Contents
+
+- `id` and `version` (semver): the versioned mission.
+- `resources`: resource budgets (name, kind, limit, unit).
+- `stages`: each stage names a `tool_id`, typed `inputs`/`outputs`, resource
+  needs and explicit `depends_on` edges. A stage input is either a
+  `constant` or a `stage` binding reading another stage's declared output;
+  the binding type must match the producer's declared output type, and the
+  producer must be listed in `depends_on`. The DAG is the union of
+  `depends_on` and binding sources; cycles are rejected.
+- `constraints`: bounds on a stage output (`"stage_id.output"`) or a
+  resource budget, with `origin` and `locked`. Only `user` constraints may
+  be locked (they default to locked); `locked_fingerprint()` protects
+  locked constraints and resource budgets.
+- `verifier_requirements`: independent checks (method, observable,
+  tolerance) the verifier must run.
+- `approval`: bound to `MissionPlan.digest()`. Any semantic edit after
+  approval makes it stale, and expiry makes it stale too. `approve(plan,
+  approver, approved_at)` builds one; the digest excludes the approval, so
+  approving does not move the digest it binds.
+
+Tool support is an allowlist supplied by the caller: `validate_plan`
+rejects a stage whose `tool_id` is not in `supported_tools`. The default
+`SUPPORTED_TOOLS` is empty, so no tool validates until an executor
+supplies the ids it supports.
+
+## Worked example
+
+```json
+{
+  "schemaVersion": "1.0",
+  "id": "cislunar-demo",
+  "version": "0.1.0",
+  "title": "Cislunar free-return demo",
+  "stages": [
+    {
+      "id": "free-return",
+      "kind": "candidate_generation",
+      "tool_id": "orbit.free_return.v1",
+      "outputs": [{"name": "arrival_state", "type": "state_vector"}]
+    },
+    {
+      "id": "propagate",
+      "kind": "propagation",
+      "tool_id": "orbit.propagate.v1",
+      "depends_on": ["free-return"],
+      "inputs": [{"name": "initial", "type": "state_vector", "kind": "stage",
+                  "source_stage": "free-return", "source_output": "arrival_state"}],
+      "outputs": [{"name": "trajectory", "type": "trajectory"}]
+    },
+    {
+      "id": "report",
+      "kind": "reporting",
+      "tool_id": "report.render.v1",
+      "depends_on": ["propagate"],
+      "inputs": [
+        {"name": "traj", "type": "trajectory", "kind": "stage",
+         "source_stage": "propagate", "source_output": "trajectory"},
+        {"name": "label", "type": "text", "kind": "constant", "value": "demo"}
+      ],
+      "resources": [{"name": "data", "kind": "data", "quantity": 12.0, "unit": ""}]
+    }
+  ],
+  "resources": [{"name": "propellant", "kind": "propellant", "limit": 100.0, "unit": "kg"}],
+  "constraints": [{"name": "propellant-cap", "subject": "propellant", "sense": "<=", "value": 40.0, "unit": "kg"}],
+  "verifier_requirements": [{"name": "replay", "method": "independent_propagation",
+                             "observable": "arrival_state", "tolerance": 1e-06}]
+}
+```
