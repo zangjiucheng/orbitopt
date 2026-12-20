@@ -11,9 +11,16 @@ from .ports import (KINDS, REQUIRED_INPUT_VOCABULARY, BudgetSample, BudgetSeries
                     SubsystemRegistry)
 from .reference import (CONSUMERS, FreeSpaceLinkBudget, LumpedNodeThermal, LumpedSolarPower,
                         REFERENCE_MODELS, budget_report, default_registry, get_consumer, orbit_history)
+from .verification import (BudgetCheck, ClosureReport, budget_totals, verify_budget_closure,
+                           verify_link_closure, verify_link_steady_state, verify_power_closure,
+                           verify_power_steady_state, verify_thermal_closure,
+                           verify_thermal_steady_state)
 
 __all__ = ["CONSUMERS", "KINDS", "REFERENCE_MODELS", "REQUIRED_INPUT_VOCABULARY",
-           "BudgetSample", "BudgetSeries", "Channel", "FreeSpaceLinkBudget", "LumpedNodeThermal",
-           "LumpedSolarPower", "SubsystemContext", "SubsystemContractError", "SubsystemMetadata",
-           "SubsystemModel", "SubsystemRegistry", "budget_report", "default_registry", "get_consumer",
-           "orbit_history"]
+           "BudgetCheck", "BudgetSample", "BudgetSeries", "Channel", "ClosureReport",
+           "FreeSpaceLinkBudget", "LumpedNodeThermal", "LumpedSolarPower", "SubsystemContext",
+           "SubsystemContractError", "SubsystemMetadata", "SubsystemModel", "SubsystemRegistry",
+           "budget_report", "budget_totals", "default_registry", "get_consumer", "orbit_history",
+           "verify_budget_closure", "verify_link_closure", "verify_link_steady_state",
+           "verify_power_closure", "verify_power_steady_state", "verify_thermal_closure",
+           "verify_thermal_steady_state"]
