@@ -1449,6 +1449,25 @@ def build_parser() -> argparse.ArgumentParser:
         "replay", help="replay a sealed environment comparison; the report includes the "
                        "selection disclosure of the sealed plan's models")
     env_replay.add_argument("directory", metavar="DIR")
+
+    cislunar = sub.add_parser(
+        "cislunar", help="E18 deterministic cislunar execution: candidate generation, "
+                         "propagation, model comparison and sensitivity sweep")
+    cislunar_sub = cislunar.add_subparsers(dest="cislunar_command", required=True)
+    cis_run = cislunar_sub.add_parser(
+        "run", help="run the frozen E18-01 case through the E18-02 plan (default plan "
+                    "unless --plan is given) and write execution.json; exit 0 only when every check passes")
+    cis_run.add_argument("-o", "--output", required=True, metavar="DIR",
+                         help="output directory for execution.json")
+    cis_run.add_argument("--plan", default=None, metavar="FILE",
+                         help="mission-plan JSON (default: the built-in five-stage plan)")
+    cis_run.add_argument("--seed", type=int, default=0, help="solver and sweep seed (default 0)")
+    cis_run.add_argument("--sweep-n", type=int, default=8, metavar="N",
+                         help="sensitivity-sweep points (default 8)")
+    cis_run.add_argument("--sweep-sampler", default="lhs", metavar="NAME",
+                         help="E15 space-filling sampler (default lhs)")
+    cis_run.add_argument("--json", action="store_true",
+                         help="print the full execution report as JSON")
     return parser
 
 
@@ -1493,6 +1512,8 @@ def main(argv=None):
         _cmd_agent(args)
     elif args.command == "env":
         _cmd_env(args)
+    elif args.command == "cislunar":
+        _cmd_cislunar(args)
 
 
 def _cmd_env(args):
@@ -1523,6 +1544,49 @@ def _cmd_env(args):
     elif args.env_command == "replay":
         from orbitopt.viz.envcompare.compare import replay_experiment
         print(json.dumps(replay_experiment(args.directory), sort_keys=True))
+
+
+def _cmd_cislunar(args):
+    """`orbitopt cislunar run`: the E18-03 executor; exit 1 when a check fails."""
+    import sys
+
+    from orbitopt.cislunar.execution import (
+        ExecutionConfig,
+        ExecutionError,
+        run_execution,
+        write_execution_report,
+    )
+    from orbitopt.mission.plan import InvalidPlanError, load_plan
+
+    if args.cislunar_command != "run":
+        return
+    try:
+        from orbitopt.cislunar.execution import EXECUTOR_TOOLS
+        plan = load_plan(args.plan, supported_tools=EXECUTOR_TOOLS) if args.plan else None
+        config = ExecutionConfig(seed=args.seed, sweep_n=args.sweep_n,
+                                 sweep_sampler=args.sweep_sampler)
+        report = run_execution(plan=plan, config=config)
+        path = write_execution_report(report, args.output)
+    except (ExecutionError, InvalidPlanError, OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+    else:
+        print(f"{report.plan_id}: digest {report.digest}")
+        print(f"  candidate    {report.candidate['solver_id']} x={report.candidate['x']} "
+              f"({report.candidate['evaluations']} evaluations)")
+        print(f"  propagation  {report.propagation['method']} final_state={report.propagation['final_state']} "
+              f"jacobi_drift={report.propagation['jacobi_drift']:.3g}")
+        print(f"  comparison   max_final_state_diff={report.model_comparison['max_final_state_diff']:.3g} "
+              f"within_tolerances={report.model_comparison['within_tolerances']}")
+        print(f"  sweep        {report.sweep['sampler']} n={report.sweep['n']} "
+              f"max_jacobi_drift={report.sweep['summary']['jacobi_drift_max']:.3g}")
+        for c in report.checks:
+            print(f"  {'PASS' if c['passed'] else 'FAIL'} {c['name']}")
+        print(f"  report: {path}")
+    if not all(c["passed"] for c in report.checks):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
