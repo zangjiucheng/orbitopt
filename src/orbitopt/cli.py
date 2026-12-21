@@ -1489,6 +1489,15 @@ def build_parser() -> argparse.ArgumentParser:
                          help="E15 space-filling sampler (default lhs)")
     cis_run.add_argument("--json", action="store_true",
                          help="print the full execution report as JSON")
+    cis_verify = cislunar_sub.add_parser(
+        "verify", help="independently verify a written execution.json against the frozen "
+                       "reference case (E18-05); exit 0 only when the verdict is passed")
+    cis_verify.add_argument("-o", "--output", required=True, metavar="DIR",
+                            help="output directory for verification.json")
+    cis_verify.add_argument("--execution", required=True, metavar="FILE|DIR",
+                            help="execution.json file, or a directory holding one")
+    cis_verify.add_argument("--json", action="store_true",
+                            help="print the full verification report as JSON")
     return parser
 
 
@@ -1602,18 +1611,36 @@ def _cmd_cislunar(args):
     """`orbitopt cislunar run`: the E18-03 executor; exit 1 when a check fails."""
     import sys
 
+    if args.cislunar_command == "verify":
+        from orbitopt.cislunar.verification import VerificationError, replay_verification
+
+        try:
+            report = replay_verification(args.execution, args.output)
+        except (VerificationError, OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            raise SystemExit(2) from None
+        if args.json:
+            print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+        else:
+            print(f"{report.case_id}: verdict {report.verdict} "
+                  f"(execution {report.execution_digest})")
+            for c in report.observables:
+                print(f"  {c['classification'].upper():18} {c['name']}: "
+                      f"difference={c['difference']!r} tolerance={c['tolerance']:g} "
+                      f"numerical_uncertainty={c['numerical_uncertainty']!r}")
+            print(f"  report: {Path(args.output) / 'verification.json'}")
+        raise SystemExit(0 if report.verdict == "passed" else 1)
+    if args.cislunar_command != "run":
+        return
     from orbitopt.cislunar.execution import (
+        EXECUTOR_TOOLS,
         ExecutionConfig,
         ExecutionError,
         run_execution,
         write_execution_report,
     )
     from orbitopt.mission.plan import InvalidPlanError, load_plan
-
-    if args.cislunar_command != "run":
-        return
     try:
-        from orbitopt.cislunar.execution import EXECUTOR_TOOLS
         plan = load_plan(args.plan, supported_tools=EXECUTOR_TOOLS) if args.plan else None
         config = ExecutionConfig(seed=args.seed, sweep_n=args.sweep_n,
                                  sweep_sampler=args.sweep_sampler)
