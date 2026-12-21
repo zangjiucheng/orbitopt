@@ -81,7 +81,7 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
             for i in range(page.tree.topLevelItemCount())}
     assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection"],
                     "SEQUENCE": ["Compile", "Confirm", "Solve (agent)", "Verify"], "RUNS": ["(none)"],
-                    "LIBRARY": ["Science studies", "Subsystem budgets", "Constellation coverage"]}
+                    "LIBRARY": ["Science studies", "Subsystem budgets", "Constellation coverage", "Orbit determination"]}
     assert page._items["statement"].text(1) == "empty" and page._items["connection"].text(1) == "mock"
     assert page.editors.currentWidget() is page._pages["start"]
     assert page.breadcrumb.text() == "OPTIMIZE  ›  UNTITLED PROJECT"
@@ -118,6 +118,20 @@ def test_library_constellation_coverage_opens_and_computes(workbench):
     panel.compute_button.click()
     assert panel.report["kind"] == "coverage-artifact"
     assert panel.summary_table.rowCount() == panel.report["metrics"]["cells_total"] > 0
+
+
+def test_library_orbit_determination_opens_and_computes(workbench):
+    """E24-01: LIBRARY > Orbit determination renders the registry and a batch fit."""
+    app, page = workbench
+    page.show_node("od")
+    app.processEvents()
+    assert "od" in page._pages
+    panel = page._pages["od"].widget()
+    assert panel.measurement_table.rowCount() == 8
+    panel.compute_button.click()
+    assert panel.artifact is not None and panel.artifact.converged
+    assert panel.residual_table.rowCount() == 16
+    assert "ORBIT DETERMINATION" in page.breadcrumb.text()
 
 
 def test_four_clicks_reach_a_verified_chip_and_the_fifth_replays_it(workbench, tmp_path):
