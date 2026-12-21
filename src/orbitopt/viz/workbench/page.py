@@ -33,7 +33,7 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import QEvent, Qt, QThread, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -41,6 +41,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
+    QLineEdit,
     QPlainTextEdit,
     QPushButton,
     QScrollArea,
@@ -146,6 +147,7 @@ class WorkbenchPage(QWidget):
         self.session = session or StudioSession(root=self.folder / projects.RUNS_DIR)
         self.session.root = self.folder / projects.RUNS_DIR
         self.project = projects.Project(name=self.folder.name)
+        self._renamed = False     # a name the user typed beats the draft's title and the folder name
         self.runner = SequenceRunner(self.session, root=self.session.root)
         self.statement = StatementEditor(self.session, self._show_error)
         self.problem = ProblemEditor(self.session, self._show_error)
@@ -186,6 +188,14 @@ class WorkbenchPage(QWidget):
         self.project_label = ElidedLabel("")
         self.project_label.setObjectName("projectName")
         col.addWidget(self.project_label)
+        self.project_edit = QLineEdit()
+        self.project_edit.setObjectName("projectNameEdit")
+        self.project_edit.setToolTip("Enter to rename, Esc to cancel")
+        self.project_edit.editingFinished.connect(self._commit_rename)
+        self.project_edit.hide()
+        col.addWidget(self.project_edit)
+        self.installEventFilter(self.project_label)
+        self.installEventFilter(self.project_edit)
         row = QHBoxLayout()
         row.setSpacing(6)
         self.reset_button = button("New", "Start over: clear the problem and the run (the project's runs stay)")
@@ -760,7 +770,9 @@ class WorkbenchPage(QWidget):
             if s.prompt.strip():
                 (self.folder / projects.Statement.path).write_text(s.prompt, encoding="utf-8")
                 statement = projects.Statement()
-            updated = replace(self.project, name=str(doc.get("title") or self.project.name), statement=statement,
+            updated = replace(self.project,
+                              name=self.project.name if self._renamed else str(doc.get("title") or self.project.name),
+                              statement=statement,
                               problem=projects.ProblemRef(digest=s.confirmed.digest()),
                               connection=projects.Connection(s.provider.kind, s.provider.model),
                               solver=projects.Solver("agent", s.planner, None, s.seed))
@@ -884,7 +896,7 @@ class WorkbenchPage(QWidget):
     def _render_tree(self, states) -> None:
         s = self.session
         self.project_label.setText((self._project_name()).upper())
-        self.project_label.setToolTip(str(self.folder))
+        self.project_label.setToolTip(f"{self.folder}\nDouble-click to rename")
         clarifying = s.phase is Phase.CLARIFYING
         statement = ("needs answers", WARNING) if clarifying else \
             ((f"{len(s.rounds)} round(s)", SUCCESS) if s.rounds else
@@ -946,7 +958,61 @@ class WorkbenchPage(QWidget):
         finally:
             self.tree.blockSignals(False)
 
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802 -- Qt override signature
+        if obj is getattr(self, "project_label", None) and event.type() == QEvent.MouseButtonDblClick \
+                and event.button() == Qt.LeftButton:
+            self._begin_rename()
+            return True
+        if obj is getattr(self, "project_edit", None) and event.type() == QEvent.KeyPress \
+                and event.key() == Qt.Key_Escape:
+            self._end_rename(commit=False)
+            return True
+        return super().eventFilter(obj, event)
+
+    def _begin_rename(self) -> None:
+        """Swap the project name label for an inline editor (double-click on the name)."""
+        if self.project_edit.isVisible():
+            return
+        current = self._project_name()
+        # The placeholder is not a name to keep: start empty so a blank commit is a no-op.
+        self.project_edit.setText("" if current == "Untitled project" else current)
+        self.project_label.hide()
+        self.project_edit.show()
+        self.project_edit.setFocus()
+        self.project_edit.selectAll()
+
+    def _commit_rename(self) -> None:
+        self._end_rename(commit=True)
+
+    def _end_rename(self, *, commit: bool) -> None:
+        if not self.project_edit.isVisible():
+            return
+        name = self.project_edit.text().strip()
+        self.project_edit.hide()
+        self.project_label.show()
+        if not commit:
+            self.refresh()
+            return
+        if not name or len(name) > 200:   # project.json's name bound (workbench-project-1.0.json)
+            self._show_error("Project name must be 1–200 characters; kept the previous name.")
+            self.refresh()
+            return
+        if name == self._project_name():
+            self.refresh()
+            return
+        self.project = replace(self.project, name=name)
+        self._renamed = True
+        if (self.folder / projects.PROJECT_FILE).is_file():
+            try:
+                projects.save(self.project, self.folder)
+            except (OSError, ValueError) as exc:   # ProjectError is a ValueError
+                self._log(f"project: name kept in memory, not written to {self.folder}: {exc}")
+        self._log(f"project: renamed to {name!r}")
+        self.refresh()
+
     def _project_name(self) -> str:
+        if self._renamed:
+            return self.project.name
         draft = self.session.draft
         title = (draft.doc.get("title") if draft is not None else None) or (
             self.project.name if self.project.runs else None)

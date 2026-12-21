@@ -275,7 +275,9 @@ class MissionControlWindow(QMainWindow):
         # worker is replaced. Poll for edits once 3D services start.
         self._source_watch = SourceWatch()
         self._source_changed = False
+        self._source_changed_files: tuple[str, ...] = ()
         self._source_change_text = ""
+        self._restart_pending = False   # set by _restart_app; closeEvent re-execs main() after teardown
         # Sidebar keys whose scene is a shipped precomputed one made by older
         # code (scene_cache.SHIPPED_STALE_KEY): the same button offers to
         # recompute them.
@@ -908,7 +910,7 @@ class MissionControlWindow(QMainWindow):
         file_menu = self.menuBar().addMenu("&File")
         open_action = file_menu.addAction("Open scene file…")
         open_action.triggered.connect(self._open_file)
-        self.reload_action = file_menu.addAction("Reload mission with edited code")
+        self.reload_action = file_menu.addAction("Reload / restart with edited code")
         self.reload_action.setShortcut(QKeySequence("Ctrl+R"))  # Cmd+R on macOS
         self.reload_action.triggered.connect(self._reload_mission)
         preferences_action = file_menu.addAction("Preferences…", self._open_preferences)
@@ -2166,15 +2168,28 @@ class MissionControlWindow(QMainWindow):
         changed = self._source_watch.changed_files()
         if changed:
             self._source_changed = True
+            self._source_changed_files = tuple(changed)
             shown = ", ".join(changed[:4]) + (f" and {len(changed) - 4} more" if len(changed) > 4 else "")
             self._source_change_text = f"Edited: {shown}."
             self._update_reload_button()
 
+    def _gui_source_changed(self) -> bool:
+        """Whether the edit touched this process's own GUI code (``viz/``).
+
+        The compute worker imports that too, but a worker restart alone never
+        picks up new GUI code -- only a fresh process does."""
+        return any(path.startswith("viz/") for path in self._source_changed_files)
+
     def _update_reload_button(self):
-        """One button, two reasons: edited code (reload) or a shipped
-        precomputed scene made by older code (recompute)."""
+        """One button, three reasons: GUI code edited (restart the app), other
+        code edited (reload the worker) or a shipped precomputed scene made by
+        older code (recompute)."""
         stale = self._active_key in self._stale_keys
-        if self._source_changed:
+        if self._source_changed and self._gui_source_changed():
+            self.reload_button.setText("Code changed · Restart app")
+            self.reload_button.setToolTip(f"{self._source_change_text}\nRestart (⌘R / Ctrl+R) restarts the whole "
+                                          "app with the new code -- GUI and compute worker alike.")
+        elif self._source_changed:
             self.reload_button.setText("Code changed · Reload")
             self.reload_button.setToolTip(f"{self._source_change_text}\nReload (⌘R / Ctrl+R) restarts the compute "
                                           "worker with the new code and recomputes this mission.")
@@ -2185,11 +2200,26 @@ class MissionControlWindow(QMainWindow):
                                           "that takes minutes.")
         self.reload_button.setVisible(self._source_changed or stale)
 
+    def _restart_app(self):
+        """Restart the whole app with the code on disk (GUI and worker alike).
+
+        ``closeEvent`` does the teardown, then re-execs the entry point this
+        process was started with; in-memory state does not survive, which is
+        the point -- nothing in the GUI still holds the old code."""
+        if self._loading or self._restart_pending:
+            return
+        self._restart_pending = True
+        self.close()
+
     def _reload_mission(self):
-        """Pick up edited mission code: a fresh compute worker (the new code),
-        every in-memory scene dropped (all computed by the old code), and the
-        current mission recomputed. The disk cache is keyed on the source, so
-        it misses by itself. GUI code itself is not reloaded."""
+        """Pick up edited code. ``viz/`` (GUI) edits restart the whole app --
+        a worker restart never picks up new GUI code; other edits get a fresh
+        compute worker (the new code), every in-memory scene dropped (all
+        computed by the old code) and the current mission recomputed. The
+        disk cache is keyed on the source, so it misses by itself."""
+        if self._source_changed and self._gui_source_changed():
+            self._restart_app()
+            return
         if self._loading:
             return
         self._source_watch.accept()
@@ -2710,6 +2740,14 @@ class MissionControlWindow(QMainWindow):
             except Exception:  # noqa: BLE001 -- best-effort teardown, never block quit
                 pass
         super().closeEvent(event)
+        if self._restart_pending:
+            # Teardown is done; replace this process with a fresh one running
+            # the edited code. argv[0] is the entry point (the `orbitopt`
+            # console script or `python -m orbitopt`), so re-exec it as-is.
+            try:
+                os.execv(sys.argv[0], sys.argv)
+            except OSError:
+                pass  # fall through to the normal quit
 
 
 def _load_dotenv_for_llm(path=".env"):

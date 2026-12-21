@@ -293,3 +293,40 @@ def test_the_page_records_runs_in_project_json_and_reopens_them_against_the_pinn
     page.open_run(run_dir)
     pump(app, lambda: not page.busy)
     assert page.session.replay_result.digest_checked and page.session.replay_result.equal
+
+
+def test_double_click_renames_the_project_and_persists_it(workbench, tmp_path):
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QKeyEvent, QMouseEvent
+
+    from orbitopt.viz.workbench import project as projects
+
+    def dblclick():
+        # Offscreen QTest does not deliver a double-click, so drive the same
+        # MouseButtonDblClick the eventFilter handles, with a real event.
+        event = QMouseEvent(QEvent.MouseButtonDblClick, QPointF(10, 10), QPointF(10, 10),
+                            QPointF(10, 10), Qt.LeftButton, Qt.LeftButton, Qt.NoModifier)
+        assert page.eventFilter(page.project_label, event)
+
+    app, page = workbench
+    assert page.project_label.text() == "UNTITLED PROJECT"
+    projects.save(page.project, page.folder)   # a run would have written project.json
+    dblclick()
+    assert page.project_edit.isVisible() and page.project_edit.text() == ""   # placeholder, not a name
+    page.project_edit.setText("  Mars 2020 replay  ")
+    page.project_edit.editingFinished.emit()   # Enter / focus loss commits
+    assert page.project.name == "Mars 2020 replay" and page._renamed
+    assert page.project_label.text() == "MARS 2020 REPLAY"
+    assert json.loads((page.folder / projects.PROJECT_FILE).read_text())["name"] == "Mars 2020 replay"
+
+    # Esc cancels: the committed name stays.
+    dblclick()
+    page.project_edit.setText("Discarded")
+    assert page.eventFilter(page.project_edit, QKeyEvent(QEvent.KeyPress, Qt.Key_Escape, Qt.NoModifier))
+    assert page.project.name == "Mars 2020 replay"
+
+    # A blank commit keeps the previous name.
+    dblclick()
+    page.project_edit.setText("   ")
+    page.project_edit.editingFinished.emit()
+    assert page.project.name == "Mars 2020 replay"
