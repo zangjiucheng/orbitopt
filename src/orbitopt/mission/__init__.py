@@ -81,7 +81,14 @@ from orbitopt.mission.plan import (
     validate_plan,
     write_plan,
 )
-from orbitopt.mission.plan_editing import PlanDraft, PlanEdit, blank_plan
+from orbitopt.mission.plan_editing import (
+    PlanChange,
+    PlanDraft,
+    PlanEdit,
+    blank_plan,
+    diff_plans,
+    render_plan_diff,
+)
 from orbitopt.mission.review import (
     Applicability,
     BudgetRow,
@@ -143,6 +150,7 @@ __all__ = [
     "MissionSegment",
     "Drafted",
     "NeedsClarification",
+    "PlanChange",
     "PlanDraft",
     "PlanEdit",
     "ReviewFailed",
@@ -189,10 +197,12 @@ __all__ = [
     "relative_state_from_dict",
     "relative_state_from_tracks",
     "relative_state_to_dict",
+    "diff_plans",
     "draft_plan",
     "draft_plan_file",
     "render_review_report",
     "review_plan",
+    "render_plan_diff",
     "run_checked",
     "schema_for",
     "state_from_dict",

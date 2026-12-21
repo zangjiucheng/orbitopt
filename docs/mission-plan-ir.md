@@ -67,6 +67,25 @@ edit makes it stale. CLI: `orbitopt plan draft --prompt-file P
 -o PLAN.json --provider mock --mock-replies R.json` (add `--cassette` to
 record, `--provider replay` to replay a recording with no model call).
 
+## Applicability-aware planning (E29-01)
+
+`review_plan` does not stop at registration: a stage whose tool is
+registered but whose bindings miss a required input, name an unknown
+input, break the input schema, fall outside the tool's domain, use a
+binding type that does not match the input's JSON type, or declare an
+output the tool does not return is `inapplicable`, with a typed
+`ReviewIssue` per failure. The report carries the tools' assumptions
+(rendered under ASSUMPTIONS), and `ReviewReport.ok` requires every stage
+to be applicable or tool-less. `draft_plan` gives an inapplicable draft
+repair turns, then returns `NeedsClarification` when only a required
+input is missing and `Unsupported` otherwise (a domain violation is a
+capability boundary, never extrapolated); a model `unsupported` answer
+without a reason is also returned explicitly as `Unsupported`.
+`PlanDraft.diff` / `diff_plans` / `render_plan_diff`
+(`orbitopt.mission.plan_editing`) report changed, added and removed
+items keyed by id/name, and `PlanReviewPanel` shows that diff and the
+assumptions alongside the review text.
+
 ## Worked example
 
 ```json

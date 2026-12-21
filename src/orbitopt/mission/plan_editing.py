@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, field
-from typing import Any, Literal, Mapping
+from typing import Any, Literal, Mapping, Sequence
 
 from orbitopt.mission.plan import MissionPlan
 
@@ -189,6 +189,91 @@ class PlanDraft:
     def issues_for(self, section: str, index: int) -> tuple[Issue, ...]:
         prefix = f"/{section}/{index}"
         return tuple(i for i in self.issues if i.path == prefix or i.path.startswith(prefix + "/"))
+
+    @property
+    def diff(self) -> tuple[PlanChange, ...]:
+        """The field-level difference between ``base`` and the current ``doc``."""
+        return diff_plans(self.base, self.doc)
+
+
+@dataclass(frozen=True)
+class PlanChange:
+    """One difference between two plan documents, keyed by item id/name.
+
+    ``kind`` is ``"changed"`` (one field of a matched item), ``"added"``
+    (a whole item present only in the edited document) or ``"removed"``.
+    For ``"changed"`` ``field`` names the field and ``before``/``after``
+    hold its values; for added/removed ``field`` is ``""`` and ``after`` /
+    ``before`` hold the whole item.
+    """
+
+    section: str  # a SECTIONS name, or "plan" for top-level fields
+    key: str
+    kind: str  # "changed" | "added" | "removed"
+    field: str = ""
+    before: Any = None
+    after: Any = None
+
+    def to_dict(self) -> dict:
+        return {"section": self.section, "key": self.key, "kind": self.kind,
+                "field": self.field, "before": self.before, "after": self.after}
+
+
+def _item_key(section: str, item: Mapping[str, Any]) -> str:
+    return str(item.get("id") or item.get("name") or "")
+
+
+def diff_plans(base: Mapping[str, Any], edited: Mapping[str, Any]) -> tuple[PlanChange, ...]:
+    """Field-level diff of two plan documents, matched by item id/name.
+
+    Matching by key (not row position) means reordering an item is not a
+    change, and an edit made through :class:`PlanEdit` shows up as exactly
+    the field it set. Top-level ``id``/``version``/``title``/``description``/
+    ``spacecraft_id`` are compared as a ``"plan"`` section. Values compare
+    with ``==``; a key present in one document but not the other is an
+    addition/removal of that field.
+    """
+    changes: list[PlanChange] = []
+    for field_name in ("id", "version", "title", "description", "spacecraft_id"):
+        if base.get(field_name) != edited.get(field_name):
+            changes.append(PlanChange("plan", "", "changed", field_name,
+                                      base.get(field_name), edited.get(field_name)))
+    for section in SECTIONS:
+        before_items = [i for i in base.get(section) or [] if isinstance(i, Mapping)]
+        after_items = [i for i in edited.get(section) or [] if isinstance(i, Mapping)]
+        after_by_key = {_item_key(section, i): i for i in after_items}
+        seen: set[str] = set()
+        for item in before_items:
+            key = _item_key(section, item)
+            seen.add(key)
+            other = after_by_key.get(key)
+            if other is None:
+                changes.append(PlanChange(section, key, "removed", "", dict(item), None))
+                continue
+            for field_name in sorted(set(item) | set(other)):
+                if item.get(field_name) != other.get(field_name):
+                    changes.append(PlanChange(section, key, "changed", field_name,
+                                              item.get(field_name), other.get(field_name)))
+        for item in after_items:
+            if _item_key(section, item) not in seen:
+                changes.append(PlanChange(section, _item_key(section, item), "added", "", None, dict(item)))
+    return tuple(changes)
+
+
+def render_plan_diff(changes: Sequence[PlanChange] | tuple[PlanChange, ...]) -> str:
+    """The display form of :func:`diff_plans`: one line per change."""
+    if not changes:
+        return "(no changes from base)"
+    lines = []
+    for change in changes:
+        where = change.section if not change.key else f"{change.section}[{change.key}]"
+        if change.kind == "changed":
+            lines.append(f"~ {where}.{change.field}: {change.before!r} -> {change.after!r}")
+        elif change.kind == "added":
+            lines.append(f"+ {where}: {change.after!r}")
+        else:
+            lines.append(f"- {where}: {change.before!r}")
+    return "\n".join(lines)
 
 
 def _drop_stale_approval(doc: dict) -> dict:

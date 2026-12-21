@@ -5,9 +5,12 @@ this panel only renders it. Each section is a table whose cells edit the
 plan through :class:`PlanEdit` operations, so every cell change re-runs the
 IR validator and the digest on screen is the IR's digest. The review text is
 ``orbitopt.mission.review.render_review_report``: validity, per-stage
-applicability against the tool registry, resource budgets and missing
-requirements. Approval goes through ``approve_resolved`` bound to the digest
-shown, and is only offered while the draft validates.
+applicability against the tool registry, the tools' assumptions, resource
+budgets and missing requirements. The diff text is
+``orbitopt.mission.plan_editing.render_plan_diff`` over ``PlanDraft.diff``:
+every edit since the base, keyed by item. Approval goes through
+``approve_resolved`` bound to the digest shown, and is only offered while
+the draft validates.
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ from PySide6.QtWidgets import (QLabel, QLineEdit, QPlainTextEdit, QPushButton,
                                QWidget)
 
 from orbitopt.mission.plan import InvalidPlanError
-from orbitopt.mission.plan_editing import FIELDS, PlanDraft, PlanEdit, coerce
+from orbitopt.mission.plan_editing import FIELDS, PlanDraft, PlanEdit, coerce, render_plan_diff
 from orbitopt.mission.review import approve_resolved, render_review_report, review_plan
 
 
@@ -52,7 +55,12 @@ class PlanReviewPanel(QWidget):
         layout.addWidget(self.digest_label)
         self.review_text = QPlainTextEdit()
         self.review_text.setReadOnly(True)
+        self.review_text.setObjectName("plan-review")
         layout.addWidget(self.review_text)
+        self.diff_text = QPlainTextEdit()
+        self.diff_text.setReadOnly(True)
+        self.diff_text.setObjectName("plan-diff")
+        layout.addWidget(self.diff_text)
         self.tabs = QTabWidget()
         self._tables: dict[str, QTableWidget] = {}
         for section, fields in FIELDS.items():
@@ -121,6 +129,7 @@ class PlanReviewPanel(QWidget):
                                               or "Invalid plan")
                 self.digest_label.setText("Digest: — (invalid plan)")
             self.approve_button.setEnabled(self.draft.valid)
+            self.diff_text.setPlainText(render_plan_diff(self.draft.diff))
         finally:
             self._updating = False
         self.plan_changed.emit()
