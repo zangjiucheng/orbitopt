@@ -10,6 +10,22 @@ Choose the models, inspect their applicability and provenance, and click
 **Run the comparison**. The result shows force profiles, trajectory
 divergence, environment conditions and verification.
 
+## Space-weather scenarios
+
+Choose **Quiet**, **Moderate** or **Storm** for each stack to compare activity
+conditions. Hover over the scenario selector to inspect its index values.
+Weather-dependent drag models receive the scenario's F10.7, mean F10.7,
+Ap and Kp indices at every sample. The exponential atmosphere uses the
+scenario's density and scale-height factors. Each model uses one of these
+mechanisms.
+
+The **Verification** tab shows the space-weather indices saved for each
+stack. New runs seal them in `comparison.json` using
+[`env-comparison-1.1`]({{ site.baseurl }}/api/schemas/env-comparison-1.1/),
+so replay uses the recorded conditions. Older 1.0 records still load and
+replay and display **not recorded** in the space-weather column. A model
+requiring weather inputs raises an error if its record omits them.
+
 ## Select and replay
 
 From an installed checkout, inspect registered models at a chosen altitude
@@ -34,6 +50,7 @@ The selection digest excludes measured runtime cost.
 | Register and compose models | [Registry]({{ site.baseurl }}/api/python/orbitopt.environment.registry/), [force stacks]({{ site.baseurl }}/api/python/orbitopt.environment.stack/) |
 | Gravity and ephemerides | [Gravity]({{ site.baseurl }}/api/python/orbitopt.environment.gravity/), [third bodies]({{ site.baseurl }}/api/python/orbitopt.environment.third_body/) |
 | Atmosphere and historical indices | [Atmosphere]({{ site.baseurl }}/api/python/orbitopt.environment.atmosphere/), [space weather]({{ site.baseurl }}/api/python/orbitopt.environment.space_weather/) |
+| Scenario indices and comparison records | [Weather indices]({{ site.baseurl }}/api/python/orbitopt.environment.spaceweather/), [comparison API]({{ site.baseurl }}/api/python/orbitopt.viz.envcompare.compare/) |
 | Radiation pressure and eclipses | [SRP]({{ site.baseurl }}/api/python/orbitopt.environment.srp/), [shadow geometry]({{ site.baseurl }}/api/python/orbitopt.environment.shadow/) |
 | Model selection and error budgets | [Selection]({{ site.baseurl }}/api/python/orbitopt.environment.selection/), [error budget]({{ site.baseurl }}/api/python/orbitopt.environment.error_budget/) |
 
