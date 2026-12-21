@@ -154,14 +154,31 @@ class RegimeShift:
     scale_inflation: float = 1.5
 
     def __post_init__(self):
+        if isinstance(self.mean_shift_sigmas, (str, bytes, Mapping)):
+            raise UncertaintyError("RegimeShift mean_shift_sigmas must be a sequence of (name, shift) pairs")
         seen = set()
         entries = []
-        for name, shift in self.mean_shift_sigmas:
-            if not isinstance(name, str) or not name:
+        try:
+            raw_entries = tuple(self.mean_shift_sigmas)
+        except TypeError as exc:
+            raise UncertaintyError("RegimeShift mean_shift_sigmas must be a sequence of (name, shift) pairs") from exc
+        for entry in raw_entries:
+            if isinstance(entry, (str, bytes, Mapping)):
+                raise UncertaintyError(f"RegimeShift entry {entry!r} must be a (name, shift) pair")
+            try:
+                pair = tuple(entry)
+            except TypeError as exc:
+                raise UncertaintyError(f"RegimeShift entry {entry!r} must be a (name, shift) pair") from exc
+            if len(pair) != 2:
+                raise UncertaintyError(f"RegimeShift entry {entry!r} must be a (name, shift) pair")
+            name, shift = pair
+            if not isinstance(name, str) or not name or name != name.strip():
                 raise UncertaintyError(f"RegimeShift entry name {name!r} is blank")
             if name in seen:
                 raise UncertaintyError(f"RegimeShift lists {name!r} twice")
             seen.add(name)
+            if isinstance(shift, bool):
+                raise UncertaintyError(f"RegimeShift for {name!r}: shift {shift!r} is not a number")
             try:
                 value = float(shift)
             except (TypeError, ValueError) as exc:
@@ -170,6 +187,8 @@ class RegimeShift:
                 raise UncertaintyError(f"RegimeShift for {name!r}: shift must be finite")
             entries.append((name, value))
         object.__setattr__(self, "mean_shift_sigmas", tuple(entries))
+        if isinstance(self.scale_inflation, bool):
+            raise UncertaintyError(f"RegimeShift scale_inflation {self.scale_inflation!r} is not a number")
         try:
             inflation = float(self.scale_inflation)
         except (TypeError, ValueError) as exc:
@@ -200,6 +219,10 @@ def shifted_variable(variable: RandomVariable, shift: RegimeShift) -> RandomVari
     a scalar ``Normal`` and a ``CorrelatedGaussian``. Anything else raises
     rather than being approximated into a different law.
     """
+    if not isinstance(variable, RandomVariable):
+        raise UncertaintyError(f"shifted_variable needs a RandomVariable, got {type(variable).__name__}")
+    if not isinstance(shift, RegimeShift):
+        raise UncertaintyError(f"shifted_variable needs a RegimeShift, got {type(shift).__name__}")
     dist = variable.distribution
     lower, upper = _widened_bounds(variable, shift.scale_inflation)
     if isinstance(dist, Normal):
@@ -208,9 +231,12 @@ def shifted_variable(variable: RandomVariable, shift: RegimeShift) -> RandomVari
                               Normal(dist.mu + shift.shift_for(variable.name) * dist.sigma, sigma),
                               lower=lower, upper=upper, integer=variable.integer)
     if isinstance(dist, CorrelatedGaussian):
-        sd = np.sqrt(np.diag(np.asarray(dist.covariance_matrix, dtype=float)))
+        base_cov = np.asarray(dist.covariance_matrix, dtype=float)
+        sym_cov = 0.5 * (base_cov + base_cov.T)
+        sd = np.sqrt(np.diag(sym_cov))
         mean = tuple(m + shift.shift_for(variable.name) * s for m, s in zip(dist.mean_vector, sd))
-        cov = tuple(tuple(v * shift.scale_inflation ** 2 for v in row) for row in dist.covariance_matrix)
+        scaled_cov = sym_cov * (shift.scale_inflation ** 2)
+        cov = tuple(tuple(float(v) for v in row) for row in scaled_cov)
         return RandomVariable(variable.name, variable.unit, CorrelatedGaussian(mean, cov),
                               lower=lower, upper=upper, integer=variable.integer)
     raise UncertaintyError(
@@ -249,11 +275,16 @@ class EvaluationBudget:
             value = getattr(self, name)
             if not isinstance(value, int) or isinstance(value, bool) or value < 4:
                 raise UncertaintyError(f"EvaluationBudget {name} must be an integer >= 4, got {value!r}")
-        if self.verification_n < self.search_n:
-            raise UncertaintyError(f"verification_n ({self.verification_n}) must be at least search_n "
-                                   f"({self.search_n}): verification is the larger, independent spend")
-        if self.rqmc_replicates < 0 or self.rqmc_replicates == 1:
-            raise UncertaintyError(f"rqmc_replicates must be 0 or at least 2, got {self.rqmc_replicates}")
+        if (not isinstance(self.rqmc_replicates, int) or isinstance(self.rqmc_replicates, bool)
+                or self.rqmc_replicates < 0 or self.rqmc_replicates == 1):
+            raise UncertaintyError(f"rqmc_replicates must be 0 or an integer >= 2, got {self.rqmc_replicates!r}")
+        if self.verification_n < self.total_search_draws():
+            raise UncertaintyError(
+                f"verification_n ({self.verification_n}) must be at least total search draws "
+                f"({self.total_search_draws()} = search_n {self.search_n} * {max(self.rqmc_replicates, 1)}): "
+                "verification is the larger, independent spend")
+        if isinstance(self.confidence, bool):
+            raise UncertaintyError(f"EvaluationBudget confidence {self.confidence!r} is not a number")
         try:
             confidence = float(self.confidence)
         except (TypeError, ValueError) as exc:
@@ -262,8 +293,9 @@ class EvaluationBudget:
             raise UncertaintyError(f"EvaluationBudget confidence must lie in [0.5, 1), got {confidence}")
         object.__setattr__(self, "confidence", confidence)
         for name in ("search_seed", "verification_seed"):
-            if not isinstance(getattr(self, name), int) or isinstance(getattr(self, name), bool):
-                raise UncertaintyError(f"EvaluationBudget {name} must be an integer seed")
+            seed_val = getattr(self, name)
+            if not isinstance(seed_val, int) or isinstance(seed_val, bool) or seed_val < 0:
+                raise UncertaintyError(f"EvaluationBudget {name} must be a non-negative integer seed, got {seed_val!r}")
         if self.verification_seed in self.search_seeds():
             raise UncertaintyError(f"verification_seed {self.verification_seed} collides with a search seed "
                                    f"{self.search_seeds()}: verification must be seed-disjoint from search")
@@ -298,10 +330,15 @@ class SamplingPlan:
     def __post_init__(self):
         if not isinstance(self.stage, Stage):
             raise UncertaintyError(f"SamplingPlan stage must be a Stage, got {self.stage!r}")
+        if not isinstance(self.scramble, bool):
+            raise UncertaintyError(f"SamplingPlan scramble must be a bool, got {self.scramble!r}")
         if not isinstance(self.n, int) or isinstance(self.n, bool) or self.n < 4:
             raise UncertaintyError(f"SamplingPlan n must be an integer >= 4, got {self.n!r}")
-        if self.rqmc_replicates < 0 or self.rqmc_replicates == 1:
-            raise UncertaintyError(f"rqmc_replicates must be 0 or at least 2, got {self.rqmc_replicates}")
+        if not isinstance(self.seed, int) or isinstance(self.seed, bool) or self.seed < 0:
+            raise UncertaintyError(f"SamplingPlan seed must be a non-negative integer, got {self.seed!r}")
+        if (not isinstance(self.rqmc_replicates, int) or isinstance(self.rqmc_replicates, bool)
+                or self.rqmc_replicates < 0 or self.rqmc_replicates == 1):
+            raise UncertaintyError(f"rqmc_replicates must be 0 or an integer >= 2, got {self.rqmc_replicates!r}")
         if self.rqmc_replicates and not (self.method == "sobol" and self.scramble):
             raise UncertaintyError("rqmc_replicates requires method 'sobol' with scramble=True "
                                    "(randomized QMC), the only batch with replicates to spread over")
@@ -357,6 +394,8 @@ def convergence_assessment(plan: SamplingPlan) -> ConvergenceAssessment:
     after the fact; a deterministic-Sobol plan asked for an interval
     here still gets the point-estimate-only verdict.
     """
+    if not isinstance(plan, SamplingPlan):
+        raise UncertaintyError(f"convergence_assessment needs a SamplingPlan, got {type(plan).__name__}")
     if plan.provenance == "IID":
         return ConvergenceAssessment(
             "IID", "iid_confidence", True,
@@ -390,11 +429,15 @@ def require_confidence_interval(plan: SamplingPlan, statistic: str) -> None:
     statement from IID confidence; this gate keeps the two from being
     quoted interchangeably.
     """
+    if not isinstance(plan, SamplingPlan):
+        raise UncertaintyError(f"require_confidence_interval needs a SamplingPlan, got {type(plan).__name__}")
     require_iid(plan.provenance, statistic)
 
 
 def require_replicate_spread(plan: SamplingPlan, estimator: str) -> None:
     """Refuse a randomized-QMC replicate-spread estimate on a non-RQMC plan."""
+    if not isinstance(plan, SamplingPlan):
+        raise UncertaintyError(f"require_replicate_spread needs a SamplingPlan, got {type(plan).__name__}")
     require_rqmc(plan.provenance, estimator)
     if not plan.rqmc_replicates:
         raise SamplingContractError(
@@ -457,8 +500,16 @@ def assess_dro_applicability(*, kind: str, support_bounded: bool, empirical_refe
     reasons: list[str] = []
     if kind not in DRO_KINDS:
         raise UncertaintyError(f"unknown DRO ambiguity kind {kind!r}: not one of {DRO_KINDS}")
+    if not isinstance(support_bounded, (bool, np.bool_)):
+        raise UncertaintyError(f"support_bounded must be a bool, got {support_bounded!r}")
+    if not isinstance(empirical_reference, (bool, np.bool_)):
+        raise UncertaintyError(f"empirical_reference must be a bool, got {empirical_reference!r}")
+    support_bounded = bool(support_bounded)
+    empirical_reference = bool(empirical_reference)
     if verification is None:
         verification = verification_plan(EvaluationBudget())
+    elif not isinstance(verification, SamplingPlan):
+        raise UncertaintyError(f"verification must be a SamplingPlan, got {type(verification).__name__}")
     if not iid_compatible(verification.provenance):
         reasons.append(
             f"verification provenance is {verification.provenance}, not IID: mean-shift laws are "
@@ -567,7 +618,7 @@ class OrbitalUncertaintyProtocol:
     def is_support_bounded(self, regime: Regime = Regime.NOMINAL) -> bool:
         """Whether every variable of ``regime`` has a finite support window on every axis."""
         return all(math.isfinite(lo) and math.isfinite(hi)
-                   for v in self.variables_for(regime) for lo, hi in zip(v.lower, v.upper))
+                   for v in self.variables_for(regime) for lo, hi in zip(*v.support_bounds))
 
     # -- stages -------------------------------------------------------------
     def plan_for(self, stage: Stage) -> SamplingPlan:
@@ -608,24 +659,39 @@ class OrbitalUncertaintyProtocol:
             raise UncertaintyError(f"protocol schema version {data.get('schema_version')!r} is not "
                                    f"{ORBITAL_PROTOCOL_SCHEMA_VERSION}")
         try:
+            raw_variables = data["variables"]
             shift = data["shift"]
             budget = data["budget"]
-            return cls(protocol_id=data["protocol_id"],
-                       variables=tuple(random_variable_from_dict(v) for v in data["variables"]),
-                       shift=RegimeShift(mean_shift_sigmas=tuple(tuple(entry) for entry in shift["mean_shift_sigmas"]),
-                                         scale_inflation=shift["scale_inflation"]),
-                       budget=EvaluationBudget(search_n=budget["search_n"],
-                                               verification_n=budget["verification_n"],
-                                               rqmc_replicates=budget["rqmc_replicates"],
-                                               confidence=budget["confidence"],
-                                               search_seed=budget["search_seed"],
-                                               verification_seed=budget["verification_seed"]))
+            protocol_id = data["protocol_id"]
         except KeyError as exc:
             raise UncertaintyError(f"protocol document is missing the field {exc.args[0]!r}") from exc
+        if isinstance(raw_variables, (str, bytes, Mapping)) or not isinstance(raw_variables, Sequence):
+            raise UncertaintyError("protocol field 'variables' must be a sequence")
+        if not isinstance(shift, Mapping):
+            raise UncertaintyError("protocol field 'shift' must be a mapping")
+        if not isinstance(budget, Mapping):
+            raise UncertaintyError("protocol field 'budget' must be a mapping")
+        try:
+            raw_shifts = shift["mean_shift_sigmas"]
+            scale_inflation = shift["scale_inflation"]
+            budget_kwargs = {
+                "search_n": budget["search_n"],
+                "verification_n": budget["verification_n"],
+                "rqmc_replicates": budget["rqmc_replicates"],
+                "confidence": budget["confidence"],
+                "search_seed": budget["search_seed"],
+                "verification_seed": budget["verification_seed"],
+            }
+        except KeyError as exc:
+            raise UncertaintyError(f"protocol document is missing the field {exc.args[0]!r}") from exc
+        return cls(protocol_id=protocol_id,
+                   variables=tuple(random_variable_from_dict(v) for v in raw_variables),
+                   shift=RegimeShift(mean_shift_sigmas=raw_shifts, scale_inflation=scale_inflation),
+                   budget=EvaluationBudget(**budget_kwargs))
 
     def digest(self) -> str:
         """SHA-256 of the canonical (sorted-key) JSON: the frozen protocol's identity."""
-        canonical = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"))
+        canonical = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"), allow_nan=False)
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 

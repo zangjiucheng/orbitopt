@@ -28,13 +28,15 @@ from .distributions import (Beta, CorrelatedGaussian, DISTRIBUTION_KINDS, Distri
                             LogNormal, Normal, TruncatedNormal, Uniform, distribution_from_dict)
 from .errors import UncertaintyError
 from .orbital_composition import (COMPOSITION_SCHEMA_VERSION, BaselineComparison, CandidateVerification,
-                                  CompositionReport, Evaluator, OrbitalCandidate, OrbitalEvaluation, SearchResult,
-                                  SearchScore, VERDICTS, compose_and_verify, search_candidates, verify_candidates)
-from .orbital import (ConvergenceAssessment, DRO_KINDS, DRO_SCOPES, EvaluationBudget, OrbitalUncertaintyProtocol,
-                      ORBITAL_PROTOCOL_SCHEMA_VERSION, Regime, RegimeShift, SamplingPlan, Stage,
-                      assess_dro_applicability, convergence_assessment, frozen_orbital_protocol,
-                      nominal_variables, require_confidence_interval, require_replicate_spread,
-                      search_plan, shifted_variable, shifted_variables, verification_plan)
+                                  CompositionReport, Evaluator, FalsificationTrace, OrbitalCandidate,
+                                  OrbitalEvaluation, SearchResult, SearchScore, VERDICTS, compose_and_verify,
+                                  search_candidates, verify_candidates)
+from .orbital import (ConvergenceAssessment, DRO_KINDS, DRO_SCOPES, DroApplicability, EvaluationBudget,
+                      OrbitalUncertaintyProtocol, ORBITAL_PROTOCOL_SCHEMA_VERSION, Regime, RegimeShift,
+                      SamplingPlan, Stage, assess_dro_applicability, convergence_assessment,
+                      frozen_orbital_protocol, nominal_variables, require_confidence_interval,
+                      require_replicate_spread, search_plan, shifted_variable, shifted_variables,
+                      verification_plan)
 from .provenance import (SAMPLING_PROVENANCES, SamplingContractError, iid_compatible, provenance_of, require_iid,
                          require_rqmc, rqmc_compatible)
 from .registry import REGISTRY_SCHEMA_VERSION, UncertaintyRegistry
@@ -45,16 +47,17 @@ from .variables import RandomVariable, random_variable_from_dict
 
 __all__ = ["Beta", "BoxSet", "BudgetedSet", "COMPOSITION_SCHEMA_VERSION", "BaselineComparison",
            "CandidateVerification", "CompositionReport", "ConvergenceAssessment", "CorrelatedGaussian",
-           "DISTRIBUTION_KINDS", "DRO_KINDS", "DRO_SCOPES", "Distribution", "EllipsoidalSet",
-           "Empirical", "EvaluationBudget", "Evaluator", "GaussianCopula", "LogNormal", "Normal",
-           "OrbitalCandidate", "OrbitalEvaluation", "OrbitalUncertaintyProtocol",
-           "ORBITAL_PROTOCOL_SCHEMA_VERSION", "PolyhedralSet", "RandomVariable", "REGISTRY_SCHEMA_VERSION",
-           "Regime", "RegimeShift", "SAMPLING_METHODS", "SAMPLING_PROVENANCES", "SamplingContractError",
-           "SamplingPlan", "SearchResult", "SearchScore", "Stage", "TruncatedNormal", "UncertaintyError",
-           "UncertaintyRegistry", "UncertaintySet", "UNCERTAINTY_SET_KINDS", "UNIFORM_CLIP", "Uniform",
-           "VERDICTS", "assess_dro_applicability", "compose_and_verify", "convergence_assessment",
-           "distribution_from_dict", "frozen_orbital_protocol", "iid_compatible", "nominal_variables",
-           "provenance_of", "random_variable_from_dict", "require_confidence_interval", "require_iid",
+           "DISTRIBUTION_KINDS", "DRO_KINDS", "DRO_SCOPES", "Distribution", "DroApplicability",
+           "EllipsoidalSet", "Empirical", "EvaluationBudget", "Evaluator", "FalsificationTrace",
+           "GaussianCopula", "LogNormal", "Normal", "OrbitalCandidate", "OrbitalEvaluation",
+           "OrbitalUncertaintyProtocol", "ORBITAL_PROTOCOL_SCHEMA_VERSION", "PolyhedralSet",
+           "RandomVariable", "REGISTRY_SCHEMA_VERSION", "Regime", "RegimeShift", "SAMPLING_METHODS",
+           "SAMPLING_PROVENANCES", "SamplingContractError", "SamplingPlan", "SearchResult", "SearchScore",
+           "Stage", "TruncatedNormal", "UncertaintyError", "UncertaintyRegistry", "UncertaintySet",
+           "UNCERTAINTY_SET_KINDS", "UNIFORM_CLIP", "Uniform", "VERDICTS", "assess_dro_applicability",
+           "compose_and_verify", "convergence_assessment", "distribution_from_dict",
+           "frozen_orbital_protocol", "iid_compatible", "nominal_variables", "provenance_of",
+           "random_variable_from_dict", "require_confidence_interval", "require_iid",
            "require_replicate_spread", "require_rqmc", "rqmc_compatible", "search_candidates",
            "search_plan", "shifted_variable", "shifted_variables", "uncertainty_set_from_dict",
            "unit_cube", "verification_plan", "verify_candidates"]

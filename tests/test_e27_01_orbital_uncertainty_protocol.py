@@ -20,11 +20,11 @@ pytest.importorskip("scipy")
 import numpy as np  # noqa: E402
 
 from orbitopt.uncertainty import (  # noqa: E402
-    ConvergenceAssessment, DRO_KINDS, DRO_SCOPES, EvaluationBudget, OrbitalUncertaintyProtocol,
-    ORBITAL_PROTOCOL_SCHEMA_VERSION, Regime, RegimeShift, SamplingContractError, SamplingPlan, Stage,
-    UncertaintyError, assess_dro_applicability, convergence_assessment, frozen_orbital_protocol,
-    nominal_variables, require_confidence_interval, require_replicate_spread, search_plan,
-    shifted_variable, verification_plan)
+    ConvergenceAssessment, DRO_KINDS, DRO_SCOPES, DroApplicability, EvaluationBudget, FalsificationTrace,
+    OrbitalUncertaintyProtocol, ORBITAL_PROTOCOL_SCHEMA_VERSION, Regime, RegimeShift, SamplingContractError,
+    SamplingPlan, Stage, UncertaintyError, assess_dro_applicability, convergence_assessment,
+    frozen_orbital_protocol, nominal_variables, require_confidence_interval, require_replicate_spread,
+    search_plan, shifted_variable, verification_plan)
 from orbitopt.uncertainty.distributions import CorrelatedGaussian, Normal, Uniform  # noqa: E402
 from orbitopt.uncertainty.variables import RandomVariable  # noqa: E402
 
@@ -222,3 +222,96 @@ class TestDroApplicability:
     def test_unknown_kind_is_a_declaration_error_not_a_skip(self):
         with pytest.raises(UncertaintyError, match="unknown DRO ambiguity kind"):
             assess_dro_applicability(kind="kl", support_bounded=True)
+
+    def test_dro_applicability_rejects_invalid_argument_types(self):
+        with pytest.raises(UncertaintyError, match="support_bounded"):
+            assess_dro_applicability(kind="moment", support_bounded="false")  # type: ignore[arg-type]
+        with pytest.raises(UncertaintyError, match="empirical_reference"):
+            assess_dro_applicability(kind="wasserstein", support_bounded=True, empirical_reference="yes")  # type: ignore[arg-type]
+        with pytest.raises(UncertaintyError, match="SamplingPlan"):
+            assess_dro_applicability(kind="moment", support_bounded=True, verification="iid")  # type: ignore[arg-type]
+
+
+class TestProtocolAcceptanceHardening:
+    def test_public_exports_include_dro_applicability_and_falsification_trace(self):
+        verdict = assess_dro_applicability(kind="moment", support_bounded=True)
+        assert isinstance(verdict, DroApplicability)
+        assert FalsificationTrace is not None
+
+    def test_nondiagonal_6d_correlated_covariance_shifts_and_preserves_correlation(self):
+        pos_sd, vel_sd = 0.5, 0.001
+        rho = 0.6
+        cov = np.diag([pos_sd ** 2] * 3 + [vel_sd ** 2] * 3)
+        for i in range(3):
+            cov[i, i + 3] = rho * pos_sd * vel_sd
+            cov[i + 3, i] = rho * pos_sd * vel_sd
+        # Introduce tiny floating asymmetry within CorrelatedGaussian tolerance (1e-12)
+        cov[0, 3] += 1e-13
+        var = RandomVariable(
+            "initial_state_error",
+            ("km", "km", "km", "km/s", "km/s", "km/s"),
+            CorrelatedGaussian((0.0,) * 6, tuple(tuple(float(v) for v in row) for row in cov)),
+            lower=(-1.5,) * 3 + (-0.003,) * 3,
+            upper=(1.5,) * 3 + (0.003,) * 3,
+        )
+        # Even with a huge inflation factor, symmetrization keeps shifted covariance strictly symmetric & SPD
+        shifted = shifted_variable(var, RegimeShift(mean_shift_sigmas=(("initial_state_error", 1.0),),
+                                                    scale_inflation=100.0))
+        scov = shifted.distribution.covariance()
+        assert np.array_equal(scov, scov.T)
+        assert np.allclose(scov, 0.5 * (cov + cov.T) * 100.0 ** 2)
+        np.linalg.cholesky(scov)
+        sd = np.sqrt(np.diag(scov))
+        corr = scov / np.outer(sd, sd)
+        assert corr[0, 3] == pytest.approx(rho, abs=1e-9)
+
+    def test_budget_enforces_total_search_draws_and_nonnegative_seeds(self):
+        # 512 * 4 = 2048 search draws must not outspend verification_n=1024
+        with pytest.raises(UncertaintyError, match="verification_n"):
+            EvaluationBudget(search_n=512, verification_n=1024, rqmc_replicates=4)
+        # Negative seeds crash numpy/scipy RNGs and must be rejected at declaration
+        with pytest.raises(UncertaintyError, match="search_seed"):
+            EvaluationBudget(search_seed=-1, verification_seed=2)
+        with pytest.raises(UncertaintyError, match="verification_seed"):
+            EvaluationBudget(search_seed=1, verification_seed=-2)
+        # Bool and float rqmc_replicates / confidence rejected
+        with pytest.raises(UncertaintyError, match="rqmc_replicates"):
+            EvaluationBudget(rqmc_replicates=False)  # type: ignore[arg-type]
+        with pytest.raises(UncertaintyError, match="rqmc_replicates"):
+            EvaluationBudget(rqmc_replicates=2.5)  # type: ignore[arg-type]
+        with pytest.raises(UncertaintyError, match="confidence"):
+            EvaluationBudget(confidence=True)  # type: ignore[arg-type]
+
+    def test_sampling_plan_rejects_negative_seeds_and_bad_types(self):
+        with pytest.raises(UncertaintyError, match="seed"):
+            SamplingPlan(Stage.VERIFICATION, "monte-carlo", True, 16, -5)
+        with pytest.raises(UncertaintyError, match="seed"):
+            SamplingPlan(Stage.VERIFICATION, "monte-carlo", True, 16, True)  # type: ignore[arg-type]
+        with pytest.raises(UncertaintyError, match="scramble"):
+            SamplingPlan(Stage.SEARCH, "sobol", 1, 16, 1)  # type: ignore[arg-type]
+        with pytest.raises(UncertaintyError, match="rqmc_replicates"):
+            SamplingPlan(Stage.SEARCH, "sobol", True, 16, 1, rqmc_replicates=2.5)  # type: ignore[arg-type]
+
+    def test_shift_and_deserialization_reject_malformed_inputs(self):
+        with pytest.raises(UncertaintyError, match="not a number"):
+            RegimeShift(mean_shift_sigmas=(("drag_scale", True),))  # type: ignore[arg-type]
+        with pytest.raises(UncertaintyError, match="not a number"):
+            RegimeShift(scale_inflation=True)  # type: ignore[arg-type]
+        with pytest.raises(UncertaintyError, match="blank"):
+            RegimeShift(mean_shift_sigmas=(("   ", 1.0),))
+        with pytest.raises(UncertaintyError, match="pair"):
+            RegimeShift(mean_shift_sigmas=(("drag_scale", 1.0, 2.0),))  # type: ignore[arg-type]
+
+        p = frozen_orbital_protocol()
+        bad_shift = p.to_dict()
+        bad_shift["shift"] = "invalid"
+        with pytest.raises(UncertaintyError, match="shift"):
+            OrbitalUncertaintyProtocol.from_dict(bad_shift)
+        bad_budget = p.to_dict()
+        bad_budget["budget"] = []
+        with pytest.raises(UncertaintyError, match="budget"):
+            OrbitalUncertaintyProtocol.from_dict(bad_budget)
+        bad_vars = p.to_dict()
+        bad_vars["variables"] = 42
+        with pytest.raises(UncertaintyError, match="variables"):
+            OrbitalUncertaintyProtocol.from_dict(bad_vars)
