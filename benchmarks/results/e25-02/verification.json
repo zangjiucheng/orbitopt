@@ -1,0 +1,829 @@
+{
+  "format": "orbitopt-e25-02-verification-1.0",
+  "provenance": {
+    "script": "benchmarks/bench_e25_02_conjunction_verification.py",
+    "git_commit": "183d01e3fb16ef1291fab661fe785c86faead0e2",
+    "python": "3.12.3",
+    "platform": "Linux-7.2.11-x86_64-with-glibc2.39",
+    "quick": false,
+    "tolerances": {
+      "miss_tol_m": 0.0001,
+      "midpoint_convergence_tol": 1e-05,
+      "midpoint_abs_tol": 1e-06,
+      "midpoint_rel_tol": 1e-05,
+      "mc_sigma_gate": 5.0,
+      "analytic_rel_tol": 1e-06
+    }
+  },
+  "verification": [
+    {
+      "case": "ref-head-on-zero",
+      "check": "miss_distance_sampled_parabolic",
+      "library": 0.0,
+      "independent": 0.0,
+      "tca_library": 0.06666666666666667,
+      "tca_independent": 0.06666666666666667,
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "miss_vector_sampled_parabolic",
+      "library": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "independent": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "miss_distance_nonnegative",
+      "library": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "pc_applicable_when_both_covariances_applicable",
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "encounter_plane_sigmas",
+      "library": [
+        141.4213562373095,
+        141.4213562373095
+      ],
+      "independent": [
+        141.4213562373095,
+        141.4213562373095
+      ],
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.002496877606870803,
+      "fine": 0.002496877603622717,
+      "abs_diff": 3.2480858280781177e-12,
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "pc_polar_midpoint",
+      "library": 0.0024968776025398754,
+      "independent": 0.002496877603622717,
+      "abs_diff": 1.0828417155994696e-12,
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "pc_analytic_isotropic",
+      "library": 0.0024968776025398754,
+      "independent": 0.0024968776025399153,
+      "rel_diff": 1.5979413611175897e-14,
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "pc_monte_carlo",
+      "library": 0.0024968776025398754,
+      "independent": 0.00246,
+      "std_error": 0.00011076886746735293,
+      "gate": 0.0006538443373367647,
+      "abs_diff": 3.687760253987546e-05,
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "pc_in_unit_interval",
+      "library": 0.0024968776025398754,
+      "passed": true
+    },
+    {
+      "case": "ref-head-on-zero",
+      "check": "flagged_derived_independently",
+      "library": true,
+      "independent": true,
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "miss_distance_sampled_parabolic",
+      "library": 100.0,
+      "independent": 100.0,
+      "tca_library": 0.06666666666666667,
+      "tca_independent": 0.06666666666666667,
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "miss_vector_sampled_parabolic",
+      "library": [
+        0.0,
+        0.0,
+        100.0
+      ],
+      "independent": [
+        0.0,
+        0.0,
+        100.0
+      ],
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "miss_distance_nonnegative",
+      "library": 100.0,
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "pc_applicable_when_both_covariances_applicable",
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "encounter_plane_sigmas",
+      "library": [
+        141.4213562373095,
+        141.4213562373095
+      ],
+      "independent": [
+        141.4213562373095,
+        141.4213562373095
+      ],
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.0019451777228847666,
+      "fine": 0.0019451777209862253,
+      "abs_diff": 1.898541220068939e-12,
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "pc_polar_midpoint",
+      "library": 0.0019451777203533611,
+      "independent": 0.0019451777209862253,
+      "abs_diff": 6.328642037506382e-13,
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "pc_monte_carlo",
+      "library": 0.0019451777203533611,
+      "independent": 0.002005,
+      "std_error": 0.00010002449637463815,
+      "gate": 0.0006001224818731908,
+      "abs_diff": 5.98222796466387e-05,
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "pc_in_unit_interval",
+      "library": 0.0019451777203533611,
+      "passed": true
+    },
+    {
+      "case": "ref-cross-track-100",
+      "check": "flagged_derived_independently",
+      "library": true,
+      "independent": true,
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "miss_distance_sampled_parabolic",
+      "library": 300.0,
+      "independent": 300.0,
+      "tca_library": 0.06666666666666667,
+      "tca_independent": 0.06666666666666667,
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "miss_vector_sampled_parabolic",
+      "library": [
+        300.0,
+        0.0,
+        0.0
+      ],
+      "independent": [
+        300.0,
+        0.0,
+        0.0
+      ],
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "miss_distance_nonnegative",
+      "library": 300.0,
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "pc_applicable_when_both_covariances_applicable",
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "encounter_plane_sigmas",
+      "library": [
+        141.4213562373095,
+        141.4213562373095
+      ],
+      "independent": [
+        141.4213562373095,
+        141.4213562373095
+      ],
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.00026390951066440225,
+      "fine": 0.00026390951109258253,
+      "abs_diff": 4.281802776923138e-13,
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "pc_polar_midpoint",
+      "library": 0.0002639095112353074,
+      "independent": 0.00026390951109258253,
+      "abs_diff": 1.4272486187696942e-13,
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "pc_monte_carlo",
+      "library": 0.0002639095112353074,
+      "independent": 0.00026,
+      "std_error": 3.605082523327309e-05,
+      "gate": 0.00028025412616636546,
+      "abs_diff": 3.909511235307417e-06,
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "pc_in_unit_interval",
+      "library": 0.0002639095112353074,
+      "passed": true
+    },
+    {
+      "case": "ref-radial-300",
+      "check": "flagged_derived_independently",
+      "library": true,
+      "independent": true,
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "miss_distance_sampled_parabolic",
+      "library": 839.3720596642976,
+      "independent": 839.3720596642976,
+      "tca_library": 0.18181818181818182,
+      "tca_independent": 0.18181818181818182,
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "miss_vector_sampled_parabolic",
+      "library": [
+        -727.2727272724733,
+        272.72727272727275,
+        318.18181818181813
+      ],
+      "independent": [
+        -727.2727272724733,
+        272.72727272727275,
+        318.18181818181813
+      ],
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "miss_distance_nonnegative",
+      "library": 839.3720596642976,
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "pc_applicable_when_both_covariances_applicable",
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "encounter_plane_sigmas",
+      "library": [
+        135.99456072926301,
+        154.7789662812869
+      ],
+      "independent": [
+        154.7789662812869,
+        135.994560729263
+      ],
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "pc_midpoint_convergence",
+      "coarse": 6.009461555761172e-10,
+      "fine": 6.009461651403836e-10,
+      "abs_diff": 9.564266320067338e-18,
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "pc_polar_midpoint",
+      "library": 6.009461683284796e-10,
+      "independent": 6.009461651403836e-10,
+      "abs_diff": 3.188096045651998e-18,
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "pc_monte_carlo",
+      "library": 6.009461683284796e-10,
+      "independent": 0.0,
+      "std_error": 0.0,
+      "gate": 0.0001,
+      "abs_diff": 6.009461683284796e-10,
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "pc_in_unit_interval",
+      "library": 6.009461683284796e-10,
+      "passed": true
+    },
+    {
+      "case": "ref-diagonal-3d",
+      "check": "flagged_derived_independently",
+      "library": false,
+      "independent": false,
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "miss_distance_sampled_parabolic",
+      "library": 60.0,
+      "independent": 60.0,
+      "tca_library": 0.08,
+      "tca_independent": 0.08,
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "miss_vector_sampled_parabolic",
+      "library": [
+        0.0,
+        0.0,
+        60.0
+      ],
+      "independent": [
+        0.0,
+        0.0,
+        60.0
+      ],
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "miss_distance_nonnegative",
+      "library": 60.0,
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "pc_applicable_when_both_covariances_applicable",
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "encounter_plane_sigmas",
+      "library": [
+        123.08533625091171,
+        128.06248474865697
+      ],
+      "independent": [
+        128.06248474865697,
+        123.08533625091171
+      ],
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.002812839801952017,
+      "fine": 0.0028128397978792775,
+      "abs_diff": 4.07273954144971e-12,
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "pc_polar_midpoint",
+      "library": 0.0028128398302154573,
+      "independent": 0.0028128397978792775,
+      "abs_diff": 3.23361797407995e-11,
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "pc_monte_carlo",
+      "library": 0.0028128398302154573,
+      "independent": 0.002545,
+      "std_error": 0.00011266150573731917,
+      "gate": 0.0006633075286865959,
+      "abs_diff": 0.00026783983021545733,
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "pc_in_unit_interval",
+      "library": 0.0028128398302154573,
+      "passed": true
+    },
+    {
+      "case": "ref-correlated",
+      "check": "flagged_derived_independently",
+      "library": true,
+      "independent": true,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "miss_distance_sampled_parabolic",
+      "library": 0.0,
+      "independent": 0.0,
+      "tca_library": 0.06666666666666667,
+      "tca_independent": 0.06666666666666667,
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "miss_vector_sampled_parabolic",
+      "library": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "independent": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "miss_distance_nonnegative",
+      "library": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "pc_applicable_when_both_covariances_applicable",
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "encounter_plane_sigmas",
+      "library": [
+        14.142135623730951,
+        14.142135623730951
+      ],
+      "independent": [
+        14.142135623730951,
+        14.142135623730951
+      ],
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.22119925226422957,
+      "fine": 0.22119922576247636,
+      "abs_diff": 2.6501753208618695e-08,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "pc_polar_midpoint",
+      "library": 0.22119921692859512,
+      "independent": 0.22119922576247636,
+      "abs_diff": 8.833881237624297e-09,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "pc_analytic_isotropic",
+      "library": 0.22119921692859512,
+      "independent": 0.22119921692859512,
+      "rel_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "pc_monte_carlo",
+      "library": 0.22119921692859512,
+      "independent": 0.221065,
+      "std_error": 0.0009278881014836864,
+      "gate": 0.004739440507418432,
+      "abs_diff": 0.00013421692859511003,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "pc_in_unit_interval",
+      "library": 0.22119921692859512,
+      "passed": true
+    },
+    {
+      "case": "ref-small-covariance",
+      "check": "flagged_derived_independently",
+      "library": true,
+      "independent": true,
+      "passed": true
+    },
+    {
+      "case": "pc-along-velocity-projection",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.002496877606870803,
+      "fine": 0.002496877603622717,
+      "abs_diff": 3.2480858280781177e-12,
+      "passed": true
+    },
+    {
+      "case": "pc-along-velocity-projection",
+      "check": "pc_polar_midpoint",
+      "library": 0.0024968776025398754,
+      "independent": 0.002496877603622717,
+      "abs_diff": 1.0828417155994696e-12,
+      "passed": true
+    },
+    {
+      "case": "pc-along-velocity-projection",
+      "check": "pc_analytic_isotropic",
+      "library": 0.0024968776025398754,
+      "independent": 0.0024968776025399153,
+      "rel_diff": 1.5979413611175897e-14,
+      "passed": true
+    },
+    {
+      "case": "pc-along-velocity-projection",
+      "check": "pc_monte_carlo",
+      "library": 0.0024968776025398754,
+      "independent": 0.00246,
+      "std_error": 0.00011076886746735293,
+      "gate": 0.0006538443373367647,
+      "abs_diff": 3.687760253987546e-05,
+      "passed": true
+    },
+    {
+      "case": "pc-along-velocity-projection",
+      "check": "pc_in_unit_interval",
+      "library": 0.0024968776025398754,
+      "passed": true
+    },
+    {
+      "case": "pc-far-offset",
+      "check": "pc_midpoint_convergence",
+      "coarse": 4.857847184016526e-06,
+      "fine": 4.857847217112754e-06,
+      "abs_diff": 3.309622761531747e-14,
+      "passed": true
+    },
+    {
+      "case": "pc-far-offset",
+      "check": "pc_polar_midpoint",
+      "library": 4.857847228144857e-06,
+      "independent": 4.857847217112754e-06,
+      "abs_diff": 1.1032103541515435e-14,
+      "passed": true
+    },
+    {
+      "case": "pc-far-offset",
+      "check": "pc_monte_carlo",
+      "library": 4.857847228144857e-06,
+      "independent": 1e-05,
+      "std_error": 7.0710324564380276e-06,
+      "gate": 0.00013535516228219013,
+      "abs_diff": 5.142152771855144e-06,
+      "passed": true
+    },
+    {
+      "case": "pc-far-offset",
+      "check": "pc_in_unit_interval",
+      "library": 4.857847228144857e-06,
+      "passed": true
+    },
+    {
+      "case": "pc-strongly-correlated",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.002586495156598697,
+      "fine": 0.0025864991236549334,
+      "abs_diff": 3.967056236460487e-09,
+      "passed": true
+    },
+    {
+      "case": "pc-strongly-correlated",
+      "check": "pc_polar_midpoint",
+      "library": 0.002586500433728682,
+      "independent": 0.0025864991236549334,
+      "abs_diff": 1.3100737487024838e-09,
+      "passed": true
+    },
+    {
+      "case": "pc-strongly-correlated",
+      "check": "pc_monte_carlo",
+      "library": 0.002586500433728682,
+      "independent": 0.002665,
+      "std_error": 0.00011528004543285017,
+      "gate": 0.0006764002271642509,
+      "abs_diff": 7.84995662713177e-05,
+      "passed": true
+    },
+    {
+      "case": "pc-strongly-correlated",
+      "check": "pc_in_unit_interval",
+      "library": 0.002586500433728682,
+      "passed": true
+    },
+    {
+      "case": "pc-small-sigma-offcenter",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.9999999999999968,
+      "fine": 0.9999999999999566,
+      "abs_diff": 4.0190073491430667e-14,
+      "passed": true
+    },
+    {
+      "case": "pc-small-sigma-offcenter",
+      "check": "pc_polar_midpoint",
+      "library": 1.0,
+      "independent": 0.9999999999999566,
+      "abs_diff": 4.340972026284362e-14,
+      "passed": true
+    },
+    {
+      "case": "pc-small-sigma-offcenter",
+      "check": "pc_monte_carlo",
+      "library": 1.0,
+      "independent": 1.0,
+      "std_error": 0.0,
+      "gate": 0.0001,
+      "abs_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "pc-small-sigma-offcenter",
+      "check": "pc_in_unit_interval",
+      "library": 1.0,
+      "passed": true
+    },
+    {
+      "case": "withhold-nominal",
+      "check": "pc_withheld",
+      "passed": true
+    },
+    {
+      "case": "withhold-nominal",
+      "check": "geometry_still_verified",
+      "library": 0.0,
+      "independent": 0.0,
+      "passed": true
+    },
+    {
+      "case": "withhold-expired",
+      "check": "pc_withheld",
+      "passed": true
+    },
+    {
+      "case": "withhold-expired",
+      "check": "geometry_still_verified",
+      "library": 0.0,
+      "independent": 0.0,
+      "passed": true
+    },
+    {
+      "case": "withhold-none",
+      "check": "pc_withheld",
+      "passed": true
+    },
+    {
+      "case": "withhold-none",
+      "check": "geometry_still_verified",
+      "library": 0.0,
+      "independent": 0.0,
+      "passed": true
+    },
+    {
+      "case": "withhold-zero-speed",
+      "check": "pc_withheld",
+      "passed": true
+    },
+    {
+      "case": "withhold-zero-speed",
+      "check": "miss_at_window_start",
+      "library": 50.0,
+      "independent": 50.0,
+      "passed": true
+    },
+    {
+      "case": "clamped-tca",
+      "check": "tca_clamped_to_window_start",
+      "library": 0.0,
+      "passed": true
+    },
+    {
+      "case": "clamped-tca",
+      "check": "miss_is_window_start_distance",
+      "library": 1000.0,
+      "independent": 1000.0,
+      "passed": true
+    },
+    {
+      "case": "reference-case",
+      "check": "counts_and_exclusions",
+      "passed": true
+    },
+    {
+      "case": "reference-case",
+      "check": "close_miss_independent",
+      "library": 0.0,
+      "independent": 0.0,
+      "passed": true
+    },
+    {
+      "case": "reference-case:sec-close",
+      "check": "pc_midpoint_convergence",
+      "coarse": 0.002496877606870803,
+      "fine": 0.002496877603622717,
+      "abs_diff": 3.2480858280781177e-12,
+      "passed": true
+    },
+    {
+      "case": "reference-case:sec-close",
+      "check": "pc_polar_midpoint",
+      "library": 0.0024968776025398754,
+      "independent": 0.002496877603622717,
+      "abs_diff": 1.0828417155994696e-12,
+      "passed": true
+    },
+    {
+      "case": "reference-case:sec-close",
+      "check": "pc_analytic_isotropic",
+      "library": 0.0024968776025398754,
+      "independent": 0.0024968776025399153,
+      "rel_diff": 1.5979413611175897e-14,
+      "passed": true
+    },
+    {
+      "case": "reference-case:sec-close",
+      "check": "pc_monte_carlo",
+      "library": 0.0024968776025398754,
+      "independent": 0.00246,
+      "std_error": 0.00011076886746735293,
+      "gate": 0.0006538443373367647,
+      "abs_diff": 3.687760253987546e-05,
+      "passed": true
+    },
+    {
+      "case": "reference-case:sec-close",
+      "check": "pc_in_unit_interval",
+      "library": 0.0024968776025398754,
+      "passed": true
+    },
+    {
+      "case": "reference-case",
+      "check": "nominal_secondary_withholds_pc",
+      "passed": true
+    }
+  ],
+  "verification_passed": 97,
+  "verification_total": 97,
+  "verdict": {
+    "status": "PASS"
+  }
+}
