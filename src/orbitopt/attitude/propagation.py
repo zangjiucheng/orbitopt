@@ -31,6 +31,7 @@ integrator.
 from __future__ import annotations
 
 import math
+from bisect import bisect_left
 from dataclasses import dataclass
 from typing import Sequence
 
@@ -172,10 +173,11 @@ class OrbitHistory:
             raise AttitudeContractError(
                 f"OrbitHistory query t={t} outside [{self.start_s}, {self.end_s}] -- "
                 "refusing to extrapolate")
-        for a, b in zip(self.samples, self.samples[1:]):
-            if a.t_s <= t <= b.t_s:
-                return a, b, (t - a.t_s) / (b.t_s - a.t_s)
-        raise AttitudeContractError(f"OrbitHistory query t={t} not bracketed")
+        i = bisect_left(self.samples, t, key=lambda sample: sample.t_s)
+        if self.samples[i].t_s == t:
+            return self.samples[i], self.samples[i], 0.0
+        a, b = self.samples[i - 1], self.samples[i]
+        return a, b, (t - a.t_s) / (b.t_s - a.t_s)
 
     def state_at(self, t_s: float) -> tuple[Vec3, Vec3, Vec3 | None]:
         """Linearly interpolated ``(position, velocity, sun_direction)``."""
@@ -225,13 +227,14 @@ def _deriv(y: Sequence[float], inertia: Vec3, torque: Vec3) -> tuple[float, ...]
 
 
 def _rk4_step(y: Sequence[float], dt: float, inertia: Vec3, torque_fn) -> tuple[float, ...]:
+    """Pass dimensionless stage fractions to torque_fn. Callers convert them to seconds."""
     k1 = _deriv(y, inertia, torque_fn(0.0, y))
     y2 = tuple(y[i] + 0.5 * dt * k1[i] for i in range(7))
-    k2 = _deriv(y2, inertia, torque_fn(0.5 * dt, y2))
+    k2 = _deriv(y2, inertia, torque_fn(0.5, y2))
     y3 = tuple(y[i] + 0.5 * dt * k2[i] for i in range(7))
-    k3 = _deriv(y3, inertia, torque_fn(0.5 * dt, y3))
+    k3 = _deriv(y3, inertia, torque_fn(0.5, y3))
     y4 = tuple(y[i] + dt * k3[i] for i in range(7))
-    k4 = _deriv(y4, inertia, torque_fn(dt, y4))
+    k4 = _deriv(y4, inertia, torque_fn(1.0, y4))
     out = tuple(y[i] + dt / 6.0 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(7))
     return (*quat_normalize(out[0:4]), *out[4:])  # type: ignore[return-value]
 
@@ -292,8 +295,23 @@ def _desired_quaternion(stage: AttitudeStage, history: OrbitHistory | None, t_s:
     raise AttitudeContractError(f"stage kind {stage.kind!r} has no desired-attitude law here")
 
 
+def integration_steps(start_s: float, end_s: float, dt_s: float, event_times: Sequence[float]):
+    """Yield integration intervals ending exactly on events and the stage boundary."""
+    t = start_s
+    for stop in sorted({end_s, *(x for x in event_times if start_s < x < end_s)}):
+        while t < stop:
+            following = min(t + dt_s, stop)
+            if following <= t:
+                raise AttitudeContractError("integration step cannot advance time")
+            if stop - following < 1e-12:
+                following = stop
+            yield t, following, following == stop
+            t = following
+
+
 def run_stage(stage: AttitudeStage, initial: AttitudeState, *,
               orbit_history: OrbitHistory | None = None, dt_s: float = 0.01,
+              event_times: Sequence[float] = (),
               sample_every: int = 1, external_torque_n_m: Sequence[float] = (0.0, 0.0, 0.0)
               ) -> AttitudeHistory:
     """Run one stage and return its :class:`AttitudeHistory`.
@@ -304,7 +322,7 @@ def run_stage(stage: AttitudeStage, initial: AttitudeState, *,
     For a ``hold`` stage the desired attitude is ``initial``'s quaternion.
     Samples record the torque the actuator actually applied at each sample
     instant (lag state evaluated there), and the pointing error for
-    pointing stages.
+    pointing stages. Event times force a sample without resetting controller state.
     """
     if not isinstance(stage, AttitudeStage):
         raise AttitudeContractError(f"run_stage expects an AttitudeStage, got {stage!r}")
@@ -350,9 +368,9 @@ def run_stage(stage: AttitudeStage, initial: AttitudeState, *,
     y = (*q_hold, *initial.omega_rad_s)
     states: list[AttitudeState] = [initial]
     applied_at: list[Vec3] = [lag_out if level == "saturated_lagged" else actuator_output(stage.start_s, y)]
-    t, step = float(stage.start_s), 0
-    while t < stage.end_s - 1e-12:
-        h = min(dt_s, stage.end_s - t)
+    steps = integration_steps(stage.start_s, stage.end_s, dt_s, event_times)
+    for step, (t, following, landing) in enumerate(steps, 1):
+        h = following - t
         if level == "saturated_lagged":
             # Zero-order hold on the saturated command over the step, as in
             # the 6-DOF plant. The first-order lag is solved exactly across
@@ -372,9 +390,8 @@ def run_stage(stage: AttitudeStage, initial: AttitudeState, *,
             y = _rk4_step(y, h, inertia,
                           lambda frac, yy, _t=t, _h=h: tuple(
                               c + e for c, e in zip(actuator_output(_t + frac * _h, yy), external)))
-        t += h
-        step += 1
-        if step % sample_every == 0 or t >= stage.end_s - 1e-12:
+        t = following
+        if step % sample_every == 0 or landing:
             states.append(AttitudeState(t_s=t, quaternion=y[0:4], omega_rad_s=y[4:]))  # type: ignore[arg-type]
             applied_at.append(lag_out if level == "saturated_lagged" else actuator_output(t, y))
 

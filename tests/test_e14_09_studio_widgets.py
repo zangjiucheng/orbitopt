@@ -136,7 +136,9 @@ def test_the_connection_strip_opens_preferences_on_the_connection(workspace):
     app, ws = workspace
     library = next(ws.tree.topLevelItem(i) for i in range(ws.tree.topLevelItemCount())
                    if ws.tree.topLevelItem(i).text(0) == "LIBRARY")
-    assert [library.child(i).text(0) for i in range(library.childCount())] == ["Science studies", "Subsystem budgets"]
+    assert [library.child(i).text(0) for i in range(library.childCount())] == [
+        "Science studies", "Subsystem budgets", "Constellation coverage", "Orbit determination",
+    ]
     assert [t.objectName() for t in ws.findChildren(QTabWidget) if t.objectName()] == ["outputDock"]  # no page tabs
     assert ws.settings_button.isVisible() and not ws.preferences.isVisible()
     assert ws.settings_button.parentWidget() is ws.banner.parentWidget()
