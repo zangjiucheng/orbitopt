@@ -15,6 +15,10 @@ on:
       - 'support-matrix.json'
       - 'scripts/check_support_matrix.py'
       - 'tests/test_support_matrix.py'
+      - 'release-manifest.json'
+      - 'docs/release-manifest.md'
+      - 'scripts/build_release_manifest.py'
+      - 'tests/test_release_manifest.py'
       - 'README.md'
       - 'docs/quickstart.md'
       - 'docs/flightlab-regression-ci.md'
@@ -32,6 +36,10 @@ on:
       - 'support-matrix.json'
       - 'scripts/check_support_matrix.py'
       - 'tests/test_support_matrix.py'
+      - 'release-manifest.json'
+      - 'docs/release-manifest.md'
+      - 'scripts/build_release_manifest.py'
+      - 'tests/test_release_manifest.py'
       - 'README.md'
       - 'docs/quickstart.md'
       - 'docs/flightlab-regression-ci.md'
@@ -58,6 +66,20 @@ jobs:
           python-version: "3.12"
       - name: Check the support matrix
         run: python scripts/check_support_matrix.py
+
+  release-manifest:
+    # R02-11: release-manifest.json / docs/release-manifest.md must match
+    # a fresh regeneration and every listed digest must re-hash. Stdlib
+    # only, like support-matrix, so this runs before any conda env.
+    name: release manifest matches schemas, results, CI and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the release manifest
+        run: python scripts/build_release_manifest.py --check
 
   test:
     name: test (CPU, linux-64, locked env)
