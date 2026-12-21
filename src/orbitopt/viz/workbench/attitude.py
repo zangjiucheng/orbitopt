@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Mapping, Sequence
+from typing import Mapping
 
 from orbitopt.attitude import (ActuatorFidelity, ActuatorSpec, AttitudePlanner,
-                               AttitudeState, InertiaTensor, PointingStage,
+                               AttitudeStage, AttitudeState, InertiaTensor, PointingStage,
                                PointingTarget, SlewStage, capability_report)
 from orbitopt.attitude.contracts import MISSION_FRAMES
 from orbitopt.attitude.propagation import OrbitHistory, OrbitSample
@@ -28,12 +28,13 @@ DEFAULT_ORBIT_SAMPLES = (
 )
 
 
-def stage_from_controls(values: Mapping) -> "PointingStage | SlewStage":
+def stage_from_controls(values: Mapping) -> "AttitudeStage":
     """Build the typed stage a panel's control values describe.
 
     ``kind`` is ``"pointing"`` or ``"slew"``; pointing needs ``mode``
     (``nadir`` / ``velocity`` / ``sun`` / ``fixed_inertial``) and slew
-    needs ``desired_quaternion``. Actuator fidelity is a control, not a
+    needs ``desired_quaternion``; ``hold`` keeps the initial attitude.
+    Every kind the capability report offers is buildable here. Actuator fidelity is a control, not a
     constant: ``saturated`` / ``saturated_lagged`` require the matching
     limit fields, enforced by :class:`ActuatorSpec`.
     """
@@ -64,7 +65,9 @@ def stage_from_controls(values: Mapping) -> "PointingStage | SlewStage":
         if len(desired) != 4:
             raise ValueError(f"desired_quaternion needs 4 components, got {len(desired)}")
         return SlewStage(kind="slew", desired_quaternion=desired, **common)
-    raise ValueError(f"unknown attitude stage kind {kind!r} (pointing, slew)")
+    if kind == "hold":
+        return AttitudeStage(kind="hold", **common)
+    raise ValueError(f"unknown attitude stage kind {kind!r} (pointing, slew, hold)")
 
 
 def default_orbit_history(frame: str = "GCRS") -> OrbitHistory:

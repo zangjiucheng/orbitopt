@@ -19,7 +19,9 @@ stage start, with the epoch timescale declared on the artifact
 
 `PointingStage` tracks a direction derived from an `OrbitHistory`
 (`nadir`, `velocity`, `sun`, or a `fixed_inertial` direction) and
-`SlewStage` tracks a fixed desired quaternion. Every stage declares
+`SlewStage` tracks a fixed desired quaternion; a plain `AttitudeStage`
+of kind `hold` keeps the initial attitude (only `hold` may be a bare
+base stage). Every stage declares
 an `ActuatorSpec` with a fidelity:
 
 | Fidelity | Applied torque |
@@ -31,8 +33,11 @@ an `ActuatorSpec` with a fidelity:
 A fidelity may not claim physics its spec does not carry: `saturated`
 without a torque limit, or `saturated_lagged` without a lag constant,
 fails at construction. The fidelity is applied inside the RK4
-integration (the lag state advances once per step), not clamped
-after the fact.
+integration, not clamped after the fact: the saturated command is
+zero-order held over each step, the lag is solved exactly across the
+step (the RK4 stages see its mean, so the angular impulse is exact),
+and the lag output starts at rest. `run_stage` refuses a non-positive
+or non-finite `dt_s` and a `sample_every` below 1.
 
 ## Qualification (E21-02)
 
@@ -51,19 +56,22 @@ and pointing errors are computed with `R(q)`, not its inverse.
 ## Histories, planner, Workbench
 
 `run_stage` returns an `AttitudeHistory` (quaternion, rate, applied
-torque and, for pointing stages, pointing error per sample). Stages,
+torque and, for pointing stages, pointing error per sample; the first
+sample carries the torque applied at the stage start). Stages,
 histories and artifacts round-trip through the packaged
 `orbitopt/schemas/attitude-stage-1.0.json` schema. Every artifact
 discloses its actuator fidelity and the effects it does not model
 (gravity-gradient, aerodynamic, SRP and magnetic torques, inertia
-variation, flexibility/slosh).
+variation, flexibility/slosh); an artifact that drops any of these from
+`not_modelled` is refused.
 
 `AttitudePlanner.plan` turns a stage into an artifact;
 `capability_report()` is the JSON-safe capability metadata a planner
 reads before writing a stage. The Qt-free Workbench panel model in
 `orbitopt.viz.workbench.attitude` (`AttitudeWorkbench`) builds stages
 from control values, plans them through the same planner, and
-summarises histories for display.
+summarises histories for display. It builds every stage kind the
+capability report offers (`pointing`, `slew`, `hold`).
 
 ## Example
 

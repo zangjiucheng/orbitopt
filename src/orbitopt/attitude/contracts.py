@@ -38,7 +38,7 @@ import math
 from dataclasses import dataclass, field
 from functools import lru_cache
 from importlib import resources
-from typing import Mapping, Sequence
+from typing import Mapping
 
 from orbitopt.flightlab.contract import FRAMES
 from orbitopt.mission.contract import EPOCH_TIMESCALES
@@ -320,6 +320,11 @@ class AttitudeStage:
         _nonempty(self.stage_id, "AttitudeStage.stage_id")
         if self.kind not in STAGE_KINDS:
             raise AttitudeContractError(f"stage kind {self.kind!r} not in {STAGE_KINDS}")
+        if type(self) is AttitudeStage and self.kind != "hold":
+            # Only ``hold`` has no extra fields; a bare base stage claiming
+            # ``pointing`` / ``slew`` would carry no target to run against.
+            raise AttitudeContractError(
+                f"stage kind {self.kind!r} needs {'PointingStage' if self.kind == 'pointing' else 'SlewStage'}")
         if self.frame not in MISSION_FRAMES:
             raise AttitudeContractError(f"frame {self.frame!r} not in {MISSION_FRAMES}")
         start, end = _finite(self.start_s, "AttitudeStage.start_s"), _finite(self.end_s, "AttitudeStage.end_s")
@@ -350,6 +355,9 @@ class AttitudeStage:
                 "start_s": self.start_s, "end_s": self.end_s, "frame": self.frame,
                 "inertia": self.inertia.to_dict(), "actuator": self.actuator.to_dict(),
                 "kp": self.kp, "kd": self.kd, "tolerance_rad": self.tolerance_rad}
+
+    def to_dict(self) -> dict:
+        return self.base_dict()
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "AttitudeStage":
@@ -530,7 +538,13 @@ class AttitudeArtifact:
             raise AttitudeContractError(
                 f"artifact actuator_fidelity {self.actuator_fidelity!r} disagrees with the stage's "
                 f"declared fidelity {self.stage.actuator.fidelity.level!r}")
-        object.__setattr__(self, "not_modelled", tuple(str(x) for x in self.not_modelled))
+        not_modelled = tuple(str(x) for x in self.not_modelled)
+        missing = [x for x in NOT_MODELLED if x not in not_modelled]
+        if missing:
+            # Fail-closed disclosure: no stage models these, so no artifact
+            # may drop them from its not-modelled record.
+            raise AttitudeContractError(f"artifact not_modelled omits {missing}")
+        object.__setattr__(self, "not_modelled", not_modelled)
         _nonempty(self.provenance, "AttitudeArtifact.provenance") if self.provenance else None
 
     def to_dict(self) -> dict:

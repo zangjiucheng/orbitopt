@@ -17,7 +17,7 @@ history or an initial state -- both are caller-supplied.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping, Sequence
+from typing import Sequence
 
 from .contracts import (ACTUATOR_FIDELITIES, ACTUATOR_KINDS, MISSION_FRAMES,
                         NOT_MODELLED, POINTING_MODES, STAGE_KINDS,

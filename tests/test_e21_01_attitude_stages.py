@@ -15,7 +15,6 @@ import pytest
 
 from orbitopt.attitude import (
     ActuatorFidelity, ActuatorSpec, AttitudeArtifact, AttitudeContractError,
-    AttitudeHistory,
     AttitudePlanner, AttitudeState, InertiaTensor, PointingStage,
     PointingTarget, SlewStage, capability_report,
     propagate_constant_torque, propagate_torque_free, run_stage,
@@ -218,3 +217,80 @@ def test_workbench_controls_and_run_expose_history():
     assert doc2["history"]["stage_kind"] == "slew"
     with pytest.raises(Exception):
         stage_from_controls({"kind": "pointing", "actuator_fidelity": "saturated"})
+
+
+# ---------------------------------------------------------------- acceptance regressions
+def test_shortest_arc_antipodal_off_axis():
+    from orbitopt.attitude import apply_dcm, dcm_from_quaternion
+
+    for d in ((1.0, 1.0, 0.0), (0.2, -0.3, 0.9), (0.95, 0.1, 0.0)):
+        n = math.sqrt(sum(c * c for c in d))
+        u = tuple(c / n for c in d)
+        q = shortest_arc_quaternion(u, tuple(-c for c in u))
+        assert apply_dcm(dcm_from_quaternion(q), u) == pytest.approx(tuple(-c for c in u), abs=1e-12)
+
+
+def test_hold_stage_plans_serialises_and_round_trips():
+    from orbitopt.attitude.contracts import AttitudeStage
+
+    stage = AttitudeStage(stage_id="hold-1", kind="hold", start_s=0.0, end_s=5.0, inertia=InertiaTensor(I))
+    initial = AttitudeState(t_s=0.0, quaternion=(math.cos(0.3), 0.0, math.sin(0.3), 0.0),
+                            omega_rad_s=(0.05, 0.0, 0.0))
+    artifact = AttitudePlanner().plan(stage, initial, dt_s=0.05)
+    doc = json.loads(json.dumps(artifact.to_dict()))
+    assert AttitudeArtifact.from_dict(doc).to_dict() == doc
+    # the hold controller damps the rate back toward the initial attitude
+    assert abs(artifact.history.final_state.omega_rad_s[0]) < 0.05
+    bench_doc = AttitudeWorkbench().run({"kind": "hold", "end_s": 5.0})
+    assert bench_doc["history"]["stage_kind"] == "hold"
+
+
+def test_base_stage_cannot_claim_pointing_or_slew():
+    from orbitopt.attitude.contracts import AttitudeStage
+
+    for kind in ("pointing", "slew"):
+        with pytest.raises(AttitudeContractError):
+            AttitudeStage(stage_id="x", kind=kind, start_s=0.0, end_s=1.0)
+
+
+def test_run_stage_rejects_bad_step_controls():
+    for kw in ({"dt_s": 0.0}, {"dt_s": -0.1}, {"dt_s": float("nan")},
+               {"sample_every": 0}, {"sample_every": 1.5}):
+        with pytest.raises(AttitudeContractError):
+            run_stage(slew_stage(), AttitudeState.identity(), **kw)
+
+
+def test_first_sample_reports_applied_torque():
+    ideal = run_stage(slew_stage(), AttitudeState.identity(), dt_s=0.01)
+    assert ideal.samples[0].torque_applied_n_m != (0.0, 0.0, 0.0)
+    assert ideal.samples[0].torque_applied_n_m == pytest.approx(ideal.samples[1].torque_applied_n_m, rel=0.05)
+    lagged = run_stage(slew_stage(actuator=ActuatorSpec(
+        kind="reaction_wheel", fidelity=ActuatorFidelity("saturated_lagged"),
+        max_torque_n_m=5.0, lag_time_constant_s=2.0)), AttitudeState.identity(), dt_s=0.01)
+    assert lagged.samples[0].torque_applied_n_m == (0.0, 0.0, 0.0)  # lag starts at rest
+
+
+def test_lagged_actuator_matches_first_order_response():
+    # From rest the lagged output under a saturated (constant) command is
+    # tau_max (1 - exp(-t / T)) on the saturated axis.
+    stage = slew_stage(actuator=ActuatorSpec(
+        kind="reaction_wheel", fidelity=ActuatorFidelity("saturated_lagged"),
+        max_torque_n_m=0.2, lag_time_constant_s=1.0))
+    history = run_stage(stage, AttitudeState.identity(), dt_s=0.1)
+    s = history.samples[5]  # t = 0.5 s, command still saturated on +y
+    assert s.t_s == pytest.approx(0.5)
+    assert s.torque_applied_n_m[1] == pytest.approx(0.2 * (1.0 - math.exp(-0.5)), rel=1e-9)
+    # angular impulse delivered over the first step equals the lag's exact integral
+    omega_y = history.samples[1].omega_rad_s[1]
+    impulse = 0.2 * (0.1 - 1.0 * (1.0 - math.exp(-0.1)))
+    assert omega_y == pytest.approx(impulse / I[1], rel=1e-6)
+
+
+def test_artifact_cannot_drop_not_modelled_disclosure():
+    artifact = AttitudePlanner().plan(slew_stage(), AttitudeState.identity(), dt_s=0.05)
+    with pytest.raises(AttitudeContractError):
+        AttitudeArtifact(stage=artifact.stage, history=artifact.history, not_modelled=())
+    doc = artifact.to_dict()
+    doc["not_modelled"] = ["inertia_variation"]
+    with pytest.raises(AttitudeContractError):
+        AttitudeArtifact.from_dict(doc)

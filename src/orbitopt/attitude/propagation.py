@@ -13,8 +13,9 @@ in ``contracts``: ``R(q)`` is the active body -> inertial map,
 passes through the stage's declared :class:`ActuatorSpec` fidelity:
 ``ideal`` applies it directly, ``saturated`` clamps it to
 ``max_torque_n_m``, ``saturated_lagged`` adds a first-order lag state.
-Saturation is applied inside the RK4 derivative through the lag state, so
-the fidelity is a property of the integration, not a post-hoc clamp.
+Saturation is applied inside the RK4 derivative; the lag is solved exactly
+per step (zero-order-held command) and the RK4 stages see its step mean,
+so the fidelity is a property of the integration, not a post-hoc clamp.
 
 Pointing stages take their desired attitude from an :class:`OrbitHistory`:
 ``nadir`` is ``-r_hat``, ``velocity`` is ``v_hat``, ``sun`` is the
@@ -31,7 +32,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Mapping, Sequence
+from typing import Sequence
 
 from .contracts import (AttitudeContractError, AttitudeHistory, AttitudeSample,
                         AttitudeStage, AttitudeState, PointingStage, PointingTarget,
@@ -87,8 +88,10 @@ def shortest_arc_quaternion(from_dir: Sequence[float], to_dir: Sequence[float]) 
     if dot > 1.0 - 1e-12:
         return (1.0, 0.0, 0.0, 0.0)
     if dot < -1.0 + 1e-12:
-        axis = (1.0, 0.0, 0.0) if abs(d[0]) < 0.9 else (0.0, 1.0, 0.0)
-        return (0.0, *axis)
+        # Half-turn about any axis perpendicular to ``d``.
+        e = (1.0, 0.0, 0.0) if abs(d[0]) < 0.9 else (0.0, 1.0, 0.0)
+        perp = (d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0])
+        return (0.0, *_unit(perp, "shortest_arc antipodal axis"))
     axis = (d[1] * b[2] - d[2] * b[1], d[2] * b[0] - d[0] * b[2], d[0] * b[1] - d[1] * b[0])
     n = math.sqrt(sum(c * c for c in axis))
     half = 0.5 * math.acos(dot)
@@ -315,70 +318,65 @@ def run_stage(stage: AttitudeStage, initial: AttitudeState, *,
         raise AttitudeContractError(
             f"orbit history [{orbit_history.start_s}, {orbit_history.end_s}] does not cover "
             f"stage [{stage.start_s}, {stage.end_s}]")
+    dt_s = _finite(dt_s, "dt_s")
+    if dt_s <= 0.0:
+        raise AttitudeContractError(f"dt_s must be positive, got {dt_s}")
+    if not isinstance(sample_every, int) or isinstance(sample_every, bool) or sample_every < 1:
+        raise AttitudeContractError(f"sample_every must be an integer >= 1, got {sample_every!r}")
     external = _vec3(external_torque_n_m, "external_torque_n_m")
     inertia = stage.inertia.kg_m2
     actuator = stage.actuator
-    lag_state: dict[str, Vec3] = {"tau": (0.0, 0.0, 0.0)}
+    level = actuator.fidelity.level
+    q_hold = quat_normalize(initial.quaternion)
+    # saturated_lagged: actuator output at the current step boundary.
+    lag_out: Vec3 = (0.0, 0.0, 0.0)
 
     def command(t_s: float, y: Sequence[float]) -> Vec3:
-        if stage.kind == "hold":
-            q_desired = quat_normalize(initial.quaternion)
-        else:
-            q_desired = _desired_quaternion(stage, orbit_history, t_s)
+        q_desired = q_hold if stage.kind == "hold" else _desired_quaternion(stage, orbit_history, t_s)
         err = _error_vector(q_desired, tuple(y[0:4]))  # type: ignore[arg-type]
         omega = tuple(y[4:7])  # type: ignore[type-arg]
         return tuple(-stage.kp * err[i] - stage.kd * omega[i] for i in range(3))
 
-    def actuator_torque(t_s: float, y: Sequence[float], *, advance: bool) -> Vec3:
-        # Zero-order hold on the command within a step, as in the 6-DOF plant:
-        # the lag state advances once per integration step, not per RK4 stage.
-        cmd = command(t_s, y)
-        if actuator.fidelity.level == "ideal":
-            return cmd
+    def saturate(cmd: Vec3) -> Vec3:
         sat = actuator.max_torque_n_m
         assert sat is not None  # guaranteed by ActuatorSpec validation
-        clamped = tuple(max(-sat, min(sat, c)) for c in cmd)
-        if actuator.fidelity.level == "saturated":
-            return clamped
-        # saturated_lagged: advance lag state only when asked (step boundary),
-        # otherwise report the current lag output.
-        if advance:
-            tau = actuator.lag_time_constant_s
-            assert tau is not None
-            # caller advances via _lag_advance; here return current state
-            return lag_state["tau"]
-        return lag_state["tau"]
+        return tuple(max(-sat, min(sat, c)) for c in cmd)
 
-    def torque_fn(t_s: float, y: Sequence[float]) -> Vec3:
-        # RK4 stages see the lag output held at the step boundary; the lag
-        # state itself is advanced between steps by the loop below.
-        applied = actuator_torque(t_s, y, advance=False)
-        return tuple(applied[i] + external[i] for i in range(3))
+    def actuator_output(t_s: float, y: Sequence[float]) -> Vec3:
+        """What the actuator applies at ``(t_s, y)`` for ideal / saturated."""
+        cmd = command(t_s, y)
+        return cmd if level == "ideal" else saturate(cmd)
 
-    # Integrate step-by-step so the lag state advances once per step.
-    y = (*quat_normalize(initial.quaternion), *initial.omega_rad_s)
+    y = (*q_hold, *initial.omega_rad_s)
     states: list[AttitudeState] = [initial]
-    applied_at: list[Vec3] = [(0.0, 0.0, 0.0)]
+    applied_at: list[Vec3] = [lag_out if level == "saturated_lagged" else actuator_output(stage.start_s, y)]
     t, step = float(stage.start_s), 0
     while t < stage.end_s - 1e-12:
         h = min(dt_s, stage.end_s - t)
-        if actuator.fidelity.level == "saturated_lagged":
-            cmd = command(t, y)
-            sat = actuator.max_torque_n_m
+        if level == "saturated_lagged":
+            # Zero-order hold on the saturated command over the step, as in
+            # the 6-DOF plant. The first-order lag is solved exactly across
+            # the step; the RK4 stages see the lag output's exact mean over
+            # the step (same angular impulse), and the boundary output
+            # advances once per step -- causal, no one-step lead.
+            target = saturate(command(t, y))
             tau_lag = actuator.lag_time_constant_s
-            assert sat is not None and tau_lag is not None
-            clamped = tuple(max(-sat, min(sat, c)) for c in cmd)
-            # exact step of the first-order lag toward the held command
-            lag_state["tau"] = tuple(
-                lag_state["tau"][i] + (clamped[i] - lag_state["tau"][i]) * (1.0 - math.exp(-h / tau_lag))
-                for i in range(3))
-        y = _rk4_step(y, h, inertia, lambda frac, yy, _t=t, _h=h: torque_fn(_t + frac * _h, yy))
+            assert tau_lag is not None
+            decay = math.exp(-h / tau_lag)
+            mean_frac = tau_lag / h * (1.0 - decay)
+            held = tuple(target[i] + (lag_out[i] - target[i]) * mean_frac for i in range(3))
+            applied = tuple(held[i] + external[i] for i in range(3))
+            y = _rk4_step(y, h, inertia, lambda _frac, _yy, _a=applied: _a)
+            lag_out = tuple(target[i] + (lag_out[i] - target[i]) * decay for i in range(3))
+        else:
+            y = _rk4_step(y, h, inertia,
+                          lambda frac, yy, _t=t, _h=h: tuple(
+                              c + e for c, e in zip(actuator_output(_t + frac * _h, yy), external)))
         t += h
         step += 1
         if step % sample_every == 0 or t >= stage.end_s - 1e-12:
             states.append(AttitudeState(t_s=t, quaternion=y[0:4], omega_rad_s=y[4:]))  # type: ignore[arg-type]
-            applied_at.append(lag_state["tau"] if actuator.fidelity.level == "saturated_lagged"
-                              else actuator_torque(t, y, advance=False))
+            applied_at.append(lag_out if level == "saturated_lagged" else actuator_output(t, y))
 
     samples = []
     for state, applied in zip(states, applied_at):

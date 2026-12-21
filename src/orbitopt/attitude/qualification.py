@@ -372,7 +372,9 @@ def qualify_propagation() -> QualificationReport:
 
     # 9. Shortest arc and pointing error against independent expectations.
     pairs = [((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), ((1.0, 0.0, 0.0), (-1.0, 0.0, 0.0)),
-             ((1.0, 2.0, 3.0), (-0.5, 1.0, 0.25)), ((0.0, 0.0, 1.0), (0.3, -0.7, 0.2))]
+             ((1.0, 2.0, 3.0), (-0.5, 1.0, 0.25)), ((0.0, 0.0, 1.0), (0.3, -0.7, 0.2)),
+             # antipodal, off the coordinate axes: the half-turn axis must be perpendicular
+             ((1.0, 1.0, 0.0), (-1.0, -1.0, 0.0)), ((0.2, -0.3, 0.9), (-0.2, 0.3, -0.9))]
     arc_err = max(_vec_error(body_vector_in_inertial(shortest_arc_quaternion(a, b), _unit(a)), _unit(b))
                   for a, b in pairs)
     err_cases = []
