@@ -134,6 +134,10 @@ class ClosedLoopSampleConfig:
     q_shape_tau_s: tuple | None = None   # per LVLH axis: the density adds
     #   tau_i * a_i^2, a = the two-body + J2 acceleration CW leaves out at the
     #   estimate (ekf.RelativeNavEKF; needs lvlh_roll). None: constant density
+    roll_position_noise_scale: float = 0.0   # position-only roll noise
+    #   (ekf.RelativeNavEKF): (scale * dt * w_x)^2 * m m' on the position
+    #   block, m = (0, rho_z, -rho_y). Carries the roll error into position
+    #   without over-covering velocity; needs lvlh_roll. 0: off.
     midcourse_fraction: float = 0.5  # correction at t1 + f * tof
     retarget_cap_m_s: float = 8.0    # terminal nulling burn is the campaign's
     #   arrival dv2 (~5.7 m/s nominal) plus correction margin
@@ -367,7 +371,8 @@ def fly_closed_loop_sample(cfg: RendezvousMissionConfig, campaign: RobustnessCam
                        + [s * s if s > 0.0 else 1.0e-10 for s in nav.sigma_vel_lvlh_m_s])
     filt = RelativeNavEKF(CwProcess(ref.mean_motion), np.concatenate((rho0, rhod0)),
                           np.diag(p0_diag), q_accel_m2_s3=clc.q_accel_m2_s3,
-                          chief_accel=chief_accel, q_shape_tau_s=clc.q_shape_tau_s)
+                          chief_accel=chief_accel, q_shape_tau_s=clc.q_shape_tau_s,
+                          roll_position_noise_scale=clc.roll_position_noise_scale)
     dv1 = tuple(float(x) for x in sol["dv1"])
     gctx = GuidanceContext(cfg=cfg, campaign=campaign, clc=clc, sol=sol, draws=draws,
                            reference=ref, t1_s=t1, tof_s=tof, t_f_s=t_f, dv1_eci_m_s=dv1)
@@ -408,8 +413,10 @@ def fly_closed_loop_sample(cfg: RendezvousMissionConfig, campaign: RobustnessCam
                             "midcourse_fraction": clc.midcourse_fraction,
                             "retarget_cap_m_s": clc.retarget_cap_m_s,
                             "q_accel_m2_s3": clc.q_accel_m2_s3,
-                            **({"q_shape_tau_s": list(clc.q_shape_tau_s)}
-                               if clc.q_shape_tau_s is not None else {}),
+                             **({"q_shape_tau_s": list(clc.q_shape_tau_s)}
+                                if clc.q_shape_tau_s is not None else {}),
+                             **({"roll_position_noise_scale": float(clc.roll_position_noise_scale)}
+                                if clc.roll_position_noise_scale != 0.0 else {}),
                             "plant": "campaign truth (perturbed j2 + drag, rk4)",
                             "draws": draws.to_dict(), "planned_total_m_s": float(sol["total_m_s"])},
             "supervisor": None if supervisor is None else {

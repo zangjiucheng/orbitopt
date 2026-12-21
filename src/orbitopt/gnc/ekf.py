@@ -705,10 +705,21 @@ class RelativeNavEKF:
     correlated over a time ``tau`` has white-noise-equivalent density
     ``~ tau * a^2``; under J2 the cross-track ``a`` changes many-fold along
     a transfer, so a constant density over-covers one part and under-covers
-    another (E13-07b)."""
+    another (E13-07b).
+
+    ``roll_position_noise_scale`` (dimensionless, default 0) adds a
+    position-only process noise for the roll-coupled axes: each predict
+    adds ``(scale * dt * w_x)^2 * m m'`` to the position block of ``P``,
+    with ``w_x`` the LVLH roll rate at the last chief state handed in and
+    ``m = (0, rho_z, -rho_y)`` the roll coupling of the current estimate.
+    The roll error enters position directly, so a white-acceleration
+    density cannot carry it without over-covering velocity; this term
+    inflates position variance alone, shaped by the same ``w_x * rho``
+    that carries the roll error. Needs ``chief_accel``; with no chief
+    state handed in yet it adds nothing."""
 
     def __init__(self, process: RelativeProcessModel, x0, P0, *, q_accel_m2_s3,
-                 chief_accel=None, q_shape_tau_s=None):
+                 chief_accel=None, q_shape_tau_s=None, roll_position_noise_scale=0.0):
         x0 = np.asarray(x0, dtype=np.float64).reshape(6)
         p0 = np.asarray(P0, dtype=np.float64).reshape(6, 6)
         if not np.all(np.isfinite(x0)):
@@ -732,10 +743,18 @@ class RelativeNavEKF:
             if chief_accel is None or not isinstance(process, CwProcess):
                 raise GNCContractError("EKF q_shape_tau_s shapes the density by what CW leaves "
                                        "out: it needs a CwProcess and chief_accel")
+        roll_scale = float(roll_position_noise_scale)
+        if not (math.isfinite(roll_scale) and roll_scale >= 0.0):
+            raise GNCContractError(f"EKF roll_position_noise_scale must be finite and >= 0, "
+                                   f"got {roll_position_noise_scale!r}")
+        if roll_scale > 0.0 and chief_accel is None:
+            raise GNCContractError("EKF roll_position_noise_scale needs chief_accel "
+                                   "(the roll rate is a chief-acceleration quantity)")
         self.process = process
         self.q = q
         self.chief_accel = chief_accel
         self.q_shape_tau_s = q_shape_tau_s
+        self.roll_position_noise_scale = roll_scale
         self._chief = None
         self.x = x0
         self.P = 0.5 * (p0 + p0.T)
@@ -754,6 +773,14 @@ class RelativeNavEKF:
         x_new, phi = self.process.propagate_with_jacobian(self.x, _u_or_zero(u), dt)
         self.process.advance(_u_or_zero(u), dt)
         self.P = phi @ self.P @ phi.T + white_noise_acceleration_q(q, dt)
+        if self.roll_position_noise_scale > 0.0 and self._chief is not None:
+            # position-only roll noise, from the pre-predict estimate: the
+            # roll-rate error times the separation it acts on, held over dt
+            cr, cv = self._chief
+            w_x = float(lvlh_roll_rate(cr, cv, self.chief_accel(cr)))
+            m = np.array([0.0, self.x[2], -self.x[1]])
+            var = (self.roll_position_noise_scale * float(dt) * w_x) ** 2
+            self.P[:3, :3] += var * np.outer(m, m)
         self.P = 0.5 * (self.P + self.P.T)
         self.x = x_new
         self.t_s += float(dt)
