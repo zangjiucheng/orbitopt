@@ -213,3 +213,84 @@ def test_workbench_run_matches_core_and_loads(tmp_path):
 def test_workbench_qualification_view_rollup():
     view = wb.view_qualification_report(wb.qualify_coupled(main_workflow()))
     assert view["passed"] is True and view["failed_checks"] == []
+
+
+def test_sampler_checks_held_age_at_jumps_and_age_of_actual_nearest_sample():
+    edge = Coupling("p", "c", "orbit_state", max_staleness_s=1.0)
+    with pytest.raises(TwinContractError, match="stale"):
+        _series().sample_at(5, coupling=edge, policy=SynchronizationPolicy(interpolation="left_hold"),
+                            discontinuity_times=[5])
+    with pytest.raises(TwinContractError, match="chord"):
+        _series().sample_at(9, coupling=edge, policy=SynchronizationPolicy(sync_tolerance_s=1),
+                            discontinuity_times=[10])
+    nearest = SynchronizationPolicy(interpolation="nearest", sync_tolerance_s=1)
+    assert _series().sample_at(9, coupling=edge, policy=nearest)["x"] == 10
+    with pytest.raises(TwinContractError, match="strictly increase"):
+        ProducerSeries("p", "orbit", [(0, {}), (0, {})])
+
+
+def test_offset_windows_land_on_events_and_use_exact_orbit_samples(monkeypatch):
+    from orbitopt.attitude.propagation import OrbitHistory
+
+    queries = set()
+    state_at = OrbitHistory.state_at
+
+    def record_query(history, t_s):
+        queries.add(t_s)
+        return state_at(history, t_s)
+
+    monkeypatch.setattr(OrbitHistory, "state_at", record_query)
+    wf = main_workflow(
+        stages=(TwinStage("orbit-1", "orbit", "propagation", 0, 10),
+                TwinStage("att-1", "attitude", "pointing", 1.25, 7.25),
+                TwinStage("power-1", "subsystem", "power", 2.5, 8.5)),
+        events=(TwinEvent("contact", "scheduled", 3.125),),
+        sync=SynchronizationPolicy(max_step_s=2))
+    report = run_coupled_workflow(wf)
+    orbit = {s["t_s"] for s in report.stage_artifacts["orbit-1"]["samples"]}
+    attitude = [s["t_s"] for s in report.stage_artifacts["att-1"]["history"]["samples"]]
+    assert 3.125 in attitude and set(attitude) <= orbit
+    midpoints = {(a + b) / 2 for a, b in zip(attitude, attitude[1:])}
+    assert midpoints <= queries <= orbit
+    assert report.stage_artifacts["power-1"]["series"]["t_s"] == list(build_timeline(wf, wf.stages[2]))
+    result = qualify_coupled_workflow(wf, report=report)
+    assert result.passed, result.failed_checks
+    with pytest.raises(TwinContractError, match="max_step_s"):
+        run_coupled_workflow(wf, CoupledRunConfig(bindings={"att-1": StageBinding(dt_s=3)}))
+
+
+def test_partial_producer_span_cannot_silently_truncate_subsystem():
+    wf = main_workflow(stages=(TwinStage("o", "orbit", "propagation", 0, 20),
+                               TwinStage("p", "subsystem", "power", 0, 30)),
+                       couplings=(Coupling("o", "p", "illumination"),))
+    with pytest.raises(TwinContractError, match="does not cover"):
+        run_coupled_workflow(wf)
+
+
+def test_report_requires_digest_and_consistent_files(tmp_path):
+    wf = main_workflow(stages=(TwinStage("o", "orbit", "propagation", 0, 10),), couplings=())
+    report = run_coupled_workflow(wf)
+    write_coupled_report(report, tmp_path)
+    path = tmp_path / "coupled-run.json"
+    data = report.to_dict()
+    del data["digest"]
+    path.write_text(json.dumps(data))
+    with pytest.raises(TwinContractError, match="digest"):
+        load_coupled_report(tmp_path)
+    for ref in ("manifest.json", "stages/o.json"):
+        write_coupled_report(report, tmp_path)
+        (tmp_path / ref).write_text("{}")
+        with pytest.raises(TwinContractError, match="differs"):
+            load_coupled_report(tmp_path)
+
+
+def test_qualification_checks_actual_budget_values_even_with_fresh_report_digest():
+    from dataclasses import replace
+
+    wf = main_workflow(stages=(TwinStage("o", "orbit", "propagation", 0, 10),
+                               TwinStage("p", "subsystem", "power", 0, 10)),
+                       couplings=(Coupling("o", "p", "illumination"),))
+    report = run_coupled_workflow(wf)
+    report.stage_artifacts["p"]["series"]["channels"].clear()
+    result = qualify_coupled_workflow(wf, report=replace(report, digest=""))
+    assert "p.uncoupled_agreement" in result.failed_checks

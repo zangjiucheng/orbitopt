@@ -36,6 +36,7 @@ from orbitopt.attitude.propagation import OrbitHistory, OrbitSample, run_stage
 from orbitopt.attitude.qualification import independent_dcm, reference_propagate
 from orbitopt.digital_twin.composition import (CoupledRunConfig, CoupledRunReport,
                                                OrbitPoint, ProducerSeries,
+                                               attitude_schedule, build_timeline, topological_order,
                                                contexts_from_orbit_points,
                                                compute_digest, orbit_payload,
                                                resolve_attitude_stage,
@@ -168,8 +169,8 @@ def _orbit_checks(workflow, report, config, consumer, checks):
         checks.append(_check(f"{stage.stage_id}.orbit_invariants", "invariant",
                              e_err <= 1e-3 and h_err <= 1e-3,
                              max_error=max(e_err, h_err), tolerance=1e-3))
-        r0, v0 = _analytic_state(consumer.altitude_km, 0.0)
-        reference = _rk4_two_body(r0, v0, [s["t_s"] for s in samples])
+        r0, v0 = _analytic_state(consumer.altitude_km, stage.start_s)
+        reference = _rk4_two_body(r0, v0, [s["t_s"] - stage.start_s for s in samples])
         num_err = max(_vec_err(s["position_m"], r_ref)
                       for s, (r_ref, _v) in zip(samples, reference))
         checks.append(_check(f"{stage.stage_id}.numerical_reference", "independent-integrator",
@@ -191,7 +192,8 @@ def _semantic_checks(workflow, report, consumer_profile, checks):
         times = _sample_times_of(report.stage_artifacts[stage.stage_id])
         gaps = [b - a for a, b in zip(times, times[1:])]
         checks.append(_check(f"{stage.stage_id}.max_step", "sync-policy",
-                             bool(times) and all(g <= policy.max_step_s + 1e-9 for g in gaps),
+                             bool(times) and times[0] == stage.start_s and times[-1] == stage.end_s
+                             and all(0 < g <= policy.max_step_s + 1e-9 for g in gaps),
                              max_error=max(gaps) if gaps else None,
                              tolerance=policy.max_step_s))
         missing = [e.event_id for e in workflow.events
@@ -214,7 +216,7 @@ def _semantic_checks(workflow, report, consumer_profile, checks):
             detail=f"producer span [{p_times[0] if p_times else None}, "
                    f"{p_times[-1] if p_times else None}] vs consumer "
                    f"[{consumer.start_s}, {consumer.end_s}]"))
-        # Exercise the real sampler at the consumer window midpoint.
+        # Verify consumer requests, including intermediate RK4 evaluations.
         detail, ok = "", True
         if covered and producer.domain == "orbit":
             def _payloads(s):
@@ -228,16 +230,13 @@ def _semantic_checks(workflow, report, consumer_profile, checks):
             series = ProducerSeries(producer.stage_id, "orbit", tuple(
                 (s["t_s"], _payloads(s))
                 for s in report.stage_artifacts[producer.stage_id]["samples"]))
-            # Probe at a producer sample time (exact hit): with tolerance 0 a
-            # bracketing interpolation would read a future sample, which the
-            # E23-01 causality rule refuses -- so exact hits are the probe.
-            probe = max((t for t in p_times
-                         if t <= 0.5 * (consumer.start_s + consumer.end_s)),
-                        default=p_times[0])
+            probes = _sample_times_of(report.stage_artifacts[consumer.stage_id])
+            if consumer.kind == "pointing":
+                probes = probes + [a + (b - a) * 0.5 for a, b in zip(probes, probes[1:])]
+            jumps = [e.t_s for e in workflow.events if e.discontinuity]
             try:
-                series.sample_at(probe, coupling=coupling, policy=policy,
-                                 discontinuity_times=[e.t_s for e in workflow.events
-                                                       if e.discontinuity])
+                for probe in probes:
+                    series.sample_at(probe, coupling=coupling, policy=policy, discontinuity_times=jumps)
             except TwinContractError as exc:
                 ok, detail = False, str(exc)
         checks.append(_check(
@@ -246,27 +245,23 @@ def _semantic_checks(workflow, report, consumer_profile, checks):
 
 
 def _attitude_checks(workflow, report, config, checks):
-    # Coupled vs direct run_stage on the same producer history (segmented at
-    # the same discontinuity events): validates the composition layer.
+    # Replay in execution order so chained stages share the same initial state.
     previous_final = None
     previous_end = None
-    for stage in workflow.stages:
+    for stage in topological_order(workflow):
         if stage.domain != "attitude":
             continue
         artifact = report.stage_artifacts[stage.stage_id]
         coupled = artifact["history"]["samples"]
         binding = config.binding_for(stage.stage_id)
         resolved = resolve_attitude_stage(stage, binding)
-        dt = binding.dt_s if binding.dt_s is not None else min(0.5, workflow.sync.max_step_s)
+        dt, events = attitude_schedule(workflow, stage, binding)
         initial = previous_final if previous_end == stage.start_s else None
         if initial is None:
             initial = AttitudeState(
                 t_s=stage.start_s,
                 quaternion=binding.initial_quaternion or (1.0, 0.0, 0.0, 0.0),
                 omega_rad_s=binding.initial_omega or (0.0, 0.0, 0.0))
-        cuts = sorted({e.t_s for e in workflow.events
-                       if e.discontinuity and stage.start_s < e.t_s < stage.end_s})
-        bounds = [stage.start_s, *cuts, stage.end_s]
         history = None
         if stage.kind == "pointing":
             producer_id = next(c.producer_stage for c in workflow.couplings_into(stage.stage_id)
@@ -277,31 +272,22 @@ def _attitude_checks(workflow, report, config, checks):
                             sun_direction=tuple(s["sun_direction"]))
                 for s in report.stage_artifacts[producer_id]["samples"]
                 if stage.start_s <= s["t_s"] <= stage.end_s))
-        from dataclasses import replace as _replace
-        direct_samples, cur = [], initial
-        for a, b in zip(bounds, bounds[1:]):
-            seg_history = history
-            if history is not None and (a, b) != (stage.start_s, stage.end_s):
-                seg_history = OrbitHistory(frame=stage.frame, samples=tuple(
-                    s for s in history.samples if a <= s.t_s <= b))
-            run = run_stage(_replace(resolved, start_s=a, end_s=b), cur,
-                            orbit_history=seg_history, dt_s=dt)
-            direct_samples.extend(list(run.samples)[1:] if direct_samples else list(run.samples))
-            cur = run.final_state
-        previous_final, previous_end = cur, stage.end_s
+        run = run_stage(resolved, initial, orbit_history=history, dt_s=dt, event_times=events)
+        direct_samples = run.samples
+        previous_final, previous_end = run.final_state, stage.end_s
         err = 0.0
         if len(direct_samples) == len(coupled):
             for got, want in zip(coupled, direct_samples):
                 sign = -1.0 if sum(x * y for x, y in zip(got["quaternion"],
                                                          want.quaternion)) < 0 else 1.0
-                err = max(err, max(abs(x - sign * y) for x, y in zip(got["quaternion"],
+                err = max(err, abs(got["t_s"] - want.t_s), max(abs(x - sign * y) for x, y in zip(got["quaternion"],
                                                                      want.quaternion)),
                           _vec_err(got["omega_rad_s"], want.omega_rad_s))
         checks.append(_check(f"{stage.stage_id}.uncoupled_agreement", "uncoupled-run",
                              len(direct_samples) == len(coupled) and err <= 1e-12,
                              max_error=err if len(direct_samples) == len(coupled) else None,
                              tolerance=1e-12,
-                             detail="direct run_stage on producer history, same segmentation"))
+                             detail="direct run_stage on producer history, same event schedule"))
         # Independent physics / reporting check.
         if resolved.kp == 0.0 and resolved.kd == 0.0 and stage.kind != "pointing":
             ref = reference_propagate(initial, resolved.inertia.kg_m2, (0.0, 0.0, 0.0),
@@ -346,19 +332,20 @@ def _subsystem_checks(workflow, report, config, consumer, checks):
         artifact = report.stage_artifacts[stage.stage_id]
         producer_id = next(c.producer_stage for c in workflow.couplings_into(stage.stage_id)
                            if workflow.stage(c.producer_stage).domain == "orbit")
+        requested = set(build_timeline(workflow, stage))
         points = tuple(OrbitPoint(t_s=s["t_s"], position_m=tuple(s["position_m"]),
                                   velocity_m_s=tuple(s["velocity_m_s"]),
                                   illumination_fraction=s["illumination_fraction"],
                                   sun_direction=tuple(s["sun_direction"]))
                        for s in report.stage_artifacts[producer_id]["samples"]
-                       if stage.start_s <= s["t_s"] <= stage.end_s)
+                       if s["t_s"] in requested)
         contexts = contexts_from_orbit_points(points, consumer,
                                               t0_mjd2000=config.t0_mjd2000)
         model = resolve_subsystem_model(stage, config.binding_for(stage.stage_id))
         fresh = SubsystemRegistry((model,)).simulate(model.model_id, contexts,
                                                      consumer_id=config.consumer_id)
         checks.append(_check(f"{stage.stage_id}.uncoupled_agreement", "uncoupled-run",
-                             fresh.digest() == artifact["series_digest"],
+                             fresh.digest() == artifact["series_digest"] and fresh.to_dict() == artifact["series"],
                              detail="fresh registry simulation on rebuilt contexts"))
         verifier = _VERIFIERS.get(model.model_id)
         if verifier is None:
@@ -386,6 +373,11 @@ def qualify_coupled_workflow(workflow: CoupledWorkflow,
     report = report or run_coupled_workflow(workflow, config)
     consumer = config.consumer()
     checks: list[CoupledCheck] = []
+    checks.append(_check("report.workflow", "artifact-interface",
+                         report.workflow_id == workflow.workflow_id and report.sync == workflow.sync.to_dict()
+                         and report.frame == workflow.frame and report.timescale == workflow.timescale
+                         and report.consumer_id == config.consumer_id
+                         and set(report.stage_artifacts) == {s.stage_id for s in workflow.stages}))
     _orbit_checks(workflow, report, config, consumer, checks)
     _semantic_checks(workflow, report, consumer, checks)
     _attitude_checks(workflow, report, config, checks)

@@ -17,15 +17,14 @@ qualified model families over one timebase without inventing new physics:
 
 Synchronization is enforced, not assumed: :func:`build_timeline` lands
 exactly on every event and never exceeds ``max_step_s``; attitude stages
-are segmented at discontinuity events and restart from the post-event
-state; :meth:`ProducerSeries.sample_at` refuses extrapolation, non-causal
+land on events without resetting controller state. The producer sampler
+refuses extrapolation, non-causal
 and stale samples, and chorded interpolation across a discontinuity.
 Stages execute in coupling-topological order, and the run reports one
 artifact per stage plus a :class:`CoupledArtifactManifest` binding exactly
 the workflow's stages.
 
-Limiting cases are deliberate: with no interior discontinuity events an
-attitude stage is a single :func:`run_stage` call on the producer history,
+Each attitude stage is a single :func:`run_stage` call on the producer history,
 and a subsystem stage is a single registry simulation over the producer
 samples -- so a coupled run reduces to the uncoupled runs it composes.
 """
@@ -35,15 +34,15 @@ import bisect
 import hashlib
 import json
 import math
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
 
 from orbitopt.attitude.contracts import (NOT_MODELLED as ATTITUDE_NOT_MODELLED,
-                                         AttitudeContractError, AttitudeHistory,
+                                         AttitudeArtifact, AttitudeContractError,
                                          AttitudeStage, InertiaTensor, PointingStage,
                                          PointingTarget, SlewStage)
-from orbitopt.attitude.propagation import OrbitHistory, OrbitSample, dcm_from_quaternion, run_stage
+from orbitopt.attitude.propagation import OrbitHistory, OrbitSample, dcm_from_quaternion, integration_steps, run_stage
 from orbitopt.environment.constants import EARTH_EQUATORIAL_RADIUS_M, MU_EARTH_M3_S2
 from orbitopt.environment.shadow import ShadowBody, cylindrical_shadow_fraction
 from orbitopt.subsystems.ports import (SubsystemContractError, SubsystemContext,
@@ -196,6 +195,8 @@ def build_timeline(workflow: CoupledWorkflow, stage: TwinStage) -> tuple[float, 
         times: set[float] = {stage.start_s, stage.end_s}
         t = stage.start_s
         while t < stage.end_s - _EPS:
+            if t + policy.max_step_s <= t:
+                raise TwinContractError("common grid step cannot advance time")
             t = min(t + policy.max_step_s, stage.end_s)
             times.add(t)
         times.update(events)
@@ -292,7 +293,9 @@ class ProducerSeries:
         self.stage_id = stage_id
         self.domain = domain
         self.samples = tuple(samples)
-        self._times = [t for t, _ in self.samples]
+        self._times = [_finite(t, "producer time") for t, _ in self.samples]
+        if any(a >= b for a, b in zip(self._times, self._times[1:])):
+            raise TwinContractError("producer sample times must strictly increase")
 
     @property
     def times(self) -> tuple[float, ...]:
@@ -320,21 +323,19 @@ class ProducerSeries:
             return dict(self.samples[idx][1][coupling.payload])
         a_t, a_payloads = self.samples[idx - 1]
         b_t, b_payloads = self.samples[idx]
-        if any(a_t < d < b_t for d in discontinuity_times):
+        if any(a_t < d <= b_t for d in discontinuity_times):
             if policy.interpolation != "left_hold":
                 raise TwinContractError(
                     f"interpolation {policy.interpolation!r} would chord across a discontinuity "
-                    f"at {sorted(d for d in discontinuity_times if a_t < d < b_t)}; "
+                    f"at {sorted(d for d in discontinuity_times if a_t < d <= b_t)}; "
                     "land on the event or use left_hold")
-            return dict(a_payloads[coupling.payload])
         if policy.interpolation == "left_hold":
             # Only the past (pre-event) sample is read: causal by construction.
             policy.check_stale(a_t, t, coupling.max_staleness_s)
             return dict(a_payloads[coupling.payload])
         if policy.interpolation == "nearest":
             chosen_t, chosen = (a_t, a_payloads) if t - a_t <= b_t - t else (b_t, b_payloads)
-            policy.check_causal(chosen_t, t)
-            policy.check_stale(a_t, t, coupling.max_staleness_s)
+            policy.check_stale(chosen_t, t, coupling.max_staleness_s)
             return dict(chosen[coupling.payload])
         policy.check_causal(b_t, t)
         policy.check_stale(a_t, t, coupling.max_staleness_s)
@@ -448,23 +449,38 @@ def _orbit_coupling_into(workflow: CoupledWorkflow, stage: TwinStage):
     return None, None
 
 
+def attitude_schedule(workflow, stage, binding):
+    dt = min(0.5, workflow.sync.max_step_s) if binding.dt_s is None else _finite(binding.dt_s, "dt_s")
+    if not 0 < dt <= workflow.sync.max_step_s:
+        raise TwinContractError("attitude dt_s must be positive and no larger than max_step_s")
+    return dt, tuple(e.t_s for e in workflow.events if stage.start_s < e.t_s < stage.end_s)
+
+
 def _run_orbit_stage(workflow, stage, config, consumer):
+    times = set(build_timeline(workflow, stage))
+    for edge in workflow.couplings:
+        if edge.producer_stage != stage.stage_id:
+            continue
+        target = workflow.stage(edge.consumer_stage)
+        if target.domain == "subsystem":
+            times.update(build_timeline(workflow, target))
+        elif target.kind == "pointing":
+            # Supply exact states at every RK4 query, including the half step.
+            dt, events = attitude_schedule(workflow, target, config.binding_for(target.stage_id))
+            for a, b, _ in integration_steps(target.start_s, target.end_s, dt, events):
+                times.update((a, a + (b - a) * 0.5, b))
     points = circular_orbit_points(
-        consumer, build_timeline(workflow, stage), sun_direction=config.sun_direction,
+        consumer, sorted(times), sun_direction=config.sun_direction,
         t0_mjd2000=config.t0_mjd2000)
     artifact = {"kind": "orbit", "stage_id": stage.stage_id, "domain": stage.domain,
                 "consumer_id": config.consumer_id,
                 "period_s": OrbitGeometry.for_consumer(consumer).period_s,
                 "samples": [{**p.to_dict(),
                              "t_mjd2000": config.t0_mjd2000 + p.t_s / 86400.0} for p in points]}
-    series = ProducerSeries(stage.stage_id, "orbit", tuple(
-        (p.t_s, {name: orbit_payload(p, name, consumer.ground_station_m)
-                 for name in ("orbit_state", "illumination", "ground_geometry")})
-        for p in points))
-    return artifact, series, {"orbit_points": points}
+    return artifact, points
 
 
-def _run_attitude_stage(workflow, stage, config, producer_series, orbit_points_by_stage,
+def _run_attitude_stage(workflow, stage, config, orbit_points_by_stage,
                         previous_final_state):
     binding = config.binding_for(stage.stage_id)
     resolved = resolve_attitude_stage(stage, binding)
@@ -482,14 +498,7 @@ def _run_attitude_stage(workflow, stage, config, producer_series, orbit_points_b
                 f"does not cover pointing stage {stage.stage_id} [{stage.start_s}, {stage.end_s}]")
         history = orbit_history_from_points(
             [p for p in points if stage.start_s <= p.t_s <= stage.end_s], stage.frame)
-    # Segment at discontinuity events inside the window; restart each
-    # segment from the previous segment's post-event state.
-    cuts = sorted({e.t_s for e in workflow.events
-                   if e.discontinuity and stage.start_s < e.t_s < stage.end_s})
-    bounds = [stage.start_s, *cuts, stage.end_s]
-    dt = binding.dt_s if binding.dt_s is not None else min(0.5, workflow.sync.max_step_s)
-    if dt <= 0.0:
-        raise TwinContractError(f"attitude stage {stage.stage_id}: dt_s must be positive")
+    dt, events = attitude_schedule(workflow, stage, binding)
     initial = previous_final_state
     if initial is None:
         from orbitopt.attitude.contracts import AttitudeState
@@ -502,40 +511,12 @@ def _run_attitude_stage(workflow, stage, config, producer_series, orbit_points_b
         raise TwinContractError(
             f"attitude stage {stage.stage_id}: chained initial state t_s {initial.t_s} "
             f"!= stage start {stage.start_s}")
-    samples: list = []
-    for a, b in zip(bounds, bounds[1:]):
-        segment = replace(resolved, start_s=a, end_s=b)
-        seg_history = history
-        if history is not None and (a, b) != (stage.start_s, stage.end_s):
-            seg_history = orbit_history_from_points(_points_in(history, a, b), stage.frame)
-        run = run_stage(segment, initial, orbit_history=seg_history, dt_s=dt)
-        seg_samples = list(run.samples)
-        if samples:
-            seg_samples = seg_samples[1:]  # boundary sample already recorded
-        samples.extend(seg_samples)
-        initial = run.final_state
-    from orbitopt.attitude.contracts import AttitudeArtifact
-    artifact_obj = AttitudeArtifact(stage=resolved, history=AttitudeHistory(
-        stage_id=stage.stage_id, kind=stage.kind, frame=stage.frame, samples=tuple(samples)),
+    run = run_stage(resolved, initial, orbit_history=history, dt_s=dt, event_times=events)
+    artifact_obj = AttitudeArtifact(stage=resolved, history=run,
         timescale=workflow.timescale,
         actuator_fidelity=resolved.actuator.fidelity.level,
         not_modelled=ATTITUDE_NOT_MODELLED, provenance=config.provenance)
-    series = ProducerSeries(stage.stage_id, "attitude", tuple(
-        (s.t_s, {name: attitude_payload(s, name) for name in ("attitude_state", "pointing_direction")})
-        for s in samples))
-    return artifact_obj.to_dict(), series, {"final_state": initial}
-
-
-def _points_in(history: OrbitHistory, a: float, b: float):
-    """OrbitHistory samples in [a, b] as OrbitPoint-like rows for rebuilding."""
-    rows = []
-    for s in history.samples:
-        if a <= s.t_s <= b:
-            rows.append(OrbitPoint(t_s=s.t_s, position_m=s.position_m,
-                                   velocity_m_s=s.velocity_m_s,
-                                   illumination_fraction=1.0,
-                                   sun_direction=s.sun_direction or (1.0, 0.0, 0.0)))
-    return rows
+    return artifact_obj.to_dict(), run.final_state
 
 
 def _run_subsystem_stage(workflow, stage, config, consumer, orbit_points_by_stage):
@@ -543,12 +524,10 @@ def _run_subsystem_stage(workflow, stage, config, consumer, orbit_points_by_stag
     if coupling is None:
         raise TwinContractError(
             f"subsystem stage {stage.stage_id} needs a Coupling from an orbit stage")
-    points = [p for p in orbit_points_by_stage[producer.stage_id]
-              if stage.start_s <= p.t_s <= stage.end_s]
-    if not points:
-        raise TwinContractError(
-            f"orbit producer {producer.stage_id} has no samples inside subsystem stage "
-            f"{stage.stage_id} [{stage.start_s}, {stage.end_s}]")
+    # A parallel pointing stage may need many additional orbit samples.
+    # Keep the subsystem integration grid independent of those requests.
+    by_time = {p.t_s: p for p in orbit_points_by_stage[producer.stage_id]}
+    points = [by_time[t] for t in build_timeline(workflow, stage)]
     contexts = contexts_from_orbit_points(points, consumer, t0_mjd2000=config.t0_mjd2000)
     model = resolve_subsystem_model(stage, config.binding_for(stage.stage_id))
     series = SubsystemRegistry((model,)).simulate(model.model_id, contexts,
@@ -556,10 +535,7 @@ def _run_subsystem_stage(workflow, stage, config, consumer, orbit_points_by_stag
     artifact = {"kind": "subsystem", "stage_id": stage.stage_id, "domain": stage.domain,
                 "model_id": model.model_id, "series": series.to_dict(),
                 "series_digest": series.digest()}
-    producer_series = ProducerSeries(stage.stage_id, "subsystem", tuple(
-        (series.t_s[i], {"subsystem_budget": subsystem_payload(series, i, "subsystem_budget")})
-        for i in range(len(series.t_s))))
-    return artifact, producer_series, {"series": series, "contexts": contexts}
+    return artifact
 
 
 # ------------------------------------------------------------------ report
@@ -594,15 +570,35 @@ class CoupledRunReport:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "CoupledRunReport":
+        if not isinstance(doc, Mapping) or doc.get("schema_version") != "coupled-run-1.0":
+            raise TwinContractError("unsupported coupled run schema")
+        if not isinstance(doc.get("digest"), str) or not doc["digest"]:
+            raise TwinContractError("coupled run requires a digest")
         if doc.get("kind") != "coupled-run":
             raise TwinContractError(f"run report kind {doc.get('kind')!r} != 'coupled-run'")
-        return cls(workflow_id=str(doc["workflow_id"]), timescale=str(doc["timescale"]),
-                   frame=str(doc["frame"]), sync=dict(doc["sync"]),
-                   consumer_id=str(doc["consumer_id"]),
-                   stage_artifacts=dict(doc["stage_artifacts"]),
-                   manifest=CoupledArtifactManifest.from_dict(dict(doc["manifest"])),
-                   not_modelled=tuple(doc.get("not_modelled", NOT_MODELLED)),
-                   provenance=str(doc.get("provenance", "")), digest=str(doc.get("digest", "")))
+        report = cls(
+            workflow_id=str(doc["workflow_id"]), timescale=str(doc["timescale"]),
+            frame=str(doc["frame"]), sync=dict(doc["sync"]),
+            consumer_id=str(doc["consumer_id"]),
+            stage_artifacts=dict(doc["stage_artifacts"]),
+            manifest=CoupledArtifactManifest.from_dict(dict(doc["manifest"])),
+            not_modelled=tuple(doc["not_modelled"]),
+            provenance=str(doc.get("provenance", "")), digest=doc["digest"])
+        report.validate()
+        return report
+
+    def validate(self) -> None:
+        if self.digest != compute_digest(self.workflow_id, self.stage_artifacts):
+            raise TwinContractError("digest mismatch -- report was altered")
+        refs = {}
+        for key in self.stage_artifacts:
+            if not key or "/" in key or "\\" in key or key in (".", ".."):
+                raise TwinContractError(f"invalid stage file name {key!r}")
+            refs[key] = f"{STAGES_DIRNAME}/{key}.json"
+        if (self.manifest.workflow_id != self.workflow_id or self.manifest.stage_artifacts != refs
+                or self.manifest.not_modelled != self.not_modelled
+                or self.manifest.provenance != self.provenance):
+            raise TwinContractError("manifest does not match coupled run")
 
 
 def compute_digest(workflow_id: str, stage_artifacts: Mapping) -> str:
@@ -622,30 +618,31 @@ def run_coupled_workflow(workflow: CoupledWorkflow,
     if not isinstance(workflow, CoupledWorkflow):
         raise TwinContractError("run_coupled_workflow expects a CoupledWorkflow")
     config = config or CoupledRunConfig()
+    for edge in workflow.couplings:
+        source = workflow.stage(edge.producer_stage)
+        target = workflow.stage(edge.consumer_stage)
+        if source.start_s > target.start_s or source.end_s < target.end_s:
+            raise TwinContractError(f"producer {source.stage_id} does not cover {target.stage_id}")
     consumer = config.consumer()
     artifacts: dict[str, dict] = {}
-    producers: dict[str, ProducerSeries] = {}
     orbit_points: dict[str, tuple[OrbitPoint, ...]] = {}
     previous_attitude_final = None
     previous_attitude_end = None
     for stage in topological_order(workflow):
         if stage.domain == "orbit":
-            artifact, series, extra = _run_orbit_stage(workflow, stage, config, consumer)
-            orbit_points[stage.stage_id] = extra["orbit_points"]
+            artifact, orbit_points[stage.stage_id] = _run_orbit_stage(workflow, stage, config, consumer)
         elif stage.domain == "attitude":
             initial = (previous_attitude_final
                        if previous_attitude_end == stage.start_s else None)
-            artifact, series, extra = _run_attitude_stage(
-                workflow, stage, config, producers, orbit_points, initial)
-            previous_attitude_final = extra["final_state"]
+            artifact, previous_attitude_final = _run_attitude_stage(
+                workflow, stage, config, orbit_points, initial)
             previous_attitude_end = stage.end_s
         elif stage.domain == "subsystem":
-            artifact, series, _extra = _run_subsystem_stage(
+            artifact = _run_subsystem_stage(
                 workflow, stage, config, consumer, orbit_points)
         else:  # pragma: no cover - TwinStage rejects other domains
             raise TwinContractError(f"stage {stage.stage_id}: unknown domain {stage.domain!r}")
         artifacts[stage.stage_id] = artifact
-        producers[stage.stage_id] = series
     manifest = CoupledArtifactManifest(
         workflow_id=workflow.workflow_id,
         stage_artifacts={s.stage_id: f"{STAGES_DIRNAME}/{s.stage_id}.json"
@@ -662,6 +659,7 @@ def run_coupled_workflow(workflow: CoupledWorkflow,
 
 def write_coupled_report(report: CoupledRunReport, out_dir: str | Path) -> Path:
     """Write ``coupled-run.json``, ``manifest.json`` and per-stage files."""
+    report.validate()
     root = Path(out_dir)
     (root / STAGES_DIRNAME).mkdir(parents=True, exist_ok=True)
     for stage_id, artifact in report.stage_artifacts.items():
@@ -684,9 +682,16 @@ def load_coupled_report(out_dir: str | Path) -> CoupledRunReport:
         raise TwinContractError(f"cannot read {path}: {exc}") from None
     except ValueError as exc:
         raise TwinContractError(f"{path}: not valid JSON: {exc}") from None
-    report = CoupledRunReport.from_dict(doc)
-    if report.digest != compute_digest(report.workflow_id, report.stage_artifacts):
-        raise TwinContractError(f"{path}: digest mismatch -- report was altered")
+    try:
+        report = CoupledRunReport.from_dict(doc)
+        files = [(MANIFEST_FILENAME, report.manifest.to_dict())]
+        files.extend((ref, report.stage_artifacts[key])
+                     for key, ref in report.manifest.stage_artifacts.items())
+        for ref, expected in files:
+            if json.loads((path.parent / ref).read_text(encoding="utf-8")) != expected:
+                raise TwinContractError(f"{ref} differs from coupled run")
+    except (KeyError, TypeError, ValueError, OSError) as exc:
+        raise TwinContractError(f"{path}: invalid coupled report: {exc}") from exc
     return report
 
 
