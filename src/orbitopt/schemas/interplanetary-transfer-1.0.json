@@ -141,9 +141,115 @@
     "arrival_periapsis_km": {"type": "number", "exclusiveMinimum": 0, "description": "Radius from destination centre at arrival periapsis."},
     "departure_dla_deg": {"type": "number", "minimum": -90, "maximum": 90},
     "frame": {"$ref": "#/$defs/frame", "description": "Heliocentric frame of the arc (origin sun, ECLIPJ2000)."},
-    "observables": {"type": "array", "items": {"$ref": "#/$defs/observable"}},
-    "provenance": {"$ref": "#/$defs/provenance"}
+     "observables": {"type": "array", "items": {"$ref": "#/$defs/observable"}},
+     "provenance": {"$ref": "#/$defs/provenance"}
+    }
+   },
+   "constraint_violation": {
+    "type": "object",
+    "required": ["constraint", "limit", "actual"],
+    "additionalProperties": false,
+    "properties": {
+     "constraint": {"type": "string", "minLength": 1},
+     "limit": {"type": "number"},
+     "actual": {"type": "number"},
+     "detail": {"type": "string"}
+    }
+   },
+   "candidate_assessment": {
+    "type": "object",
+    "required": ["candidate_id", "request_id", "feasible", "violations"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "feasible": {"type": "boolean"},
+     "violations": {"type": "array", "items": {"$ref": "#/$defs/constraint_violation"}}
+    }
+   },
+   "promotion_policy": {
+    "type": "object",
+    "required": ["max_promoted", "rank_by", "require_high_fidelity", "require_converged"],
+    "additionalProperties": false,
+    "properties": {
+     "max_promoted": {"type": "integer", "minimum": 1},
+     "rank_by": {"enum": ["c3", "delta_v", "departure_vinf"]},
+     "require_high_fidelity": {"type": "boolean"},
+     "require_converged": {"type": "boolean"},
+     "min_separation_days": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2, "description": "(departure days, tof days) diversity separation."},
+     "max_vinf_error_km_s": {"type": "number", "minimum": 0},
+     "max_tof_error_days": {"type": "number", "minimum": 0},
+     "max_periapsis_error_km": {"type": "number", "minimum": 0}
+    }
+   },
+   "propagation_result": {
+    "type": "object",
+    "required": ["fidelity", "model", "converged", "departure_epoch_mjd2000_utc", "tof_days", "departure_vinf_km_s", "arrival_vinf_km_s", "delta_v_km_s", "arrival_periapsis_km"],
+    "additionalProperties": false,
+    "properties": {
+     "fidelity": {"type": "string", "minLength": 1},
+     "model": {"type": "string", "minLength": 1},
+     "converged": {"type": "boolean"},
+     "departure_epoch_mjd2000_utc": {"type": "number"},
+     "tof_days": {"type": "number", "exclusiveMinimum": 0},
+     "departure_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+     "arrival_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+     "delta_v_km_s": {"type": "number", "minimum": 0},
+     "arrival_periapsis_km": {"type": "number", "exclusiveMinimum": 0},
+     "departure_dla_deg": {"type": "number", "minimum": -90, "maximum": 90},
+     "observables": {"type": "array", "items": {"$ref": "#/$defs/observable"}}
+    }
+   },
+   "screened_candidate": {
+    "type": "object",
+    "required": ["candidate", "assessment", "rank", "cost"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate": {"$ref": "#/$defs/transfer_candidate"},
+     "assessment": {"$ref": "#/$defs/candidate_assessment"},
+     "rank": {"type": ["integer", "null"], "minimum": 1},
+     "cost": {"type": "number"}
+    }
+   },
+   "rejection": {
+    "type": "object",
+    "required": ["candidate_id", "stage", "reason", "detail", "rank", "screened_cost", "violations"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "stage": {"enum": ["screen", "promotion", "high_fidelity", "agreement"]},
+     "reason": {"enum": ["constraint_violation", "promotion_limit", "duplicate", "propagation_error", "not_converged", "agreement_exceeded", "high_fidelity_constraint_violation"]},
+     "detail": {"type": "string", "minLength": 1},
+     "rank": {"type": ["integer", "null"], "minimum": 1},
+     "screened_cost": {"type": ["number", "null"]},
+     "violations": {"type": "array", "items": {"$ref": "#/$defs/constraint_violation"}}
+    }
+   },
+   "promoted_candidate": {
+    "type": "object",
+    "required": ["screened", "candidate", "propagation", "assessment", "rank"],
+    "additionalProperties": false,
+    "properties": {
+     "screened": {"$ref": "#/$defs/screened_candidate"},
+     "candidate": {"$ref": "#/$defs/transfer_candidate"},
+     "propagation": {"anyOf": [{"$ref": "#/$defs/propagation_result"}, {"type": "null"}], "description": "null when the policy did not require high-fidelity propagation."},
+     "assessment": {"$ref": "#/$defs/candidate_assessment"},
+     "rank": {"type": "integer", "minimum": 1}
+    }
+   },
+   "screening_report": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "policy", "screened", "promoted", "rejected"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "screening_report"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "policy": {"$ref": "#/$defs/promotion_policy"},
+     "screened": {"type": "array", "items": {"$ref": "#/$defs/screened_candidate"}},
+     "promoted": {"type": "array", "items": {"$ref": "#/$defs/promoted_candidate"}},
+     "rejected": {"type": "array", "items": {"$ref": "#/$defs/rejection"}}
+    }
    }
   }
  }
-}
