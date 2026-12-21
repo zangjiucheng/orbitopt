@@ -432,12 +432,15 @@ def run_execution(plan: MissionPlan | None = None, config: ExecutionConfig | Non
 
 
 def write_execution_report(report: ExecutionReport, out_dir: str | Path) -> Path:
-    """Write ``execution.json`` (sorted keys, trailing newline) into ``out_dir``; return its path."""
-    path = Path(out_dir) / REPORT_FILENAME
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(report.to_dict(), indent=2, sort_keys=True, allow_nan=False) + "\n",
-                    encoding="utf-8")
-    return path
+    """Write ``execution.json`` (sorted keys, trailing newline) into ``out_dir``; return its path.
+
+    E31-01: published atomically, so an interrupted write never leaves a
+    truncated report behind a previous good one.
+    """
+    from orbitopt.execution import atomic_write_json
+
+    return atomic_write_json(Path(out_dir) / REPORT_FILENAME, report.to_dict(),
+                             indent=2, sort_keys=True, allow_nan=False)
 
 
 __all__ = [

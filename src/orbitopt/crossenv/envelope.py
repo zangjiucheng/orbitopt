@@ -209,10 +209,11 @@ def write_envelope(exchange_dir, *, stage: str, runner: str, env_label: str,
         "payloads": entries,
     }
     _validate_schema(doc)
-    ex.mkdir(parents=True, exist_ok=True)
-    (ex / EXCHANGE_FILE).write_text(
-        json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    return ex / EXCHANGE_FILE
+    # E31-01: atomic -- a crash sealing an envelope must leave the previous
+    # exchange.json (if any) intact, never a half-written manifest.
+    from orbitopt.execution import atomic_write_json
+
+    return atomic_write_json(ex / EXCHANGE_FILE, doc, indent=1, ensure_ascii=False)
 
 
 def read_envelope(exchange_dir, *, validate: bool = True) -> dict:
@@ -226,8 +227,10 @@ def read_envelope(exchange_dir, *, validate: bool = True) -> dict:
         raise CrossEnvError(f"no {EXCHANGE_FILE} in exchange dir {str(ex)!r}")
     try:
         doc = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise CrossEnvError(f"{str(manifest_path)!r} is not valid JSON: {exc}") from exc
+    if not isinstance(doc, dict):
+        raise CrossEnvError(f"{str(manifest_path)!r} must hold a JSON object")
     if doc.get("kind") != ENVELOPE_KIND:
         raise CrossEnvError(f"not a {ENVELOPE_KIND!r} envelope (kind: {doc.get('kind')!r})")
     version = doc.get("schema_version")
@@ -240,6 +243,10 @@ def read_envelope(exchange_dir, *, validate: bool = True) -> dict:
     _validate_schema(doc)
     for entry in doc["payloads"]:
         rel = Path(entry["path"])
+        if rel.is_absolute() or ".." in rel.parts:
+            raise CrossEnvError(
+                f"payload {entry['name']!r}: path must stay inside the exchange dir, "
+                f"got {entry['path']!r}")
         abs_path = ex / rel
         if not abs_path.exists():
             raise CrossEnvError(f"payload {entry['name']!r}: artifact {str(abs_path)!r} is "

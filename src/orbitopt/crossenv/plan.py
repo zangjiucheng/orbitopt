@@ -264,20 +264,27 @@ def to_resolved_dict(plan: CrossEnvPlan) -> dict:
 
 
 def write_resolved_plan(plan: CrossEnvPlan, path) -> Path:
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(to_resolved_dict(plan), indent=1, ensure_ascii=False) + "\n",
-                   encoding="utf-8")
-    return out
+    # E31-01: atomic publication (see orbitopt.execution).
+    from orbitopt.execution import atomic_write_json
+
+    return atomic_write_json(Path(path), to_resolved_dict(plan), indent=1, ensure_ascii=False)
 
 
 def run_stage_subprocess(plan: CrossEnvPlan, stage: CrossEnvStage, out_dir,
-                         resolved_plan: Path) -> subprocess.CompletedProcess:
+                         resolved_plan: Path, *, cancel_event=None,
+                         timeout: float | None = None) -> subprocess.CompletedProcess:
     """Launch one stage in its declared environment: the interpreter from the
     plan runs ``python -m orbitopt.crossenv stage``. ``PYTHONPATH`` gets the
     source tree of this very ``orbitopt`` prepended when running from a
     checkout, so the subprocess exercises the same code the orchestrator
-    runs, not an older installed copy."""
+    runs, not an older installed copy.
+
+    E31-01: routed through :func:`orbitopt.execution.run_command`, so a
+    ``cancel_event`` (token or ``threading.Event``) or ``timeout`` actually
+    terminates the child instead of blocking until it exits.
+    """
+    from orbitopt.execution import run_command
+
     env = dict(os.environ)
     pkg = Path(__file__).resolve()
     src_dir = pkg.parents[2]  # .../src when running from a source checkout
@@ -286,5 +293,5 @@ def run_stage_subprocess(plan: CrossEnvPlan, stage: CrossEnvStage, out_dir,
         env["PYTHONPATH"] = str(src_dir) + (os.pathsep + prior if prior else "")
     cmd = [plan.environments[stage.env], "-m", "orbitopt.crossenv", "stage",
            "--plan", str(resolved_plan), "--stage", stage.id, "--out", str(Path(out_dir))]
-    return subprocess.run(cmd, env=env, cwd=str(repo_root()), capture_output=True,
-                          text=True, check=False)
+    return run_command(cmd, env=env, cwd=str(repo_root()),
+                       cancel_event=cancel_event, timeout=timeout)

@@ -137,13 +137,16 @@ def validate_artifact(document: Any, schema_name: str = ARTIFACT_SCHEMA) -> None
 
 
 def write_artifact(path: str | Path, document: Any, schema_name: str = ARTIFACT_SCHEMA) -> Path:
-    """Validate (schema + finite floats), then write as strict JSON; a violation leaves any old file intact."""
+    """Validate (schema + finite floats), then write as strict JSON; a violation leaves any old file intact.
+
+    E31-01: the write itself is atomic, so an interrupted write also
+    leaves any old file intact.
+    """
     validate_artifact(document, schema_name)
     ensure_strict(document)
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(dumps_strict(document, indent=2) + "\n", encoding="utf-8")
-    return out
+    from orbitopt.execution import atomic_write_text
+
+    return atomic_write_text(path, dumps_strict(document, indent=2) + "\n")
 
 
 def read_artifact(path: str | Path) -> Any:
