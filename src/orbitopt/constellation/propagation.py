@@ -162,6 +162,7 @@ def _union_stats(intervals: Sequence[AccessInterval], start_s: float, end_s: flo
     events.sort(key=lambda e: (e[0], e[1]))  # ends before starts at equal times
     covered_s = 0.0
     longest_gap = 0.0        # longest run with depth below the requirement
+    below_since = start_s if required > 0 else None  # start of open below-required run
     prev_t, depth = start_s, 0
     max_depth = 0
     integral = 0.0
@@ -169,14 +170,20 @@ def _union_stats(intervals: Sequence[AccessInterval], start_s: float, end_s: flo
         if t > prev_t:
             if depth > 0:
                 covered_s += t - prev_t
-            if depth < required:
-                longest_gap = max(longest_gap, t - prev_t)
             integral += depth * (t - prev_t)
             prev_t = t
         depth += delta
         max_depth = max(max_depth, depth)
-    if prev_t < end_s and depth < required:
-        longest_gap = max(longest_gap, end_s - prev_t)
+        # A below-required run spans events: depth 1 -> 2 at a required
+        # multiplicity of 2 is still below, and depth 0 -> 1 likewise.
+        # Only close the run when depth reaches the requirement.
+        if depth >= required and below_since is not None:
+            longest_gap = max(longest_gap, prev_t - below_since)
+            below_since = None
+        elif depth < required and below_since is None:
+            below_since = prev_t
+    if below_since is not None:
+        longest_gap = max(longest_gap, end_s - below_since)
     mean_multiplicity = integral / max(end_s - start_s, 1e-12)
     # A cell meets the requirement only when every instant has enough
     # satellites; covered_fraction alone would pass a cell that is
