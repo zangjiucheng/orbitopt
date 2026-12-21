@@ -1,8 +1,9 @@
 """Event and synchronization semantics for the integrated digital twin (E23-01).
 
-Contract layer only: typed coupled workflows (stages, events, couplings,
+Contract layer: typed coupled workflows (stages, events, couplings,
 synchronization policy) and artifact manifests. E23-02 composes and
-qualifies coupled runs under these contracts.
+qualifies coupled runs under these contracts in
+:mod:`.composition` and :mod:`.qualification`.
 """
 from .contracts import (DOMAINS, EVENT_HANDLINGS, EVENT_KINDS, EVENT_ORIGINS,
                         INTERPOLATIONS, MISSION_FRAMES, NOT_MODELLED,
