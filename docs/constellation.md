@@ -22,7 +22,9 @@ distributed dependency is added.
 Keplerian two-body propagation from epoch `t = 0`, spherical Earth
 (mean radius 6371.0088 km) rotating sidereally. Access intervals are
 bracketed on the sample grid and both edges are bisected on elevation,
-so they do not depend on sample placement. Coverage is built from the
+including the exact window end in the sampling budget. A pass or gap
+entirely between samples can be missed. Choose a step smaller than the
+shortest event of interest. Peak elevation is the sampled maximum. Coverage is built from the
 same refined intervals per cell: covered time is the interval union,
 multiplicity is a sweep over interval endpoints, and a cell meets its
 requirement only when the multiplicity is met at every instant.

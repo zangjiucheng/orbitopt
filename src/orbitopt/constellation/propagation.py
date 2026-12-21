@@ -16,7 +16,7 @@ import math
 from typing import Sequence
 
 from .contracts import (AccessInterval, AccessStage, CoverageCellResult,
-                        CoverageMetrics, CoverageStage, GroundPoint,
+                        CoverageMetrics, CoverageStage, GroundPoint, Scale,
                         ConstellationContractError, ConstellationGeometry)
 
 EARTH_RADIUS_KM = 6371.0088
@@ -29,7 +29,7 @@ def _solve_kepler(mean_anomaly_rad: float, eccentricity: float, tol: float = 1e-
                   max_iter: int = 50) -> float:
     """Eccentric anomaly for mean anomaly ``M`` (wrapped to [-pi, pi])."""
     m = (mean_anomaly_rad + math.pi) % (2.0 * math.pi) - math.pi
-    e_anom = m if eccentricity < 0.8 else math.pi
+    e_anom = m if eccentricity < 0.8 else math.copysign(math.pi, m)
     for _ in range(max_iter):
         f = e_anom - eccentricity * math.sin(e_anom) - m
         if abs(f) < tol:
@@ -121,11 +121,12 @@ def access_intervals(geometry: ConstellationGeometry, index: int, point: GroundP
     """
     if end_s <= start_s or sample_step_s <= 0.0:
         raise ConstellationContractError("access_intervals needs end_s > start_s and a positive step")
-    times = [start_s + i * sample_step_s for i in range(int(math.floor((end_s - start_s) / sample_step_s + 1e-9)) + 1)]
-    if times[-1] < end_s:
-        times.append(end_s)
-    above = [elevation_deg(satellite_position_km(geometry, index, t), point, t) >= min_elevation_deg
-             for t in times]
+    scale = Scale(start_s, end_s, sample_step_s)
+    times = [start_s + i * sample_step_s for i in range(scale.sample_count - 1)]
+    times.append(end_s)
+    elevations = [elevation_deg(satellite_position_km(geometry, index, t), point, t)
+                  for t in times]
+    above = [value >= min_elevation_deg for value in elevations]
     intervals: list[AccessInterval] = []
     i = 0
     while i < len(times):
@@ -141,8 +142,7 @@ def access_intervals(geometry: ConstellationGeometry, index: int, point: GroundP
         end = end_s if j == len(times) - 1 else _refine_boundary(geometry, index, point,
                                                                   times[j], times[j + 1],
                                                                   min_elevation_deg, want_in=False)
-        peak = max(elevation_deg(satellite_position_km(geometry, index, t), point, t)
-                   for t in times[i:j + 1])
+        peak = max(elevations[i:j + 1])
         intervals.append(AccessInterval(satellite_id=geometry.satellite_id(index),
                                         ground_id=point.point_id, start_s=start, end_s=end,
                                         max_elevation_deg=peak))

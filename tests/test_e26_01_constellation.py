@@ -196,3 +196,26 @@ def test_workbench_model_runs_both_kinds_without_qt():
     assert summarise_artifact(coverage)["cells_total"] == 9
     with pytest.raises(ValueError, match="unknown constellation stage kind"):
         stage_from_controls({"kind": "teleport"})
+
+
+@pytest.mark.parametrize("step, count", [(30, 5), (120, 2), (25, 5)])
+def test_window_endpoint_counts_against_budget(step, count):
+    scale = Scale(5, 105, step)
+    assert scale.sample_count == count
+    with pytest.raises(ConstellationContractError, match="max_evaluations"):
+        AccessStage(stage_id="endpoint", geometry=equatorial_single(), scale=scale,
+                    envelope=ResourceEnvelope(max_evaluations=count - 1))
+
+
+def test_grid_budget_precedes_coordinate_allocation(monkeypatch):
+    monkeypatch.setattr(CoverageGrid, "_axis", lambda *args: pytest.fail("allocated grid"))
+    with pytest.raises(ConstellationContractError, match="max_grid_cells"):
+        CoverageStage(stage_id="dense", geometry=equatorial_single(),
+                      grid=CoverageGrid(-90, 90, -180, 180, 1e-9, 1e-9))
+
+
+def test_high_eccentricity_kepler_negative_anomaly():
+    from orbitopt.constellation.propagation import _solve_kepler
+
+    anomaly = _solve_kepler(-0.407, 0.95)
+    assert anomaly - 0.95 * math.sin(anomaly) == pytest.approx(-0.407, abs=1e-12)

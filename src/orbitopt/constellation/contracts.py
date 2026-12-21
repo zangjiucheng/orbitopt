@@ -250,8 +250,15 @@ class CoverageGrid:
             raise ConstellationContractError("grid steps must be positive")
 
     @staticmethod
-    def _axis(start: float, stop: float, step: float) -> tuple[float, ...]:
-        count = int(math.floor((stop - start) / step + 1e-9)) + 1
+    def _axis_count(start: float, stop: float, step: float) -> int:
+        span = (stop - start) / step
+        if not math.isfinite(span):
+            raise ConstellationContractError("grid axis too large to count")
+        return math.floor(span + 1e-9) + 1
+
+    @classmethod
+    def _axis(cls, start: float, stop: float, step: float) -> tuple[float, ...]:
+        count = cls._axis_count(start, stop, step)
         return tuple(round(start + i * step, 10) for i in range(count))
 
     def latitudes(self) -> tuple[float, ...]:
@@ -262,7 +269,10 @@ class CoverageGrid:
 
     @property
     def cell_count(self) -> int:
-        return len(self.latitudes()) * len(self.longitudes())
+        # Check the envelope before allocating either coordinate array.
+        rows = self._axis_count(self.lat_min_deg, self.lat_max_deg, self.lat_step_deg)
+        cols = self._axis_count(self.lon_min_deg, self.lon_max_deg, self.lon_step_deg)
+        return rows * cols
 
     def cells(self) -> tuple[GroundPoint, ...]:
         return tuple(GroundPoint(point_id=f"cell-{i:04d}", lat_deg=lat, lon_deg=lon)
@@ -306,7 +316,11 @@ class Scale:
 
     @property
     def sample_count(self) -> int:
-        return int(math.floor(self.duration_s / self.sample_step_s + 1e-9)) + 1
+        # Include both window edges, even for a partial final step.
+        steps = self.duration_s / self.sample_step_s
+        if not math.isfinite(steps):
+            raise ConstellationContractError("time grid too large to count")
+        return max(1, math.ceil(steps)) + 1
 
     def to_dict(self) -> dict:
         return {"start_s": self.start_s, "end_s": self.end_s, "sample_step_s": self.sample_step_s}
