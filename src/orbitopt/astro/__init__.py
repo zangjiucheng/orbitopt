@@ -57,6 +57,12 @@ launch-window grid search over an injected evaluator, frozen
 observables and assessments compared against an independent reference
 re-implementation, and coarse-vs-fine grid-resolution qualification.
 Its public names are re-exported too.
+
+:mod:`orbitopt.astro.fidelity` is the E19-05 benchmark layer: runtime,
+propagation count and selection error of low-cost arms against a fixed
+higher-fidelity baseline that propagates every candidate, and the
+validity envelope of a perturbed propagator. Its public names are
+re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -301,6 +307,25 @@ from orbitopt.astro.qualification import (
     reference_observables,
     search_launch_window,
 )
+from orbitopt.astro.fidelity import (
+    ARM_KINDS,
+    BASELINE_OUTCOME_STATUSES,
+    FIDELITY_SCHEMA_FILE,
+    FIDELITY_SCHEMA_VERSION,
+    BaselineOutcome,
+    BaselineSummary,
+    FidelityArm,
+    FidelityArmResult,
+    FidelityBenchmarkReport,
+    FidelityError,
+    PerturbedPropagator,
+    ValidityCriteria,
+    ValidityEnvelope,
+    ValidityEnvelopePoint,
+    benchmark_fidelity,
+    fidelity_benchmark_report_from_document,
+    validity_envelope,
+)
 from orbitopt.astro.stability import (
     BIFURCATION_TYPES,
     INDEX_KINDS,
@@ -440,6 +465,12 @@ __all__ = [
     "qualify_grid_resolution", "qualify_launch_window",
     "qualification_report_from_document", "reference_assessment",
     "reference_observables", "search_launch_window",
+    "ARM_KINDS", "BASELINE_OUTCOME_STATUSES", "FIDELITY_SCHEMA_FILE",
+    "FIDELITY_SCHEMA_VERSION", "BaselineOutcome", "BaselineSummary",
+    "FidelityArm", "FidelityArmResult", "FidelityBenchmarkReport",
+    "FidelityError", "PerturbedPropagator", "ValidityCriteria",
+    "ValidityEnvelope", "ValidityEnvelopePoint", "benchmark_fidelity",
+    "fidelity_benchmark_report_from_document", "validity_envelope",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",
