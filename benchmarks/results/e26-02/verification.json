@@ -1,0 +1,1686 @@
+{
+  "format": "orbitopt-e26-02-verification-1.0",
+  "provenance": {
+    "script": "benchmarks/bench_e26_02_constellation_verification.py",
+    "git_commit": "d379e3e614dd483483e42e7a400134bf33441dc1",
+    "python": "3.13.18",
+    "quick": false
+  },
+  "verification": [
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=550.0 e=10.0 [-600.0,600.0]",
+      "value": 7.503317078771943e-08,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "start -255.211767 vs analytic -255.211767"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=550.0 e=10.0 [-600.0,600.0]",
+      "value": 7.503317078771943e-08,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "end 255.211767 vs analytic 255.211767"
+    },
+    {
+      "check": "access_peak_vs_analytic",
+      "subject": "h=550.0 e=10.0",
+      "value": 0.0,
+      "tolerance": 0.1,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "overhead pass peaks at zenith"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=550.0 e=10.0 [0.0,600.0]",
+      "value": 0.0,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "start 0.000000 vs analytic 0.000000"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=550.0 e=10.0 [0.0,600.0]",
+      "value": 7.503317078771943e-08,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "end 255.211767 vs analytic 255.211767"
+    },
+    {
+      "check": "access_peak_vs_analytic",
+      "subject": "h=550.0 e=10.0",
+      "value": 0.0,
+      "tolerance": 0.1,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "overhead pass peaks at zenith"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=550.0 e=30.0 [-600.0,600.0]",
+      "value": 8.865050773465555e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "start -121.677170 vs analytic -121.677169"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=550.0 e=30.0 [-600.0,600.0]",
+      "value": 8.865050773465555e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "end 121.677170 vs analytic 121.677169"
+    },
+    {
+      "check": "access_peak_vs_analytic",
+      "subject": "h=550.0 e=30.0",
+      "value": 0.0,
+      "tolerance": 0.1,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "overhead pass peaks at zenith"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=550.0 e=30.0 [0.0,600.0]",
+      "value": 0.0,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "start 0.000000 vs analytic 0.000000"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=550.0 e=30.0 [0.0,600.0]",
+      "value": 8.865050773465555e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "end 121.677170 vs analytic 121.677169"
+    },
+    {
+      "check": "access_peak_vs_analytic",
+      "subject": "h=550.0 e=30.0",
+      "value": 0.0,
+      "tolerance": 0.1,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "overhead pass peaks at zenith"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=800.0 e=10.0 [-600.0,600.0]",
+      "value": 7.089742553034739e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "start -342.327097 vs analytic -342.327098"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=800.0 e=10.0 [-600.0,600.0]",
+      "value": 7.089742553034739e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "end 342.327097 vs analytic 342.327098"
+    },
+    {
+      "check": "access_peak_vs_analytic",
+      "subject": "h=800.0 e=10.0",
+      "value": 0.0,
+      "tolerance": 0.1,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "overhead pass peaks at zenith"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=800.0 e=10.0 [0.0,600.0]",
+      "value": 0.0,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "start 0.000000 vs analytic 0.000000"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=800.0 e=10.0 [0.0,600.0]",
+      "value": 7.089742553034739e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "end 342.327097 vs analytic 342.327098"
+    },
+    {
+      "check": "access_peak_vs_analytic",
+      "subject": "h=800.0 e=10.0",
+      "value": 0.0,
+      "tolerance": 0.1,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "overhead pass peaks at zenith"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=400.0 e=20.0 [-600.0,600.0]",
+      "value": 2.75014855333211e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "start -129.212146 vs analytic -129.212146"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=400.0 e=20.0 [-600.0,600.0]",
+      "value": 2.75014855333211e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "end 129.212146 vs analytic 129.212146"
+    },
+    {
+      "check": "access_peak_vs_analytic",
+      "subject": "h=400.0 e=20.0",
+      "value": 0.0,
+      "tolerance": 0.1,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "overhead pass peaks at zenith"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=400.0 e=20.0 [0.0,600.0]",
+      "value": 0.0,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "start 0.000000 vs analytic 0.000000"
+    },
+    {
+      "check": "access_edge_vs_analytic",
+      "subject": "h=400.0 e=20.0 [0.0,600.0]",
+      "value": 2.75014855333211e-07,
+      "tolerance": 0.5,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "end 129.212146 vs analytic 129.212146"
+    },
+    {
+      "check": "access_peak_vs_analytic",
+      "subject": "h=400.0 e=20.0",
+      "value": 0.0,
+      "tolerance": 0.1,
+      "passed": true,
+      "reference": "analytic",
+      "detail": "overhead pass peaks at zenith"
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=0.0",
+      "value": 9.094947017729282e-13,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=123.4",
+      "value": 1.016845989170083e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=900.0",
+      "value": 1.639614891002561e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=3600.0",
+      "value": 1.7905676941154525e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=10000.0",
+      "value": 0.0,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 1 t=0.0",
+      "value": 1.6800692459842735e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 1 t=123.4",
+      "value": 2.427686525159359e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 1 t=900.0",
+      "value": 3.990391809289632e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 1 t=3600.0",
+      "value": 4.832533149798701e-11,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 1 t=10000.0",
+      "value": 5.309645185305641e-09,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 2 t=0.0",
+      "value": 3.3801526904695734e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 2 t=123.4",
+      "value": 2.803250937617566e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 2 t=900.0",
+      "value": 4.124184931064759e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 2 t=3600.0",
+      "value": 3.025010004341782e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 2 t=10000.0",
+      "value": 5.243529220363167e-09,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 3 t=0.0",
+      "value": 3.858659226461245e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 3 t=123.4",
+      "value": 1.016845989170083e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 3 t=900.0",
+      "value": 3.4819784097976914e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 3 t=3600.0",
+      "value": 9.374856803373542e-13,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 3 t=10000.0",
+      "value": 6.653351596650979e-13,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 4 t=0.0",
+      "value": 1.2862197421537486e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 4 t=123.4",
+      "value": 1.3642420526593924e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 4 t=900.0",
+      "value": 3.751665644813329e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 4 t=3600.0",
+      "value": 9.165725883006586e-13,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 4 t=10000.0",
+      "value": 3.183231456205249e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 5 t=0.0",
+      "value": 1.5752910326854155e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 5 t=123.4",
+      "value": 9.61414473043922e-13,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 5 t=900.0",
+      "value": 1.016845989170083e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 5 t=3600.0",
+      "value": 2.2832664782314517e-11,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 5 t=10000.0",
+      "value": 2.4756128359222413e-09,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=0.0",
+      "value": 0.0,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=123.4",
+      "value": 1.4779288903810084e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=900.0",
+      "value": 3.858659226461245e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=3600.0",
+      "value": 1.639614891002561e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "position_vs_independent",
+      "subject": "sat 0 t=10000.0",
+      "value": 3.749942721349417e-12,
+      "tolerance": 1e-06,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.00028005810774919815,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.00028005810774919815,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 1.2117666602134705,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.0005497616979311393,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.0005497616979311393,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.7413249611854553,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 0.0003961272871234045,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 1.3226611368155616e-05,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 1.728560984134674,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0000 (-30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0001 (-30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0002 (-30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0003 (0.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.0006505697320621784,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.0006505697320621784,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.04631185531616211,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0004 (0.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0005 (0.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0006 (30.0,-30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 0.0003018909892328475,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 0.0003018909892328475,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 1.3988825678825378,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0007 (30.0,0.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 0.0003961272871234045,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 1.3226611368155616e-05,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 1.728560984134674,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0008 (30.0,30.0) req=1",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_fraction_vs_independent",
+      "subject": "cell cell-0000 (0.0,0.0) req=2",
+      "value": 0.0005384084050321924,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": "fine_step=2.0s"
+    },
+    {
+      "check": "coverage_mean_multiplicity_vs_independent",
+      "subject": "cell cell-0000 (0.0,0.0) req=2",
+      "value": 0.0005384084050321924,
+      "tolerance": 0.01,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_max_multiplicity_vs_independent",
+      "subject": "cell cell-0000 (0.0,0.0) req=2",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_longest_below_vs_independent",
+      "subject": "cell cell-0000 (0.0,0.0) req=2",
+      "value": 2.0,
+      "tolerance": 6.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "coverage_meets_vs_independent",
+      "subject": "cell cell-0000 (0.0,0.0) req=2",
+      "value": 0.0,
+      "tolerance": 0.0,
+      "passed": true,
+      "reference": "independent",
+      "detail": ""
+    },
+    {
+      "check": "access_edge_sample_phase",
+      "subject": "coarse 30s vs fine 7s",
+      "value": 1.4901161193847656e-07,
+      "tolerance": 1.0,
+      "passed": true,
+      "reference": "criterion",
+      "detail": "bisection edges must not move with sample placement"
+    }
+  ],
+  "verification_passed": 155,
+  "verification_total": 155,
+  "scaling": [
+    {
+      "sweep": "satellites",
+      "x": 1.0,
+      "satellites": 1,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 3025,
+      "repeats": 5,
+      "median_s": 0.10264726635068655,
+      "min_s": 0.09203566005453467,
+      "max_s": 0.13226935314014554,
+      "us_per_evaluation": 33.932980611797205
+    },
+    {
+      "sweep": "satellites",
+      "x": 4.0,
+      "satellites": 4,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 12100,
+      "repeats": 5,
+      "median_s": 0.7525689238682389,
+      "min_s": 0.36492161778733134,
+      "max_s": 0.7648481079377234,
+      "us_per_evaluation": 62.19577883208586
+    },
+    {
+      "sweep": "satellites",
+      "x": 12.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 36300,
+      "repeats": 5,
+      "median_s": 0.672931567300111,
+      "min_s": 0.6241460456512868,
+      "max_s": 1.5564056038856506,
+      "us_per_evaluation": 18.53805970523722
+    },
+    {
+      "sweep": "satellites",
+      "x": 24.0,
+      "satellites": 24,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 72600,
+      "repeats": 5,
+      "median_s": 1.188590315170586,
+      "min_s": 0.9986776323057711,
+      "max_s": 1.4504531677812338,
+      "us_per_evaluation": 16.371767426592097
+    },
+    {
+      "sweep": "satellites",
+      "x": 48.0,
+      "satellites": 48,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 145200,
+      "repeats": 5,
+      "median_s": 11.178601054940373,
+      "min_s": 2.523111823014915,
+      "max_s": 13.048564437776804,
+      "us_per_evaluation": 76.98761057121469
+    },
+    {
+      "sweep": "cells",
+      "x": 1.0,
+      "satellites": 12,
+      "cells": 1,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 1452,
+      "repeats": 5,
+      "median_s": 0.0456324159167707,
+      "min_s": 0.040405692998319864,
+      "max_s": 0.05246272590011358,
+      "us_per_evaluation": 31.427283689236017
+    },
+    {
+      "sweep": "cells",
+      "x": 9.0,
+      "satellites": 12,
+      "cells": 9,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 13068,
+      "repeats": 5,
+      "median_s": 0.40959454514086246,
+      "min_s": 0.3775168042629957,
+      "max_s": 0.4634810877032578,
+      "us_per_evaluation": 31.34332301353401
+    },
+    {
+      "sweep": "cells",
+      "x": 25.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 36300,
+      "repeats": 5,
+      "median_s": 1.1110228416509926,
+      "min_s": 0.9985168990679085,
+      "max_s": 1.1961347460746765,
+      "us_per_evaluation": 30.60668985264443
+    },
+    {
+      "sweep": "cells",
+      "x": 49.0,
+      "satellites": 12,
+      "cells": 49,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 71148,
+      "repeats": 5,
+      "median_s": 2.020278589334339,
+      "min_s": 1.1914164866320789,
+      "max_s": 2.485454573761672,
+      "us_per_evaluation": 28.39543752929582
+    },
+    {
+      "sweep": "cells",
+      "x": 169.0,
+      "satellites": 12,
+      "cells": 169,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 245388,
+      "repeats": 5,
+      "median_s": 7.311090954113752,
+      "min_s": 6.488362099044025,
+      "max_s": 8.027544081676751,
+      "us_per_evaluation": 29.794003594771347
+    },
+    {
+      "sweep": "duration",
+      "x": 900.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 900.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 9300,
+      "repeats": 5,
+      "median_s": 0.23078339779749513,
+      "min_s": 0.19517504889518023,
+      "max_s": 0.26674249581992626,
+      "us_per_evaluation": 24.815419118010226
+    },
+    {
+      "sweep": "duration",
+      "x": 1800.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 1800.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 18300,
+      "repeats": 5,
+      "median_s": 0.4836518499068916,
+      "min_s": 0.42565576918423176,
+      "max_s": 0.5318998778238893,
+      "us_per_evaluation": 26.429062836442164
+    },
+    {
+      "sweep": "duration",
+      "x": 3600.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 36300,
+      "repeats": 5,
+      "median_s": 1.009092730935663,
+      "min_s": 0.7752092736773193,
+      "max_s": 1.0966756120324135,
+      "us_per_evaluation": 27.79869782191909
+    },
+    {
+      "sweep": "duration",
+      "x": 7200.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 7200.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 72300,
+      "repeats": 5,
+      "median_s": 1.9128439892083406,
+      "min_s": 1.8658079262822866,
+      "max_s": 2.061232353094965,
+      "us_per_evaluation": 26.45703996138784
+    },
+    {
+      "sweep": "sample_step",
+      "x": 61.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 60.0,
+      "estimated_evaluations": 18300,
+      "repeats": 5,
+      "median_s": 0.8566515250131488,
+      "min_s": 0.6114138257689774,
+      "max_s": 0.9164035469293594,
+      "us_per_evaluation": 46.811558743887915
+    },
+    {
+      "sweep": "sample_step",
+      "x": 121.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 30.0,
+      "estimated_evaluations": 36300,
+      "repeats": 5,
+      "median_s": 2.137246070895344,
+      "min_s": 1.3767879321239889,
+      "max_s": 2.8529824507422745,
+      "us_per_evaluation": 58.87730222852187
+    },
+    {
+      "sweep": "sample_step",
+      "x": 241.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 15.0,
+      "estimated_evaluations": 72300,
+      "repeats": 5,
+      "median_s": 3.8504899903200567,
+      "min_s": 2.2673132847994566,
+      "max_s": 7.026092797052115,
+      "us_per_evaluation": 53.25712296431613
+    },
+    {
+      "sweep": "sample_step",
+      "x": 481.0,
+      "satellites": 12,
+      "cells": 25,
+      "duration_s": 3600.0,
+      "sample_step_s": 7.5,
+      "estimated_evaluations": 144300,
+      "repeats": 5,
+      "median_s": 4.553672554902732,
+      "min_s": 3.076493380125612,
+      "max_s": 4.751201002858579,
+      "us_per_evaluation": 31.5569823624583
+    }
+  ],
+  "scaling_verdict": {
+    "exponents": {
+      "cells": 0.9562652112645595,
+      "duration": 1.063577846771039,
+      "sample_step": 0.7762706165160791,
+      "satellites": 0.7965318351561818
+    },
+    "linear_scaling": true,
+    "largest_case_median_s": 11.178601054940373,
+    "median_us_per_evaluation_satellites_sweep": 17.376803188807955,
+    "default_envelope_extrapolated_s": 69.50721275523182,
+    "distributed_recommended": false,
+    "gates": {
+      "exponent_range": [
+        0.7,
+        1.4
+      ],
+      "largest_case_max_s": 30.0,
+      "default_envelope_extrapolation_max_s": 600.0
+    }
+  },
+  "verdict": {
+    "status": "PASS"
+  }
+}
