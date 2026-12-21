@@ -27,7 +27,8 @@ from .cost import COMPUTE_KINDS, ComputeMeasure, Cost, CostEstimate, timed
 from .design import (DesignPoint, DesignSweep, InitialDesign, SamplingBudget, default_points, evaluate_design,
                      load_design, plan_initial_design, store_design)
 from .errors import (ContractError, DesignError, FidelityMismatchError, MalformedDesignError, MalformedRecordError,
-                     PhysicsFeatureError, ReferenceDisagreementError, SamplingBudgetExceededError, ScienceError,
+                      PhysicsFeatureError, PromotionError, QualificationError, ReferenceDisagreementError,
+                      SamplingBudgetExceededError, ScienceError,
                      StatsError, SurrogateError, SurrogateFitError, UnitMismatchError, UnknownCaseError,
                      UnknownFeatureSetError, UnknownSurrogateError)
 from .record import (RUN_SCHEMA_VERSION, Agreement, GivenInput, OutputValue, ReferenceCheck, SimulationRun,
@@ -75,6 +76,16 @@ _STATS = ("BOOTSTRAP_RESAMPLES", "DEFAULT_TEST_SEED", "GROUPED_METHOD", "Grouped
           "SIGN_FLIP_REPLICATES", "grouped_paired_test", "holm_adjust")
 """Re-exported lazily: the grouped statistics import numpy, the contract does not."""
 
+_PROMOTION = ("PromotionExperiment", "PromotionPlan", "PromotionStage", "StageCandidate", "StageSpec",
+              "output_value", "position_miss", "run_promotion")
+"""Re-exported lazily, like the surrogates: promotion draws its screening design with numpy/scipy."""
+
+_QUALIFICATION = ("DEFAULT_HOLDOUT_N", "DEFAULT_HOLDOUT_SEED", "DEFAULT_LIMITS", "DEFAULT_QUALIFICATION_SEEDS",
+                  "DomainDecision", "PromotionQualification", "QualificationReport", "QualificationThresholds",
+                  "RungAccuracyRow", "SeedComparison", "build_report", "classify_inputs", "measure_rung_accuracy",
+                  "preregistered_thresholds", "probe_out_of_domain", "qualify_promotion", "require_in_domain")
+"""Re-exported lazily, like promotion: qualification draws holdout designs with numpy/scipy."""
+
 
 _ACQUISITION = ("ACQUISITIONS", "acquisition", "constraint_feasibility", "equality_feasibility",
                 "expected_constrained_improvement", "expected_improvement", "inequality_feasibility",
@@ -109,11 +120,18 @@ def __getattr__(name: str):
     if name == "stats" or name in _STATS:
         module = importlib.import_module(".stats", __name__)
         return module if name == "stats" else getattr(module, name)
+    if name == "promotion" or name in _PROMOTION:
+        module = importlib.import_module(".promotion", __name__)
+        return module if name == "promotion" else getattr(module, name)
+    if name == "qualification" or name in _QUALIFICATION:
+        module = importlib.import_module(".qualification", __name__)
+        return module if name == "qualification" else getattr(module, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def __dir__():
-    return sorted(__all__) + ["acquisition", "physics_features", "stats", "surrogates", "uq"]
+    return sorted(__all__) + ["acquisition", "physics_features", "promotion", "qualification", "stats",
+                              "surrogates", "uq"]
 
 
 __all__ = ["Agreement", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION", "ARTIFACT_STATUSES", "ArtifactFormatError",
@@ -121,7 +139,7 @@ __all__ = ["Agreement", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION", "ARTIFACT_
            "CostEstimate", "Design", "DesignError", "DesignPoint", "DesignSweep", "Evaluation", "ExperimentCase",
            "FidelityMismatchError",
            "GivenInput", "IOField", "InitialDesign", "MalformedDesignError", "MalformedRecordError", "MAX_POINTS",
-           "MODEL_SCHEMA_VERSION", "OutputValue", "PhysicsFeatureError", "REGISTRY", "ReferenceCheck",
+           "MODEL_SCHEMA_VERSION", "OutputValue",            "PhysicsFeatureError", "PromotionError", "QualificationError", "REGISTRY", "ReferenceCheck",
            "ReferenceDisagreementError", "ReferenceSolution", "RUN_SCHEMA_VERSION", "SAMPLERS",
            "SPACE_FILLING_SAMPLERS", "SamplingBudget", "SamplingBudgetExceededError", "ScienceError",
            "SimulationModel", "SimulationRun", "SpaceFillingMetrics", "SurrogateError", "SurrogateFitError",
@@ -133,4 +151,5 @@ __all__ = ["Agreement", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION", "ARTIFACT_
            "plan_initial_design", "provenance", "read_artifact", "register", "run_experiment", "sobol",
            "space_filling_metrics", "store_design", "stratified", "timed", "to_si", "to_strict", "uniform",
            "validate_artifact", "validate_contract", "validate_sampler", "write_artifact"] + list(_SURROGATES) \
-          + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ) + list(_STATS)
+            + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ) + list(_STATS) + list(_PROMOTION) \
+            + list(_QUALIFICATION)
