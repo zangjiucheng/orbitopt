@@ -41,7 +41,7 @@ def test_panel_computes_typed_budgets_and_states_assumptions(panel):
     assert ("lumped-node-thermal", "temperature_k") in channels
     assert ("free-space-link-budget", "link_margin_db") in channels
     text = panel.assumptions.toPlainText()
-    assert "Nadir-pointing panels" in text
+    assert "zenith-face array" in text
     assert "Free-space loss only" in text
     assert "Computed for LEO reference bus" in panel.status_label.text()
 

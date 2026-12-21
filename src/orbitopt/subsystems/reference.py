@@ -6,7 +6,8 @@ with fail-closed metadata, so the Workbench can compose them over the same
 history without knowing any physics:
 
 * :class:`LumpedSolarPower` -- panel power from the solar constant, eclipse
-  illumination (E20 cylindrical shadow) and nadir-pointing incidence,
+  illumination (E20 cylindrical shadow) and the incidence on a zenith-facing
+  array of a nadir-pointing bus,
   folded against a constant bus load into a battery state of charge.
 * :class:`LumpedNodeThermal` -- one thermal node, absorbed solar vs
   Stefan-Boltzmann radiation plus internal dissipation, integrated over
@@ -23,7 +24,7 @@ their metadata says exactly what that leaves out.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from typing import Mapping
 
 from orbitopt.data_provenance import DataSource
@@ -156,8 +157,10 @@ def orbit_history(consumer: ConsumerProfile, *, samples: int = 36, t0_mjd2000: f
 class LumpedSolarPower:
     """Lumped solar-array power and battery state of charge.
 
-    Panel normal is nadir (``-unit(r)``), so incidence is the angle between
-    nadir and the sun; generated power scales with illumination, panel
+    The bus points nadir and the array is body-mounted on its zenith face,
+    so the array normal is ``+unit(r)`` and incidence is the angle between
+    zenith and the Sun direction (Earth -> Sun); generated power scales
+    with illumination, panel
     area (``panel_fraction`` of the reference area), efficiency and
     ``cos(incidence)``, clipped at zero -- a panel edge-on to the sun makes
     nothing. ``simulate`` trapezoid-integrates net power into battery
@@ -192,7 +195,8 @@ class LumpedSolarPower:
                                    "WCDR / NASA solar constant consensus", accuracy="~0.1%"),
                         DataSource("panel_efficiency / panel_fraction / bus_load_w / battery_capacity_wh",
                                    "illustrative", "E22-01 reference-model defaults", accuracy="authored")),
-            assumptions=("Nadir-pointing panels: panel normal is -unit(r) at every sample.",
+            assumptions=("Nadir-pointing bus with a body-mounted zenith-face array: "
+                         "array normal is +unit(r) at every sample.",
                          "Sun direction fixed over the history; eclipse is the E20 cylindrical shadow.",
                          "Constant bus load, no peak / duty-cycle loads.",
                          "Battery energy integrates trapezoidally and clamps to [0, capacity]; "
@@ -208,7 +212,7 @@ class LumpedSolarPower:
         craft = context.spacecraft
         if craft is None:
             raise SubsystemContractError(f"{self.model_id}: context carries no spacecraft")
-        cos_incidence = max(0.0, _dot(_unit(tuple(-c for c in context.r_m)), context.sun_direction))
+        cos_incidence = max(0.0, _dot(_unit(context.r_m), context.sun_direction))
         generated = (self.solar_constant_w_m2 * context.illumination_fraction
                      * craft.reference_area_m2 * self.panel_fraction * self.panel_efficiency
                      * cos_incidence)
@@ -222,7 +226,7 @@ class LumpedSolarPower:
                                     "illumination_fraction": context.illumination_fraction,
                                     "incidence_cos": cos_incidence})
 
-    def simulate(self, contexts, *, consumer_id: str = "") -> BudgetSeries:
+    def simulate(self, contexts, *, consumer_id: str) -> BudgetSeries:
         contexts = list(contexts)
         if not contexts:
             raise SubsystemContractError(f"{self.model_id}: simulate needs at least one context")
@@ -315,7 +319,7 @@ class LumpedNodeThermal:
                                     "absorbed_w": absorbed, "radiated_w": radiated,
                                     "net_w": absorbed + self.internal_dissipation_w - radiated})
 
-    def simulate(self, contexts, *, consumer_id: str = "") -> BudgetSeries:
+    def simulate(self, contexts, *, consumer_id: str) -> BudgetSeries:
         contexts = list(contexts)
         if not contexts or contexts[0].spacecraft is None:
             raise SubsystemContractError(f"{self.model_id}: simulate needs contexts with a spacecraft")
@@ -418,7 +422,7 @@ class FreeSpaceLinkBudget:
                                     "elevation_deg": elevation,
                                     "visible": 1.0 if elevation >= self.min_elevation_deg else 0.0})
 
-    def simulate(self, contexts, *, consumer_id: str = "") -> BudgetSeries:
+    def simulate(self, contexts, *, consumer_id: str) -> BudgetSeries:
         contexts = list(contexts)
         if not contexts:
             raise SubsystemContractError(f"{self.model_id}: simulate needs at least one context")

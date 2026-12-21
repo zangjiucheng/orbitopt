@@ -19,6 +19,10 @@ Three families of checks:
   independently computed generation holds its charge; a thermal model
   started at the analytic equilibrium temperature holds it; a link model
   on a repeated context returns identical channels.
+* **Physical sanity.** Over the equatorial reference orbit with the Sun in
+  the orbit plane, the zenith-face array's orbit-average generation must
+  match the analytic ``P_peak / pi`` -- a check that does not share the
+  incidence formula, so a sign slip in it cannot pass by copying.
 * **Independent totals.** Trapezoid integrals and min/max/mean summaries
   recomputed from the series channels, the Euler energy total for the
   thermal node, shared time axes, and ``budget_report`` digests against
@@ -134,7 +138,8 @@ def _power_channels(params: Mapping, context: SubsystemContext) -> tuple[float, 
     """(generated_w, incidence_cos) from geometry and declared parameters."""
     if context.spacecraft is None:
         raise SubsystemContractError("power verification needs a spacecraft in the context")
-    cos_incidence = max(0.0, _dot(_unit(tuple(-c for c in context.r_m)), _unit(context.sun_direction)))
+    # Zenith-face array: normal +unit(r); sun_direction points Earth -> Sun.
+    cos_incidence = max(0.0, _dot(_unit(context.r_m), _unit(context.sun_direction)))
     generated = (SOLAR_CONSTANT_W_M2 * context.illumination_fraction
                  * context.spacecraft.reference_area_m2 * params["panel_fraction"]
                  * params["panel_efficiency"] * cos_incidence)
@@ -369,6 +374,34 @@ def _verify_shared_axes(series_by_model: Mapping[str, BudgetSeries]) -> BudgetCh
                        f"{len(series)} series share t_s/t_mjd2000: {ok}")
 
 
+def _verify_power_orbit_average(model, contexts, series: BudgetSeries) -> BudgetCheck:
+    """Orbit-average generation vs the analytic ``P_peak / pi``.
+
+    For a circular orbit with the Sun in the orbit plane, a zenith-face
+    array sees ``max(0, cos(theta))`` of peak; Earth's shadow falls only
+    where ``cos(theta) < 0``, so the continuous orbit average is exactly
+    ``P_peak / pi``. Evenly spaced samples land within 1%.
+    """
+    params = model.parameters()
+    in_plane = all(abs(_dot(_unit(ctx.sun_direction), _unit(_cross(ctx.r_m, ctx.v_m_s)))) <= 1e-9
+                   for ctx in contexts)
+    if not in_plane or contexts[0].spacecraft is None:
+        return BudgetCheck(f"{model.model_id}.orbit-average-generation", False,
+                           "fixture needs the Sun in the orbit plane and a spacecraft")
+    peak = (SOLAR_CONSTANT_W_M2 * contexts[0].spacecraft.reference_area_m2
+            * params["panel_fraction"] * params["panel_efficiency"])
+    generated = _values(series, "generated_w")
+    mean = math.fsum(generated) / len(generated)
+    expected = peak / math.pi
+    ok = abs(mean - expected) <= 0.01 * expected
+    return BudgetCheck(f"{model.model_id}.orbit-average-generation", ok,
+                       f"sample-mean generation {mean:.3f} W vs analytic P_peak/pi {expected:.3f} W")
+
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
 # -- Steady-state fixtures -----------------------------------------------------
 
 def _repeated(context: SubsystemContext, steps: int, dt_s: float = 3600.0):
@@ -494,7 +527,12 @@ def verify_budget_closure(registry: SubsystemRegistry, consumer_id: str, *,
                               "budget_report() digests match fresh simulations for "
                               f"{len(report['models'])} models"))
 
-    lit_context = replace(contexts[0], illumination_fraction=1.0, sun_direction=(-1.0, 0.0, 0.0))
+    if "lumped-solar-power" in registry:
+        checks.append(_verify_power_orbit_average(
+            registry.get("lumped-solar-power"), contexts, series_by_model["lumped-solar-power"]))
+
+    # contexts[0] sits on +x; with the Sun on +x it is the sub-solar, fully lit point.
+    lit_context = replace(contexts[0], illumination_fraction=1.0, sun_direction=(1.0, 0.0, 0.0))
     if "lumped-solar-power" in registry:
         checks.extend(verify_power_steady_state(
             registry.get("lumped-solar-power"), lit_context).checks)

@@ -13,7 +13,6 @@ from dataclasses import dataclass, replace
 import pytest
 
 from orbitopt.data_provenance import DataSource
-from orbitopt.environment.spacecraft import SpacecraftProperties
 from orbitopt.subsystems import (BudgetSample, BudgetSeries, Channel,
                                  SubsystemContractError, SubsystemMetadata, SubsystemRegistry,
                                  budget_totals, default_registry, get_consumer, orbit_history)
@@ -34,9 +33,8 @@ def _history(consumer_id, samples=36):
 
 
 def _lit_context(consumer_id="leo-reference-bus"):
-    consumer = get_consumer(consumer_id)
     first = _history(consumer_id, samples=4)[0]
-    return replace(first, illumination_fraction=1.0, sun_direction=(-1.0, 0.0, 0.0))
+    return replace(first, illumination_fraction=1.0, sun_direction=(1.0, 0.0, 0.0))
 
 
 def _tamper(series: BudgetSeries, channel_name: str, index: int, delta: float) -> BudgetSeries:
@@ -92,8 +90,9 @@ def test_verify_budget_closure_covers_everything(consumer_id):
     report = verify_budget_closure(default_registry(), consumer_id)
     assert report.passed, [(c.name, c.detail) for c in report.failed]
     names = {c.name for c in report.checks}
-    assert len(report.checks) == 23
+    assert len(report.checks) == 24
     assert {"shared-axes", "budget-report-digests",
+            "lumped-solar-power.orbit-average-generation",
             "lumped-solar-power.integral-identity",
             "lumped-solar-power.steady-state-balanced-load",
             "lumped-node-thermal.steady-state-lit",
@@ -163,7 +162,7 @@ def test_budget_totals_match_series_stats_and_power_integrals(consumer_id):
 
 def test_power_steady_state_balanced_and_eclipse_idle():
     context = _lit_context()
-    # Independently: nadir panel, sun anti-r, full illumination.
+    # Independently: zenith-face array, sub-solar point (sun along +r), full illumination.
     generated = 1361.0 * 1.0 * context.spacecraft.reference_area_m2 * 0.5 * 0.30 * 1.0
     balanced = LumpedSolarPower(bus_load_w=generated)
     assert balanced.evaluate(context).values["net_w"] == 0.0
@@ -254,3 +253,43 @@ def test_unknown_model_fails_closed_instead_of_being_skipped():
     report = verify_budget_closure(registry, "leo-reference-bus")
     assert not report.passed
     assert "mystery-model.unknown-model" in {c.name for c in report.failed}
+
+
+# ---------------------------------------------------------------- acceptance regressions
+@pytest.mark.parametrize("consumer_id", CONSUMER_IDS)
+def test_zenith_array_generates_on_the_day_side(consumer_id):
+    # Sun on +x: the array must produce at the sub-solar sample and nothing
+    # on the night side -- not the reverse (a nadir-facing array).
+    contexts = _history(consumer_id)
+    series = LumpedSolarPower().simulate(contexts, consumer_id=consumer_id)
+    generated = series.channel("generated_w").values
+    peak = 1361.0 * contexts[0].spacecraft.reference_area_m2 * 0.5 * 0.30
+    assert generated[0] == pytest.approx(peak, rel=1e-12)
+    assert generated[len(contexts) // 2] == 0.0
+    assert sum(1 for g in generated if g > 0.0) >= len(contexts) // 2 - 1
+    assert sum(generated) / len(generated) == pytest.approx(peak / math.pi, rel=0.01)
+
+
+def test_orbit_average_check_catches_a_nadir_facing_array():
+    from orbitopt.subsystems import SubsystemRegistry
+    from orbitopt.subsystems.reference import LumpedNodeThermal, FreeSpaceLinkBudget
+
+    class NadirArray(LumpedSolarPower):
+        def _generated(self, context):
+            cos_incidence = max(0.0, -sum(r * s for r, s in zip(context.r_m, context.sun_direction))
+                                / math.sqrt(sum(r * r for r in context.r_m)))
+            return (1361.0 * context.illumination_fraction * context.spacecraft.reference_area_m2
+                    * self.panel_fraction * self.panel_efficiency * cos_incidence), cos_incidence
+
+    registry = SubsystemRegistry((NadirArray(), LumpedNodeThermal(), FreeSpaceLinkBudget()))
+    report = verify_budget_closure(registry, "leo-reference-bus")
+    assert not report.passed
+    assert "lumped-solar-power.orbit-average-generation" in {c.name for c in report.failed}
+
+
+def test_simulate_requires_a_named_consumer():
+    contexts = _history("leo-reference-bus", samples=4)
+    with pytest.raises(TypeError):
+        LumpedSolarPower().simulate(contexts)
+    with pytest.raises(TypeError):
+        default_registry().simulate("lumped-solar-power", contexts)

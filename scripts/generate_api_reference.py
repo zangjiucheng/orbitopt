@@ -37,6 +37,7 @@ GROUPS = {
     "relative": "Relative orbital dynamics",
     "rendezvous": "Rendezvous planning and operations",
     "science": "Scientific experiment contract",
+    "subsystems": "Spacecraft subsystem budgets",
     "uncertainty": "Random variables, distributions and uncertainty sets",
     "verify": "Verification",
     "viz": "Visualization and Mission Control",

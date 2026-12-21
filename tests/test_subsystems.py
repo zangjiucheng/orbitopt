@@ -92,13 +92,13 @@ def test_named_consumers_and_history():
 
 def test_power_eclipse_kills_generation_and_soc_is_bounded():
     model = LumpedSolarPower()
-    lit = model.evaluate(_lit_context(illumination_fraction=1.0, sun_direction=(-1.0, 0.0, 0.0)))
-    dark = model.evaluate(_lit_context(illumination_fraction=0.0, sun_direction=(-1.0, 0.0, 0.0)))
+    lit = model.evaluate(_lit_context(illumination_fraction=1.0))
+    dark = model.evaluate(_lit_context(illumination_fraction=0.0))
     assert lit.values["generated_w"] > 0.0
     assert dark.values["generated_w"] == 0.0
     assert dark.values["net_w"] == -model.bus_load_w
-    # Sun along +r (nadir panel edge-on-ish: panel normal -r, sun +r) -> no generation.
-    assert model.evaluate(_lit_context()).values["generated_w"] == 0.0
+    # Sun along -r (behind the zenith-face array, normal +r) -> no generation.
+    assert model.evaluate(_lit_context(sun_direction=(-1.0, 0.0, 0.0))).values["generated_w"] == 0.0
     series = model.simulate(orbit_history(get_consumer("leo-reference-bus"), samples=36),
                             consumer_id="leo-reference-bus")
     assert 0.0 <= min(series.channel("battery_soc_fraction").values)

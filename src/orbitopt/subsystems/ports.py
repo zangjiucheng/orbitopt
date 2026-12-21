@@ -309,7 +309,7 @@ class SubsystemModel(Protocol):
 
     def evaluate(self, context: SubsystemContext) -> BudgetSample: ...
 
-    def simulate(self, contexts, *, consumer_id: str = "") -> BudgetSeries: ...
+    def simulate(self, contexts, *, consumer_id: str) -> BudgetSeries: ...
 
     def parameters(self) -> Mapping: ...
 
@@ -369,7 +369,7 @@ class SubsystemRegistry:
         self._check_inputs(model, context)
         return model.evaluate(context)
 
-    def simulate(self, model_id: str, contexts, *, consumer_id: str = "") -> BudgetSeries:
+    def simulate(self, model_id: str, contexts, *, consumer_id: str) -> BudgetSeries:
         model = self.get(model_id)
         contexts = list(contexts)
         for context in contexts:
