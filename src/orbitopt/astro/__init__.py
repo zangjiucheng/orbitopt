@@ -51,6 +51,12 @@ Contract: typed departure/arrival windows, constraints, reference
 frames, epoch conventions and applicable observables, with derived
 arrival epochs and C3 recomputed on parse. Its public names are
 re-exported too.
+
+:mod:`orbitopt.astro.qualification` is the E19-03 qualification layer:
+launch-window grid search over an injected evaluator, frozen
+observables and assessments compared against an independent reference
+re-implementation, and coarse-vs-fine grid-resolution qualification.
+Its public names are re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -265,6 +271,36 @@ from orbitopt.astro.screening import (
     screen_candidates,
     screening_report_from_document,
 )
+from orbitopt.astro.qualification import (
+    QUALIFICATION_ATOL,
+    QUALIFICATION_RTOL,
+    QUALIFICATION_SCHEMA_FILE,
+    QUALIFICATION_SCHEMA_VERSION,
+    SEARCH_POINT_STATUSES,
+    AssessmentCheck,
+    EvaluatorObservables,
+    GridResolutionReport,
+    LaunchWindowSearch,
+    ObservableCheck,
+    ObservableEvaluator,
+    ObservableMismatch,
+    QualificationError,
+    QualificationReport,
+    ReferenceAssessment,
+    ReferenceObservables,
+    ReferenceViolation,
+    SearchPoint,
+    build_grid_points,
+    compare_assessments,
+    compare_frozen_observables,
+    launch_window_search_from_document,
+    qualify_grid_resolution,
+    qualify_launch_window,
+    qualification_report_from_document,
+    reference_assessment,
+    reference_observables,
+    search_launch_window,
+)
 from orbitopt.astro.stability import (
     BIFURCATION_TYPES,
     INDEX_KINDS,
@@ -391,8 +427,19 @@ __all__ = [
     "REJECTION_STAGES", "SCREENING_SCHEMA_FILE", "SCREENING_SCHEMA_VERSION",
     "HighFidelityPropagator", "PromotedCandidate", "PromotionPolicy",
     "PropagationResult", "Rejection", "ScreenedCandidate", "ScreeningError",
-    "ScreeningReport", "screen_and_promote", "screen_candidates",
+    "ScreeningReport",     "screen_and_promote", "screen_candidates",
     "screening_report_from_document",
+    "QUALIFICATION_ATOL", "QUALIFICATION_RTOL", "QUALIFICATION_SCHEMA_FILE",
+    "QUALIFICATION_SCHEMA_VERSION", "SEARCH_POINT_STATUSES",
+    "AssessmentCheck", "EvaluatorObservables", "GridResolutionReport",
+    "LaunchWindowSearch", "ObservableCheck", "ObservableEvaluator",
+    "ObservableMismatch", "QualificationError", "QualificationReport",
+    "ReferenceAssessment", "ReferenceObservables", "ReferenceViolation",
+    "SearchPoint", "build_grid_points", "compare_assessments",
+    "compare_frozen_observables", "launch_window_search_from_document",
+    "qualify_grid_resolution", "qualify_launch_window",
+    "qualification_report_from_document", "reference_assessment",
+    "reference_observables", "search_launch_window",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",
