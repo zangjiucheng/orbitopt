@@ -60,7 +60,8 @@ def dispatch(args) -> int:
         name, value = item.split("=", 1)
         overrides[name] = value
     report = run_plan(args.plan, out=getattr(args, "out", None), env_overrides=overrides,
-                      verbose=not getattr(args, "quiet", False))
+                      verbose=not getattr(args, "quiet", False),
+                      resume=getattr(args, "resume", True))
     if getattr(args, "json", False):
         import json
 

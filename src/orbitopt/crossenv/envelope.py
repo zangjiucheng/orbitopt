@@ -209,10 +209,11 @@ def write_envelope(exchange_dir, *, stage: str, runner: str, env_label: str,
         "payloads": entries,
     }
     _validate_schema(doc)
-    ex.mkdir(parents=True, exist_ok=True)
-    (ex / EXCHANGE_FILE).write_text(
-        json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    return ex / EXCHANGE_FILE
+    # E31-01: atomic -- a crash sealing an envelope must leave the previous
+    # exchange.json (if any) intact, never a half-written manifest.
+    from orbitopt.execution import atomic_write_json
+
+    return atomic_write_json(ex / EXCHANGE_FILE, doc, indent=1, ensure_ascii=False)
 
 
 def read_envelope(exchange_dir, *, validate: bool = True) -> dict:
