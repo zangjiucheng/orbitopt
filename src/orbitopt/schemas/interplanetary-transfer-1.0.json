@@ -1,0 +1,149 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/zangjiucheng/orbitopt/schemas/interplanetary-transfer-1.0.json",
+ "title": "orbitopt interplanetary transfer contract v1.0 (E19-01)",
+ "description": "One versioned bundle for the Interplanetary Transfer Contract: typed departure/arrival windows, constraints, reference frames, epoch conventions and applicable observables. A transfer_request declares a qualified origin->destination pair, inertial frames, MJD2000-UTC epoch windows and bounds; a transfer_candidate reports one screened arc with derived quantities (arrival epoch, C3) that orbitopt.astro.transfer recomputes at parse time. Structural rules only: cross-field algebra (arrival = departure + time of flight, C3 = v_inf^2, window/frame/body applicability) is enforced by orbitopt.astro.transfer. Compatibility policy: adding optional fields is not a breaking change; removing/renaming/narrowing is and gets interplanetary-transfer-2.0.json. v1.0 qualifies only earth->mars; other pairs are rejected until qualified.",
+ "type": "object",
+ "$defs": {
+  "provenance": {
+   "type": "object",
+   "required": ["generated_by"],
+   "additionalProperties": false,
+   "properties": {
+    "generated_by": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string"},
+    "source_artifact_id": {"type": "string"},
+    "notes": {"type": "string"}
+   }
+  },
+  "value_citation": {
+   "type": "object",
+   "required": ["item", "provenance", "source"],
+   "additionalProperties": false,
+   "properties": {
+    "item": {"type": "string", "minLength": 1},
+    "provenance": {"enum": ["official", "public_estimate", "derived", "illustrative"]},
+    "source": {"type": "string", "minLength": 1},
+    "accuracy": {"type": "string"},
+    "as_of": {"type": "string"}
+   }
+  },
+  "body": {
+   "type": "object",
+   "required": ["name", "gm_km3_s2", "radius_km"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {"type": "string", "enum": ["sun", "earth", "mars"], "description": "Lowercase body id. v1.0 defines constants for sun (central body), earth and mars only."},
+    "gm_km3_s2": {"type": "number", "exclusiveMinimum": 0},
+    "radius_km": {"type": "number", "exclusiveMinimum": 0}
+   }
+  },
+  "frame": {
+   "type": "object",
+   "required": ["kind", "origin"],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {"enum": ["ECLIPJ2000", "GCRS", "IAU_BODY_FIXED"], "description": "ECLIPJ2000: ecliptic inertial, J2000.0 equinox. GCRS: geocentric equatorial inertial. IAU_BODY_FIXED: rotating IAU_<origin> body-fixed frame; never valid for transfer states."},
+    "origin": {"type": "string", "enum": ["sun", "earth", "mars"], "description": "Body the frame origin rides. 'sun' is heliocentric; a planet is body-centred with axes parallel to the inertial frame."}
+   }
+  },
+  "epoch_window": {
+   "type": "object",
+   "required": ["start_mjd2000_utc", "end_mjd2000_utc"],
+   "additionalProperties": false,
+   "properties": {
+    "start_mjd2000_utc": {"type": "number", "description": "Inclusive start, MJD2000 UTC days (86400 s/day, leap seconds not inside the day number)."},
+    "end_mjd2000_utc": {"type": "number", "description": "Inclusive end, MJD2000 UTC days. Must be > start."},
+    "grid_step_days": {"type": "number", "exclusiveMinimum": 0, "description": "Screening grid step in days, when the window is searched on a grid. Must be <= window duration."}
+   }
+  },
+  "constraints": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "departure": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "max_c3_km2_s2": {"type": "number", "exclusiveMinimum": 0},
+      "max_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+      "max_dla_deg": {"type": "number", "minimum": 0, "maximum": 90}
+     }
+    },
+    "arrival": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "max_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+      "min_periapsis_altitude_km": {"type": "number", "minimum": 0},
+      "target_periapsis_radius_km": {"type": "number", "exclusiveMinimum": 0, "description": "Informational capture aim point (radius from body centre); the binding floor is min_periapsis_altitude_km."}
+     }
+    },
+    "transfer": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "min_tof_days": {"type": "number", "exclusiveMinimum": 0},
+      "max_tof_days": {"type": "number", "exclusiveMinimum": 0},
+      "max_delta_v_km_s": {"type": "number", "minimum": 0},
+      "max_inclination_deg": {"type": "number", "minimum": 0, "maximum": 180}
+     }
+    }
+   }
+  },
+  "observable": {
+   "type": "object",
+   "required": ["name", "value", "unit"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {"type": "string", "minLength": 1, "description": "Registry name from orbitopt.astro.transfer.OBSERVABLES."},
+    "value": {"type": "number"},
+    "unit": {"type": "string", "minLength": 1, "description": "Must equal the registry unit for the observable."},
+    "stage": {"enum": ["departure", "cruise", "arrival", "transfer"], "description": "Optional; when present must equal the registry stage for the observable."}
+   }
+  },
+  "transfer_request": {
+   "type": "object",
+   "required": ["schema_version", "artifact_kind", "request_id", "origin", "destination", "departure_window", "arrival_window", "heliocentric_frame", "departure_frame", "arrival_frame", "constraints", "provenance"],
+   "additionalProperties": false,
+   "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "transfer_request"},
+    "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "origin": {"$ref": "#/$defs/body"},
+    "destination": {"$ref": "#/$defs/body"},
+    "departure_window": {"$ref": "#/$defs/epoch_window"},
+    "arrival_window": {"$ref": "#/$defs/epoch_window"},
+    "heliocentric_frame": {"$ref": "#/$defs/frame"},
+    "departure_frame": {"$ref": "#/$defs/frame"},
+    "arrival_frame": {"$ref": "#/$defs/frame"},
+    "constraints": {"$ref": "#/$defs/constraints"},
+    "value_citations": {"type": "array", "items": {"$ref": "#/$defs/value_citation"}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+   }
+  },
+  "transfer_candidate": {
+   "type": "object",
+   "required": ["schema_version", "artifact_kind", "candidate_id", "request_id", "departure_epoch_mjd2000_utc", "tof_days", "arrival_epoch_mjd2000_utc", "departure_vinf_km_s", "arrival_vinf_km_s", "c3_km2_s2", "delta_v_km_s", "arrival_periapsis_km", "frame", "provenance"],
+   "additionalProperties": false,
+   "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "transfer_candidate"},
+    "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "departure_epoch_mjd2000_utc": {"type": "number", "description": "MJD2000 UTC days."},
+    "tof_days": {"type": "number", "exclusiveMinimum": 0},
+    "arrival_epoch_mjd2000_utc": {"type": "number", "description": "Derived: departure_epoch + tof_days. Recomputed on parse."},
+    "departure_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+    "arrival_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+    "c3_km2_s2": {"type": "number", "exclusiveMinimum": 0, "description": "Derived: departure_vinf_km_s^2. Recomputed on parse."},
+    "delta_v_km_s": {"type": "number", "minimum": 0, "description": "Total impulsive manoeuvre budget claimed for this arc (departure + arrival)."},
+    "arrival_periapsis_km": {"type": "number", "exclusiveMinimum": 0, "description": "Radius from destination centre at arrival periapsis."},
+    "departure_dla_deg": {"type": "number", "minimum": -90, "maximum": 90},
+    "frame": {"$ref": "#/$defs/frame", "description": "Heliocentric frame of the arc (origin sun, ECLIPJ2000)."},
+    "observables": {"type": "array", "items": {"$ref": "#/$defs/observable"}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+   }
+  }
+ }
+}
