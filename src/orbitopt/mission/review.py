@@ -12,10 +12,16 @@ comes back as :class:`NeedsClarification`, not as a guessed plan.
 
 ``review_plan`` is the deterministic half, usable with no provider at all:
 it validates a plan against a registry, reports per-stage applicability
-(registered, tool-less or unregistered, with the spec's cost class, domain
-and assumptions) and per-kind resource budgets (stage requirements summed
-against the matching plan budget). ``render_review_report`` is the display
-form of that report. Approval is :func:`approve_resolved`: it re-validates
+(applicable, tool-less, unregistered, or inapplicable -- a registered tool
+whose bindings miss a required input, name an unknown input, break the
+input schema, fall outside the domain, or declare an output the tool does
+not return, with the spec's cost class, domain and assumptions) and
+per-kind resource budgets (stage requirements summed against the matching
+plan budget). A parsed draft that is inapplicable gets repair turns, then
+comes back as :class:`NeedsClarification` when only a required input is
+missing and as :class:`Unsupported` otherwise. ``render_review_report`` is
+the display form of that report, including the tools' assumptions.
+Approval is :func:`approve_resolved`: it re-validates
 and binds :func:`~orbitopt.mission.plan.approve` to the plan's current
 digest, optionally requiring a caller-supplied ``expected_digest`` so an
 approval cannot be taken on a plan that was edited after it was reviewed.
@@ -28,8 +34,11 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from jsonschema import Draft202012Validator
+
 from orbitopt.agent.providers import LLMProvider, Message, ProviderError, StructuredOutputError, Usage
 from orbitopt.mission.plan import (
+    _UNSET,
     InvalidPlanError,
     MissionPlan,
     approve,
@@ -105,7 +114,7 @@ class Applicability:
 
     stage_id: str
     tool_id: str | None
-    status: str  # "applicable" | "tool_less" | "unregistered"
+    status: str  # "applicable" | "tool_less" | "unregistered" | "inapplicable"
     cost_class: str | None = None
     deterministic: bool | None = None
     replay_tolerance: float | None = None
@@ -113,13 +122,21 @@ class Applicability:
     assumptions: tuple[str, ...] = ()
     inputs: tuple[str, ...] = ()
     outputs: tuple[str, ...] = ()
+    issues: tuple[ReviewIssue, ...] = ()
+    required_inputs: tuple[str, ...] = ()
+    missing_required: tuple[str, ...] = ()
+    unknown_inputs: tuple[str, ...] = ()
 
     def to_dict(self) -> dict:
         return {"stage_id": self.stage_id, "tool_id": self.tool_id, "status": self.status,
                 "cost_class": self.cost_class, "deterministic": self.deterministic,
                 "replay_tolerance": self.replay_tolerance, "domain": dict(self.domain),
                 "assumptions": list(self.assumptions), "inputs": list(self.inputs),
-                "outputs": list(self.outputs)}
+                "outputs": list(self.outputs),
+                "issues": [asdict(i) for i in self.issues],
+                "required_inputs": list(self.required_inputs),
+                "missing_required": list(self.missing_required),
+                "unknown_inputs": list(self.unknown_inputs)}
 
 
 @dataclass(frozen=True)
@@ -149,6 +166,7 @@ class ReviewReport:
     budgets: tuple[BudgetRow, ...]
     unused_budgets: tuple[str, ...]
     missing: tuple[ReviewIssue, ...]
+    assumptions: tuple[Assumption, ...] = ()
 
     def to_dict(self) -> dict:
         return {"plan_id": self.plan_id, "valid": self.valid,
@@ -156,12 +174,13 @@ class ReviewReport:
                 "applicability": [a.to_dict() for a in self.applicability],
                 "budgets": [b.to_dict() for b in self.budgets],
                 "unused_budgets": list(self.unused_budgets),
-                "missing": [asdict(m) for m in self.missing]}
+                "missing": [asdict(m) for m in self.missing],
+                "assumptions": [asdict(a) for a in self.assumptions]}
 
     @property
     def ok(self) -> bool:
         return self.valid and not self.missing and all(
-            a.status != "unregistered" for a in self.applicability) and all(
+            a.status in ("applicable", "tool_less") for a in self.applicability) and all(
             b.status == "within_budget" for b in self.budgets)
 
 
@@ -214,13 +233,100 @@ def _registry_ids(registry) -> frozenset[str]:
     return frozenset(spec.tool_id for spec in registry.list())
 
 
+# Plan binding types that may supply a JSON Schema input type. An integer is
+# a number, so it may supply a "number" input; nothing supplies "integer"
+# except an integer binding.
+_PLAN_TYPES_FOR: Mapping[str, frozenset[str]] = {
+    "number": frozenset({"number", "integer"}),
+    "integer": frozenset({"integer"}),
+    "string": frozenset({"text", "string"}),
+    "boolean": frozenset({"boolean"}),
+    "array": frozenset({"array"}),
+    "object": frozenset({"object"}),
+}
+CLARIFICATION_ISSUE_CODES = frozenset({"missing_required_input"})
+"""Applicability issues that ask the user for a value, not a capability refusal."""
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _outside_domain(value: Any, interval) -> bool:
+    values = value if isinstance(value, (list, tuple)) else (value,)
+    return any(_is_number(v) and not interval.contains(v) for v in values)
+
+
+def _check_stage_applicability(stage, spec, index: int) -> Applicability:
+    """Whether ``stage``'s bindings conform to ``spec``'s typed contract.
+
+    Registered is not applicable: every required input must be bound, every
+    bound name must be a declared input, a constant must satisfy the input
+    schema and the declared domain (never extrapolated), a binding's plan
+    type must match the JSON type, and a declared output must be one the
+    tool returns. Each failure is a :class:`ReviewIssue` with a code the
+    drafter can repair or the reviewer can report explicitly.
+    """
+    properties = spec.input_schema.get("properties", {}) if isinstance(spec.input_schema, Mapping) else {}
+    required = tuple(spec.input_schema.get("required", ())) if isinstance(spec.input_schema, Mapping) else ()
+    bound = {b.name for b in stage.inputs if isinstance(b.name, str)}
+    missing_required = tuple(name for name in required if name not in bound)
+    unknown_inputs = tuple(b.name for b in stage.inputs if isinstance(b.name, str) and b.name not in properties)
+    issues: list[ReviewIssue] = [
+        ReviewIssue("missing_required_input", f"/stages/{index}/inputs",
+                    f"stage {stage.id!r} does not bind required input {name!r} of {spec.tool_id}")
+        for name in missing_required]
+    for j, binding in enumerate(stage.inputs):
+        path = f"/stages/{index}/inputs/{j}"
+        prop = properties.get(binding.name) if isinstance(binding.name, str) else None
+        if prop is None:
+            if isinstance(binding.name, str):
+                issues.append(ReviewIssue("unknown_input", f"{path}/name",
+                                          f"stage {stage.id!r} binds {binding.name!r}, which "
+                                          f"{spec.tool_id} does not take"))
+            continue
+        prop_type = prop.get("type") if isinstance(prop, Mapping) else None
+        if isinstance(prop_type, str) and prop_type in _PLAN_TYPES_FOR \
+                and isinstance(binding.type, str) and binding.type not in _PLAN_TYPES_FOR[prop_type]:
+            issues.append(ReviewIssue("input_type_mismatch", f"{path}/type",
+                                      f"binding {binding.name!r} has type {binding.type!r} but "
+                                      f"{spec.tool_id} expects a {prop_type} input"))
+        if binding.kind == "constant" and binding.value is not _UNSET:
+            if isinstance(prop, Mapping):
+                problems = sorted(Draft202012Validator(prop).iter_errors(binding.value),
+                                  key=lambda e: list(map(str, e.absolute_path)))
+                if problems:
+                    issues.append(ReviewIssue("invalid_input", f"{path}/value",
+                                              f"constant {binding.name!r}={binding.value!r} violates "
+                                              f"{spec.tool_id}'s input schema: {problems[0].message}"))
+            interval = spec.domain.get(binding.name)
+            if interval is not None and _outside_domain(binding.value, interval):
+                issues.append(ReviewIssue("out_of_domain", f"{path}/value",
+                                          f"constant {binding.name!r}={binding.value!r} is outside "
+                                          f"{spec.tool_id}'s domain [{interval.lower}, {interval.upper}]"))
+    out_properties = spec.output_schema.get("properties", {}) if isinstance(spec.output_schema, Mapping) else {}
+    for j, output in enumerate(stage.outputs):
+        if out_properties and isinstance(output.name, str) and output.name not in out_properties:
+            issues.append(ReviewIssue("output_mismatch", f"/stages/{index}/outputs/{j}/name",
+                                      f"stage {stage.id!r} declares output {output.name!r}, which "
+                                      f"{spec.tool_id} does not return"))
+    return Applicability(
+        stage.id, stage.tool_id, "inapplicable" if issues else "applicable",
+        spec.cost.cost_class, spec.deterministic, spec.replay_tolerance,
+        {name: {"lower": interval.lower, "upper": interval.upper}
+         for name, interval in spec.domain.items()},
+        tuple(spec.assumptions),
+        tuple(properties), tuple(out_properties),
+        tuple(issues), required, missing_required, unknown_inputs)
+
+
 def _applicability(plan: MissionPlan, registry) -> tuple[Applicability, ...]:
     if registry is None:
         from orbitopt.agent.tools import builtin_registry
         registry = builtin_registry()
     specs = {spec.tool_id: spec for spec in registry.list()}
     rows = []
-    for stage in plan.stages:
+    for index, stage in enumerate(plan.stages):
         if stage.tool_id is None:
             rows.append(Applicability(stage.id, None, "tool_less"))
             continue
@@ -228,14 +334,7 @@ def _applicability(plan: MissionPlan, registry) -> tuple[Applicability, ...]:
         if spec is None:
             rows.append(Applicability(stage.id, stage.tool_id, "unregistered"))
             continue
-        rows.append(Applicability(
-            stage.id, stage.tool_id, "applicable", spec.cost.cost_class, spec.deterministic,
-            spec.replay_tolerance,
-            {name: {"lower": interval.lower, "upper": interval.upper}
-             for name, interval in spec.domain.items()},
-            tuple(spec.assumptions),
-            tuple(spec.input_schema.get("properties", ())),
-            tuple(spec.output_schema.get("properties", ()))))
+        rows.append(_check_stage_applicability(stage, spec, index))
     return tuple(rows)
 
 
@@ -311,8 +410,11 @@ def review_plan(plan: MissionPlan, *, registry=None) -> ReviewReport:
     errors = tuple(ReviewIssue(e.code.value, e.path, e.message)
                    for e in validate_plan(plan, supported_tools=ids))
     budgets, unused = _budgets(plan)
-    return ReviewReport(plan.id, not errors, errors, _applicability(plan, registry),
-                        budgets, unused, _missing_requirements(plan))
+    applicability = _applicability(plan, registry)
+    assumptions = tuple(Assumption(about=f"{row.stage_id} ({row.tool_id})", text=text)
+                        for row in applicability for text in row.assumptions)
+    return ReviewReport(plan.id, not errors, errors, applicability,
+                        budgets, unused, _missing_requirements(plan), assumptions)
 
 
 def render_review_report(report: ReviewReport) -> str:
@@ -325,6 +427,10 @@ def render_review_report(report: ReviewReport) -> str:
         detail = f" cost={row.cost_class}" if row.cost_class else ""
         lines.append(f"  {row.stage_id:<20} {row.status:<12} {row.tool_id or '-'}"
                      + (f"  domain={row.domain}" if row.domain else "") + detail)
+        lines += [f"    issue  {issue}" for issue in row.issues]
+    if report.assumptions:
+        lines.append("ASSUMPTIONS")
+        lines += [f"  {a.about}: {a.text}" for a in report.assumptions]
     lines.append("BUDGETS")
     if not report.budgets and not report.unused_budgets:
         lines.append("  (no resource requirements or budgets)")
@@ -388,7 +494,11 @@ def _render_tools(registry) -> str:
     lines = []
     for spec in registry.list():
         domain = ", ".join(f"{k} in [{v.lower}, {v.upper}]" for k, v in spec.domain.items()) or "unbounded"
+        props = spec.input_schema.get("properties", {}) if isinstance(spec.input_schema, Mapping) else {}
+        required = ", ".join(spec.input_schema.get("required", ())) or "none"
+        outputs = ", ".join(spec.output_schema.get("properties", {})) if isinstance(spec.output_schema, Mapping) else ""
         lines.append(f"- {spec.tool_id}: {spec.description} cost={spec.cost.cost_class}, "
+                     f"required inputs: {required}; inputs: {', '.join(props)}; outputs: {outputs}; "
                      f"domain: {domain}; assumptions: {'; '.join(spec.assumptions)}")
     return "\n".join(lines) or "(no tools registered)"
 
@@ -400,9 +510,11 @@ def _build_messages(prompt: str, registry) -> tuple[Message, ...]:
                           "resources budgets, constraints, verifier_requirements). Use only the "
                           "registered tools below, or tool_id null for a tool-less stage. A stage "
                           "binding reads source_stage.source_output and the producer must be in "
-                          "depends_on; a constant binding needs a value. Reply with only the "
+                          "depends_on; a constant binding needs a value. Bind every required input "
+                          "of a chosen tool, with constant values inside its input schema and domain, "
+                          "and declare only outputs that tool returns. Reply with only the "
                           "required JSON. If a requirement is missing, say needs_clarification and "
-                          "ask; if no registered tool can do the work, say unsupported."),
+                          "ask; if no registered tool can do the work in domain, say unsupported."),
         Message("user", f"Registered tools:\n{_render_tools(registry)}\n\nPlan request:\n{prompt}"),
     )
 
@@ -435,13 +547,17 @@ def draft_plan(prompt: str, provider: LLMProvider, *, registry=None,
                                 exc.raw_text, usage + exc.usage, round_no)
         usage, raw = usage + response.usage, response.text
         data = response.parsed
+        if data.get("status") == "unsupported" and data.get("unsupported_reason"):
+            reason = data["unsupported_reason"]
+            return Unsupported(UnsupportedReason(reason["category"], reason["explanation"]), usage, round_no)
         if data.get("status") == "needs_clarification" or data.get("questions"):
             questions = tuple(Question(q["kind"], q["text"], q.get("about", "")) for q in data["questions"]) or (
                 Question("other", "The model asked for clarification without a question; please restate the request."),)
             return NeedsClarification(questions, data.get("plan"), usage, round_no)
-        if data.get("status") == "unsupported" and data.get("unsupported_reason"):
-            reason = data["unsupported_reason"]
-            return Unsupported(UnsupportedReason(reason["category"], reason["explanation"]), usage, round_no)
+        if data.get("status") == "unsupported":
+            return Unsupported(UnsupportedReason(
+                "other", "The model reported the request unsupported without a reason; "
+                         "no registered tool was selected for it."), usage, round_no)
         plan_doc = data.get("plan")
         missing = _missing_in_draft(plan_doc)
         if missing:
@@ -466,8 +582,24 @@ def draft_plan(prompt: str, provider: LLMProvider, *, registry=None,
                 messages += (Message("assistant", response.text), Message("user", _repair_message(last_errors)))
                 continue
             return ReviewFailed(last_errors, raw, usage, round_no)
+        report = review_plan(plan, registry=registry)
+        issues = tuple(issue for row in report.applicability if row.status == "inapplicable"
+                       for issue in row.issues)
+        if issues:
+            if round_no <= max_repair_rounds:
+                last_errors = issues
+                messages += (Message("assistant", response.text), Message("user", _repair_message(issues)))
+                continue
+            if all(issue.code in CLARIFICATION_ISSUE_CODES for issue in issues):
+                return NeedsClarification(
+                    tuple(Question("missing_requirement", issue.message, issue.path) for issue in issues),
+                    plan_doc if isinstance(plan_doc, Mapping) else None, usage, round_no)
+            # A registered tool whose bindings fall outside its schema, domain
+            # or outputs cannot do this work; say so instead of drafting it.
+            return Unsupported(UnsupportedReason(
+                "unsupported_tool", "; ".join(str(issue) for issue in issues)), usage, round_no)
         return Drafted(plan, tuple(Assumption(a["about"], a["text"]) for a in data.get("assumptions") or ()),
-                       review_plan(plan, registry=registry), usage, round_no)
+                       report, usage, round_no)
     return ReviewFailed(last_errors, raw, usage, max_repair_rounds + 1)
 
 

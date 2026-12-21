@@ -1451,6 +1451,26 @@ def build_parser() -> argparse.ArgumentParser:
     plan_draft.add_argument("--cassette", default=None, metavar="FILE",
                             help="record every model call to this cassette (served back with --provider replay)")
     plan_draft.add_argument("--json", action="store_true", help="print the review report as JSON")
+    plan_replan = plan_sub.add_parser(
+        "replan", help="redraft an existing plan from a natural-language statement (E29-02), preserving "
+                       "its locked constraints and budgets; exit 0 only when no approval is needed")
+    plan_replan.add_argument("--base", required=True, metavar="BASE_PLAN_JSON", help="the plan to replan")
+    plan_replan.add_argument("--prompt-file", required=True, metavar="FILE", help="the replan statement")
+    plan_replan.add_argument("-o", "--output", required=True, metavar="PLAN_JSON",
+                             help="where the replanned plan goes; written only when no approval is needed")
+    plan_replan.add_argument("--report", default=None, metavar="FILE",
+                             help="replan report JSON (default: <output stem>.replan.json)")
+    plan_replan.add_argument("--provider", required=True, choices=["mock", "env", "openai-compatible", "local", "replay"],
+                             help="LLM provider; env: the one the LLM_* variables configure")
+    plan_replan.add_argument("--model", default=None, help="model name (openai-compatible, local)")
+    plan_replan.add_argument("--base-url", default=None, metavar="URL", help="API base URL")
+    plan_replan.add_argument("--api-key-env", default=None, metavar="NAME",
+                             help="environment variable holding the API key (default LLM_API_KEY)")
+    plan_replan.add_argument("--mock-replies", default=None, metavar="FILE",
+                             help="mock provider: JSON list of replies, strings or objects")
+    plan_replan.add_argument("--cassette", default=None, metavar="FILE",
+                             help="record every model call to this cassette (served back with --provider replay)")
+    plan_replan.add_argument("--json", action="store_true", help="print the replan report as JSON")
     transfer = sub.add_parser(
         "transfer", help="E19 no-code Earth-Mars workflow: form -> plan, review, approval, "
                          "screening run and offline replay (no provider, no ephemeris)")
@@ -1611,7 +1631,25 @@ def main(argv=None):
 
 
 def _cmd_plan(args):
-    """`orbitopt plan draft`: natural language to a reviewed mission plan (E18-04)."""
+    """`orbitopt plan draft|replan`: natural language to a reviewed mission plan (E18-04, E29-02)."""
+    if getattr(args, "plan_command", None) == "replan":
+        from orbitopt.mission.replanning import replan_plan_file
+
+        summary = _e14_call(replan_plan_file, args.base, args.prompt_file, args.output,
+                            _agent_provider(args), report=args.report)
+        if args.json:
+            print(json.dumps(summary, indent=2))
+        else:
+            print(f"{summary['outcome'].upper()} after {summary['attempts']} round(s), "
+                  f"{summary['usage']['total']} tokens")
+            if summary.get("needs_approval"):
+                print("  material change: approval required (orbitopt.mission.approve_replan)")
+            if summary["plan_path"]:
+                print(f"  plan         {summary['plan_path']}  ({summary['plan_digest']})")
+            for e in summary["errors"]:
+                print(f"  error        {e['path'] or '/'}: [{e['code']}] {e['message']}")
+            print(f"  report       {summary['report_path']}")
+        raise SystemExit(0 if summary["accepted"] else 1)
     from orbitopt.mission.review import draft_plan_file
 
     summary = _e14_call(draft_plan_file, args.prompt_file, args.output, _agent_provider(args),
