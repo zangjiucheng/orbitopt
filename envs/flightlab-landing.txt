@@ -11,4 +11,7 @@
 # tests, never on the production path. Unclearable drift there is fine,
 # a pinned range keeps CI honest about the Clarabel/OSQP backends.
 gfold==0.3.2
-cvxpy>=1.6,<2
+# cvxpy >= 1.8 uses numpy.lib.array_utils (numpy >= 2 only); this file is
+# installed together with numpy>=1.26.4,<2 (envs/flightlab-landing-ci.txt),
+# so the cap below is load-bearing -- 1.7.5 verified, 1.8.2 broken, 2026-12-21 (R02-01).
+cvxpy>=1.6,<1.8
