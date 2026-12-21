@@ -19,14 +19,22 @@ from orbitopt.cislunar.execution import (
     run_execution,
     write_execution_report,
 )
+from orbitopt.cislunar.comparison import (
+    ComparisonConfig,
+    ComparisonReport,
+    compare_candidates,
+    write_comparison_report,
+)
+from orbitopt.cislunar.comparison import REPORT_FILENAME as COMPARISON_FILENAME
 from orbitopt.cislunar.verification import (
     REPORT_FILENAME as VERIFICATION_FILENAME,
     VerificationReport,
     replay_verification,
 )
 
-__all__ = ["load_report", "load_verification_report", "run_cislunar",
-           "verify_cislunar", "view_report", "view_verification_report"]
+__all__ = ["compare_cislunar", "load_comparison_report", "load_report",
+           "load_verification_report", "run_cislunar", "verify_cislunar",
+           "view_comparison_report", "view_report", "view_verification_report"]
 
 
 def run_cislunar(plan: Any = None, config: ExecutionConfig | None = None,
@@ -79,6 +87,38 @@ def view_verification_report(report: VerificationReport | Mapping[str, Any]) -> 
                                   if c.get("classification") == "model_disagreement"]
     data["inconclusive_observables"] = [c.get("name") for c in data.get("observables", [])
                                         if c.get("classification") == "inconclusive"]
+    return data
+
+
+def compare_cislunar(config: ComparisonConfig | None = None,
+                     out_dir: str | Path | None = None) -> ComparisonReport:
+    """Compare nominal and risk-aware candidates (the CLI's compare, verbatim)."""
+    report = compare_candidates(comparison_config=config)
+    if out_dir is not None:
+        write_comparison_report(report, out_dir)
+    return report
+
+
+def load_comparison_report(out_dir: str | Path) -> ComparisonReport:
+    """Read ``comparison.json`` from ``out_dir`` and verify its digest."""
+    import json
+
+    path = Path(out_dir) / COMPARISON_FILENAME
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ValueError(f"cannot read {path}: {exc}") from None
+    except ValueError as exc:
+        raise ValueError(f"{path}: not valid JSON: {exc}") from None
+    return ComparisonReport.from_dict(data)
+
+
+def view_comparison_report(report: ComparisonReport | Mapping[str, Any]) -> dict:
+    """The dict a Workbench panel renders for a comparison report."""
+    data = report.to_dict() if isinstance(report, ComparisonReport) else dict(report)
+    data["qualified_arms"] = [a.get("kind") for a in data.get("arms", [])
+                              if a.get("qualification", {}).get("status") == "qualified"]
+    data["all_qualified"] = bool(data.get("arms")) and len(data["qualified_arms"]) == len(data["arms"])
     return data
 
 

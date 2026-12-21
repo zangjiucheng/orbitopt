@@ -1498,6 +1498,19 @@ def build_parser() -> argparse.ArgumentParser:
                             help="execution.json file, or a directory holding one")
     cis_verify.add_argument("--json", action="store_true",
                             help="print the full verification report as JSON")
+    cis_compare = cislunar_sub.add_parser(
+        "compare", help="compare the nominal and risk-aware candidates on the frozen case "
+                        "(E18-06); exit 0 only when both arms are qualified")
+    cis_compare.add_argument("-o", "--output", required=True, metavar="DIR",
+                             help="output directory for comparison.json")
+    cis_compare.add_argument("--seed", type=int, default=0,
+                             help="scenario-design seed (default 0)")
+    cis_compare.add_argument("--scenario-n", type=int, default=16, metavar="N",
+                             help="bounded scenario count for risk-aware scoring (default 16)")
+    cis_compare.add_argument("--sampler", default="lhs", metavar="NAME",
+                             help="E15 space-filling sampler (default lhs)")
+    cis_compare.add_argument("--json", action="store_true",
+                             help="print the full comparison report as JSON")
     return parser
 
 
@@ -1630,6 +1643,30 @@ def _cmd_cislunar(args):
                       f"numerical_uncertainty={c['numerical_uncertainty']!r}")
             print(f"  report: {Path(args.output) / 'verification.json'}")
         raise SystemExit(0 if report.verdict == "passed" else 1)
+    if args.cislunar_command == "compare":
+        from orbitopt.cislunar.comparison import (
+            ComparisonConfig, ComparisonError, compare_candidates, write_comparison_report)
+
+        try:
+            report = compare_candidates(comparison_config=ComparisonConfig(
+                seed=args.seed, scenario_n=args.scenario_n, sampler=args.sampler))
+            path = write_comparison_report(report, args.output)
+        except (ComparisonError, OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            raise SystemExit(2) from None
+        if args.json:
+            print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+        else:
+            print(f"{report.case_id}: digest {report.digest}")
+            for arm in report.arms:
+                q = arm["qualification"]
+                print(f"  {arm['kind']:<12} x={arm['x']} qualification={q['status']} "
+                      f"scope={q['scope']} verdicts={q['verdicts']}")
+            print(f"  same_candidate={report.comparison['same_candidate']} "
+                  f"robust_score_delta={report.comparison['robust_score_delta_risk_minus_nominal']!r}")
+            print(f"  report: {path}")
+        raise SystemExit(0 if all(a["qualification"]["status"] == "qualified"
+                                   for a in report.arms) else 1)
     if args.cislunar_command != "run":
         return
     from orbitopt.cislunar.execution import (
