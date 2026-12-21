@@ -1515,6 +1515,32 @@ def build_parser() -> argparse.ArgumentParser:
                              help="E15 space-filling sampler (default lhs)")
     cis_compare.add_argument("--json", action="store_true",
                              help="print the full comparison report as JSON")
+    execution = sub.add_parser(
+        "execution", help="E31 capacity/demand measurement and remote qualification (no compute stack)")
+    execution_sub = execution.add_subparsers(dest="execution_command", required=True)
+    exec_assess = execution_sub.add_parser(
+        "assess", help="measure local capacity and assess remote demand; exit 0 (measurement succeeded)")
+    exec_assess.add_argument("--jobs", type=int, default=4, help="timed local runs (default 4)")
+    exec_assess.add_argument("--arrival-rate", type=float, default=0.0, metavar="JOBS/S",
+                             help="offered arrival rate in jobs/s (default 0: demand unmeasured)")
+    exec_assess.add_argument("--workers", type=int, default=None,
+                             help="local worker pool size (default: os.cpu_count())")
+    exec_assess.add_argument("-o", "--output", default=None, metavar="FILE",
+                             help="write the assessment JSON here")
+    exec_assess.add_argument("--json", action="store_true", help="print the assessment as JSON")
+    exec_qualify = execution_sub.add_parser(
+        "qualify", help="qualify remote parity/retries/cancellation only if demand is justified; "
+                        "exit 0 only when qualified")
+    exec_qualify.add_argument("--jobs", type=int, default=4, help="timed local runs (default 4)")
+    exec_qualify.add_argument("--arrival-rate", type=float, default=0.0, metavar="JOBS/S",
+                              help="offered arrival rate in jobs/s (default 0: not justified)")
+    exec_qualify.add_argument("--workers", type=int, default=None,
+                              help="local worker pool size (default: os.cpu_count())")
+    exec_qualify.add_argument("--worker-root", default=None, metavar="DIR",
+                              help="remote worker work directory (default: a temp directory)")
+    exec_qualify.add_argument("-o", "--output", default=None, metavar="FILE",
+                              help="write the qualification report JSON here")
+    exec_qualify.add_argument("--json", action="store_true", help="print the report as JSON")
     return parser
 
 
@@ -1563,6 +1589,8 @@ def main(argv=None):
         _cmd_env(args)
     elif args.command == "cislunar":
         _cmd_cislunar(args)
+    elif args.command == "execution":
+        _cmd_execution(args)
 
 
 def _cmd_plan(args):
@@ -1707,6 +1735,56 @@ def _cmd_cislunar(args):
         print(f"  report: {path}")
     if not all(c["passed"] for c in report.checks):
         raise SystemExit(1)
+
+
+def _cmd_execution(args):
+    """`orbitopt execution assess|qualify`: E31-02 demand gate (stdlib only)."""
+    import sys
+    import tempfile
+
+    from orbitopt.execution import atomic_write_json
+    from orbitopt.execution_remote import (SubprocessTransport, assess_demand,
+                                           measure_local_capacity, qualify_remote)
+
+    def _measure():
+        return measure_local_capacity(jobs=args.jobs, workers_available=args.workers,
+                                      arrival_rate=args.arrival_rate)
+
+    if args.execution_command == "assess":
+        assessment = assess_demand(_measure())
+        doc = assessment.to_dict()
+        if args.output:
+            atomic_write_json(args.output, doc, indent=1, sort_keys=True)
+        if args.json:
+            print(json.dumps(doc, indent=1, sort_keys=True))
+        else:
+            cap = doc["capacity"]
+            print(f"remote demand: {'JUSTIFIED' if doc['justified'] else 'not justified'}")
+            print(f"  mean service {cap['mean_service_s']:.3f}s, p95 {cap['p95_service_s']:.3f}s, "
+                  f"throughput {cap['throughput_jobs_per_s']:.3f} jobs/s on {cap['workers_available']} workers")
+            print(f"  utilization {cap['utilization']:.3f} at {cap['arrival_rate_jobs_per_s']:g} jobs/s")
+            for reason in doc["reasons"]:
+                print(f"  not justified: {reason}")
+        raise SystemExit(0)
+    # qualify
+    assessment = assess_demand(_measure())
+    if args.worker_root:
+        report = qualify_remote(transport=SubprocessTransport(args.worker_root),
+                                assessment=assessment, worker_root=args.worker_root)
+    else:
+        with tempfile.TemporaryDirectory(prefix="orbitopt-remote-") as tmp:
+            report = qualify_remote(transport=SubprocessTransport(tmp), assessment=assessment,
+                                    worker_root=tmp)
+    doc = report.to_dict()
+    if args.output:
+        atomic_write_json(args.output, doc, indent=1, sort_keys=True)
+    if args.json:
+        print(json.dumps(doc, indent=1, sort_keys=True))
+    else:
+        print(f"remote qualification: {doc['verdict']}")
+        for check in doc["checks"]:
+            print(f"  {'PASS' if check['passed'] else 'FAIL'} {check['name']}: {check['detail']}")
+    raise SystemExit(0 if report.qualified else 1)
 
 
 if __name__ == "__main__":
