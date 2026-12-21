@@ -275,8 +275,9 @@ def report(document: dict) -> str:
              "| case | fidelity | wall s/eval | expensive (>= "
              f"{protocol['expensive_threshold_s_per_eval']:g} s) |", "| --- | --- | --- | --- |"]
     for entry in document["ladder"]:
-        lines.append(f"| `{entry['model_id']}` | `{entry['fidelity']}` | {entry['wall_s_per_eval']:.4f} | "
-                     f"{'yes' if entry['expensive'] else 'no'} |")
+        wall = "n/a" if entry["wall_s_per_eval"] is None else f"{entry['wall_s_per_eval']:.4f}"
+        exp = "n/a" if entry["expensive"] is None else ("yes" if entry["expensive"] else "no")
+        lines.append(f"| `{entry['model_id']}` | `{entry['fidelity']}` | {wall} | {exp} |")
     lines += ["", "Measured with `measure_ladder` (repeats=3) before the studies. A case that misses the "
                   "threshold is reported as not expensive rather than dropped: the cost claim is measured.",
               "", "## Interpolation vs extrapolation, per case", "",
@@ -340,7 +341,8 @@ def main(argv=None) -> int:
         except Exception as exc:  # noqa: BLE001 - a ladder failure is recorded, the studies still run
             ladder.append({"model_id": model_id, "fidelity": fidelity, "wall_s_per_eval": None,
                            "expensive": None})
-            ladder_failures = [{"stage": "measure_ladder", "error": f"{type(exc).__name__}: {exc}"[:200]}]
+            ladder_failures = [{"model_id": model_id, "stage": "measure_ladder",
+                                "error": f"{type(exc).__name__}: {exc}"[:200]}]
             print(f"{model_id}: ladder failed: {ladder_failures[0]['error']}", flush=True)
             # Reuse the same shape through collect_failures below by stashing on the ladder entry.
             ladder[-1]["ladder_failures"] = ladder_failures

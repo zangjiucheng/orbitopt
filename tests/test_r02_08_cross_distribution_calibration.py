@@ -168,3 +168,30 @@ def test_committed_report_regenerates_and_negative_control_fails(tmp_path):
     for row in committed["evaluations"]["calibrated"]["per_distribution"]:
         if row["gate_applies"]:
             assert row["pass"] is True and row["ece"] <= ECE_THRESHOLD
+
+
+def test_direct_distribution_spec_validates_and_canonicalizes_parameters():
+    import orbitopt.flightlab.recovery as recovery
+
+    with pytest.raises(ValueError, match="shift_axis"):
+        DistributionSpec("bad", "gaussian", "bogus", (("mean", 1.0),))
+    with pytest.raises(ValueError, match="finite"):
+        DistributionSpec("bad", "gaussian", "mean", (("mean", float("nan")),))
+    with pytest.raises(ValueError, match="duplicate"):
+        DistributionSpec("bad", "gaussian", "mean", (("mean", 0.0), ("mean", 1.0)))
+
+    # Unsorted parameters identical to reference must not slip past the duplicate guard.
+    specs, pairs = _specs(), _calibrated_pairs()
+    specs["mean"] = DistributionSpec("mean", "gaussian", "mean", (("sd", 1.0), ("mean", 0.0)))
+    with pytest.raises(ValueError, match="same family/parameters"):
+        evaluate_cross_distribution_gate(pairs, specs, "ref")
+
+    # Dict key must match spec.name.
+    specs = _specs()
+    specs["mean"] = DistributionSpec("other", "gaussian", "mean", (("mean", 0.4), ("sd", 1.0)))
+    with pytest.raises(ValueError, match="does not match spec.name"):
+        evaluate_cross_distribution_gate(pairs, specs, "ref")
+
+    # Package __all__ exports the cross-distribution public API.
+    for sym in ("DistributionSpec", "evaluate_cross_distribution_gate", "frozen_protocol", "gate_passed"):
+        assert sym in recovery.__all__

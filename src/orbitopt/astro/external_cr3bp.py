@@ -183,6 +183,10 @@ class ExternalEntry:
             object.__setattr__(self, name, _finite(getattr(self, name), f"ExternalEntry.{name}"))
         if self.period_tu <= 0.0:
             raise ExternalReferenceError(f"ExternalEntry.period_tu must be > 0, got {self.period_tu}")
+        if self.lunit_km <= 0.0:
+            raise ExternalReferenceError(f"ExternalEntry.lunit_km must be > 0, got {self.lunit_km}")
+        if self.tunit_s <= 0.0:
+            raise ExternalReferenceError(f"ExternalEntry.tunit_s must be > 0, got {self.tunit_s}")
         if not 0.0 < self.mass_ratio <= 0.5:
             raise ExternalReferenceError(
                 f"ExternalEntry.mass_ratio must lie in (0, 0.5], got {self.mass_ratio}")

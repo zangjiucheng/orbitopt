@@ -63,6 +63,8 @@ def test_bounds_are_frozen_at_the_r02_03_notch():
 def test_malformed_candidate_is_refused(catalog, dro_entry):
     with pytest.raises(DroBoundsError, match="state"):
         DroCandidate(state=(1.0, 2.0), period_tu=1.0, mu=dro_entry.mass_ratio)
+    with pytest.raises(DroBoundsError, match="state"):
+        DroCandidate(state=None, period_tu=1.0, mu=dro_entry.mass_ratio)
     with pytest.raises(DroBoundsError, match="period_tu"):
         DroCandidate(state=dro_entry.state, period_tu=0.0, mu=dro_entry.mass_ratio)
 

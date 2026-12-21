@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -88,6 +89,36 @@ class DistributionSpec:
     family: str
     shift_axis: str
     parameters: tuple[tuple[str, float], ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.name or not isinstance(self.name, str):
+            raise ValueError(f"distribution name must be a non-empty string, got {self.name!r}")
+        if not self.family or not isinstance(self.family, str):
+            raise ValueError(f"distribution {self.name!r} family must be a non-empty string")
+        if self.shift_axis not in (*SHIFT_AXES, REFERENCE_SHIFT_AXIS):
+            raise ValueError(
+                f"distribution {self.name!r} shift_axis must be one of "
+                f"{(*SHIFT_AXES, REFERENCE_SHIFT_AXIS)}, got {self.shift_axis!r}")
+        raw_params = self.parameters or ()
+        if isinstance(raw_params, Mapping):
+            items = list(raw_params.items())
+        else:
+            items = list(raw_params)
+        seen: set[str] = set()
+        canonical: list[tuple[str, float]] = []
+        for item in items:
+            if isinstance(item, (str, bytes)) or not hasattr(item, "__len__") or len(item) != 2:
+                raise ValueError(
+                    f"distribution {self.name!r} parameter must be a (key, value) pair, got {item!r}")
+            k, v = str(item[0]), float(item[1])
+            if not math.isfinite(v):
+                raise ValueError(
+                    f"distribution {self.name!r} parameter {k!r} must be finite, got {item[1]!r}")
+            if k in seen:
+                raise ValueError(f"distribution {self.name!r} has duplicate parameter {k!r}")
+            seen.add(k)
+            canonical.append((k, v))
+        object.__setattr__(self, "parameters", tuple(sorted(canonical)))
 
 
 def distribution_spec(name: str, family: str, shift_axis: str,
@@ -182,6 +213,10 @@ def evaluate_cross_distribution_gate(
     if reference not in distributions:
         raise ValueError(f"reference distribution {reference!r} not declared")
     specs = {name: _as_spec(value) for name, value in distributions.items()}
+    for name, spec in specs.items():
+        if spec.name != name:
+            raise ValueError(
+                f"distribution key {name!r} does not match spec.name {spec.name!r}")
     if set(specs) != set(pairs_by_distribution):
         raise ValueError(
             f"pairs and distributions must name the same distributions, got "

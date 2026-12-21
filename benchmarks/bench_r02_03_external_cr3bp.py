@@ -50,10 +50,11 @@ def main(argv=None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
     for entry in report.entries:
-        worst = max(dict(entry.measured)[k] for k in
-                    ("independent_closure_inf", "corrected_state_inf_diff",
-                     "corrected_period_diff", "corrected_jacobi_diff")
-                    if k in dict(entry.measured))
+        measured = dict(entry.measured)
+        worst = max((measured[k] for k in
+                     ("independent_closure_inf", "corrected_state_inf_diff",
+                      "corrected_period_diff", "corrected_jacobi_diff")
+                     if k in measured), default=float("nan"))
         print(f"{'PASS' if entry.passed else 'FAIL'} {entry.entry_id} "
               f"worst-measured={worst:.3e} checks={dict(entry.checks)} {entry.error or ''}")
     print(f"{report.passed_count}/{len(report.entries)} passed; "

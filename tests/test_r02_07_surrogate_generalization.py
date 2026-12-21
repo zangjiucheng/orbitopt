@@ -101,9 +101,31 @@ def test_summarise_separates_interpolation_from_extrapolation_and_counts_failure
 def test_collect_failures_surfaces_regime_and_fit_failures():
     studies = [_study([("train-window", bench.INTERPOLATION, None, None)],
                       fit_failures=[{"model": "m", "stage": "fit", "error": "nope"}])]
-    failures = bench.collect_failures(studies, [])
-    assert {failure["stage"] for failure in failures} == {"fit", "sample"}
-    assert failures[0]["model_id"] == "test" and failures[1]["regime"] == "train-window"
+    failures = bench.collect_failures(
+        studies, [{"model_id": "e15.fin-radiative", "stage": "measure_ladder", "error": "timeout"}])
+    assert {failure["stage"] for failure in failures} == {"measure_ladder", "fit", "sample"}
+    assert failures[0]["model_id"] == "e15.fin-radiative"
+    assert failures[1]["model_id"] == "test" and failures[2]["regime"] == "train-window"
+
+
+def test_report_renders_failed_ladder_entries_without_crashing():
+    protocol = bench.frozen_protocol()
+    document = {
+        "format": bench.FORMAT,
+        "frozen_protocol": protocol,
+        "protocol_digest": bench.protocol_digest(protocol),
+        "run": {"quick": True, "n_cases": 1, "sizes": {"train_n": 16, "test_n": 12, "seed_offsets": [0]},
+                "cases": [list(bench.CASES[0])], "total_seconds": 1.0, "python": "3.12",
+                "numpy": "2.0", "scipy": "1.15", "revision": "abc1234"},
+        "ladder": [{"model_id": bench.CASES[0][0], "fidelity": bench.CASES[0][1],
+                    "wall_s_per_eval": None, "expensive": None}],
+        "studies": [],
+        "summary": [],
+        "failures": [{"model_id": bench.CASES[0][0], "seed": None, "regime": None,
+                      "stage": "measure_ladder", "error": "boom"}],
+    }
+    md = bench.report(document)
+    assert f"| `{bench.CASES[0][0]}` | `{bench.CASES[0][1]}` | n/a | n/a |" in md
 
 
 def test_committed_report_matches_the_frozen_protocol():

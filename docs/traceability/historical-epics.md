@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (c8eb1728a7bc375beb0c79f21c2135594e1ab802), 1231 commits. Regenerate with:
+Generated from `HEAD` (f26eeab9ea4a398669b18f1d92e37d49f264ce38), 1320 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -63,6 +63,15 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | #503 | e17-multi-body-astrodynamics-cr3bp | e17 | 7 | #513, #514, #517, #521, #522 | none |
 | #504 | e20-high-fidelity-space-environment | e20 | 9 | #523, #524, #530, #531, #532, #590, #591 | none |
 | #533 | qc-cross-epic-qualification-closure-e13c-e14c-e1 | GAP | 4 | #534, #535, #536 | no_workstream_code_evidenced_in_epic_slug |
+| #537 | e18-integrated-cislunar-scientific-analysis | e18 | 8 | #552, #553, #554, #555, #556, #557 | none |
+| #539 | e21-spacecraft-attitude-dynamics | e21 | 3 | #563, #564 | none |
+| #540 | e22-spacecraft-subsystem-modeling | e22 | 4 | #565, #566 | none |
+| #541 | e23-integrated-spacecraft-digital-twin | e23 | 4 | #567, #568 | none |
+| #542 | e24-orbit-determination-and-observation-analysis | e24 | 3 | #569, #570 | none |
+| #544 | e26-constellation-engineering-and-coverage-analy | e26 | 3 | #573, #574 | none |
+| #546 | e28-surrogate-assisted-and-multi-fidelity-space | e28 | 4 | #577, #578 | none |
+| #547 | e29-llm-mission-planning-and-orchestration | e29 | 4 | #579, #580 | none |
+| #615 | r02-review-remediation-round-2 | GAP | 13 | #616, #617, #618, #619, #620, #621, #622, #623, #624, #625, #626, #627 | no_workstream_code_evidenced_in_epic_slug |
 
 ## Workstreams
 
@@ -91,7 +100,15 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | e16 | 484 | 47 | ba660c4 | 1957e3f | 376 | none |
 | e16c | 502 | 21 | 7fd1ea1 | ffc3d69 | 8 | none |
 | e17 | 503 | 45 | 7473beb | 964b3ee | 28 | none |
-| e20 | 504 | 49 | e991d3c | c32f21e | 16 | none |
+| e18 | 537 | 13 | caa8af4 | 3d3edcd | 8 | none |
+| e20 | 504 | 49 | e991d3c | c32f21e | 17 | none |
+| e21 | 539 | 6 | bbc4955 | 2b2ff6e | 2 | none |
+| e22 | 540 | 7 | 445bfc7 | f24a6a3 | 0 | no_evidence_artifact_in_head_tree |
+| e23 | 541 | 6 | 5e22960 | 9a673b2 | 2 | none |
+| e24 | 542 | 6 | a73b51f | 22c37dd | 2 | none |
+| e26 | 544 | 6 | d2336ca | d05dfe7 | 4 | none |
+| e28 | 546 | 6 | 03355e3 | bd9460f | 8 | none |
+| e29 | 547 | 6 | 4069918 | fcaf6ed | 2 | none |
 
 ## Evidence artifacts
 
@@ -469,7 +486,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `benchmarks/bench_e13_06_safety_supervisor.py` (last touched f483747, 2026-11-27)
 - `benchmarks/bench_e13_06b_post_abort_safety.py` (last touched 05e16fe, 2026-11-29)
 - `benchmarks/bench_e13_07_gnc_independent_reflight.py` (last touched 03c9e0b, 2026-11-29)
-- `benchmarks/bench_e13_07b_navigation_consistency.py` (last touched 1e99234, 2026-12-02)
+- `benchmarks/bench_e13_07b_navigation_consistency.py` (last touched 68a4143, 2026-12-21)
 - `benchmarks/bench_e13_07b_process_model_study.py` (last touched 1e99234, 2026-12-02)
 - `docs/benchmarks/e13_02_relative_nav_ekf.json` (last touched db2e77d, 2026-11-27)
 - `docs/benchmarks/e13_02_relative_nav_ekf.md` (last touched db2e77d, 2026-11-27)
@@ -484,8 +501,8 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `docs/benchmarks/e13_06b_post_abort_safety.md` (last touched 05e16fe, 2026-11-29)
 - `docs/benchmarks/e13_07_gnc_independent_reflight.json` (last touched 03c9e0b, 2026-11-29)
 - `docs/benchmarks/e13_07_gnc_independent_reflight.md` (last touched 03c9e0b, 2026-11-29)
-- `docs/benchmarks/e13_07b_navigation_consistency.json` (last touched 081a6af, 2026-12-02)
-- `docs/benchmarks/e13_07b_navigation_consistency.md` (last touched 081a6af, 2026-12-02)
+- `docs/benchmarks/e13_07b_navigation_consistency.json` (last touched 68a4143, 2026-12-21)
+- `docs/benchmarks/e13_07b_navigation_consistency.md` (last touched 68a4143, 2026-12-21)
 - `docs/benchmarks/e13_07b_process_model_study.json` (last touched 081a6af, 2026-12-02)
 - `tests/test_e13_00_qualification_hardening.py` (last touched 03e37b2, 2026-11-26)
 - `tests/test_e13_01_clock_contract.py` (last touched 547465a, 2026-11-26)
@@ -499,7 +516,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e13_05_constrained_control.py` (last touched 6c17e97, 2026-11-27)
 - `tests/test_e13_06_safety_supervisor.py` (last touched 05e16fe, 2026-11-29)
 - `tests/test_e13_07_independent_closed_loop_verification.py` (last touched bb8355d, 2026-11-28)
-- `tests/test_e13_07b_navigation_consistency.py` (last touched 081a6af, 2026-12-02)
+- `tests/test_e13_07b_navigation_consistency.py` (last touched 68a4143, 2026-12-21)
 - `tests/test_e13_08_gnc_mission_studio.py` (last touched bb8355d, 2026-11-28)
 
 ### e13c (epic 441)
@@ -787,7 +804,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e14_07_experiment_memory.py` (last touched 1e2a1b2, 2026-11-28)
 - `tests/test_e14_08_providers.py` (last touched c8520e8, 2026-12-02)
 - `tests/test_e14_09_studio.py` (last touched 734f259, 2026-12-01)
-- `tests/test_e14_09_studio_widgets.py` (last touched 734f259, 2026-12-01)
+- `tests/test_e14_09_studio_widgets.py` (last touched 798914d, 2026-12-21)
 - `tests/test_e14_10_benchmark_spec.py` (last touched 8e66cc2, 2026-11-26)
 - `tests/test_e14_10_campaign.py` (last touched 2c34539, 2026-11-28)
 - `tests/test_e14_cli.py` (last touched d5dfd68, 2026-11-27)
@@ -874,7 +891,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `docs/benchmarks/e15_08_autonomous_experiment_selection.json` (last touched e644062, 2026-11-29)
 - `docs/benchmarks/e15_08_autonomous_experiment_selection.md` (last touched e644062, 2026-11-29)
 - `docs/benchmarks/e15_10_benchmark_ablation.md` (last touched 5215244, 2026-11-30)
-- `tests/test_e15_01_experiment_contract.py` (last touched 346515f, 2026-12-02)
+- `tests/test_e15_01_experiment_contract.py` (last touched 03355e3, 2026-12-21)
 - `tests/test_e15_02_design_of_experiments.py` (last touched 0abeb89, 2026-11-29)
 - `tests/test_e15_03_surrogate_registry.py` (last touched 7a22bdc, 2026-11-29)
 - `tests/test_e15_04_physics_features.py` (last touched 163b1ee, 2026-11-30)
@@ -1331,10 +1348,22 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e17_09_multibody_workspace.py` (last touched dcf0650, 2026-12-03)
 - `tests/test_e17_10_qualification.py` (last touched 849db1a, 2026-12-03)
 
+### e18 (epic 537)
+
+- `benchmarks/bench_e18_06_robust_comparison.py` (last touched a00807d, 2026-12-21)
+- `benchmarks/results/e18-06/comparison.json` (last touched 2bf02e3, 2026-12-20)
+- `tests/test_e18_01_cislunar_reference.py` (last touched 2bf02e3, 2026-12-20)
+- `tests/test_e18_02_mission_plan.py` (last touched 2bf02e3, 2026-12-20)
+- `tests/test_e18_03_execution.py` (last touched ec2a505, 2026-12-20)
+- `tests/test_e18_04_plan_review.py` (last touched 4069918, 2026-12-21)
+- `tests/test_e18_05_verification.py` (last touched 2c8444f, 2026-12-21)
+- `tests/test_e18_06_comparison.py` (last touched 2bf02e3, 2026-12-20)
+
 ### e20 (epic 504)
 
 - `benchmarks/bench_e20_08_error_budget.py` (last touched 63fa848, 2026-12-03)
-- `benchmarks/results/e20-08/error-budget.json` (last touched 6ee4feb, 2026-12-03)
+- `benchmarks/results/e20-08/error-budget.json` (last touched 5880a5e, 2026-12-21)
+- `docs/benchmarks/e20-08_error_budget.md` (last touched 5880a5e, 2026-12-21)
 - `scripts/e20_12_freeze_reference.py` (last touched 8bcef2a, 2026-12-03)
 - `tests/test_e20_01_space_environment_contract.py` (last touched d09ca89, 2026-12-03)
 - `tests/test_e20_02_spherical_harmonic_gravity.py` (last touched 6ee4feb, 2026-12-03)
@@ -1350,6 +1379,48 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e20_12_reference_adapter_qualification.py` (last touched d9e8581, 2026-12-03)
 - `tests/test_e20_13_foundation_model_selection.py` (last touched 6eab1e8, 2026-12-03)
 
+### e21 (epic 539)
+
+- `tests/test_e21_01_attitude_stages.py` (last touched c91c038, 2026-12-20)
+- `tests/test_e21_02_attitude_qualification.py` (last touched a304646, 2026-12-20)
+
+### e22 (epic 540)
+
+- GAP: no evidence artifact in the HEAD tree.
+
+### e23 (epic 541)
+
+- `tests/test_e23_01_event_sync_semantics.py` (last touched 5e22960, 2026-12-21)
+- `tests/test_e23_02_coupled_workflow.py` (last touched c8c91e6, 2026-12-21)
+
+### e24 (epic 542)
+
+- `tests/test_e24_01_od_registration.py` (last touched 1b43b9c, 2026-12-21)
+- `tests/test_e24_02_qualification.py` (last touched 1b43b9c, 2026-12-21)
+
+### e26 (epic 544)
+
+- `benchmarks/bench_e26_02_constellation_verification.py` (last touched 4597b0f, 2026-12-21)
+- `benchmarks/results/e26-02/verification.json` (last touched 4597b0f, 2026-12-21)
+- `tests/test_e26_01_constellation.py` (last touched 5eda3ab, 2026-12-21)
+- `tests/test_e26_02_constellation_verification.py` (last touched 4597b0f, 2026-12-21)
+
+### e28 (epic 546)
+
+- `benchmarks/bench_e28_01_orbital_promotion.py` (last touched 03355e3, 2026-12-21)
+- `benchmarks/bench_e28_02_qualification.py` (last touched 334e26b, 2026-12-21)
+- `docs/benchmarks/e28_01_orbital_promotion.json` (last touched 03355e3, 2026-12-21)
+- `docs/benchmarks/e28_01_orbital_promotion.md` (last touched 03355e3, 2026-12-21)
+- `docs/benchmarks/e28_02_qualification.json` (last touched 334e26b, 2026-12-21)
+- `docs/benchmarks/e28_02_qualification.md` (last touched 334e26b, 2026-12-21)
+- `tests/test_e28_01_orbital_promotion.py` (last touched 03355e3, 2026-12-21)
+- `tests/test_e28_02_qualification.py` (last touched e223717, 2026-12-21)
+
+### e29 (epic 547)
+
+- `tests/test_e29_01_applicability.py` (last touched 4069918, 2026-12-21)
+- `tests/test_e29_02_replanning.py` (last touched 8131d71, 2026-12-21)
+
 ## Global gaps
 
 - **ci_run_links_not_recorded**: Commit subjects in HEAD do not carry CI run links or artifact digests; none are recorded or inferred here.
@@ -1362,4 +1433,4 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - **workstreams_without_evidenced_epic_id**: Workstream codes with commits or evidence but no epic branch slug evidencing an OpenProject epic id.
   - codes: e14
 - **epics_without_evidenced_workstream_code**: Epics whose branch slug evidences no workstream code, so their non-merge commits are not attributed to a workstream.
-  - epic_ids: 131, 132, 133, 149, 156, 157, 158, 172, 187, 194, 195, 196, 197, 198, 215, 216, 217, 218, 533
+  - epic_ids: 131, 132, 133, 149, 156, 157, 158, 172, 187, 194, 195, 196, 197, 198, 215, 216, 217, 218, 533, 615

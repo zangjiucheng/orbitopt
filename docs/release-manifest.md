@@ -7,18 +7,18 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 ## Release
 
 - Package: `orbitopt 0.1.0` (requires Python >=3.10,<3.13)
-- `pyproject.toml`: sha256 `12ff699fc97a452238ef38b75e516bc6cdd18e3891bc95ff5dfdf456bc026c19` (5990 bytes)
+- `pyproject.toml`: sha256 `8b947e8d794514b19f2e96babfbb88e89640119c01066bf4167de9d2e1453349` (6026 bytes)
 - Qualified SHA: `45c687ab1973bea23f0fc3a2510edf6ad43475f9` (from `docs/r02-01-ci-qualification.md`)
 
 ## Counts
 
 | Section | Entries |
 |---|---|
-| Schemas | 52 |
-| Experiment results (`benchmarks/results/`) | 687 |
+| Schemas | 58 |
+| Experiment results (`benchmarks/results/`) | 689 |
 | CI workflows | 4 |
 | CI runs | 0 (GAP: see below) |
-| Documentation | 131 |
+| Documentation | 138 |
 | R02 aggregations | 10 |
 
 ## Schemas
@@ -32,8 +32,12 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/agent-trace-1.2.json` | 1.2 | https://zangjiucheng.github.io/orbitopt/schemas/agent-trace-1.2.json |
 | `src/orbitopt/schemas/agent-trace-1.3.json` | 1.3 | https://zangjiucheng.github.io/orbitopt/schemas/agent-trace-1.3.json |
 | `src/orbitopt/schemas/agent-trace-1.4.json` | 1.4 | https://zangjiucheng.github.io/orbitopt/schemas/agent-trace-1.4.json |
+| `src/orbitopt/schemas/attitude-stage-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/attitude-stage-1.0.json |
+| `src/orbitopt/schemas/cislunar-reference-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/cislunar-reference-1.0.json |
+| `src/orbitopt/schemas/constellation-stage-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/constellation-stage-1.0.json |
 | `src/orbitopt/schemas/crossenv-exchange-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/crossenv-exchange-1.0.json |
 | `src/orbitopt/schemas/crossenv-plan-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/crossenv-plan-1.0.json |
+| `src/orbitopt/schemas/digital-twin-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/digital-twin-1.0.json |
 | `src/orbitopt/schemas/e16-10-qualification-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/e16-10-qualification-1.0.json |
 | `src/orbitopt/schemas/e16c-07-calibration-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/e16c-07-calibration-1.0.json |
 | `src/orbitopt/schemas/e17-10-qualification-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/e17-10-qualification-1.0.json |
@@ -54,10 +58,12 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/mission-geo-raising-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/mission-geo-raising-1.0.json |
 | `src/orbitopt/schemas/mission-lunar-free-return-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/mission-lunar-free-return-1.0.json |
 | `src/orbitopt/schemas/mission-mars-transfer-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/mission-mars-transfer-1.0.json |
+| `src/orbitopt/schemas/mission-plan-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/mission-plan-1.0.json |
 | `src/orbitopt/schemas/mission-two-stage-leo-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/mission-two-stage-leo-1.0.json |
 | `src/orbitopt/schemas/multi-spacecraft-mission-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/multi-spacecraft-mission-1.0.json |
 | `src/orbitopt/schemas/multibody-dynamics-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/multibody-dynamics-1.0.json |
 | `src/orbitopt/schemas/multispacecraft-replay-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/multispacecraft-replay-1.0.json |
+| `src/orbitopt/schemas/od-estimation-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/od-estimation-1.0.json |
 | `src/orbitopt/schemas/optimization-problem-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/optimization-problem-1.0.json |
 | `src/orbitopt/schemas/optimization-problem-1.1.json` | 1.1 | https://zangjiucheng.github.io/orbitopt/schemas/optimization-problem-1.1.json |
 | `src/orbitopt/schemas/optimization-result-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/optimization-result-1.0.json |

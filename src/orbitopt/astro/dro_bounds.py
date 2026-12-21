@@ -117,7 +117,7 @@ class DroCandidate:
     label: str = ""
 
     def __post_init__(self):
-        if isinstance(self.state, (str, bytes)) or len(self.state) != 6:
+        if isinstance(self.state, (str, bytes)) or not hasattr(self.state, "__len__") or len(self.state) != 6:
             raise DroBoundsError(f"DroCandidate.state: expected 6 numbers, got {self.state!r}")
         for i, value in enumerate(self.state):
             if not math.isfinite(float(value)):

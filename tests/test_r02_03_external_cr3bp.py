@@ -125,3 +125,11 @@ def test_compare_catalog_reports_all_passed(catalog):
     doc = report.to_document()
     assert doc["all_passed"] and doc["catalog_sha256"] == CATALOG_SHA256
     assert doc["tolerances"]["state_inf"] == TOLERANCES.state_inf
+
+
+def test_entry_rejects_nonpositive_scale_units(catalog):
+    entry = catalog.entry("earth-moon-dro")
+    with pytest.raises(ExternalReferenceError, match="lunit_km"):
+        dataclasses.replace(entry, lunit_km=0.0)
+    with pytest.raises(ExternalReferenceError, match="tunit_s"):
+        dataclasses.replace(entry, tunit_s=-1.0)

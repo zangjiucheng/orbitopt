@@ -117,7 +117,8 @@ def check(env=os.environ, freeze_path: Path = FREEZE_PATH, launcher: Path = LAUN
     elif spec is None:
         gate("provider_is_frozen", False, "no LLM_* provider configured (LLM_MODEL unset)")
     else:
-        have = {k: spec.get(k, "https://api.deepseek.com" if k == "base_url" else None)
+        have = {k: spec.get(k, "https://api.deepseek.com"
+                            if k == "base_url" and spec["kind"] == "deepseek" else None)
                 for k in ("kind", "model", "base_url")}
         moved = sorted(k for k, v in have.items() if v != frozen_provider.get(k))
         if spec["kind"] in KEYED_KINDS and not key_present:

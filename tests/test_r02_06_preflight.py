@@ -56,3 +56,14 @@ def test_blocked_on_moved_code_digest_and_nonfrozen_provider(tmp_path):
     report = P.check(env=env, freeze_path=freeze, launcher=launcher, code_digest="sha256:moved")
     blocked = {g["name"] for g in report["gates"] if not g["pass"]}
     assert {"code_digest", "provider_is_frozen"} <= blocked
+
+
+def test_local_provider_does_not_default_base_url_to_deepseek(tmp_path):
+    freeze, launcher = _freeze(tmp_path)
+    env = {"LLM_API_KEY": "secret", "LLM_KIND": "local", "LLM_MODEL": "llama3"}
+    report = P.check(env=env, freeze_path=freeze, launcher=launcher, code_digest="sha256:abc")
+    assert report["ready"] is False
+    prov_gate = next(g for g in report["gates"] if g["name"] == "provider_is_frozen")
+    assert prov_gate["pass"] is False
+    assert "'base_url': None" in prov_gate["detail"]
+    assert "base_url" in prov_gate["detail"].split("differing:")[-1]

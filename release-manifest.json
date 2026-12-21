@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "3a725f4d166f31f5be8cac55411ce8d6c44c970b",
+    "head_sha": "f26eeab9ea4a398669b18f1d92e37d49f264ce38",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -18,8 +18,8 @@
     "version": "0.1.0",
     "requires-python": ">=3.10,<3.13",
     "path": "pyproject.toml",
-    "sha256": "12ff699fc97a452238ef38b75e516bc6cdd18e3891bc95ff5dfdf456bc026c19",
-    "bytes": 5990
+    "sha256": "8b947e8d794514b19f2e96babfbb88e89640119c01066bf4167de9d2e1453349",
+    "bytes": 6026
   },
   "schemas": [
     {
@@ -79,6 +79,30 @@
       "title": "orbitopt agent iteration trace"
     },
     {
+      "path": "src/orbitopt/schemas/attitude-stage-1.0.json",
+      "sha256": "6251b14c98434c1d4d2601c5d0de161bce2a7bb92cf296b3f13997f2e8758f26",
+      "bytes": 5116,
+      "version": "1.0",
+      "id": "https://github.com/zangjiucheng/orbitopt/schemas/attitude-stage-1.0.json",
+      "title": "Typed attitude and pointing stage (E21-01)"
+    },
+    {
+      "path": "src/orbitopt/schemas/cislunar-reference-1.0.json",
+      "sha256": "c8d7bc1393c4d9638b6220d5d8585273aeb035dfec120a476edaf173838c6a9d",
+      "bytes": 5093,
+      "version": "1.0",
+      "id": "https://github.com/zangjiucheng/orbitopt/schemas/cislunar-reference-1.0.json",
+      "title": "orbitopt cislunar reference case v1.0 (E18-01)"
+    },
+    {
+      "path": "src/orbitopt/schemas/constellation-stage-1.0.json",
+      "sha256": "9a0076aa81421de1c9de14ae75d477f07d321c3b7888779a7dd46aab15cec336",
+      "bytes": 7159,
+      "version": "1.0",
+      "id": "https://github.com/zangjiucheng/orbitopt/schemas/constellation-stage-1.0.json",
+      "title": "Typed constellation access and coverage stage (E26-01)"
+    },
+    {
       "path": "src/orbitopt/schemas/crossenv-exchange-1.0.json",
       "sha256": "0bd386c9733f8c38ba9bb0a7ec22e9f03a35c0a52d582ac15a9567403e9320cd",
       "bytes": 4499,
@@ -93,6 +117,14 @@
       "version": "1.0",
       "id": "https://github.com/zangjiucheng/orbitopt/schemas/crossenv-plan-1.0.json",
       "title": "orbitopt cross-environment mission plan (CrossEnvPlan v1)"
+    },
+    {
+      "path": "src/orbitopt/schemas/digital-twin-1.0.json",
+      "sha256": "ff8b35d83eb4930726ac3b28a1aa0a4b85cb6bbcd3ddf260b532fb21a573352b",
+      "bytes": 4049,
+      "version": "1.0",
+      "id": "https://github.com/zangjiucheng/orbitopt/schemas/digital-twin-1.0.json",
+      "title": "Digital twin coupled workflow and artifact manifest (E23-01)"
     },
     {
       "path": "src/orbitopt/schemas/e16-10-qualification-1.0.json",
@@ -255,6 +287,14 @@
       "title": "orbitopt Earth->Mars transfer mission config v1.0"
     },
     {
+      "path": "src/orbitopt/schemas/mission-plan-1.0.json",
+      "sha256": "5f3af08fb47bace604fedf4e439cd1049419235926ec0dfa4d47c8a65f72b461",
+      "bytes": 7346,
+      "version": "1.0",
+      "id": "https://zangjiucheng.github.io/orbitopt/schemas/mission-plan-1.0.json",
+      "title": "orbitopt mission plan (IR v0, E18-02)"
+    },
+    {
       "path": "src/orbitopt/schemas/mission-two-stage-leo-1.0.json",
       "sha256": "1f4c0d59cf0b85755b7f2dadc841732c59f6be111d351ef1eb6cf068514b9a2c",
       "bytes": 13104,
@@ -285,6 +325,14 @@
       "version": "1.0",
       "id": "https://github.com/zangjiucheng/orbitopt/schemas/multispacecraft-replay-1.0.json",
       "title": "orbitopt multi-spacecraft unified replay document v1.0"
+    },
+    {
+      "path": "src/orbitopt/schemas/od-estimation-1.0.json",
+      "sha256": "371041fff34825f6376b5171e348b21b29c8ecac8d6fcbe2691ccb622adbb32d",
+      "bytes": 5654,
+      "version": "1.0",
+      "id": "https://github.com/zangjiucheng/orbitopt/schemas/od-estimation-1.0.json",
+      "title": "Typed orbit-determination estimation stage, observation, residual and artifact (E24-01)"
     },
     {
       "path": "src/orbitopt/schemas/optimization-problem-1.0.json",
@@ -3836,9 +3884,19 @@
       "bytes": 45143
     },
     {
+      "path": "benchmarks/results/e18-06/comparison.json",
+      "sha256": "b70567be04d472286acad5b12f82260633f34aefa0598fe01eab03f44feeac26",
+      "bytes": 21140
+    },
+    {
       "path": "benchmarks/results/e20-08/error-budget.json",
       "sha256": "95c0620232a85761493f8abb05a425665a8a84e549cfff9092ec14283b6636f4",
       "bytes": 273000
+    },
+    {
+      "path": "benchmarks/results/e26-02/verification.json",
+      "sha256": "de53a164b0a7f950bfe31d875e19344e1bcc7573d21605fbd2ad8e0b3d3c8faa",
+      "bytes": 45515
     },
     {
       "path": "benchmarks/results/r02-03-jpl-reference/report.json",
@@ -4099,6 +4157,11 @@
       "bytes": 4038
     },
     {
+      "path": "docs/attitude.md",
+      "sha256": "8f16711c3f2a0b23ba8bb45cd30c69366c795351ca9c95c5d64cd83e9b9df507",
+      "bytes": 4426
+    },
+    {
       "path": "docs/benchmarks/e10_03_robust_rtls_closure.md",
       "sha256": "1869f4f5ade6c528e9e5aa1c5808bc6e8a5d8dccb06c28365fe72b7a18320c0c",
       "bytes": 2293
@@ -4294,6 +4357,16 @@
       "bytes": 15302
     },
     {
+      "path": "docs/benchmarks/e28_01_orbital_promotion.md",
+      "sha256": "d89fa3826a1b7945d1576bdb49eddcc1898cce9c950ec14c60c5b4230e214fa6",
+      "bytes": 2021
+    },
+    {
+      "path": "docs/benchmarks/e28_02_qualification.md",
+      "sha256": "7e8460f33c0b22e9f9db251850cab24b4dc4d59f0f49eb8facd6400f140f0bbf",
+      "bytes": 3071
+    },
+    {
       "path": "docs/benchmarks/e7_02_probability_calibration.md",
       "sha256": "816359021cb9c4bd8a0d8e6fdb813a19ed0b3be5814492215a4e739b07996ec1",
       "bytes": 5076
@@ -4322,6 +4395,11 @@
       "path": "docs/computed-mission.md",
       "sha256": "790033707d66aa09fe1acf6d5452cee3d548935b381575ff6bad062f4d5f4b3c",
       "bytes": 14571
+    },
+    {
+      "path": "docs/constellation.md",
+      "sha256": "92ddb80d8d98cde9c5671b0ef207864f6e2993758244c49fb45b14f042867ba3",
+      "bytes": 4345
     },
     {
       "path": "docs/design/ui-modular-workspace.md",
@@ -4422,6 +4500,11 @@
       "path": "docs/mission-control-worker-lifecycle.md",
       "sha256": "2a3c18f266607593caf65e48b1b1d27ef4fd393a7b57b92f3a3fc2254032a3f1",
       "bytes": 4384
+    },
+    {
+      "path": "docs/mission-plan-ir.md",
+      "sha256": "4e537b816c43cf274bd3b9026f40391359a877517f1750d7899e2121c50722ba",
+      "bytes": 8006
     },
     {
       "path": "docs/missions.md",
@@ -4545,8 +4628,8 @@
     },
     {
       "path": "docs/science/index.md",
-      "sha256": "2cb2f1a6552e8f1578327d44f0a493b00744d96fe84e0a9286aa41085ea9b14e",
-      "bytes": 4158
+      "sha256": "29c93988a16737906d8fea9113e4facffcfea2c3a5b8e623491ea7e9ff6639ae",
+      "bytes": 4529
     },
     {
       "path": "docs/science/multi-fidelity.md",
@@ -4554,9 +4637,19 @@
       "bytes": 6814
     },
     {
+      "path": "docs/science/orbital-promotion.md",
+      "sha256": "8655d30341d3266b6de1b2101af73c95d31d01e8a04e9bf9dd2c6324227edb2d",
+      "bytes": 2166
+    },
+    {
       "path": "docs/science/physics-features.md",
       "sha256": "cd5faf3dacab7af175fbb989015b0e06a3c69441cf0c2832b36a2f3acd0039d9",
       "bytes": 21863
+    },
+    {
+      "path": "docs/science/qualification.md",
+      "sha256": "268cbd656162ea6fe1c52e601da8d62fd5f458be8e48ee983cead3d720ed85fe",
+      "bytes": 1847
     },
     {
       "path": "docs/science/surrogates.md",
@@ -4575,8 +4668,8 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "27c1d7329b474c10d9f3a8cd244a420f122ecaf01acdf75159c6e85aa7a3a1ca",
-      "bytes": 139875
+      "sha256": "52ccda796ac1d23e1fab7be1281ddfb999de8eee4a166198c30f290271186408",
+      "bytes": 143651
     },
     {
       "path": "docs/verification.md",
@@ -4725,13 +4818,13 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "1c2ee7feb28bfcd77c574442648c4ed296f509a3fdd1dc590fcec9f34563e49f",
-          "bytes": 416203
+          "sha256": "b86f86620f0607c4a19fcaea4eeddaab644865d9d6c77ec41b3326cee0e763d4",
+          "bytes": 443935
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "27c1d7329b474c10d9f3a8cd244a420f122ecaf01acdf75159c6e85aa7a3a1ca",
-          "bytes": 139875
+          "sha256": "52ccda796ac1d23e1fab7be1281ddfb999de8eee4a166198c30f290271186408",
+          "bytes": 143651
         }
       ]
     }
