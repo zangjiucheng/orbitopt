@@ -300,3 +300,67 @@ def test_exports():
     )
     assert ExportedPolicy is PromotionPolicy and ExportedReport is ScreeningReport
     assert exported is screen_and_promote
+
+
+def test_min_separation_rejects_zero_axis():
+    with pytest.raises(ScreeningError):
+        PromotionPolicy(min_separation_days=(20.0, 0.0))
+    with pytest.raises(ScreeningError):
+        PromotionPolicy(min_separation_days=(0.0, 40.0))
+
+
+def test_invalid_propagator_raises_screening_error():
+    with pytest.raises(ScreeningError):
+        screen_and_promote(preset_request(), [_candidate()],
+                           policy=PromotionPolicy(), propagator="not-a-propagator")
+
+
+def test_propagator_dropping_binding_dla_is_rejected():
+    from dataclasses import replace
+    from orbitopt.astro.transfer import Constraints, DepartureConstraints
+    req = replace(preset_request(), constraints=Constraints(
+        departure=DepartureConstraints(max_dla_deg=30.0)))
+    cand = _candidate("cand-dla", departure_dla_deg=15.0)
+    # Propagator drops departure_dla_deg -> must not silently pass max_dla_deg.
+    report = screen_and_promote(req, [cand], policy=PromotionPolicy(),
+                                propagator=EchoPropagator(departure_dla_deg=None))
+    assert report.promoted == ()
+    assert report.rejected[0].reason == "propagation_error"
+
+
+def test_propagation_result_rejects_inconsistent_observables():
+    from orbitopt.astro.transfer import Observable
+    with pytest.raises(ScreeningError):
+        _result(_candidate(), observables=(Observable("departure_vinf_km_s", 9.9, "km/s"),))
+    with pytest.raises(ScreeningError):
+        _result(_candidate(), departure_dla_deg=None,
+                observables=(Observable("departure_dla_deg", 5.0, "deg"),))
+
+
+def test_report_document_rejects_deep_tampering():
+    req = preset_request()
+    report = screen_and_promote(req, [_candidate("c1", departure_vinf_km_s=3.0),
+                                      _candidate("c2", departure_vinf_km_s=7.0)],
+                                policy=PromotionPolicy(max_promoted=1),
+                                propagator=EchoPropagator())
+    base = report.to_document()
+    # 1. Tampered feasible boolean on assessment
+    tampered = copy.deepcopy(base)
+    tampered["screened"][1]["assessment"]["feasible"] = True
+    with pytest.raises(ScreeningError):
+        screening_report_from_document(tampered)
+    # 2. Tampered cost disagreeing with policy.rank_by
+    tampered = copy.deepcopy(base)
+    tampered["screened"][0]["cost"] = 999.0
+    with pytest.raises(ScreeningError):
+        screening_report_from_document(tampered)
+    # 3. Tampered promoted.propagation removed under require_high_fidelity=True
+    tampered = copy.deepcopy(base)
+    tampered["promoted"][0]["propagation"] = None
+    with pytest.raises(ScreeningError):
+        screening_report_from_document(tampered)
+    # 4. Tampered promoted.candidate disagreeing with promoted.propagation
+    tampered = copy.deepcopy(base)
+    tampered["promoted"][0]["candidate"]["delta_v_km_s"] = 9.9
+    with pytest.raises(ScreeningError):
+        screening_report_from_document(tampered)

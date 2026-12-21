@@ -234,3 +234,100 @@ def test_report_round_trips_and_rejects_tampering():
 def test_exports():
     from orbitopt.astro import FidelityArm as ExportedArm, benchmark_fidelity as exported
     assert ExportedArm is FidelityArm and exported is benchmark_fidelity
+
+
+def test_perturbed_propagator_updates_observables_consistently():
+    from orbitopt.astro.transfer import Observable
+
+    class ObservablePropagator:
+        def propagate(self, candidate, request):
+            return _result(candidate, observables=(
+                Observable("departure_vinf_km_s", candidate.departure_vinf_km_s, "km/s"),
+                Observable("departure_c3_km2_s2", candidate.c3_km2_s2, "km^2/s^2"),
+            ))
+
+    envelope = validity_envelope(
+        preset_request(), _candidates(), baseline_propagator=ObservablePropagator(),
+        error_scales=[0.0, 0.5], max_promoted=2)
+    assert envelope.points[0].passed
+    perturbed_res = PerturbedPropagator(ObservablePropagator(), error_scale=0.5).propagate(
+        _candidate("cand-a", 3.0), preset_request())
+    rebuilt = perturbed_res.to_candidate(_candidate("cand-a", 3.0))
+    assert rebuilt.c3_km2_s2 == pytest.approx(perturbed_res.departure_vinf_km_s ** 2)
+
+
+def test_default_arms_inherit_rank_by_and_max_promoted():
+    report = benchmark_fidelity(preset_request(), _candidates(),
+                                propagator=ShiftingPropagator(), max_promoted=2,
+                                rank_by="delta_v")
+    assert all(a.arm.rank_by == "delta_v" for a in report.arms)
+    assert report.arms[0].arm.max_promoted == 2
+
+
+def test_validation_rejects_bad_propagator_criteria_zero_sep_and_dupes():
+    with pytest.raises(FidelityError):
+        FidelityArm("x", min_separation_days=(10.0, 0.0))
+    with pytest.raises(FidelityError):
+        benchmark_fidelity(preset_request(), _candidates(), propagator="not-a-propagator")
+    with pytest.raises(FidelityError):
+        benchmark_fidelity(preset_request(), _candidates(), propagator=ShiftingPropagator(),
+                           arms=[FidelityArm("dup"), FidelityArm("dup")])
+    with pytest.raises(FidelityError):
+        validity_envelope(preset_request(), _candidates(),
+                          baseline_propagator=ShiftingPropagator(),
+                          error_scales=[0.0], criteria="not-criteria")
+
+
+def test_zero_delta_v_and_empty_baseline_envelope_pass_at_zero_scale():
+    zero_dv = [TransferCandidate(
+        candidate_id="cand-zero", request_id="earth-mars",
+        departure_epoch=Epoch.from_iso_utc("2026-09-01"), tof_days=200.0,
+        departure_vinf_km_s=3.5, arrival_vinf_km_s=2.9, delta_v_km_s=0.0,
+        arrival_periapsis_km=3889.5)]
+    env_zero = validity_envelope(
+        preset_request(), zero_dv, baseline_propagator=lambda c, r: _result(c),
+        error_scales=[0.0], max_promoted=1, rank_by="delta_v")
+    assert env_zero.points[0].best_cost_regret_rel == 0.0
+    assert env_zero.points[0].passed
+
+    infeasible = [_candidate("cand-bad", 7.0)]
+    env_empty = validity_envelope(
+        preset_request(), infeasible, baseline_propagator=lambda c, r: _result(c),
+        error_scales=[0.0], max_promoted=1)
+    assert env_empty.points[0].overlap_fraction == 1.0
+    assert env_empty.points[0].passed
+
+
+def test_report_rejects_tampered_envelope_and_baseline_mismatch():
+    report = benchmark_fidelity(preset_request(), _candidates(),
+                                propagator=ShiftingPropagator(), max_promoted=2,
+                                validity_scales=[0.0, 100.0])
+    doc = report.to_document()
+    # Tampering valid_scales to include a failing scale must be rejected
+    bad = copy.deepcopy(doc)
+    bad["validity_envelope"]["valid_scales"] = [0.0, 100.0]
+    bad["validity_envelope"]["max_valid_scale"] = 100.0
+    with pytest.raises(FidelityError):
+        fidelity_benchmark_report_from_document(bad)
+    # Tampering point.passed to disagree with criteria must be rejected
+    bad = copy.deepcopy(doc)
+    bad["validity_envelope"]["points"][1]["passed"] = True
+    bad["validity_envelope"]["valid_scales"] = [0.0, 100.0]
+    bad["validity_envelope"]["max_valid_scale"] = 100.0
+    with pytest.raises(FidelityError):
+        fidelity_benchmark_report_from_document(bad)
+    # Tampering candidate_count to disagree with baseline.outcomes must be rejected
+    bad = copy.deepcopy(doc)
+    bad["candidate_count"] = 99
+    with pytest.raises(FidelityError):
+        fidelity_benchmark_report_from_document(bad)
+
+
+def test_committed_benchmark_artifact_validates():
+    from pathlib import Path
+    artifact = Path(__file__).resolve().parents[1] / "benchmarks" / "results" / "e19-05" / "fidelity-tradeoffs.json"
+    doc = json.loads(artifact.read_text(encoding="utf-8"))
+    report = fidelity_benchmark_report_from_document(doc["report"])
+    assert report.candidate_count == 91
+    assert report.baseline.n_propagations == 91
+    assert report.validity_envelope is not None

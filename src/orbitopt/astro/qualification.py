@@ -214,9 +214,15 @@ class ObservableEvaluator(Protocol):
 
 def _walk(start: float, stop: float, step: float) -> tuple:
     """``start, start+step, ...`` while ``<= stop`` (1e-12 slack, as in
-    ``EpochWindow.grid_epochs``)."""
+    ``EpochWindow.grid_epochs``; clamps 1-ULP overshoot on the final point)."""
     n = int(math.floor((stop - start) / step + 1e-12))
-    return tuple(start + i * step for i in range(n + 1))
+    out = []
+    for i in range(n + 1):
+        val = start + i * step
+        if i == n and val > stop:
+            val = stop
+        out.append(val)
+    return tuple(out)
 
 
 def build_grid_points(request: TransferRequest, *, departure_step_days: float,
@@ -307,6 +313,12 @@ class SearchPoint:
                 raise QualificationError(
                     f"SearchPoint {self.departure_epoch.mjd2000_utc}/{self.tof_days}: a "
                     f"{self.status} point needs a candidate and assessment and no error")
+            if self.assessment.candidate_id != self.candidate.candidate_id \
+                    or self.assessment.request_id != self.candidate.request_id:
+                raise QualificationError(
+                    f"SearchPoint {self.candidate.candidate_id}: assessment is for "
+                    f"({self.assessment.candidate_id!r}, {self.assessment.request_id!r}), not "
+                    f"({self.candidate.candidate_id!r}, {self.candidate.request_id!r})")
             if (self.status == "feasible") != self.assessment.feasible:
                 raise QualificationError(
                     f"SearchPoint {self.candidate.candidate_id}: status {self.status!r} disagrees "
@@ -347,6 +359,17 @@ class LaunchWindowSearch:
         object.__setattr__(self, "tof_step_days",
                             _pos(self.tof_step_days, "LaunchWindowSearch.tof_step_days"))
         object.__setattr__(self, "points", _tuple_of(self.points, SearchPoint, "LaunchWindowSearch.points"))
+        seen_ids: set[str] = set()
+        for p in self.points:
+            if p.candidate is not None:
+                if p.candidate.request_id != self.request_id:
+                    raise QualificationError(
+                        f"LaunchWindowSearch: point candidate {p.candidate.candidate_id} is for "
+                        f"request {p.candidate.request_id!r}, not {self.request_id!r}")
+                if p.candidate.candidate_id in seen_ids:
+                    raise QualificationError(
+                        f"LaunchWindowSearch: duplicate candidate id {p.candidate.candidate_id!r}")
+                seen_ids.add(p.candidate.candidate_id)
 
     @property
     def n_points(self) -> int:
@@ -404,8 +427,12 @@ def search_launch_window(request: TransferRequest, evaluator: Any, *,
     """
     if not isinstance(request, TransferRequest):
         raise QualificationError(f"search_launch_window: expected a TransferRequest, got {request!r}")
+    if not (callable(getattr(evaluator, "evaluate", None)) or callable(evaluator)):
+        raise QualificationError(
+            f"search_launch_window: evaluator {evaluator!r} must have a callable "
+            ".evaluate(request, departure_epoch, tof_days) method or be callable")
     prefix = _nonempty_str(candidate_id_prefix, "candidate_id_prefix")
-    if not _ID_RE.match(prefix.rstrip("-")) and prefix.rstrip("-"):
+    if not _ID_RE.match(f"{prefix}0000"):
         raise QualificationError(f"candidate_id_prefix {prefix!r}: expected a lowercase identifier")
     grid = build_grid_points(request, departure_step_days=departure_step_days,
                              tof_step_days=tof_step_days)
@@ -541,18 +568,26 @@ def reference_assessment(candidate: TransferCandidate,
     dep_mjd = candidate.departure_epoch.mjd2000_utc
     arr_mjd = dep_mjd + candidate.tof_days
     if dep_mjd < dep_w.start.mjd2000_utc or dep_mjd > dep_w.end.mjd2000_utc:
-        violations.append(ReferenceViolation(
-            "departure_window", dep_w.start.mjd2000_utc, dep_mjd))
+        dep_limit = dep_w.start.mjd2000_utc if dep_mjd < dep_w.start.mjd2000_utc else dep_w.end.mjd2000_utc
+        violations.append(ReferenceViolation("departure_window", dep_limit, dep_mjd))
     c3 = candidate.departure_vinf_km_s * candidate.departure_vinf_km_s
     if dc.max_c3_km2_s2 is not None and c3 > dc.max_c3_km2_s2:
         violations.append(ReferenceViolation("departure.max_c3_km2_s2", dc.max_c3_km2_s2, c3))
     if dc.max_vinf_km_s is not None and candidate.departure_vinf_km_s > dc.max_vinf_km_s:
         violations.append(ReferenceViolation("departure.max_vinf_km_s", dc.max_vinf_km_s,
                                              candidate.departure_vinf_km_s))
-    if candidate.departure_dla_deg is not None and dc.max_dla_deg is not None \
-            and abs(candidate.departure_dla_deg) > dc.max_dla_deg:
-        violations.append(ReferenceViolation("departure.max_dla_deg", dc.max_dla_deg,
-                                             abs(candidate.departure_dla_deg)))
+    if dc.max_dla_deg is not None:
+        if candidate.departure_dla_deg is None:
+            raise QualificationError(
+                f"reference_assessment: request binds departure.max_dla_deg={dc.max_dla_deg} deg "
+                f"but candidate {candidate.candidate_id} omits departure_dla_deg")
+        if abs(candidate.departure_dla_deg) > dc.max_dla_deg:
+            violations.append(ReferenceViolation("departure.max_dla_deg", dc.max_dla_deg,
+                                                 abs(candidate.departure_dla_deg)))
+    if tc.max_inclination_deg is not None:
+        raise QualificationError(
+            f"reference_assessment: request binds transfer.max_inclination_deg={tc.max_inclination_deg} deg "
+            "but v1.0 TransferCandidate carries no transfer inclination to assess it")
     if tc.min_tof_days is not None and candidate.tof_days < tc.min_tof_days:
         violations.append(ReferenceViolation("transfer.min_tof_days", tc.min_tof_days, candidate.tof_days))
     if tc.max_tof_days is not None and candidate.tof_days > tc.max_tof_days:
@@ -561,7 +596,8 @@ def reference_assessment(candidate: TransferCandidate,
         violations.append(ReferenceViolation("transfer.max_delta_v_km_s", tc.max_delta_v_km_s,
                                              candidate.delta_v_km_s))
     if arr_mjd < arr_w.start.mjd2000_utc or arr_mjd > arr_w.end.mjd2000_utc:
-        violations.append(ReferenceViolation("arrival_window", arr_w.start.mjd2000_utc, arr_mjd))
+        arr_limit = arr_w.start.mjd2000_utc if arr_mjd < arr_w.start.mjd2000_utc else arr_w.end.mjd2000_utc
+        violations.append(ReferenceViolation("arrival_window", arr_limit, arr_mjd))
     if ac.max_vinf_km_s is not None and candidate.arrival_vinf_km_s > ac.max_vinf_km_s:
         violations.append(ReferenceViolation("arrival.max_vinf_km_s", ac.max_vinf_km_s,
                                              candidate.arrival_vinf_km_s))
@@ -627,7 +663,9 @@ def compare_frozen_observables(candidate: TransferCandidate, request: TransferRe
     for observable in candidate.observables:
         expected = by_name.get(observable.name)
         if expected is None:
-            continue
+            raise QualificationError(
+                f"compare_frozen_observables: observable {observable.name!r} has no reference "
+                "value on the candidate")
         if not math.isclose(observable.value, expected, rel_tol=rtol, abs_tol=atol):
             mismatches.append(ObservableMismatch(observable.name, observable.value,
                                                  expected, observable.unit))
@@ -699,6 +737,12 @@ class AssessmentCheck:
         object.__setattr__(self, "reference_violations",
                             _tuple_of(self.reference_violations, ReferenceViolation,
                                       "AssessmentCheck.reference_violations"))
+        prod_set = {(v.constraint, v.limit, v.actual) for v in self.production_violations}
+        ref_set = {(v.constraint, v.limit, v.actual) for v in self.reference_violations}
+        if self.agreed != (prod_set == ref_set):
+            raise QualificationError(
+                f"AssessmentCheck {self.candidate_id}: agreed={self.agreed} disagrees with "
+                "production/reference violation sets")
 
     def to_document(self) -> dict:
         return {"candidate_id": self.candidate_id, "agreed": self.agreed,
@@ -712,10 +756,53 @@ class AssessmentCheck:
 
 
 def _divides(coarse: float, fine: float, where: str) -> None:
-    ratio = coarse / fine
+    coarse_v = _pos(coarse, f"{where} (coarse)")
+    fine_v = _pos(fine, f"{where} (fine)")
+    ratio = coarse_v / fine_v
     if not math.isclose(ratio, round(ratio), rel_tol=1e-9, abs_tol=1e-12) or ratio < 1:
         raise QualificationError(
-            f"{where}: fine step {fine} must divide coarse step {coarse} (ratio {ratio})")
+            f"{where}: fine step {fine_v} must divide coarse step {coarse_v} (ratio {ratio})")
+
+
+def _points_subset(coarse: LaunchWindowSearch, fine: LaunchWindowSearch) -> bool:
+    """True iff every coarse (departure, tof) point matches a fine point within
+    floating-point rounding tolerance (handles non-dyadic step sizes like 19/3 vs 19/9)."""
+    tol = 1e-9
+    buckets: dict[tuple[int, int], list[tuple[float, float]]] = {}
+    for p in fine.points:
+        dep, tof = p.departure_epoch.mjd2000_utc, p.tof_days
+        key = (round(dep / tol), round(tof / tol))
+        buckets.setdefault(key, []).append((dep, tof))
+    for p in coarse.points:
+        dep, tof = p.departure_epoch.mjd2000_utc, p.tof_days
+        bx, by = round(dep / tol), round(tof / tol)
+        found = False
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for fd, ft in buckets.get((bx + dx, by + dy), ()):
+                    if math.isclose(dep, fd, rel_tol=1e-12, abs_tol=QUALIFICATION_ATOL) \
+                            and math.isclose(tof, ft, rel_tol=1e-12, abs_tol=QUALIFICATION_ATOL):
+                        found = True
+                        break
+                if found:
+                    break
+            if found:
+                break
+        if not found:
+            return False
+    return True
+
+
+def _grid_resolution_flags(coarse: LaunchWindowSearch, fine: LaunchWindowSearch) -> tuple[bool, bool, bool]:
+    subset = _points_subset(coarse, fine)
+    monotonic = fine.n_feasible >= coarse.n_feasible
+    if coarse.best_c3 is None:
+        nonworsening = True
+    elif fine.best_c3 is None:
+        nonworsening = False
+    else:
+        nonworsening = fine.best_c3 <= coarse.best_c3 + QUALIFICATION_ATOL
+    return subset, monotonic, nonworsening
 
 
 @dataclass(frozen=True)
@@ -739,6 +826,19 @@ class GridResolutionReport:
             raise QualificationError("GridResolutionReport: coarse/fine request_id must match")
         for name in ("coarse_points_subset_of_fine", "feasible_count_monotonic", "best_cost_nonworsening"):
             object.__setattr__(self, name, _bool(getattr(self, name), f"GridResolutionReport.{name}"))
+        exp_subset, exp_monotonic, exp_nonworsening = _grid_resolution_flags(self.coarse, self.fine)
+        if self.coarse_points_subset_of_fine != exp_subset:
+            raise QualificationError(
+                f"GridResolutionReport: coarse_points_subset_of_fine={self.coarse_points_subset_of_fine} "
+                f"disagrees with recomputed {exp_subset}")
+        if self.feasible_count_monotonic != exp_monotonic:
+            raise QualificationError(
+                f"GridResolutionReport: feasible_count_monotonic={self.feasible_count_monotonic} "
+                f"disagrees with recomputed {exp_monotonic}")
+        if self.best_cost_nonworsening != exp_nonworsening:
+            raise QualificationError(
+                f"GridResolutionReport: best_cost_nonworsening={self.best_cost_nonworsening} "
+                f"disagrees with recomputed {exp_nonworsening}")
 
     @property
     def passed(self) -> bool:
@@ -785,15 +885,7 @@ def qualify_grid_resolution(request: TransferRequest, evaluator: Any, *,
     fine = search_launch_window(request, evaluator,
                                 departure_step_days=fine_departure_step_days,
                                 tof_step_days=fine_tof_step_days)
-    fine_keys = {(p.departure_epoch.mjd2000_utc, p.tof_days) for p in fine.points}
-    subset = all((p.departure_epoch.mjd2000_utc, p.tof_days) in fine_keys for p in coarse.points)
-    monotonic = fine.n_feasible >= coarse.n_feasible
-    if coarse.best_c3 is None:
-        nonworsening = True  # nothing found coarsely; fine finding something is progress
-    elif fine.best_c3 is None:
-        nonworsening = False  # coarse found a feasible point the fine grid lost
-    else:
-        nonworsening = fine.best_c3 <= coarse.best_c3 + QUALIFICATION_ATOL
+    subset, monotonic, nonworsening = _grid_resolution_flags(coarse, fine)
     return GridResolutionReport(
         request_id=request.request_id, coarse=coarse, fine=fine,
         coarse_points_subset_of_fine=subset,
@@ -829,6 +921,18 @@ class QualificationReport:
                             _tuple_of(self.observable_checks, ObservableCheck, "QualificationReport.observable_checks"))
         object.__setattr__(self, "assessment_checks",
                             _tuple_of(self.assessment_checks, AssessmentCheck, "QualificationReport.assessment_checks"))
+        fine_ids = [p.candidate.candidate_id for p in self.grid_resolution.fine.points
+                    if p.candidate is not None]
+        obs_ids = [c.candidate_id for c in self.observable_checks]
+        ass_ids = [c.candidate_id for c in self.assessment_checks]
+        if obs_ids != fine_ids:
+            raise QualificationError(
+                f"QualificationReport: observable_checks ids {obs_ids} do not match fine-grid "
+                f"candidates {fine_ids}")
+        if ass_ids != fine_ids:
+            raise QualificationError(
+                f"QualificationReport: assessment_checks ids {ass_ids} do not match fine-grid "
+                f"candidates {fine_ids}")
 
     @property
     def passed(self) -> bool:
@@ -917,10 +1021,15 @@ def _assessment_from_document(doc: Any, where: str) -> CandidateAssessment:
             limit=_finite(v.get("limit"), f"{where}.violations[{i}].limit"),
             actual=_finite(v.get("actual"), f"{where}.violations[{i}].actual"),
             detail=str(v.get("detail", ""))))
-    return CandidateAssessment(
+    assessment = CandidateAssessment(
         _id(doc.get("candidate_id"), f"{where}.candidate_id"),
         _id(doc.get("request_id"), f"{where}.request_id"),
         tuple(violations))
+    if "feasible" in doc and _bool(doc.get("feasible"), f"{where}.feasible") != assessment.feasible:
+        raise QualificationError(
+            f"{where}: stored feasible={doc.get('feasible')!r} disagrees with "
+            f"{len(assessment.violations)} violation(s)")
+    return assessment
 
 
 def _search_point_from_document(doc: Any, where: str) -> SearchPoint:

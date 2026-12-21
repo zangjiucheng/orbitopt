@@ -1768,8 +1768,8 @@ def _cmd_transfer(args):
             raise SystemExit(0 if comparison.same_promoted else 1)
     except SystemExit:
         raise
-    except (WorkflowError, InvalidPlanError, TransferContractError, OSError, ValueError,
-            json.JSONDecodeError) as exc:
+    except (WorkflowError, InvalidPlanError, TransferContractError, KeyError, TypeError,
+            OSError, ValueError, json.JSONDecodeError) as exc:
         _fail(exc)
 
 

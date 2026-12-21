@@ -395,3 +395,67 @@ def test_exports():
     assert ExportedEvaluator is EvaluatorObservables
     assert ExportedReport is q.QualificationReport
     assert exported is qualify_launch_window
+
+
+def test_grid_resolution_non_dyadic_step_ratios_pass_subset_check():
+    report = qualify_grid_resolution(
+        preset_request(), ConstantEvaluator(),
+        coarse_departure_step_days=153.0 / 3.0, coarse_tof_step_days=19.0 / 3.0 * 5.0,
+        fine_departure_step_days=153.0 / 9.0, fine_tof_step_days=19.0 / 9.0 * 5.0)
+    assert report.passed
+    assert report.coarse_points_subset_of_fine
+
+
+def test_search_rejects_bad_evaluator_prefix_and_divides():
+    with pytest.raises(QualificationError):
+        search_launch_window(preset_request(), 123,
+                             departure_step_days=61.0, tof_step_days=95.0)
+    with pytest.raises(QualificationError):
+        search_launch_window(preset_request(), ConstantEvaluator(),
+                             departure_step_days=61.0, tof_step_days=95.0,
+                             candidate_id_prefix="---")
+    with pytest.raises(QualificationError):
+        qualify_grid_resolution(preset_request(), ConstantEvaluator(),
+                                coarse_departure_step_days=60.0, coarse_tof_step_days=95.0,
+                                fine_departure_step_days=0.0, fine_tof_step_days=47.5)
+
+
+def test_reference_assessment_fails_closed_on_missing_dla_and_inclination():
+    req_dla = _request(departure={"max_dla_deg": 30.0})
+    with pytest.raises(QualificationError, match="departure_dla_deg"):
+        reference_assessment(_candidate(departure_dla_deg=None), req_dla)
+    req_inc = _request(transfer={"max_inclination_deg": 5.0})
+    with pytest.raises(QualificationError, match="max_inclination_deg"):
+        reference_assessment(_candidate(), req_inc)
+
+
+def test_qualification_report_rejects_tampered_flags_and_stripped_checks():
+    report = qualify_launch_window(preset_request(), ConstantEvaluator(), **_qualify_kwargs())
+    base = report.to_document()
+    # 1. Stripping observable_checks or assessment_checks must be rejected
+    tampered = copy.deepcopy(base)
+    tampered["observable_checks"] = []
+    with pytest.raises(QualificationError):
+        qualification_report_from_document(tampered)
+    tampered = copy.deepcopy(base)
+    tampered["assessment_checks"] = []
+    with pytest.raises(QualificationError):
+        qualification_report_from_document(tampered)
+    # 2. Tampering with AssessmentCheck.agreed must be rejected
+    tampered = copy.deepcopy(base)
+    tampered["assessment_checks"][0]["agreed"] = False
+    tampered["passed"] = False
+    with pytest.raises(QualificationError):
+        qualification_report_from_document(tampered)
+    # 3. Tampering with GridResolutionReport flags must be rejected
+    tampered = copy.deepcopy(base)
+    tampered["grid_resolution"]["coarse_points_subset_of_fine"] = False
+    tampered["grid_resolution"]["passed"] = False
+    tampered["passed"] = False
+    with pytest.raises(QualificationError):
+        qualification_report_from_document(tampered)
+    # 4. Tampering with assessment.feasible on a search point must be rejected
+    tampered = copy.deepcopy(base)
+    tampered["grid_resolution"]["fine"]["points"][0]["assessment"]["feasible"] = False
+    with pytest.raises(QualificationError):
+        qualification_report_from_document(tampered)

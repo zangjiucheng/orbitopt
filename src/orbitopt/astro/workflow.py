@@ -52,6 +52,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from orbitopt.astro.qualification import (
+    QualificationError,
     compare_assessments,
     compare_frozen_observables,
     qualification_report_from_document,
@@ -80,6 +81,7 @@ from orbitopt.astro.transfer import (
     TransferContractError,
     TransferFrame,
     TransferRequest,
+    assess_candidate,
     preset_request,
 )
 from orbitopt.mission.plan import (
@@ -195,38 +197,42 @@ def _build_request(form: Mapping) -> TransferRequest:
         raise WorkflowError(
             f"form: departure/arrival windows come as a set of four; got "
             f"{present_windows}", category="invalid_form")
-    if present_windows:
-        departure_window = EpochWindow(_epoch(form, "departure_start"),
-                                       _epoch(form, "departure_end"), kind="departure")
-        arrival_window = EpochWindow(_epoch(form, "arrival_start"),
-                                     _epoch(form, "arrival_end"), kind="arrival")
-    else:
+    try:
+        if present_windows:
+            departure_window = EpochWindow(_epoch(form, "departure_start"),
+                                           _epoch(form, "departure_end"), kind="departure")
+            arrival_window = EpochWindow(_epoch(form, "arrival_start"),
+                                         _epoch(form, "arrival_end"), kind="arrival")
+        else:
+            preset = preset_request()
+            departure_window, arrival_window = preset.departure_window, preset.arrival_window
         preset = preset_request()
-        departure_window, arrival_window = preset.departure_window, preset.arrival_window
-    preset = preset_request()
-    dep, arr, tr = preset.constraints.departure, preset.constraints.arrival, preset.constraints.transfer
-    if any(k in form for k in ("max_c3_km2_s2", "max_departure_vinf_km_s", "max_dla_deg")):
-        dep = DepartureConstraints(
-            max_c3_km2_s2=_optional_number(form, "max_c3_km2_s2") if "max_c3_km2_s2" in form else dep.max_c3_km2_s2,
-            max_vinf_km_s=_optional_number(form, "max_departure_vinf_km_s") if "max_departure_vinf_km_s" in form else dep.max_vinf_km_s,
-            max_dla_deg=_optional_number(form, "max_dla_deg") if "max_dla_deg" in form else dep.max_dla_deg)
-    if any(k in form for k in ("max_arrival_vinf_km_s", "min_periapsis_altitude_km",
-                               "target_periapsis_radius_km")):
-        arr = ArrivalConstraints(
-            max_vinf_km_s=_optional_number(form, "max_arrival_vinf_km_s") if "max_arrival_vinf_km_s" in form else arr.max_vinf_km_s,
-            min_periapsis_altitude_km=_optional_number(form, "min_periapsis_altitude_km") if "min_periapsis_altitude_km" in form else arr.min_periapsis_altitude_km,
-            target_periapsis_radius_km=_optional_number(form, "target_periapsis_radius_km") if "target_periapsis_radius_km" in form else arr.target_periapsis_radius_km)
-    if any(k in form for k in ("min_tof_days", "max_tof_days", "max_delta_v_km_s", "max_inclination_deg")):
-        tr = TransferConstraints(
-            min_tof_days=_optional_number(form, "min_tof_days") if "min_tof_days" in form else tr.min_tof_days,
-            max_tof_days=_optional_number(form, "max_tof_days") if "max_tof_days" in form else tr.max_tof_days,
-            max_delta_v_km_s=_optional_number(form, "max_delta_v_km_s") if "max_delta_v_km_s" in form else tr.max_delta_v_km_s,
-            max_inclination_deg=_optional_number(form, "max_inclination_deg") if "max_inclination_deg" in form else tr.max_inclination_deg)
+        dep, arr, tr = preset.constraints.departure, preset.constraints.arrival, preset.constraints.transfer
+        if any(k in form for k in ("max_c3_km2_s2", "max_departure_vinf_km_s", "max_dla_deg")):
+            dep = DepartureConstraints(
+                max_c3_km2_s2=_optional_number(form, "max_c3_km2_s2") if "max_c3_km2_s2" in form else dep.max_c3_km2_s2,
+                max_vinf_km_s=_optional_number(form, "max_departure_vinf_km_s") if "max_departure_vinf_km_s" in form else dep.max_vinf_km_s,
+                max_dla_deg=_optional_number(form, "max_dla_deg") if "max_dla_deg" in form else dep.max_dla_deg)
+        if any(k in form for k in ("max_arrival_vinf_km_s", "min_periapsis_altitude_km",
+                                   "target_periapsis_radius_km")):
+            arr = ArrivalConstraints(
+                max_vinf_km_s=_optional_number(form, "max_arrival_vinf_km_s") if "max_arrival_vinf_km_s" in form else arr.max_vinf_km_s,
+                min_periapsis_altitude_km=_optional_number(form, "min_periapsis_altitude_km") if "min_periapsis_altitude_km" in form else arr.min_periapsis_altitude_km,
+                target_periapsis_radius_km=_optional_number(form, "target_periapsis_radius_km") if "target_periapsis_radius_km" in form else arr.target_periapsis_radius_km)
+        if any(k in form for k in ("min_tof_days", "max_tof_days", "max_delta_v_km_s", "max_inclination_deg")):
+            tr = TransferConstraints(
+                min_tof_days=_optional_number(form, "min_tof_days") if "min_tof_days" in form else tr.min_tof_days,
+                max_tof_days=_optional_number(form, "max_tof_days") if "max_tof_days" in form else tr.max_tof_days,
+                max_delta_v_km_s=_optional_number(form, "max_delta_v_km_s") if "max_delta_v_km_s" in form else tr.max_delta_v_km_s,
+                max_inclination_deg=_optional_number(form, "max_inclination_deg") if "max_inclination_deg" in form else tr.max_inclination_deg)
+    except TransferContractError as exc:
+        raise WorkflowError(str(exc), category="invalid_form") from None
+    dest_radius = BODIES[destination].radius_km
     if arr.target_periapsis_radius_km is not None \
-            and arr.target_periapsis_radius_km <= BODIES["mars"].radius_km:
+            and arr.target_periapsis_radius_km <= dest_radius:
         raise WorkflowError(
             f"form: target_periapsis_radius_km {arr.target_periapsis_radius_km} must exceed "
-            f"Mars radius {BODIES['mars'].radius_km} km", category="invalid_form")
+            f"{destination} radius {dest_radius} km", category="invalid_form")
     try:
         return TransferRequest(
             request_id=form.get("plan_id", "earth-mars"), origin=origin, destination=destination,
@@ -526,21 +532,44 @@ class WorkflowReport:
                 f"workflow report: schema_version={doc.get('schema_version') if isinstance(doc, Mapping) else None!r} "
                 f"artifact_kind={doc.get('artifact_kind') if isinstance(doc, Mapping) else None!r}; expected "
                 f"{WORKFLOW_SCHEMA_VERSION!r} / {WORKFLOW_REPORT_KIND!r}", category="invalid_bundle")
+        stored_digest = doc.get("digest")
+        if not isinstance(stored_digest, str) or not stored_digest:
+            raise WorkflowError("workflow report is missing a non-empty digest",
+                                category="digest_mismatch")
         try:
+            mode = doc["mode"]
+            if mode not in ("candidates", "evaluator"):
+                raise ValueError(f"invalid mode {mode!r}")
             screening = screening_report_from_document(doc["screening"])
             qualification = None if doc.get("qualification") is None \
                 else qualification_report_from_document(doc["qualification"])
+            comparisons = []
+            for c in doc.get("comparison", ()):
+                if not isinstance(c, Mapping) or not isinstance(c.get("assessments_agree"), bool):
+                    raise ValueError("comparison entry must be a mapping with bool assessments_agree")
+                comp = CandidateComparison(
+                    candidate_id=c["candidate_id"],
+                    assessments_agree=c["assessments_agree"],
+                    observable_mismatches=tuple(c["observable_mismatches"]))
+                if "passed" in c and (not isinstance(c["passed"], bool) or c["passed"] != comp.passed):
+                    raise ValueError(f"comparison {comp.candidate_id!r} passed flag disagrees with content")
+                comparisons.append(comp)
             report = cls(request_id=doc["request_id"], plan_id=doc["plan_id"],
-                         plan_digest=doc["plan_digest"], mode=doc["mode"],
+                         plan_digest=doc["plan_digest"], mode=mode,
                          screening=screening, qualification=qualification,
-                         comparison=tuple(CandidateComparison(
-                             candidate_id=c["candidate_id"],
-                             assessments_agree=bool(c["assessments_agree"]),
-                             observable_mismatches=tuple(c["observable_mismatches"]))
-                             for c in doc.get("comparison", ())),
-                         digest=doc.get("digest", ""))
+                         comparison=tuple(comparisons),
+                         digest=stored_digest)
         except (KeyError, TypeError, ValueError) as exc:
             raise WorkflowError(f"workflow report is malformed: {exc}", category="invalid_bundle") from None
+        if report.screening.request_id != report.request_id:
+            raise WorkflowError("workflow report screening request_id disagrees with report",
+                                category="invalid_bundle")
+        if report.qualification is not None and report.qualification.request_id != report.request_id:
+            raise WorkflowError("workflow report qualification request_id disagrees with report",
+                                category="invalid_bundle")
+        if [c.candidate_id for c in report.comparison] != [p.candidate.candidate_id for p in report.screening.promoted]:
+            raise WorkflowError("workflow report comparison ids disagree with promoted candidates",
+                                category="invalid_bundle")
         if report.digest != report.compute_digest():
             raise WorkflowError("workflow report digest does not match its content",
                                 category="digest_mismatch")
@@ -732,6 +761,10 @@ def workflow_bundle(report: WorkflowReport, plan: MissionPlan,
     """
     if not isinstance(report, WorkflowReport):
         raise WorkflowError("workflow_bundle: expected a WorkflowReport", category="invalid_form")
+    if not isinstance(plan, MissionPlan):
+        raise WorkflowError("workflow_bundle: expected a MissionPlan", category="invalid_form")
+    if not isinstance(request, TransferRequest):
+        raise WorkflowError("workflow_bundle: expected a TransferRequest", category="invalid_form")
     return {
         "schema_version": WORKFLOW_SCHEMA_VERSION,
         "artifact_kind": WORKFLOW_BUNDLE_KIND,
@@ -842,8 +875,8 @@ def replay_workflow_bundle(source) -> WorkflowReplayResult:
 
     checks: list[ReplayCheck] = []
     checks.append(ReplayCheck(
-        "plan_digest", plan.digest() == report.plan_digest,
-        f"plan digest {plan.digest()} vs report {report.plan_digest}"))
+        "plan_digest", plan.digest() == report.plan_digest and plan.id == report.plan_id,
+        f"plan {plan.id!r} digest {plan.digest()} vs report {report.plan_id!r} {report.plan_digest}"))
     checks.append(ReplayCheck(
         "request_binding", plan.metadata.get("request_id") == request.request_id
         == report.request_id,
@@ -851,8 +884,7 @@ def replay_workflow_bundle(source) -> WorkflowReplayResult:
         f"report {report.request_id!r}"))
     checks.append(ReplayCheck(
         "inputs_match_screened",
-        tuple(c.candidate_id for c in input_candidates)
-        == tuple(s.candidate.candidate_id for s in report.screening.screened),
+        input_candidates == tuple(s.candidate for s in report.screening.screened),
         f"{len(input_candidates)} input candidate(s) vs "
         f"{len(report.screening.screened)} screened record(s)"))
     try:
@@ -865,6 +897,10 @@ def replay_workflow_bundle(source) -> WorkflowReplayResult:
             and {(v.constraint, v.limit, v.actual) for v in r.assessment.violations}
             == {(v.constraint, v.limit, v.actual) for v in s.assessment.violations}
             for r, s in zip(replayed, report.screening.screened))
+        if screening_ok and not report.screening.policy.require_high_fidelity:
+            replayed_full = screen_and_promote(request, input_candidates,
+                                               policy=report.screening.policy)
+            screening_ok = replayed_full == report.screening
         checks.append(ReplayCheck(
             "screening_rederived", screening_ok,
             "re-screened assessments, ranks and costs match the sealed screening report"))
@@ -872,11 +908,17 @@ def replay_workflow_bundle(source) -> WorkflowReplayResult:
         checks.append(ReplayCheck("screening_rederived", False, str(exc)))
     for promoted in report.promoted:
         candidate = promoted.candidate
+        try:
+            reassessed = assess_candidate(candidate, request)
+            indep_ok = (reassessed.feasible
+                        and compare_assessments(candidate, request)
+                        and not compare_frozen_observables(candidate, request))
+            detail = "production and independent reference agree on assessment and frozen observables"
+        except (TransferContractError, QualificationError) as exc:
+            indep_ok = False
+            detail = str(exc)
         checks.append(ReplayCheck(
-            f"independent_reference:{candidate.candidate_id}",
-            compare_assessments(candidate, request)
-            and not compare_frozen_observables(candidate, request),
-            "production and independent reference agree on assessment and frozen observables"))
+            f"independent_reference:{candidate.candidate_id}", indep_ok, detail))
     if report.qualification is not None:
         checks.append(ReplayCheck(
             "qualification_sealed",

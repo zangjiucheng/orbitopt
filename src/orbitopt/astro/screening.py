@@ -52,6 +52,8 @@ from typing import Any, Iterable, Mapping, Protocol
 import jsonschema
 
 from orbitopt.astro.transfer import (
+    DERIVED_MATCH_ATOL,
+    DERIVED_MATCH_RTOL,
     CandidateAssessment,
     ConstraintViolation,
     Epoch,
@@ -217,10 +219,10 @@ class PromotionPolicy:
                 raise ScreeningError(
                     f"PromotionPolicy.min_separation_days must be a (departure, tof) pair, got {sep!r}")
             dep, tof = (_nonneg(v, f"PromotionPolicy.min_separation_days[{i}]") for i, v in enumerate(sep))
-            if dep == 0.0 and tof == 0.0:
+            if dep == 0.0 or tof == 0.0:
                 raise ScreeningError(
-                    "PromotionPolicy.min_separation_days (0, 0) suppresses nothing; "
-                    "use None to disable diversity")
+                    f"PromotionPolicy.min_separation_days ({dep}, {tof}) suppresses nothing "
+                    "(both departure and tof separations must be > 0; use None to disable diversity)")
             object.__setattr__(self, "min_separation_days", (dep, tof))
         for name in ("max_vinf_error_km_s", "max_tof_error_days", "max_periapsis_error_km"):
             v = getattr(self, name)
@@ -316,7 +318,34 @@ class PropagationResult:
                 raise ScreeningError(
                     f"PropagationResult.departure_dla_deg {dla} must lie in [-90, 90]")
             object.__setattr__(self, "departure_dla_deg", dla)
-        object.__setattr__(self, "observables", _tuple_of(self.observables, Observable, "PropagationResult.observables"))
+        obs = _tuple_of(self.observables, Observable, "PropagationResult.observables")
+        names = [o.name for o in obs]
+        if len(set(names)) != len(names):
+            raise ScreeningError(f"PropagationResult.observables: duplicate observable names {names}")
+        field_for = {
+            "departure_vinf_km_s": self.departure_vinf_km_s,
+            "departure_c3_km2_s2": self.departure_vinf_km_s ** 2,
+            "departure_dla_deg": self.departure_dla_deg,
+            "time_of_flight_days": self.tof_days,
+            "delta_v_km_s": self.delta_v_km_s,
+            "arrival_vinf_km_s": self.arrival_vinf_km_s,
+            "arrival_periapsis_km": self.arrival_periapsis_km,
+        }
+        for o in obs:
+            expected = field_for[o.name]
+            if expected is None:
+                raise ScreeningError(
+                    f"PropagationResult.observables[{o.name}]: reported without the "
+                    "corresponding result field set")
+            if abs(o.value - expected) > max(DERIVED_MATCH_ATOL, DERIVED_MATCH_RTOL * abs(expected)):
+                raise ScreeningError(
+                    f"PropagationResult.observables[{o.name}]: {o.value!r} disagrees with "
+                    f"result field {expected!r}")
+        try:
+            self.departure_epoch.plus_days(self.tof_days)
+        except TransferContractError as exc:
+            raise ScreeningError(f"PropagationResult arrival epoch out of range: {exc}") from exc
+        object.__setattr__(self, "observables", obs)
 
     def to_candidate(self, screened: TransferCandidate) -> TransferCandidate:
         """Rebuild the contract candidate this result describes,
@@ -512,11 +541,28 @@ class PromotedCandidate:
             raise ScreeningError(
                 f"PromotedCandidate {self.candidate.candidate_id}: assessment must be a feasible "
                 f"CandidateAssessment, got {self.assessment!r}")
+        if self.assessment.candidate_id != self.candidate.candidate_id \
+                or self.assessment.request_id != self.candidate.request_id:
+            raise ScreeningError(
+                f"PromotedCandidate {self.candidate.candidate_id}: assessment is for "
+                f"({self.assessment.candidate_id!r}, {self.assessment.request_id!r}), not "
+                f"({self.candidate.candidate_id!r}, {self.candidate.request_id!r})")
         if isinstance(self.rank, bool) or not isinstance(self.rank, int) or self.rank < 1:
             raise ScreeningError(f"PromotedCandidate.rank must be an int >= 1, got {self.rank!r}")
-        if self.propagation is not None and not isinstance(self.propagation, PropagationResult):
-            raise ScreeningError(
-                f"PromotedCandidate.propagation must be a PropagationResult or None, got {self.propagation!r}")
+        if self.propagation is not None:
+            if not isinstance(self.propagation, PropagationResult):
+                raise ScreeningError(
+                    f"PromotedCandidate.propagation must be a PropagationResult or None, got {self.propagation!r}")
+            expected_cand = self.propagation.to_candidate(self.screened.candidate)
+            if self.candidate != expected_cand:
+                raise ScreeningError(
+                    f"PromotedCandidate {self.candidate.candidate_id}: promoted candidate disagrees "
+                    "with propagation result")
+        else:
+            if self.candidate != self.screened.candidate or self.assessment != self.screened.assessment:
+                raise ScreeningError(
+                    f"PromotedCandidate {self.candidate.candidate_id}: screen-only promotion must "
+                    "carry the screened candidate and assessment unchanged")
 
     def to_document(self) -> dict:
         return {
@@ -554,6 +600,25 @@ class ScreeningReport:
         ids = [s.candidate.candidate_id for s in self.screened]
         if len(set(ids)) != len(ids):
             raise ScreeningError(f"ScreeningReport: duplicate screened candidate ids {ids}")
+        screened_by_id = {}
+        for s in self.screened:
+            if s.candidate.request_id != self.request_id:
+                raise ScreeningError(
+                    f"ScreeningReport: candidate {s.candidate.candidate_id} is for request "
+                    f"{s.candidate.request_id!r}, not {self.request_id!r}")
+            expected_cost = _cost(s.candidate, self.policy.rank_by)
+            if not math.isclose(s.cost, expected_cost, rel_tol=DERIVED_MATCH_RTOL, abs_tol=DERIVED_MATCH_ATOL):
+                raise ScreeningError(
+                    f"ScreeningReport: candidate {s.candidate.candidate_id} cost {s.cost!r} "
+                    f"disagrees with policy rank_by={self.policy.rank_by!r} cost {expected_cost!r}")
+            screened_by_id[s.candidate.candidate_id] = s
+        feasible_sorted = sorted((s for s in self.screened if s.assessment.feasible),
+                                 key=lambda s: (s.cost, s.candidate.candidate_id))
+        for expected_rank, s in enumerate(feasible_sorted, start=1):
+            if s.rank != expected_rank:
+                raise ScreeningError(
+                    f"ScreeningReport: feasible candidate {s.candidate.candidate_id} has rank "
+                    f"{s.rank}, expected {expected_rank}")
         promoted_ids = [p.candidate.candidate_id for p in self.promoted]
         rejected_ids = [r.candidate_id for r in self.rejected]
         if set(promoted_ids) & set(rejected_ids) or set(promoted_ids + rejected_ids) != set(ids) \
@@ -561,12 +626,25 @@ class ScreeningReport:
             raise ScreeningError(
                 "ScreeningReport: promoted and rejected must partition the screened ids exactly once "
                 f"(screened={ids}, promoted={promoted_ids}, rejected={rejected_ids})")
+        if len(self.promoted) > self.policy.max_promoted:
+            raise ScreeningError(
+                f"ScreeningReport: {len(self.promoted)} promoted exceeds policy.max_promoted="
+                f"{self.policy.max_promoted}")
         if [p.rank for p in self.promoted] != list(range(1, len(self.promoted) + 1)):
             raise ScreeningError("ScreeningReport: promoted ranks must be 1..n in promotion order")
         for p in self.promoted:
-            if p.screened.candidate.candidate_id != p.candidate.candidate_id:
+            if p.screened != screened_by_id[p.candidate.candidate_id]:
                 raise ScreeningError(f"ScreeningReport: promoted {p.candidate.candidate_id} does not "
                                      "match its screened record")
+            if self.policy.require_high_fidelity and p.propagation is None:
+                raise ScreeningError(
+                    f"ScreeningReport: promoted {p.candidate.candidate_id} has no propagation "
+                    "under require_high_fidelity=True")
+            if self.policy.require_high_fidelity and self.policy.require_converged \
+                    and p.propagation is not None and not p.propagation.converged:
+                raise ScreeningError(
+                    f"ScreeningReport: promoted {p.candidate.candidate_id} did not converge "
+                    "under require_converged=True")
 
     @property
     def n_feasible(self) -> int:
@@ -612,10 +690,15 @@ def _assessment_from_document(doc: Any, where: str) -> CandidateAssessment:
             limit=_finite(v.get("limit"), f"{where}.violations[{i}].limit"),
             actual=_finite(v.get("actual"), f"{where}.violations[{i}].actual"),
             detail=str(v.get("detail", ""))))
-    return CandidateAssessment(
+    assessment = CandidateAssessment(
         _id(doc.get("candidate_id"), f"{where}.candidate_id"),
         _id(doc.get("request_id"), f"{where}.request_id"),
         tuple(violations))
+    if "feasible" in doc and _bool(doc.get("feasible"), f"{where}.feasible") != assessment.feasible:
+        raise ScreeningError(
+            f"{where}: stored feasible={doc.get('feasible')!r} disagrees with "
+            f"{len(assessment.violations)} violation(s)")
+    return assessment
 
 
 def _screened_from_document(doc: Any, where: str) -> ScreenedCandidate:
@@ -785,10 +868,15 @@ def screen_and_promote(request: TransferRequest, candidates: Iterable[TransferCa
     """
     if not isinstance(policy, PromotionPolicy):
         raise ScreeningError(f"screen_and_promote: expected a PromotionPolicy, got {policy!r}")
-    if policy.require_high_fidelity and propagator is None:
-        raise ScreeningError(
-            "screen_and_promote: policy requires high-fidelity propagation but no propagator "
-            "was supplied -- pass propagator=... or a policy with require_high_fidelity=False")
+    if policy.require_high_fidelity:
+        if propagator is None:
+            raise ScreeningError(
+                "screen_and_promote: policy requires high-fidelity propagation but no propagator "
+                "was supplied -- pass propagator=... or a policy with require_high_fidelity=False")
+        if not (callable(getattr(propagator, "propagate", None)) or callable(propagator)):
+            raise ScreeningError(
+                f"screen_and_promote: propagator {propagator!r} must have a callable "
+                ".propagate(candidate, request) method or be callable")
     screened = screen_candidates(request, candidates, rank_by=policy.rank_by)
     rejected: list = []
     for s in screened:
@@ -846,8 +934,14 @@ def screen_and_promote(request: TransferRequest, candidates: Iterable[TransferCa
         if disagreement is not None:
             rejected.append(disagreement)
             continue
-        propagated = result.to_candidate(c)
-        assessment = assess_candidate(propagated, request)
+        try:
+            propagated = result.to_candidate(c)
+            assessment = assess_candidate(propagated, request)
+        except TransferContractError as exc:
+            rejected.append(Rejection(
+                candidate_id=c.candidate_id, stage="high_fidelity", reason="propagation_error",
+                detail=f"{type(exc).__name__}: {exc}", rank=s.rank, screened_cost=s.cost))
+            continue
         if not assessment.feasible:
             rejected.append(Rejection(
                 candidate_id=c.candidate_id, stage="high_fidelity",

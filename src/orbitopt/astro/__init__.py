@@ -50,7 +50,15 @@ planar-Lyapunov seed. Its public names are re-exported too.
 Contract: typed departure/arrival windows, constraints, reference
 frames, epoch conventions and applicable observables, with derived
 arrival epochs and C3 recomputed on parse. Its public names are
-re-exported too.
+re-exported too (with ``FRAME_KINDS`` aliased to
+``TRANSFER_FRAME_KINDS`` so :data:`orbitopt.astro.frames.FRAME_KINDS`
+is preserved).
+
+:mod:`orbitopt.astro.screening` is the E19-02 screening and promotion
+layer: low-cost candidate assessment and deterministic ranking,
+higher-fidelity propagation through an injected protocol, agreement and
+diversity gating, and strict-JSON screening reports. Its public names
+are re-exported too.
 
 :mod:`orbitopt.astro.qualification` is the E19-03 qualification layer:
 launch-window grid search over an injected evaluator, frozen
@@ -246,7 +254,7 @@ from orbitopt.astro.transfer import (
     FRAME_ECLIPJ2000,
     FRAME_GCRS,
     FRAME_IAU_BODY_FIXED,
-    FRAME_KINDS,
+    FRAME_KINDS as TRANSFER_FRAME_KINDS,
     INERTIAL_FRAME_KINDS,
     OBSERVABLES,
     QUALIFIED_PAIRS,
@@ -473,7 +481,7 @@ __all__ = [
     "validate_family_document",
     "ArrivalConstraints", "BODIES", "CandidateAssessment", "Constraints",
     "ConstraintViolation", "DepartureConstraints", "Epoch", "EpochWindow",
-    "FRAME_ECLIPJ2000", "FRAME_GCRS", "FRAME_IAU_BODY_FIXED", "FRAME_KINDS",
+    "FRAME_ECLIPJ2000", "FRAME_GCRS", "FRAME_IAU_BODY_FIXED", "TRANSFER_FRAME_KINDS",
     "INERTIAL_FRAME_KINDS", "OBSERVABLES", "QUALIFIED_PAIRS", "Observable",
     "ObservableSpec", "TransferBody", "TransferCandidate", "TransferConstraints",
     "TransferContractError", "TransferFrame", "TransferRequest",

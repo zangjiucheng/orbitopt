@@ -256,7 +256,9 @@ def test_workflow_report_from_document_verifies_digest():
 def test_cli_build_review_approve_run_replay_compare(tmp_path):
     import os
 
-    env = dict(os.environ, PYTHONPATH="src")
+    existing_pp = os.environ.get("PYTHONPATH", "")
+    pp = f"src{os.pathsep}{existing_pp}" if existing_pp else "src"
+    env = dict(os.environ, PYTHONPATH=pp)
     def cli(*args, expect=0):
         result = subprocess.run([sys.executable, "-m", "orbitopt", "transfer", *args],
                                 capture_output=True, text=True, env=env)
@@ -282,3 +284,55 @@ def test_cli_build_review_approve_run_replay_compare(tmp_path):
     bad.write_text(json.dumps({"destination": "venus"}), encoding="utf-8")
     cli("build", "--form", str(bad), "--plan", str(tmp_path / "x.json"),
         "--request", str(tmp_path / "y.json"), expect=2)
+    malformed = tmp_path / "not_a_bundle.json"
+    malformed.write_text("{}", encoding="utf-8")
+    cli("compare", "--a", str(malformed), "--b", str(tmp_path / "bundle.json"), expect=2)
+
+
+def test_form_invalid_constraints_and_windows_raise_workflow_error():
+    with pytest.raises(WorkflowError) as exc:
+        build_workflow({"destination": "mars", "max_c3_km2_s2": -5.0})
+    assert exc.value.category == "invalid_form"
+    with pytest.raises(WorkflowError) as exc:
+        build_workflow({"destination": "mars",
+                        "departure_start": "2027-02-01", "departure_end": "2026-09-01",
+                        "arrival_start": "2026-12-01", "arrival_end": "2028-02-01"})
+    assert exc.value.category == "invalid_form"
+
+
+def test_workflow_report_rejects_missing_or_empty_digest_and_bad_comparison():
+    draft, approved = _approved()
+    report = run_workflow(draft.request, approved, candidates=[_candidate()], policy=draft.policy)
+    for mutation in (lambda d: d.pop("digest"), lambda d: d.__setitem__("digest", "")):
+        doc = report.to_document()
+        mutation(doc)
+        with pytest.raises(WorkflowError) as exc:
+            wf.WorkflowReport.from_document(doc)
+        assert exc.value.category == "digest_mismatch"
+    doc = report.to_document()
+    doc["comparison"][0]["assessments_agree"] = "false"
+    with pytest.raises(WorkflowError) as exc:
+        wf.WorkflowReport.from_document(doc)
+    assert exc.value.category == "invalid_bundle"
+
+
+def test_replay_catches_tampered_input_values_and_deleted_digest():
+    draft, approved = _approved()
+    report = run_workflow(draft.request, approved, candidates=[_candidate("c1")], policy=draft.policy)
+    bundle = workflow_bundle(report, approved, draft.request)
+    # Tampering arrival_vinf_km_s in inputs (same id, same rank/cost) must fail inputs_match_screened
+    tampered = copy.deepcopy(bundle)
+    tampered["inputs"]["candidates"][0]["arrival_vinf_km_s"] += 0.25
+    res = replay_workflow_bundle(tampered)
+    assert res.verdict == "failed"
+    assert any(c.name == "inputs_match_screened" and not c.passed for c in res.checks)
+    # Deleting report.digest must fail replay (never silently recomputed!)
+    tampered2 = copy.deepcopy(bundle)
+    tampered2["report"].pop("digest")
+    assert replay_workflow_bundle(tampered2).verdict == "failed"
+    # Tightening request so promoted candidate becomes infeasible must fail replay
+    tampered3 = copy.deepcopy(bundle)
+    tampered3["request"]["constraints"]["departure"]["max_c3_km2_s2"] = 1.0
+    res3 = replay_workflow_bundle(tampered3)
+    assert res3.verdict == "failed"
+    assert any(c.name == "independent_reference:c1" and not c.passed for c in res3.checks)

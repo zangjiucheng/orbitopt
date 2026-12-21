@@ -243,3 +243,49 @@ def test_assess_candidate_dla_bound():
     assert [v.constraint for v in assess_candidate(cand, req).violations] == [
         "departure.max_dla_deg"]
     assert assess_candidate(_candidate(departure_dla_deg=10.0), req).feasible
+    # Binding DLA constraint must fail closed when candidate omits departure_dla_deg.
+    with pytest.raises(TransferContractError, match="departure_dla_deg"):
+        assess_candidate(_candidate(departure_dla_deg=None), req)
+
+
+def test_assess_candidate_fails_closed_on_unassessed_inclination():
+    req = _request(request_id="earth-mars", constraints=Constraints(
+        transfer=TransferConstraints(max_inclination_deg=5.0)))
+    with pytest.raises(TransferContractError, match="max_inclination_deg"):
+        assess_candidate(_candidate(), req)
+
+
+def test_window_violation_reports_violated_endpoint():
+    req = preset_request()
+    before = assess_candidate(_candidate(departure_epoch=req.departure_window.start.plus_days(-5.0)), req)
+    v_before = next(v for v in before.violations if v.constraint == "departure_window")
+    assert v_before.limit == req.departure_window.start.mjd2000_utc
+    after = assess_candidate(_candidate(departure_epoch=req.departure_window.end.plus_days(5.0)), req)
+    v_after = next(v for v in after.violations if v.constraint == "departure_window")
+    assert v_after.limit == req.departure_window.end.mjd2000_utc
+
+
+def test_epoch_from_tdb_seconds_out_of_range_and_grid_clamping():
+    with pytest.raises(TransferContractError):
+        Epoch.from_tdb_seconds(1.0e15)
+    w = EpochWindow(Epoch(0.0), Epoch(0.3), grid_step_days=0.1, kind="departure")
+    epochs = w.grid_epochs()
+    assert all(w.contains(e) for e in epochs)
+    assert epochs[-1] == Epoch(0.3)
+
+
+def test_candidate_rejects_orphan_dla_observable_and_arrival_overflow():
+    with pytest.raises(TransferContractError, match="departure_dla_deg"):
+        _candidate(departure_dla_deg=None,
+                   observables=(Observable("departure_dla_deg", 12.0, "deg"),))
+    from orbitopt.timescales import MJD2000_MAX_UTC_DAYS
+    with pytest.raises(TransferContractError):
+        _candidate(departure_epoch=Epoch(float(MJD2000_MAX_UTC_DAYS)), tof_days=10.0)
+
+
+def test_astro_init_preserves_frames_frame_kinds():
+    import orbitopt.astro as astro
+    from orbitopt.astro import frames
+    assert astro.FRAME_KINDS is frames.FRAME_KINDS
+    assert astro.TRANSFER_FRAME_KINDS is t.FRAME_KINDS
+    assert len(astro.__all__) == len(set(astro.__all__))

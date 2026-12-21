@@ -60,7 +60,9 @@ from orbitopt.astro.screening import (
     screen_and_promote,
 )
 from orbitopt.astro.transfer import (
+    Observable,
     TransferCandidate,
+    TransferContractError,
     TransferRequest,
     assess_candidate,
 )
@@ -192,8 +194,10 @@ class FidelityArm:
             if isinstance(sep, (str, bytes)) or not isinstance(sep, Iterable) or len(tuple(sep)) != 2:
                 raise FidelityError(f"FidelityArm.min_separation_days must be a (departure, tof) pair, got {sep!r}")
             dep, tof = (_nonneg(v, f"FidelityArm.min_separation_days[{i}]") for i, v in enumerate(sep))
-            if dep == 0.0 and tof == 0.0:
-                raise FidelityError("FidelityArm.min_separation_days (0, 0) suppresses nothing; use None")
+            if dep == 0.0 or tof == 0.0:
+                raise FidelityError(
+                    f"FidelityArm.min_separation_days ({dep}, {tof}) suppresses nothing "
+                    "(both departure and tof separations must be > 0; use None)")
             object.__setattr__(self, "min_separation_days", (dep, tof))
 
     def policy(self) -> PromotionPolicy:
@@ -502,8 +506,31 @@ class ValidityEnvelope:
         object.__setattr__(self, "valid_scales", tuple(_nonneg(v, "ValidityEnvelope.valid_scales") for v in self.valid_scales))
         if self.max_valid_scale is not None:
             object.__setattr__(self, "max_valid_scale", _nonneg(self.max_valid_scale, "ValidityEnvelope.max_valid_scale"))
-        if list(self.valid_scales) != [p.error_scale for p in self.points[:len(self.valid_scales)]]:
-            raise FidelityError("ValidityEnvelope.valid_scales must be a prefix of the point scales")
+        scales = [p.error_scale for p in self.points]
+        if any(scales[i] >= scales[i + 1] for i in range(len(scales) - 1)):
+            raise FidelityError("ValidityEnvelope.points must have strictly ascending error_scale values")
+        for p in self.points:
+            regret_ok = (self.criteria.max_cost_regret_rel is None
+                         or (p.best_cost_regret_rel is not None
+                             and p.best_cost_regret_rel <= self.criteria.max_cost_regret_rel)
+                         or (p.best_cost_regret_rel is None and p.overlap_fraction == 1.0 and not p.promoted))
+            expected_passed = (p.false_positives <= self.criteria.max_false_positives
+                               and p.false_negatives <= self.criteria.max_false_negatives
+                               and regret_ok
+                               and p.overlap_fraction >= self.criteria.min_overlap_fraction)
+            if p.passed != expected_passed:
+                raise FidelityError(
+                    f"ValidityEnvelope: point at error_scale={p.error_scale} has passed={p.passed}, "
+                    f"disagrees with criteria (expected {expected_passed})")
+        expected_valid = []
+        for p in self.points:
+            if not p.passed:
+                break
+            expected_valid.append(p.error_scale)
+        if list(self.valid_scales) != expected_valid:
+            raise FidelityError(
+                f"ValidityEnvelope.valid_scales {list(self.valid_scales)} disagrees with the "
+                f"contiguous passing prefix {expected_valid}")
         if self.valid_scales and self.max_valid_scale != self.valid_scales[-1]:
             raise FidelityError("ValidityEnvelope.max_valid_scale must be the last valid scale")
         if not self.valid_scales and self.max_valid_scale is not None:
@@ -550,7 +577,25 @@ class FidelityBenchmarkReport:
         object.__setattr__(self, "candidate_count", _int(self.candidate_count, "FidelityBenchmarkReport.candidate_count", minimum=0))
         if not isinstance(self.baseline, BaselineSummary):
             raise FidelityError(f"FidelityBenchmarkReport.baseline must be a BaselineSummary, got {self.baseline!r}")
+        if self.baseline.rank_by != self.rank_by:
+            raise FidelityError(
+                f"FidelityBenchmarkReport: baseline.rank_by {self.baseline.rank_by!r} != {self.rank_by!r}")
+        if self.baseline.max_promoted != self.max_promoted:
+            raise FidelityError(
+                f"FidelityBenchmarkReport: baseline.max_promoted {self.baseline.max_promoted} != "
+                f"{self.max_promoted}")
+        if len(self.baseline.outcomes) != self.candidate_count:
+            raise FidelityError(
+                f"FidelityBenchmarkReport: {len(self.baseline.outcomes)} baseline outcomes != "
+                f"candidate_count={self.candidate_count}")
+        promoted_outcomes = {o.candidate_id for o in self.baseline.outcomes if o.status == "promoted"}
+        if set(self.baseline.promoted) != promoted_outcomes:
+            raise FidelityError(
+                "FidelityBenchmarkReport: baseline.promoted disagrees with baseline outcomes")
         object.__setattr__(self, "arms", _tuple_of(self.arms, FidelityArmResult, "FidelityBenchmarkReport.arms"))
+        arm_names = [a.arm.name for a in self.arms]
+        if len(set(arm_names)) != len(arm_names):
+            raise FidelityError(f"FidelityBenchmarkReport: duplicate arm names {arm_names}")
         if self.validity_envelope is not None and not isinstance(self.validity_envelope, ValidityEnvelope):
             raise FidelityError("FidelityBenchmarkReport.validity_envelope must be a ValidityEnvelope or None")
 
@@ -604,15 +649,32 @@ class PerturbedPropagator:
         if self.error_scale == 0.0:
             return result
         cid = candidate.candidate_id
+        tof_days = max(0.1, result.tof_days + self.error_scale * self.tof_scale_days * _unit(cid, "tof"))
+        dep_vinf = max(0.1, result.departure_vinf_km_s + self.error_scale * self.vinf_scale_km_s * _unit(cid, "departure_vinf"))
+        arr_vinf = max(0.1, result.arrival_vinf_km_s + self.error_scale * self.vinf_scale_km_s * _unit(cid, "arrival_vinf"))
+        delta_v = max(0.0, result.delta_v_km_s + self.error_scale * self.delta_v_scale_km_s * _unit(cid, "delta_v"))
+        periapsis = max(1.0, result.arrival_periapsis_km + self.error_scale * self.periapsis_scale_km * _unit(cid, "periapsis"))
+        field_for = {
+            "departure_vinf_km_s": dep_vinf,
+            "departure_c3_km2_s2": dep_vinf ** 2,
+            "departure_dla_deg": result.departure_dla_deg,
+            "time_of_flight_days": tof_days,
+            "delta_v_km_s": delta_v,
+            "arrival_vinf_km_s": arr_vinf,
+            "arrival_periapsis_km": periapsis,
+        }
+        updated_obs = tuple(
+            Observable(o.name, field_for[o.name], o.unit, o.stage)
+            for o in result.observables
+            if field_for.get(o.name) is not None
+        )
         return PropagationResult(
             fidelity="low-fidelity", model=f"perturbed({result.model})",
             converged=result.converged, departure_epoch=result.departure_epoch,
-            tof_days=max(0.1, result.tof_days + self.error_scale * self.tof_scale_days * _unit(cid, "tof")),
-            departure_vinf_km_s=max(0.1, result.departure_vinf_km_s + self.error_scale * self.vinf_scale_km_s * _unit(cid, "departure_vinf")),
-            arrival_vinf_km_s=max(0.1, result.arrival_vinf_km_s + self.error_scale * self.vinf_scale_km_s * _unit(cid, "arrival_vinf")),
-            delta_v_km_s=max(0.0, result.delta_v_km_s + self.error_scale * self.delta_v_scale_km_s * _unit(cid, "delta_v")),
-            arrival_periapsis_km=max(1.0, result.arrival_periapsis_km + self.error_scale * self.periapsis_scale_km * _unit(cid, "periapsis")),
-            departure_dla_deg=result.departure_dla_deg, observables=result.observables)
+            tof_days=tof_days, departure_vinf_km_s=dep_vinf,
+            arrival_vinf_km_s=arr_vinf, delta_v_km_s=delta_v,
+            arrival_periapsis_km=periapsis,
+            departure_dla_deg=result.departure_dla_deg, observables=updated_obs)
 
 
 # ---------------------------------------------------------------------------
@@ -642,12 +704,21 @@ class _CountingPropagator:
         return _call_propagator(self.base, candidate, request)
 
 
+def _validate_propagator(propagator: Any, where: str) -> None:
+    if propagator is None or not (callable(getattr(propagator, "propagate", None)) or callable(propagator)):
+        raise FidelityError(
+            f"{where}: propagator {propagator!r} must have a callable "
+            ".propagate(candidate, request) method or be callable")
+
+
 def _cost_of(candidate: TransferCandidate, rank_by: str) -> float:
     if rank_by == "c3":
         return candidate.c3_km2_s2
     if rank_by == "delta_v":
         return candidate.delta_v_km_s
-    return candidate.departure_vinf_km_s
+    if rank_by == "departure_vinf":
+        return candidate.departure_vinf_km_s
+    raise FidelityError(f"rank_by {rank_by!r}: expected c3, delta_v or departure_vinf")
 
 
 def _check_inputs(request: Any, candidates: Any, *, repetitions: Any) -> list:
@@ -659,6 +730,9 @@ def _check_inputs(request: Any, candidates: Any, *, repetitions: Any) -> list:
     for c in cands:
         if not isinstance(c, TransferCandidate):
             raise FidelityError(f"expected TransferCandidate, got {c!r}")
+        if c.request_id != request.request_id:
+            raise TransferContractError(
+                f"candidate {c.candidate_id} is for request {c.request_id!r}, not {request.request_id!r}")
     if len({c.candidate_id for c in cands}) != len(cands):
         raise FidelityError("duplicate candidate ids")
     _int(repetitions, "repetitions", minimum=1)
@@ -679,9 +753,11 @@ def _timed(fn, repetitions: int):
 def _propagate_all(request: TransferRequest, candidates: Sequence[TransferCandidate],
                    propagator: Any, *, rank_by: str, max_promoted: int):
     """Propagate every candidate; return (promoted ids in rank order, outcomes, counting)."""
+    _validate_propagator(propagator, "_propagate_all")
     counting = _CountingPropagator(propagator)
     outcomes: list[BaselineOutcome] = []
     feasible: list[tuple[float, str]] = []
+    index_of = {c.candidate_id: i for i, c in enumerate(candidates)}
     for candidate in candidates:
         try:
             result = _call_propagator(counting, candidate, request)
@@ -691,8 +767,13 @@ def _propagate_all(request: TransferRequest, candidates: Sequence[TransferCandid
         if not result.converged:
             outcomes.append(BaselineOutcome(candidate.candidate_id, "not_converged"))
             continue
-        propagated = result.to_candidate(candidate)
-        if not assess_candidate(propagated, request).feasible:
+        try:
+            propagated = result.to_candidate(candidate)
+            assessment = assess_candidate(propagated, request)
+        except TransferContractError:
+            outcomes.append(BaselineOutcome(candidate.candidate_id, "propagation_error"))
+            continue
+        if not assessment.feasible:
             outcomes.append(BaselineOutcome(candidate.candidate_id, "infeasible"))
             continue
         feasible.append((_cost_of(propagated, rank_by), candidate.candidate_id))
@@ -702,7 +783,7 @@ def _propagate_all(request: TransferRequest, candidates: Sequence[TransferCandid
     # outcomes so far hold only non-feasible candidates; add the feasible ones.
     outcomes.extend(BaselineOutcome(cid, "promoted" if cid in promoted_set else "feasible_not_promoted", cost)
                     for cost, cid in feasible)
-    outcomes.sort(key=lambda o: next(i for i, c in enumerate(candidates) if c.candidate_id == o.candidate_id))
+    outcomes.sort(key=lambda o: index_of[o.candidate_id])
     best = feasible[0][0] if feasible else None
     return promoted, tuple(outcomes), counting.attempts, best
 
@@ -732,6 +813,14 @@ def _selection_metrics(baseline: BaselineSummary, promoted: Sequence[str]) -> di
     by_id = baseline.outcome_by_id
     arm_costs = [by_id[cid].cost for cid in promoted if cid in by_id and by_id[cid].cost is not None]
     regret = min(arm_costs) - baseline.best_cost if arm_costs and baseline.best_cost is not None else None
+    if regret is None or baseline.best_cost is None:
+        regret_rel = None
+    elif baseline.best_cost > 0.0:
+        regret_rel = regret / baseline.best_cost
+    elif regret == 0.0:
+        regret_rel = 0.0
+    else:
+        regret_rel = None
     return {
         "overlap_count": len(common),
         "false_positives": tuple(cid for cid in promoted if cid not in baseline_rank),
@@ -741,7 +830,7 @@ def _selection_metrics(baseline: BaselineSummary, promoted: Sequence[str]) -> di
         "mean_rank_displacement": statistics.fmean(displacements) if displacements else None,
         "max_rank_displacement": max(displacements) if displacements else None,
         "best_cost_regret": regret,
-        "best_cost_regret_rel": regret / baseline.best_cost if regret is not None and baseline.best_cost else None,
+        "best_cost_regret_rel": regret_rel,
         "selection_exact": tuple(promoted) == tuple(baseline.promoted),
     }
 
@@ -764,18 +853,21 @@ def benchmark_fidelity(request: TransferRequest, candidates: Iterable[TransferCa
     baseline computed here so the reference is literally identical.
     """
     cands = _check_inputs(request, candidates, repetitions=repetitions)
-    if propagator is None:
-        raise FidelityError("benchmark_fidelity: a fixed higher-fidelity baseline propagator is required")
+    _validate_propagator(propagator, "benchmark_fidelity")
     if rank_by not in ("c3", "delta_v", "departure_vinf"):
         raise FidelityError(f"rank_by {rank_by!r}: expected c3, delta_v or departure_vinf")
     _int(max_promoted, "max_promoted", minimum=1)
     if not arms:
-        arms = (FidelityArm("screen-only", kind="screen_only"),
-                FidelityArm("top-3", max_promoted=3),
-                FidelityArm("top-10", max_promoted=10))
+        arms = (FidelityArm("screen-only", kind="screen_only", max_promoted=max_promoted, rank_by=rank_by),
+                FidelityArm("top-3", max_promoted=3, rank_by=rank_by),
+                FidelityArm("top-10", max_promoted=10, rank_by=rank_by))
+    seen_arms: set[str] = set()
     for arm in arms:
         if not isinstance(arm, FidelityArm):
             raise FidelityError(f"benchmark_fidelity: expected FidelityArm, got {arm!r}")
+        if arm.name in seen_arms:
+            raise FidelityError(f"benchmark_fidelity: duplicate arm name {arm.name!r}")
+        seen_arms.add(arm.name)
     baseline = _run_baseline(request, cands, propagator, rank_by=rank_by,
                              max_promoted=max_promoted, repetitions=repetitions)
     results = []
@@ -785,7 +877,7 @@ def benchmark_fidelity(request: TransferRequest, candidates: Iterable[TransferCa
         metrics = _selection_metrics(baseline, promoted)
         results.append(FidelityArmResult(
             arm=arm, runtime_s=runtime,
-            speedup_vs_baseline=baseline.runtime_s / runtime if runtime > 0.0 else None,
+            speedup_vs_baseline=baseline.runtime_s / runtime if runtime > 0.0 and baseline.runtime_s > 0.0 else None,
             n_propagations=n_prop, promoted=promoted, **metrics))
     envelope = None
     if validity_scales is not None:
@@ -814,10 +906,16 @@ def validity_envelope(request: TransferRequest, candidates: Iterable[TransferCan
     ascending sweep that passes ``criteria``; the first failure ends it.
     """
     cands = _check_inputs(request, candidates, repetitions=repetitions)
-    if baseline_propagator is None:
-        raise FidelityError("validity_envelope: a fixed higher-fidelity baseline propagator is required")
-    if not isinstance(criteria, ValidityCriteria):
-        criteria = ValidityCriteria() if criteria is None else criteria
+    _validate_propagator(baseline_propagator, "validity_envelope")
+    if rank_by not in ("c3", "delta_v", "departure_vinf"):
+        raise FidelityError(f"rank_by {rank_by!r}: expected c3, delta_v or departure_vinf")
+    _int(max_promoted, "max_promoted", minimum=1)
+    if criteria is None:
+        criteria = ValidityCriteria()
+    elif not isinstance(criteria, ValidityCriteria):
+        raise FidelityError(f"validity_envelope: expected ValidityCriteria or None, got {criteria!r}")
+    if isinstance(error_scales, (str, bytes)) or not isinstance(error_scales, Iterable):
+        raise FidelityError(f"validity_envelope: expected an iterable of error_scales, got {error_scales!r}")
     scales = sorted(_nonneg(s, "error_scales") for s in error_scales)
     if len(set(scales)) != len(scales):
         raise FidelityError(f"validity_envelope: duplicate error_scales {scales}")
@@ -834,11 +932,13 @@ def validity_envelope(request: TransferRequest, candidates: Iterable[TransferCan
         metrics = _selection_metrics(baseline, promoted)
         overlap_fraction = (metrics["overlap_count"] / len(baseline.promoted)
                             if baseline.promoted else (1.0 if not promoted else 0.0))
+        regret_ok = (criteria.max_cost_regret_rel is None
+                     or (metrics["best_cost_regret_rel"] is not None
+                         and metrics["best_cost_regret_rel"] <= criteria.max_cost_regret_rel)
+                     or (baseline.best_cost is None and not promoted))
         passed = (len(metrics["false_positives"]) <= criteria.max_false_positives
                   and len(metrics["false_negatives"]) <= criteria.max_false_negatives
-                  and (criteria.max_cost_regret_rel is None
-                       or (metrics["best_cost_regret_rel"] is not None
-                           and metrics["best_cost_regret_rel"] <= criteria.max_cost_regret_rel))
+                  and regret_ok
                   and overlap_fraction >= criteria.min_overlap_fraction)
         points.append(ValidityEnvelopePoint(
             error_scale=scale, runtime_s=runtime, n_propagations=n_prop, promoted=promoted,

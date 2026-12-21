@@ -383,7 +383,12 @@ class Epoch:
     def from_tdb_seconds(cls, tdb_seconds: Any) -> "Epoch":
         """TDB seconds since J2000.0 (the SPICE/tudatpy ephemeris
         argument) -> contract epoch."""
-        return cls(tdb_seconds_to_utc_mjd2000(_finite(tdb_seconds, "Epoch.from_tdb_seconds")))
+        et = _finite(tdb_seconds, "Epoch.from_tdb_seconds")
+        try:
+            mjd = tdb_seconds_to_utc_mjd2000(et)
+        except ValueError as exc:
+            raise TransferContractError(f"Epoch.from_tdb_seconds: {exc}") from exc
+        return cls(mjd)
 
     def to_tdb_seconds(self) -> float:
         """This epoch as TDB seconds since J2000.0 (leap-second aware)."""
@@ -504,7 +509,14 @@ class EpochWindow:
             raise TransferContractError(
                 f"{self.kind} window: no grid_step_days -- call grid_epochs() only on a gridded window")
         n = int(math.floor(self.duration_days / self.grid_step_days + 1e-12))
-        return tuple(self.start.plus_days(i * self.grid_step_days) for i in range(n + 1))
+        end_mjd = self.end.mjd2000_utc
+        out = []
+        for i in range(n + 1):
+            mjd = self.start.mjd2000_utc + i * self.grid_step_days
+            if i == n and mjd > end_mjd:
+                mjd = end_mjd
+            out.append(Epoch(mjd))
+        return tuple(out)
 
     def to_document(self) -> dict:
         doc = {"start_mjd2000_utc": self.start.mjd2000_utc,
@@ -992,11 +1004,16 @@ class TransferCandidate:
                      "arrival_periapsis_km": self.arrival_periapsis_km}
         for o in obs:
             expected = field_for[o.name]
-            if expected is not None:
-                _matches(o.value, expected, f"TransferCandidate.observables[{o.name}]")
+            if expected is None:
+                raise TransferContractError(
+                    f"TransferCandidate.observables[{o.name}]: reported without the "
+                    f"corresponding candidate field set")
+            _matches(o.value, expected, f"TransferCandidate.observables[{o.name}]")
         object.__setattr__(self, "observables", obs)
         if not isinstance(self.provenance, Provenance):
             raise TransferContractError("TransferCandidate.provenance must be a Provenance")
+        # Validate that derived arrival_epoch lies within the supported MJD2000 UTC range.
+        _ = self.arrival_epoch
 
     # -- derived quantities: the single source of truth ---------------------
 
@@ -1144,21 +1161,32 @@ def assess_candidate(candidate: TransferCandidate, request: TransferRequest) -> 
     dep, arr, tr = request.constraints.departure, request.constraints.arrival, request.constraints.transfer
     # departure: window, then asymptote bounds
     if not request.departure_window.contains(candidate.departure_epoch):
+        dep_limit = (request.departure_window.start.mjd2000_utc
+                     if candidate.departure_epoch.mjd2000_utc < request.departure_window.start.mjd2000_utc
+                     else request.departure_window.end.mjd2000_utc)
         violations.append(ConstraintViolation(
-            "departure_window", request.departure_window.start.mjd2000_utc,
+            "departure_window", dep_limit,
             candidate.departure_epoch.mjd2000_utc,
             f"departure {candidate.departure_epoch.to_iso_utc()} outside "
             f"[{request.departure_window.start.to_iso_utc()}, "
             f"{request.departure_window.end.to_iso_utc()}] (inclusive)"))
     _check_bound(violations, "departure.max_c3_km2_s2", dep.max_c3_km2_s2, candidate.c3_km2_s2)
     _check_bound(violations, "departure.max_vinf_km_s", dep.max_vinf_km_s, candidate.departure_vinf_km_s)
-    if candidate.departure_dla_deg is not None and dep.max_dla_deg is not None \
-            and abs(candidate.departure_dla_deg) > dep.max_dla_deg:
-        violations.append(ConstraintViolation("departure.max_dla_deg", dep.max_dla_deg,
-                                              abs(candidate.departure_dla_deg),
-                                              f"|DLA| {abs(candidate.departure_dla_deg)} deg exceeds "
-                                              f"{dep.max_dla_deg} deg"))
+    if dep.max_dla_deg is not None:
+        if candidate.departure_dla_deg is None:
+            raise TransferContractError(
+                f"assess_candidate: request binds departure.max_dla_deg={dep.max_dla_deg} deg "
+                f"but candidate {candidate.candidate_id} omits departure_dla_deg")
+        if abs(candidate.departure_dla_deg) > dep.max_dla_deg:
+            violations.append(ConstraintViolation("departure.max_dla_deg", dep.max_dla_deg,
+                                                  abs(candidate.departure_dla_deg),
+                                                  f"|DLA| {abs(candidate.departure_dla_deg)} deg exceeds "
+                                                  f"{dep.max_dla_deg} deg"))
     # cruise: TOF bounds, delta-v budget
+    if tr.max_inclination_deg is not None:
+        raise TransferContractError(
+            f"assess_candidate: request binds transfer.max_inclination_deg={tr.max_inclination_deg} deg "
+            "but v1.0 TransferCandidate carries no transfer inclination to assess it")
     _check_bound(violations, "transfer.max_tof_days", tr.max_tof_days, candidate.tof_days)
     if tr.min_tof_days is not None and candidate.tof_days < tr.min_tof_days:
         violations.append(ConstraintViolation("transfer.min_tof_days", tr.min_tof_days,
@@ -1167,8 +1195,11 @@ def assess_candidate(candidate: TransferCandidate, request: TransferRequest) -> 
     _check_bound(violations, "transfer.max_delta_v_km_s", tr.max_delta_v_km_s, candidate.delta_v_km_s)
     # arrival: window, then asymptote / periapsis bounds
     if not request.arrival_window.contains(candidate.arrival_epoch):
+        arr_limit = (request.arrival_window.start.mjd2000_utc
+                     if candidate.arrival_epoch.mjd2000_utc < request.arrival_window.start.mjd2000_utc
+                     else request.arrival_window.end.mjd2000_utc)
         violations.append(ConstraintViolation(
-            "arrival_window", request.arrival_window.start.mjd2000_utc,
+            "arrival_window", arr_limit,
             candidate.arrival_epoch.mjd2000_utc,
             f"arrival {candidate.arrival_epoch.to_iso_utc()} outside "
             f"[{request.arrival_window.start.to_iso_utc()}, "
