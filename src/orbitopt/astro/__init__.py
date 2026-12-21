@@ -45,6 +45,12 @@ the contract: the five CR3BP equilibria (collinear roots of the quintic via
 a bracketed solve, triangular points in closed form), their linearisation and
 the Routh stability criterion, per-point classification, and a Richardson
 planar-Lyapunov seed. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.transfer` is the E19-01 Interplanetary Transfer
+Contract: typed departure/arrival windows, constraints, reference
+frames, epoch conventions and applicable observables, with derived
+arrival epochs and C3 recomputed on parse. Its public names are
+re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -210,6 +216,35 @@ from orbitopt.astro.multibody import (
     system_from_preset,
     trajectory_from_document,
 )
+from orbitopt.astro.transfer import (
+    ArrivalConstraints,
+    BODIES,
+    CandidateAssessment,
+    Constraints,
+    ConstraintViolation,
+    DepartureConstraints,
+    Epoch,
+    EpochWindow,
+    FRAME_ECLIPJ2000,
+    FRAME_GCRS,
+    FRAME_IAU_BODY_FIXED,
+    FRAME_KINDS,
+    INERTIAL_FRAME_KINDS,
+    OBSERVABLES,
+    QUALIFIED_PAIRS,
+    Observable,
+    ObservableSpec,
+    TransferBody,
+    TransferCandidate,
+    TransferConstraints,
+    TransferContractError,
+    TransferFrame,
+    TransferRequest,
+    assess_candidate,
+    observable_applicable,
+    observable_spec,
+    preset_request,
+)
 from orbitopt.astro.stability import (
     BIFURCATION_TYPES,
     INDEX_KINDS,
@@ -324,6 +359,14 @@ __all__ = [
     "correct_planar", "correct_xz", "correct_with_natural_parameter",
     "generate_family_catalog", "linear_modes", "planar_lyapunov_seed",
     "validate_family_document",
+    "ArrivalConstraints", "BODIES", "CandidateAssessment", "Constraints",
+    "ConstraintViolation", "DepartureConstraints", "Epoch", "EpochWindow",
+    "FRAME_ECLIPJ2000", "FRAME_GCRS", "FRAME_IAU_BODY_FIXED", "FRAME_KINDS",
+    "INERTIAL_FRAME_KINDS", "OBSERVABLES", "QUALIFIED_PAIRS", "Observable",
+    "ObservableSpec", "TransferBody", "TransferCandidate", "TransferConstraints",
+    "TransferContractError", "TransferFrame", "TransferRequest",
+    "assess_candidate", "observable_applicable", "observable_spec",
+    "preset_request",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",
