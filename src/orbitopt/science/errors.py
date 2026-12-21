@@ -115,3 +115,8 @@ class MalformedDesignError(ScienceError, ValueError):
 class PromotionError(ScienceError, ValueError):
     """A promotion plan or run is inconsistent: stages not ascending, a budget that cannot buy
     one evaluation at its pinned ceiling, or an evaluator that broke its pinned cost kind/ceiling."""
+
+
+class QualificationError(ScienceError, ValueError):
+    """A qualification threshold, holdout design or out-of-domain probe is inconsistent, or an
+    input was rejected as outside the qualified domain before any evaluation ran."""
