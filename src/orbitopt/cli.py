@@ -1430,6 +1430,27 @@ def build_parser() -> argparse.ArgumentParser:
     agent_replay.add_argument("--expect-digest", default=None, metavar="SHA256",
                               help="the manifest digest `agent solve` printed; a different manifest diverges")
     agent_replay.add_argument("--json", action="store_true", help="print the replay report as JSON")
+    plan = sub.add_parser("plan", help="E18 mission-plan review: draft a plan from natural language")
+    plan_sub = plan.add_subparsers(dest="plan_command", required=True)
+    plan_draft = plan_sub.add_parser(
+        "draft", help="draft a mission plan from a natural-language statement, with a review report; "
+                      "exit 0 only when the draft validates")
+    plan_draft.add_argument("--prompt-file", required=True, metavar="FILE", help="the plan statement")
+    plan_draft.add_argument("-o", "--output", required=True, metavar="PLAN_JSON",
+                            help="where the plan goes; written only when the draft validates")
+    plan_draft.add_argument("--report", default=None, metavar="FILE",
+                            help="review report JSON (default: <output stem>.draft.json)")
+    plan_draft.add_argument("--provider", required=True, choices=["mock", "env", "openai-compatible", "local", "replay"],
+                            help="LLM provider; env: the one the LLM_* variables configure")
+    plan_draft.add_argument("--model", default=None, help="model name (openai-compatible, local)")
+    plan_draft.add_argument("--base-url", default=None, metavar="URL", help="API base URL")
+    plan_draft.add_argument("--api-key-env", default=None, metavar="NAME",
+                            help="environment variable holding the API key (default LLM_API_KEY)")
+    plan_draft.add_argument("--mock-replies", default=None, metavar="FILE",
+                            help="mock provider: JSON list of replies, strings or objects")
+    plan_draft.add_argument("--cassette", default=None, metavar="FILE",
+                            help="record every model call to this cassette (served back with --provider replay)")
+    plan_draft.add_argument("--json", action="store_true", help="print the review report as JSON")
     env = sub.add_parser("env", help="E20 space environment: registry model selection and replays")
     env_sub = env.add_subparsers(dest="env_command", required=True)
     env_select = env_sub.add_parser(
@@ -1449,6 +1470,47 @@ def build_parser() -> argparse.ArgumentParser:
         "replay", help="replay a sealed environment comparison; the report includes the "
                        "selection disclosure of the sealed plan's models")
     env_replay.add_argument("directory", metavar="DIR")
+
+    cislunar = sub.add_parser(
+        "cislunar", help="E18 deterministic cislunar execution: candidate generation, "
+                         "propagation, model comparison and sensitivity sweep")
+    cislunar_sub = cislunar.add_subparsers(dest="cislunar_command", required=True)
+    cis_run = cislunar_sub.add_parser(
+        "run", help="run the frozen E18-01 case through the E18-02 plan (default plan "
+                    "unless --plan is given) and write execution.json; exit 0 only when every check passes")
+    cis_run.add_argument("-o", "--output", required=True, metavar="DIR",
+                         help="output directory for execution.json")
+    cis_run.add_argument("--plan", default=None, metavar="FILE",
+                         help="mission-plan JSON (default: the built-in five-stage plan)")
+    cis_run.add_argument("--seed", type=int, default=0, help="solver and sweep seed (default 0)")
+    cis_run.add_argument("--sweep-n", type=int, default=8, metavar="N",
+                         help="sensitivity-sweep points (default 8)")
+    cis_run.add_argument("--sweep-sampler", default="lhs", metavar="NAME",
+                         help="E15 space-filling sampler (default lhs)")
+    cis_run.add_argument("--json", action="store_true",
+                         help="print the full execution report as JSON")
+    cis_verify = cislunar_sub.add_parser(
+        "verify", help="independently verify a written execution.json against the frozen "
+                       "reference case (E18-05); exit 0 only when the verdict is passed")
+    cis_verify.add_argument("-o", "--output", required=True, metavar="DIR",
+                            help="output directory for verification.json")
+    cis_verify.add_argument("--execution", required=True, metavar="FILE|DIR",
+                            help="execution.json file, or a directory holding one")
+    cis_verify.add_argument("--json", action="store_true",
+                            help="print the full verification report as JSON")
+    cis_compare = cislunar_sub.add_parser(
+        "compare", help="compare the nominal and risk-aware candidates on the frozen case "
+                        "(E18-06); exit 0 only when both arms are qualified")
+    cis_compare.add_argument("-o", "--output", required=True, metavar="DIR",
+                             help="output directory for comparison.json")
+    cis_compare.add_argument("--seed", type=int, default=0,
+                             help="scenario-design seed (default 0)")
+    cis_compare.add_argument("--scenario-n", type=int, default=16, metavar="N",
+                             help="bounded scenario count for risk-aware scoring (default 16)")
+    cis_compare.add_argument("--sampler", default="lhs", metavar="NAME",
+                             help="E15 space-filling sampler (default lhs)")
+    cis_compare.add_argument("--json", action="store_true",
+                             help="print the full comparison report as JSON")
     return parser
 
 
@@ -1491,8 +1553,41 @@ def main(argv=None):
         _cmd_optimization(args)
     elif args.command == "agent":
         _cmd_agent(args)
+    elif args.command == "plan":
+        _cmd_plan(args)
     elif args.command == "env":
         _cmd_env(args)
+    elif args.command == "cislunar":
+        _cmd_cislunar(args)
+
+
+def _cmd_plan(args):
+    """`orbitopt plan draft`: natural language to a reviewed mission plan (E18-04)."""
+    from orbitopt.mission.review import draft_plan_file
+
+    summary = _e14_call(draft_plan_file, args.prompt_file, args.output, _agent_provider(args),
+                        report=args.report)
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print(f"{summary['outcome'].upper()} after {summary['attempts']} round(s), "
+              f"{summary['usage']['total']} tokens")
+        if summary["plan_path"]:
+            print(f"  plan         {summary['plan_path']}  ({summary['plan_digest']})")
+            review = summary.get("review") or {}
+            for row in review.get("applicability", []):
+                print(f"  applicable   {row['stage_id']}: {row['status']} {row['tool_id'] or '-'}")
+            for row in review.get("budgets", []):
+                print(f"  budget       {row['kind']}: required {row['required']:g} "
+                      f"[{row['status']}]")
+        for q in summary["questions"]:
+            print(f"  question     {q['text']}" + (f" ({q['about']})" if q.get("about") else ""))
+        if summary["unsupported"]:
+            print(f"  unsupported  {summary['unsupported']['category']}: {summary['unsupported']['explanation']}")
+        for e in summary["errors"]:
+            print(f"  error        {e['path'] or '/'}: [{e['code']}] {e['message']}")
+        print(f"  report       {summary['report_path']}")
+    raise SystemExit(0 if summary["accepted"] else 1)
 
 
 def _cmd_env(args):
@@ -1523,6 +1618,91 @@ def _cmd_env(args):
     elif args.env_command == "replay":
         from orbitopt.viz.envcompare.compare import replay_experiment
         print(json.dumps(replay_experiment(args.directory), sort_keys=True))
+
+
+def _cmd_cislunar(args):
+    """`orbitopt cislunar run`: the E18-03 executor; exit 1 when a check fails."""
+    import sys
+
+    if args.cislunar_command == "verify":
+        from orbitopt.cislunar.verification import VerificationError, replay_verification
+
+        try:
+            report = replay_verification(args.execution, args.output)
+        except (VerificationError, OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            raise SystemExit(2) from None
+        if args.json:
+            print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+        else:
+            print(f"{report.case_id}: verdict {report.verdict} "
+                  f"(execution {report.execution_digest})")
+            for c in report.observables:
+                print(f"  {c['classification'].upper():18} {c['name']}: "
+                      f"difference={c['difference']!r} tolerance={c['tolerance']:g} "
+                      f"numerical_uncertainty={c['numerical_uncertainty']!r}")
+            print(f"  report: {Path(args.output) / 'verification.json'}")
+        raise SystemExit(0 if report.verdict == "passed" else 1)
+    if args.cislunar_command == "compare":
+        from orbitopt.cislunar.comparison import (
+            ComparisonConfig, ComparisonError, compare_candidates, write_comparison_report)
+
+        try:
+            report = compare_candidates(comparison_config=ComparisonConfig(
+                seed=args.seed, scenario_n=args.scenario_n, sampler=args.sampler))
+            path = write_comparison_report(report, args.output)
+        except (ComparisonError, OSError, ValueError) as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            raise SystemExit(2) from None
+        if args.json:
+            print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+        else:
+            print(f"{report.case_id}: digest {report.digest}")
+            for arm in report.arms:
+                q = arm["qualification"]
+                print(f"  {arm['kind']:<12} x={arm['x']} qualification={q['status']} "
+                      f"scope={q['scope']} verdicts={q['verdicts']}")
+            print(f"  same_candidate={report.comparison['same_candidate']} "
+                  f"robust_score_delta={report.comparison['robust_score_delta_risk_minus_nominal']!r}")
+            print(f"  report: {path}")
+        raise SystemExit(0 if all(a["qualification"]["status"] == "qualified"
+                                   for a in report.arms) else 1)
+    if args.cislunar_command != "run":
+        return
+    from orbitopt.cislunar.execution import (
+        EXECUTOR_TOOLS,
+        ExecutionConfig,
+        ExecutionError,
+        run_execution,
+        write_execution_report,
+    )
+    from orbitopt.mission.plan import InvalidPlanError, load_plan
+    try:
+        plan = load_plan(args.plan, supported_tools=EXECUTOR_TOOLS) if args.plan else None
+        config = ExecutionConfig(seed=args.seed, sweep_n=args.sweep_n,
+                                 sweep_sampler=args.sweep_sampler)
+        report = run_execution(plan=plan, config=config)
+        path = write_execution_report(report, args.output)
+    except (ExecutionError, InvalidPlanError, OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+    if args.json:
+        print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+    else:
+        print(f"{report.plan_id}: digest {report.digest}")
+        print(f"  candidate    {report.candidate['solver_id']} x={report.candidate['x']} "
+              f"({report.candidate['evaluations']} evaluations)")
+        print(f"  propagation  {report.propagation['method']} final_state={report.propagation['final_state']} "
+              f"jacobi_drift={report.propagation['jacobi_drift']:.3g}")
+        print(f"  comparison   max_final_state_diff={report.model_comparison['max_final_state_diff']:.3g} "
+              f"within_tolerances={report.model_comparison['within_tolerances']}")
+        print(f"  sweep        {report.sweep['sampler']} n={report.sweep['n']} "
+              f"max_jacobi_drift={report.sweep['summary']['jacobi_drift_max']:.3g}")
+        for c in report.checks:
+            print(f"  {'PASS' if c['passed'] else 'FAIL'} {c['name']}")
+        print(f"  report: {path}")
+    if not all(c["passed"] for c in report.checks):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

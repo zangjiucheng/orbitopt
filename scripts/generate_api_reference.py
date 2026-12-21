@@ -27,6 +27,7 @@ GROUPS = {
     "agent": "LLM agent runtime",
     "astro": "Multi-body astrodynamics",
     "attitude": "Spacecraft attitude dynamics",
+    "cislunar": "Integrated cislunar scientific analysis",
     "flightlab": "Flight Lab",
     "gnc": "GNC closed-loop simulation",
     "lambert": "Lambert solvers",
