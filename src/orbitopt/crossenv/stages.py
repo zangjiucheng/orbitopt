@@ -58,9 +58,10 @@ def _register(name):
 
 
 def _write_json(path: Path, doc: Any) -> Path:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    return path
+    # E31-01: atomic publication (see orbitopt.execution).
+    from orbitopt.execution import atomic_write_json
+
+    return atomic_write_json(path, doc, indent=1, ensure_ascii=False)
 
 
 def _absolutise(scenario):

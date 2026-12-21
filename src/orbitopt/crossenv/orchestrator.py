@@ -47,8 +47,53 @@ def _read_stage_report(stage_dir: Path) -> dict:
     return doc
 
 
+def _existing_stage_entry(plan, stage, out_dir: Path) -> dict | None:
+    """E31-01 resume: reuse a stage whose sealed exchange still validates
+    and whose stage-report says ``completed``. Returns the report entry, or
+    ``None`` when the stage must (re-)run -- a missing, failed or tampered
+    exchange is never trusted as a resume point."""
+    stage_dir = out_dir / stage.id
+    report_path = stage_dir / STAGE_REPORT_FILE
+    exchange_dir = stage_dir / "exchange"
+    if not report_path.is_file() or not (exchange_dir / "exchange.json").is_file():
+        return None
+    try:
+        stage_report = _read_stage_report(stage_dir)
+        envelope = read_envelope(exchange_dir)  # re-hashes every payload
+    except CrossEnvError:
+        return None
+    if stage_report.get("status") != "completed":
+        return None
+    return {"id": stage.id, "runner": stage.runner, "env": stage.env,
+            "python_executable": plan.environments[stage.env],
+            "consumes": list(stage.consumes), "exit_code": 0, "resumed": True,
+            "status": "completed", "mission_ok": bool(stage_report.get("mission_ok")),
+            "summary": stage_report.get("summary"), "failed_checks": stage_report.get("failed_checks", []),
+            "exchange": str(exchange_dir), "exchange_digest": envelope_digest(exchange_dir),
+            "payloads": {p["name"]: p["digest"] for p in envelope["payloads"]},
+            "environment": envelope["environment"]}
+
+
+def _cancelled_entry(plan, stage) -> dict:
+    return {"id": stage.id, "runner": stage.runner, "env": stage.env,
+            "python_executable": plan.environments[stage.env],
+            "consumes": list(stage.consumes), "exit_code": 130,
+            "status": "cancelled", "mission_ok": False, "failed_checks": []}
+
+
+def _cancelled(flag) -> bool:
+    if flag is None:
+        return False
+    if hasattr(flag, "is_cancelled"):
+        return bool(flag.is_cancelled)
+    if hasattr(flag, "is_set"):
+        return bool(flag.is_set())
+    return bool(flag)
+
+
 def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = None,
-             verbose: bool = True) -> dict:
+             verbose: bool = True, cancel_event=None, resume: bool = True,
+             stage_timeout: float | None = None) -> dict:
     """Execute a cross-environment plan end to end. Returns the mission
     report (also written to ``<out>/crossenv.mission-report.json``); raises
     :class:`CrossEnvError` if a stage's sealed exchange is missing, foreign
@@ -66,6 +111,20 @@ def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = N
     matrix: dict[str, dict] = {}
     overall_ok = True
     for stage in plan.stages:
+        if _cancelled(cancel_event):
+            stages.append(_cancelled_entry(plan, stage))
+            overall_ok = False
+            continue
+        if resume and (resumed := _existing_stage_entry(plan, stage, out_dir)) is not None:
+            if resumed.get("environment"):
+                matrix.setdefault(stage.env, dict(resumed["environment"]))
+            if not resumed["mission_ok"]:
+                overall_ok = False
+            stages.append(resumed)
+            if verbose:
+                print(f"crossenv: stage {stage.id!r}: resumed (verified sealed exchange "
+                      f"{resumed['exchange_digest']})")
+            continue
         stage_dir = out_dir / stage.id
         entry: dict = {"id": stage.id, "runner": stage.runner, "env": stage.env,
                        "python_executable": plan.environments[stage.env],
@@ -73,7 +132,8 @@ def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = N
         if verbose:
             print(f"crossenv: stage {stage.id!r} ({stage.runner}) -> "
                   f"{plan.environments[stage.env]}")
-        proc = run_stage_subprocess(plan, stage, out_dir, resolved)
+        proc = run_stage_subprocess(plan, stage, out_dir, resolved,
+                                    cancel_event=cancel_event, timeout=stage_timeout)
         entry["exit_code"] = proc.returncode
         if proc.returncode != 0 and verbose:
             tail = (proc.stdout or "").strip().splitlines()[-5:]
@@ -139,8 +199,10 @@ def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = N
         },
         "report_file": str(out_dir / MISSION_REPORT_FILE),
     }
-    (out_dir / MISSION_REPORT_FILE).write_text(
-        json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    # E31-01: atomic publication (see orbitopt.execution).
+    from orbitopt.execution import atomic_write_json
+
+    atomic_write_json(out_dir / MISSION_REPORT_FILE, report, indent=1, ensure_ascii=False)
     if verbose:
         for entry in stages:
             print(f"crossenv: stage {entry['id']!r}: status={entry['status']} "

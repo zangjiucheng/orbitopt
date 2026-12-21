@@ -1323,6 +1323,10 @@ def build_parser() -> argparse.ArgumentParser:
     crossenv_run.add_argument("--json", action="store_true",
                               help="print the mission report as JSON")
     crossenv_run.add_argument("--quiet", action="store_true", help="no progress output")
+    crossenv_run.add_argument("--resume", action="store_true", default=True,
+                              help="reuse stages whose sealed exchange still verifies (default)")
+    crossenv_run.add_argument("--no-resume", action="store_false", dest="resume",
+                              help="re-run every stage even if a sealed exchange verifies")
     crossenv_verify = crossenv_sub.add_parser(
         "verify", help="re-validate one sealed exchange (schema + all digests)")
     crossenv_verify.add_argument("exchange_dir", metavar="EXCHANGE_DIR")
