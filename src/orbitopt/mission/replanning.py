@@ -139,7 +139,10 @@ def _in_base_unit(value: float, unit: str, base_unit: str) -> float | None:
     if unit == base_unit:
         return value
     try:
-        return value * parse_unit(unit).scale / parse_unit(base_unit).scale
+        source, target = parse_unit(unit or "1"), parse_unit(base_unit or "1")
+        if source.dims != target.dims:
+            return None
+        return value * (source.scale / target.scale)
     except (UnitError, ZeroDivisionError):
         return None
 
@@ -247,6 +250,24 @@ def _validate_base(base: MissionPlan, registry) -> None:
                          "\n".join(f"  {e}" for e in errors))
 
 
+@dataclass
+class _MeteredDraftProvider:
+    """Check usage before draft_plan can request another repair from a custom provider."""
+
+    provider: Any
+    meter: UsageMeter
+
+    def generate_structured(self, *args, **kwargs):
+        self.meter.before_call()
+        try:
+            response = self.provider.generate_structured(*args, **kwargs)
+        except StructuredOutputError as exc:
+            self.meter.record(exc.usage)
+            raise
+        self.meter.record(response.usage)
+        return response
+
+
 def replan(base: MissionPlan, prompt: str, provider, *, registry=None,
            bounds: ReplanBounds = ReplanBounds()) -> ReplanOutcome:
     """Redraft ``base`` from ``prompt`` under ``bounds``, gated on its locked protection.
@@ -261,28 +282,24 @@ def replan(base: MissionPlan, prompt: str, provider, *, registry=None,
     full_prompt = (f"{prompt}\n\nThis is a replan of an existing plan. Preserve exactly "
                    f"the locked constraints and resource budgets below (same names, senses, "
                    f"values and units); change only other parts of the plan:\n{_locked_prompt(base)}")
-    meter: UsageMeter | None = None
-    previous_meter = None
+    meter = UsageMeter(max_tokens=bounds.max_total_tokens, max_calls=bounds.max_attempts)
     if isinstance(provider, ChatProvider):
-        previous_meter, meter = provider.meter, UsageMeter(max_tokens=bounds.max_total_tokens)
+        previous_meter = provider.meter
         provider.meter = meter
+        bounded = provider
+    else:
+        bounded = _MeteredDraftProvider(provider, meter)
     try:
-        outcome = draft_plan(full_prompt, provider, registry=registry,
+        outcome = draft_plan(full_prompt, bounded, registry=registry,
                              max_tokens=bounds.max_tokens_per_call, seed=bounds.seed,
                              max_repair_rounds=bounds.max_attempts - 1)
     except BudgetExceededError as exc:
-        return ReplanRejected("budget_exceeded", str(exc),
-                              meter.usage if meter is not None else Usage(0, 0, 0),
-                              meter.calls if meter is not None else 0)
+        return ReplanRejected("budget_exceeded", str(exc), meter.usage, meter.calls)
     finally:
         if isinstance(provider, ChatProvider):
             provider.meter = previous_meter
     if not isinstance(outcome, Drafted):
         return outcome
-    if outcome.usage.total > bounds.max_total_tokens:  # a provider without a meter
-        return ReplanRejected("budget_exceeded",
-                              f"replan used {outcome.usage.total} tokens, over the "
-                              f"{bounds.max_total_tokens} token budget", outcome.usage, outcome.attempts)
     assessment = assess_replan(base, outcome.plan)
     if assessment.weakened:
         return ReplanRejected("locked_weakened", "; ".join(assessment.weakened),
@@ -304,9 +321,11 @@ def approve_replan(outcome: ReplanOutcome, approver: str, approved_at: str, *,
         raise ValueError(f"cannot approve a {outcome.outcome} outcome; only a replanned candidate can be approved")
     if not outcome.needs_approval:
         raise ValueError("the candidate is not material (its digest equals the base plan's); nothing to approve")
+    if outcome.assessment.weakened or outcome.plan.digest() != outcome.assessment.candidate_digest:
+        raise ValueError("candidate does not match the accepted replan assessment")
     return approve_resolved(outcome.plan, approver, approved_at,
                             expected_digest=expected_digest if expected_digest is not None
-                            else outcome.plan.digest(),
+                            else outcome.assessment.candidate_digest,
                             registry=registry, expires_at=expires_at, note=note)
 
 
@@ -326,6 +345,8 @@ def replan_plan_file(base_path, prompt_file, output, provider, *, report=None,
         raise CommandError(f"{prompt_file}: cannot read: {exc.strerror or exc}") from None
     output = Path(output)
     report_path = Path(report) if report is not None else output.with_name(output.stem + ".replan.json")
+    if report_path.resolve() in {output.resolve(), Path(base_path).resolve(), Path(prompt_file).resolve()}:
+        raise CommandError("replan report must be separate from the plan, prompt and output")
     try:
         base = parse_plan(json.loads(Path(base_path).read_text(encoding="utf-8")),
                           supported_tools=_registry_ids(registry))

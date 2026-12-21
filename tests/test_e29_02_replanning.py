@@ -128,6 +128,13 @@ def test_bounds_cap_attempts_and_tokens():
     out = replan(_base(), "Integrate.", MockProvider([reply(plan=bad), reply(plan=plan_doc())]),
                  registry=REGISTRY, bounds=ReplanBounds(max_attempts=1))
     assert isinstance(out, NeedsClarification) and out.attempts == 1
+
+    class UnmeteredProvider:
+        generate_structured = MockProvider([reply(plan=bad)]).generate_structured
+
+    clarification = replan(_base(), "Integrate.", UnmeteredProvider(), registry=REGISTRY,
+                           bounds=ReplanBounds(max_total_tokens=10))
+    assert isinstance(clarification, ReplanRejected) and clarification.reason == "budget_exceeded"
     over = replan(_base(), "Integrate.", MockProvider([reply(plan=plan_doc())]), registry=REGISTRY,
                   bounds=ReplanBounds(max_total_tokens=10))
     assert isinstance(over, ReplanRejected) and over.reason == "budget_exceeded"
@@ -225,3 +232,32 @@ def test_cli_plan_replan_with_mock(tmp_path):
                           capture_output=True, text=True, env=env)
     assert proc.returncode == 0, proc.stderr
     assert "REPLANNED" in proc.stdout
+
+
+def test_replan_rejects_dimension_changes_and_stale_assessments():
+    from dataclasses import replace
+    from orbitopt.mission.replanning import _in_base_unit
+
+    assert _in_base_unit(1, "km", "m") == 1000
+    assert _in_base_unit(1, "s", "m") is None
+    assert _in_base_unit(1, "s", "") is None
+    out = replan(_base(), "Tighten.", MockProvider(
+        [reply(plan=_candidate(lambda d: d["resources"][0].update(limit=50.0)))]), registry=REGISTRY)
+    changed = replace(out, plan=_base())
+    with pytest.raises(ValueError, match="assessment"):
+        approve_replan(changed, "ada", "2026-12-20T12:00:00Z",
+                       expected_digest=changed.plan.digest(), registry=REGISTRY)
+
+
+def test_report_cannot_overwrite_base_or_output(tmp_path):
+    from orbitopt.optimization.commands import CommandError
+
+    base, prompt, output = (tmp_path / name for name in ("base.json", "prompt.txt", "out.json"))
+    base.write_text(json.dumps(plan_doc()), encoding="utf-8")
+    prompt.write_text("Same.", encoding="utf-8")
+    for path in (base, prompt, output):
+        with pytest.raises(CommandError, match="separate"):
+            replan_plan_file(base, prompt, output, MockProvider([reply(plan=plan_doc())]),
+                             report=path, registry=REGISTRY)
+    assert not output.exists()
+    assert json.loads(base.read_text(encoding="utf-8")) == plan_doc()
