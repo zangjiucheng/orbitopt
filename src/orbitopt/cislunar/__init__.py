@@ -39,6 +39,12 @@ _LAZY = {
     "verify_execution": "orbitopt.cislunar.verification",
     "verify_observables": "orbitopt.cislunar.verification",
     "write_verification_report": "orbitopt.cislunar.verification",
+    "ComparisonConfig": "orbitopt.cislunar.comparison",
+    "ComparisonError": "orbitopt.cislunar.comparison",
+    "ComparisonReport": "orbitopt.cislunar.comparison",
+    "compare_candidates": "orbitopt.cislunar.comparison",
+    "qualify_arm": "orbitopt.cislunar.comparison",
+    "write_comparison_report": "orbitopt.cislunar.comparison",
 }
 
 __all__ = [
