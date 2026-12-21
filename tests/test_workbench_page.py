@@ -81,7 +81,8 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
             for i in range(page.tree.topLevelItemCount())}
     assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection"],
                     "SEQUENCE": ["Compile", "Confirm", "Solve (agent)", "Verify"], "RUNS": ["(none)"],
-                    "LIBRARY": ["Science studies", "Subsystem budgets", "Constellation coverage", "Orbit determination"]}
+                    "LIBRARY": ["Science studies", "Subsystem budgets", "Constellation coverage",
+                                "Orbit determination", "Conjunction screening"]}
     assert page._items["statement"].text(1) == "empty" and page._items["connection"].text(1) == "mock"
     assert page.editors.currentWidget() is page._pages["start"]
     assert page.breadcrumb.text() == "OPTIMIZE  ›  UNTITLED PROJECT"
@@ -132,6 +133,19 @@ def test_library_orbit_determination_opens_and_computes(workbench):
     assert panel.artifact is not None and panel.artifact.converged
     assert panel.residual_table.rowCount() == 16
     assert "ORBIT DETERMINATION" in page.breadcrumb.text()
+
+
+def test_library_conjunction_screening_opens_and_computes(workbench):
+    """E25-01: LIBRARY > Conjunction screening renders catalog quality and encounter evidence."""
+    app, page = workbench
+    page.show_node("ssa")
+    app.processEvents()
+    assert "ssa" in page._pages
+    panel = page._pages["ssa"].widget()
+    assert panel.source_table.rowCount() == 2
+    panel.screen_button.click()
+    assert panel.report is not None and len(panel.report.encounters) == 2
+    assert "CONJUNCTION SCREENING" in page.breadcrumb.text()
 
 
 def test_four_clicks_reach_a_verified_chip_and_the_fifth_replays_it(workbench, tmp_path):
