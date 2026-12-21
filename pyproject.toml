@@ -98,6 +98,7 @@ where = ["src"]
 # data/scenes: the precomputed built-in missions (scripts/precompute_scenes.py).
 # data/robust: the Robust Studio's "Load example" problem (orbitopt.viz.robust.workspace).
 orbitopt = ["schemas/*.json", "data/*.yaml", "data/scenes/*.json.gz", "data/scenes/manifest.json",
+            "data/cislunar/*.json",
             "data/robust/*.json",
             "data/flightlab/scenarios/*.yaml", "data/flightlab/vehicles/*.yaml",
             "data/flightlab/aero/*.yaml",

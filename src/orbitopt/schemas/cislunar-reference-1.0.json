@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zangjiucheng/orbitopt/schemas/cislunar-reference-1.0.json",
+  "title": "orbitopt cislunar reference case v1.0 (E18-01)",
+  "description": "The frozen E18 cislunar reference case: one Earth-Moon CR3BP system, one interval, a pinned initial state and a closed set of observables with tolerances. Loaded and re-validated by orbitopt.cislunar.reference_case; derived quantities (mu, DU/TU/VU, L4 position, Jacobi constant) are recomputed from the pinned primary inputs at load time and must agree. `fixture_kind` distinguishes the valid frozen case from the negative fixtures (invalid frame, out-of-coverage) that downstream work must refuse.",
+  "type": "object",
+  "required": ["schema_version", "artifact_kind", "case_id", "fixture_kind", "system", "interval", "initial_state", "observables", "tolerances"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "artifact_kind": { "const": "cislunar_reference_case" },
+    "case_id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "fixture_kind": {
+      "enum": ["reference", "invalid_frame", "out_of_coverage"],
+      "description": "reference: the frozen case. invalid_frame: frame is not CR3BP_SYNODIC (schema-valid, contract-invalid). out_of_coverage: interval leaves the declared ephemeris coverage (schema-valid, contract-invalid)."
+    },
+    "system": {
+      "type": "object",
+      "required": ["preset_id", "primaries", "distance_km", "mu", "units"],
+      "additionalProperties": false,
+      "properties": {
+        "preset_id": { "type": "string", "minLength": 1 },
+        "primaries": {
+          "type": "object",
+          "required": ["primary_1", "primary_2"],
+          "additionalProperties": false,
+          "properties": {
+            "primary_1": {
+              "type": "object", "required": ["name", "gm_km3_s2"], "additionalProperties": false,
+              "properties": { "name": { "type": "string", "minLength": 1 }, "gm_km3_s2": { "type": "number", "exclusiveMinimum": 0 } }
+            },
+            "primary_2": {
+              "type": "object", "required": ["name", "gm_km3_s2"], "additionalProperties": false,
+              "properties": { "name": { "type": "string", "minLength": 1 }, "gm_km3_s2": { "type": "number", "exclusiveMinimum": 0 } }
+            }
+          }
+        },
+        "distance_km": { "type": "number", "exclusiveMinimum": 0 },
+        "mu": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 0.5 },
+        "units": {
+          "type": "object",
+          "required": ["du_km", "tu_s", "vu_km_s"],
+          "additionalProperties": false,
+          "properties": {
+            "du_km": { "type": "number", "exclusiveMinimum": 0 },
+            "tu_s": { "type": "number", "exclusiveMinimum": 0 },
+            "vu_km_s": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "interval": {
+      "type": "object",
+      "required": ["epoch_mjd2000", "t_start_tu", "t_end_tu", "duration_tu"],
+      "additionalProperties": false,
+      "properties": {
+        "epoch_mjd2000": { "type": "number" },
+        "t_start_tu": { "type": "number" },
+        "t_end_tu": { "type": "number" },
+        "duration_tu": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "initial_state": {
+      "type": "object",
+      "required": ["frame", "representation", "state", "t_tu", "jacobi_c"],
+      "additionalProperties": false,
+      "properties": {
+        "frame": { "type": "string", "minLength": 1 },
+        "representation": { "enum": ["canonical_cartesian", "physical_cartesian"] },
+        "state": {
+          "type": "array", "items": { "type": "number" }, "minItems": 6, "maxItems": 6,
+          "description": "(x, y, z, vx, vy, vz) in the declared representation."
+        },
+        "t_tu": { "type": "number" },
+        "jacobi_c": { "type": "number" }
+      }
+    },
+    "observables": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["name", "unit", "tolerance"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "enum": ["final_state", "jacobi_constant", "perilune_altitude_km", "entry_fpa_deg"] },
+          "unit": { "type": "string", "minLength": 1 },
+          "tolerance": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "tolerances": {
+      "type": "object",
+      "required": ["integrator_rtol", "integrator_atol", "integrator_method", "jacobi_drift", "frame_round_trip"],
+      "additionalProperties": false,
+      "properties": {
+        "integrator_rtol": { "type": "number", "exclusiveMinimum": 0 },
+        "integrator_atol": { "type": "number", "exclusiveMinimum": 0 },
+        "integrator_method": { "type": "string", "enum": ["DOP853", "RK45"] },
+        "jacobi_drift": { "type": "number", "exclusiveMinimum": 0 },
+        "frame_round_trip": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}
