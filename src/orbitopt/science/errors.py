@@ -120,3 +120,9 @@ class PromotionError(ScienceError, ValueError):
 class QualificationError(ScienceError, ValueError):
     """A qualification threshold, holdout design or out-of-domain probe is inconsistent, or an
     input was rejected as outside the qualified domain before any evaluation ran."""
+
+
+class InvestigationError(ScienceError, ValueError):
+    """A bounded investigation is inconsistent or unapproved: a budget, a preregistered
+    stopping rule, an approval binding, a stage set, or an evaluator's reported cost
+    does not hold together, so the run is refused before (or as) it breaks a bound."""
