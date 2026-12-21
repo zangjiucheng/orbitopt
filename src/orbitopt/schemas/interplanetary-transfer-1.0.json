@@ -348,6 +348,123 @@
      "assessment_checks": {"type": "array", "items": {"$ref": "#/$defs/assessment_check"}},
      "passed": {"type": "boolean"}
     }
+   },
+   "fidelity_arm": {
+    "type": "object",
+    "required": ["name", "kind", "max_promoted", "rank_by", "require_converged"],
+    "additionalProperties": false,
+    "properties": {
+     "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "kind": {"enum": ["screen_only", "high_fidelity_top_k"]},
+     "max_promoted": {"type": "integer", "minimum": 1},
+     "rank_by": {"enum": ["c3", "delta_v", "departure_vinf"]},
+     "require_converged": {"type": "boolean"},
+     "min_separation_days": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+     "max_vinf_error_km_s": {"type": "number", "minimum": 0},
+     "max_tof_error_days": {"type": "number", "minimum": 0},
+     "max_periapsis_error_km": {"type": "number", "minimum": 0}
+    }
+   },
+   "validity_criteria": {
+    "type": "object",
+    "required": ["max_false_positives", "max_false_negatives", "min_overlap_fraction"],
+    "additionalProperties": false,
+    "properties": {
+     "max_false_positives": {"type": "integer", "minimum": 0},
+     "max_false_negatives": {"type": "integer", "minimum": 0},
+     "max_cost_regret_rel": {"type": "number", "minimum": 0},
+     "min_overlap_fraction": {"type": "number", "minimum": 0, "maximum": 1}
+    }
+   },
+   "baseline_outcome": {
+    "type": "object",
+    "required": ["candidate_id", "status", "cost"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "status": {"enum": ["promoted", "feasible_not_promoted", "infeasible", "not_converged", "propagation_error"]},
+     "cost": {"type": ["number", "null"]}
+    }
+   },
+   "baseline_summary": {
+    "type": "object",
+    "required": ["rank_by", "max_promoted", "runtime_s", "n_propagations", "promoted", "outcomes", "best_cost"],
+    "additionalProperties": false,
+    "properties": {
+     "rank_by": {"enum": ["c3", "delta_v", "departure_vinf"]},
+     "max_promoted": {"type": "integer", "minimum": 1},
+     "runtime_s": {"type": "number", "minimum": 0},
+     "n_propagations": {"type": "integer", "minimum": 0},
+     "promoted": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"}},
+     "outcomes": {"type": "array", "items": {"$ref": "#/$defs/baseline_outcome"}},
+     "best_cost": {"type": ["number", "null"]}
+    }
+   },
+   "fidelity_arm_result": {
+    "type": "object",
+    "required": ["arm", "runtime_s", "speedup_vs_baseline", "n_propagations", "promoted", "overlap_count", "false_positives", "false_negatives", "false_feasible", "mean_rank_displacement", "max_rank_displacement", "best_cost_regret", "best_cost_regret_rel", "selection_exact"],
+    "additionalProperties": false,
+    "properties": {
+     "arm": {"$ref": "#/$defs/fidelity_arm"},
+     "runtime_s": {"type": "number", "minimum": 0},
+     "speedup_vs_baseline": {"type": ["number", "null"], "exclusiveMinimum": 0},
+     "n_propagations": {"type": "integer", "minimum": 0},
+     "promoted": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"}},
+     "overlap_count": {"type": "integer", "minimum": 0},
+     "false_positives": {"type": "array", "items": {"type": "string"}},
+     "false_negatives": {"type": "array", "items": {"type": "string"}},
+     "false_feasible": {"type": "array", "items": {"type": "string"}},
+     "mean_rank_displacement": {"type": ["number", "null"]},
+     "max_rank_displacement": {"type": ["number", "null"]},
+     "best_cost_regret": {"type": ["number", "null"]},
+     "best_cost_regret_rel": {"type": ["number", "null"]},
+     "selection_exact": {"type": "boolean"}
+    }
+   },
+   "validity_envelope_point": {
+    "type": "object",
+    "required": ["error_scale", "runtime_s", "n_propagations", "promoted", "false_positives", "false_negatives", "false_feasible", "best_cost_regret_rel", "overlap_fraction", "passed"],
+    "additionalProperties": false,
+    "properties": {
+     "error_scale": {"type": "number", "minimum": 0},
+     "runtime_s": {"type": "number", "minimum": 0},
+     "n_propagations": {"type": "integer", "minimum": 0},
+     "promoted": {"type": "array", "items": {"type": "string"}},
+     "false_positives": {"type": "integer", "minimum": 0},
+     "false_negatives": {"type": "integer", "minimum": 0},
+     "false_feasible": {"type": "integer", "minimum": 0},
+     "best_cost_regret_rel": {"type": ["number", "null"]},
+     "overlap_fraction": {"type": "number"},
+     "passed": {"type": "boolean"}
+    }
+   },
+   "validity_envelope": {
+    "type": "object",
+    "required": ["criteria", "points", "valid_scales", "max_valid_scale"],
+    "additionalProperties": false,
+    "properties": {
+     "criteria": {"$ref": "#/$defs/validity_criteria"},
+     "points": {"type": "array", "items": {"$ref": "#/$defs/validity_envelope_point"}},
+     "valid_scales": {"type": "array", "items": {"type": "number", "minimum": 0}},
+     "max_valid_scale": {"type": ["number", "null"], "minimum": 0}
+    }
+   },
+   "fidelity_benchmark_report": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "rank_by", "max_promoted", "repetitions", "candidate_count", "baseline", "arms"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "fidelity_benchmark_report"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "rank_by": {"enum": ["c3", "delta_v", "departure_vinf"]},
+     "max_promoted": {"type": "integer", "minimum": 1},
+     "repetitions": {"type": "integer", "minimum": 1},
+     "candidate_count": {"type": "integer", "minimum": 0},
+     "baseline": {"$ref": "#/$defs/baseline_summary"},
+     "arms": {"type": "array", "items": {"$ref": "#/$defs/fidelity_arm_result"}},
+     "validity_envelope": {"$ref": "#/$defs/validity_envelope"}
+    }
    }
   }
 }

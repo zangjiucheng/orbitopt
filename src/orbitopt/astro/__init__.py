@@ -63,6 +63,12 @@ workflow: a plain form builds a transfer request and an E18 mission
 plan for review, graphical edits and digest-bound approval, then runs
 screening/promotion/qualification over injected data only and seals
 the run for offline replay. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.fidelity` is the E19-05 benchmark layer: runtime,
+propagation count and selection error of low-cost arms against a fixed
+higher-fidelity baseline that propagates every candidate, and the
+validity envelope of a perturbed propagator. Its public names are
+re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -332,6 +338,25 @@ from orbitopt.astro.workflow import (
     workflow_bundle,
     write_workflow_bundle,
 )
+from orbitopt.astro.fidelity import (
+    ARM_KINDS,
+    BASELINE_OUTCOME_STATUSES,
+    FIDELITY_SCHEMA_FILE,
+    FIDELITY_SCHEMA_VERSION,
+    BaselineOutcome,
+    BaselineSummary,
+    FidelityArm,
+    FidelityArmResult,
+    FidelityBenchmarkReport,
+    FidelityError,
+    PerturbedPropagator,
+    ValidityCriteria,
+    ValidityEnvelope,
+    ValidityEnvelopePoint,
+    benchmark_fidelity,
+    fidelity_benchmark_report_from_document,
+    validity_envelope,
+)
 from orbitopt.astro.stability import (
     BIFURCATION_TYPES,
     INDEX_KINDS,
@@ -478,6 +503,12 @@ __all__ = [
     "approve_workflow_plan", "build_workflow", "compare_workflow_reports",
     "edit_workflow_plan", "replay_workflow_bundle", "review_workflow_plan",
     "run_workflow", "workflow_bundle", "write_workflow_bundle",
+    "ARM_KINDS", "BASELINE_OUTCOME_STATUSES", "FIDELITY_SCHEMA_FILE",
+    "FIDELITY_SCHEMA_VERSION", "BaselineOutcome", "BaselineSummary",
+    "FidelityArm", "FidelityArmResult", "FidelityBenchmarkReport",
+    "FidelityError", "PerturbedPropagator", "ValidityCriteria",
+    "ValidityEnvelope", "ValidityEnvelopePoint", "benchmark_fidelity",
+    "fidelity_benchmark_report_from_document", "validity_envelope",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",
