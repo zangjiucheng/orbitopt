@@ -121,8 +121,26 @@ def test_build_report_computes_its_verdict_from_its_parts():
                                   window=window, seeds=(0,))
     report = build_report(experiment, window, thresholds, accuracy, promotion,
                           probe_out_of_domain(experiment, window, [SI, {**SI, "t_prop": 1800.0}]))
+    assert report.holdout_n == 4
+    for incomplete in ((), accuracy[:-1], accuracy[:-1] + accuracy[:1]):
+        assert not build_report(experiment, window, thresholds, incomplete, promotion, ()).accuracy_passed
+    assert not build_report(experiment, window, thresholds, accuracy, promotion, (), holdout_n=5).overall_passed
     assert report.accuracy_passed == all(row.passed for row in report.rung_accuracy)
     assert report.overall_passed == report.accuracy_passed and promotion.overall_passed
     assert report.digest().startswith("sha256:")
     json.dumps(report.to_dict())
     assert "Limits:" in report.markdown() and "rk4-j2-fine" in report.markdown()
+
+
+def test_qualification_refuses_invalid_controls_and_nonfinite_truth():
+    experiment, window = sci.case(ORBIT), _window()
+    thresholds = preregistered_thresholds()
+    promo, fine = _small_plans()
+    with pytest.raises(QualificationError, match="fine-only"):
+        qualify_promotion(experiment, promo, promo, position_miss(_target()), thresholds, window=window)
+    with pytest.raises(QualificationError, match="distinct"):
+        qualify_promotion(experiment, promo, fine, position_miss(_target()), thresholds,
+                          window=window, seeds=(3, 3))
+    with pytest.raises(QualificationError, match="finite"):
+        measure_rung_accuracy(experiment, lambda _: {"final_x": 0, "final_y": float("nan")},
+                              window, thresholds, n=2)

@@ -221,6 +221,8 @@ def measure_rung_accuracy(experiment: ExperimentCase, truth: Callable[[Mapping[s
         inputs = {name: float(value) for name, value in zip(window.names, row)}
         require_in_domain(experiment, window, inputs)
         reference = truth(inputs)
+        if not reference or any(not math.isfinite(float(x)) for x in reference.values()):
+            raise QualificationError("holdout truth must contain finite outputs")
         for fidelity in model.fidelities:
             evaluation = experiment.evaluate(dict(inputs), fidelity)
             errors[fidelity].append(max(abs(float(evaluation.outputs[name]) - float(reference[name]))
@@ -301,6 +303,13 @@ def qualify_promotion(experiment: ExperimentCase, promotion_plan: PromotionPlan,
     """Run promotion and fine-only on each holdout seed and grade them against the preregistered gates."""
     if not seeds:
         raise QualificationError("qualify_promotion needs at least one holdout seed")
+    if len(set(seeds)) != len(seeds):
+        raise QualificationError("holdout seeds must be distinct")
+    fine = experiment.contract.fidelities[-1]
+    if len(fine_only_plan.stages) != 1 or fine_only_plan.stages[0].fidelity != fine:
+        raise QualificationError("fine-only control must use only the finest fidelity")
+    if len(promotion_plan.stages) < 2 or promotion_plan.stages[-1].fidelity != fine:
+        raise QualificationError("promotion must end at the finest fidelity")
     comparisons: list[SeedComparison] = []
     for seed in seeds:
         promoted = run_promotion(experiment, promotion_plan, objective, window=window, seed=int(seed))
@@ -348,7 +357,13 @@ class QualificationReport:
 
     @property
     def accuracy_passed(self) -> bool:
-        return all(row.passed for row in self.rung_accuracy)
+        caps = self.thresholds.max_error_m
+        if len(self.rung_accuracy) != len(caps) or {r.fidelity for r in self.rung_accuracy} != set(caps):
+            return False
+        return self.holdout_n >= 2 and all(
+            row.passed and row.n == self.holdout_n and row.threshold_m == caps[row.fidelity]
+            and 0 <= row.max_error_m <= row.threshold_m for row in self.rung_accuracy
+        )
 
     @property
     def overall_passed(self) -> bool:
@@ -392,9 +407,15 @@ class QualificationReport:
 def build_report(experiment: ExperimentCase, window: DesignWindow, thresholds: QualificationThresholds,
                  rung_accuracy: Sequence[RungAccuracyRow], promotion: PromotionQualification,
                  ood_probes: Sequence[Mapping], *, holdout_seed: int = DEFAULT_HOLDOUT_SEED,
-                 holdout_n: int = DEFAULT_HOLDOUT_N,
+                 holdout_n: int | None = None,
                  limits: Sequence[str] = DEFAULT_LIMITS) -> QualificationReport:
     """Assemble the report from its measured parts; the verdict is computed, never asserted."""
+    if set(thresholds.max_error_m) != set(experiment.contract.fidelities):
+        raise QualificationError("accuracy thresholds must match the experiment ladder")
+    if promotion.thresholds != thresholds:
+        raise QualificationError("promotion was graded against different thresholds")
+    if holdout_n is None:
+        holdout_n = rung_accuracy[0].n if rung_accuracy else 0
     return QualificationReport(model_id=experiment.contract.model_id,
                                contract_digest=experiment.contract.digest, window=window,
                                thresholds=thresholds, holdout_seed=int(holdout_seed), holdout_n=int(holdout_n),
