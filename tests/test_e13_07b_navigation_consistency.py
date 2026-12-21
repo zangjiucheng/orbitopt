@@ -11,7 +11,8 @@ calibration shows the structural split on two train draws.
 Evidence layer (docs/benchmarks/e13_07b_navigation_consistency.json): the
 artifact's verdict follows its gates, its acceptance record is the bench's
 own, the per-axis ANEES rebuilds from its per-epoch series against a band
-computed here, and the recorded outcome holds. Regenerate with
+computed here, and the recorded outcome holds (all gates pass inside the
+frozen bound, task #617). Regenerate with
 
     PYTHONPATH=src python benchmarks/bench_e13_07b_navigation_consistency.py --jobs 24
 
@@ -199,6 +200,51 @@ def test_without_a_shape_the_filter_is_unchanged_bit_for_bit():
                                    r0c, v0c)
         f.predict(10.0)
     assert np.array_equal(base.P, plain.P) and np.array_equal(base.x, plain.x)
+
+
+def test_roll_position_noise_adds_position_only_variance_shaped_by_the_roll_coupling():
+    from orbitopt.gnc.ekf import lvlh_roll_rate
+    cfg, rc, vc, rd, vd, _, _ = _reference_pair_with_j2([0.0, 2000.0])
+    r0c, v0c, r0d, v0d = rc[1], vc[1], rd[1], vd[1]
+    accel = _accel_j2(cfg.dynamics.mu)
+    rho, rho_dot = eci_to_lvlh(r0c, v0c, r0d - r0c, v0d - v0c, cfg.dynamics.frame)
+    x0 = np.concatenate((rho, rolling_lvlh_rate(rho, rho_dot, r0c, v0c, accel(r0c))))
+    n = float(np.sqrt(cfg.dynamics.mu / np.linalg.norm(r0c) ** 3))
+    scale = 3.0
+    filt = RelativeNavEKF(CwProcess(n), x0, np.diag([1.0] * 3 + [1e-4] * 3),
+                          q_accel_m2_s3=1.0e-9, chief_accel=accel,
+                          roll_position_noise_scale=scale)
+    # no chief state handed in yet: the term adds nothing
+    p0 = filt.P.copy()
+    phi = CwProcess(n).jacobian(np.zeros(6), None, 10.0)
+    filt.predict(10.0)
+    assert filt.P == pytest.approx(phi @ p0 @ phi.T + white_noise_acceleration_q(1.0e-9, 10.0),
+                                    rel=1e-12, abs=1e-18)
+    o = _obs(0.0, r0d - r0c, v0d - v0c, "obs-0", cfg.dynamics.frame)
+    filt.update_from_observations({"RelativePosition": o, "RelativeVelocity": o},
+                                  Stacked((RelativePosition(), RelativeVelocity())), r0c, v0c)
+    p0, x_pre = filt.P.copy(), filt.x.copy()
+    filt.predict(10.0)
+    w_x = float(lvlh_roll_rate(r0c, v0c, accel(r0c)))
+    m = np.array([0.0, x_pre[2], -x_pre[1]])
+    want = phi @ p0 @ phi.T + white_noise_acceleration_q(1.0e-9, 10.0)
+    want[:3, :3] += (scale * 10.0 * w_x) ** 2 * np.outer(m, m)
+    assert filt.P == pytest.approx(want, rel=1e-12, abs=1e-18)
+    assert want[3:, 3:] == pytest.approx(
+        (phi @ p0 @ phi.T + white_noise_acceleration_q(1.0e-9, 10.0))[3:, 3:], rel=1e-12)
+
+
+def test_roll_position_noise_is_off_by_default_and_validated():
+    filt, _, accel, n, _ = _shaped_filter(None)
+    plain = RelativeNavEKF(filt.process, filt.x, filt.P, q_accel_m2_s3=filt.q,
+                           chief_accel=accel, roll_position_noise_scale=0.0)
+    assert plain.roll_position_noise_scale == 0.0
+    with pytest.raises(GNCContractError):
+        RelativeNavEKF(CwProcess(n), filt.x, filt.P, q_accel_m2_s3=1e-9,
+                       roll_position_noise_scale=1.0)  # no chief_accel
+    with pytest.raises(GNCContractError):
+        RelativeNavEKF(CwProcess(n), filt.x, filt.P, q_accel_m2_s3=1e-9,
+                       chief_accel=accel, roll_position_noise_scale=-1.0)
 
 
 def test_shaped_density_needs_cw_and_the_chief_force_model():
@@ -465,26 +511,26 @@ def test_evidence_qualified_arm_six_dof_gates_and_restored_band_floor(doc):
     assert qual["chi2_band_rate_min"] == band["min"]
 
 
-def test_evidence_records_the_holdout_passing_and_the_ensemble_cross_track_position_short(
-        doc, bench):
-    # the recorded outcome: with the cross-track density following the J2
-    # term CW leaves out, the holdout passes the per-axis test on every axis,
-    # cross-track rate included. The train ensemble still fails it on one
-    # axis only, cross-track POSITION, which is in band on too few epochs
-    # (under-covered from ~800 to ~2800 s).
-    assert doc["verdict"]["failed_gates"] == ["ensemble.per_axis_anees"]
-    assert doc["gates"]["qualified.per_axis_anees"]["pass"]
-    for arm in ("qualified_reference", "train_qualified_ensemble"):
+def test_evidence_all_gates_pass_within_the_frozen_bound(doc, bench):
+    # task #617 closed the last gate of the 1e99234 artifact:
+    # ensemble.per_axis_anees, on cross-track POSITION (epoch rate 0.59
+    # against the declared 0.70). The position-only roll noise, scale
+    # chosen on pooled calibration indices only, brings both per-axis
+    # gates inside the same frozen bound (95% chi2(N)/N band, 0.70 epoch
+    # floor) -- no gate or floor moved.
+    assert doc["verdict"]["failed_gates"] == []
+    assert doc["verdict"]["all_pass"]
+    for arm, gate in (("qualified_reference", "qualified.per_axis_anees"),
+                      ("train_qualified_ensemble", "ensemble.per_axis_anees")):
         a = doc["arms"][arm]["axis_anees"]
-        lo, hi = a["band"]
-        assert all(lo <= v <= hi for v in a["anees_per_axis"]), arm
-        assert a["epoch_inside_rate_per_axis"][5] >= bench.AXIS_EPOCH_FLOOR, arm
+        assert doc["gates"][gate]["pass"], arm
+        assert all(rate >= bench.AXIS_EPOCH_FLOOR
+                   for rate in a["epoch_inside_rate_per_axis"]), arm
     rates = doc["arms"]["train_qualified_ensemble"]["axis_anees"]["epoch_inside_rate_per_axis"]
-    assert rates[2] < bench.AXIS_EPOCH_FLOOR
-    assert min(rates[i] for i in range(6) if i != 2) >= bench.AXIS_EPOCH_FLOOR
+    assert rates[2] >= bench.AXIS_EPOCH_FLOOR
 
 
-def test_evidence_calibration_and_tuning_are_train_only(doc):
+def test_evidence_calibration_and_tuning_are_train_only(doc, bench):
     cal = doc["calibration"]
     assert doc["gates"]["calibration.train_arm_only"]["pass"]
     assert cal["arm"] == "train" and cal["seed_base"] != HOLDOUT_SEED
@@ -508,6 +554,16 @@ def test_evidence_calibration_and_tuning_are_train_only(doc):
     assert cal["tuning"]["q_measured_m2_s3"][2] == cal["omitted_cw_term"]["remainder_q_m2_s3"][2]
     for arm in ("baseline_reference", "previous_fix_reference", "train_baseline_ensemble"):
         assert doc["arms"][arm]["q_shape_tau_s"] is None, arm
+        assert doc["arms"][arm]["roll_position_noise_scale"] == 0.0, arm
+    # the roll-position scale is chosen on pooled calibration indices only
+    # (train arm, disjoint from the ensemble index) and both qualified arms
+    # fly the selected value
+    roll = cal["tuning"]["roll_position_noise"]
+    assert set(roll["indices"]) <= set(calib_idx)
+    assert roll["selected_scale"] in bench.ROLL_POS_GRID
+    assert {e["roll_position_noise_scale"] for e in roll["evaluations"]} == set(bench.ROLL_POS_GRID)
+    for arm in ("qualified_reference", "train_qualified_ensemble"):
+        assert doc["arms"][arm]["roll_position_noise_scale"] == roll["selected_scale"], arm
 
 
 STUDY = REPO / "docs/benchmarks/e13_07b_process_model_study.json"
