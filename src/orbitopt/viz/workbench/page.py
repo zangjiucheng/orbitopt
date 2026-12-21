@@ -219,6 +219,7 @@ class WorkbenchPage(QWidget):
         self._node(library, "subsystems", "Subsystem budgets")
         self._node(library, "constellation", "Constellation coverage")
         self._node(library, "od", "Orbit determination")
+        self._node(library, "ssa", "Conjunction screening")
         col.addWidget(self.tree, 1)
         return panel
 
@@ -458,6 +459,9 @@ class WorkbenchPage(QWidget):
         elif key == "od":
             page = "od"
             self._ensure_od()
+        elif key == "ssa":
+            page = "ssa"
+            self._ensure_ssa()
         else:
             page = key
         self.editors.setCurrentWidget(self._pages[page])
@@ -506,6 +510,16 @@ class WorkbenchPage(QWidget):
 
         widget = self._scroll(OrbitDeterminationPanel())
         self._pages["od"] = widget
+        self.editors.addWidget(widget)
+
+    def _ensure_ssa(self) -> None:
+        """Library > Conjunction screening: E25-01 catalog quality and encounter evidence."""
+        if "ssa" in self._pages:
+            return
+        from orbitopt.viz.workbench.ssa_panel import ConjunctionScreeningPanel
+
+        widget = self._scroll(ConjunctionScreeningPanel())
+        self._pages["ssa"] = widget
         self.editors.addWidget(widget)
 
     def _current_run_dir(self) -> str | None:
@@ -885,9 +899,9 @@ class WorkbenchPage(QWidget):
             problem = ("invalid", DANGER)
         provider = s.provider.model if s.provider.real else "mock"
         marks = {"statement": statement, "problem": problem, "uncertainty": ("Robust page", INK_MUTED),
-                 "solver": (f"agent · {s.planner}", INK_SECONDARY), "connection": (provider or "", INK_SECONDARY),
-                 "science": ("read-only", INK_MUTED), "subsystems": ("reference models", INK_MUTED),
-                 "od": ("registered", INK_MUTED)}
+                  "solver": (f"agent · {s.planner}", INK_SECONDARY), "connection": (provider or "", INK_SECONDARY),
+                  "science": ("read-only", INK_MUTED), "subsystems": ("reference models", INK_MUTED),
+                  "od": ("registered", INK_MUTED), "ssa": ("registered", INK_MUTED)}
         for kind, view in states.items():
             marks[f"stage:{kind}"] = self._state_mark(kind, view)
         for key, (text, color) in marks.items():
@@ -952,6 +966,8 @@ class WorkbenchPage(QWidget):
             trail += ["LIBRARY", "SCIENCE STUDIES"]
         elif key == "od":
             trail += ["LIBRARY", "ORBIT DETERMINATION"]
+        elif key == "ssa":
+            trail += ["LIBRARY", "CONJUNCTION SCREENING"]
         elif key != "start":
             item = self._items.get(key)
             trail.append(item.text(0).lstrip("+ ") if item is not None else key)
