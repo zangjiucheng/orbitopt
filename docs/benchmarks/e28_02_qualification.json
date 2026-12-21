@@ -1,0 +1,252 @@
+{
+ "accuracy_passed": true,
+ "contract_digest": "sha256:4ba25a15cf723fa2f1a8c5f44af66fd13bb4ad3a9e76cc3ea6ebda668c706b61",
+ "digest": "sha256:4eaa6a21d7295422edf2754388a0e030ae243dc3555f57d7a03677beb03724b8",
+ "holdout_n": 16,
+ "holdout_seed": 9001,
+ "limits": [
+  "Qualified only inside the 0.25 design window around the canonical inputs; outside it, inputs are rejected, not extrapolated.",
+  "The reference is an independent DOP853 integration of the same two-body + J2 equations, not independent physics: agreement measures discretisation and the J2 omission only.",
+  "Winner miss distance is dominated by design coverage (48 screened points versus 6 direct fine points), not by rung fidelity; four seeds cannot establish a promotion win.",
+  "Costs are flop_estimate units from the case, not wall time or energy."
+ ],
+ "model_id": "e28.orbit-j2",
+ "ood_probes": [
+  {
+   "evaluated": false,
+   "inputs_si": {
+    "a_m": 7000000.0,
+    "e": 0.05,
+    "i": 0.9,
+    "t_prop": 5400.0
+   },
+   "reasons": [],
+   "status": "in_domain"
+  },
+  {
+   "evaluated": false,
+   "inputs_si": {
+    "a_m": 7000000.0,
+    "e": 0.05,
+    "i": 0.9,
+    "t_prop": 1800.0
+   },
+   "reasons": [
+    "t_prop: 1800.0 outside qualified window [4050.0, 6750.0]"
+   ],
+   "status": "out_of_window"
+  },
+  {
+   "evaluated": false,
+   "inputs_si": {
+    "a_m": 7000000.0,
+    "e": 0.0,
+    "i": 0.9,
+    "t_prop": 5400.0
+   },
+   "reasons": [
+    "e: 0.0 outside qualified window [0.037500000000000006, 0.0625]"
+   ],
+   "status": "out_of_window"
+  },
+  {
+   "evaluated": false,
+   "inputs_si": {
+    "a_m": 5000000.0,
+    "e": 0.05,
+    "i": 0.9,
+    "t_prop": 5400.0
+   },
+   "reasons": [
+    "input a_m: 5000000.0 is below its lower bound 6600000.0 'm'"
+   ],
+   "status": "out_of_contract"
+  }
+ ],
+ "overall_passed": true,
+ "promotion": {
+  "comparisons": [
+   {
+    "fine_only_evaluations": 6,
+    "fine_only_miss_m": 274786.461860513,
+    "fine_only_spent": 109976.0,
+    "promotion_evaluations": 66,
+    "promotion_miss_m": 457368.8570315104,
+    "promotion_spent": 134608.0,
+    "promotion_won": false,
+    "seed": 100,
+    "within_budget": true
+   },
+   {
+    "fine_only_evaluations": 6,
+    "fine_only_miss_m": 949315.78457475,
+    "fine_only_spent": 108296.0,
+    "promotion_evaluations": 66,
+    "promotion_miss_m": 440241.06358224625,
+    "promotion_spent": 135008.0,
+    "promotion_won": true,
+    "seed": 101,
+    "within_budget": true
+   },
+   {
+    "fine_only_evaluations": 6,
+    "fine_only_miss_m": 2521524.4239123315,
+    "fine_only_spent": 109736.0,
+    "promotion_evaluations": 66,
+    "promotion_miss_m": 683061.98811963,
+    "promotion_spent": 132568.0,
+    "promotion_won": true,
+    "seed": 102,
+    "within_budget": true
+   },
+   {
+    "fine_only_evaluations": 6,
+    "fine_only_miss_m": 1420588.6805384043,
+    "fine_only_spent": 107136.0,
+    "promotion_evaluations": 66,
+    "promotion_miss_m": 405483.2356344114,
+    "promotion_spent": 133128.0,
+    "promotion_won": true,
+    "seed": 103,
+    "within_budget": true
+   }
+  ],
+  "cost_passed": true,
+  "fine_only_median_miss_m": 1184952.232556577,
+  "fine_only_median_spent": 109016.0,
+  "negative_results": [
+   "seed 100: promotion lost, miss 457368.9 m versus fine-only 274786.5 m (spent 134608 versus 109976)"
+  ],
+  "overall_passed": true,
+  "promotion_median_miss_m": 448804.9603068783,
+  "promotion_median_spent": 133868.0,
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "spend_ratio": 1.2279665370220885,
+  "thresholds": {
+   "max_error_m": {
+    "kepler-2body": 200000.0,
+    "rk4-j2-coarse": 10000.0,
+    "rk4-j2-fine": 1.0,
+    "rk4-j2-mid": 100.0
+   },
+   "max_spend_ratio": 1.5,
+   "require_median_winner_le": true
+  },
+  "winner_passed": true,
+  "within_budget": true
+ },
+ "run": {
+  "case": "e28.orbit-j2",
+  "ceilings": {
+   "kepler-2body": 40.0,
+   "rk4-j2-coarse": 1656.0,
+   "rk4-j2-fine": 25936.0,
+   "rk4-j2-mid": 6496.0
+  },
+  "holdout_n": 16,
+  "holdout_seed": 9001,
+  "numpy": "2.5.5",
+  "python": "3.13.18",
+  "revision": "0c387c6",
+  "scipy": "1.18.1",
+  "seeds": [
+   100,
+   101,
+   102,
+   103
+  ],
+  "target_m": [
+   6535169.811515668,
+   -1740599.1969343973,
+   -1500008.7076926723
+  ],
+  "total_seconds": 4.9,
+  "window_fraction": 0.25
+ },
+ "rung_accuracy": [
+  {
+   "fidelity": "kepler-2body",
+   "max_cost": 40.0,
+   "max_error_m": 124238.15152461361,
+   "median_error_m": 50122.85517536348,
+   "n": 16,
+   "passed": true,
+   "threshold_m": 200000.0
+  },
+  {
+   "fidelity": "rk4-j2-coarse",
+   "max_cost": 1576.0,
+   "max_error_m": 3581.967819381738,
+   "median_error_m": 2444.3637548949337,
+   "n": 16,
+   "passed": true,
+   "threshold_m": 10000.0
+  },
+  {
+   "fidelity": "rk4-j2-mid",
+   "max_cost": 6176.0,
+   "max_error_m": 8.794493209454231,
+   "median_error_m": 6.2640848874580115,
+   "n": 16,
+   "passed": true,
+   "threshold_m": 100.0
+  },
+  {
+   "fidelity": "rk4-j2-fine",
+   "max_cost": 24576.0,
+   "max_error_m": 0.03088300791569054,
+   "median_error_m": 0.022170033073052764,
+   "n": 16,
+   "passed": true,
+   "threshold_m": 1.0
+  }
+ ],
+ "thresholds": {
+  "max_error_m": {
+   "kepler-2body": 200000.0,
+   "rk4-j2-coarse": 10000.0,
+   "rk4-j2-fine": 1.0,
+   "rk4-j2-mid": 100.0
+  },
+  "max_spend_ratio": 1.5,
+  "require_median_winner_le": true
+ },
+ "window": {
+  "inputs": [
+   {
+    "integer": false,
+    "lower_si": 6600000.0,
+    "name": "a_m",
+    "unit": "m",
+    "upper_si": 8000000.0
+   },
+   {
+    "integer": false,
+    "lower_si": 0.037500000000000006,
+    "name": "e",
+    "unit": "1",
+    "upper_si": 0.0625
+   },
+   {
+    "integer": false,
+    "lower_si": 0.675,
+    "name": "i",
+    "unit": "rad",
+    "upper_si": 1.125
+   },
+   {
+    "integer": false,
+    "lower_si": 4050.0,
+    "name": "t_prop",
+    "unit": "s",
+    "upper_si": 6750.0
+   }
+  ],
+  "model_id": "e28.orbit-j2"
+ }
+}
