@@ -1,0 +1,686 @@
+{
+  "arms": [
+    {
+      "kind": "nominal",
+      "qualification": {
+        "closure": {
+          "e16c_02_fail_closed": true,
+          "e16c_05_sampling_provenance": "seeded E15 lhs design (seed 0), not IID draws",
+          "e16c_06_bounded_support": true
+        },
+        "kind": "nominal",
+        "reasons": [],
+        "robustness_claimed": false,
+        "scope": "nominal_observables_only",
+        "status": "qualified",
+        "verdicts": {
+          "nominal": "passed"
+        }
+      },
+      "score": {
+        "cvar_alpha": 0.9,
+        "cvar_objective": 2.2810896562376434e-06,
+        "dvx_vu": -0.001,
+        "dvy_vu": 0.001,
+        "feasible_fraction": 1.0,
+        "mean_objective": 9.601690281490818e-07,
+        "n_scenarios": 16,
+        "nominal_feasible": true,
+        "nominal_jacobi_drift": 0.0,
+        "nominal_objective": 1.3633804592155265e-07,
+        "robust_score": 2.2810896562376434e-06,
+        "scenario_jacobi_drift_max": 4.440892098500626e-16,
+        "worst_case_objective": 2.3181724177738085e-06
+      },
+      "verifications": [
+        {
+          "case_id": "e18-01-earth-moon-cr3bp-v1",
+          "digest": "4d1ed613d76dbaab176b97fba8d448e3c8f476d916412665a98368e47b14035e",
+          "initial_state": [
+            0.48784941573277646,
+            0.8660254037844386,
+            0.0,
+            -0.001,
+            0.001,
+            0.0
+          ],
+          "label": "nominal",
+          "observables": [
+            {
+              "classification": "passed",
+              "name": "final_state",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "jacobi_constant",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "perilune_altitude_km",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "entry_fpa_deg",
+              "passed": true
+            }
+          ],
+          "verdict": "passed"
+        }
+      ],
+      "x": {
+        "dvx": -0.001,
+        "dvy": 0.001
+      }
+    },
+    {
+      "kind": "risk_aware",
+      "qualification": {
+        "closure": {
+          "e16c_02_fail_closed": true,
+          "e16c_05_sampling_provenance": "seeded E15 lhs design (seed 0), not IID draws",
+          "e16c_06_bounded_support": true
+        },
+        "kind": "risk_aware",
+        "reasons": [],
+        "robustness_claimed": true,
+        "scope": "bounded_grid_and_perturbation_set_only",
+        "status": "qualified",
+        "verdicts": {
+          "nominal": "passed",
+          "worst_case_scenario": "passed"
+        }
+      },
+      "score": {
+        "cvar_alpha": 0.9,
+        "cvar_objective": 2.2810896562376434e-06,
+        "dvx_vu": -0.001,
+        "dvy_vu": 0.001,
+        "feasible_fraction": 1.0,
+        "mean_objective": 9.601690281490818e-07,
+        "n_scenarios": 16,
+        "nominal_feasible": true,
+        "nominal_jacobi_drift": 0.0,
+        "nominal_objective": 1.3633804592155265e-07,
+        "robust_score": 2.2810896562376434e-06,
+        "scenario_jacobi_drift_max": 4.440892098500626e-16,
+        "worst_case_objective": 2.3181724177738085e-06
+      },
+      "verifications": [
+        {
+          "case_id": "e18-01-earth-moon-cr3bp-v1",
+          "digest": "4d1ed613d76dbaab176b97fba8d448e3c8f476d916412665a98368e47b14035e",
+          "initial_state": [
+            0.48784941573277646,
+            0.8660254037844386,
+            0.0,
+            -0.001,
+            0.001,
+            0.0
+          ],
+          "label": "nominal",
+          "observables": [
+            {
+              "classification": "passed",
+              "name": "final_state",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "jacobi_constant",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "perilune_altitude_km",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "entry_fpa_deg",
+              "passed": true
+            }
+          ],
+          "verdict": "passed"
+        },
+        {
+          "case_id": "e18-01-earth-moon-cr3bp-v1",
+          "digest": "7b3f0e165175d046dd31c45edf81efb4737d236dd9a26fafaaf1b76a23fcfb7c",
+          "initial_state": [
+            0.48784941573277646,
+            0.8660254037844386,
+            0.0,
+            -0.001049762240702132,
+            0.00012094253128626788,
+            0.0
+          ],
+          "label": "worst_case_scenario",
+          "observables": [
+            {
+              "classification": "passed",
+              "name": "final_state",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "jacobi_constant",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "perilune_altitude_km",
+              "passed": true
+            },
+            {
+              "classification": "passed",
+              "name": "entry_fpa_deg",
+              "passed": true
+            }
+          ],
+          "verdict": "passed"
+        }
+      ],
+      "x": {
+        "dvx": -0.001,
+        "dvy": 0.001
+      }
+    }
+  ],
+  "artifact_kind": "cislunar_comparison",
+  "candidates": [
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 3.094816342293049e-05,
+      "dvx_vu": -0.002,
+      "dvy_vu": -0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 2.0833445717550923e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 1.9986385525748066e-05,
+      "robust_score": 3.094816342293049e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 3.167020530686318e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 1.823020038753678e-05,
+      "dvx_vu": -0.002,
+      "dvy_vu": -0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 1.0995609641574267e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 1.0153251825031718e-05,
+      "robust_score": 1.823020038753678e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 1.87042029305669e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 9.072942340983625e-06,
+      "dvx_vu": -0.002,
+      "dvy_vu": 0.0,
+      "feasible_fraction": 1.0,
+      "mean_objective": 4.714923015305562e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 3.877262760526018e-06,
+      "robust_score": 9.072942340983625e-06,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 9.299303901385905e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 3.661672802116559e-06,
+      "dvx_vu": -0.002,
+      "dvy_vu": 0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 1.9868702051197393e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 1.1539027098769472e-06,
+      "robust_score": 3.661672802116559e-06,
+      "scenario_jacobi_drift_max": 8.881784197001252e-16,
+      "worst_case_objective": 3.830603215004716e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 7.301442070914434e-06,
+      "dvx_vu": -0.002,
+      "dvy_vu": 0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 2.806954355357528e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 1.9786748286529607e-06,
+      "robust_score": 7.301442070914434e-06,
+      "scenario_jacobi_drift_max": 8.881784197001252e-16,
+      "worst_case_objective": 8.132183748403872e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 2.991731429760189e-05,
+      "dvx_vu": -0.001,
+      "dvy_vu": -0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 1.966993699237321e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 1.8831990149939212e-05,
+      "robust_score": 2.991731429760189e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 3.0402127291074194e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 1.7145066425956633e-05,
+      "dvx_vu": -0.001,
+      "dvy_vu": -0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 9.877181170697822e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 9.043944455161987e-06,
+      "robust_score": 1.7145066425956633e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 1.7480689771200646e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 7.934504196702756e-06,
+      "dvx_vu": -0.001,
+      "dvy_vu": 0.0,
+      "feasible_fraction": 1.0,
+      "mean_objective": 3.6420986161538736e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 2.8135671835500146e-06,
+      "robust_score": 7.934504196702756e-06,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 8.120883706265315e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 2.2810896562376434e-06,
+      "dvx_vu": -0.001,
+      "dvy_vu": 0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 9.601690281490818e-07,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 1.3633804592155265e-07,
+      "robust_score": 2.2810896562376434e-06,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 2.3181724177738085e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 5.294664348760897e-06,
+      "dvx_vu": -0.001,
+      "dvy_vu": 0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 1.8268909217027903e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 1.0077555686821204e-06,
+      "robust_score": 5.294664348760897e-06,
+      "scenario_jacobi_drift_max": 8.881784197001252e-16,
+      "worst_case_objective": 5.997485519573996e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 3.077572085105791e-05,
+      "dvx_vu": 0.0,
+      "dvy_vu": -0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 2.0004200098819198e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 1.9175367632890444e-05,
+      "robust_score": 3.077572085105791e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 3.092065350146935e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 1.804973679180948e-05,
+      "dvx_vu": 0.0,
+      "dvy_vu": -0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 1.0257704173977729e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 9.433589589132205e-06,
+      "robust_score": 1.804973679180948e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 1.8344375165913644e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 8.885960959775922e-06,
+      "dvx_vu": 0.0,
+      "dvy_vu": 0.0,
+      "feasible_fraction": 1.0,
+      "mean_objective": 4.069401578258381e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 3.2499999999999502e-06,
+      "robust_score": 8.885960959775922e-06,
+      "scenario_jacobi_drift_max": 8.881784197001252e-16,
+      "worst_case_objective": 9.33035748850249e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 3.2798507206897386e-06,
+      "dvx_vu": 0.0,
+      "dvy_vu": 0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 1.4347673572753862e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 6.200739226822333e-07,
+      "robust_score": 3.2798507206897386e-06,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 3.874056566814815e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 4.938956494718891e-06,
+      "dvx_vu": 0.0,
+      "dvy_vu": 0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 2.3492954098656794e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 1.5393052675537895e-06,
+      "robust_score": 4.938956494718891e-06,
+      "scenario_jacobi_drift_max": 8.881784197001252e-16,
+      "worst_case_objective": 5.3665042094498276e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 3.313073623440507e-05,
+      "dvx_vu": 0.001,
+      "dvy_vu": -0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 2.1836113766807673e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 2.101639671870594e-05,
+      "robust_score": 3.313073623440507e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 3.39054071438695e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 2.0452200912045952e-05,
+      "dvx_vu": 0.001,
+      "dvy_vu": -0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 1.213705890947401e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 1.132206749912402e-05,
+      "robust_score": 2.0452200912045952e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 2.137709412554472e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 1.133639261849544e-05,
+      "dvx_vu": 0.001,
+      "dvy_vu": 0.0,
+      "feasible_fraction": 1.0,
+      "mean_objective": 5.996713675757176e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 5.1864429980914e-06,
+      "robust_score": 1.133639261849544e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 1.241155880584181e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 6.298735837048072e-06,
+      "dvx_vu": 0.001,
+      "dvy_vu": 0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 3.4105484707453056e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 2.6049936324253997e-06,
+      "robust_score": 6.298735837048072e-06,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 7.004252621995127e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 7.072621016599343e-06,
+      "dvx_vu": 0.001,
+      "dvy_vu": 0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 4.374052590326719e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 3.5732087097146037e-06,
+      "robust_score": 7.072621016599343e-06,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 7.395167729850115e-06
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 3.6982240692947757e-05,
+      "dvx_vu": 0.002,
+      "dvy_vu": -0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 2.5165558761912946e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 2.435495818721009e-05,
+      "robust_score": 3.6982240692947757e-05,
+      "scenario_jacobi_drift_max": 8.881784197001252e-16,
+      "worst_case_objective": 3.838664339139875e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 2.4352340561288683e-05,
+      "dvx_vu": 0.002,
+      "dvy_vu": -0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 1.5515127664362253e-05,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 1.4709260486490723e-05,
+      "robust_score": 2.4352340561288683e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 2.5907482645792735e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 1.528568246468813e-05,
+      "dvx_vu": 0.002,
+      "dvy_vu": 0.0,
+      "feasible_fraction": 1.0,
+      "mean_objective": 9.42391870537866e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 8.622779988662181e-06,
+      "robust_score": 1.528568246468813e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 1.6991612839340924e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 1.1023447334832026e-05,
+      "dvx_vu": 0.002,
+      "dvy_vu": 0.001,
+      "feasible_fraction": 1.0,
+      "mean_objective": 6.887397662885183e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 0.0,
+      "nominal_objective": 6.090982483529321e-06,
+      "robust_score": 1.1023447334832026e-05,
+      "scenario_jacobi_drift_max": 8.881784197001252e-16,
+      "worst_case_objective": 1.1634480762408888e-05
+    },
+    {
+      "cvar_alpha": 0.9,
+      "cvar_objective": 1.1771305384206658e-05,
+      "dvx_vu": 0.002,
+      "dvy_vu": 0.002,
+      "feasible_fraction": 1.0,
+      "mean_objective": 7.901049243145014e-06,
+      "n_scenarios": 16,
+      "nominal_feasible": true,
+      "nominal_jacobi_drift": 4.440892098500626e-16,
+      "nominal_objective": 7.109352689212941e-06,
+      "robust_score": 1.1771305384206658e-05,
+      "scenario_jacobi_drift_max": 4.440892098500626e-16,
+      "worst_case_objective": 1.1922126160592212e-05
+    }
+  ],
+  "case_id": "e18-01-earth-moon-cr3bp-v1",
+  "comparison": {
+    "nominal_objective_delta_risk_minus_nominal": 0.0,
+    "price_of_robustness_nominal_objective": 0.0,
+    "robust_score_delta_risk_minus_nominal": 0.0,
+    "same_candidate": true
+  },
+  "comparison_config": {
+    "cvar_alpha": 0.9,
+    "perturbation_bounds": [
+      [
+        -0.001,
+        0.001
+      ],
+      [
+        -0.001,
+        0.001
+      ]
+    ],
+    "sampler": "lhs",
+    "scenario_n": 16,
+    "seed": 0,
+    "verify": true
+  },
+  "digest": "43abcab909ca2e567797fcebf685a00863bf5e72298765e45e578c82a7cdd209",
+  "execution_config": {
+    "grid": [
+      -0.002,
+      -0.001,
+      0.0,
+      0.001,
+      0.002
+    ],
+    "jacobi_drift_limit": 1e-06,
+    "seed": 0,
+    "solver_id": "orbitopt.enumeration",
+    "sweep_bounds": [
+      [
+        -0.002,
+        0.002
+      ],
+      [
+        -0.002,
+        0.002
+      ]
+    ],
+    "sweep_n": 8,
+    "sweep_sampler": "lhs"
+  },
+  "execution_digest": "dd9e7ff152559b5f1168b12cbcd2d541073e8843f97539084d8b2b281ee48abc",
+  "scenarios": [
+    {
+      "error_dvx_vu": 0.000517468223120835,
+      "error_dvy_vu": -0.00021951114038910847
+    },
+    {
+      "error_dvx_vu": 0.000886853845434607,
+      "error_dvy_vu": 4.065054534342378e-05
+    },
+    {
+      "error_dvx_vu": -0.0001500746782398724,
+      "error_dvy_vu": -1.6191095986418285e-05
+    },
+    {
+      "error_dvx_vu": -0.0008765925998708734,
+      "error_dvy_vu": 0.0006488833864377987
+    },
+    {
+      "error_dvx_vu": -0.0004334295457389341,
+      "error_dvy_vu": 0.0008209388425775841
+    },
+    {
+      "error_dvx_vu": 8.814653177765868e-05,
+      "error_dvy_vu": -0.00047017300892309745
+    },
+    {
+      "error_dvx_vu": -4.976224070213191e-05,
+      "error_dvy_vu": -0.0008790574687137321
+    },
+    {
+      "error_dvx_vu": 0.0006433701750916871,
+      "error_dvy_vu": 0.0004753974336599838
+    },
+    {
+      "error_dvx_vu": 0.00038734541808239345,
+      "error_dvy_vu": 0.00018099619642944617
+    },
+    {
+      "error_dvx_vu": -0.0006157821957964093,
+      "error_dvy_vu": 0.0005100557273190669
+    },
+    {
+      "error_dvx_vu": -0.0006436907717175932,
+      "error_dvy_vu": -0.0003349931744159318
+    },
+    {
+      "error_dvx_vu": 0.00016627465232474988,
+      "error_dvy_vu": -0.0005615074196849282
+    },
+    {
+      "error_dvx_vu": -0.0008050232901231375,
+      "error_dvy_vu": 0.0009916042280283636
+    },
+    {
+      "error_dvx_vu": -0.0003307760838100949,
+      "error_dvy_vu": -0.000736367769258612
+    },
+    {
+      "error_dvx_vu": 0.0007895245874401993,
+      "error_dvy_vu": -0.0008060915942386811
+    },
+    {
+      "error_dvx_vu": 0.00033005292519276133,
+      "error_dvy_vu": 0.00033832017623336126
+    }
+  ],
+  "schema_version": "1.0"
+}

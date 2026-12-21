@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "artifact_kind": "cislunar_reference_case",
+  "case_id": "e18-01-earth-moon-cr3bp-v1",
+  "fixture_kind": "reference",
+  "system": {
+    "preset_id": "earth-moon",
+    "primaries": {
+      "primary_1": {
+        "name": "Earth",
+        "gm_km3_s2": 398600.435513
+      },
+      "primary_2": {
+        "name": "Moon",
+        "gm_km3_s2": 4902.800066
+      }
+    },
+    "distance_km": 384400.0,
+    "mu": 0.01215058426722356,
+    "units": {
+      "du_km": 384400.0,
+      "tu_s": 375190.26191604504,
+      "vu_km_s": 1.0245468473433241
+    }
+  },
+  "interval": {
+    "epoch_mjd2000": 9709.0,
+    "t_start_tu": 0.0,
+    "t_end_tu": 1.0,
+    "duration_tu": 1.0
+  },
+  "initial_state": {
+    "frame": "CR3BP_SYNODIC",
+    "representation": "canonical_cartesian",
+    "state": [
+      0.48784941573277646,
+      0.8660254037844386,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "t_tu": 0.0,
+    "jacobi_c": 3.0
+  },
+  "observables": [
+    {
+      "name": "final_state",
+      "unit": "canonical DU/VU",
+      "tolerance": 1e-09
+    },
+    {
+      "name": "jacobi_constant",
+      "unit": "dimensionless",
+      "tolerance": 1e-12
+    },
+    {
+      "name": "perilune_altitude_km",
+      "unit": "km",
+      "tolerance": 1.0
+    },
+    {
+      "name": "entry_fpa_deg",
+      "unit": "deg",
+      "tolerance": 0.05
+    }
+  ],
+  "tolerances": {
+    "integrator_rtol": 1e-12,
+    "integrator_atol": 1e-14,
+    "integrator_method": "DOP853",
+    "jacobi_drift": 1e-12,
+    "frame_round_trip": 1e-14
+  }
+}

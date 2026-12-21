@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zangjiucheng/orbitopt/schemas/attitude-stage-1.0.json",
+  "title": "Typed attitude and pointing stage (E21-01)",
+  "description": "One typed attitude stage declaration, one attitude history, or one artifact binding a stage to its history. Cross-field rules the schema cannot express -- actuator fidelity vs. its limits, history/stage identity, sample monotonicity -- are enforced by orbitopt.attitude.contracts constructors, which every from_dict calls.",
+  "type": "object",
+  "required": ["schema_version", "kind"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "attitude-stage-1.0"},
+    "kind": {"enum": ["pointing", "slew", "hold", "attitude-history", "attitude-artifact"]},
+    "stage_id": {"type": "string", "minLength": 1},
+    "stage_kind": {"enum": ["pointing", "slew", "hold"]},
+    "start_s": {"type": "number"},
+    "end_s": {"type": "number"},
+    "frame": {"enum": ["GCRS", "ECEF", "LAUNCH_ECI"]},
+    "inertia": {"$ref": "#/$defs/inertia"},
+    "actuator": {"$ref": "#/$defs/actuator"},
+    "kp": {"type": "number"},
+    "kd": {"type": "number"},
+    "tolerance_rad": {"type": "number"},
+    "target": {"$ref": "#/$defs/target"},
+    "desired_quaternion": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+    "samples": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sample"}},
+    "stage": {"$ref": "#/$defs/stage"},
+    "history": {"$ref": "#/$defs/history"},
+    "timescale": {"enum": ["UTC", "TT", "TDB"]},
+    "actuator_fidelity": {"enum": ["ideal", "saturated", "saturated_lagged"]},
+    "not_modelled": {"type": "array", "items": {"type": "string"}},
+    "provenance": {"type": "string"}
+  },
+  "$defs": {
+    "stage": {
+      "type": "object",
+      "required": ["schema_version", "stage_id", "kind", "start_s", "end_s", "frame", "inertia", "actuator", "kp", "kd", "tolerance_rad"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"const": "attitude-stage-1.0"},
+        "stage_id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["pointing", "slew", "hold"]},
+        "start_s": {"type": "number"},
+        "end_s": {"type": "number"},
+        "frame": {"enum": ["GCRS", "ECEF", "LAUNCH_ECI"]},
+        "inertia": {"$ref": "#/$defs/inertia"},
+        "actuator": {"$ref": "#/$defs/actuator"},
+        "kp": {"type": "number"},
+        "kd": {"type": "number"},
+        "tolerance_rad": {"type": "number"},
+        "target": {"$ref": "#/$defs/target"},
+        "desired_quaternion": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}
+      }
+    },
+    "history": {
+      "type": "object",
+      "required": ["schema_version", "kind", "stage_id", "stage_kind", "frame", "samples"],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {"const": "attitude-stage-1.0"},
+        "kind": {"const": "attitude-history"},
+        "stage_id": {"type": "string", "minLength": 1},
+        "stage_kind": {"enum": ["pointing", "slew", "hold"]},
+        "frame": {"enum": ["GCRS", "ECEF", "LAUNCH_ECI"]},
+        "samples": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sample"}}
+      }
+    },
+    "inertia": {
+      "type": "object", "required": ["kg_m2"], "additionalProperties": false,
+      "properties": {"kg_m2": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}}
+    },
+    "actuator": {
+      "type": "object",
+      "required": ["kind", "fidelity", "max_torque_n_m", "lag_time_constant_s"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {"enum": ["reaction_wheel", "control_moment_gyroscope", "magnetorquer", "thruster", "gimbal", "ideal_torque_source"]},
+        "fidelity": {"enum": ["ideal", "saturated", "saturated_lagged"]},
+        "max_torque_n_m": {"type": ["number", "null"]},
+        "lag_time_constant_s": {"type": ["number", "null"]}
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["mode", "body_axis", "fixed_direction"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {"enum": ["nadir", "velocity", "sun", "fixed_inertial"]},
+        "body_axis": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "fixed_direction": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": ["t_s", "quaternion", "omega_rad_s", "torque_applied_n_m", "pointing_error_rad"],
+      "additionalProperties": false,
+      "properties": {
+        "t_s": {"type": "number"},
+        "quaternion": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4},
+        "omega_rad_s": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "torque_applied_n_m": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "pointing_error_rad": {"type": ["number", "null"]}
+      }
+    }
+  }
+}
