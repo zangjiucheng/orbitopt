@@ -11,6 +11,18 @@ on:
       - '!translations/**'
       - '!**/*.md'
       - 'docs/benchmarks/**/*.json'
+      # The drift check below must run for support-matrix / docs-only edits.
+      - 'support-matrix.json'
+      - 'scripts/check_support_matrix.py'
+      - 'tests/test_support_matrix.py'
+      - 'release-manifest.json'
+      - 'docs/release-manifest.md'
+      - 'scripts/build_release_manifest.py'
+      - 'tests/test_release_manifest.py'
+      - 'README.md'
+      - 'docs/quickstart.md'
+      - 'docs/flightlab-regression-ci.md'
+      - 'envs/README.md'
   pull_request:
     branches: [main]
     # Prose/site/translation changes do not need the scientific test stack.
@@ -21,6 +33,17 @@ on:
       - '!translations/**'
       - '!**/*.md'
       - 'docs/benchmarks/**/*.json'
+      - 'support-matrix.json'
+      - 'scripts/check_support_matrix.py'
+      - 'tests/test_support_matrix.py'
+      - 'release-manifest.json'
+      - 'docs/release-manifest.md'
+      - 'scripts/build_release_manifest.py'
+      - 'tests/test_release_manifest.py'
+      - 'README.md'
+      - 'docs/quickstart.md'
+      - 'docs/flightlab-regression-ci.md'
+      - 'envs/README.md'
   workflow_dispatch:
 
 # Retry transient channel HTTP 503s without changing package pins or TLS checks.
@@ -31,6 +54,33 @@ env:
   MAMBA_DOWNLOAD_THREADS: '3'
 
 jobs:
+  support-matrix:
+    # R02-09: pyproject, CI, envs and docs must agree with support-matrix.json.
+    # Stdlib only, so this runs before (and without) any conda environment.
+    name: support matrix matches pyproject, CI, envs and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the support matrix
+        run: python scripts/check_support_matrix.py
+
+  release-manifest:
+    # R02-11: release-manifest.json / docs/release-manifest.md must match
+    # a fresh regeneration and every listed digest must re-hash. Stdlib
+    # only, like support-matrix, so this runs before any conda env.
+    name: release manifest matches schemas, results, CI and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the release manifest
+        run: python scripts/build_release_manifest.py --check
+
   test:
     name: test (CPU, linux-64, locked env)
     runs-on: ubuntu-latest

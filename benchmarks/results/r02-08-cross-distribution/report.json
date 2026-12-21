@@ -1,0 +1,318 @@
+{
+  "evaluations": {
+    "calibrated": {
+      "failures": [],
+      "pass": true,
+      "per_distribution": [
+        {
+          "brier_score": 0.21719724701927126,
+          "ece": 0.010481520716990983,
+          "family": "bivariate-gaussian",
+          "gate_applies": true,
+          "kind": "cross_distribution",
+          "n": 800,
+          "name": "correlated",
+          "parameters": {
+            "mean": 0.0,
+            "rho": 0.7,
+            "sd": 1.0
+          },
+          "pass": true,
+          "reasons": [],
+          "shift_axis": "correlation"
+        },
+        {
+          "brier_score": 0.21574313260249625,
+          "ece": 0.01137810462446792,
+          "family": "gaussian",
+          "gate_applies": true,
+          "kind": "cross_distribution",
+          "n": 800,
+          "name": "mean-shifted",
+          "parameters": {
+            "mean": 0.4,
+            "sd": 1.0
+          },
+          "pass": true,
+          "reasons": [],
+          "shift_axis": "mean"
+        },
+        {
+          "brier_score": 0.22393254427983236,
+          "ece": 0.022116122491024334,
+          "family": "gaussian",
+          "gate_applies": false,
+          "kind": "in_distribution",
+          "n": 800,
+          "name": "reference-gaussian",
+          "parameters": {
+            "mean": 0.0,
+            "sd": 1.0
+          },
+          "pass": null,
+          "reasons": [],
+          "shift_axis": "none"
+        },
+        {
+          "brier_score": 0.20529735276802621,
+          "ece": 0.04344878263931176,
+          "family": "gaussian-mixture",
+          "gate_applies": true,
+          "kind": "cross_distribution",
+          "n": 800,
+          "name": "tail-heavy",
+          "parameters": {
+            "mean": 0.0,
+            "sd": 1.0,
+            "tail_sd": 3.0,
+            "tail_weight": 0.1
+          },
+          "pass": true,
+          "reasons": [],
+          "shift_axis": "tail"
+        },
+        {
+          "brier_score": 0.18211462224407274,
+          "ece": 0.021723075703306755,
+          "family": "gaussian",
+          "gate_applies": true,
+          "kind": "cross_distribution",
+          "n": 800,
+          "name": "variance-shifted",
+          "parameters": {
+            "mean": 0.0,
+            "sd": 1.6
+          },
+          "pass": true,
+          "reasons": [],
+          "shift_axis": "variance"
+        }
+      ],
+      "protocol": {
+        "bin_edges": [
+          0.0,
+          0.5,
+          0.8,
+          0.9,
+          0.95,
+          1.0
+        ],
+        "confidence_level": 0.95,
+        "digest": "sha256:0db32cb7e676435a",
+        "ece_threshold": 0.05,
+        "frozen": true,
+        "id": "r02-08-cross-distribution-calibration",
+        "metric": "ece",
+        "metric_definition": "size-weighted mean absolute gap between observed and mean predicted probability over DEFAULT_CALIBRATION_BINS, as computed by calibration_report",
+        "min_bin_n": 5,
+        "min_n_per_distribution": 50,
+        "required_shift_axes": [
+          "mean",
+          "variance",
+          "tail",
+          "correlation"
+        ],
+        "rule": "every cross-distribution passes (n >= min and ece <= threshold) and every required shift axis is covered by at least one cross-distribution; insufficient data fails",
+        "shift_axes": [
+          "mean",
+          "variance",
+          "tail",
+          "correlation",
+          "family"
+        ],
+        "version": "1.0"
+      },
+      "reference": "reference-gaussian",
+      "required_shift_axes_covered": [
+        "correlation",
+        "mean",
+        "tail",
+        "variance"
+      ],
+      "required_shift_axes_missing": []
+    },
+    "overconfident": {
+      "failures": [
+        "correlated: ece=0.219858 above threshold 0.05",
+        "mean-shifted: ece=0.212610 above threshold 0.05",
+        "tail-heavy: ece=0.227737 above threshold 0.05",
+        "variance-shifted: ece=0.206528 above threshold 0.05"
+      ],
+      "pass": false,
+      "per_distribution": [
+        {
+          "brier_score": 0.2679675667332185,
+          "ece": 0.21985804970306114,
+          "family": "bivariate-gaussian",
+          "gate_applies": true,
+          "kind": "cross_distribution",
+          "n": 800,
+          "name": "correlated",
+          "parameters": {
+            "mean": 0.0,
+            "rho": 0.7,
+            "sd": 1.0
+          },
+          "pass": false,
+          "reasons": [
+            "ece=0.219858 above threshold 0.05"
+          ],
+          "shift_axis": "correlation"
+        },
+        {
+          "brier_score": 0.26362780566941424,
+          "ece": 0.21260971175728538,
+          "family": "gaussian",
+          "gate_applies": true,
+          "kind": "cross_distribution",
+          "n": 800,
+          "name": "mean-shifted",
+          "parameters": {
+            "mean": 0.4,
+            "sd": 1.0
+          },
+          "pass": false,
+          "reasons": [
+            "ece=0.212610 above threshold 0.05"
+          ],
+          "shift_axis": "mean"
+        },
+        {
+          "brier_score": 0.2817646200897785,
+          "ece": 0.23769820168804018,
+          "family": "gaussian",
+          "gate_applies": false,
+          "kind": "in_distribution",
+          "n": 800,
+          "name": "reference-gaussian",
+          "parameters": {
+            "mean": 0.0,
+            "sd": 1.0
+          },
+          "pass": null,
+          "reasons": [],
+          "shift_axis": "none"
+        },
+        {
+          "brier_score": 0.2555202511127683,
+          "ece": 0.22773737759875698,
+          "family": "gaussian-mixture",
+          "gate_applies": true,
+          "kind": "cross_distribution",
+          "n": 800,
+          "name": "tail-heavy",
+          "parameters": {
+            "mean": 0.0,
+            "sd": 1.0,
+            "tail_sd": 3.0,
+            "tail_weight": 0.1
+          },
+          "pass": false,
+          "reasons": [
+            "ece=0.227737 above threshold 0.05"
+          ],
+          "shift_axis": "tail"
+        },
+        {
+          "brier_score": 0.22833748805503454,
+          "ece": 0.20652797730839034,
+          "family": "gaussian",
+          "gate_applies": true,
+          "kind": "cross_distribution",
+          "n": 800,
+          "name": "variance-shifted",
+          "parameters": {
+            "mean": 0.0,
+            "sd": 1.6
+          },
+          "pass": false,
+          "reasons": [
+            "ece=0.206528 above threshold 0.05"
+          ],
+          "shift_axis": "variance"
+        }
+      ],
+      "protocol": {
+        "bin_edges": [
+          0.0,
+          0.5,
+          0.8,
+          0.9,
+          0.95,
+          1.0
+        ],
+        "confidence_level": 0.95,
+        "digest": "sha256:0db32cb7e676435a",
+        "ece_threshold": 0.05,
+        "frozen": true,
+        "id": "r02-08-cross-distribution-calibration",
+        "metric": "ece",
+        "metric_definition": "size-weighted mean absolute gap between observed and mean predicted probability over DEFAULT_CALIBRATION_BINS, as computed by calibration_report",
+        "min_bin_n": 5,
+        "min_n_per_distribution": 50,
+        "required_shift_axes": [
+          "mean",
+          "variance",
+          "tail",
+          "correlation"
+        ],
+        "rule": "every cross-distribution passes (n >= min and ece <= threshold) and every required shift axis is covered by at least one cross-distribution; insufficient data fails",
+        "shift_axes": [
+          "mean",
+          "variance",
+          "tail",
+          "correlation",
+          "family"
+        ],
+        "version": "1.0"
+      },
+      "reference": "reference-gaussian",
+      "required_shift_axes_covered": [
+        "correlation",
+        "mean",
+        "tail",
+        "variance"
+      ],
+      "required_shift_axes_missing": []
+    }
+  },
+  "format": "orbitopt-r02-08-cross-distribution-calibration-1.0",
+  "generated_from_git_sha": "d1bc34fb552c2176f1643320402f55f782331a99",
+  "n_per_distribution": 800,
+  "protocol": {
+    "bin_edges": [
+      0.0,
+      0.5,
+      0.8,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "confidence_level": 0.95,
+    "digest": "sha256:0db32cb7e676435a",
+    "ece_threshold": 0.05,
+    "frozen": true,
+    "id": "r02-08-cross-distribution-calibration",
+    "metric": "ece",
+    "metric_definition": "size-weighted mean absolute gap between observed and mean predicted probability over DEFAULT_CALIBRATION_BINS, as computed by calibration_report",
+    "min_bin_n": 5,
+    "min_n_per_distribution": 50,
+    "required_shift_axes": [
+      "mean",
+      "variance",
+      "tail",
+      "correlation"
+    ],
+    "rule": "every cross-distribution passes (n >= min and ece <= threshold) and every required shift axis is covered by at least one cross-distribution; insufficient data fails",
+    "shift_axes": [
+      "mean",
+      "variance",
+      "tail",
+      "correlation",
+      "family"
+    ],
+    "version": "1.0"
+  },
+  "seed": 20261221,
+  "task": "R02-08"
+}

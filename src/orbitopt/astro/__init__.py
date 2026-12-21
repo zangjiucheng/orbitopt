@@ -42,8 +42,8 @@ re-exported as well.
 
 :mod:`orbitopt.astro.lagrange` is the E17-04 libration-point layer on top of
 the contract: the five CR3BP equilibria (collinear roots of the quintic via
-a bracketed solve, triangular points in closed form), their linearisation and
-the Routh stability criterion, per-point classification, and a Richardson
+a bracketed solve, triangular points in closed form), their linearisation
+and the Routh stability criterion, per-point classification, and a Richardson
 planar-Lyapunov seed. Its public names are re-exported too.
 
 :mod:`orbitopt.astro.transfer` is the E19-01 Interplanetary Transfer
@@ -77,6 +77,11 @@ propagation count and selection error of low-cost arms against a fixed
 higher-fidelity baseline that propagates every candidate, and the
 validity envelope of a perturbed propagator. Its public names are
 re-exported too.
+
+:mod:`orbitopt.astro.external_cr3bp` is the R02-03 external-reference
+layer: per-orbit pass/fail comparison of the in-house periodic-orbit
+machinery against the pinned, vendored NASA/JPL Three-Body Periodic
+Orbits API catalog. Its public names are re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -177,6 +182,43 @@ from orbitopt.astro.frames import (
     transform_cov,
     transform_state,
     transform_stm,
+)
+from orbitopt.astro.external_cr3bp import (
+    CATALOG_RESOURCE,
+    CATALOG_SHA256,
+    INDEPENDENT_ATOL,
+    INDEPENDENT_RTOL,
+    REQUIRED_COVERAGE,
+    TOLERANCES,
+    CatalogComparison,
+    ExternalCatalog,
+    ExternalEntry,
+    ExternalReferenceError,
+    OrbitComparison,
+    Tolerances,
+    catalog_from_document,
+    compare_catalog,
+    compare_entry,
+    crossing_kind,
+    crossing_seed,
+    independent_closure,
+    independent_jacobi,
+    independent_rhs,
+    jpl_system,
+    load_jpl_catalog,
+    nonfree_max,
+)
+from orbitopt.astro.dro_bounds import (
+    DRO_BOUNDS,
+    STATUSES,
+    DroBounds,
+    DroBoundsError,
+    DroCandidate,
+    DroCheck,
+    DroFamilyVerification,
+    DroVerification,
+    verify_dro_candidate,
+    verify_dro_family,
 )
 from orbitopt.astro.lagrange import (
     COLLINEAR_POINTS,
@@ -517,6 +559,15 @@ __all__ = [
     "FidelityError", "PerturbedPropagator", "ValidityCriteria",
     "ValidityEnvelope", "ValidityEnvelopePoint", "benchmark_fidelity",
     "fidelity_benchmark_report_from_document", "validity_envelope",
+    "CATALOG_RESOURCE", "CATALOG_SHA256", "INDEPENDENT_ATOL", "INDEPENDENT_RTOL",
+    "REQUIRED_COVERAGE", "TOLERANCES", "CatalogComparison", "ExternalCatalog",
+    "ExternalEntry", "ExternalReferenceError", "OrbitComparison", "Tolerances",
+    "catalog_from_document", "compare_catalog", "compare_entry", "crossing_kind",
+    "crossing_seed", "independent_closure", "independent_jacobi",
+    "independent_rhs", "jpl_system", "load_jpl_catalog", "nonfree_max",
+    "DRO_BOUNDS", "STATUSES", "DroBounds", "DroBoundsError", "DroCandidate",
+    "DroCheck", "DroFamilyVerification", "DroVerification",
+    "verify_dro_candidate", "verify_dro_family",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",

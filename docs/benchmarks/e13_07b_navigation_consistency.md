@@ -9,31 +9,34 @@ violations. This benchmark finds the cause, fixes it in the filter, and
 re-qualifies the same 24 reference samples per LVLH axis, so axes that err in
 opposite directions cannot cancel.
 
-**Verdict: NOT PASSED.** 16 of 17 declared gates pass, one more than at
-`b795951`. The holdout now passes the per-axis ANEES test on all six axes:
-cross-track rate is inside the band on 92% of holdout epochs, up from 52%.
-The one failing gate is `ensemble.per_axis_anees`, on the 22-run train
-ensemble: cross-track **position** is inside the band on 59% of epochs (58%
-before), under the declared 70%. Its time-averaged ANEES, 1.46, is in band.
+**Verdict: PASSED.** All 17 declared gates pass. Task #617 closed the last
+gate of the `1e99234` run, `ensemble.per_axis_anees`, inside the bound that
+run used (central 95% chi²(N)/N band per axis, per-epoch ANEES inside on
+≥ 0.70 of common epochs): cross-track **position** on the 22-run train
+ensemble is inside the band on 77% of epochs (59% at `1e99234`), and its
+time-averaged ANEES is 1.32 against the band [0.499, 1.672]. The holdout
+passes the per-axis test on all six axes, cross-track rate inside on 92% of
+epochs, up from 52% at `b795951`.
 
 The machine reading is
 [`e13_07b_navigation_consistency.json`](e13_07b_navigation_consistency.json),
-written whole by the bench at commit `1e99234`. The choice of process model
-was made on train draws only, in
+written whole by the bench in the task #617 run (snapshot commit
+`c111ee9e…`, the synced tree on the compute host, which has no `.git` of
+its own). The process-model choice was made on train draws only, in
 [`e13_07b_process_model_study.json`](e13_07b_process_model_study.json),
-written by `benchmarks/bench_e13_07b_process_model_study.py` at the same
-commit. To reproduce:
+written by `benchmarks/bench_e13_07b_process_model_study.py` at `1e99234`.
+To reproduce:
 
 ```console
-PYTHONPATH=src python benchmarks/bench_e13_07b_process_model_study.py --jobs 16
-PYTHONPATH=src python benchmarks/bench_e13_07b_navigation_consistency.py --jobs 24
+PYTHONPATH=src python benchmarks/bench_e13_07b_navigation_consistency.py --jobs 32
 ```
 
-The qualification took 287 s at 24 jobs and the study 168 s at 16 jobs, CPU
-only, with Python 3.10.22, numpy 1.26.4 and scipy 1.13.1, built from
-`envs/cpu.conda-lock.yml`. The qualification flew 66 tuning flights and 116
-matrix flights, and ran a 66-draw calibration. The artifact binds the frozen
+The qualification took 649 s at 32 jobs, CPU only, with Python 3.12.3,
+numpy 2.5.4 and scipy 1.18.1 (`q12venv` on the compute host). It flew 66
+velocity-tuning flights, 330 pooled roll-scale grid flights, 116 matrix
+flights, and ran a 66-draw calibration. The artifact binds the frozen
 E13-07 evidence by SHA-256 `f0081577…2c9c`, and that file is unmodified.
+The bound was frozen before the run: no gate, band, or floor changed.
 
 ## Root cause: the filter's LVLH frame does not roll
 
@@ -138,6 +141,21 @@ qualification uses it.
   one-interval density `tau = T = 20 s`. The omitted term explains 82% of
   the radial, 56% of the along-track and 99.7% of the cross-track velocity
   residual.
+- **Position-only roll noise (task #617).** The shaped density fixed
+  cross-track velocity but left cross-track *position* under-dispersed on
+  the train ensemble: a velocity-level error enters position directly, and
+  raising the velocity density to cover it over-covers velocity. So
+  `RelativeNavEKF(roll_position_noise_scale=...)` adds
+  `(scale * dt * w_x)^2 * m m'` to the position block of `P` only, with
+  `m = (0, rho_z, -rho_y)` the roll coupling at the current estimate.
+  The scale is not tuned on the ensemble index: it is picked by grid
+  search (0.03, 0.1, 0.3, 1.0, 3.0; 0.03 is the campaign's J2 `sigma_rel`)
+  on pooled closed-loop flights of all calibration indices 0–2 (66 runs),
+  for the pooled cross-track ANEES closest to 1 in log subject to the
+  pooled cross epoch rate ≥ 0.70. The pooled cross ANEES ran
+  1.166, 1.155, 1.081, 0.865, 0.694 across the grid; 1.0 and 3.0 fall below
+  the epoch floor (0.64, 0.47), so the search selects **0.3**. Off by
+  default (`scale = 0`): the baseline arm is unchanged bit for bit.
 
 ### The roll fix (`b795951`, kept)
 
@@ -192,8 +210,10 @@ outside the band are in bold.
 | previous fix, q = 1.03e-5, no roll | 0.60 | 0.61 | **3.18** | **0.11** | **0.11** | **0.07** |
 | `b795951`, roll, constant q (holdout) | 1.16 | 1.16 | 1.15 | 1.07 | 1.01 | 1.05 |
 | `b795951`, roll, constant q (train ensemble) | 1.08 | 1.10 | 1.57 | 1.09 | 1.06 | 1.09 |
-| qualified, shaped cross-track (holdout) | 1.16 | 1.16 | 1.09 | 1.07 | 1.01 | 1.13 |
-| qualified, shaped cross-track (train ensemble) | 1.08 | 1.10 | 1.46 | 1.09 | 1.06 | 1.16 |
+| qualified, shaped cross-track (holdout, `1e99234`) | 1.16 | 1.16 | 1.09 | 1.07 | 1.01 | 1.13 |
+| qualified, shaped cross-track (train ensemble, `1e99234`) | 1.08 | 1.10 | 1.46 | 1.09 | 1.06 | 1.16 |
+| qualified, + roll-position noise 0.3 (holdout) | 1.16 | 1.16 | 1.00 | 1.07 | 1.01 | 1.12 |
+| qualified, + roll-position noise 0.3 (train ensemble) | 1.08 | 1.10 | 1.32 | 1.09 | 1.06 | 1.14 |
 
 **Fraction of epochs inside the band** (floor 0.70):
 
@@ -203,8 +223,10 @@ outside the band are in bold.
 | previous fix | 0.64 | 0.67 | 0.40 | 0.00 | 0.00 | 0.00 |
 | `b795951` (holdout) | 0.97 | 0.87 | 0.98 | 0.79 | 0.80 | **0.52** |
 | `b795951` (train ensemble) | 0.73 | 0.95 | **0.58** | 0.75 | 0.87 | **0.59** |
-| qualified (holdout) | 0.97 | 0.87 | 0.99 | 0.79 | 0.80 | 0.92 |
-| qualified (train ensemble) | 0.73 | 0.95 | **0.59** | 0.75 | 0.87 | 0.89 |
+| qualified (holdout, `1e99234`) | 0.97 | 0.87 | 0.99 | 0.79 | 0.80 | 0.92 |
+| qualified (train ensemble, `1e99234`) | 0.73 | 0.95 | **0.59** | 0.75 | 0.87 | 0.89 |
+| qualified + roll noise (holdout) | 0.97 | 0.87 | 1.00 | 0.79 | 0.80 | 0.92 |
+| qualified + roll noise (train ensemble) | 0.73 | 0.95 | 0.77 | 0.75 | 0.87 | 0.85 |
 
 The same quantity in inertial axes, as the per-case mean of error²/variance
 averaged over cases:
@@ -226,27 +248,23 @@ b795951, constant q    0.80  1.69  2.07  2.04  1.22  0.69  0.46  0.49  0.54  0.5
 shaped cross-track     1.02  1.06  0.92  0.99  1.11  1.43  1.32  0.93  0.92  1.56
 ```
 
-### What still fails: ensemble cross-track position
+### The final gate: ensemble cross-track position (closed, task #617)
 
-On the train ensemble the cross-track position ANEES runs 1.6 to 2.4 from
-about 800 to 2800 s, above the band on 41% of epochs, as it did before
-(1.8 to 2.6). It is concentrated in a few draws: cluster 9, whose J2
-coefficient is 5.8% off nominal (2σ), has a per-case mean of 6.4 against a
-median of 1.15. Across the ensemble the per-case cross-track position error
-correlates with the J2 coefficient error at 0.3. On the holdout the same
-axis is in band on 99% of epochs.
-
-This fits the remainder the study measured. With the J2 term modelled, the
-cross-track position residual keeps a position block of about 700 times its
-white-acceleration value: a velocity-level error. The filter converts rates
-with the nominal-J2 roll, but the truth frame rolls with the drawn J2
-coefficient. A 3% error on a 13 mm/s roll term is about 0.4 mm/s of
-cross-track position rate, which no white-acceleration density can carry
-without over-covering velocity. The study gives this as a measured effect.
-That it causes the ensemble failure is inferred, not shown. The next fix
-would be a position-level process noise of that size, or a J2-coefficient
-state. Either has to be designed on train draws before the holdout is flown
-again, and neither was attempted here. The gate stays as declared.
+At `1e99234` the train ensemble's cross-track position ANEES ran 1.6 to 2.4
+from about 800 to 2800 s, above the band on 41% of epochs, concentrated in
+a few draws (cluster 9, J2 coefficient 5.8% off nominal, per-case mean 6.4
+against a median of 1.15; per-case correlation with the J2 error 0.3).
+On the holdout the same axis was in band on 99% of epochs. The
+position-level process noise suggested here was tried as the
+roll-position noise above: it is shaped by the same `w_x * rho` coupling
+that carries the roll error, it inflates position variance only, and its
+scale is selected on calibration indices 0–2, never on the ensemble
+index 3 or the holdout. With scale 0.3 the ensemble cross-track epoch
+rate is 0.77 and the time-averaged ANEES 1.32, inside the frozen band;
+the holdout cross-track epoch rate is 1.00. All 17 gates pass. What
+remains unproven is the mechanism: the position-level noise closes the
+gate whether or not the J2-coefficient roll error is its whole cause,
+and a J2-coefficient state was not attempted.
 
 ## Six-dof gates (same 24 reference samples, same verdict API)
 
@@ -254,9 +272,9 @@ again, and neither was attempted here. The gate stays as declared.
 |---|---|---|---|---|---|
 | baseline (reproduces frozen) | **0/24** | 14.29 (17.33) | 0.015 | 0.267 | 24/24 |
 | previous fix | 24/24 | 0.815 (1.11) | 0.559 | 0.921 | 24/24 |
-| qualified | **24/24** | 1.072 (1.51) | **0.792** | 0.936 | 24/24 |
+| qualified | **24/24** | 1.057 (1.46) | **0.817** | 0.936 | 24/24 |
 | train ensemble, baseline | 0/22 | 13.92 | 0.094 | 0.312 | 22/22 |
-| train ensemble, qualified | 21/22 | 1.124 (2.14) | 0.609 | 0.807 | 22/22 |
+| train ensemble, qualified | **22/22** | 1.093 (1.87) | 0.678 | 0.837 | 22/22 |
 
 The per-row band-rate floor is back at **0.70**, the value first declared,
 and the qualified holdout arm clears it at 0.792. The previous fix failed it
@@ -274,9 +292,12 @@ TudatPy line stands as recorded there.
 
 ## Acceptance changes
 
-No gate changed in this run: the declaration and its floors are the ones
-`b795951` ran under. The bench writes these earlier changes into the
-artifact under `acceptance_changes`, and all were declared before the run:
+No gate changed in the task #617 run either: the declaration and its
+floors are the ones `b795951` ran under, and the new roll-position noise
+is a filter change only, recorded in `acceptance_changes` with the
+previous entries. All were declared before the run that produced the
+artifact. The bench writes these changes into the artifact under
+`acceptance_changes`:
 
 - `qualified.chi2_band_rate` is gated again at the first-declared floor of
   0.70. The c39fc54 artifact had dropped it after it failed at 0.559. That
@@ -312,8 +333,8 @@ artifact under `acceptance_changes`, and all were declared before the run:
 - **Evidence layer.** The verdict follows the gates. The acceptance record
   equals the bench's own declaration. Each per-axis ANEES gate is rebuilt
   from the artifact's per-epoch series against a band computed in the test.
-  The frozen E13-07 evidence is intact. The recorded outcome is asserted: the
-  holdout per-axis gate passes, and the ensemble one fails only on the
-  cross-track position epoch rate. The study artifact is checked too: the
-  ideal filter clears the floor, nominal-J2 models leave cross-track rate
+  The frozen E13-07 evidence is intact. The recorded outcome is asserted:
+  all gates pass inside the frozen bound, and the roll-position scale is
+  selected on calibration indices only. The study artifact is checked too:
+  the ideal filter clears the floor, nominal-J2 models leave cross-track rate
   short, and the shaped density passes on every scored train index.

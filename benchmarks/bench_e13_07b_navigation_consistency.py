@@ -33,10 +33,21 @@ This benchmark closes that carry-over item:
   ``omitted_cw_term`` split of the calibration) instead of staying
   constant. Why not model it instead: see
   ``bench_e13_07b_process_model_study.py``.
-  The measured per-axis densities then set the start of a short tuning
-  loop on closed-loop flights of the same train calibration draws
-  (velocity ANEES to 1 per axis; the position axes are not tuned and stay
-  the check);
+   The measured per-axis densities then set the start of a short tuning
+   loop on closed-loop flights of the same train calibration draws
+   (velocity ANEES to 1 per axis; the position axes are not tuned and stay
+   the check). The last gate that fix left open was the train ensemble's
+   cross-track POSITION epoch rate (0.59 against the declared 0.70): a
+   position-level under-dispersion a velocity density cannot carry
+   without over-covering velocity. The filter therefore also takes a
+   position-only roll noise, ``(scale * dt * w_x)^2 * m m'`` on the
+   position block (``RelativeNavEKF(roll_position_noise_scale=...)``,
+   ``m = (0, rho_z, -rho_y)``), whose scale is chosen by grid search on
+   pooled flights of ALL calibration indices (0..calib_per-1, train arm
+   only, disjoint from the ensemble index) for the pooled cross-track
+   ANEES closest to 1, subject to the pooled cross epoch rate meeting
+   the frozen 0.70 floor. No gate changed for this: the bound below is
+   the one the previous artifact ran under;
 * RE-QUALIFY — re-fly the same 24 reference samples with the rolling-rate
   filter and the per-axis densities, and gate the estimate stream per LVLH
   axis (ANEES across runs against its chi-square band; per-case per-axis
@@ -105,6 +116,9 @@ TUNE_ROUNDS = 3                   # q_i <- q_i * ANEES(velocity_i) ** TUNE_EXPON
 TUNE_EXPONENT = 1.2               # ANEES_v ~ q^-0.85 on this filter: a near-Newton step
 TUNE_STEP_CLIP = (0.1, 10.0)      # per-round factor bounds
 TUNE_INDEX = 0                    # train index the tuning flies (a calibration index)
+ROLL_POS_GRID = (0.03, 0.1, 0.3, 1.0, 3.0)  # roll_position_noise_scale candidates;
+#   0.03 is the campaign's J2 sigma_rel (the physical roll-rate uncertainty);
+#   the grid search on pooled calibration indices picks the rest
 FROZEN_MEAN_RTOL = 1.0e-4         # reproduction guard on the frozen NEES mean
 DECLARED_Q = float(ClosedLoopSampleConfig().q_accel_m2_s3)
 PREVIOUS_FIX_Q = 1.0305320260594276e-05   # the scalar q_hat of this benchmark at c39fc54
@@ -186,10 +200,22 @@ ACCEPTANCE_CHANGES = [
      "now": "dropped; calibration.train_arm_only now covers the tuning flights too",
      "why": "the scalar q was large because it was covering a velocity-level frame error "
             "(the LVLH roll), not a large acceleration; its size is not a criterion"},
-    {"gate": "ablation.previous_fix_cancels",
+     {"gate": "ablation.previous_fix_cancels",
      "before": "absent",
      "now": "the previous fix is re-flown and must fail the per-axis test",
      "why": "shows on real flights that the per-axis test rejects what the 6-dof test passed"},
+    {"gate": "ensemble.per_axis_anees",
+     "before": "the qualified filter at 1e99234 flew the shaped cross-track "
+               "density only and failed this gate on cross-track POSITION "
+               "(epoch rate 0.59 against the declared 0.70); no fix was "
+               "attempted and the gate stayed as declared",
+     "now": "the qualified filter also carries a position-only roll noise "
+            "((scale * dt * w_x)^2 * m m' on the position block), scale "
+            "chosen by grid search on pooled calibration-index flights "
+            "(train arm, disjoint from the ensemble index)",
+     "why": "a velocity density cannot carry a position-level error "
+            "without over-covering velocity; the bound (95% chi2(N)/N "
+            "band, 0.70 epoch floor) is unchanged"},
 ]
 
 
@@ -414,14 +440,16 @@ def _reflight_rescore(log) -> dict | None:
 
 def _fly_worker(job):
     """Fly one sample (optionally dop853-rescored), score, reduce to a compact
-    dict. ``job`` = (cfg, campaign, tof, seed_base, cluster, index, filter,
-    flags, frozen_row) with ``filter`` = (q, lvlh_roll, q_shape_tau_s). The per-row LVLH
-    ratios ride back under ``_lvlh_rows`` for the across-run ANEES and are
-    dropped before the artifact is written."""
+    dict.     ``job`` = (cfg, campaign, tof, seed_base, cluster, index, filter,
+    flags, frozen_row) with ``filter`` = (q, lvlh_roll, q_shape_tau_s,
+    roll_position_noise_scale). The per-row LVLH ratios ride back under
+    ``_lvlh_rows`` for the across-run ANEES and are dropped before the
+    artifact is written."""
     cfg, campaign, tof, seed_base, cluster, index, filt, flags, frozen_row = job
-    q, roll, tau = filt
+    q, roll, tau, roll_pos = filt
     t0 = time.time()
-    clc = ClosedLoopSampleConfig(q_accel_m2_s3=q, lvlh_roll=bool(roll), q_shape_tau_s=tau)
+    clc = ClosedLoopSampleConfig(q_accel_m2_s3=q, lvlh_roll=bool(roll), q_shape_tau_s=tau,
+                                 roll_position_noise_scale=float(roll_pos))
     outcome, assess, log = fly_closed_loop_sample(cfg, campaign, tof, int(seed_base),
                                                  int(cluster), int(index), clc=clc)
     out: dict = {"cluster": int(cluster), "index": int(index),
@@ -430,7 +458,8 @@ def _fly_worker(job):
                  "failure_class": outcome.failure_class,
                  "gate_epoch_s": float(outcome.gate_epoch_s),
                  "q_m2_s3": list(q) if isinstance(q, tuple) else float(q),
-                 "lvlh_roll": bool(roll), "q_shape_tau_s": None if tau is None else list(tau)}
+                 "lvlh_roll": bool(roll), "q_shape_tau_s": None if tau is None else list(tau),
+                 "roll_position_noise_scale": float(roll_pos)}
     if log is None:
         out.update({"flight": "planning_infeasible"})
         return out
@@ -549,7 +578,7 @@ def _aggregate(rows: list, filt: tuple) -> dict:
                      for r in rows if "stats" in r])
     inertial = np.array([r["stats"]["mean_squared_error_over_variance_per_axis"]
                          for r in rows if "stats" in r])
-    q, roll, tau = filt
+    q, roll, tau, roll_pos = filt
     return {"n": len(rows), "n_scored": len(est_pass),
             "est_pass": sum(est_pass), "obs_pass": sum(obs_pass),
             "mean_nees_per_dof_mean": (float(np.mean(means)) if means else None),
@@ -565,7 +594,8 @@ def _aggregate(rows: list, filt: tuple) -> dict:
             "mean_quartiles_by_case": [r["stats"]["mean_nees_per_dof_quartiles"]
                                        for r in rows if "stats" in r],
             "q_m2_s3": list(q) if isinstance(q, tuple) else float(q), "lvlh_roll": bool(roll),
-            "q_shape_tau_s": None if tau is None else list(tau)}
+            "q_shape_tau_s": None if tau is None else list(tau),
+            "roll_position_noise_scale": float(roll_pos)}
 
 
 def _fly_all(jobs: list, n_workers: int) -> list:
@@ -613,6 +643,35 @@ def _tune_q(q0: tuple, tau0: tuple, fly_round) -> tuple:
         q = tuple(v * s for v, s in zip(q, step))
         tau = tuple(v * s for v, s in zip(tau, step))
     return q, tau, rounds
+
+
+def _tune_roll_scale(q, tau, fly_pooled, grid=ROLL_POS_GRID) -> tuple:
+    """Position-only roll-noise scale by grid search on pooled flights of
+    ALL calibration indices (train arm, disjoint from the ensemble index).
+    Picks the scale whose pooled cross-track (axis 2) ANEES is closest to
+    1 in log, subject to the pooled cross epoch rate meeting the frozen
+    ``AXIS_EPOCH_FLOOR``; if no grid value meets the floor, picks the one
+    with the highest pooled cross epoch rate. Returns (scale, evaluations).
+    Velocity tuning does not move this term: it touches position variance
+    only, so it cannot re-tune the velocity axes."""
+    evaluations = []
+    for k in grid:
+        a = _axis_anees(fly_pooled(float(k), q, tau))
+        if a is None:
+            raise SystemExit(f"roll-scale tuning at k={k}: fewer than two scored flights")
+        evaluations.append({"roll_position_noise_scale": float(k),
+                            "n_runs": a["n_runs"],
+                            "anees_per_axis": a["anees_per_axis"],
+                            "epoch_inside_rate_per_axis": a["epoch_inside_rate_per_axis"]})
+        print(f"roll scale {k:g}: cross ANEES {a['anees_per_axis'][2]:.3f} "
+              f"epoch rate {a['epoch_inside_rate_per_axis'][2]:.3f}", flush=True)
+    eligible = [e for e in evaluations
+                if e["epoch_inside_rate_per_axis"][2] >= AXIS_EPOCH_FLOOR]
+    if eligible:
+        best = min(eligible, key=lambda e: abs(math.log(e["anees_per_axis"][2])))
+    else:
+        best = max(evaluations, key=lambda e: e["epoch_inside_rate_per_axis"][2])
+    return float(best["roll_position_noise_scale"]), evaluations
 
 
 def main() -> int:
@@ -674,8 +733,8 @@ def main() -> int:
     ens_index = int(calib_per)          # disjoint from the calibration draws (0..per-1)
     if not 0 <= TUNE_INDEX < calib_per:
         raise SystemExit(f"tuning index {TUNE_INDEX} must be a calibration index (< {calib_per})")
-    declared = (DECLARED_Q, False, None)
-    previous = (PREVIOUS_FIX_Q, False, None)
+    declared = (DECLARED_Q, False, None, 0.0)
+    previous = (PREVIOUS_FIX_Q, False, None, 0.0)
 
     # -- tuning: the measured q flown on train calibration draws ------------
     # One-interval residuals understate a correlated model error over the
@@ -685,10 +744,22 @@ def main() -> int:
     t_tune = time.time()
 
     def tune_round(k, q, tau):
-        return _fly_all([(cfg, campaign, tof, train_seed, c, TUNE_INDEX, (q, True, tau),
+        return _fly_all([(cfg, campaign, tof, train_seed, c, TUNE_INDEX, (q, True, tau, 0.0),
                           {"arm": f"tune_{k}"}, None) for c in range(ens_limit)], args.jobs)
 
     q_tuned, tau_tuned, rounds = _tune_q(q_axes, tau_axes, tune_round)
+
+    # -- roll-position scale: pooled over ALL calibration indices, still
+    #    train arm only and disjoint from the ensemble index --------------
+    t_roll = time.time()
+
+    def fly_pooled(k, q, tau):
+        return _fly_all([(cfg, campaign, tof, train_seed, c, i, (q, True, tau, k),
+                          {"arm": f"roll_{k:g}"}, None)
+                         for i in range(int(calib_per)) for c in range(ens_limit)],
+                        args.jobs)
+
+    roll_scale, roll_evals = _tune_roll_scale(q_tuned, tau_tuned, fly_pooled)
     calib["tuning"] = {
         "method": f"{TUNE_ROUNDS} rounds of q_i <- q_i * ANEES(velocity_i) ** {TUNE_EXPONENT} "
                   f"(step clipped to {list(TUNE_STEP_CLIP)}; the step scales q_i and tau_i "
@@ -701,7 +772,16 @@ def main() -> int:
         "q_shape_tau_measured_s": list(tau_axes), "q_shape_tau_tuned_s": list(tau_tuned),
         "rounds": rounds,
         "runtime_s": round(time.time() - t_tune, 1)}
-    qualified = (q_tuned, True, tau_tuned)
+    calib["tuning"]["roll_position_noise"] = {
+        "method": f"grid search over {list(ROLL_POS_GRID)} on pooled closed-loop "
+                  f"flights of train calibration indices 0..{int(calib_per) - 1} "
+                  f"(clusters 0..{ens_limit - 1}); pick the scale whose pooled "
+                  f"cross-track ANEES is closest to 1 in log, subject to the "
+                  f"pooled cross epoch rate >= {AXIS_EPOCH_FLOOR:.2f}",
+        "indices": list(range(int(calib_per))), "n_clusters": int(ens_limit),
+        "selected_scale": roll_scale, "evaluations": roll_evals,
+        "runtime_s": round(time.time() - t_roll, 1)}
+    qualified = (q_tuned, True, tau_tuned, roll_scale)
 
     # -- flight matrix ------------------------------------------------------
     jobs = []

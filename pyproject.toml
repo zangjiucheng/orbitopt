@@ -7,10 +7,13 @@ name = "orbitopt"
 version = "0.1.0"
 description = "Scene-format read/write/validate and a PyVista/PySide6 3D viewer for orbital trajectory data; the full research framework additionally layers in pykep + tudatpy and CUDA-accelerated (CuPy) candidate evaluation via a conda environment."
 readme = "README.md"
-# Tested on 3.10 (the locked conda env, CI), 3.11 and 3.12. Capped below
-# 3.13: no conda build pairs pykep 2.x with tudatpy for 3.13 yet (pykep's
-# 3.13 builds and tudatpy 1.1 disagree on numpy/boost), so the full stack
-# cannot be installed there. Lift the cap once it can, and add the classifier.
+# Support matrix: single source of truth is support-matrix.json at the
+# repo root (checked by scripts/check_support_matrix.py). Supported:
+# 3.10 (locked conda env, CI), 3.11 and 3.12. Capped below 3.13: no conda
+# build pairs pykep 2.x with tudatpy for 3.13 yet (pykep's 3.13 builds and
+# tudatpy 1.1 disagree on numpy/boost), so the full stack cannot be
+# installed there. Lift the cap only via support-matrix.json, then add the
+# classifier.
 requires-python = ">=3.10,<3.13"
 license = { file = "LICENSE" }
 classifiers = [
@@ -106,6 +109,7 @@ orbitopt = ["schemas/*.json", "data/*.yaml", "data/scenes/*.json.gz", "data/scen
             "data/flightlab/sixdof/*.yaml",
             "data/flightlab/schemas/*.json",
             "data/gravity/*.gfc", "data/gravity/*.gfc.json",
+            "data/jpl_cr3bp_reference.json",
             "data/space_weather/*/daily-indices.csv", "data/space_weather/*/manifest.json",
             "data/flightlab/jsbsim/aircraft/*/*.xml", "data/flightlab/jsbsim/engine/*.xml",
             "viz/assets/textures/*.jpg", "viz/assets/textures/*.png"]

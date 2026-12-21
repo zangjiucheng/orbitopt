@@ -153,6 +153,19 @@ from orbitopt.flightlab.recovery.calibration import (  # noqa: F401
     pairs_from_records,
     reliability_table,
 )
+from orbitopt.flightlab.recovery.cross_distribution import (  # noqa: F401
+    ECE_THRESHOLD,
+    GATE_ID,
+    GATE_VERSION,
+    MIN_N_PER_DISTRIBUTION,
+    REQUIRED_SHIFT_AXES,
+    SHIFT_AXES,
+    DistributionSpec,
+    distribution_spec,
+    evaluate_cross_distribution_gate,
+    frozen_protocol,
+    gate_passed,
+)
 from orbitopt.flightlab.recovery.joint_risk import (  # noqa: F401
     FITTED_LANDING_DEPENDENCE_RHO,
     back_out_component_probabilities,
@@ -352,4 +365,15 @@ __all__ = [
     "separation_state_from_run",
     "speed_of_sound_m_s",
     "temperature_k",
+    "ECE_THRESHOLD",
+    "GATE_ID",
+    "GATE_VERSION",
+    "MIN_N_PER_DISTRIBUTION",
+    "REQUIRED_SHIFT_AXES",
+    "SHIFT_AXES",
+    "DistributionSpec",
+    "distribution_spec",
+    "evaluate_cross_distribution_gate",
+    "frozen_protocol",
+    "gate_passed",
 ]

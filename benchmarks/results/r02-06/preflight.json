@@ -1,0 +1,81 @@
+{
+ "campaign": "e14-10-campaign/6 (v6)",
+ "configured_provider": null,
+ "cost_cap": {
+  "max_calls": 14210,
+  "max_usd": 5.0
+ },
+ "current_code_digest": "sha256:c4f08ab8935807f58bcbbe006ff48a4789faafafd5dd4214e0d6b883e22812c1",
+ "freeze": "/u9/j7zang/cf-compute/621/benchmarks/results/e14-v6/freeze.json",
+ "frozen_code_digest": "sha256:84a68c8b1c591860c1a99b48871ca3fc619f97658936d0df146763d7389829ea",
+ "frozen_provider": {
+  "base_url": "https://api.deepseek.com",
+  "kind": "deepseek",
+  "model": "deepseek-flash",
+  "path": "/chat/completions",
+  "recorded": "the model each response names, its usage (cache hit and miss), latency and attempts",
+  "retries": "429, 5xx, timeouts, connection errors and finish_reason insufficient_system_resource: at most 3 retries, backoff 1 s doubling to 8 s or Retry-After up to 60 s; 401, 402, 403 stop the campaign; other 4xx fail the call",
+  "seed": "not sent (DeepSeek documents none); the cell seed stays in each request and its digest",
+  "structured_output": "response_format json_object, the JSON Schema in the system instruction, the reply validated locally with one repair turn (DeepSeek has no json_schema)",
+  "temperature": 0.0,
+  "thinking": "disabled",
+  "timeout_s": 120.0
+ },
+ "gates": [
+  {
+   "detail": "content_digest sha256:11ff389061ee81339a2c6780eea82243506c32b4f41c05df5317676869ca8703; protocol_digest sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+   "name": "freeze_seal",
+   "pass": true
+  },
+  {
+   "detail": "spec_digest sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47 (recomputed by check_freeze, not here)",
+   "name": "spec_digest_recorded",
+   "pass": true
+  },
+  {
+   "detail": "deepseek/deepseek-flash @ https://api.deepseek.com",
+   "name": "frozen_provider",
+   "pass": true
+  },
+  {
+   "detail": "LLM_API_KEY unset/empty: no provider context; DEEPSEEK_API_KEY/OPENROUTER_API_KEY/GEMINI_API_KEY are not read by the campaign",
+   "name": "llm_api_key",
+   "pass": false
+  },
+  {
+   "detail": {
+    "DEEPSEEK_API_KEY": false,
+    "GEMINI_API_KEY": false,
+    "OPENROUTER_API_KEY": false,
+    "SELFHOSTED_LLM_API_KEY": false
+   },
+   "name": "informational_keys",
+   "pass": true
+  },
+  {
+   "detail": "no LLM_* provider configured (LLM_MODEL unset)",
+   "name": "provider_is_frozen",
+   "pass": false
+  },
+  {
+   "detail": "current sha256:c4f08ab8935807f58bcbbe006ff48a4789faafafd5dd4214e0d6b883e22812c1 (explicit --code-digest) vs frozen sha256:84a68c8b1c591860c1a99b48871ca3fc619f97658936d0df146763d7389829ea; a moved digest means a new freeze and a full re-run (check_freeze)",
+   "name": "code_digest",
+   "pass": false
+  },
+  {
+   "detail": "hard stop $5.00 / 14210 calls (user decision 2026-11-29)",
+   "name": "cost_cap_in_launcher",
+   "pass": true
+  },
+  {
+   "detail": "provider arms ['E-LLM', 'E-adaptive'] + formulation.scoring; C and D excluded",
+   "name": "arms",
+   "pass": true
+  }
+ ],
+ "llm_api_key_present": false,
+ "protocol_digest": "sha256:d7012b8dfcb0bce7f2cdfb7c69ce2eae8fa85b9b027d60055a57d8f54d6d5f51",
+ "ready": false,
+ "spec_digest": "sha256:e5104c340d419f388643bed2ad1de32662f8384f7b1c4adb7a05b90ad877db47",
+ "task": "R02-06"
+}

@@ -40,3 +40,8 @@ The selection digest excludes measured runtime cost.
 Model accuracy depends on the declared validity domain, data coverage and
 reference backend. Review these disclosures with the comparison's verification
 results when choosing a stack.
+
+The per-component error budget (acceleration budgets and 7-day divergences
+for six canonical regimes, re-qualified for R02-04) is published in
+[E20-08 error budget]({{ site.baseurl }}/benchmarks/e20-08_error_budget.html)
+from the sealed `benchmarks/results/e20-08/error-budget.json`.
