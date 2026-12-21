@@ -276,7 +276,13 @@ def screen_conjunctions(request: ScreeningRequest, *, provenance: str = "") -> S
     n_in_window = 0
     for entry in screened_entries:
         unclamped = unclamped_tca(request.primary, entry, request.config)
-        if unclamped is not None and request.config.start_s <= unclamped <= request.config.end_s:
+        # Count entries whose unclamped TCA fell in the window, plus
+        # encounters published at a window edge after clamping (including
+        # zero-relative-speed entries, which have no unclamped TCA) --
+        # otherwise published encounters could exceed n_in_window.
+        if (unclamped is not None and request.config.start_s <= unclamped <= request.config.end_s) \
+                or _norm(closest_approach(request.primary, entry, request.config)[1]) \
+                <= request.config.screening_radius_m:
             n_in_window += 1
         evidence = _screen_one(request, entry)
         if evidence is not None:
