@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -159,12 +160,36 @@ def test_committed_verification_record_passes():
             "pc_analytic_isotropic", "pc_withheld"} <= checks
 
 
+def test_monte_carlo_matches_strongly_correlated_covariance(bench):
+    # Regression: _mc_hit previously multiplied by L.T instead of L, yielding a
+    # >25-sigma error when the encounter-plane covariance is strongly correlated.
+    cov = bench._covariance_from_lower_factor(
+        ((100.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+         (0.0, 100.0, 0.0, 0.0, 0.0, 0.0),
+         (95.0, 0.0, math.sqrt(100.0 ** 2 - 95.0 ** 2), 0.0, 0.0, 0.0),
+         (0.0, 0.0, 0.0, 0.1, 0.0, 0.0),
+         (0.0, 0.0, 0.0, 0.0, 0.1, 0.0),
+         (0.0, 0.0, 0.0, 0.0, 0.0, 0.1)))
+    miss = (80.0, 0.0, -80.0)
+    vel = (0.0, -15000.0, 0.0)
+    lib_pc = collision_probability(miss_vector=miss, relative_velocity=vel,
+                                   primary_covariance=cov, secondary_covariance=cov,
+                                   hard_body_radius_m=50.0)
+    mid_pc = bench.pc_polar_midpoint(miss, vel, cov, cov, 50.0,
+                                     radial_steps=400, angular_steps=180)
+    mc_pc, se = bench.pc_monte_carlo(miss, vel, cov, cov, 50.0, n=50_000, seed=11)
+    assert abs(lib_pc - mid_pc) <= 1e-6
+    assert abs(lib_pc - mc_pc) <= 5.0 * se + 1e-4
+
+
 def test_quick_benchmark_cli_end_to_end(tmp_path):
     out = tmp_path / "quick.json"
+    pypath = os.pathsep.join(p for p in (str(REPO / "src"), os.environ.get("PYTHONPATH", "")) if p)
+    env = {"PYTHONPATH": pypath, "PATH": os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin")}
     result = subprocess.run(
         [sys.executable, "benchmarks/bench_e25_02_conjunction_verification.py",
          "--quick", "--out", str(out)],
-        cwd=REPO, env={"PYTHONPATH": str(REPO / "src"), "PATH": "/usr/local/bin:/usr/bin:/bin"},
+        cwd=REPO, env=env,
         capture_output=True, text=True, timeout=600)
     assert result.returncode == 0, result.stdout + result.stderr
     doc = json.loads(out.read_text(encoding="utf-8"))

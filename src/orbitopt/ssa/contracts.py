@@ -76,6 +76,8 @@ class SSAContractError(ValueError):
 
 
 def _finite(value, where: str) -> float:
+    if isinstance(value, bool):
+        raise SSAContractError(f"{where}: {value!r} is not a number")
     try:
         out = float(value)
     except (TypeError, ValueError) as exc:
@@ -83,6 +85,15 @@ def _finite(value, where: str) -> float:
     if not math.isfinite(out):
         raise SSAContractError(f"{where}: {value!r} is not finite")
     return out
+
+
+def _require_kind(doc: Mapping, expected: str, where: str) -> None:
+    if not isinstance(doc, Mapping):
+        raise SSAContractError(f"{where}: expected a mapping, got {type(doc).__name__}")
+    validate_document(doc, where=where)
+    actual = doc.get("kind")
+    if actual != expected:
+        raise SSAContractError(f"{where}: document kind {actual!r} != {expected!r}")
 
 
 def _nonempty(value, where: str) -> str:
@@ -105,8 +116,17 @@ def _vec6(value, where: str) -> tuple[float, ...]:
 
 def validate_covariance(flat, dim: int, where: str) -> tuple[float, ...]:
     """Validate a symmetric positive-definite covariance, via E24's validator."""
+    if isinstance(flat, (str, bytes)):
+        raise SSAContractError(f"{where}: expected {dim * dim} numbers, got {flat!r}")
     try:
-        return _od_validate_covariance(flat, dim, where)
+        parts = tuple(flat)
+    except TypeError as exc:
+        raise SSAContractError(f"{where}: expected {dim * dim} numbers, got {flat!r}") from exc
+    for i, v in enumerate(parts):
+        if isinstance(v, bool):
+            raise SSAContractError(f"{where}[{i}]: {v!r} is not a number")
+    try:
+        return _od_validate_covariance(parts, dim, where)
     except _ODContractError as exc:
         raise SSAContractError(str(exc)) from exc
 
@@ -168,7 +188,8 @@ class CatalogSource:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "CatalogSource":
-        validate_document(doc, where=f"catalog source {doc.get('source_id', '?')}")
+        _require_kind(doc, "catalog-source",
+                      f"catalog source {doc.get('source_id', '?') if isinstance(doc, Mapping) else '?'}")
         return cls(source_id=str(doc["source_id"]), provider=str(doc["provider"]),
                    source_kind=str(doc["source_kind"]), quality=str(doc["quality"]),
                    completeness=doc["completeness"], epoch_s=doc["epoch_s"],
@@ -234,9 +255,15 @@ class CatalogObject:
             if validity <= 0.0:
                 raise SSAContractError("covariance_validity_s must be positive")
             object.__setattr__(self, "covariance_validity_s", validity)
+        elif self.covariance_kind == "none":
+            if self.covariance_validity_s is not None:
+                raise SSAContractError(
+                    f"object {self.object_id!r}: covariance_kind 'none' must not declare covariance_validity_s")
         elif self.covariance_validity_s is not None:
-            object.__setattr__(self, "covariance_validity_s",
-                                _finite(self.covariance_validity_s, "CatalogObject.covariance_validity_s"))
+            validity = _finite(self.covariance_validity_s, "CatalogObject.covariance_validity_s")
+            if validity <= 0.0:
+                raise SSAContractError("covariance_validity_s must be positive")
+            object.__setattr__(self, "covariance_validity_s", validity)
 
     def to_dict(self) -> dict:
         return {"schema_version": SCHEMA_VERSION, "kind": "catalog-object",
@@ -250,7 +277,8 @@ class CatalogObject:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "CatalogObject":
-        validate_document(doc, where=f"catalog object {doc.get('object_id', '?')}")
+        _require_kind(doc, "catalog-object",
+                      f"catalog object {doc.get('object_id', '?') if isinstance(doc, Mapping) else '?'}")
         return cls(object_id=str(doc["object_id"]), label=str(doc["label"]),
                    object_class=str(doc["object_class"]),
                    source=CatalogSource.from_dict(doc["source"]),
@@ -346,7 +374,8 @@ class PrimaryState:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "PrimaryState":
-        validate_document(doc, where=f"primary state {doc.get('primary_id', '?')}")
+        _require_kind(doc, "primary-state",
+                      f"primary state {doc.get('primary_id', '?') if isinstance(doc, Mapping) else '?'}")
         if doc.get("covariance_kind") != ("covariance" if doc.get("covariance") is not None else "none"):
             raise SSAContractError(
                 f"primary {doc.get('primary_id')}: covariance_kind {doc.get('covariance_kind')!r} "
@@ -396,7 +425,7 @@ class ScreeningConfig:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "ScreeningConfig":
-        validate_document(doc, where="screening config")
+        _require_kind(doc, "screening-config", "screening config")
         return cls(start_s=doc["start_s"], end_s=doc["end_s"],
                    screening_radius_m=doc["screening_radius_m"], pc_threshold=doc["pc_threshold"])
 
@@ -419,8 +448,10 @@ def assess_covariance_applicability(*, covariance_kind: str, covariance, tca_s: 
         raise SSAContractError(f"covariance kind {covariance_kind!r} not in {COVARIANCE_KINDS}")
     if covariance_validity_s is None:
         return "expired", "object-specific covariance declares no validity window"
-    if abs(_finite(tca_s, "tca_s") - _finite(epoch_s, "epoch_s")) > _finite(
-            covariance_validity_s, "covariance_validity_s"):
+    validity = _finite(covariance_validity_s, "covariance_validity_s")
+    if validity <= 0.0:
+        raise SSAContractError("covariance_validity_s must be positive")
+    if abs(_finite(tca_s, "tca_s") - _finite(epoch_s, "epoch_s")) > validity:
         return "expired", "time of closest approach is outside the covariance validity window"
     return "applicable", ""
 
@@ -438,6 +469,8 @@ class ExcludedEntry:
         _nonempty(self.object_id, "ExcludedEntry.object_id")
         if self.reason not in EXCLUSION_REASONS:
             raise SSAContractError(f"exclusion reason {self.reason!r} not in {EXCLUSION_REASONS}")
+        if not isinstance(self.detail, str):
+            raise SSAContractError(f"ExcludedEntry.detail must be a string, got {self.detail!r}")
 
     def to_dict(self) -> dict:
         return {"schema_version": SCHEMA_VERSION, "kind": "excluded-entry",
@@ -445,7 +478,8 @@ class ExcludedEntry:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "ExcludedEntry":
-        validate_document(doc, where=f"excluded entry {doc.get('object_id', '?')}")
+        _require_kind(doc, "excluded-entry",
+                      f"excluded entry {doc.get('object_id', '?') if isinstance(doc, Mapping) else '?'}")
         return cls(object_id=str(doc["object_id"]), reason=str(doc["reason"]),
                    detail=str(doc.get("detail", "")))
 
@@ -516,6 +550,8 @@ class EncounterEvidence:
             raise SSAContractError("relative_speed_m_s disagrees with relative_velocity_m_s")
         if abs(math.sqrt(sum(c * c for c in self.miss_vector_m)) - miss) > 1e-6 * max(1.0, miss):
             raise SSAContractError("miss_distance_m disagrees with miss_vector_m")
+        if abs(math.sqrt(sum(c * c for c in self.miss_vector_ric_m)) - miss) > 1e-6 * max(1.0, miss):
+            raise SSAContractError("miss_distance_m disagrees with miss_vector_ric_m")
         radius = _finite(self.hard_body_radius_m, "EncounterEvidence.hard_body_radius_m")
         if radius <= 0.0:
             raise SSAContractError("hard_body_radius_m must be positive")
@@ -525,6 +561,8 @@ class EncounterEvidence:
                 raise SSAContractError(f"{name} {getattr(self, name)!r} not in {COVARIANCE_APPLICABILITY}")
         if not isinstance(self.pc_applicable, bool):
             raise SSAContractError("pc_applicable must be a bool")
+        if not isinstance(self.pc_reason, str):
+            raise SSAContractError(f"EncounterEvidence.pc_reason must be a string, got {self.pc_reason!r}")
         # Pc also needs an encounter plane: zero relative speed (the
         # screening layer's _ZERO_SPEED threshold) withholds Pc even when
         # both covariances are applicable, with a reason recorded.
@@ -544,16 +582,22 @@ class EncounterEvidence:
             object.__setattr__(self, "collision_probability", pc)
             if self.pc_reason:
                 raise SSAContractError("applicable Pc must carry an empty pc_reason")
-            if self.encounter_plane_sigmas_m is None or len(self.encounter_plane_sigmas_m) != 2:
+            if self.encounter_plane_sigmas_m is None or isinstance(self.encounter_plane_sigmas_m, (str, bytes)):
+                raise SSAContractError("applicable Pc requires two encounter-plane sigmas")
+            try:
+                sigmas_raw = tuple(self.encounter_plane_sigmas_m)
+            except TypeError as exc:
+                raise SSAContractError("applicable Pc requires two encounter-plane sigmas") from exc
+            if len(sigmas_raw) != 2:
                 raise SSAContractError("applicable Pc requires two encounter-plane sigmas")
             object.__setattr__(self, "encounter_plane_sigmas_m",
-                               tuple(_finite(s, "encounter_plane_sigmas_m") for s in self.encounter_plane_sigmas_m))
+                               tuple(_finite(s, "encounter_plane_sigmas_m") for s in sigmas_raw))
             if any(s <= 0.0 for s in self.encounter_plane_sigmas_m):
                 raise SSAContractError("encounter-plane sigmas must be positive")
         else:
             if self.collision_probability is not None:
                 raise SSAContractError("non-applicable Pc must not carry a collision_probability")
-            if not self.pc_reason:
+            if not self.pc_reason.strip():
                 raise SSAContractError("non-applicable Pc must record a pc_reason")
             if self.encounter_plane_sigmas_m is not None:
                 raise SSAContractError("non-applicable Pc must not carry encounter-plane sigmas")
@@ -561,14 +605,21 @@ class EncounterEvidence:
         if not 0.0 < threshold <= 1.0:
             raise SSAContractError("pc_threshold must be in (0, 1]")
         object.__setattr__(self, "pc_threshold", threshold)
+        if not isinstance(self.flagged, bool):
+            raise SSAContractError(f"EncounterEvidence.flagged must be a bool, got {self.flagged!r}")
         derived_flag = ((self.pc_applicable and self.collision_probability >= threshold)
                         or miss <= radius)
         if self.flagged != derived_flag:
             raise SSAContractError(f"flagged={self.flagged} but miss/Pc imply {derived_flag}")
-        missing = [x for x in NOT_MODELLED if x not in self.not_modelled]
+        if isinstance(self.not_modelled, (str, bytes)):
+            raise SSAContractError("EncounterEvidence.not_modelled must be a sequence of strings")
+        not_modelled = tuple(str(x) for x in self.not_modelled)
+        missing = [x for x in NOT_MODELLED if x not in not_modelled]
         if missing:
             raise SSAContractError(f"encounter not_modelled omits {missing}")
-        object.__setattr__(self, "not_modelled", tuple(str(x) for x in self.not_modelled))
+        object.__setattr__(self, "not_modelled", not_modelled)
+        if not isinstance(self.provenance, str):
+            raise SSAContractError(f"EncounterEvidence.provenance must be a string, got {self.provenance!r}")
 
     def to_dict(self) -> dict:
         return {"schema_version": SCHEMA_VERSION, "kind": "encounter-evidence",
@@ -593,7 +644,8 @@ class EncounterEvidence:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "EncounterEvidence":
-        validate_document(doc, where=f"encounter {doc.get('encounter_id', '?')}")
+        _require_kind(doc, "encounter-evidence",
+                      f"encounter {doc.get('encounter_id', '?') if isinstance(doc, Mapping) else '?'}")
         return cls(encounter_id=str(doc["encounter_id"]), primary_id=str(doc["primary_id"]),
                    secondary_id=str(doc["secondary_id"]), secondary_label=str(doc["secondary_label"]),
                    object_class=str(doc["object_class"]), source_id=str(doc["source_id"]),
@@ -659,7 +711,8 @@ class ScreeningRequest:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "ScreeningRequest":
-        validate_document(doc, where=f"screening request {doc.get('request_id', '?')}")
+        _require_kind(doc, "screening-request",
+                      f"screening request {doc.get('request_id', '?') if isinstance(doc, Mapping) else '?'}")
         return cls(request_id=str(doc["request_id"]),
                    primary=PrimaryState.from_dict(doc["primary"]),
                    catalog_entries=tuple(CatalogObject.from_dict(e) for e in doc.get("catalog_entries", ())),
@@ -692,11 +745,23 @@ class ScreeningReport:
                 raise SSAContractError(f"report encounters must be EncounterEvidence, got {e!r}")
             if encounters and e.primary_id != encounters[0].primary_id:
                 raise SSAContractError("report encounters must share one primary_id")
+        enc_ids = [e.encounter_id for e in encounters]
+        if len(set(enc_ids)) != len(enc_ids):
+            raise SSAContractError("report encounters contain duplicate encounter_id values")
+        sec_ids = [e.secondary_id for e in encounters]
+        if len(set(sec_ids)) != len(sec_ids):
+            raise SSAContractError("report encounters contain duplicate secondary_id values")
         object.__setattr__(self, "encounters", encounters)
         excluded = tuple(self.excluded)
         for x in excluded:
             if not isinstance(x, ExcludedEntry):
                 raise SSAContractError(f"report excluded must be ExcludedEntry, got {x!r}")
+        excl_ids = [x.object_id for x in excluded]
+        if len(set(excl_ids)) != len(excl_ids):
+            raise SSAContractError("report excluded entries contain duplicate object_id values")
+        overlap = set(sec_ids) & set(excl_ids)
+        if overlap:
+            raise SSAContractError(f"object ids appear in both encounters and excluded: {sorted(overlap)}")
         object.__setattr__(self, "excluded", excluded)
         for name in ("n_catalog_entries", "n_screened", "n_in_window"):
             value = getattr(self, name)
@@ -708,10 +773,15 @@ class ScreeningReport:
                 f"- {len(excluded)} excluded")
         if len(encounters) > self.n_in_window or self.n_in_window > self.n_screened:
             raise SSAContractError("report counts inconsistent: encounters <= n_in_window <= n_screened required")
-        missing = [x for x in NOT_MODELLED if x not in self.not_modelled]
+        if isinstance(self.not_modelled, (str, bytes)):
+            raise SSAContractError("ScreeningReport.not_modelled must be a sequence of strings")
+        not_modelled = tuple(str(x) for x in self.not_modelled)
+        missing = [x for x in NOT_MODELLED if x not in not_modelled]
         if missing:
             raise SSAContractError(f"report not_modelled omits {missing}")
-        object.__setattr__(self, "not_modelled", tuple(str(x) for x in self.not_modelled))
+        object.__setattr__(self, "not_modelled", not_modelled)
+        if not isinstance(self.provenance, str):
+            raise SSAContractError(f"ScreeningReport.provenance must be a string, got {self.provenance!r}")
 
     @property
     def flagged_encounters(self) -> tuple[EncounterEvidence, ...]:
@@ -728,7 +798,8 @@ class ScreeningReport:
 
     @classmethod
     def from_dict(cls, doc: Mapping) -> "ScreeningReport":
-        validate_document(doc, where=f"screening report {doc.get('request_id', '?')}")
+        _require_kind(doc, "screening-report",
+                      f"screening report {doc.get('request_id', '?') if isinstance(doc, Mapping) else '?'}")
         return cls(request_id=str(doc["request_id"]),
                    encounters=tuple(EncounterEvidence.from_dict(e) for e in doc.get("encounters", ())),
                    excluded=tuple(ExcludedEntry.from_dict(x) for x in doc.get("excluded", ())),
@@ -765,6 +836,8 @@ def validate_document(doc: Mapping, *, where: str = "SSA document") -> None:
     which every ``from_dict`` calls."""
     import jsonschema
 
+    if not isinstance(doc, Mapping):
+        raise SSAContractError(f"{where} violates {SCHEMA_FILE}: expected an object mapping")
     try:
         jsonschema.validate(instance=dict(doc), schema=_schema())
     except jsonschema.ValidationError as exc:

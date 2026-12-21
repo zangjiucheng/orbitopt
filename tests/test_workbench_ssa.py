@@ -52,9 +52,12 @@ def test_panel_screen_shows_encounter_evidence_and_exclusions(panel):
 
 
 def test_panel_export_requires_a_screen_and_writes_report(panel, tmp_path):
+    assert not panel.export_button.isEnabled()
     with pytest.raises(RuntimeError):
         panel.export_json(tmp_path / "report.json")
     panel.screen_button.click()
+    assert panel.export_button.isEnabled()
+    assert all(e.provenance == "workbench" for e in panel.report.encounters)
     path = panel.export_json(tmp_path / "report.json")
     loaded = json.loads(path.read_text())
     assert loaded["kind"] == "screening-report"

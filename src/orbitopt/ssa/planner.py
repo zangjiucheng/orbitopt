@@ -61,6 +61,8 @@ def capability_report(capability: SsaCapability | None = None) -> dict:
 def check_request_supported(request: ScreeningRequest,
                             capability: SsaCapability | None = None) -> None:
     """Refuse a request the capability report does not cover (fail-closed)."""
+    if not isinstance(request, ScreeningRequest):
+        raise SSAContractError(f"check_request_supported needs a ScreeningRequest, got {request!r}")
     cap = capability or SsaCapability()
     if request.primary.frame not in cap.inertial_frames:
         raise SSAContractError(f"primary frame {request.primary.frame!r} not in planner inertial "

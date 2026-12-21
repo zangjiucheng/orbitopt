@@ -182,7 +182,7 @@ def pc_monte_carlo(miss_vector, relative_velocity, primary_covariance,
 
 def _mc_hit(rng, mean, l_uu, l_uw, l_ww, radius):
     z1, z2 = rng.gauss(0.0, 1.0), rng.gauss(0.0, 1.0)
-    return (mean[0] + l_uu * z1 + l_uw * z2) ** 2 + (mean[1] + l_ww * z2) ** 2 <= radius ** 2
+    return (mean[0] + l_uu * z1) ** 2 + (mean[1] + l_uw * z1 + l_ww * z2) ** 2 <= radius ** 2
 
 
 # ------------------------------------------------------------------ bounded civil cases
@@ -278,11 +278,27 @@ def reference_screening_cases() -> list[ScreeningRequest]:
 def direct_pc_cases():
     """(name, miss_vector, relative_velocity, primary_cov, secondary_cov, radius)."""
     iso = _diag_covariance((100.0, 100.0, 100.0))
+    strongly_correlated = _covariance_from_lower_factor(
+        ((100.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+         (0.0, 100.0, 0.0, 0.0, 0.0, 0.0),
+         (95.0, 0.0, math.sqrt(100.0 ** 2 - 95.0 ** 2), 0.0, 0.0, 0.0),
+         (0.0, 0.0, 0.0, 0.1, 0.0, 0.0),
+         (0.0, 0.0, 0.0, 0.0, 0.1, 0.0),
+         (0.0, 0.0, 0.0, 0.0, 0.0, 0.1)))
+    tight_iso = _diag_covariance((2.0 / math.sqrt(2.0),) * 3, 0.01)
     return [
         # A miss component along the relative velocity is projected out:
         # the encounter-plane mean is zero, so the isotropic closed form applies.
         ("pc-along-velocity-projection", (0.0, 500.0, 0.0), (0.0, -15000.0, 0.0), iso, iso, 10.0),
         ("pc-far-offset", (500.0, 0.0, 0.0), (0.0, -15000.0, 0.0), iso, iso, 10.0),
+        # Strongly correlated encounter-plane covariance (rho = 0.95) verifies
+        # off-diagonal covariance handling in both quadrature and Cholesky MC.
+        ("pc-strongly-correlated", (80.0, 0.0, -80.0), (0.0, -15000.0, 0.0),
+         strongly_correlated, strongly_correlated, 50.0),
+        # Tight covariance inside a large hard-body disc (R = 25*sigma, off-center)
+        # verifies quadrature does not undersample narrow Gaussian peaks.
+        ("pc-small-sigma-offcenter", (25.0, 0.0, 0.0), (0.0, -15000.0, 0.0),
+         tight_iso, tight_iso, 50.0),
     ]
 
 

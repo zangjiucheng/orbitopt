@@ -82,15 +82,24 @@ class ConjunctionScreeningPanel(QWidget):
         col.addWidget(self.excluded_text)
         self.export_button = button("Export report JSON", "Write the last screened report")
         self.export_button.setObjectName("ssaExport")
-        self.export_button.clicked.connect(
-            lambda: self.export_json(Path.home() / "conjunction-report.json"))
+        self.export_button.setEnabled(False)
+        self.export_button.clicked.connect(self._export_default)
         col.addWidget(self.export_button, alignment=Qt.AlignLeft)
         col.addStretch(1)
+
+    def _export_default(self) -> None:
+        try:
+            written = self.export_json(Path.home() / "conjunction-report.json")
+        except (RuntimeError, OSError) as exc:
+            self.status_label.setText(f"Export failed: {exc}")
+            return
+        self.status_label.setText(f"Exported report JSON to {written}")
 
     def screen(self) -> ScreeningReport:
         """Screen the reference catalog; render encounter evidence and exclusions."""
         self.report = screen_conjunctions(reference_case(), provenance="workbench")
         rep = self.report
+        self.export_button.setEnabled(True)
         fill_table(self.encounter_table,
                    [[e.secondary_id, e.object_class, f"{e.tca_s:.10g}", f"{e.miss_distance_m:.10g}",
                      ", ".join(f"{c:.10g}" for c in e.miss_vector_ric_m),
