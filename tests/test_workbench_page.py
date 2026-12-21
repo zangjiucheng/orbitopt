@@ -81,7 +81,7 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
             for i in range(page.tree.topLevelItemCount())}
     assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection"],
                     "SEQUENCE": ["Compile", "Confirm", "Solve (agent)", "Verify"], "RUNS": ["(none)"],
-                    "LIBRARY": ["Science studies", "Subsystem budgets", "Orbit determination"]}
+                    "LIBRARY": ["Science studies", "Subsystem budgets", "Constellation coverage", "Orbit determination"]}
     assert page._items["statement"].text(1) == "empty" and page._items["connection"].text(1) == "mock"
     assert page.editors.currentWidget() is page._pages["start"]
     assert page.breadcrumb.text() == "OPTIMIZE  ›  UNTITLED PROJECT"
@@ -105,6 +105,19 @@ def test_library_subsystem_budgets_opens_and_computes(workbench):
     panel.compute_button.click()
     assert panel.report["consumer"]["consumer_id"] == "leo-reference-bus"
     assert panel.summary_table.rowCount() == 18
+
+
+def test_library_constellation_coverage_opens_and_computes(workbench):
+    app, page = workbench
+    page.show_node("constellation")
+    app.processEvents()
+    assert page.editors.currentWidget() is page._pages["constellation"]
+    panel = page._pages["constellation"].widget()
+    panel.kind_combo.setCurrentIndex(1)
+    panel.end_s.setValue(600.0)
+    panel.compute_button.click()
+    assert panel.report["kind"] == "coverage-artifact"
+    assert panel.summary_table.rowCount() == panel.report["metrics"]["cells_total"] > 0
 
 
 def test_library_orbit_determination_opens_and_computes(workbench):

@@ -217,6 +217,7 @@ class WorkbenchPage(QWidget):
         library = self._section("LIBRARY")
         self._node(library, "science", "Science studies")
         self._node(library, "subsystems", "Subsystem budgets")
+        self._node(library, "constellation", "Constellation coverage")
         self._node(library, "od", "Orbit determination")
         col.addWidget(self.tree, 1)
         return panel
@@ -451,6 +452,9 @@ class WorkbenchPage(QWidget):
         elif key == "subsystems":
             page = "subsystems"
             self._ensure_subsystems()
+        elif key == "constellation":
+            page = "constellation"
+            self._ensure_constellation()
         elif key == "od":
             page = "od"
             self._ensure_od()
@@ -482,6 +486,16 @@ class WorkbenchPage(QWidget):
 
         widget = self._scroll(SubsystemBudgetsPanel())
         self._pages["subsystems"] = widget
+        self.editors.addWidget(widget)
+
+    def _ensure_constellation(self) -> None:
+        """Library > Constellation coverage: E26-01 access and coverage stages."""
+        if "constellation" in self._pages:
+            return
+        from orbitopt.viz.workbench.constellation_panel import ConstellationCoveragePanel
+
+        widget = self._scroll(ConstellationCoveragePanel())
+        self._pages["constellation"] = widget
         self.editors.addWidget(widget)
 
     def _ensure_od(self) -> None:
