@@ -271,3 +271,97 @@ def test_panel_approves_bound_to_shown_digest(qapp):
     panel.approved_at.setText("2026-12-20T12:00:00Z")
     panel._approve()
     assert seen and seen[0].approval.plan_digest == panel.draft.digest
+
+
+# ---------------------------------------------------------------- acceptance regressions
+from orbitopt.mission.plan import MissionPlan, approve, parse_plan  # noqa: E402
+
+
+def test_approve_resolved_refuses_an_invalid_approval():
+    plan = parse_plan(plan_doc(), supported_tools=IDS)
+    with pytest.raises(InvalidPlanError):
+        approve_resolved(plan, "", "2026-01-01T00:00:00Z", supported_tools=IDS)
+    with pytest.raises(InvalidPlanError):
+        approve_resolved(plan, "alice", "not-a-date", supported_tools=IDS)
+
+
+def test_edited_approved_plan_can_be_reapproved():
+    approved = approve_resolved(parse_plan(plan_doc(), supported_tools=IDS), "alice",
+                                "2026-01-01T00:00:00Z", supported_tools=IDS)
+    doc = approved.to_dict()
+    doc["resources"][0]["limit"] = 90.0
+    edited = MissionPlan.from_dict(doc)
+    again = approve_resolved(edited, "alice", "2026-01-02T00:00:00Z",
+                             expected_digest=edited.digest(), supported_tools=IDS)
+    assert is_approved(again, supported_tools=IDS)
+    # The editor drops the stale approval so the draft stays valid and approvable,
+    # and keeps it across an edit that does not move the digest.
+    draft = PlanDraft.start(approved.to_dict(), supported_tools=IDS)
+    assert "approval" in draft.apply(PlanEdit("set", "stages", 1, "description", "words")).doc
+    edited_draft = draft.apply(PlanEdit("set", "resources", 0, "limit", 90.0))
+    assert edited_draft.valid and "approval" not in edited_draft.doc
+
+
+def test_digest_covers_constant_values_exactly():
+    def with_value(value):
+        doc = plan_doc()
+        doc["stages"][0]["inputs"][0] = {"name": "a", "type": "obj", "kind": "constant", "value": value}
+        return MissionPlan.from_dict(doc).digest()
+
+    assert with_value({"description": "ALPHA"}) != with_value({"description": "BETA"})
+    assert with_value(100000000000001) != with_value(100000000000002)
+    # The schema's own descriptions stay cosmetic.
+    doc = plan_doc()
+    doc["stages"][0]["description"] = "anything"
+    assert MissionPlan.from_dict(doc).digest() == MissionPlan.from_dict(plan_doc()).digest()
+
+
+def test_huge_integer_and_list_tool_id_do_not_crash():
+    doc = plan_doc()
+    doc["resources"][0]["limit"] = 10 ** 400
+    with pytest.raises(InvalidPlanError):
+        parse_plan(doc, supported_tools=IDS)
+    bad = plan_doc()
+    bad["stages"][0]["tool_id"] = ["numerics.gauss_legendre.v1"]
+    out = draft_plan("x", MockProvider([reply(plan=bad)] * 3), registry=REGISTRY)
+    assert isinstance(out, ReviewFailed)
+
+
+def test_budget_review_converts_units():
+    doc = plan_doc(constraints=[], resources=[{"name": "prop", "kind": "propellant", "limit": 1000.0, "unit": "g"}])
+    doc["stages"][0]["resources"] = [{"name": "p", "kind": "propellant", "quantity": 2.0, "unit": "kg"}]
+    report = review_plan(parse_plan(doc, supported_tools=IDS), registry=REGISTRY)
+    assert report.budgets[0].status == "over_budget" and report.budgets[0].required == pytest.approx(2000.0)
+    assert not report.ok
+    doc["stages"][0]["resources"][0]["unit"] = "s"
+    mismatch = review_plan(parse_plan(doc, supported_tools=IDS), registry=REGISTRY)
+    assert mismatch.budgets[0].status == "unit_mismatch" and not mismatch.ok
+
+
+def test_constraint_on_dotted_stage_id():
+    doc = plan_doc(constraints=[{"name": "c", "subject": "q.uad.value", "sense": "<=", "value": 1.0, "unit": ""}])
+    doc["stages"][0]["id"] = "q.uad"
+    doc["stages"][1]["depends_on"] = ["q.uad"]
+    doc["stages"][1]["inputs"][0]["source_stage"] = "q.uad"
+    assert validate_plan(MissionPlan.from_dict(doc), supported_tools=IDS) == []
+    doc["constraints"][0]["subject"] = "q.uad.nope"
+    codes = {e.code.value for e in validate_plan(MissionPlan.from_dict(doc), supported_tools=IDS)}
+    assert codes == {"unknown_output"}
+
+
+def test_protected_change_visible_when_base_was_invalid():
+    base = plan_doc()
+    base["stages"][0]["tool_id"] = "not.registered.v1"
+    draft = (PlanDraft.start(base, supported_tools=IDS)
+             .apply(PlanEdit("set", "stages", 0, "tool_id", "numerics.gauss_legendre.v1"))
+             .apply(PlanEdit("set", "resources", 0, "limit", 1e9)))
+    assert draft.valid and draft.protected_changed
+
+
+def test_draft_plan_file_unwritable_output_is_a_command_error(tmp_path):
+    from orbitopt.optimization.commands import CommandError
+
+    prompt = tmp_path / "p.txt"
+    prompt.write_text("Integrate.")
+    with pytest.raises(CommandError):
+        draft_plan_file(prompt, tmp_path / "missing" / "plan.json", MockProvider([reply(plan=plan_doc())]))

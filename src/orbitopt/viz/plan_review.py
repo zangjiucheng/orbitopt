@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QLabel, QLineEdit, QPlainTextEdit, QPushButton,
                                QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout,
                                QWidget)
 
+from orbitopt.mission.plan import InvalidPlanError
 from orbitopt.mission.plan_editing import FIELDS, PlanDraft, PlanEdit, coerce
 from orbitopt.mission.review import approve_resolved, render_review_report, review_plan
 
@@ -151,8 +152,12 @@ class PlanReviewPanel(QWidget):
     def _approve(self) -> None:
         if self.draft is None or self.draft.plan is None:
             return
-        approved = approve_resolved(self.draft.plan, self.approver.text().strip(),
-                                    self.approved_at.text().strip(),
-                                    expected_digest=self.draft.digest, registry=self._registry,
-                                    supported_tools=self._supported_tools)
+        try:
+            approved = approve_resolved(self.draft.plan, self.approver.text().strip(),
+                                        self.approved_at.text().strip(),
+                                        expected_digest=self.draft.digest, registry=self._registry,
+                                        supported_tools=self._supported_tools)
+        except (InvalidPlanError, ValueError) as exc:
+            self.review_text.setPlainText(f"Not approved: {exc}")
+            return
         self.approved.emit(approved)

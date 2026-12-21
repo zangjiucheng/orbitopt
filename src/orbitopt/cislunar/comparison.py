@@ -50,6 +50,7 @@ from orbitopt.cislunar.reference_case import (
     CislunarReferenceError,
     reference_case,
 )
+from orbitopt.cislunar.execution import _integrator, _observables  # one definition, shared with E18-03
 from orbitopt.cislunar.verification import VerificationConfig, verify_observables
 from orbitopt.optimization import canonical_digest
 from orbitopt.science.design import SamplingBudget
@@ -176,11 +177,6 @@ def _model(case: CislunarReferenceCase) -> CR3BPModel:
     return CR3BPModel(system_from_preset(case.system.preset_id))
 
 
-def _integrator(case: CislunarReferenceCase) -> CR3BPIntegrator:
-    tol = case.tolerances
-    return CR3BPIntegrator(tol.integrator_method, rtol=tol.integrator_rtol, atol=tol.integrator_atol)
-
-
 def _initial(case: CislunarReferenceCase, dvx: float, dvy: float) -> tuple:
     state = list(case.initial_state.state)
     state[3] += dvx
@@ -203,28 +199,6 @@ def _score(case: CislunarReferenceCase, model: CR3BPModel, integrator: CR3BPInte
     return {"dvx_vu": dvx, "dvy_vu": dvy,
             "squared_distance_du2": (final[0] - tx) ** 2 + (final[1] - ty) ** 2,
             "jacobi_drift": abs(jacobi_constant(final, model.mu) - jacobi_constant(initial, model.mu))}
-
-
-def _observables(case: CislunarReferenceCase, model: CR3BPModel, initial: Sequence[float],
-                 trajectory) -> dict:
-    """The frozen observables, executor definitions (E18-03), for verification input."""
-    final = tuple(float(v) for v in trajectory.states[-1])
-    c_initial = jacobi_constant(initial, model.mu)
-    c_final = jacobi_constant(final, model.mu)
-    r2_min_du = min(model.primary_distances(tuple(state[:3]))[1] for state in trajectory.states)
-    speed = math.sqrt(sum(v * v for v in final[3:]))
-    if speed == 0.0:
-        fpa = None
-    else:
-        rel_pos = (final[0] + case.system.mu, final[1], final[2])
-        norm = math.sqrt(sum(v * v for v in rel_pos))
-        radial = sum(final[3 + i] * rel_pos[i] for i in range(3)) / (speed * norm)
-        fpa = math.degrees(math.asin(max(-1.0, min(1.0, radial))))
-    return {"final_state": list(final), "jacobi_constant": c_final,
-            "jacobi_drift": abs(c_final - c_initial),
-            "perilune_altitude_km": r2_min_du * case.system.du_km - MOON_RADIUS_KM,
-            "entry_fpa_deg": fpa, "nodes": len(trajectory.times_tu), "method": trajectory.method,
-            "t_start_tu": trajectory.times_tu[0], "t_end_tu": trajectory.times_tu[-1]}
 
 
 def _cvar(values: Sequence[float], alpha: float) -> float:
@@ -279,8 +253,13 @@ def qualify_arm(*, kind: str, case: CislunarReferenceCase, x: Mapping[str, Any],
             reasons.append(f"{label}: verification has no digest")
         if entry.get("verdict") != "passed":
             reasons.append(f"{label}: independent verdict is {entry.get('verdict')!r}, not 'passed'")
-        if any(not obs.get("passed") for obs in entry.get("observables", ())):
+        if not entry.get("observables"):
+            reasons.append(f"{label}: verification graded no observables")
+        elif any(not obs.get("passed") for obs in entry["observables"]):
             reasons.append(f"{label}: not every observable passed")
+        reason = _initial_state_reason(case, x, label, entry.get("initial_state"), config)
+        if reason:
+            reasons.append(reason)
     closure = {
         "e16c_02_fail_closed": bool(verifications) and all(
             v.get("verdict") == "passed" and v.get("observables")
@@ -293,12 +272,43 @@ def qualify_arm(*, kind: str, case: CislunarReferenceCase, x: Mapping[str, Any],
     }
     if not closure["e16c_06_bounded_support"]:
         reasons.append("perturbation box is not a finite bounded interval")
+    if verifications and not closure["e16c_02_fail_closed"] and not reasons:
+        reasons.append("fail-closed evidence check (E16c-02) did not hold")
     scope = ("bounded_grid_and_perturbation_set_only" if kind == "risk_aware"
              else "nominal_observables_only")
     return {"status": "qualified" if not reasons else "not_qualified", "kind": kind,
             "scope": scope, "robustness_claimed": kind == "risk_aware",
             "reasons": reasons, "closure": closure,
             "verdicts": {v.get("label"): v.get("verdict") for v in verifications}}
+
+
+def _initial_state_reason(case: CislunarReferenceCase, x: Mapping[str, Any], label: Any,
+                          state: Any, config: ComparisonConfig) -> str | None:
+    """Why ``state`` is not the start state ``label`` should have graded, or ``None``.
+
+    The nominal verification must grade the candidate itself; the
+    worst-case one must grade the candidate plus an offset inside the
+    declared perturbation box. Position and out-of-plane velocity are the
+    frozen case's in both.
+    """
+    try:
+        state = tuple(float(v) for v in state)
+        dvx, dvy = float(x["dvx"]), float(x["dvy"])
+    except (TypeError, ValueError, KeyError):
+        return f"{label}: verification carries no usable initial_state"
+    base = case.initial_state.state
+    if len(state) != 6 or state[:3] != tuple(base[:3]) or state[5] != base[5]:
+        return f"{label}: verification initial_state {list(state)} is not the frozen case's"
+    if label == "nominal":
+        if state != _initial(case, dvx, dvy):
+            return f"{label}: verification graded {list(state)}, not the candidate {dict(x)}"
+        return None
+    eps = 1e-12
+    offsets = (state[3] - base[3] - dvx, state[4] - base[4] - dvy)
+    if not all(lo - eps <= o <= hi + eps for o, (lo, hi) in zip(offsets, config.perturbation_bounds)):
+        return (f"{label}: verification graded an offset {list(offsets)} outside the "
+                f"perturbation box {list(config.perturbation_bounds)}")
+    return None
 
 
 def _verify_one(case: CislunarReferenceCase, model: CR3BPModel, integrator: CR3BPIntegrator,

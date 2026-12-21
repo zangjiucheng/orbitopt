@@ -318,7 +318,7 @@ class MissionPlan:
         data = self.to_dict()
         for key in ("title", "description", "metadata", "approval"):
             data.pop(key, None)
-        return canonical_digest(_without_descriptions(data))
+        return canonical_digest(_digest_view(data))
 
     def locked_fingerprint(self) -> str:
         """Digest of what an approver must not weaken: locked constraints and resource budgets.
@@ -375,12 +375,29 @@ def _without(data: dict, *keys: str) -> dict:
     return {k: v for k, v in data.items() if k not in keys}
 
 
-def _without_descriptions(data: Any) -> Any:
-    if isinstance(data, Mapping):
-        return {k: _without_descriptions(v) for k, v in data.items() if k != "description"}
-    if isinstance(data, (list, tuple)):
-        return [_without_descriptions(v) for v in data]
-    return data
+def _digest_view(data: dict) -> dict:
+    """The semantic view the plan digest hashes.
+
+    Drops only the schema's own ``description`` fields (stages, constraints,
+    verifier requirements), never keys inside a constant binding's value.
+    Constant values are hashed as exact canonical JSON: they carry ids and
+    seeds, which the 12-significant-digit float quantisation of
+    ``canonical_digest`` would otherwise collapse.
+    """
+    out = dict(data)
+    for section in ("constraints", "verifier_requirements"):
+        out[section] = [_without(item, "description") for item in out.get(section, ())]
+    stages = []
+    for stage in out.get("stages", ()):
+        stage = _without(stage, "description")
+        stage["inputs"] = [
+            {**b, "value": "exact:" + json.dumps(b["value"], sort_keys=True, separators=(",", ":"),
+                                                 allow_nan=True)}
+            if b.get("kind") == "constant" and "value" in b else b
+            for b in stage.get("inputs", ())]
+        stages.append(stage)
+    out["stages"] = stages
+    return out
 
 
 def _number(value: Any) -> bool:
@@ -507,7 +524,11 @@ class _Collector:
         if not _number(value):
             self(PlanErrorCode.INVALID_VALUE, path, f"{value!r} is not a number")
             return False
-        if not math.isfinite(value):
+        try:
+            finite = math.isfinite(value)
+        except OverflowError:  # an int beyond float range
+            finite = False
+        if not finite:
             self(PlanErrorCode.NON_FINITE, path, f"{value!r} is not finite")
             return False
         return True
@@ -686,6 +707,9 @@ def validate_plan(plan: MissionPlan, *, supported_tools: Collection[str] | None 
         _check_resource(err, budget, f"/resources/{i}", quantity="limit")
 
     err.unique([c.name for c in plan.constraints], "/constraints")
+    stage_outputs = {f"{s.id}.{o.name}" for s in plan.stages if isinstance(s.id, str)
+                     for o in s.outputs if isinstance(o.name, str)}
+    resource_names = {r.name for r in plan.resources}
     for i, constraint in enumerate(plan.constraints):
         path = f"/constraints/{i}"
         err.enum(constraint.sense, CONSTRAINT_SENSES, f"{path}/sense")
@@ -696,17 +720,23 @@ def validate_plan(plan: MissionPlan, *, supported_tools: Collection[str] | None 
         if constraint.locked and constraint.origin != "user":
             err(PlanErrorCode.LOCKED_NON_USER, f"{path}/locked",
                 f"only user constraints may be locked, not {constraint.origin!r}")
-        if "." in constraint.subject:
-            stage_id, output_name = constraint.subject.split(".", 1)
-            if stage_id not in by_id:
+        # Ids and budget names may themselves contain '.', so match the
+        # declared names instead of splitting the subject.
+        subject = constraint.subject
+        if subject in stage_outputs or subject in resource_names:
+            pass
+        elif "." in subject:
+            owners = [s for s in by_id if subject.startswith(s + ".")]
+            if not owners:
                 err(PlanErrorCode.UNKNOWN_STAGE, f"{path}/subject",
-                    f"constraint {constraint.name!r} limits unknown stage {stage_id!r}")
-            elif output_name not in {o.name for o in by_id[stage_id].outputs}:
+                    f"constraint {constraint.name!r} limits unknown stage {subject.split('.', 1)[0]!r}")
+            else:
+                stage_id = max(owners, key=len)
                 err(PlanErrorCode.UNKNOWN_OUTPUT, f"{path}/subject",
-                    f"stage {stage_id!r} declares no output {output_name!r}")
-        elif constraint.subject not in {r.name for r in plan.resources}:
+                    f"stage {stage_id!r} declares no output {subject[len(stage_id) + 1:]!r}")
+        else:
             err(PlanErrorCode.UNKNOWN_RESOURCE, f"{path}/subject",
-                f"constraint {constraint.name!r} limits unknown resource {constraint.subject!r}")
+                f"constraint {constraint.name!r} limits unknown resource {subject!r}")
 
     err.unique([v.name for v in plan.verifier_requirements], "/verifier_requirements")
     for i, requirement in enumerate(plan.verifier_requirements):

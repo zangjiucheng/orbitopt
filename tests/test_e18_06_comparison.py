@@ -141,3 +141,42 @@ def test_committed_benchmark_artifact_is_digest_consistent():
     assert loaded.digest == loaded.compute_digest()
     assert len(loaded.candidates) == 25 and len(loaded.scenarios) == 16
     assert all(a["qualification"]["status"] == "qualified" for a in loaded.arms)
+
+
+# ---------------------------------------------------------------- acceptance regressions
+def test_qualify_arm_checks_graded_state_and_requires_observables(report):
+    case = reference_case()
+    nominal = report.arms[0]
+    base = dict(kind="nominal", case=case, x=nominal["x"], score=nominal["score"],
+                config=ComparisonConfig(), grid=(-0.001, 0.0, 0.001))
+    assert qualify_arm(**base, verifications=nominal["verifications"])["status"] == "qualified"
+    wrong_state = [dict(nominal["verifications"][0], initial_state=[9.0] * 6)]
+    assert qualify_arm(**base, verifications=wrong_state)["status"] == "not_qualified"
+    other = list(nominal["verifications"][0]["initial_state"])
+    other[3] += 0.001  # a different grid candidate, same frozen position
+    assert qualify_arm(**base, verifications=[dict(nominal["verifications"][0], initial_state=other)])[
+        "status"] == "not_qualified"
+    no_obs = [{k: v for k, v in nominal["verifications"][0].items() if k != "observables"}]
+    assert qualify_arm(**base, verifications=no_obs)["status"] == "not_qualified"
+    # The risk-aware worst case must lie inside the declared perturbation box.
+    risk = report.arms[1]
+    far = list(risk["verifications"][1]["initial_state"])
+    far[4] += 0.01
+    tampered = [risk["verifications"][0], dict(risk["verifications"][1], initial_state=far)]
+    assert qualify_arm(kind="risk_aware", case=case, x=risk["x"], score=risk["score"],
+                       verifications=tampered, config=ComparisonConfig(seed=0, scenario_n=4),
+                       grid=(-0.001, 0.0, 0.001))["status"] == "not_qualified"
+
+
+def test_perilune_is_sampled_densely_and_verifies_across_the_grid():
+    from orbitopt.cislunar.comparison import _initial, _integrator, _model, _observables
+    from orbitopt.cislunar.verification import verify_observables
+
+    case = reference_case()
+    model, integrator = _model(case), _integrator(case)
+    for dvx, dvy in ((-0.002, -0.004), (-0.002, -0.002), (0.0, -0.002), (0.002, -0.002)):
+        initial = _initial(case, dvx, dvy)
+        traj = integrator.propagate(model, initial, case.interval.t_start_tu, case.interval.t_end_tu)
+        checks = {c["name"]: c for c in verify_observables(case, initial,
+                                                           _observables(case, model, initial, traj)).observables}
+        assert checks["perilune_altitude_km"]["passed"], (dvx, dvy, checks["perilune_altitude_km"])

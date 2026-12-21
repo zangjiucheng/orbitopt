@@ -226,11 +226,18 @@ def _model(case: CislunarReferenceCase) -> CR3BPModel:
     return CR3BPModel(system_from_preset(case.system.preset_id))
 
 
+#: Evenly spaced output samples over the interval. Observables that are an
+#: extremum over the arc (the perilune) are taken on this grid, not on the
+#: solver's accepted steps, which can straddle the closest approach by tens
+#: of km. ``t_eval`` does not change the solver's steps or the final state.
+OBSERVABLE_NODES = 1001
+
+
 def _integrator(case: CislunarReferenceCase, *, method: str | None = None,
                 rtol: float | None = None, atol: float | None = None) -> CR3BPIntegrator:
     tol = case.tolerances
     return CR3BPIntegrator(method or tol.integrator_method, rtol=tol.integrator_rtol if rtol is None else rtol,
-                           atol=tol.integrator_atol if atol is None else atol)
+                           atol=tol.integrator_atol if atol is None else atol, nodes=OBSERVABLE_NODES)
 
 
 def _perturbed(case: CislunarReferenceCase, dvx: float, dvy: float) -> tuple:

@@ -30,7 +30,10 @@ structure only.
 - `approval`: bound to `MissionPlan.digest()`. Any semantic edit after
   approval makes it stale, and expiry makes it stale too. `approve(plan,
   approver, approved_at)` builds one; the digest excludes the approval, so
-  approving does not move the digest it binds.
+  approving does not move the digest it binds. The digest drops only the
+  schema's own `title`/`description`/`metadata` fields; constant binding
+  values are hashed as exact JSON (ids and seeds are not rounded, and a
+  `description` key inside a value is part of the plan).
 
 Tool support is an allowlist supplied by the caller: `validate_plan`
 rejects a stage whose `tool_id` is not in `supported_tools`. The default
@@ -49,14 +52,18 @@ get one repair turn each, and a valid draft is parsed with `parse_plan`.
 `review_plan(plan, registry=...)` is provider-free: it reports validity,
 per-stage applicability (registered / tool-less / unregistered, with the
 spec's cost class, domain and assumptions) and resource budgets (stage
-requirements summed against the matching budget), rendered by
+requirements of one kind converted to the budget's unit and summed
+against it; a unit of another dimension is `unit_mismatch`), rendered by
 `render_review_report`. Graphical edits are `PlanEdit` operations on a
 `PlanDraft` (`orbitopt.mission.plan_editing`), rendered by
 `orbitopt.viz.plan_review.PlanReviewPanel`; every edit re-validates and
 moves the digest. Approval is `approve_resolved(plan, approver,
 approved_at, expected_digest=...)`, which re-validates and binds the
 approval to the resolved digest, so an approval taken on a plan that was
-edited afterwards is refused. CLI: `orbitopt plan draft --prompt-file P
+edited afterwards is refused. It ignores a stale earlier approval (an
+edited plan can be re-approved) and refuses an approval with an empty
+approver or bad timestamps; the editor drops an approval as soon as an
+edit makes it stale. CLI: `orbitopt plan draft --prompt-file P
 -o PLAN.json --provider mock --mock-replies R.json` (add `--cassette` to
 record, `--provider replay` to replay a recording with no model call).
 

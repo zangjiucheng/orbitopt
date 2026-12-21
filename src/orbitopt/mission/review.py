@@ -24,7 +24,7 @@ approval cannot be taken on a plan that was edited after it was reviewed.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -34,8 +34,10 @@ from orbitopt.mission.plan import (
     MissionPlan,
     approve,
     parse_plan,
+    validate_approval,
     validate_plan,
 )
+from orbitopt.optimization.units import UnitError, parse_unit
 
 DEFAULT_MAX_TOKENS = 4096
 MAX_REPAIR_ROUNDS = 2
@@ -129,7 +131,7 @@ class BudgetRow:
     required: float
     budget_name: str | None
     limit: float | None
-    status: str  # "within_budget" | "over_budget" | "no_budget"
+    status: str  # "within_budget" | "over_budget" | "no_budget" | "unit_mismatch"
 
     def to_dict(self) -> dict:
         return {"kind": self.kind, "unit": self.unit, "required": self.required,
@@ -238,21 +240,47 @@ def _applicability(plan: MissionPlan, registry) -> tuple[Applicability, ...]:
 
 
 def _budgets(plan: MissionPlan) -> tuple[tuple[BudgetRow, ...], tuple[str, ...]]:
-    totals: dict[tuple[str, str], float] = {}
+    """One row per requirement kind against its budget, in the budget's unit.
+
+    Requirements of one kind are converted into the budget's unit and summed
+    before the comparison (2 kg against a 1000 g budget is over budget).
+    A requirement whose unit cannot be converted to the budget's (different
+    dimension) makes the row ``unit_mismatch``, which is not ``ok``. Kinds
+    with no budget are listed per unit as ``no_budget``.
+    """
+    by_kind: dict[str, list] = {}
     for stage in plan.stages:
         for req in stage.resources:
-            totals[(req.kind, req.unit)] = totals.get((req.kind, req.unit), 0.0) + req.quantity
+            by_kind.setdefault(req.kind, []).append(req)
     rows: list[BudgetRow] = []
     used: set[str] = set()
-    for (kind, unit), required in sorted(totals.items()):
-        match = next((b for b in plan.resources if b.kind == kind and b.unit == unit), None)
+    for kind in sorted(by_kind):
+        reqs = by_kind[kind]
+        units = sorted({r.unit for r in reqs})
+        match = next((b for b in plan.resources if b.kind == kind and b.unit in units), None) \
+            or next((b for b in plan.resources if b.kind == kind), None)
         if match is None:
-            match = next((b for b in plan.resources if b.kind == kind), None)
-        if match is None:
-            rows.append(BudgetRow(kind, unit, required, None, None, "no_budget"))
+            for unit in units:
+                rows.append(BudgetRow(kind, unit, sum(r.quantity for r in reqs if r.unit == unit),
+                                      None, None, "no_budget"))
+            continue
+        used.add(match.name)
+        required, mismatch = 0.0, False
+        try:
+            target = parse_unit(match.unit)
+            for req in reqs:
+                source = parse_unit(req.unit)
+                if source.dims != target.dims:
+                    mismatch = True
+                    break
+                required += req.quantity * source.scale / target.scale
+        except UnitError:
+            mismatch = True
+        if mismatch:
+            rows.append(BudgetRow(kind, "/".join(units), sum(r.quantity for r in reqs), match.name,
+                                  match.limit, "unit_mismatch"))
         else:
-            used.add(match.name)
-            rows.append(BudgetRow(kind, unit, required, match.name, match.limit,
+            rows.append(BudgetRow(kind, match.unit, required, match.name, match.limit,
                                   "within_budget" if required <= match.limit else "over_budget"))
     return tuple(rows), tuple(b.name for b in plan.resources if b.name not in used)
 
@@ -422,7 +450,8 @@ def draft_plan(prompt: str, provider: LLMProvider, *, registry=None,
         unknown = tuple(ReviewIssue("unknown_tool", f"/stages/{i}/tool_id",
                                     f"tool {stage.get('tool_id')!r} is not registered")
                         for i, stage in enumerate(plan_doc.get("stages") or ())
-                        if isinstance(stage, Mapping) and stage.get("tool_id") and stage.get("tool_id") not in ids)
+                        if isinstance(stage, Mapping) and isinstance(stage.get("tool_id"), str)
+                        and stage["tool_id"] and stage["tool_id"] not in ids)
         if unknown:
             if round_no <= max_repair_rounds:
                 last_errors = unknown
@@ -460,10 +489,16 @@ def approve_resolved(plan: MissionPlan, approver: str, approved_at: str, *,
         raise ValueError(f"resolved digest mismatch: expected {expected_digest}, plan resolves to {plan.digest()}")
     if supported_tools is None:
         supported_tools = _registry_ids(registry)
-    errors = validate_plan(plan, supported_tools=supported_tools, now=now)
+    # A previous approval (stale after an edit) must not block re-approval.
+    unapproved = replace(plan, approval=None)
+    errors = validate_plan(unapproved, supported_tools=supported_tools, now=now)
     if errors:
         raise InvalidPlanError(errors)
-    return approve(plan, approver, approved_at, expires_at=expires_at, note=note)
+    approved = approve(unapproved, approver, approved_at, expires_at=expires_at, note=note)
+    errors = validate_approval(approved, approved.approval, now=now)
+    if errors:  # empty approver, unparseable or inverted timestamps
+        raise InvalidPlanError(errors)
+    return approved
 
 
 # --------------------------------------------------------------------------- CLI
@@ -494,7 +529,7 @@ def draft_plan_file(prompt_file, output, provider, *, report=None) -> dict:
         summary.update(plan_path=str(output), plan_digest=outcome.plan.digest(),
                        assumptions=[asdict(a) for a in outcome.assumptions],
                        review=outcome.report.to_dict())
-        output.write_text(json.dumps(outcome.plan.to_dict(), indent=2) + "\n", encoding="utf-8")
+        _write(output, json.dumps(outcome.plan.to_dict(), indent=2) + "\n")
     elif isinstance(outcome, NeedsClarification):
         summary["questions"] = [asdict(q) for q in outcome.questions]
         if isinstance(outcome.draft, Mapping):
@@ -503,5 +538,14 @@ def draft_plan_file(prompt_file, output, provider, *, report=None) -> dict:
         summary["unsupported"] = asdict(outcome.reason)
     else:
         summary["errors"] = [asdict(e) for e in outcome.errors]
-    report_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    _write(report_path, json.dumps(summary, indent=2) + "\n")
     return summary
+
+
+def _write(path: Path, text: str) -> None:
+    from orbitopt.optimization.commands import CommandError
+
+    try:
+        path.write_text(text, encoding="utf-8")
+    except OSError as exc:
+        raise CommandError(f"{path}: cannot write: {exc.strerror or exc}") from None

@@ -82,7 +82,7 @@
         "required": ["name", "unit", "tolerance"],
         "additionalProperties": false,
         "properties": {
-          "name": { "type": "string", "minLength": 1 },
+          "name": { "enum": ["final_state", "jacobi_constant", "perilune_altitude_km", "entry_fpa_deg"] },
           "unit": { "type": "string", "minLength": 1 },
           "tolerance": { "type": "number", "exclusiveMinimum": 0 }
         }

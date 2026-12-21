@@ -150,3 +150,14 @@ def test_load_rejects_missing_and_malformed_files(tmp_path):
     bad.write_text("{not json")
     with pytest.raises(CislunarReferenceError):
         load_reference_case(bad)
+
+
+def test_case_must_preregister_every_observable():
+    doc = _reference_doc()
+    doc["observables"] = [o for o in doc["observables"] if o["name"] == "jacobi_constant"]
+    with pytest.raises(CislunarReferenceError):
+        CislunarReferenceCase.from_document(doc)
+    doc = _reference_doc()
+    doc["observables"][0]["name"] = "foo"
+    with pytest.raises(CislunarReferenceError):
+        CislunarReferenceCase.from_document(doc)

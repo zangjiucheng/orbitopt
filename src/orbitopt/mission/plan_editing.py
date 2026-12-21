@@ -17,6 +17,8 @@ import copy
 from dataclasses import dataclass, field
 from typing import Any, Literal, Mapping
 
+from orbitopt.mission.plan import MissionPlan
+
 SECTIONS = ("stages", "resources", "constraints", "verifier_requirements")
 FIELDS = {
     "stages": ("id", "kind", "tool_id", "depends_on", "description"),
@@ -155,7 +157,7 @@ class PlanDraft:
                    plan, issues)
 
     def apply(self, edit: PlanEdit) -> "PlanDraft":
-        doc = apply_edit(self.doc, edit)
+        doc = _drop_stale_approval(apply_edit(self.doc, edit))
         plan, issues = validate_doc(doc, self.supported_tools)
         return PlanDraft(self.base, self.supported_tools, self.edits + (edit,), doc, plan, issues)
 
@@ -174,13 +176,36 @@ class PlanDraft:
     @property
     def protected_changed(self) -> bool:
         """Whether locked constraints or budgets moved from the base (both must be valid)."""
-        base_plan, _ = validate_doc(self.base, self.supported_tools)
-        return base_plan is not None and self.plan is not None and \
-            self.plan.locked_fingerprint() != base_plan.locked_fingerprint()
+        if self.plan is None:
+            return False
+        # Compare against the base as written, valid or not: fixing an
+        # unrelated error must not hide a weakened budget.
+        try:
+            base_fp = MissionPlan.from_dict(self.base).locked_fingerprint()
+        except Exception:  # an unparseable base cannot vouch for anything
+            return True
+        return self.plan.locked_fingerprint() != base_fp
 
     def issues_for(self, section: str, index: int) -> tuple[Issue, ...]:
         prefix = f"/{section}/{index}"
         return tuple(i for i in self.issues if i.path == prefix or i.path.startswith(prefix + "/"))
+
+
+def _drop_stale_approval(doc: dict) -> dict:
+    """Drop an approval the edit has made stale, so the edited plan can be re-approved.
+
+    A description/title edit keeps the digest and so keeps the approval.
+    """
+    approval = doc.get("approval")
+    if not isinstance(approval, Mapping):
+        return doc
+    try:
+        digest = MissionPlan.from_dict({k: v for k, v in doc.items() if k != "approval"}).digest()
+    except Exception:
+        digest = None
+    if digest != approval.get("plan_digest"):
+        doc = {k: v for k, v in doc.items() if k != "approval"}
+    return doc
 
 
 def blank_plan(plan_id: str = "studio-plan") -> dict:

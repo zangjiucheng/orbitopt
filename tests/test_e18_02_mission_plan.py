@@ -96,7 +96,7 @@ def test_write_and_load_plan(tmp_path):
 def test_digest_is_pinned_and_ignores_cosmetics():
     # Pinned: the digest is a cross-machine contract (same worked example as the docs).
     plan = parse_plan(_doc_plan(), supported_tools=TOOLS)
-    assert plan.digest() == "bff9a54201c083ab36d03ed17a336f79f7939ff79add15e241f5fced0b3f5ae1"
+    assert plan.digest() == "f8e636360b64f5aa24a43aba3a21c35958bfec67b9c887fd812c309d7bcbb929"
     cosmetic = replace(plan, title="Renamed", description="d", metadata={"k": 1},
                        stages=tuple(replace(s, description="note") for s in plan.stages))
     assert cosmetic.digest() == plan.digest()

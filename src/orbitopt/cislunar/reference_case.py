@@ -59,6 +59,10 @@ COVERAGE_MJD2000 = (-18262.0, 18263.0)
 _RTOL_FLOOR = 100.0 * 2.220446049250313e-16
 
 
+#: The observables every frozen case preregisters; executor and verifier compute exactly these.
+FROZEN_OBSERVABLES = ("final_state", "jacobi_constant", "perilune_altitude_km", "entry_fpa_deg")
+
+
 class CislunarReferenceError(ValueError):
     """A cislunar reference-case document is malformed or violates the
     freeze (derived quantity, frame, coverage or tolerance)."""
@@ -326,6 +330,12 @@ class CislunarReferenceCase:
         if len(set(names)) != len(names):
             raise CislunarReferenceError(
                 f"cislunar reference case has duplicate observable names: {names}")
+        if set(names) != set(FROZEN_OBSERVABLES):
+            # Preregistration: a case may not drop an observable (verification
+            # grades only what the case lists) nor name one nothing computes.
+            raise CislunarReferenceError(
+                f"cislunar reference case must preregister exactly {list(FROZEN_OBSERVABLES)}, "
+                f"got {names}")
 
     # -- construction / serialisation -------------------------------------
 
