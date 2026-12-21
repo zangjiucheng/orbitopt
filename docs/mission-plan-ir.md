@@ -86,6 +86,27 @@ without a reason is also returned explicitly as `Unsupported`.
 items keyed by id/name, and `PlanReviewPanel` shows that diff and the
 assumptions alongside the review text.
 
+## Bounded replanning and provider qualification (E29-02)
+
+`orbitopt.mission.replanning.replan(base, prompt, provider, registry=..., bounds=...)`
+redrafts a plan under a `ReplanBounds` (repair rounds, tokens per call, total
+tokens enforced with a `UsageMeter`, fixed seed). A candidate that removes a
+locked constraint, un-locks it, or weakens it (a `<=` bound raised, a `>=`
+bound lowered, an `==` bound moved, a budget limit raised or removed) is
+`ReplanRejected` outright; any other semantic change is material and is
+returned unapproved as `Replanned`, approvable only through
+`approve_replan(outcome, approver, approved_at, expected_digest=...)`, bound
+to the candidate digest. A candidate with the base's digest needs no approval.
+`orbitopt plan replan --base B --prompt-file P -o PLAN.json` writes the plan
+only when no approval is needed. `run_qualification(provider_factory, cases=...)`
+runs the frozen `default_qualification_cases()` twice per case and reports
+whether every outcome is expected, drafted candidates review `ok`, locked
+protection survives replans, and repeated digests agree. Record a run through
+`RecordingProvider` and the same suite replays deterministically offline
+through `ReplayProvider`; live providers qualify with
+`ORBITOPT_LIVE_LLM` set and `require_deterministic=False` (see
+`tests/test_e29_02_replanning.py`).
+
 ## Worked example
 
 ```json
