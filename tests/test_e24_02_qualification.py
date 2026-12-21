@@ -71,9 +71,12 @@ def test_mahalanobis_sq_is_zero_at_truth_and_grows_with_error():
 def test_evaluate_estimate_scores_noise_free_reference_fit():
     stage, observations, truth = reference_case()
     art = estimate_batch(stage, observations)
-    # Hold out the last station's observations; the fit used them all, so
-    # this only checks the scorer's arithmetic, not generalization.
-    trial = evaluate_estimate(art, truth, observations[-4:])
+    with pytest.raises(ODContractError, match="overlap"):
+        evaluate_estimate(art, truth, observations[-4:])
+    art = estimate_batch(stage, observations[4:])
+    with pytest.raises(ODContractError, match="duplicate"):
+        evaluate_estimate(art, truth, observations[:1] * 2)
+    trial = evaluate_estimate(art, truth, observations[:4])
     assert trial.position_error_m == pytest.approx(0.0, abs=1e-6)
     assert trial.mahalanobis_sq == pytest.approx(0.0, abs=1e-6)
     assert all(trial.within_k_sigma) and trial.in_joint_ellipsoid
@@ -83,11 +86,10 @@ def test_evaluate_estimate_scores_noise_free_reference_fit():
 
 def test_evaluate_estimate_flags_a_bad_state():
     stage, observations, truth = reference_case()
-    art = estimate_batch(stage, observations)
-    bad = estimate_batch(stage, observations)
+    bad = estimate_batch(stage, observations[4:])
     # Score the good artifact against a truth shifted far outside its covariance.
     trial = evaluate_estimate(bad, tuple(t + 20 * s for t, s in zip(truth, bad.sigmas)),
-                              observations[-4:])
+                              observations[:4])
     assert not all(trial.within_k_sigma)
     assert not trial.in_joint_ellipsoid
     assert trial.mahalanobis_sq > 100.0

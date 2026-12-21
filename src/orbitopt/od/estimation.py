@@ -122,6 +122,9 @@ def _predict_with_biases(observation: Observation, state, biases, values: dict):
             continue
         v = _bias_value(bias, values)
         if bias.kind == "scale_factor":
+            # The scale applies to all earlier bias contributions as well.
+            for j in range(k):
+                derivatives[j] *= 1.0 + v
             derivatives[k] = value
             value *= 1.0 + v
             jac = [c * (1.0 + v) for c in jac]
@@ -261,7 +264,8 @@ def estimate_batch(stage: EstimationStage, observations, *, initial_state=None,
         for k, bias in enumerate(estimable):
             values[bias.parameter_id] += step[_STATE_DIM + k]
         n_iterations += 1
-        if max(abs(d) / (1.0 + abs(x)) for d, x in zip(step, state)) < stage.convergence_tolerance:
+        parameters = state + tuple(values[b.parameter_id] for b in estimable)
+        if max(abs(d) / (1.0 + abs(x)) for d, x in zip(step, parameters)) < stage.convergence_tolerance:
             converged = True
             break
     a, _ = _normal_equations(observations, state, stage.biases, estimable, values)
@@ -284,7 +288,7 @@ def estimate_batch(stage: EstimationStage, observations, *, initial_state=None,
 def reference_case():
     """A labelled reference batch: one truth state seen from four station
     offsets (range rates along four line-of-sight directions are what make
-    the full velocity observable in a single-state batch fit), twelve
+    the full velocity observable in a single-state batch fit), four
     noise-free observations per station, and a stage whose initial guess is
     offset from the truth. Fitting it must recover the truth; the panel
     and the tests share this one fixture instead of each inventing a

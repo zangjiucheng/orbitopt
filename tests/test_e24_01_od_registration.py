@@ -182,3 +182,21 @@ def test_fixed_bias_is_applied_by_the_fit():
     assert art.converged
     assert art.state == pytest.approx(truth, abs=1e-4)
     assert math.isfinite(art.chi_square)
+
+
+def test_scale_propagates_to_earlier_bias_and_bias_step_controls_convergence():
+    from dataclasses import replace
+    from orbitopt.od.estimation import _predict_with_biases
+
+    stage, observations, truth = reference_case()
+    offset = BiasModel("offset", "constant", "range_m", prior_sigma=10.0)
+    scale = BiasModel("scale", "scale_factor", "range_m", initial_value=0.5, estimable=False)
+    _, _, derivatives = _predict_with_biases(observations[0], truth, (offset, scale), {})
+    assert derivatives[0] == pytest.approx(1.5)
+    stage = replace(stage, initial_state=truth, biases=(offset,), max_iterations=1,
+                    convergence_tolerance=1e-4,
+                    measurement_kinds=stage.measurement_kinds + ("position_x_m",))
+    shifted = tuple(replace(o, value=o.value + 5) if o.measurement_kind == "range_m" else o
+                    for o in observations)
+    shifted += (Observation("x", "position_x_m", 0.0, truth[0], sigma=1.0),)
+    assert not estimate_batch(stage, shifted).converged

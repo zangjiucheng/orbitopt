@@ -289,6 +289,12 @@ def evaluate_estimate(artifact: EstimationArtifact, truth, held_out) -> TrialQua
         raise ODContractError(
             "evaluate_estimate refuses estimable biases: artifacts carry no fitted bias values, "
             "so held-out residuals would use the initial values instead of the fitted ones")
+    fit_ids = {r.observation_id for r in artifact.residuals}
+    held_ids = [obs.observation_id for obs in held_out if isinstance(obs, Observation)]
+    if fit_ids.intersection(held_ids):
+        raise ODContractError("held-out observations overlap the fit")
+    if len(set(held_ids)) != len(held_ids):
+        raise ODContractError("duplicate held-out observation IDs")
     residuals = compute_residuals(held_out, artifact.state, stage=artifact.stage,
                                   biases=artifact.stage.biases)
     by_kind: dict[str, list[float]] = {}
