@@ -250,6 +250,104 @@
      "promoted": {"type": "array", "items": {"$ref": "#/$defs/promoted_candidate"}},
      "rejected": {"type": "array", "items": {"$ref": "#/$defs/rejection"}}
     }
+   },
+   "search_point": {
+    "type": "object",
+    "required": ["departure_epoch_mjd2000_utc", "tof_days", "status", "candidate", "assessment", "error"],
+    "additionalProperties": false,
+    "properties": {
+     "departure_epoch_mjd2000_utc": {"type": "number"},
+     "tof_days": {"type": "number", "exclusiveMinimum": 0},
+     "status": {"enum": ["feasible", "infeasible", "arrival_failure"]},
+     "candidate": {"anyOf": [{"$ref": "#/$defs/transfer_candidate"}, {"type": "null"}], "description": "null for arrival_failure."},
+     "assessment": {"anyOf": [{"$ref": "#/$defs/candidate_assessment"}, {"type": "null"}], "description": "null for arrival_failure."},
+     "error": {"type": ["string", "null"], "description": "Failure detail for arrival_failure; null otherwise."}
+    }
+   },
+   "launch_window_search": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "departure_step_days", "tof_step_days", "points"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "launch_window_search"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "departure_step_days": {"type": "number", "exclusiveMinimum": 0},
+     "tof_step_days": {"type": "number", "exclusiveMinimum": 0},
+     "points": {"type": "array", "items": {"$ref": "#/$defs/search_point"}}
+    }
+   },
+   "observable_mismatch": {
+    "type": "object",
+    "required": ["name", "frozen", "reference", "unit"],
+    "additionalProperties": false,
+    "properties": {
+     "name": {"type": "string", "minLength": 1},
+     "frozen": {"type": "number"},
+     "reference": {"type": "number"},
+     "unit": {"type": "string", "minLength": 1}
+    }
+   },
+   "observable_check": {
+    "type": "object",
+    "required": ["candidate_id", "passed", "mismatches"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "passed": {"type": "boolean"},
+     "mismatches": {"type": "array", "items": {"$ref": "#/$defs/observable_mismatch"}}
+    }
+   },
+   "reference_violation": {
+    "type": "object",
+    "required": ["constraint", "limit", "actual"],
+    "additionalProperties": false,
+    "properties": {
+     "constraint": {"type": "string", "minLength": 1},
+     "limit": {"type": "number"},
+     "actual": {"type": "number"}
+    }
+   },
+   "assessment_check": {
+    "type": "object",
+    "required": ["candidate_id", "agreed", "production_violations", "reference_violations"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "agreed": {"type": "boolean"},
+     "production_violations": {"type": "array", "items": {"$ref": "#/$defs/constraint_violation"}},
+     "reference_violations": {"type": "array", "items": {"$ref": "#/$defs/reference_violation"}}
+    }
+   },
+   "grid_resolution_report": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "coarse", "fine", "coarse_points_subset_of_fine", "feasible_count_monotonic", "best_cost_nonworsening", "passed"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "grid_resolution_report"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "coarse": {"$ref": "#/$defs/launch_window_search"},
+     "fine": {"$ref": "#/$defs/launch_window_search"},
+     "coarse_points_subset_of_fine": {"type": "boolean"},
+     "feasible_count_monotonic": {"type": "boolean"},
+     "best_cost_nonworsening": {"type": "boolean"},
+     "passed": {"type": "boolean"}
+    }
+   },
+   "qualification_report": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "grid_resolution", "observable_checks", "assessment_checks", "passed"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "qualification_report"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "grid_resolution": {"$ref": "#/$defs/grid_resolution_report"},
+     "observable_checks": {"type": "array", "items": {"$ref": "#/$defs/observable_check"}},
+     "assessment_checks": {"type": "array", "items": {"$ref": "#/$defs/assessment_check"}},
+     "passed": {"type": "boolean"}
+    }
    }
   }
- }
+}
