@@ -45,6 +45,38 @@ the contract: the five CR3BP equilibria (collinear roots of the quintic via
 a bracketed solve, triangular points in closed form), their linearisation and
 the Routh stability criterion, per-point classification, and a Richardson
 planar-Lyapunov seed. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.transfer` is the E19-01 Interplanetary Transfer
+Contract: typed departure/arrival windows, constraints, reference
+frames, epoch conventions and applicable observables, with derived
+arrival epochs and C3 recomputed on parse. Its public names are
+re-exported too (with ``FRAME_KINDS`` aliased to
+``TRANSFER_FRAME_KINDS`` so :data:`orbitopt.astro.frames.FRAME_KINDS`
+is preserved).
+
+:mod:`orbitopt.astro.screening` is the E19-02 screening and promotion
+layer: low-cost candidate assessment and deterministic ranking,
+higher-fidelity propagation through an injected protocol, agreement and
+diversity gating, and strict-JSON screening reports. Its public names
+are re-exported too.
+
+:mod:`orbitopt.astro.qualification` is the E19-03 qualification layer:
+launch-window grid search over an injected evaluator, frozen
+observables and assessments compared against an independent reference
+re-implementation, and coarse-vs-fine grid-resolution qualification.
+Its public names are re-exported too.
+
+:mod:`orbitopt.astro.workflow` is the E19-04 no-code Earth-Mars
+workflow: a plain form builds a transfer request and an E18 mission
+plan for review, graphical edits and digest-bound approval, then runs
+screening/promotion/qualification over injected data only and seals
+the run for offline replay. Its public names are re-exported too.
+
+:mod:`orbitopt.astro.fidelity` is the E19-05 benchmark layer: runtime,
+propagation count and selection error of low-cost arms against a fixed
+higher-fidelity baseline that propagates every candidate, and the
+validity envelope of a perturbed propagator. Its public names are
+re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -210,6 +242,129 @@ from orbitopt.astro.multibody import (
     system_from_preset,
     trajectory_from_document,
 )
+from orbitopt.astro.transfer import (
+    ArrivalConstraints,
+    BODIES,
+    CandidateAssessment,
+    Constraints,
+    ConstraintViolation,
+    DepartureConstraints,
+    Epoch,
+    EpochWindow,
+    FRAME_ECLIPJ2000,
+    FRAME_GCRS,
+    FRAME_IAU_BODY_FIXED,
+    FRAME_KINDS as TRANSFER_FRAME_KINDS,
+    INERTIAL_FRAME_KINDS,
+    OBSERVABLES,
+    QUALIFIED_PAIRS,
+    Observable,
+    ObservableSpec,
+    TransferBody,
+    TransferCandidate,
+    TransferConstraints,
+    TransferContractError,
+    TransferFrame,
+    TransferRequest,
+    assess_candidate,
+    observable_applicable,
+    observable_spec,
+    preset_request,
+)
+from orbitopt.astro.screening import (
+    FIDELITY_HIGH,
+    FIDELITY_SCREEN,
+    RANK_KEYS,
+    REJECTION_REASONS,
+    REJECTION_STAGES,
+    SCREENING_SCHEMA_FILE,
+    SCREENING_SCHEMA_VERSION,
+    HighFidelityPropagator,
+    PromotedCandidate,
+    PromotionPolicy,
+    PropagationResult,
+    Rejection,
+    ScreenedCandidate,
+    ScreeningError,
+    ScreeningReport,
+    screen_and_promote,
+    screen_candidates,
+    screening_report_from_document,
+)
+from orbitopt.astro.qualification import (
+    QUALIFICATION_ATOL,
+    QUALIFICATION_RTOL,
+    QUALIFICATION_SCHEMA_FILE,
+    QUALIFICATION_SCHEMA_VERSION,
+    SEARCH_POINT_STATUSES,
+    AssessmentCheck,
+    EvaluatorObservables,
+    GridResolutionReport,
+    LaunchWindowSearch,
+    ObservableCheck,
+    ObservableEvaluator,
+    ObservableMismatch,
+    QualificationError,
+    QualificationReport,
+    ReferenceAssessment,
+    ReferenceObservables,
+    ReferenceViolation,
+    SearchPoint,
+    build_grid_points,
+    compare_assessments,
+    compare_frozen_observables,
+    launch_window_search_from_document,
+    qualify_grid_resolution,
+    qualify_launch_window,
+    qualification_report_from_document,
+    reference_assessment,
+    reference_observables,
+    search_launch_window,
+)
+from orbitopt.astro.workflow import (
+    DEFAULT_QUALIFICATION_STEPS,
+    STAGE_KINDS,
+    TOOL_DECLARATIONS,
+    WORKFLOW_BUNDLE_KIND,
+    WORKFLOW_REPORT_KIND,
+    WORKFLOW_SCHEMA_VERSION,
+    WORKFLOW_TOOLS,
+    CandidateComparison,
+    ReplayCheck,
+    WorkflowComparison,
+    WorkflowDraft,
+    WorkflowError,
+    WorkflowReplayResult,
+    WorkflowReport,
+    approve_workflow_plan,
+    build_workflow,
+    compare_workflow_reports,
+    edit_workflow_plan,
+    replay_workflow_bundle,
+    review_workflow_plan,
+    run_workflow,
+    workflow_bundle,
+    write_workflow_bundle,
+)
+from orbitopt.astro.fidelity import (
+    ARM_KINDS,
+    BASELINE_OUTCOME_STATUSES,
+    FIDELITY_SCHEMA_FILE,
+    FIDELITY_SCHEMA_VERSION,
+    BaselineOutcome,
+    BaselineSummary,
+    FidelityArm,
+    FidelityArmResult,
+    FidelityBenchmarkReport,
+    FidelityError,
+    PerturbedPropagator,
+    ValidityCriteria,
+    ValidityEnvelope,
+    ValidityEnvelopePoint,
+    benchmark_fidelity,
+    fidelity_benchmark_report_from_document,
+    validity_envelope,
+)
 from orbitopt.astro.stability import (
     BIFURCATION_TYPES,
     INDEX_KINDS,
@@ -324,6 +479,44 @@ __all__ = [
     "correct_planar", "correct_xz", "correct_with_natural_parameter",
     "generate_family_catalog", "linear_modes", "planar_lyapunov_seed",
     "validate_family_document",
+    "ArrivalConstraints", "BODIES", "CandidateAssessment", "Constraints",
+    "ConstraintViolation", "DepartureConstraints", "Epoch", "EpochWindow",
+    "FRAME_ECLIPJ2000", "FRAME_GCRS", "FRAME_IAU_BODY_FIXED", "TRANSFER_FRAME_KINDS",
+    "INERTIAL_FRAME_KINDS", "OBSERVABLES", "QUALIFIED_PAIRS", "Observable",
+    "ObservableSpec", "TransferBody", "TransferCandidate", "TransferConstraints",
+    "TransferContractError", "TransferFrame", "TransferRequest",
+    "assess_candidate", "observable_applicable", "observable_spec",
+    "preset_request",
+    "FIDELITY_HIGH", "FIDELITY_SCREEN", "RANK_KEYS", "REJECTION_REASONS",
+    "REJECTION_STAGES", "SCREENING_SCHEMA_FILE", "SCREENING_SCHEMA_VERSION",
+    "HighFidelityPropagator", "PromotedCandidate", "PromotionPolicy",
+    "PropagationResult", "Rejection", "ScreenedCandidate", "ScreeningError",
+    "ScreeningReport",     "screen_and_promote", "screen_candidates",
+    "screening_report_from_document",
+    "QUALIFICATION_ATOL", "QUALIFICATION_RTOL", "QUALIFICATION_SCHEMA_FILE",
+    "QUALIFICATION_SCHEMA_VERSION", "SEARCH_POINT_STATUSES",
+    "AssessmentCheck", "EvaluatorObservables", "GridResolutionReport",
+    "LaunchWindowSearch", "ObservableCheck", "ObservableEvaluator",
+    "ObservableMismatch", "QualificationError", "QualificationReport",
+    "ReferenceAssessment", "ReferenceObservables", "ReferenceViolation",
+    "SearchPoint", "build_grid_points", "compare_assessments",
+    "compare_frozen_observables", "launch_window_search_from_document",
+    "qualify_grid_resolution", "qualify_launch_window",
+    "qualification_report_from_document", "reference_assessment",
+    "reference_observables", "search_launch_window",
+    "DEFAULT_QUALIFICATION_STEPS", "STAGE_KINDS", "TOOL_DECLARATIONS",
+    "WORKFLOW_BUNDLE_KIND", "WORKFLOW_REPORT_KIND", "WORKFLOW_SCHEMA_VERSION",
+    "WORKFLOW_TOOLS", "CandidateComparison", "ReplayCheck", "WorkflowComparison",
+    "WorkflowDraft", "WorkflowError", "WorkflowReplayResult", "WorkflowReport",
+    "approve_workflow_plan", "build_workflow", "compare_workflow_reports",
+    "edit_workflow_plan", "replay_workflow_bundle", "review_workflow_plan",
+    "run_workflow", "workflow_bundle", "write_workflow_bundle",
+    "ARM_KINDS", "BASELINE_OUTCOME_STATUSES", "FIDELITY_SCHEMA_FILE",
+    "FIDELITY_SCHEMA_VERSION", "BaselineOutcome", "BaselineSummary",
+    "FidelityArm", "FidelityArmResult", "FidelityBenchmarkReport",
+    "FidelityError", "PerturbedPropagator", "ValidityCriteria",
+    "ValidityEnvelope", "ValidityEnvelopePoint", "benchmark_fidelity",
+    "fidelity_benchmark_report_from_document", "validity_envelope",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",

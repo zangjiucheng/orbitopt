@@ -1,0 +1,470 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/zangjiucheng/orbitopt/schemas/interplanetary-transfer-1.0.json",
+ "title": "orbitopt interplanetary transfer contract v1.0 (E19-01)",
+ "description": "One versioned bundle for the Interplanetary Transfer Contract: typed departure/arrival windows, constraints, reference frames, epoch conventions and applicable observables. A transfer_request declares a qualified origin->destination pair, inertial frames, MJD2000-UTC epoch windows and bounds; a transfer_candidate reports one screened arc with derived quantities (arrival epoch, C3) that orbitopt.astro.transfer recomputes at parse time. Structural rules only: cross-field algebra (arrival = departure + time of flight, C3 = v_inf^2, window/frame/body applicability) is enforced by orbitopt.astro.transfer. Compatibility policy: adding optional fields is not a breaking change; removing/renaming/narrowing is and gets interplanetary-transfer-2.0.json. v1.0 qualifies only earth->mars; other pairs are rejected until qualified.",
+ "type": "object",
+ "$defs": {
+  "provenance": {
+   "type": "object",
+   "required": ["generated_by"],
+   "additionalProperties": false,
+   "properties": {
+    "generated_by": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string"},
+    "source_artifact_id": {"type": "string"},
+    "notes": {"type": "string"}
+   }
+  },
+  "value_citation": {
+   "type": "object",
+   "required": ["item", "provenance", "source"],
+   "additionalProperties": false,
+   "properties": {
+    "item": {"type": "string", "minLength": 1},
+    "provenance": {"enum": ["official", "public_estimate", "derived", "illustrative"]},
+    "source": {"type": "string", "minLength": 1},
+    "accuracy": {"type": "string"},
+    "as_of": {"type": "string"}
+   }
+  },
+  "body": {
+   "type": "object",
+   "required": ["name", "gm_km3_s2", "radius_km"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {"type": "string", "enum": ["sun", "earth", "mars"], "description": "Lowercase body id. v1.0 defines constants for sun (central body), earth and mars only."},
+    "gm_km3_s2": {"type": "number", "exclusiveMinimum": 0},
+    "radius_km": {"type": "number", "exclusiveMinimum": 0}
+   }
+  },
+  "frame": {
+   "type": "object",
+   "required": ["kind", "origin"],
+   "additionalProperties": false,
+   "properties": {
+    "kind": {"enum": ["ECLIPJ2000", "GCRS", "IAU_BODY_FIXED"], "description": "ECLIPJ2000: ecliptic inertial, J2000.0 equinox. GCRS: geocentric equatorial inertial. IAU_BODY_FIXED: rotating IAU_<origin> body-fixed frame; never valid for transfer states."},
+    "origin": {"type": "string", "enum": ["sun", "earth", "mars"], "description": "Body the frame origin rides. 'sun' is heliocentric; a planet is body-centred with axes parallel to the inertial frame."}
+   }
+  },
+  "epoch_window": {
+   "type": "object",
+   "required": ["start_mjd2000_utc", "end_mjd2000_utc"],
+   "additionalProperties": false,
+   "properties": {
+    "start_mjd2000_utc": {"type": "number", "description": "Inclusive start, MJD2000 UTC days (86400 s/day, leap seconds not inside the day number)."},
+    "end_mjd2000_utc": {"type": "number", "description": "Inclusive end, MJD2000 UTC days. Must be > start."},
+    "grid_step_days": {"type": "number", "exclusiveMinimum": 0, "description": "Screening grid step in days, when the window is searched on a grid. Must be <= window duration."}
+   }
+  },
+  "constraints": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "departure": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "max_c3_km2_s2": {"type": "number", "exclusiveMinimum": 0},
+      "max_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+      "max_dla_deg": {"type": "number", "minimum": 0, "maximum": 90}
+     }
+    },
+    "arrival": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "max_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+      "min_periapsis_altitude_km": {"type": "number", "minimum": 0},
+      "target_periapsis_radius_km": {"type": "number", "exclusiveMinimum": 0, "description": "Informational capture aim point (radius from body centre); the binding floor is min_periapsis_altitude_km."}
+     }
+    },
+    "transfer": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "min_tof_days": {"type": "number", "exclusiveMinimum": 0},
+      "max_tof_days": {"type": "number", "exclusiveMinimum": 0},
+      "max_delta_v_km_s": {"type": "number", "minimum": 0},
+      "max_inclination_deg": {"type": "number", "minimum": 0, "maximum": 180}
+     }
+    }
+   }
+  },
+  "observable": {
+   "type": "object",
+   "required": ["name", "value", "unit"],
+   "additionalProperties": false,
+   "properties": {
+    "name": {"type": "string", "minLength": 1, "description": "Registry name from orbitopt.astro.transfer.OBSERVABLES."},
+    "value": {"type": "number"},
+    "unit": {"type": "string", "minLength": 1, "description": "Must equal the registry unit for the observable."},
+    "stage": {"enum": ["departure", "cruise", "arrival", "transfer"], "description": "Optional; when present must equal the registry stage for the observable."}
+   }
+  },
+  "transfer_request": {
+   "type": "object",
+   "required": ["schema_version", "artifact_kind", "request_id", "origin", "destination", "departure_window", "arrival_window", "heliocentric_frame", "departure_frame", "arrival_frame", "constraints", "provenance"],
+   "additionalProperties": false,
+   "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "transfer_request"},
+    "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "origin": {"$ref": "#/$defs/body"},
+    "destination": {"$ref": "#/$defs/body"},
+    "departure_window": {"$ref": "#/$defs/epoch_window"},
+    "arrival_window": {"$ref": "#/$defs/epoch_window"},
+    "heliocentric_frame": {"$ref": "#/$defs/frame"},
+    "departure_frame": {"$ref": "#/$defs/frame"},
+    "arrival_frame": {"$ref": "#/$defs/frame"},
+    "constraints": {"$ref": "#/$defs/constraints"},
+    "value_citations": {"type": "array", "items": {"$ref": "#/$defs/value_citation"}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+   }
+  },
+  "transfer_candidate": {
+   "type": "object",
+   "required": ["schema_version", "artifact_kind", "candidate_id", "request_id", "departure_epoch_mjd2000_utc", "tof_days", "arrival_epoch_mjd2000_utc", "departure_vinf_km_s", "arrival_vinf_km_s", "c3_km2_s2", "delta_v_km_s", "arrival_periapsis_km", "frame", "provenance"],
+   "additionalProperties": false,
+   "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "transfer_candidate"},
+    "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "departure_epoch_mjd2000_utc": {"type": "number", "description": "MJD2000 UTC days."},
+    "tof_days": {"type": "number", "exclusiveMinimum": 0},
+    "arrival_epoch_mjd2000_utc": {"type": "number", "description": "Derived: departure_epoch + tof_days. Recomputed on parse."},
+    "departure_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+    "arrival_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+    "c3_km2_s2": {"type": "number", "exclusiveMinimum": 0, "description": "Derived: departure_vinf_km_s^2. Recomputed on parse."},
+    "delta_v_km_s": {"type": "number", "minimum": 0, "description": "Total impulsive manoeuvre budget claimed for this arc (departure + arrival)."},
+    "arrival_periapsis_km": {"type": "number", "exclusiveMinimum": 0, "description": "Radius from destination centre at arrival periapsis."},
+    "departure_dla_deg": {"type": "number", "minimum": -90, "maximum": 90},
+    "frame": {"$ref": "#/$defs/frame", "description": "Heliocentric frame of the arc (origin sun, ECLIPJ2000)."},
+     "observables": {"type": "array", "items": {"$ref": "#/$defs/observable"}},
+     "provenance": {"$ref": "#/$defs/provenance"}
+    }
+   },
+   "constraint_violation": {
+    "type": "object",
+    "required": ["constraint", "limit", "actual"],
+    "additionalProperties": false,
+    "properties": {
+     "constraint": {"type": "string", "minLength": 1},
+     "limit": {"type": "number"},
+     "actual": {"type": "number"},
+     "detail": {"type": "string"}
+    }
+   },
+   "candidate_assessment": {
+    "type": "object",
+    "required": ["candidate_id", "request_id", "feasible", "violations"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "feasible": {"type": "boolean"},
+     "violations": {"type": "array", "items": {"$ref": "#/$defs/constraint_violation"}}
+    }
+   },
+   "promotion_policy": {
+    "type": "object",
+    "required": ["max_promoted", "rank_by", "require_high_fidelity", "require_converged"],
+    "additionalProperties": false,
+    "properties": {
+     "max_promoted": {"type": "integer", "minimum": 1},
+     "rank_by": {"enum": ["c3", "delta_v", "departure_vinf"]},
+     "require_high_fidelity": {"type": "boolean"},
+     "require_converged": {"type": "boolean"},
+     "min_separation_days": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2, "description": "(departure days, tof days) diversity separation."},
+     "max_vinf_error_km_s": {"type": "number", "minimum": 0},
+     "max_tof_error_days": {"type": "number", "minimum": 0},
+     "max_periapsis_error_km": {"type": "number", "minimum": 0}
+    }
+   },
+   "propagation_result": {
+    "type": "object",
+    "required": ["fidelity", "model", "converged", "departure_epoch_mjd2000_utc", "tof_days", "departure_vinf_km_s", "arrival_vinf_km_s", "delta_v_km_s", "arrival_periapsis_km"],
+    "additionalProperties": false,
+    "properties": {
+     "fidelity": {"type": "string", "minLength": 1},
+     "model": {"type": "string", "minLength": 1},
+     "converged": {"type": "boolean"},
+     "departure_epoch_mjd2000_utc": {"type": "number"},
+     "tof_days": {"type": "number", "exclusiveMinimum": 0},
+     "departure_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+     "arrival_vinf_km_s": {"type": "number", "exclusiveMinimum": 0},
+     "delta_v_km_s": {"type": "number", "minimum": 0},
+     "arrival_periapsis_km": {"type": "number", "exclusiveMinimum": 0},
+     "departure_dla_deg": {"type": "number", "minimum": -90, "maximum": 90},
+     "observables": {"type": "array", "items": {"$ref": "#/$defs/observable"}}
+    }
+   },
+   "screened_candidate": {
+    "type": "object",
+    "required": ["candidate", "assessment", "rank", "cost"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate": {"$ref": "#/$defs/transfer_candidate"},
+     "assessment": {"$ref": "#/$defs/candidate_assessment"},
+     "rank": {"type": ["integer", "null"], "minimum": 1},
+     "cost": {"type": "number"}
+    }
+   },
+   "rejection": {
+    "type": "object",
+    "required": ["candidate_id", "stage", "reason", "detail", "rank", "screened_cost", "violations"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "stage": {"enum": ["screen", "promotion", "high_fidelity", "agreement"]},
+     "reason": {"enum": ["constraint_violation", "promotion_limit", "duplicate", "propagation_error", "not_converged", "agreement_exceeded", "high_fidelity_constraint_violation"]},
+     "detail": {"type": "string", "minLength": 1},
+     "rank": {"type": ["integer", "null"], "minimum": 1},
+     "screened_cost": {"type": ["number", "null"]},
+     "violations": {"type": "array", "items": {"$ref": "#/$defs/constraint_violation"}}
+    }
+   },
+   "promoted_candidate": {
+    "type": "object",
+    "required": ["screened", "candidate", "propagation", "assessment", "rank"],
+    "additionalProperties": false,
+    "properties": {
+     "screened": {"$ref": "#/$defs/screened_candidate"},
+     "candidate": {"$ref": "#/$defs/transfer_candidate"},
+     "propagation": {"anyOf": [{"$ref": "#/$defs/propagation_result"}, {"type": "null"}], "description": "null when the policy did not require high-fidelity propagation."},
+     "assessment": {"$ref": "#/$defs/candidate_assessment"},
+     "rank": {"type": "integer", "minimum": 1}
+    }
+   },
+   "screening_report": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "policy", "screened", "promoted", "rejected"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "screening_report"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "policy": {"$ref": "#/$defs/promotion_policy"},
+     "screened": {"type": "array", "items": {"$ref": "#/$defs/screened_candidate"}},
+     "promoted": {"type": "array", "items": {"$ref": "#/$defs/promoted_candidate"}},
+     "rejected": {"type": "array", "items": {"$ref": "#/$defs/rejection"}}
+    }
+   },
+   "search_point": {
+    "type": "object",
+    "required": ["departure_epoch_mjd2000_utc", "tof_days", "status", "candidate", "assessment", "error"],
+    "additionalProperties": false,
+    "properties": {
+     "departure_epoch_mjd2000_utc": {"type": "number"},
+     "tof_days": {"type": "number", "exclusiveMinimum": 0},
+     "status": {"enum": ["feasible", "infeasible", "arrival_failure"]},
+     "candidate": {"anyOf": [{"$ref": "#/$defs/transfer_candidate"}, {"type": "null"}], "description": "null for arrival_failure."},
+     "assessment": {"anyOf": [{"$ref": "#/$defs/candidate_assessment"}, {"type": "null"}], "description": "null for arrival_failure."},
+     "error": {"type": ["string", "null"], "description": "Failure detail for arrival_failure; null otherwise."}
+    }
+   },
+   "launch_window_search": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "departure_step_days", "tof_step_days", "points"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "launch_window_search"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "departure_step_days": {"type": "number", "exclusiveMinimum": 0},
+     "tof_step_days": {"type": "number", "exclusiveMinimum": 0},
+     "points": {"type": "array", "items": {"$ref": "#/$defs/search_point"}}
+    }
+   },
+   "observable_mismatch": {
+    "type": "object",
+    "required": ["name", "frozen", "reference", "unit"],
+    "additionalProperties": false,
+    "properties": {
+     "name": {"type": "string", "minLength": 1},
+     "frozen": {"type": "number"},
+     "reference": {"type": "number"},
+     "unit": {"type": "string", "minLength": 1}
+    }
+   },
+   "observable_check": {
+    "type": "object",
+    "required": ["candidate_id", "passed", "mismatches"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "passed": {"type": "boolean"},
+     "mismatches": {"type": "array", "items": {"$ref": "#/$defs/observable_mismatch"}}
+    }
+   },
+   "reference_violation": {
+    "type": "object",
+    "required": ["constraint", "limit", "actual"],
+    "additionalProperties": false,
+    "properties": {
+     "constraint": {"type": "string", "minLength": 1},
+     "limit": {"type": "number"},
+     "actual": {"type": "number"}
+    }
+   },
+   "assessment_check": {
+    "type": "object",
+    "required": ["candidate_id", "agreed", "production_violations", "reference_violations"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "agreed": {"type": "boolean"},
+     "production_violations": {"type": "array", "items": {"$ref": "#/$defs/constraint_violation"}},
+     "reference_violations": {"type": "array", "items": {"$ref": "#/$defs/reference_violation"}}
+    }
+   },
+   "grid_resolution_report": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "coarse", "fine", "coarse_points_subset_of_fine", "feasible_count_monotonic", "best_cost_nonworsening", "passed"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "grid_resolution_report"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "coarse": {"$ref": "#/$defs/launch_window_search"},
+     "fine": {"$ref": "#/$defs/launch_window_search"},
+     "coarse_points_subset_of_fine": {"type": "boolean"},
+     "feasible_count_monotonic": {"type": "boolean"},
+     "best_cost_nonworsening": {"type": "boolean"},
+     "passed": {"type": "boolean"}
+    }
+   },
+   "qualification_report": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "grid_resolution", "observable_checks", "assessment_checks", "passed"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "qualification_report"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "grid_resolution": {"$ref": "#/$defs/grid_resolution_report"},
+     "observable_checks": {"type": "array", "items": {"$ref": "#/$defs/observable_check"}},
+     "assessment_checks": {"type": "array", "items": {"$ref": "#/$defs/assessment_check"}},
+     "passed": {"type": "boolean"}
+    }
+   },
+   "fidelity_arm": {
+    "type": "object",
+    "required": ["name", "kind", "max_promoted", "rank_by", "require_converged"],
+    "additionalProperties": false,
+    "properties": {
+     "name": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "kind": {"enum": ["screen_only", "high_fidelity_top_k"]},
+     "max_promoted": {"type": "integer", "minimum": 1},
+     "rank_by": {"enum": ["c3", "delta_v", "departure_vinf"]},
+     "require_converged": {"type": "boolean"},
+     "min_separation_days": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+     "max_vinf_error_km_s": {"type": "number", "minimum": 0},
+     "max_tof_error_days": {"type": "number", "minimum": 0},
+     "max_periapsis_error_km": {"type": "number", "minimum": 0}
+    }
+   },
+   "validity_criteria": {
+    "type": "object",
+    "required": ["max_false_positives", "max_false_negatives", "min_overlap_fraction"],
+    "additionalProperties": false,
+    "properties": {
+     "max_false_positives": {"type": "integer", "minimum": 0},
+     "max_false_negatives": {"type": "integer", "minimum": 0},
+     "max_cost_regret_rel": {"type": "number", "minimum": 0},
+     "min_overlap_fraction": {"type": "number", "minimum": 0, "maximum": 1}
+    }
+   },
+   "baseline_outcome": {
+    "type": "object",
+    "required": ["candidate_id", "status", "cost"],
+    "additionalProperties": false,
+    "properties": {
+     "candidate_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "status": {"enum": ["promoted", "feasible_not_promoted", "infeasible", "not_converged", "propagation_error"]},
+     "cost": {"type": ["number", "null"]}
+    }
+   },
+   "baseline_summary": {
+    "type": "object",
+    "required": ["rank_by", "max_promoted", "runtime_s", "n_propagations", "promoted", "outcomes", "best_cost"],
+    "additionalProperties": false,
+    "properties": {
+     "rank_by": {"enum": ["c3", "delta_v", "departure_vinf"]},
+     "max_promoted": {"type": "integer", "minimum": 1},
+     "runtime_s": {"type": "number", "minimum": 0},
+     "n_propagations": {"type": "integer", "minimum": 0},
+     "promoted": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"}},
+     "outcomes": {"type": "array", "items": {"$ref": "#/$defs/baseline_outcome"}},
+     "best_cost": {"type": ["number", "null"]}
+    }
+   },
+   "fidelity_arm_result": {
+    "type": "object",
+    "required": ["arm", "runtime_s", "speedup_vs_baseline", "n_propagations", "promoted", "overlap_count", "false_positives", "false_negatives", "false_feasible", "mean_rank_displacement", "max_rank_displacement", "best_cost_regret", "best_cost_regret_rel", "selection_exact"],
+    "additionalProperties": false,
+    "properties": {
+     "arm": {"$ref": "#/$defs/fidelity_arm"},
+     "runtime_s": {"type": "number", "minimum": 0},
+     "speedup_vs_baseline": {"type": ["number", "null"], "exclusiveMinimum": 0},
+     "n_propagations": {"type": "integer", "minimum": 0},
+     "promoted": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"}},
+     "overlap_count": {"type": "integer", "minimum": 0},
+     "false_positives": {"type": "array", "items": {"type": "string"}},
+     "false_negatives": {"type": "array", "items": {"type": "string"}},
+     "false_feasible": {"type": "array", "items": {"type": "string"}},
+     "mean_rank_displacement": {"type": ["number", "null"]},
+     "max_rank_displacement": {"type": ["number", "null"]},
+     "best_cost_regret": {"type": ["number", "null"]},
+     "best_cost_regret_rel": {"type": ["number", "null"]},
+     "selection_exact": {"type": "boolean"}
+    }
+   },
+   "validity_envelope_point": {
+    "type": "object",
+    "required": ["error_scale", "runtime_s", "n_propagations", "promoted", "false_positives", "false_negatives", "false_feasible", "best_cost_regret_rel", "overlap_fraction", "passed"],
+    "additionalProperties": false,
+    "properties": {
+     "error_scale": {"type": "number", "minimum": 0},
+     "runtime_s": {"type": "number", "minimum": 0},
+     "n_propagations": {"type": "integer", "minimum": 0},
+     "promoted": {"type": "array", "items": {"type": "string"}},
+     "false_positives": {"type": "integer", "minimum": 0},
+     "false_negatives": {"type": "integer", "minimum": 0},
+     "false_feasible": {"type": "integer", "minimum": 0},
+     "best_cost_regret_rel": {"type": ["number", "null"]},
+     "overlap_fraction": {"type": "number"},
+     "passed": {"type": "boolean"}
+    }
+   },
+   "validity_envelope": {
+    "type": "object",
+    "required": ["criteria", "points", "valid_scales", "max_valid_scale"],
+    "additionalProperties": false,
+    "properties": {
+     "criteria": {"$ref": "#/$defs/validity_criteria"},
+     "points": {"type": "array", "items": {"$ref": "#/$defs/validity_envelope_point"}},
+     "valid_scales": {"type": "array", "items": {"type": "number", "minimum": 0}},
+     "max_valid_scale": {"type": ["number", "null"], "minimum": 0}
+    }
+   },
+   "fidelity_benchmark_report": {
+    "type": "object",
+    "required": ["schema_version", "artifact_kind", "request_id", "rank_by", "max_promoted", "repetitions", "candidate_count", "baseline", "arms"],
+    "additionalProperties": false,
+    "properties": {
+     "schema_version": {"const": "1.0"},
+     "artifact_kind": {"const": "fidelity_benchmark_report"},
+     "request_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+     "rank_by": {"enum": ["c3", "delta_v", "departure_vinf"]},
+     "max_promoted": {"type": "integer", "minimum": 1},
+     "repetitions": {"type": "integer", "minimum": 1},
+     "candidate_count": {"type": "integer", "minimum": 0},
+     "baseline": {"$ref": "#/$defs/baseline_summary"},
+     "arms": {"type": "array", "items": {"$ref": "#/$defs/fidelity_arm_result"}},
+     "validity_envelope": {"$ref": "#/$defs/validity_envelope"}
+    }
+   }
+  }
+}

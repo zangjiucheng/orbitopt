@@ -1,0 +1,855 @@
+{
+ "generated": {
+  "generated_by": "benchmarks/bench_e19_05_fidelity_tradeoffs.py",
+  "git_commit": "ef9b5009209ce6ad7d979680b1ed5292d608877d",
+  "python": "3.13.18",
+  "synthetic": true,
+  "note": "candidate quantities and propagator shifts are deterministic formulas, not ephemerides or dynamics; see the script docstring"
+ },
+ "protocol": {
+  "baseline": "propagate every candidate with SyntheticHighFidelityPropagator, re-assess, rank by propagated C3, promote top 5",
+  "arms": "screen-only and top-k promotion through the same propagator",
+  "runtime": "median wall time over 3 repetitions, single process",
+  "envelope": "PerturbedPropagator error_scale sweep against the same fixed baseline; valid_scales is the contiguous prefix passing the criteria"
+ },
+ "report": {
+  "schema_version": "1.0",
+  "artifact_kind": "fidelity_benchmark_report",
+  "request_id": "earth-mars",
+  "rank_by": "c3",
+  "max_promoted": 5,
+  "repetitions": 3,
+  "candidate_count": 91,
+  "baseline": {
+   "rank_by": "c3",
+   "max_promoted": 5,
+   "runtime_s": 0.007262609899044037,
+   "n_propagations": 91,
+   "promoted": [
+    "cand-d07-t150",
+    "cand-d07-t175",
+    "cand-d06-t175",
+    "cand-d03-t250",
+    "cand-d03-t225"
+   ],
+   "outcomes": [
+    {
+     "candidate_id": "cand-d00-t150",
+     "status": "feasible_not_promoted",
+     "cost": 9.090236934957632
+    },
+    {
+     "candidate_id": "cand-d00-t175",
+     "status": "feasible_not_promoted",
+     "cost": 17.199242496014083
+    },
+    {
+     "candidate_id": "cand-d00-t200",
+     "status": "feasible_not_promoted",
+     "cost": 25.80287288908418
+    },
+    {
+     "candidate_id": "cand-d00-t225",
+     "status": "feasible_not_promoted",
+     "cost": 26.38406539497386
+    },
+    {
+     "candidate_id": "cand-d00-t250",
+     "status": "feasible_not_promoted",
+     "cost": 18.759008010474588
+    },
+    {
+     "candidate_id": "cand-d00-t275",
+     "status": "feasible_not_promoted",
+     "cost": 11.254632857307708
+    },
+    {
+     "candidate_id": "cand-d00-t300",
+     "status": "feasible_not_promoted",
+     "cost": 9.149329858686544
+    },
+    {
+     "candidate_id": "cand-d01-t150",
+     "status": "feasible_not_promoted",
+     "cost": 23.04159758163259
+    },
+    {
+     "candidate_id": "cand-d01-t175",
+     "status": "feasible_not_promoted",
+     "cost": 33.61667242849073
+    },
+    {
+     "candidate_id": "cand-d01-t200",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d01-t225",
+     "status": "feasible_not_promoted",
+     "cost": 28.03975707085447
+    },
+    {
+     "candidate_id": "cand-d01-t250",
+     "status": "feasible_not_promoted",
+     "cost": 17.920169852656056
+    },
+    {
+     "candidate_id": "cand-d01-t275",
+     "status": "feasible_not_promoted",
+     "cost": 13.51745547211593
+    },
+    {
+     "candidate_id": "cand-d01-t300",
+     "status": "feasible_not_promoted",
+     "cost": 16.511212706818032
+    },
+    {
+     "candidate_id": "cand-d02-t150",
+     "status": "feasible_not_promoted",
+     "cost": 22.60809393675069
+    },
+    {
+     "candidate_id": "cand-d02-t175",
+     "status": "feasible_not_promoted",
+     "cost": 26.224019970814346
+    },
+    {
+     "candidate_id": "cand-d02-t200",
+     "status": "feasible_not_promoted",
+     "cost": 20.46318057319125
+    },
+    {
+     "candidate_id": "cand-d02-t225",
+     "status": "feasible_not_promoted",
+     "cost": 11.705114078139518
+    },
+    {
+     "candidate_id": "cand-d02-t250",
+     "status": "feasible_not_promoted",
+     "cost": 7.116121584613873
+    },
+    {
+     "candidate_id": "cand-d02-t275",
+     "status": "feasible_not_promoted",
+     "cost": 8.017989656362348
+    },
+    {
+     "candidate_id": "cand-d02-t300",
+     "status": "feasible_not_promoted",
+     "cost": 14.02336209210585
+    },
+    {
+     "candidate_id": "cand-d03-t150",
+     "status": "feasible_not_promoted",
+     "cost": 16.126623147342247
+    },
+    {
+     "candidate_id": "cand-d03-t175",
+     "status": "feasible_not_promoted",
+     "cost": 12.75675673211486
+    },
+    {
+     "candidate_id": "cand-d03-t200",
+     "status": "feasible_not_promoted",
+     "cost": 6.163152962234293
+    },
+    {
+     "candidate_id": "cand-d03-t225",
+     "status": "promoted",
+     "cost": 2.4791047392022643
+    },
+    {
+     "candidate_id": "cand-d03-t250",
+     "status": "promoted",
+     "cost": 2.331515649901588
+    },
+    {
+     "candidate_id": "cand-d03-t275",
+     "status": "feasible_not_promoted",
+     "cost": 5.4385070596808145
+    },
+    {
+     "candidate_id": "cand-d03-t300",
+     "status": "feasible_not_promoted",
+     "cost": 10.9073246401444
+    },
+    {
+     "candidate_id": "cand-d04-t150",
+     "status": "feasible_not_promoted",
+     "cost": 16.924976757187498
+    },
+    {
+     "candidate_id": "cand-d04-t175",
+     "status": "feasible_not_promoted",
+     "cost": 9.580625147350649
+    },
+    {
+     "candidate_id": "cand-d04-t200",
+     "status": "feasible_not_promoted",
+     "cost": 4.342864047291839
+    },
+    {
+     "candidate_id": "cand-d04-t225",
+     "status": "feasible_not_promoted",
+     "cost": 3.405501792518712
+    },
+    {
+     "candidate_id": "cand-d04-t250",
+     "status": "feasible_not_promoted",
+     "cost": 6.413726904920377
+    },
+    {
+     "candidate_id": "cand-d04-t275",
+     "status": "feasible_not_promoted",
+     "cost": 12.71060289653477
+    },
+    {
+     "candidate_id": "cand-d04-t300",
+     "status": "feasible_not_promoted",
+     "cost": 16.762228778162807
+    },
+    {
+     "candidate_id": "cand-d05-t150",
+     "status": "feasible_not_promoted",
+     "cost": 14.77559392436039
+    },
+    {
+     "candidate_id": "cand-d05-t175",
+     "status": "feasible_not_promoted",
+     "cost": 7.746999592148142
+    },
+    {
+     "candidate_id": "cand-d05-t200",
+     "status": "feasible_not_promoted",
+     "cost": 5.661132137128411
+    },
+    {
+     "candidate_id": "cand-d05-t225",
+     "status": "feasible_not_promoted",
+     "cost": 8.641727551272593
+    },
+    {
+     "candidate_id": "cand-d05-t250",
+     "status": "feasible_not_promoted",
+     "cost": 16.094649546867288
+    },
+    {
+     "candidate_id": "cand-d05-t275",
+     "status": "feasible_not_promoted",
+     "cost": 22.50908283481431
+    },
+    {
+     "candidate_id": "cand-d05-t300",
+     "status": "feasible_not_promoted",
+     "cost": 20.85773381432471
+    },
+    {
+     "candidate_id": "cand-d06-t150",
+     "status": "feasible_not_promoted",
+     "cost": 4.230825275201876
+    },
+    {
+     "candidate_id": "cand-d06-t175",
+     "status": "promoted",
+     "cost": 2.2905373753073976
+    },
+    {
+     "candidate_id": "cand-d06-t200",
+     "status": "feasible_not_promoted",
+     "cost": 3.7506832346706993
+    },
+    {
+     "candidate_id": "cand-d06-t225",
+     "status": "feasible_not_promoted",
+     "cost": 9.10478673911702
+    },
+    {
+     "candidate_id": "cand-d06-t250",
+     "status": "feasible_not_promoted",
+     "cost": 15.46421823978603
+    },
+    {
+     "candidate_id": "cand-d06-t275",
+     "status": "feasible_not_promoted",
+     "cost": 16.008573947070698
+    },
+    {
+     "candidate_id": "cand-d06-t300",
+     "status": "feasible_not_promoted",
+     "cost": 10.418404479818218
+    },
+    {
+     "candidate_id": "cand-d07-t150",
+     "status": "promoted",
+     "cost": 0.4863606781605291
+    },
+    {
+     "candidate_id": "cand-d07-t175",
+     "status": "promoted",
+     "cost": 0.9409702298593243
+    },
+    {
+     "candidate_id": "cand-d07-t200",
+     "status": "feasible_not_promoted",
+     "cost": 4.080789775138857
+    },
+    {
+     "candidate_id": "cand-d07-t225",
+     "status": "feasible_not_promoted",
+     "cost": 9.497696163343651
+    },
+    {
+     "candidate_id": "cand-d07-t250",
+     "status": "feasible_not_promoted",
+     "cost": 11.481810349879314
+    },
+    {
+     "candidate_id": "cand-d07-t275",
+     "status": "feasible_not_promoted",
+     "cost": 7.745196223642546
+    },
+    {
+     "candidate_id": "cand-d07-t300",
+     "status": "feasible_not_promoted",
+     "cost": 3.394165378512663
+    },
+    {
+     "candidate_id": "cand-d08-t150",
+     "status": "feasible_not_promoted",
+     "cost": 3.0131893473921463
+    },
+    {
+     "candidate_id": "cand-d08-t175",
+     "status": "feasible_not_promoted",
+     "cost": 7.34056542904539
+    },
+    {
+     "candidate_id": "cand-d08-t200",
+     "status": "feasible_not_promoted",
+     "cost": 14.973434667790633
+    },
+    {
+     "candidate_id": "cand-d08-t225",
+     "status": "feasible_not_promoted",
+     "cost": 19.28283265851334
+    },
+    {
+     "candidate_id": "cand-d08-t250",
+     "status": "feasible_not_promoted",
+     "cost": 15.69481919606578
+    },
+    {
+     "candidate_id": "cand-d08-t275",
+     "status": "feasible_not_promoted",
+     "cost": 9.173680066426074
+    },
+    {
+     "candidate_id": "cand-d08-t300",
+     "status": "feasible_not_promoted",
+     "cost": 5.965125330319823
+    },
+    {
+     "candidate_id": "cand-d09-t150",
+     "status": "feasible_not_promoted",
+     "cost": 13.418420871968234
+    },
+    {
+     "candidate_id": "cand-d09-t175",
+     "status": "feasible_not_promoted",
+     "cost": 23.67195798902951
+    },
+    {
+     "candidate_id": "cand-d09-t200",
+     "status": "feasible_not_promoted",
+     "cost": 30.99933095344152
+    },
+    {
+     "candidate_id": "cand-d09-t225",
+     "status": "feasible_not_promoted",
+     "cost": 28.230089307973884
+    },
+    {
+     "candidate_id": "cand-d09-t250",
+     "status": "feasible_not_promoted",
+     "cost": 19.40571758288628
+    },
+    {
+     "candidate_id": "cand-d09-t275",
+     "status": "feasible_not_promoted",
+     "cost": 13.423848740976926
+    },
+    {
+     "candidate_id": "cand-d09-t300",
+     "status": "feasible_not_promoted",
+     "cost": 14.217498033381748
+    },
+    {
+     "candidate_id": "cand-d10-t150",
+     "status": "feasible_not_promoted",
+     "cost": 18.087186279264387
+    },
+    {
+     "candidate_id": "cand-d10-t175",
+     "status": "feasible_not_promoted",
+     "cost": 25.959835801234068
+    },
+    {
+     "candidate_id": "cand-d10-t200",
+     "status": "feasible_not_promoted",
+     "cost": 25.09680878613726
+    },
+    {
+     "candidate_id": "cand-d10-t225",
+     "status": "feasible_not_promoted",
+     "cost": 17.180285202338464
+    },
+    {
+     "candidate_id": "cand-d10-t250",
+     "status": "feasible_not_promoted",
+     "cost": 10.643818372008786
+    },
+    {
+     "candidate_id": "cand-d10-t275",
+     "status": "feasible_not_promoted",
+     "cost": 9.790992264794204
+    },
+    {
+     "candidate_id": "cand-d10-t300",
+     "status": "feasible_not_promoted",
+     "cost": 15.240961631971178
+    },
+    {
+     "candidate_id": "cand-d11-t150",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d11-t175",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d11-t200",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d11-t225",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d11-t250",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d11-t275",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d11-t300",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d12-t150",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d12-t175",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d12-t200",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d12-t225",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d12-t250",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d12-t275",
+     "status": "infeasible",
+     "cost": null
+    },
+    {
+     "candidate_id": "cand-d12-t300",
+     "status": "infeasible",
+     "cost": null
+    }
+   ],
+   "best_cost": 0.4863606781605291
+  },
+  "arms": [
+   {
+    "arm": {
+     "name": "screen-only",
+     "kind": "screen_only",
+     "max_promoted": 5,
+     "rank_by": "c3",
+     "require_converged": true
+    },
+    "runtime_s": 0.0026508551090955734,
+    "speedup_vs_baseline": 2.7397234477752788,
+    "n_propagations": 0,
+    "promoted": [
+     "cand-d07-t150",
+     "cand-d07-t175",
+     "cand-d07-t200",
+     "cand-d07-t225",
+     "cand-d07-t250"
+    ],
+    "overlap_count": 2,
+    "false_positives": [
+     "cand-d07-t200",
+     "cand-d07-t225",
+     "cand-d07-t250"
+    ],
+    "false_negatives": [
+     "cand-d06-t175",
+     "cand-d03-t250",
+     "cand-d03-t225"
+    ],
+    "false_feasible": [],
+    "mean_rank_displacement": 0.0,
+    "max_rank_displacement": 0.0,
+    "best_cost_regret": 0.0,
+    "best_cost_regret_rel": 0.0,
+    "selection_exact": false
+   },
+   {
+    "arm": {
+     "name": "top-1",
+     "kind": "high_fidelity_top_k",
+     "max_promoted": 1,
+     "rank_by": "c3",
+     "require_converged": true
+    },
+    "runtime_s": 0.0026158811524510384,
+    "speedup_vs_baseline": 2.776353158184992,
+    "n_propagations": 1,
+    "promoted": [
+     "cand-d07-t150"
+    ],
+    "overlap_count": 1,
+    "false_positives": [],
+    "false_negatives": [
+     "cand-d07-t175",
+     "cand-d06-t175",
+     "cand-d03-t250",
+     "cand-d03-t225"
+    ],
+    "false_feasible": [],
+    "mean_rank_displacement": 0.0,
+    "max_rank_displacement": 0.0,
+    "best_cost_regret": 0.0,
+    "best_cost_regret_rel": 0.0,
+    "selection_exact": false
+   },
+   {
+    "arm": {
+     "name": "top-3",
+     "kind": "high_fidelity_top_k",
+     "max_promoted": 3,
+     "rank_by": "c3",
+     "require_converged": true
+    },
+    "runtime_s": 0.002890218049287796,
+    "speedup_vs_baseline": 2.512824214364615,
+    "n_propagations": 3,
+    "promoted": [
+     "cand-d07-t150",
+     "cand-d07-t175",
+     "cand-d07-t200"
+    ],
+    "overlap_count": 2,
+    "false_positives": [
+     "cand-d07-t200"
+    ],
+    "false_negatives": [
+     "cand-d06-t175",
+     "cand-d03-t250",
+     "cand-d03-t225"
+    ],
+    "false_feasible": [],
+    "mean_rank_displacement": 0.0,
+    "max_rank_displacement": 0.0,
+    "best_cost_regret": 0.0,
+    "best_cost_regret_rel": 0.0,
+    "selection_exact": false
+   },
+   {
+    "arm": {
+     "name": "top-5",
+     "kind": "high_fidelity_top_k",
+     "max_promoted": 5,
+     "rank_by": "c3",
+     "require_converged": true
+    },
+    "runtime_s": 0.0032559591345489025,
+    "speedup_vs_baseline": 2.2305592911104632,
+    "n_propagations": 5,
+    "promoted": [
+     "cand-d07-t150",
+     "cand-d07-t175",
+     "cand-d07-t200",
+     "cand-d07-t225",
+     "cand-d07-t250"
+    ],
+    "overlap_count": 2,
+    "false_positives": [
+     "cand-d07-t200",
+     "cand-d07-t225",
+     "cand-d07-t250"
+    ],
+    "false_negatives": [
+     "cand-d06-t175",
+     "cand-d03-t250",
+     "cand-d03-t225"
+    ],
+    "false_feasible": [],
+    "mean_rank_displacement": 0.0,
+    "max_rank_displacement": 0.0,
+    "best_cost_regret": 0.0,
+    "best_cost_regret_rel": 0.0,
+    "selection_exact": false
+   },
+   {
+    "arm": {
+     "name": "top-10",
+     "kind": "high_fidelity_top_k",
+     "max_promoted": 10,
+     "rank_by": "c3",
+     "require_converged": true
+    },
+    "runtime_s": 0.0037583583034574986,
+    "speedup_vs_baseline": 1.932388908306801,
+    "n_propagations": 10,
+    "promoted": [
+     "cand-d07-t150",
+     "cand-d07-t175",
+     "cand-d07-t200",
+     "cand-d07-t225",
+     "cand-d07-t250",
+     "cand-d07-t275",
+     "cand-d03-t300",
+     "cand-d07-t300",
+     "cand-d03-t275",
+     "cand-d03-t250"
+    ],
+    "overlap_count": 3,
+    "false_positives": [
+     "cand-d07-t200",
+     "cand-d07-t225",
+     "cand-d07-t250",
+     "cand-d07-t275",
+     "cand-d03-t300",
+     "cand-d07-t300",
+     "cand-d03-t275"
+    ],
+    "false_negatives": [
+     "cand-d06-t175",
+     "cand-d03-t225"
+    ],
+    "false_feasible": [],
+    "mean_rank_displacement": 2.0,
+    "max_rank_displacement": 6.0,
+    "best_cost_regret": 0.0,
+    "best_cost_regret_rel": 0.0,
+    "selection_exact": false
+   }
+  ],
+  "validity_envelope": {
+   "criteria": {
+    "max_false_positives": 0,
+    "max_false_negatives": 0,
+    "min_overlap_fraction": 0.8,
+    "max_cost_regret_rel": 0.05
+   },
+   "points": [
+    {
+     "error_scale": 0.0,
+     "runtime_s": 0.007494472898542881,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d07-t175",
+      "cand-d06-t175",
+      "cand-d03-t250",
+      "cand-d03-t225"
+     ],
+     "false_positives": 0,
+     "false_negatives": 0,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 1.0,
+     "passed": true
+    },
+    {
+     "error_scale": 0.25,
+     "runtime_s": 0.010096919722855091,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d07-t175",
+      "cand-d03-t250",
+      "cand-d06-t175",
+      "cand-d03-t225"
+     ],
+     "false_positives": 0,
+     "false_negatives": 0,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 1.0,
+     "passed": true
+    },
+    {
+     "error_scale": 0.5,
+     "runtime_s": 0.010686848778277636,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d07-t175",
+      "cand-d03-t250",
+      "cand-d06-t175",
+      "cand-d03-t225"
+     ],
+     "false_positives": 0,
+     "false_negatives": 0,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 1.0,
+     "passed": true
+    },
+    {
+     "error_scale": 0.75,
+     "runtime_s": 0.011198889929801226,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d07-t175",
+      "cand-d03-t250",
+      "cand-d06-t175",
+      "cand-d03-t225"
+     ],
+     "false_positives": 0,
+     "false_negatives": 0,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 1.0,
+     "passed": true
+    },
+    {
+     "error_scale": 1.0,
+     "runtime_s": 0.012071920093148947,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d07-t175",
+      "cand-d03-t250",
+      "cand-d06-t175",
+      "cand-d03-t225"
+     ],
+     "false_positives": 0,
+     "false_negatives": 0,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 1.0,
+     "passed": true
+    },
+    {
+     "error_scale": 1.25,
+     "runtime_s": 0.010729801841080189,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d07-t175",
+      "cand-d03-t250",
+      "cand-d06-t175",
+      "cand-d03-t225"
+     ],
+     "false_positives": 0,
+     "false_negatives": 0,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 1.0,
+     "passed": true
+    },
+    {
+     "error_scale": 1.5,
+     "runtime_s": 0.010558319743722677,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d07-t175",
+      "cand-d03-t250",
+      "cand-d06-t175",
+      "cand-d06-t150"
+     ],
+     "false_positives": 1,
+     "false_negatives": 1,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 0.8,
+     "passed": false
+    },
+    {
+     "error_scale": 1.75,
+     "runtime_s": 0.019722609780728817,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d07-t175",
+      "cand-d03-t250",
+      "cand-d06-t175",
+      "cand-d06-t150"
+     ],
+     "false_positives": 1,
+     "false_negatives": 1,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 0.8,
+     "passed": false
+    },
+    {
+     "error_scale": 2.0,
+     "runtime_s": 0.022920176852494478,
+     "n_propagations": 91,
+     "promoted": [
+      "cand-d07-t150",
+      "cand-d03-t250",
+      "cand-d07-t175",
+      "cand-d06-t150",
+      "cand-d06-t175"
+     ],
+     "false_positives": 1,
+     "false_negatives": 1,
+     "false_feasible": 0,
+     "best_cost_regret_rel": 0.0,
+     "overlap_fraction": 0.8,
+     "passed": false
+    }
+   ],
+   "valid_scales": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    1.25
+   ],
+   "max_valid_scale": 1.25
+  }
+ }
+}

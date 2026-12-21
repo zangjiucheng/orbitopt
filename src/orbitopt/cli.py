@@ -1471,6 +1471,53 @@ def build_parser() -> argparse.ArgumentParser:
     plan_replan.add_argument("--cassette", default=None, metavar="FILE",
                              help="record every model call to this cassette (served back with --provider replay)")
     plan_replan.add_argument("--json", action="store_true", help="print the replan report as JSON")
+    transfer = sub.add_parser(
+        "transfer", help="E19 no-code Earth-Mars workflow: form -> plan, review, approval, "
+                         "screening run and offline replay (no provider, no ephemeris)")
+    transfer_sub = transfer.add_subparsers(dest="transfer_command", required=True)
+    tr_build = transfer_sub.add_parser(
+        "build", help="build a transfer request and workflow plan from a no-code form JSON; "
+                      "writes plan and request, exit 0 only when both validate")
+    tr_build.add_argument("--form", required=True, metavar="FILE", help="no-code form JSON")
+    tr_build.add_argument("--plan", required=True, metavar="FILE", help="where the plan goes")
+    tr_build.add_argument("--request", required=True, metavar="FILE", help="where the request goes")
+    tr_build.add_argument("--json", action="store_true", help="print the review report as JSON")
+    tr_review = transfer_sub.add_parser(
+        "review", help="print the E18 review of a workflow plan (validity, applicability, budgets)")
+    tr_review.add_argument("--plan", required=True, metavar="FILE")
+    tr_review.add_argument("--json", action="store_true", help="print the review report as JSON")
+    tr_approve = transfer_sub.add_parser(
+        "approve", help="approve a workflow plan, binding the approval to its resolved digest")
+    tr_approve.add_argument("--plan", required=True, metavar="FILE")
+    tr_approve.add_argument("-o", "--output", required=True, metavar="FILE",
+                            help="where the approved plan goes")
+    tr_approve.add_argument("--approver", required=True)
+    tr_approve.add_argument("--approved-at", required=True, metavar="ISO8601")
+    tr_approve.add_argument("--expected-digest", default=None, metavar="SHA256",
+                            help="refuse when the plan no longer resolves to this digest")
+    tr_run = transfer_sub.add_parser(
+        "run", help="run an approved workflow plan over a candidates JSON file and seal a bundle; "
+                    "no high-fidelity propagator is available from the CLI, so promotion is "
+                    "screen-only unless --require-high-fidelity (which then refuses as unavailable data)")
+    tr_run.add_argument("--plan", required=True, metavar="FILE")
+    tr_run.add_argument("--request", required=True, metavar="FILE")
+    tr_run.add_argument("--candidates", default=None, metavar="FILE",
+                        help="JSON array of transfer_candidate documents")
+    tr_run.add_argument("-o", "--output", required=True, metavar="FILE", help="bundle JSON to write")
+    tr_run.add_argument("--require-high-fidelity", action="store_true",
+                        help="require a propagator (unavailable from the CLI: refuses)")
+    tr_run.add_argument("--json", action="store_true", help="print the workflow report as JSON")
+    tr_replay = transfer_sub.add_parser(
+        "replay", help="replay a sealed bundle offline; exit 0 only when every check passes")
+    tr_replay.add_argument("--bundle", required=True, metavar="FILE")
+    tr_replay.add_argument("-o", "--output", default=None, metavar="FILE",
+                           help="write the replay result JSON here")
+    tr_replay.add_argument("--json", action="store_true", help="print the replay result as JSON")
+    tr_compare = transfer_sub.add_parser(
+        "compare", help="compare two sealed workflow bundles side by side")
+    tr_compare.add_argument("--a", required=True, metavar="FILE")
+    tr_compare.add_argument("--b", required=True, metavar="FILE")
+    tr_compare.add_argument("--json", action="store_true", help="print the comparison as JSON")
     env = sub.add_parser("env", help="E20 space environment: registry model selection and replays")
     env_sub = env.add_subparsers(dest="env_command", required=True)
     env_select = env_sub.add_parser(
@@ -1575,6 +1622,8 @@ def main(argv=None):
         _cmd_agent(args)
     elif args.command == "plan":
         _cmd_plan(args)
+    elif args.command == "transfer":
+        _cmd_transfer(args)
     elif args.command == "env":
         _cmd_env(args)
     elif args.command == "cislunar":
@@ -1626,6 +1675,107 @@ def _cmd_plan(args):
             print(f"  error        {e['path'] or '/'}: [{e['code']}] {e['message']}")
         print(f"  report       {summary['report_path']}")
     raise SystemExit(0 if summary["accepted"] else 1)
+
+
+def _cmd_transfer(args):
+    """`orbitopt transfer ...`: the E19-04 no-code Earth-Mars workflow (E18 contract)."""
+    import sys
+
+    from orbitopt.astro.transfer import TransferCandidate, TransferContractError, TransferRequest
+    from orbitopt.astro.workflow import (
+        WORKFLOW_TOOLS, WorkflowError, approve_workflow_plan, build_workflow,
+        compare_workflow_reports, replay_workflow_bundle, review_workflow_plan,
+        run_workflow, write_workflow_bundle,
+    )
+    from orbitopt.mission.plan import InvalidPlanError, load_plan
+    from orbitopt.mission.review import render_review_report
+    from orbitopt.astro.screening import PromotionPolicy
+
+    def _fail(exc):
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+
+    try:
+        if args.transfer_command == "build":
+            draft = build_workflow(json.loads(Path(args.form).read_text(encoding="utf-8")))
+            Path(args.plan).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.request).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.plan).write_text(json.dumps(draft.plan.to_dict(), indent=2) + "\n", encoding="utf-8")
+            Path(args.request).write_text(json.dumps(draft.request.to_document(), indent=2) + "\n",
+                                          encoding="utf-8")
+            report = review_workflow_plan(draft.plan)
+            if args.json:
+                print(json.dumps(report.to_dict(), indent=2, sort_keys=True))
+            else:
+                print(render_review_report(report))
+                print(f"  plan     {args.plan}  ({draft.plan.digest()})")
+                print(f"  request  {args.request}  ({draft.request.origin} -> {draft.request.destination})")
+            raise SystemExit(0 if report.valid else 1)
+        if args.transfer_command == "review":
+            plan = load_plan(args.plan, supported_tools=WORKFLOW_TOOLS)
+            report = review_workflow_plan(plan)
+            print(json.dumps(report.to_dict(), indent=2, sort_keys=True) if args.json
+                  else render_review_report(report))
+            raise SystemExit(0 if report.valid else 1)
+        if args.transfer_command == "approve":
+            plan = load_plan(args.plan, supported_tools=WORKFLOW_TOOLS)
+            approved = approve_workflow_plan(plan, args.approver, args.approved_at,
+                                             expected_digest=args.expected_digest)
+            Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.output).write_text(json.dumps(approved.to_dict(), indent=2) + "\n", encoding="utf-8")
+            print(f"approved {approved.id} digest {approved.digest()} -> {args.output}")
+            raise SystemExit(0)
+        if args.transfer_command == "run":
+            plan = load_plan(args.plan, supported_tools=WORKFLOW_TOOLS)
+            request = TransferRequest.from_document(json.loads(Path(args.request).read_text(encoding="utf-8")))
+            candidates = None
+            if args.candidates is not None:
+                candidates = [TransferCandidate.from_document(doc) for doc in
+                              json.loads(Path(args.candidates).read_text(encoding="utf-8"))]
+            report = run_workflow(
+                request, plan, candidates=candidates,
+                policy=PromotionPolicy(require_high_fidelity=args.require_high_fidelity))
+            write_workflow_bundle(report, plan, request, args.output)
+            if args.json:
+                print(json.dumps(report.to_document(), indent=2, sort_keys=True))
+            else:
+                print(f"{report.request_id}: digest {report.digest} "
+                      f"promoted={len(report.promoted)} passed={report.passed}")
+                print(f"  bundle: {args.output}")
+            raise SystemExit(0 if report.passed else 1)
+        if args.transfer_command == "replay":
+            result = replay_workflow_bundle(args.bundle)
+            if args.output is not None:
+                Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+                Path(args.output).write_text(
+                    json.dumps(result.to_document(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            if args.json:
+                print(json.dumps(result.to_document(), indent=2, sort_keys=True))
+            else:
+                print(f"{result.request_id}: replay {result.verdict}")
+                for check in result.checks:
+                    print(f"  {'PASS' if check.passed else 'FAIL'} {check.name}"
+                          + (f" -- {check.detail}" if check.detail else ""))
+            raise SystemExit(0 if result.verdict == "passed" else 1)
+        if args.transfer_command == "compare":
+            from orbitopt.astro.workflow import WorkflowReport
+            report_a = WorkflowReport.from_document(_cmd_transfer_load(args.a)["report"])
+            report_b = WorkflowReport.from_document(_cmd_transfer_load(args.b)["report"])
+            comparison = compare_workflow_reports(report_a, report_b)
+            print(json.dumps(comparison.to_document(), indent=2, sort_keys=True) if args.json
+                  else f"same_promoted={comparison.same_promoted} "
+                       f"best_c3_delta={comparison.best_c3_delta!r} identical={comparison.identical}")
+            raise SystemExit(0 if comparison.same_promoted else 1)
+    except SystemExit:
+        raise
+    except (WorkflowError, InvalidPlanError, TransferContractError, KeyError, TypeError,
+            OSError, ValueError, json.JSONDecodeError) as exc:
+        _fail(exc)
+
+
+def _cmd_transfer_load(path):
+    """The parsed bundle document at ``path`` (CLI compare helper)."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _cmd_env(args):
