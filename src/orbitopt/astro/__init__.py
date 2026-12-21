@@ -57,6 +57,12 @@ launch-window grid search over an injected evaluator, frozen
 observables and assessments compared against an independent reference
 re-implementation, and coarse-vs-fine grid-resolution qualification.
 Its public names are re-exported too.
+
+:mod:`orbitopt.astro.workflow` is the E19-04 no-code Earth-Mars
+workflow: a plain form builds a transfer request and an E18 mission
+plan for review, graphical edits and digest-bound approval, then runs
+screening/promotion/qualification over injected data only and seals
+the run for offline replay. Its public names are re-exported too.
 """
 from orbitopt.astro.cr3bp import (
     DEFAULT_ATOL,
@@ -301,6 +307,31 @@ from orbitopt.astro.qualification import (
     reference_observables,
     search_launch_window,
 )
+from orbitopt.astro.workflow import (
+    DEFAULT_QUALIFICATION_STEPS,
+    STAGE_KINDS,
+    TOOL_DECLARATIONS,
+    WORKFLOW_BUNDLE_KIND,
+    WORKFLOW_REPORT_KIND,
+    WORKFLOW_SCHEMA_VERSION,
+    WORKFLOW_TOOLS,
+    CandidateComparison,
+    ReplayCheck,
+    WorkflowComparison,
+    WorkflowDraft,
+    WorkflowError,
+    WorkflowReplayResult,
+    WorkflowReport,
+    approve_workflow_plan,
+    build_workflow,
+    compare_workflow_reports,
+    edit_workflow_plan,
+    replay_workflow_bundle,
+    review_workflow_plan,
+    run_workflow,
+    workflow_bundle,
+    write_workflow_bundle,
+)
 from orbitopt.astro.stability import (
     BIFURCATION_TYPES,
     INDEX_KINDS,
@@ -440,6 +471,13 @@ __all__ = [
     "qualify_grid_resolution", "qualify_launch_window",
     "qualification_report_from_document", "reference_assessment",
     "reference_observables", "search_launch_window",
+    "DEFAULT_QUALIFICATION_STEPS", "STAGE_KINDS", "TOOL_DECLARATIONS",
+    "WORKFLOW_BUNDLE_KIND", "WORKFLOW_REPORT_KIND", "WORKFLOW_SCHEMA_VERSION",
+    "WORKFLOW_TOOLS", "CandidateComparison", "ReplayCheck", "WorkflowComparison",
+    "WorkflowDraft", "WorkflowError", "WorkflowReplayResult", "WorkflowReport",
+    "approve_workflow_plan", "build_workflow", "compare_workflow_reports",
+    "edit_workflow_plan", "replay_workflow_bundle", "review_workflow_plan",
+    "run_workflow", "workflow_bundle", "write_workflow_bundle",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",
