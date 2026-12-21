@@ -13,7 +13,7 @@ registers all of them; ``orbitopt.science.cases()`` lists what is available.
 
 from __future__ import annotations
 
-from . import fin_radiative, heat, heat2d, heat_phase, ishigami, panel_nonlinear, poisson, quadrature, surrogate
+from . import fin_radiative, heat, heat2d, heat_phase, ishigami, orbital_j2, panel_nonlinear, poisson, quadrature, surrogate
 
-__all__ = ["fin_radiative", "heat", "heat2d", "heat_phase", "ishigami", "panel_nonlinear", "poisson",
+__all__ = ["fin_radiative", "heat", "heat2d", "heat_phase", "ishigami", "orbital_j2", "panel_nonlinear", "poisson",
            "quadrature", "surrogate"]

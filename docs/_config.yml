@@ -215,6 +215,8 @@ defaults:
     values: { title: "Autonomous experiment selection", parent: "Scientific experimentation", nav_order: 7 }
   - scope: { path: "science/expensive-evaluation-ablation.md" }
     values: { title: "Expensive-evaluation ablation", parent: "Scientific experimentation", nav_order: 8 }
+  - scope: { path: "science/orbital-promotion.md" }
+    values: { title: "Multi-fidelity orbital promotion", parent: "Scientific experimentation", nav_order: 9 }
 
   # Missions
   - scope: { path: "mars_mission_plan.md" }
