@@ -27,6 +27,11 @@ borrows from the optimization IR.
 from .distributions import (Beta, CorrelatedGaussian, DISTRIBUTION_KINDS, Distribution, Empirical, GaussianCopula,
                             LogNormal, Normal, TruncatedNormal, Uniform, distribution_from_dict)
 from .errors import UncertaintyError
+from .orbital import (ConvergenceAssessment, DRO_KINDS, DRO_SCOPES, EvaluationBudget, OrbitalUncertaintyProtocol,
+                      ORBITAL_PROTOCOL_SCHEMA_VERSION, Regime, RegimeShift, SamplingPlan, Stage,
+                      assess_dro_applicability, convergence_assessment, frozen_orbital_protocol,
+                      nominal_variables, require_confidence_interval, require_replicate_spread,
+                      search_plan, shifted_variable, shifted_variables, verification_plan)
 from .provenance import (SAMPLING_PROVENANCES, SamplingContractError, iid_compatible, provenance_of, require_iid,
                          require_rqmc, rqmc_compatible)
 from .registry import REGISTRY_SCHEMA_VERSION, UncertaintyRegistry
@@ -35,10 +40,16 @@ from .sets import (UNCERTAINTY_SET_KINDS, BoxSet, BudgetedSet, EllipsoidalSet, P
                    uncertainty_set_from_dict)
 from .variables import RandomVariable, random_variable_from_dict
 
-__all__ = ["Beta", "BoxSet", "BudgetedSet", "CorrelatedGaussian", "DISTRIBUTION_KINDS", "Distribution",
-           "EllipsoidalSet", "Empirical", "GaussianCopula", "LogNormal", "Normal", "PolyhedralSet",
-           "RandomVariable", "REGISTRY_SCHEMA_VERSION", "SAMPLING_METHODS", "SAMPLING_PROVENANCES",
-           "SamplingContractError", "TruncatedNormal", "UncertaintyError",
+__all__ = ["Beta", "BoxSet", "BudgetedSet", "ConvergenceAssessment", "CorrelatedGaussian",
+           "DISTRIBUTION_KINDS", "DRO_KINDS", "DRO_SCOPES", "Distribution", "EllipsoidalSet",
+           "Empirical", "EvaluationBudget", "GaussianCopula", "LogNormal", "Normal", "OrbitalUncertaintyProtocol",
+           "ORBITAL_PROTOCOL_SCHEMA_VERSION", "PolyhedralSet", "RandomVariable", "REGISTRY_SCHEMA_VERSION",
+           "Regime", "RegimeShift", "SAMPLING_METHODS", "SAMPLING_PROVENANCES", "SamplingContractError",
+           "SamplingPlan", "Stage", "TruncatedNormal", "UncertaintyError",
            "UncertaintyRegistry", "UncertaintySet", "UNCERTAINTY_SET_KINDS", "UNIFORM_CLIP", "Uniform",
-           "distribution_from_dict", "iid_compatible", "provenance_of", "random_variable_from_dict", "require_iid",
-           "require_rqmc", "rqmc_compatible", "uncertainty_set_from_dict", "unit_cube"]
+           "assess_dro_applicability", "convergence_assessment", "distribution_from_dict",
+           "frozen_orbital_protocol", "iid_compatible", "nominal_variables", "provenance_of",
+           "random_variable_from_dict", "require_confidence_interval", "require_iid",
+           "require_replicate_spread", "require_rqmc", "rqmc_compatible", "search_plan",
+           "shifted_variable", "shifted_variables", "uncertainty_set_from_dict", "unit_cube",
+           "verification_plan"]
