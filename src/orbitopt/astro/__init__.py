@@ -176,6 +176,18 @@ from orbitopt.astro.external_cr3bp import (
     load_jpl_catalog,
     nonfree_max,
 )
+from orbitopt.astro.dro_bounds import (
+    DRO_BOUNDS,
+    STATUSES,
+    DroBounds,
+    DroBoundsError,
+    DroCandidate,
+    DroCheck,
+    DroFamilyVerification,
+    DroVerification,
+    verify_dro_candidate,
+    verify_dro_family,
+)
 from orbitopt.astro.lagrange import (
     COLLINEAR_POINTS,
     ROUTH_CRIT_MU,
@@ -360,6 +372,9 @@ __all__ = [
     "catalog_from_document", "compare_catalog", "compare_entry", "crossing_kind",
     "crossing_seed", "independent_closure", "independent_jacobi",
     "independent_rhs", "jpl_system", "load_jpl_catalog", "nonfree_max",
+    "DRO_BOUNDS", "STATUSES", "DroBounds", "DroBoundsError", "DroCandidate",
+    "DroCheck", "DroFamilyVerification", "DroVerification",
+    "verify_dro_candidate", "verify_dro_family",
     "COLLINEAR_POINTS", "ROUTH_CRIT_MU", "TRIANGULAR_POINTS",
     "AxisDerivatives", "LagrangePoint", "LagrangePointError", "Linearisation",
     "RichardsonSeed", "classify_equilibrium", "collinear_derivatives",

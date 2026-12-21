@@ -49,3 +49,16 @@ side and on an in-house correction at the JPL mass ratio, against
 tolerances frozen in `TOLERANCES`. The per-orbit report is
 `benchmarks/results/r02-03-jpl-reference/report.json` (regenerate with
 `benchmarks/bench_r02_03_external_cr3bp.py`).
+
+The DRO bounds are R02-05: `orbitopt.astro.dro_bounds` re-judges
+in-house DRO candidates independently of the machinery that produced
+them, against criteria frozen in `DRO_BOUNDS` (independent closure and
+Jacobi recomputation, half-period symmetry, the Moon-centred annulus
+`0.18..0.85` DU with `|winding| = 1`). A candidate passes only when
+every independent check holds *and* its period and Jacobi constant
+match the pinned JPL DRO entry; a refuted check fails it, and
+everything else — a DRO-shaped orbit with no external counterpart, a
+different mass ratio, a missing reported Jacobi constant — stays
+`inconclusive`, never a pass. The report is
+`benchmarks/results/r02-05-dro-bounds/report.json` (regenerate with
+`benchmarks/bench_r02_05_dro_bounds.py`).
