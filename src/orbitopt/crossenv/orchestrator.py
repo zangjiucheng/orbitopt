@@ -18,6 +18,7 @@ their evidence sources) came back ``passed``.
 from __future__ import annotations
 
 import json
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Mapping
@@ -39,7 +40,12 @@ def _read_stage_report(stage_dir: Path) -> dict:
     if not path.is_file():
         raise CrossEnvError(f"stage dir {str(stage_dir)!r} has no {STAGE_REPORT_FILE} -- the "
                             "stage subprocess died before reporting")
-    doc = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise CrossEnvError(f"{str(path)!r} is not valid JSON: {exc}") from exc
+    if not isinstance(doc, dict):
+        raise CrossEnvError(f"{str(path)!r} must hold a JSON object")
     if doc.get("kind") != STAGE_REPORT_KIND or \
             doc.get("schema_version") != STAGE_REPORT_SCHEMA_VERSION:
         raise CrossEnvError(f"{str(path)!r} is not a {STAGE_REPORT_KIND!r} v"
@@ -63,6 +69,13 @@ def _existing_stage_entry(plan, stage, out_dir: Path) -> dict | None:
     except CrossEnvError:
         return None
     if stage_report.get("status") != "completed":
+        return None
+    if (stage_report.get("stage") != stage.id
+            or stage_report.get("runner") != stage.runner
+            or stage_report.get("env") != stage.env
+            or envelope.get("stage") != stage.id
+            or envelope.get("runner") != stage.runner
+            or (envelope.get("environment") or {}).get("env") != stage.env):
         return None
     return {"id": stage.id, "runner": stage.runner, "env": stage.env,
             "python_executable": plan.environments[stage.env],
@@ -108,6 +121,7 @@ def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = N
     resolved = write_resolved_plan(plan, out_dir / RESOLVED_PLAN_FILE)
 
     stages: list[dict] = []
+    resumed_ids: set[str] = set()
     matrix: dict[str, dict] = {}
     overall_ok = True
     for stage in plan.stages:
@@ -115,7 +129,9 @@ def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = N
             stages.append(_cancelled_entry(plan, stage))
             overall_ok = False
             continue
-        if resume and (resumed := _existing_stage_entry(plan, stage, out_dir)) is not None:
+        can_resume = resume and all(dep in resumed_ids for dep in stage.consumes)
+        if can_resume and (resumed := _existing_stage_entry(plan, stage, out_dir)) is not None:
+            resumed_ids.add(stage.id)
             if resumed.get("environment"):
                 matrix.setdefault(stage.env, dict(resumed["environment"]))
             if not resumed["mission_ok"]:
@@ -126,6 +142,14 @@ def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = N
                       f"{resumed['exchange_digest']})")
             continue
         stage_dir = out_dir / stage.id
+        # Clear any stale report/exchange before re-running so a failed or
+        # cancelled attempt can never masquerade behind a previous run's files.
+        stale_report = stage_dir / STAGE_REPORT_FILE
+        if stale_report.is_file():
+            stale_report.unlink()
+        stale_exchange = stage_dir / "exchange"
+        if stale_exchange.exists():
+            shutil.rmtree(stale_exchange)
         entry: dict = {"id": stage.id, "runner": stage.runner, "env": stage.env,
                        "python_executable": plan.environments[stage.env],
                        "consumes": list(stage.consumes)}
@@ -141,8 +165,20 @@ def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = N
             for line in (*tail, *err_tail):
                 print(f"crossenv:   | {line}")
 
+        if proc.returncode == 130 and _cancelled(cancel_event):
+            entry["status"] = "cancelled"
+            entry["mission_ok"] = False
+            entry["failed_checks"] = []
+            overall_ok = False
+            stages.append(entry)
+            continue
+
         report_path = stage_dir / STAGE_REPORT_FILE
-        stage_report = _read_stage_report(stage_dir) if report_path.is_file() else None
+        try:
+            stage_report = _read_stage_report(stage_dir) if report_path.is_file() else None
+        except CrossEnvError as exc:
+            entry["stage_report_error"] = str(exc)
+            stage_report = None
         exchange_dir = stage_dir / "exchange"
         try:
             envelope = read_envelope(exchange_dir) if (exchange_dir / "exchange.json").is_file() \

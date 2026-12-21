@@ -32,9 +32,11 @@ Stdlib only, like :mod:`orbitopt.execution`.
 from __future__ import annotations
 
 import base64
+import binascii
 import json
 import math
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -46,6 +48,7 @@ from typing import Any, Callable, Mapping, Protocol
 
 from orbitopt.execution import (
     CancelledError, CancellationToken, ExecutionError, JobRecord, JobStatus,
+    _close_pipes, _terminate_process, _validate_artifact_name,
     artifact_id, atomic_write_json, canonical_digest, content_digest, run_job,
 )
 
@@ -95,8 +98,10 @@ class DemandCriteria:
 
     def __post_init__(self):
         for name in ("min_utilization", "min_wait_fraction_of_service", "target_utilization"):
-            if not 0.0 < getattr(self, name) <= 1.0:
-                raise ExecutionError(f"{name} must be in (0, 1], got {getattr(self, name)}")
+            val = getattr(self, name)
+            if (isinstance(val, bool) or not isinstance(val, (int, float))
+                    or not math.isfinite(val) or not 0.0 < val <= 1.0):
+                raise ExecutionError(f"{name} must be finite and in (0, 1], got {val!r}")
 
 
 @dataclass(frozen=True)
@@ -106,9 +111,22 @@ class CapacityReport:
     arrival_rate: float  # jobs per second offered to the local pool
 
     def __post_init__(self):
-        if not self.service_times or any(t <= 0 for t in self.service_times):
+        if not self.service_times:
             raise ExecutionError("service_times must be non-empty and positive")
-        if self.workers_available < 1 or self.arrival_rate < 0:
+        cleaned = []
+        for t in self.service_times:
+            if isinstance(t, bool) or not isinstance(t, (int, float)) or not math.isfinite(t) or t <= 0:
+                raise ExecutionError("service_times must be non-empty, finite, and positive")
+            cleaned.append(float(t))
+        object.__setattr__(self, "service_times", tuple(cleaned))
+        if (isinstance(self.workers_available, bool)
+                or not isinstance(self.workers_available, int)
+                or self.workers_available < 1):
+            raise ExecutionError("workers_available >= 1 and arrival_rate >= 0 required")
+        if (isinstance(self.arrival_rate, bool)
+                or not isinstance(self.arrival_rate, (int, float))
+                or not math.isfinite(self.arrival_rate)
+                or self.arrival_rate < 0):
             raise ExecutionError("workers_available >= 1 and arrival_rate >= 0 required")
 
     @property
@@ -133,8 +151,11 @@ class CapacityReport:
         return self.arrival_rate * self.mean_service_s / self.workers_available
 
     def required_workers(self, *, target_utilization: float = 0.8) -> int:
-        if not 0.0 < target_utilization <= 1.0:
-            raise ExecutionError("target_utilization must be in (0, 1]")
+        if (isinstance(target_utilization, bool)
+                or not isinstance(target_utilization, (int, float))
+                or not math.isfinite(target_utilization)
+                or not 0.0 < target_utilization <= 1.0):
+            raise ExecutionError("target_utilization must be finite and in (0, 1]")
         if self.arrival_rate == 0:
             return 0
         return max(1, math.ceil(self.arrival_rate * self.mean_service_s / target_utilization))
@@ -175,7 +196,12 @@ def assess_demand(capacity: CapacityReport, queue_wait_s: list[float] | tuple[fl
     if not queue_wait_s:
         reasons.append("no queue-wait samples: queue need is unmeasured")
     else:
-        p95_wait = _percentile(sorted(float(w) for w in queue_wait_s), 95)
+        waits: list[float] = []
+        for w in queue_wait_s:
+            if isinstance(w, bool) or not isinstance(w, (int, float)) or not math.isfinite(w) or w < 0:
+                raise ExecutionError(f"queue_wait_s samples must be finite and >= 0, got {w!r}")
+            waits.append(float(w))
+        p95_wait = _percentile(sorted(waits), 95)
         floor = criteria.min_wait_fraction_of_service * capacity.mean_service_s
         if p95_wait < floor:
             reasons.append(f"p95 queue wait {p95_wait:.3f}s < {criteria.min_wait_fraction_of_service:g} "
@@ -199,10 +225,11 @@ def measure_local_capacity(work: Callable[[Any], Any] | None = None, *, jobs: in
                            arrival_rate: float = 0.0, n: int = 200_000) -> CapacityReport:
     """Time ``jobs`` runs of ``work`` (default: a deterministic sum-of-squares)
     through :func:`run_job`, each in its own work directory."""
-    if jobs < 1:
+    if isinstance(jobs, bool) or not isinstance(jobs, int) or jobs < 1:
         raise ExecutionError("jobs must be >= 1")
     work = work or (lambda ctx: _sum_squares_work(ctx, n=n))
-    workers_available = workers_available or os.cpu_count() or 1
+    if workers_available is None:
+        workers_available = os.cpu_count() or 1
     times: list[float] = []
     with tempfile.TemporaryDirectory(prefix="orbitopt-capacity-") as tmp:
         for idx in range(jobs):
@@ -225,9 +252,12 @@ def make_work(spec: str, params: Mapping[str, Any]):
             raise ExecutionError(f"sum-squares requires a non-negative int 'n', got {n!r}")
         return lambda ctx: {"n": n, "sum": sum(i * i for i in range(n))}
     if spec == "sleep":
-        seconds = float(params.get("seconds", 0.1))
-        if seconds < 0:
-            raise ExecutionError("sleep requires seconds >= 0")
+        raw_seconds = params.get("seconds", 0.1)
+        if isinstance(raw_seconds, bool) or not isinstance(raw_seconds, (int, float)):
+            raise ExecutionError(f"sleep requires finite seconds >= 0, got {raw_seconds!r}")
+        seconds = float(raw_seconds)
+        if not math.isfinite(seconds) or seconds < 0:
+            raise ExecutionError("sleep requires finite seconds >= 0")
         def _sleep(ctx):
             deadline = time.monotonic() + seconds
             while time.monotonic() < deadline:
@@ -254,11 +284,22 @@ class RemoteRequest:
     input_digest: str | None = None
 
     def __post_init__(self):
-        if not self.idempotency_key or not self.spec:
-            raise ExecutionError("RemoteRequest requires spec and idempotency_key")
+        if not isinstance(self.spec, str) or not self.spec:
+            raise ExecutionError("RemoteRequest requires non-empty string spec")
+        if not isinstance(self.idempotency_key, str) or not self.idempotency_key:
+            raise ExecutionError("RemoteRequest requires non-empty string idempotency_key")
+        if not isinstance(self.kind, str) or not self.kind:
+            raise ExecutionError("RemoteRequest requires non-empty string kind")
+        if not isinstance(self.schema_version, str) or not self.schema_version:
+            raise ExecutionError("RemoteRequest requires non-empty string schema_version")
+        if not isinstance(self.params, Mapping):
+            raise ExecutionError("RemoteRequest params must be a mapping")
+        _validate_artifact_name(self.artifact_name)
         if self.input_digest is None:
             object.__setattr__(self, "input_digest",
                                canonical_digest({"spec": self.spec, "params": dict(self.params)}))
+        elif not isinstance(self.input_digest, str) or not self.input_digest:
+            raise ExecutionError("RemoteRequest input_digest must be a non-empty string or None")
 
     @property
     def artifact_id(self) -> str:
@@ -273,7 +314,12 @@ class RemoteRequest:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "RemoteRequest":
-        return cls(spec=data["spec"], params=dict(data["params"]),
+        if not isinstance(data, Mapping):
+            raise ExecutionError(f"RemoteRequest must be a mapping, got {type(data).__name__}")
+        params = data.get("params")
+        if not isinstance(params, Mapping):
+            raise ExecutionError("RemoteRequest params must be a mapping")
+        return cls(spec=data["spec"], params=dict(params),
                    idempotency_key=data["idempotency_key"], kind=data.get("kind", WORKER_KIND),
                    schema_version=data.get("schema_version", WORKER_SCHEMA_VERSION),
                    artifact_name=data.get("artifact_name", "artifact.json"),
@@ -301,54 +347,121 @@ class SubprocessTransport:
     duplicate submission replays the verified artifact instead of re-running."""
 
     def __init__(self, worker_root, *, python: str | None = None, terminate_grace: float = 2.0):
+        if (isinstance(terminate_grace, bool)
+                or not isinstance(terminate_grace, (int, float))
+                or not math.isfinite(terminate_grace)
+                or terminate_grace < 0):
+            raise ExecutionError(f"terminate_grace must be finite and >= 0, got {terminate_grace!r}")
         self.worker_root = Path(worker_root)
         self.python = python or sys.executable
-        self.terminate_grace = terminate_grace
+        self.terminate_grace = float(terminate_grace)
 
     def submit(self, request: RemoteRequest) -> subprocess.Popen:
         self.worker_root.mkdir(parents=True, exist_ok=True)
+        env = dict(os.environ)
+        src_dir = Path(__file__).resolve().parents[1]
+        if (src_dir / "orbitopt").is_dir():
+            prior = env.get("PYTHONPATH")
+            parts = prior.split(os.pathsep) if prior else []
+            if str(src_dir) not in parts:
+                env["PYTHONPATH"] = str(src_dir) + (os.pathsep + prior if prior else "")
+        popen_kw: dict[str, Any] = {
+            "stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE,
+            "text": True, "env": env,
+        }
+        if os.name == "posix":
+            popen_kw["start_new_session"] = True
         proc = subprocess.Popen(
             [self.python, "-m", "orbitopt.execution_remote", "--worker", str(self.worker_root)],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            **popen_kw)
         try:
-            proc.stdin.write(json.dumps(request.to_dict()) + "\n")
+            assert proc.stdin is not None
+            proc.stdin.write(json.dumps(request.to_dict(), allow_nan=False) + "\n")
             proc.stdin.close()
-        except BrokenPipeError as exc:
+        except OSError as exc:
+            self.cancel(proc)
             raise RemoteTransportError(f"worker stdin closed: {exc}") from exc
         return proc
 
     def wait(self, handle: subprocess.Popen, *, token: CancellationToken | None = None,
              poll_interval: float = 0.05) -> RemoteResult:
-        while handle.poll() is None:
-            if token is not None and token.is_cancelled:
-                self.cancel(handle)
-                raise CancelledError("remote execution cancelled")
-            time.sleep(poll_interval)
-        out = handle.stdout.read() if handle.stdout else ""
-        err = handle.stderr.read() if handle.stderr else ""
+        if (isinstance(poll_interval, bool)
+                or not isinstance(poll_interval, (int, float))
+                or not math.isfinite(poll_interval)
+                or poll_interval <= 0):
+            raise ExecutionError(f"poll_interval must be finite and > 0, got {poll_interval!r}")
+        out_chunks: list[str] = []
+        err_chunks: list[str] = []
+
+        def _drain(stream, sink):
+            if stream is None:
+                return
+            try:
+                while True:
+                    chunk = stream.read(4096)
+                    if not chunk:
+                        break
+                    sink.append(chunk)
+            except (ValueError, OSError):
+                pass
+
+        readers = [
+            threading.Thread(target=_drain, args=(handle.stdout, out_chunks), daemon=True),
+            threading.Thread(target=_drain, args=(handle.stderr, err_chunks), daemon=True),
+        ]
+        for r in readers:
+            r.start()
+        try:
+            while handle.poll() is None:
+                if token is not None and token.is_cancelled:
+                    self.cancel(handle)
+                    raise CancelledError("remote execution cancelled")
+                if token is not None:
+                    token.wait(poll_interval)
+                else:
+                    time.sleep(poll_interval)
+        except BaseException:
+            self.cancel(handle)
+            raise
+        finally:
+            for r in readers:
+                r.join(timeout=self.terminate_grace)
+            _close_pipes(handle)
+        out = "".join(out_chunks)
+        err = "".join(err_chunks)
         lines = [ln for ln in out.splitlines() if ln.strip()]
         if not lines:
-            raise RemoteTransportError(f"worker exited {handle.returncode} with no response: {err.strip()[:200]}")
+            raise RemoteTransportError(
+                f"worker exited {handle.returncode} with no response: {err.strip()[:200]}")
         try:
             return RemoteResult.from_dict(json.loads(lines[-1]))
-        except (json.JSONDecodeError, KeyError, ValueError) as exc:
+        except (json.JSONDecodeError, KeyError, ValueError, TypeError) as exc:
             raise RemoteTransportError(f"unparseable worker response: {exc}") from exc
 
     def cancel(self, handle: subprocess.Popen) -> None:
-        if handle.poll() is None:
-            handle.terminate()
-            try:
-                handle.wait(timeout=self.terminate_grace)
-            except subprocess.TimeoutExpired:
-                handle.kill()
-                handle.wait()
+        _terminate_process(handle, self.terminate_grace, new_session=(os.name == "posix"))
+        _close_pipes(handle)
 
 
 # RemoteResult.from_dict needs base64 round-trip for artifact bytes.
 def _result_from_dict(data: Mapping[str, Any]) -> RemoteResult:
+    if not isinstance(data, Mapping):
+        raise ValueError(f"remote result must be a mapping, got {type(data).__name__}")
+    status = data["status"]
+    if not isinstance(status, str):
+        raise ValueError(f"remote result status must be a string, got {status!r}")
     raw = data.get("artifact_b64")
-    return RemoteResult(status=data["status"], record=data.get("record"),
-                        artifact_bytes=base64.b64decode(raw) if raw else None,
+    if raw is None:
+        artifact_bytes = None
+    else:
+        if not isinstance(raw, str):
+            raise ValueError("artifact_b64 must be a base64 string")
+        try:
+            artifact_bytes = base64.b64decode(raw.encode("ascii"), validate=True)
+        except (binascii.Error, UnicodeEncodeError) as exc:
+            raise ValueError(f"invalid base64 artifact_b64: {exc}") from exc
+    return RemoteResult(status=status, record=data.get("record"),
+                        artifact_bytes=artifact_bytes,
                         error=data.get("error"))
 
 
@@ -363,13 +476,19 @@ def run_remote_job(request: RemoteRequest, transport: RemoteTransport, *,
     """Submit ``request`` once per attempt, retrying only transport failures
     with the same idempotency key. Cancelling ``token`` cancels the
     in-flight handle and raises :class:`CancelledError` (no retry)."""
-    if max_attempts < 1:
+    if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts < 1:
         raise ExecutionError("max_attempts must be >= 1")
-    handle = None
+    if (isinstance(backoff_s, bool) or not isinstance(backoff_s, (int, float))
+            or not math.isfinite(backoff_s) or backoff_s < 0):
+        raise ExecutionError(f"backoff_s must be finite and >= 0, got {backoff_s!r}")
+    if (isinstance(poll_interval, bool) or not isinstance(poll_interval, (int, float))
+            or not math.isfinite(poll_interval) or poll_interval <= 0):
+        raise ExecutionError(f"poll_interval must be finite and > 0, got {poll_interval!r}")
     last_exc: RemoteTransportError | None = None
     for attempt in range(max_attempts):
         if token is not None and token.is_cancelled:
             raise CancelledError("remote execution cancelled before submit")
+        handle = None
         try:
             handle = transport.submit(request)
             result = transport.wait(handle, token=token, poll_interval=poll_interval)
@@ -378,13 +497,25 @@ def run_remote_job(request: RemoteRequest, transport: RemoteTransport, *,
                 transport.cancel(handle)
             raise
         except RemoteTransportError as exc:
+            if handle is not None:
+                try:
+                    transport.cancel(handle)
+                except Exception:  # noqa: BLE001 -- best-effort cleanup before retry
+                    pass
             last_exc = exc
             if attempt + 1 < max_attempts:
-                sleeper(backoff_s * (2 ** attempt))
+                delay = backoff_s * (2 ** attempt)
+                if sleeper is time.sleep and token is not None:
+                    token.wait(delay)
+                    token.raise_if_cancelled()
+                else:
+                    sleeper(delay)
             continue
         if result.status == "completed":
             _verify_remote_result(request, result)
             return result
+        if result.status == "cancelled":
+            raise CancelledError(result.error or "remote execution cancelled")
         raise RemoteExecutionError(f"remote work failed: {result.error or result.status}")
     raise last_exc  # type: ignore[misc]  # every attempt raised RemoteTransportError
 
@@ -394,9 +525,15 @@ def _verify_remote_result(request: RemoteRequest, result: RemoteResult) -> None:
         raise RemoteExecutionError("completed remote result without record/artifact")
     try:
         record = JobRecord.from_dict(result.record)
-    except (KeyError, ValueError) as exc:
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
         raise RemoteExecutionError(f"invalid remote record: {exc}") from exc
-    if record.artifact_id != request.artifact_id or record.status is not JobStatus.COMPLETED:
+    if (record.artifact_id != request.artifact_id
+            or record.artifact_name != request.artifact_name
+            or record.kind != request.kind
+            or record.schema_version != request.schema_version
+            or record.idempotency_key != request.idempotency_key
+            or record.input_digest != request.input_digest
+            or record.status is not JobStatus.COMPLETED):
         raise RemoteExecutionError("remote record identity/status mismatch")
     if content_digest(result.artifact_bytes) != record.artifact_digest:
         raise RemoteExecutionError("remote artifact digest mismatch")
@@ -412,22 +549,36 @@ def worker_main(argv: list[str]) -> int:
     if not line.strip():
         print(json.dumps({"status": "failed", "error": "empty request"}))
         return 0
+    token = CancellationToken()
+    prev_handler = None
+    if hasattr(signal, "SIGTERM"):
+        try:
+            prev_handler = signal.signal(signal.SIGTERM, lambda _signum, _frame: token.cancel())
+        except ValueError:
+            prev_handler = None
     try:
         request = RemoteRequest.from_dict(json.loads(line))
+        workdir = Path(argv[1]) / request.artifact_id.removeprefix(DIGEST_PREFIX)
         record = run_job(make_work(request.spec, request.params),
-                         workdir=Path(argv[1]) / request.artifact_id.removeprefix(DIGEST_PREFIX),
+                         workdir=workdir,
                          idempotency_key=request.idempotency_key, kind=request.kind,
                          schema_version=request.schema_version,
                          artifact_name=request.artifact_name,
-                         input_digest=request.input_digest)
-        artifact = (Path(argv[1]) / request.artifact_id.removeprefix(DIGEST_PREFIX)
-                    / request.artifact_name).read_bytes()
+                         input_digest=request.input_digest,
+                         token=token)
+        artifact = (workdir / request.artifact_name).read_bytes()
         print(json.dumps({"status": "completed", "record": record.to_dict(),
                           "artifact_b64": base64.b64encode(artifact).decode("ascii")}))
     except CancelledError as exc:
         print(json.dumps({"status": "cancelled", "error": str(exc)}))
     except Exception as exc:  # noqa: BLE001 -- report, do not crash the boundary
         print(json.dumps({"status": "failed", "error": f"{type(exc).__name__}: {exc}"}))
+    finally:
+        if prev_handler is not None and hasattr(signal, "SIGTERM"):
+            try:
+                signal.signal(signal.SIGTERM, prev_handler)
+            except ValueError:
+                pass
     return 0
 
 
@@ -481,10 +632,13 @@ def qualify_remote(*, transport: RemoteTransport, assessment: DemandAssessment,
 
     Refuses to run the checks when ``assessment.justified`` is False and
     retains that negative result instead."""
-    criteria = criteria or DemandCriteria()
-    crit_dict = {"min_utilization": criteria.min_utilization,
-                 "min_wait_fraction_of_service": criteria.min_wait_fraction_of_service,
-                 "target_utilization": criteria.target_utilization}
+    if criteria is None:
+        crit_dict = dict(assessment.criteria)
+    else:
+        crit_dict = {"min_utilization": criteria.min_utilization,
+                     "min_wait_fraction_of_service": criteria.min_wait_fraction_of_service,
+                     "target_utilization": criteria.target_utilization}
+    effective_root = worker_root if worker_root is not None else getattr(transport, "worker_root", None)
     if not assessment.justified:
         return QualificationReport(
             verdict="not_justified",
@@ -545,8 +699,8 @@ def qualify_remote(*, transport: RemoteTransport, assessment: DemandAssessment,
             checks.append({"name": "cancellation", "passed": False, "detail": "cancelled job returned"})
         except CancelledError:
             no_artifact = True
-            if worker_root is not None:
-                no_artifact = not (Path(worker_root) / req3.artifact_id.removeprefix(DIGEST_PREFIX)
+            if effective_root is not None:
+                no_artifact = not (Path(effective_root) / req3.artifact_id.removeprefix(DIGEST_PREFIX)
                                    / req3.artifact_name).exists()
             checks.append({"name": "cancellation",
                            "passed": no_artifact and time.monotonic() - started < 10,

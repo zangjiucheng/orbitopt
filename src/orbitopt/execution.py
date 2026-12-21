@@ -36,8 +36,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import shutil
+import signal
 import subprocess
 import threading
 import time
@@ -171,7 +173,7 @@ def atomic_write_bytes(path, data: bytes, *, _fault_hook=None) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.parent / f".{dest.name}.tmp-{os.getpid()}-{uuid.uuid4().hex}"
     try:
-        with open(tmp, "wb") as fh:
+        with open(tmp, "xb") as fh:
             fh.write(data)
             fh.flush()
             os.fsync(fh.fileno())
@@ -194,6 +196,7 @@ def atomic_write_text(path, text: str, *, encoding: str = "utf-8", **kw) -> Path
 
 def atomic_write_json(path, doc: Any, **dump_kwargs) -> Path:
     dump_kwargs.setdefault("ensure_ascii", False)
+    dump_kwargs.setdefault("allow_nan", False)
     text = json.dumps(doc, **dump_kwargs) + "\n"
     return atomic_write_text(path, text)
 
@@ -216,10 +219,29 @@ _TRANSITIONS = {
     JobStatus.PENDING: {JobStatus.RUNNING, JobStatus.CANCELLED},
     JobStatus.RUNNING: {JobStatus.RUNNING, JobStatus.COMPLETED, JobStatus.FAILED,
                         JobStatus.CANCELLED},
-    JobStatus.COMPLETED: {JobStatus.RUNNING},
+    JobStatus.COMPLETED: {JobStatus.RUNNING, JobStatus.CANCELLED},
     JobStatus.FAILED: {JobStatus.RUNNING, JobStatus.CANCELLED},
-    JobStatus.CANCELLED: {JobStatus.RUNNING},
+    JobStatus.CANCELLED: {JobStatus.RUNNING, JobStatus.CANCELLED},
 }
+
+
+def _validate_plain_filename(name: Any, *, label: str) -> str:
+    if (not isinstance(name, str) or not name or "/" in name or "\\" in name
+            or "\x00" in name or name in (".", "..")):
+        raise ExecutionError(f"invalid {label} {name!r}: a plain file name only")
+    return name
+
+
+def _validate_artifact_name(name: Any) -> str:
+    valid = _validate_plain_filename(name, label="artifact_name")
+    if valid == RECORD_FILENAME:
+        raise ExecutionError(
+            f"invalid artifact_name {name!r}: collides with {RECORD_FILENAME!r}")
+    return valid
+
+
+def _validate_checkpoint_name(name: Any) -> str:
+    return _validate_plain_filename(name, label="checkpoint name")
 
 
 @dataclass(frozen=True)
@@ -237,8 +259,27 @@ class JobRecord:
     history: tuple[dict, ...] = ()
 
     def __post_init__(self):
+        if not isinstance(self.kind, str) or not self.kind:
+            raise ExecutionError("JobRecord requires non-empty string kind")
+        if not isinstance(self.schema_version, str) or not self.schema_version:
+            raise ExecutionError("JobRecord requires non-empty string schema_version")
+        if not isinstance(self.idempotency_key, str) or not self.idempotency_key:
+            raise ExecutionError("JobRecord requires non-empty string idempotency_key")
+        _validate_artifact_name(self.artifact_name)
+        if not isinstance(self.attempt, int) or isinstance(self.attempt, bool) or self.attempt < 0:
+            raise ExecutionError(f"JobRecord attempt must be a non-negative int, got {self.attempt!r}")
+        if self.input_digest is not None and not isinstance(self.input_digest, str):
+            raise ExecutionError("JobRecord input_digest must be a string or None")
+        expected_id = artifact_id(kind=self.kind, schema_version=self.schema_version,
+                                  idempotency_key=self.idempotency_key,
+                                  input_digest=self.input_digest)
+        if self.artifact_id != expected_id:
+            raise ExecutionError(
+                f"JobRecord artifact_id {self.artifact_id!r} does not match expected {expected_id!r}")
         object.__setattr__(self, "status", JobStatus(self.status))
-        object.__setattr__(self, "history", tuple(self.history))
+        if not isinstance(self.history, (list, tuple)) or any(not isinstance(h, Mapping) for h in self.history):
+            raise ExecutionError("JobRecord history must be a sequence of mappings")
+        object.__setattr__(self, "history", tuple(dict(h) for h in self.history))
 
     def transition(self, status: JobStatus, *, artifact_digest=None, error=None) -> "JobRecord":
         status = JobStatus(status)
@@ -263,17 +304,25 @@ class JobRecord:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "JobRecord":
+        if not isinstance(data, Mapping):
+            raise ExecutionError(f"execution record must be a mapping, got {type(data).__name__}")
         if data.get("kind") != RECORD_KIND or data.get("schema_version") != RECORD_SCHEMA_VERSION:
             raise ExecutionError(f"not a {RECORD_KIND} v{RECORD_SCHEMA_VERSION} record "
                                  f"(kind={data.get('kind')!r}, "
                                  f"schema_version={data.get('schema_version')!r})")
+        attempt = data["attempt"]
+        if not isinstance(attempt, int) or isinstance(attempt, bool):
+            raise ExecutionError(f"attempt must be an int, got {attempt!r}")
+        history = data.get("history", ())
+        if not isinstance(history, (list, tuple)):
+            raise ExecutionError("history must be a list")
         return cls(artifact_id=data["artifact_id"], kind=data["job_kind"],
                    schema_version=data["schema_version_of_job"],
                    idempotency_key=data["idempotency_key"],
                    artifact_name=data["artifact_name"], status=data["status"],
-                   attempt=int(data["attempt"]), input_digest=data.get("input_digest"),
+                   attempt=attempt, input_digest=data.get("input_digest"),
                    artifact_digest=data.get("artifact_digest"), error=data.get("error"),
-                   history=tuple(data.get("history", ())))
+                   history=tuple(history))
 
 
 def record_path(workdir) -> Path:
@@ -286,18 +335,12 @@ def load_record(workdir) -> JobRecord | None:
         return None
     try:
         return JobRecord.from_dict(json.loads(path.read_text(encoding="utf-8")))
-    except (json.JSONDecodeError, KeyError, ValueError) as exc:
+    except (json.JSONDecodeError, KeyError, ValueError, TypeError, AttributeError) as exc:
         raise ExecutionError(f"unreadable execution record {str(path)!r}: {exc}") from exc
 
 
 def _save_record(workdir: Path, record: JobRecord) -> None:
     atomic_write_json(record_path(workdir), record.to_dict(), indent=1, sort_keys=True)
-
-
-def _validate_checkpoint_name(name: str) -> str:
-    if not name or "/" in name or "\\" in name or name in (".", ".."):
-        raise ExecutionError(f"invalid checkpoint name {name!r}: a plain file name only")
-    return name
 
 
 class ExecutionContext:
@@ -323,7 +366,12 @@ class ExecutionContext:
 
     def load_checkpoint(self, name: str) -> Any | None:
         path = self.workdir / "checkpoints" / f"{_validate_checkpoint_name(name)}.json"
-        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+        if not path.is_file():
+            return None
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise ExecutionError(f"unreadable checkpoint {str(path)!r}: {exc}") from exc
 
 
 def _result_bytes(result) -> bytes:
@@ -334,7 +382,8 @@ def _result_bytes(result) -> bytes:
     if isinstance(result, Path):
         return result.read_bytes()
     if isinstance(result, Mapping) or isinstance(result, (list, tuple)):
-        return (json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
+        return (json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False,
+                           allow_nan=False) + "\n").encode("utf-8")
     raise ExecutionError(f"work must return bytes, str, a Path, or a JSON document, "
                          f"got {type(result).__name__}")
 
@@ -353,6 +402,7 @@ def run_job(work: Callable[[ExecutionContext], Any], *, workdir, idempotency_key
     Path, or a JSON document, and it is published atomically as
     ``artifact_name`` before the completed record is saved.
     """
+    artifact_name = _validate_artifact_name(artifact_name)
     workdir = Path(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
     aid = artifact_id(kind=kind, schema_version=schema_version,
@@ -363,6 +413,9 @@ def run_job(work: Callable[[ExecutionContext], Any], *, workdir, idempotency_key
         raise ExecutionError(f"{str(workdir)!r} already holds job {existing.artifact_id} "
                              f"(key {existing.idempotency_key!r}); a work directory holds one "
                              "job identity -- use a different directory")
+    if existing is not None and existing.artifact_name != artifact_name:
+        raise ExecutionError(f"{str(workdir)!r} already holds artifact_name "
+                             f"{existing.artifact_name!r}, not {artifact_name!r}")
     artifact_path = workdir / artifact_name
 
     if existing is not None and existing.status is JobStatus.COMPLETED:
@@ -393,15 +446,14 @@ def run_job(work: Callable[[ExecutionContext], Any], *, workdir, idempotency_key
         token.raise_if_cancelled()
         atomic_write_bytes(artifact_path, payload)
     except CancelledError:
-        shutil.rmtree(staging, ignore_errors=True)
         _save_record(workdir, record.transition(JobStatus.CANCELLED, error="cancelled"))
         raise
     except Exception as exc:  # noqa: BLE001 -- record, then propagate the work's failure
-        shutil.rmtree(staging, ignore_errors=True)
         _save_record(workdir, record.transition(JobStatus.FAILED,
                                                 error=f"{type(exc).__name__}: {exc}"))
         raise
-    shutil.rmtree(staging, ignore_errors=True)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
     completed = record.transition(JobStatus.COMPLETED, artifact_digest=content_digest(payload))
     _save_record(workdir, completed)
     return completed
@@ -435,6 +487,39 @@ def verify_job(workdir) -> dict:
 # Cancellable subprocesses
 # ---------------------------------------------------------------------------
 
+def _terminate_process(proc: subprocess.Popen, terminate_grace: float,
+                       *, new_session: bool = False) -> None:
+    if proc.poll() is not None:
+        return
+    if new_session and os.name == "posix":
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+        except (ProcessLookupError, PermissionError, OSError):
+            proc.terminate()
+    else:
+        proc.terminate()
+    try:
+        proc.wait(timeout=terminate_grace)
+    except subprocess.TimeoutExpired:
+        if new_session and os.name == "posix":
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                proc.kill()
+        else:
+            proc.kill()
+        proc.wait()
+
+
+def _close_pipes(proc: subprocess.Popen) -> None:
+    for stream in (proc.stdin, proc.stdout, proc.stderr):
+        if stream is not None:
+            try:
+                stream.close()
+            except OSError:
+                pass
+
+
 def run_command(cmd, *, cwd=None, env=None, cancel_event=None, timeout: float | None = None,
                 poll_interval: float = 0.05, terminate_grace: float = 5.0) -> subprocess.CompletedProcess:
     """``subprocess.run`` with cancellation and a timeout that actually
@@ -446,8 +531,26 @@ def run_command(cmd, *, cwd=None, env=None, cancel_event=None, timeout: float | 
     :class:`CancellationToken`, a ``threading.Event``, or any object with
     ``is_set()`` / ``is_cancelled``.
     """
-    proc = subprocess.Popen([str(c) for c in cmd], cwd=cwd, env=env,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    if not math.isfinite(poll_interval) or poll_interval <= 0:
+        raise ExecutionError(f"poll_interval must be finite and > 0, got {poll_interval!r}")
+    if not math.isfinite(terminate_grace) or terminate_grace < 0:
+        raise ExecutionError(f"terminate_grace must be finite and >= 0, got {terminate_grace!r}")
+    if timeout is not None and (not math.isfinite(timeout) or timeout < 0):
+        raise ExecutionError(f"timeout must be finite and >= 0, got {timeout!r}")
+
+    argv = [str(c) for c in cmd]
+    if _is_set(cancel_event):
+        return subprocess.CompletedProcess(
+            argv, 130, "", "\norbitopt.execution: subprocess terminated (cancelled)\n")
+
+    new_session = os.name == "posix"
+    popen_kw: dict[str, Any] = {
+        "cwd": cwd, "env": env,
+        "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True,
+    }
+    if new_session:
+        popen_kw["start_new_session"] = True
+    proc = subprocess.Popen(argv, **popen_kw)
     out_chunks: list[str] = []
     err_chunks: list[str] = []
 
@@ -467,26 +570,33 @@ def run_command(cmd, *, cwd=None, env=None, cancel_event=None, timeout: float | 
         r.start()
     deadline = None if timeout is None else time.monotonic() + timeout
     forced: int | None = None
-    while proc.poll() is None:
-        if _is_set(cancel_event):
-            forced = 130
-            break
-        if deadline is not None and time.monotonic() >= deadline:
-            forced = 124
-            break
-        time.sleep(poll_interval)
-    if forced is not None:
-        proc.terminate()
-        try:
-            proc.wait(timeout=terminate_grace)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
-        returncode = forced
-    else:
-        returncode = proc.returncode
-    for r in readers:
-        r.join(timeout=terminate_grace)
+    try:
+        while proc.poll() is None:
+            if _is_set(cancel_event):
+                forced = 130
+                break
+            if deadline is not None and time.monotonic() >= deadline:
+                forced = 124
+                break
+            step = poll_interval
+            if deadline is not None:
+                step = min(step, max(0.0, deadline - time.monotonic()))
+            if cancel_event is not None and hasattr(cancel_event, "wait"):
+                cancel_event.wait(step)
+            else:
+                time.sleep(step)
+        if forced is not None:
+            _terminate_process(proc, terminate_grace, new_session=new_session)
+            returncode = forced
+        else:
+            returncode = proc.returncode
+    except BaseException:
+        _terminate_process(proc, terminate_grace, new_session=new_session)
+        raise
+    finally:
+        for r in readers:
+            r.join(timeout=terminate_grace)
+        _close_pipes(proc)
     stdout = "".join(out_chunks)
     stderr = "".join(err_chunks)
     if forced is not None:

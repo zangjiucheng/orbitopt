@@ -70,6 +70,12 @@ class TestAtomicWrites:
         p = atomic_write_json(tmp_path / "d" / "doc.json", {"b": 1, "a": 2}, indent=1, sort_keys=True)
         assert json.loads(p.read_text()) == {"a": 2, "b": 1}
 
+    def test_atomic_write_json_rejects_non_finite_floats(self, tmp_path):
+        p = atomic_write_json(tmp_path / "doc.json", {"ok": 1})
+        with pytest.raises(ValueError):
+            atomic_write_json(p, {"bad": float("nan")})
+        assert json.loads(p.read_text()) == {"ok": 1}
+
 
 class TestIdentity:
     def test_artifact_id_is_deterministic_and_keyed(self):
@@ -159,6 +165,50 @@ class TestRunJob:
         with pytest.raises(ExecutionError, match="one job identity"):
             run_job(lambda ctx: "y", workdir=tmp_path, idempotency_key="k2")
 
+    def test_different_artifact_name_in_same_workdir_is_refused(self, tmp_path):
+        run_job(lambda ctx: "x", workdir=tmp_path, idempotency_key="k1", artifact_name="a.json")
+        with pytest.raises(ExecutionError, match="artifact_name"):
+            run_job(lambda ctx: "y", workdir=tmp_path, idempotency_key="k1", artifact_name="b.json")
+        assert verify_job(tmp_path)["valid"] is True
+
+    @pytest.mark.parametrize("bad_name", [
+        "", ".", "..", "../escape.json", "/etc/passwd", "sub/a.json",
+        "sub\\a.json", "bad\x00.json", "execution-record.json",
+    ])
+    def test_invalid_artifact_name_is_refused(self, tmp_path, bad_name):
+        with pytest.raises(ExecutionError, match="artifact_name"):
+            run_job(lambda ctx: "x", workdir=tmp_path, idempotency_key="k1", artifact_name=bad_name)
+
+    def test_corrupted_or_tampered_records_raise_execution_error(self, tmp_path):
+        for payload in ("[]", "null", '{"kind": "orbitopt.execution.record", "schema_version": "1.0"}'):
+            (tmp_path / "execution-record.json").write_text(payload, encoding="utf-8")
+            with pytest.raises(ExecutionError):
+                load_record(tmp_path)
+        rec = run_job(lambda ctx: "x", workdir=tmp_path / "good", idempotency_key="k1")
+        doc = rec.to_dict()
+        doc["idempotency_key"] = "tampered"  # artifact_id no longer matches fields
+        (tmp_path / "good" / "execution-record.json").write_text(json.dumps(doc), encoding="utf-8")
+        with pytest.raises(ExecutionError, match="artifact_id"):
+            load_record(tmp_path / "good")
+        doc2 = rec.to_dict()
+        doc2["attempt"] = True  # bool is not a valid attempt int
+        (tmp_path / "good" / "execution-record.json").write_text(json.dumps(doc2), encoding="utf-8")
+        with pytest.raises(ExecutionError, match="attempt"):
+            load_record(tmp_path / "good")
+
+    def test_non_finite_json_result_is_refused(self, tmp_path):
+        with pytest.raises(ValueError):
+            run_job(lambda ctx: {"x": float("nan")}, workdir=tmp_path, idempotency_key="nan-1")
+        assert load_record(tmp_path).status is JobStatus.FAILED
+        assert not (tmp_path / "artifact.json").exists()
+
+    def test_corrupted_checkpoint_raises_execution_error(self, tmp_path):
+        ckpt_dir = tmp_path / "checkpoints"
+        ckpt_dir.mkdir(parents=True)
+        (ckpt_dir / "bad.json").write_text("{corrupt", encoding="utf-8")
+        with pytest.raises(ExecutionError, match="unreadable checkpoint"):
+            run_job(lambda ctx: ctx.load_checkpoint("bad"), workdir=tmp_path, idempotency_key="k1")
+
 
 class TestCancellation:
     def test_cancel_before_start_records_cancelled(self, tmp_path):
@@ -168,6 +218,19 @@ class TestCancellation:
             run_job(lambda ctx: "x", workdir=tmp_path, idempotency_key="k1", token=token)
         assert load_record(tmp_path).status is JobStatus.CANCELLED
         assert not (tmp_path / "artifact.json").exists()
+        # Re-attempting an already-cancelled job with a cancelled token still raises CancelledError.
+        with pytest.raises(CancelledError):
+            run_job(lambda ctx: "x", workdir=tmp_path, idempotency_key="k1", token=token)
+        assert load_record(tmp_path).status is JobStatus.CANCELLED
+
+    def test_cancel_before_rerun_of_tampered_completed_job(self, tmp_path):
+        run_job(lambda ctx: "good", workdir=tmp_path, idempotency_key="k1")
+        (tmp_path / "artifact.json").write_text("tampered", encoding="utf-8")
+        token = CancellationToken()
+        token.cancel()
+        with pytest.raises(CancelledError):
+            run_job(lambda ctx: "repaired", workdir=tmp_path, idempotency_key="k1", token=token)
+        assert load_record(tmp_path).status is JobStatus.CANCELLED
 
     def test_work_checking_token_is_cancelled_without_artifact(self, tmp_path):
         token = CancellationToken()
@@ -209,11 +272,48 @@ class TestCancellation:
         proc = run_command([sys.executable, "-c", "print('hi')"])
         assert proc.returncode == 0 and proc.stdout.strip() == "hi"
 
+    def test_run_command_precancelled_does_not_spawn_child(self, tmp_path):
+        marker = tmp_path / "spawned.txt"
+        event = threading.Event()
+        event.set()
+        proc = run_command(
+            [sys.executable, "-c", f"from pathlib import Path; Path({str(marker)!r}).write_text('ran')"],
+            cancel_event=event,
+        )
+        assert proc.returncode == 130
+        assert not marker.exists()
+
+    def test_run_command_kills_process_group_with_grandchild(self):
+        event = threading.Event()
+        timer = threading.Timer(0.25, event.set)
+        script = (
+            "import subprocess, sys, time; "
+            "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)']); "
+            "time.sleep(30)"
+        )
+        started = time.monotonic()
+        timer.start()
+        try:
+            proc = run_command([sys.executable, "-c", script],
+                               cancel_event=event, terminate_grace=1.5)
+        finally:
+            timer.cancel()
+        assert proc.returncode == 130
+        assert time.monotonic() - started < 5.0
+
+    def test_run_command_rejects_invalid_timing_params(self):
+        with pytest.raises(ExecutionError):
+            run_command([sys.executable, "-c", "pass"], poll_interval=0)
+        with pytest.raises(ExecutionError):
+            run_command([sys.executable, "-c", "pass"], timeout=-1)
+        with pytest.raises(ExecutionError):
+            run_command([sys.executable, "-c", "pass"], terminate_grace=float("nan"))
+
 
 class TestCrossenvResume:
     """A plan re-run reuses stages whose sealed exchange still verifies."""
 
-    def _seal_stage(self, out: Path, stage_id: str):
+    def _seal_stage(self, out: Path, stage_id: str, *, runner: str = "ascent", env_label: str = "a"):
         from orbitopt.crossenv.envelope import write_envelope
         from orbitopt.crossenv.stages import _write_json
 
@@ -222,13 +322,13 @@ class TestCrossenvResume:
         exchange.mkdir(parents=True, exist_ok=True)
         _write_json(exchange / "reports" / "report.json",
                     {"kind": "orbitopt.crossenv.report", "schema_version": "1.0", "report": {}})
-        write_envelope(exchange, stage=stage_id, runner="ascent", env_label="a",
+        write_envelope(exchange, stage=stage_id, runner=runner, env_label=env_label,
                        payloads=[{"name": "report", "type": "report", "schema_version": "1.0",
                                   "report_kind": "orbitopt.crossenv.report",
                                   "path": "reports/report.json", "digest_kind": "file"}])
         _write_json(stage_dir / "stage-report.json",
                     {"kind": "orbitopt.crossenv.stage-report", "schema_version": "1.0",
-                     "stage": stage_id, "runner": "ascent", "env": "a",
+                     "stage": stage_id, "runner": runner, "env": env_label,
                      "status": "completed", "mission_ok": True, "summary": "ok",
                      "failed_checks": [], "payloads": ["report"]})
 
@@ -302,3 +402,98 @@ class TestCrossenvResume:
                                verbose=False, cancel_event=event)
         assert [s["status"] for s in report["stages"]] == ["cancelled", "cancelled"]
         assert report["overall"]["status"] == "failed"
+
+    def test_downstream_stage_is_not_resumed_when_upstream_reruns(self, tmp_path, monkeypatch):
+        import orbitopt.crossenv.orchestrator as orch
+        from orbitopt.crossenv import qualification
+
+        out = tmp_path / "out"
+        self._seal_stage(out, "s1", runner="ascent", env_label="a")
+        self._seal_stage(out, "s2", runner="recovery", env_label="a")
+        # Tamper s1; s2 is untouched on disk, but consumes s1 so s2 MUST also re-run.
+        (out / "s1" / "exchange" / "reports" / "report.json").write_text('{"tampered": true}')
+        calls = []
+        def fake_run(plan, stage, out_dir, resolved, **kw):
+            calls.append(stage.id)
+            self._seal_stage(Path(out_dir), stage.id, runner=stage.runner, env_label=stage.env)
+            return subprocess.CompletedProcess([], 0, "", "")
+        monkeypatch.setattr(orch, "run_stage_subprocess", fake_run)
+        monkeypatch.setattr(qualification, "joint_qualification",
+                            lambda **kw: {"verdict": "passed", "problems": [],
+                                          "physical_mission_verdict": "passed",
+                                          "qualification": {"independently_verified": True}})
+        orch.run_plan(self._plan_file(tmp_path), out=out, verbose=False)
+        assert calls == ["s1", "s2"]
+
+    def test_runner_mismatch_and_corrupt_stage_report_are_not_resumed(self, tmp_path, monkeypatch):
+        import orbitopt.crossenv.orchestrator as orch
+        from orbitopt.crossenv import qualification
+
+        out = tmp_path / "out"
+        self._seal_stage(out, "s1", runner="recovery", env_label="a")  # plan expects ascent
+        calls = []
+        def fake_run(plan, stage, out_dir, resolved, **kw):
+            calls.append(stage.id)
+            self._seal_stage(Path(out_dir), stage.id, runner=stage.runner, env_label=stage.env)
+            return subprocess.CompletedProcess([], 0, "", "")
+        monkeypatch.setattr(orch, "run_stage_subprocess", fake_run)
+        monkeypatch.setattr(qualification, "joint_qualification",
+                            lambda **kw: {"verdict": "passed", "problems": [],
+                                          "physical_mission_verdict": "passed",
+                                          "qualification": {"independently_verified": True}})
+        orch.run_plan(self._plan_file(tmp_path), out=out, verbose=False)
+        assert calls == ["s1", "s2"]
+
+        # Corrupt stage-report.json on s1 must trigger clean rerun instead of JSONDecodeError crash.
+        (out / "s1" / "stage-report.json").write_text("{broken", encoding="utf-8")
+        calls.clear()
+        orch.run_plan(self._plan_file(tmp_path), out=out, verbose=False)
+        assert calls == ["s1", "s2"]
+
+    def test_failed_rerun_does_not_inherit_stale_exchange(self, tmp_path, monkeypatch):
+        import orbitopt.crossenv.orchestrator as orch
+        from orbitopt.crossenv import qualification
+
+        out = tmp_path / "out"
+        self._seal_stage(out, "s1", runner="ascent", env_label="a")
+        def failing_run(plan, stage, out_dir, resolved, **kw):
+            return subprocess.CompletedProcess([], 2, "", "boom")
+        monkeypatch.setattr(orch, "run_stage_subprocess", failing_run)
+        monkeypatch.setattr(qualification, "joint_qualification",
+                            lambda **kw: {"verdict": "failed", "problems": ["stage failed"],
+                                          "physical_mission_verdict": "failed",
+                                          "qualification": {"independently_verified": False}})
+        report = orch.run_plan(self._plan_file(tmp_path), out=out, verbose=False, resume=False)
+        assert report["stages"][0]["status"] == "failed"
+        assert "exchange_digest" not in report["stages"][0]
+        assert report["overall"]["status"] == "failed"
+
+    def test_midflight_cancel_marks_stage_cancelled(self, tmp_path, monkeypatch):
+        import orbitopt.crossenv.orchestrator as orch
+        from orbitopt.crossenv import qualification
+
+        event = threading.Event()
+        def cancel_midflight(plan, stage, out_dir, resolved, **kw):
+            event.set()
+            return subprocess.CompletedProcess([], 130, "", "cancelled")
+        monkeypatch.setattr(orch, "run_stage_subprocess", cancel_midflight)
+        monkeypatch.setattr(qualification, "joint_qualification",
+                            lambda **kw: {"verdict": "failed", "problems": ["cancelled"],
+                                          "physical_mission_verdict": "failed",
+                                          "qualification": {"independently_verified": False}})
+        report = orch.run_plan(self._plan_file(tmp_path), out=tmp_path / "out",
+                               verbose=False, cancel_event=event)
+        assert [s["status"] for s in report["stages"]] == ["cancelled", "cancelled"]
+        assert report["overall"]["status"] == "failed"
+
+    def test_read_envelope_rejects_path_traversal(self, tmp_path):
+        from orbitopt.crossenv.envelope import CrossEnvError, read_envelope
+
+        out = tmp_path / "out"
+        self._seal_stage(out, "s1")
+        manifest = out / "s1" / "exchange" / "exchange.json"
+        doc = json.loads(manifest.read_text(encoding="utf-8"))
+        doc["payloads"][0]["path"] = "reports/../../escape.json"
+        manifest.write_text(json.dumps(doc), encoding="utf-8")
+        with pytest.raises(CrossEnvError, match="stay inside"):
+            read_envelope(out / "s1" / "exchange")

@@ -1545,6 +1545,9 @@ def build_parser() -> argparse.ArgumentParser:
                              help="offered arrival rate in jobs/s (default 0: demand unmeasured)")
     exec_assess.add_argument("--workers", type=int, default=None,
                              help="local worker pool size (default: os.cpu_count())")
+    exec_assess.add_argument("--queue-wait", type=float, action="append", default=[],
+                             metavar="SECONDS",
+                             help="observed queue-wait sample in seconds (repeatable)")
     exec_assess.add_argument("-o", "--output", default=None, metavar="FILE",
                              help="write the assessment JSON here")
     exec_assess.add_argument("--json", action="store_true", help="print the assessment as JSON")
@@ -1556,6 +1559,9 @@ def build_parser() -> argparse.ArgumentParser:
                               help="offered arrival rate in jobs/s (default 0: not justified)")
     exec_qualify.add_argument("--workers", type=int, default=None,
                               help="local worker pool size (default: os.cpu_count())")
+    exec_qualify.add_argument("--queue-wait", type=float, action="append", default=[],
+                              metavar="SECONDS",
+                              help="observed queue-wait sample in seconds (repeatable)")
     exec_qualify.add_argument("--worker-root", default=None, metavar="DIR",
                               help="remote worker work directory (default: a temp directory)")
     exec_qualify.add_argument("-o", "--output", default=None, metavar="FILE",
@@ -1780,7 +1786,7 @@ def _cmd_execution(args):
     import sys
     import tempfile
 
-    from orbitopt.execution import atomic_write_json
+    from orbitopt.execution import ExecutionError, atomic_write_json
     from orbitopt.execution_remote import (SubprocessTransport, assess_demand,
                                            measure_local_capacity, qualify_remote)
 
@@ -1788,8 +1794,13 @@ def _cmd_execution(args):
         return measure_local_capacity(jobs=args.jobs, workers_available=args.workers,
                                       arrival_rate=args.arrival_rate)
 
+    queue_wait = list(getattr(args, "queue_wait", None) or ())
     if args.execution_command == "assess":
-        assessment = assess_demand(_measure())
+        try:
+            assessment = assess_demand(_measure(), queue_wait_s=queue_wait)
+        except ExecutionError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            raise SystemExit(2) from None
         doc = assessment.to_dict()
         if args.output:
             atomic_write_json(args.output, doc, indent=1, sort_keys=True)
@@ -1805,14 +1816,18 @@ def _cmd_execution(args):
                 print(f"  not justified: {reason}")
         raise SystemExit(0)
     # qualify
-    assessment = assess_demand(_measure())
-    if args.worker_root:
-        report = qualify_remote(transport=SubprocessTransport(args.worker_root),
-                                assessment=assessment, worker_root=args.worker_root)
-    else:
-        with tempfile.TemporaryDirectory(prefix="orbitopt-remote-") as tmp:
-            report = qualify_remote(transport=SubprocessTransport(tmp), assessment=assessment,
-                                    worker_root=tmp)
+    try:
+        assessment = assess_demand(_measure(), queue_wait_s=queue_wait)
+        if args.worker_root:
+            report = qualify_remote(transport=SubprocessTransport(args.worker_root),
+                                    assessment=assessment, worker_root=args.worker_root)
+        else:
+            with tempfile.TemporaryDirectory(prefix="orbitopt-remote-") as tmp:
+                report = qualify_remote(transport=SubprocessTransport(tmp), assessment=assessment,
+                                        worker_root=tmp)
+    except ExecutionError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
     doc = report.to_dict()
     if args.output:
         atomic_write_json(args.output, doc, indent=1, sort_keys=True)
@@ -1821,7 +1836,8 @@ def _cmd_execution(args):
     else:
         print(f"remote qualification: {doc['verdict']}")
         for check in doc["checks"]:
-            print(f"  {'PASS' if check['passed'] else 'FAIL'} {check['name']}: {check['detail']}")
+            tag = "SKIP" if check.get("skipped") else ("PASS" if check["passed"] else "FAIL")
+            print(f"  {tag} {check['name']}: {check['detail']}")
     raise SystemExit(0 if report.qualified else 1)
 
 
