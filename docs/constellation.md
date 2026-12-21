@@ -41,3 +41,33 @@ from plain control values, `run` returns the artifact document.
 `ConstellationCoveragePanel` (Library > Constellation coverage in the
 Workbench) renders those controls as widgets; computation is
 synchronous and envelope-gated.
+
+## Verification and scaling (E26-02)
+
+`benchmarks/bench_e26_02_constellation_verification.py` verifies the
+stages without reusing `orbitopt.constellation.propagation` (only the
+contract's Walker element derivation and the declared physical
+constants are shared): access edges against the closed-form maximum
+central angle `acos((Re/r) cos e) - e` divided by the relative
+satellite/ground angular rate; positions against a bisection-Kepler,
+rotation-matrix transcription (eccentric included); and coverage
+against fine-sample (2 s) counting with no intervals. The committed
+record `benchmarks/results/e26-02/verification.json` passes 155/155
+rows. Verification caught one real defect, fixed in
+`propagation._union_stats`: the longest below-required run was reset
+at every interval event, so a never-doubly-covered cell reported
+2558.75 s instead of the full 3600 s window; it now spans events.
+
+Scaling was measured as min-of-5 wall time for `plan_coverage` with
+one factor varied at a time (log-log exponent against that factor).
+Exponents: satellites 0.80, cells 0.96, duration 1.06, sample count
+0.78 — all inside the [0.7, 1.4] gate (values below 1 reflect fixed
+overhead and bisection at small sizes, not sublinear work). The
+largest case measured (48 satellites, 25 cells, 3600 s) took a median
+11.2 s, and at ~17 µs per estimated evaluation the default envelope
+(4,000,000 evaluations) extrapolates to ~70 s single-process. No
+distributed dependency is warranted; the default envelope is
+batch-scale, and interactive Workbench runs should use smaller
+envelopes. Re-run with
+`PYTHONPATH=src python3 benchmarks/bench_e26_02_constellation_verification.py`
+(`--quick` for the smaller test-scale sweeps).
