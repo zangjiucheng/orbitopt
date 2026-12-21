@@ -525,8 +525,12 @@ class EncounterEvidence:
                 raise SSAContractError(f"{name} {getattr(self, name)!r} not in {COVARIANCE_APPLICABILITY}")
         if not isinstance(self.pc_applicable, bool):
             raise SSAContractError("pc_applicable must be a bool")
+        # Pc also needs an encounter plane: zero relative speed (the
+        # screening layer's _ZERO_SPEED threshold) withholds Pc even when
+        # both covariances are applicable, with a reason recorded.
         both_applicable = (self.primary_covariance_applicability == "applicable"
-                           and self.secondary_covariance_applicability == "applicable")
+                           and self.secondary_covariance_applicability == "applicable"
+                           and speed > 1e-12)
         if self.pc_applicable != both_applicable:
             raise SSAContractError(
                 f"pc_applicable={self.pc_applicable} but applicabilities are "
@@ -668,7 +672,8 @@ class ScreeningReport:
     screening radius, stale entries excluded with reasons, and the counts
     that make a *negative* result auditable (how many entries were seen,
     screened, and whose unclamped time of closest approach fell in the
-    window -- including those outside the screening radius)."""
+    window, or whose clamped encounter was published at a window edge --
+    including those outside the screening radius)."""
 
     request_id: str
     encounters: tuple[EncounterEvidence, ...] = ()
