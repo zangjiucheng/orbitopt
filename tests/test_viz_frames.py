@@ -8,7 +8,7 @@ import pytest
 pv = pytest.importorskip("pyvista")
 pytest.importorskip("PySide6")
 
-from orbitopt.scene_format import validate_scene  # noqa: E402
+from orbitopt.scenes.scene_format import validate_scene  # noqa: E402
 from orbitopt.viz.scene_renderer import (  # noqa: E402
     SceneRenderer,
     _sample_trail,

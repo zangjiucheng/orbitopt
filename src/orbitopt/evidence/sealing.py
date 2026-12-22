@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from importlib import resources
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -61,7 +62,7 @@ class EvidenceError(ValueError):
 
 def is_digest(value: Any) -> bool:
     """Whether ``value`` is a SHA-256 digest: 64 lowercase hex chars, with an
-    optional ``sha256:`` prefix (the :mod:`orbitopt.execution` spelling)."""
+    optional ``sha256:`` prefix (the :mod:`orbitopt.runtime.execution` spelling)."""
     return isinstance(value, str) and _DIGEST_RE.match(value) is not None
 
 
@@ -389,7 +390,7 @@ def load_seal(path: str | Path) -> EvidenceSeal:
 
 
 def schema_path() -> Path:
-    return Path(__file__).resolve().parent.parent / "schemas" / SCHEMA_FILE
+    return Path(str(resources.files("orbitopt").joinpath("schemas", SCHEMA_FILE)))
 
 
 __all__ = [

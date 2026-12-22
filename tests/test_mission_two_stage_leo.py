@@ -38,7 +38,7 @@ from orbitopt.mission.two_stage_leo import (
     RecoveryPlan, TwoStageLeoScenario, event_chain_checks, reference_scenario,
     reference_scenario_path, resolve_expected, run_two_stage_leo, scenario_from_config,
     scenario_warnings, staging_handoffs)
-from orbitopt.mission_config import known_kinds, load_mission_config
+from orbitopt.pipeline.mission_config import known_kinds, load_mission_config
 from orbitopt.verify.report import read_report, validate_report
 
 REPO = Path(__file__).resolve().parents[1]
@@ -366,7 +366,7 @@ def _config(scenario: TwoStageLeoScenario, out_dir: Path) -> dict:
 
 
 def test_pipeline_builder_exports_the_scene_with_the_unified_report(tmp_path, fake_tudat):
-    from orbitopt.pipeline import run_pipeline
+    from orbitopt.pipeline.pipeline import run_pipeline
     from orbitopt.verify.report import SCENE_REPORTS_KEY
 
     config = _config(_replay(tmp_path), tmp_path / "m07")
@@ -384,7 +384,7 @@ def test_pipeline_builder_exports_the_scene_with_the_unified_report(tmp_path, fa
 
 
 def test_pipeline_config_validation_happens_before_anything_flies(tmp_path):
-    from orbitopt.pipeline import run_pipeline
+    from orbitopt.pipeline.pipeline import run_pipeline
 
     config = _config(_replay(tmp_path), tmp_path / "m07")
     config["scenario"]["launch"]["orbit"] = "400x400"     # not an M-04 orbit spec
@@ -467,7 +467,7 @@ def test_green_recovery_leaves_the_ascent_verdict_in_charge(tmp_path, monkeypatc
 
 
 def test_recovery_scene_export_carries_the_booster(tmp_path, monkeypatch, fake_tudat):
-    from orbitopt.pipeline import run_pipeline
+    from orbitopt.pipeline.pipeline import run_pipeline
 
     _stub_fly_recovery(monkeypatch, success=False)
     config = _config(_replay(tmp_path, recovery=RecoveryPlan(target_file=str(RECOVERY_TARGET))),

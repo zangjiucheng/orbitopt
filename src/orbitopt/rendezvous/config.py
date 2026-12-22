@@ -7,7 +7,7 @@ time windows, the departure gate, the arrival tolerances and, pointedly, the
 Earth gravitational parameter -- is declared here and fixed before
 :func:`orbitopt.rendezvous.plan_rendezvous` ever runs.
 
-Loading mirrors :mod:`orbitopt.mission_config`'s split: a document is
+Loading mirrors :mod:`orbitopt.pipeline.mission_config`'s split: a document is
 validated against the packaged schema
 ``orbitopt/schemas/rendezvous-mission-1.0.json``, then re-validated by the
 cross-checks the schema cannot express (``mu`` equals the exact packaged

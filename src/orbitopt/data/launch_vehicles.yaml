@@ -22,7 +22,7 @@
 # single coast between burns the stage is qualified/advertised for.
 #
 # To use your own data, copy this file and pass its path to
-# orbitopt.launch_vehicles.load_launch_vehicles(path).
+# orbitopt.launch.launch_vehicles.load_launch_vehicles(path).
 schema_version: "1.0"
 vehicles:
   falcon-9:

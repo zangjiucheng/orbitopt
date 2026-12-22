@@ -6,9 +6,9 @@ import numpy as np
 import pytest
 
 import orbitopt.core.gpu as gpu
-from orbitopt.core.problem import OrbitOptProblem
-from orbitopt.optimize.gpu_bfe import GpuBatchFitnessEvaluator
-from orbitopt.optimize.runner import OptimizationResult, run_optimization
+from orbitopt.numerics.problem import OrbitOptProblem
+from orbitopt.numerics.gpu_bfe import GpuBatchFitnessEvaluator
+from orbitopt.numerics.runner import OptimizationResult, run_optimization
 
 
 class Sphere(OrbitOptProblem):

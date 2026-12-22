@@ -8,7 +8,7 @@ import pygmo as pg
 import pykep as pk
 
 from orbitopt.bodies import mjd2000_from_date, planet
-from orbitopt.problems.transfer_2body import Transfer2BodyProblem
+from orbitopt.numerics.transfer_2body import Transfer2BodyProblem
 
 
 def _make_problem():

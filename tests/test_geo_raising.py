@@ -9,7 +9,7 @@ import numpy as np
 import pygmo as pg
 import pytest
 
-from orbitopt.problems.geo_raising import (
+from orbitopt.numerics.geo_raising import (
     GeoRaisingProblem,
     geostationary_radius_km,
     single_impulse_geo_insertion_ms,
@@ -18,7 +18,7 @@ from orbitopt.problems.geo_raising import (
 # GOES-16-like injection (see docs/goes_gto_geo_mission_plan.md). gto_apogee_km
 # is only consumed by single_impulse_geo_insertion_ms's signature below --
 # GeoRaisingProblem's shared-burn-apogee model always treats the apogee as
-# r_geo (see the "known floor" note in problems/geo_raising.py), so it isn't
+# r_geo (see the "known floor" note in numerics/geo_raising.py), so it isn't
 # one of the problem's constructor parameters.
 GOES_GTO = dict(gto_perigee_km=8108.0, gto_apogee_km=35286.0, gto_inclination_deg=10.6)
 GEO_RAISING_KWARGS = {k: v for k, v in GOES_GTO.items() if k != "gto_apogee_km"}
@@ -81,7 +81,7 @@ def test_encoding_terminal_orbit_is_circular_equatorial_geo():
 
 @pytest.mark.slow
 def test_optimizer_finds_finite_burn_feasible_geo_insertion():
-    from orbitopt.optimize.runner import run_optimization
+    from orbitopt.numerics.runner import run_optimization
 
     # Per-pass cap from thrust/mass * a 41-min apogee dwell (~217 m/s). With a
     # ~999 m/s total, ceil(999/217) = 5 apogee burns are the minimum feasible --
@@ -108,7 +108,7 @@ def test_tudatpy_verification_reaches_geo():
     """Re-fly the screening champion under J2+J22+Sun+Moon and refine the final
     burn: it should land on circular GEO (a, e) with only a small correction and
     a small residual plane error."""
-    from orbitopt.optimize.runner import run_optimization
+    from orbitopt.numerics.runner import run_optimization
     from orbitopt.verify.geo_insertion import verify_geo_raising
 
     problem = GeoRaisingProblem(n_burns=5, max_dv_per_burn_ms=217.0, **GEO_RAISING_KWARGS)
@@ -127,14 +127,14 @@ def test_tudatpy_verification_reaches_geo():
 @pytest.mark.slow
 def test_compute_and_export_geo_mission_zero_arg_call_is_unchanged():
     """compute_and_export_geo_mission() grew a large set of optional
-    parameters (see orbitopt.mission_config's config-driven path) so a user
+    parameters (see orbitopt.pipeline.mission_config's config-driven path) so a user
     can override the GOES-16 numbers this module has always used from a YAML
     file -- but every one of them defaults to None/today's value, so the
     zero-argument call (the "goes" built-in mission, missions.py) must keep
     producing the exact same scene. This guards that against silent drift
     from the refactor."""
-    from orbitopt.scene_format import validate_scene
-    from orbitopt.viz.geo_raising import compute_and_export_geo_mission
+    from orbitopt.scenes.scene_format import validate_scene
+    from orbitopt.scenes.builders.geo_raising import compute_and_export_geo_mission
 
     scene = compute_and_export_geo_mission()
     validate_scene(scene)

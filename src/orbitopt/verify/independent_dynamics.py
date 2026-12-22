@@ -62,6 +62,7 @@ import csv
 import json
 import math
 from dataclasses import replace
+from importlib import resources
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -69,8 +70,8 @@ import numpy as np
 
 REFERENCE_ROOT = (Path(__file__).resolve().parents[3] / "tests" / "data" /
                   "mission" / "reference" / "e5-07-physics-qualification")
-_VEHICLE_YAML = (Path(__file__).resolve().parents[1] / "data" / "flightlab" /
-                 "vehicles" / "starship_class_public_estimate.yaml")
+_VEHICLE_YAML = Path(str(resources.files("orbitopt").joinpath(
+    "data", "flightlab", "vehicles", "starship_class_public_estimate.yaml")))
 _EPOCH_ISO = "2026-11-10T00:00:00+00:00"
 OMEGA_EARTH_RAD_S = 7.2921159e-5
 _G0 = 9.80665

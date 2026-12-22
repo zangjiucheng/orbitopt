@@ -1,4 +1,4 @@
-"""Checks for orbitopt.mission_config (the YAML mission-config read/validate
+"""Checks for orbitopt.pipeline.mission_config (the YAML mission-config read/validate
 surface) and the `orbitopt validate`/`orbitopt run` CLI commands built on it.
 Schema-validation tests here are deliberately compute-free (no pygmo/tudatpy)
 -- that's the whole point of separating config validation from actually
@@ -7,21 +7,24 @@ are marked slow, matching test_geo_raising.py's convention.
 """
 from __future__ import annotations
 
+import ast
 import copy
+import importlib.util
 import json
 from pathlib import Path
 
 import pytest
 import yaml
 
-from orbitopt.mission_config import (
+from orbitopt.pipeline.mission_config import (
+    _KIND_BUILDERS,
     build_scene_from_config,
     is_valid_mission_config,
     known_kinds,
     load_mission_config,
     validate_mission_config,
 )
-from orbitopt.scene_format import validate_scene
+from orbitopt.scenes.scene_format import validate_scene
 
 FIXTURE = Path(__file__).parent / "fixtures" / "geo_raising_config.yaml"
 
@@ -34,6 +37,16 @@ MINIMAL_CONFIG = {
 
 def test_known_kinds_lists_geo_raising():
     assert "geo-raising" in known_kinds()
+
+
+def test_every_kind_names_a_builder_that_exists():
+    # run_pipeline imports these by string, so nothing else notices when one of the modules moves.
+    assert sorted(_KIND_BUILDERS) == known_kinds()
+    for module, attr in _KIND_BUILDERS.values():
+        spec = importlib.util.find_spec(module)
+        assert spec is not None, module
+        tree = ast.parse(Path(spec.origin).read_text(encoding="utf-8"))
+        assert attr in {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}, module
 
 
 def test_minimal_config_validates():

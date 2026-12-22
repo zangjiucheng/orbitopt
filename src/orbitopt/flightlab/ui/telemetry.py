@@ -423,7 +423,7 @@ def load_run_scene(run_dir: Path | str, *, earth_texture: bool = True) -> tuple[
     with the run-directory file metadata, so editing a CSV or manifest produces
     a new key.
     """
-    from orbitopt.scene_cache import cached_scene
+    from orbitopt.scenes.scene_cache import cached_scene
 
     path = Path(run_dir).expanduser()
     run = read_run(path)

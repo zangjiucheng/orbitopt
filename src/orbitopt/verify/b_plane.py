@@ -18,7 +18,7 @@ targets regardless of how close the flyby is.
 This module is pure geometry -- it has no opinion on *how* a targeter uses
 these quantities (see orbitopt.verify.differential_correction.target_lunar_flyby
 for the existing Cartesian-miss-vector corrector, and
-orbitopt.viz.mission_timeline's free-return search for a B-plane-informed
+orbitopt.scenes.builders.mission_timeline's free-return search for a B-plane-informed
 outer search layered on top of it, not a replacement for it).
 """
 from __future__ import annotations

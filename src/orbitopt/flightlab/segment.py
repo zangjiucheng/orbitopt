@@ -14,7 +14,7 @@ Everything the segment does is delegated to :func:`orbitopt.flightlab.simulate.s
 so wrapping changes nothing about the run directory written or the honest
 three-boolean verdict; the segment only hands the ``FlightRun`` back with
 the handoff state and a standardized ``VerificationReport``
-(:func:`flight_run_report`) so the unified pipeline result (orbitopt.pipeline)
+(:func:`flight_run_report`) so the unified pipeline result (orbitopt.pipeline.pipeline)
 can carry Flight Lab alongside the patched-conic mission kinds.
 
     from orbitopt.flightlab.contract import load_target

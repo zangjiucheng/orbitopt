@@ -28,7 +28,7 @@ Frame and time handling follow the M-01 contract and the FL-006 re-fly:
 
 Central gravity is overridden to the package's (GM, radius, J2) triple --
 same constants as :mod:`orbitopt.flightlab.coast` and
-:mod:`orbitopt.injection` -- so the analytic reference and the numerical
+:mod:`orbitopt.launch.injection` -- so the analytic reference and the numerical
 propagation integrate the *same* two-body problem and the report's
 conservation re-run uses the same mu (see
 ``orbitopt.verify.tudat_propagate._override_central_gravity``).
@@ -81,7 +81,7 @@ __all__ = [
 
 #: Earth (GM, radius, J2) used by BOTH sides of the comparison: the tudat
 #: central-gravity override and the analytic Kepler reference. Same triple
-#: as orbitopt.flightlab.coast / orbitopt.injection.
+#: as orbitopt.flightlab.coast / orbitopt.launch.injection.
 MU_EARTH = 3.986004418e14  # m^3/s^2
 R_EARTH = 6378137.0  # m
 J2_EARTH = 1.08262668e-3  # -

@@ -40,8 +40,8 @@ T_J2000 = 0.5  # MJD2000 of J2000.0: precession is exactly zero, Earth turns abo
 
 
 def _r3_gmst(t):
-    """``R3(GMST)`` from :func:`orbitopt.launch_windows.gmst_deg`, built here."""
-    from orbitopt.launch_windows import gmst_deg
+    """``R3(GMST)`` from :func:`orbitopt.launch.launch_windows.gmst_deg`, built here."""
+    from orbitopt.launch.launch_windows import gmst_deg
     g = math.radians(gmst_deg(t) % 360.0)
     return ((math.cos(g), math.sin(g), 0.0), (-math.sin(g), math.cos(g), 0.0), (0.0, 0.0, 1.0))
 
@@ -263,7 +263,7 @@ def test_inertial_acceleration_is_body_gradient_rotated_back(t):
 
 
 def test_prime_meridian_lockstep_with_launch_windows():
-    from orbitopt.launch_windows import gmst_deg
+    from orbitopt.launch.launch_windows import gmst_deg
     from orbitopt.environment.gravity import prime_meridian_rad
     for t in (-2000.0, 0.0, 0.5, 1234.5, 9000.25):
         want = math.radians(gmst_deg(t) % 360.0)

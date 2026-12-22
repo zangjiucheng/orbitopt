@@ -8,7 +8,7 @@ The RAAN-constrained path is checked for determinism and internal consistency
 (derived epoch inside the requested span, regressed RAAN) rather than byte
 equality, because its epoch carries the window scan's second-level result.
 Like test_flightlab_contract.py, deliberately compute-free where possible:
-only numpy arrives through orbitopt.launch_windows."""
+only numpy arrives through orbitopt.launch.launch_windows."""
 from __future__ import annotations
 
 import subprocess

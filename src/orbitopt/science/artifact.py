@@ -144,7 +144,7 @@ def write_artifact(path: str | Path, document: Any, schema_name: str = ARTIFACT_
     """
     validate_artifact(document, schema_name)
     ensure_strict(document)
-    from orbitopt.execution import atomic_write_text
+    from orbitopt.runtime.execution import atomic_write_text
 
     return atomic_write_text(path, dumps_strict(document, indent=2) + "\n")
 

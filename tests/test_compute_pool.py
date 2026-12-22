@@ -1,5 +1,5 @@
 """Lifecycle tests for Mission Control's compute worker process
-(orbitopt.viz.compute_pool.ComputePool and orbitopt._compute_worker).
+(orbitopt.viz.compute_pool.ComputePool and orbitopt.runtime._compute_worker).
 
 Headless and Qt-free except the SceneLoader/responsiveness tests at the end,
 which only need QtCore (no display, no VTK). The pool always uses the

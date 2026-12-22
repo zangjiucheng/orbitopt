@@ -920,10 +920,10 @@ FLIGHT_TRACK = PhysicsIOSpec(
     mu=3.9860044150e14,
 )
 
-#: :mod:`orbitopt.injection` -- Earth-centred J2000 equatorial, metres and m/s,
+#: :mod:`orbitopt.launch.injection` -- Earth-centred J2000 equatorial, metres and m/s,
 #: epochs as MJD2000 UTC days.
 EARTH_CENTRED_METRES = PhysicsIOSpec(
-    name="orbitopt.injection",
+    name="orbitopt.launch.injection",
     frames=("EME2000", "ECLIPJ2000"),
     epoch_format="mjd2000",
     units=UnitSystem("m", "s"),
@@ -933,10 +933,10 @@ EARTH_CENTRED_METRES = PhysicsIOSpec(
     mu=3.9860044150e14,
 )
 
-#: :mod:`orbitopt.ground_track` -- Earth-centred inertial positions in metres
+#: :mod:`orbitopt.launch.ground_track` -- Earth-centred inertial positions in metres
 #: and MJD2000 UTC epochs; the inertial label is a caller-supplied argument.
 GROUND_TRACK = PhysicsIOSpec(
-    name="orbitopt.ground_track",
+    name="orbitopt.launch.ground_track",
     frames=("ECLIPJ2000", "EME2000", "GCRS", "TEME", "LAUNCH_ECI"),
     epoch_format="mjd2000",
     units=UnitSystem("m", "s"),

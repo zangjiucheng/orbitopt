@@ -16,8 +16,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from orbitopt.optimize.runner import run_optimization
-from orbitopt.problems.geo_raising import (
+from orbitopt.numerics.runner import run_optimization
+from orbitopt.numerics.geo_raising import (
     GeoRaisingProblem,
     single_impulse_geo_insertion_ms,
 )
@@ -25,7 +25,7 @@ from orbitopt.problems.geo_raising import (
 # GOES-16-like injection delivered by Atlas V 541 (rounded published elements).
 # gto_apogee_km only feeds single_impulse_geo_insertion_ms's closed form below --
 # GeoRaisingProblem always models the shared burn apogee at r_geo (see the
-# "known floor" note in problems/geo_raising.py), so it isn't a constructor
+# "known floor" note in numerics/geo_raising.py), so it isn't a constructor
 # parameter of the problem itself.
 GOES_GTO = dict(gto_perigee_km=8108.0, gto_apogee_km=35286.0, gto_inclination_deg=10.6)
 GEO_RAISING_KWARGS = {k: v for k, v in GOES_GTO.items() if k != "gto_apogee_km"}

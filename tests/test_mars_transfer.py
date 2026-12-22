@@ -1,11 +1,11 @@
-"""Checks for the Earth->Mars transfer mission (viz.mars_transfer): fast,
+"""Checks for the Earth->Mars transfer mission (scenes.builders.mars_transfer): fast,
 compute-free schema-validation tests for the mars-transfer mission-config
 kind, plus @pytest.mark.slow end-to-end tests that run the real
 porkchop-screen + PSO-optimized Lambert transfer and the tudatpy TCM/MOI
 targeting (verify.mars_insertion), matching test_geo_raising.py's split.
 
 This mission ends at Mars orbit insertion, not a landing -- see
-docs/mars_mission_plan.md and viz/mars_transfer.py's module docstring for why.
+docs/mars_mission_plan.md and scenes/builders/mars_transfer.py's module docstring for why.
 """
 from __future__ import annotations
 
@@ -15,8 +15,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from orbitopt.mission_config import is_valid_mission_config, known_kinds, load_mission_config, validate_mission_config
-from orbitopt.scene_format import validate_scene
+from orbitopt.pipeline.mission_config import (
+    is_valid_mission_config,
+    known_kinds,
+    load_mission_config,
+    validate_mission_config,
+)
+from orbitopt.scenes.scene_format import validate_scene
 
 FIXTURE = Path(__file__).parent / "fixtures" / "mars_transfer_config.yaml"
 
@@ -61,7 +66,7 @@ def test_launch_window_dates_must_be_year_month_day_triples():
 
 @pytest.mark.slow
 def test_build_scene_from_config_produces_a_valid_scene():
-    from orbitopt.mission_config import build_scene_from_config
+    from orbitopt.pipeline.mission_config import build_scene_from_config
 
     config = load_mission_config(FIXTURE)
     scene = build_scene_from_config(config)
@@ -80,7 +85,7 @@ def test_full_mission_pipeline_end_to_end():
     boundaries (no double-back-in-time jump, the exact class of bug found
     and fixed during development -- see docs/mars_mission_plan.md)."""
     from orbitopt.verify.report import pop_from_scene
-    from orbitopt.viz.mars_transfer import _build_mars_mission
+    from orbitopt.scenes.builders.mars_transfer import _build_mars_mission
 
     # _build_mars_mission is compute_and_export_mars_mission minus the step
     # that drops the attached verification reports, which are checked below.
@@ -173,7 +178,7 @@ def test_full_mission_pipeline_end_to_end():
     # hit the TCM's periapsis target, not merely the fixed-time aim distance:
     # the old position-only targeter flew ~250 km low for this window, and
     # under Mars's surface for the 2020 window.
-    from orbitopt.viz.mars_transfer import MARS_RADIUS_KM, MARS_TCM_TARGET_PERIAPSIS_KM
+    from orbitopt.scenes.builders.mars_transfer import MARS_RADIUS_KM, MARS_TCM_TARGET_PERIAPSIS_KM
 
     altitude_km = float(moi_event["note"].split("(")[1].split(" km altitude")[0].replace(",", ""))
     assert abs(altitude_km - (MARS_TCM_TARGET_PERIAPSIS_KM - MARS_RADIUS_KM)) < 50.0
@@ -211,7 +216,7 @@ def test_compute_and_export_mars_mission_zero_arg_call_matches_built_in():
     compute_and_export_mars_mission() with no arguments -- confirm that
     zero-arg call actually produces a valid, correctly-titled, correctly-
     scoped scene, since this is what `orbitopt view mars` runs."""
-    from orbitopt.viz.mars_transfer import compute_and_export_mars_mission
+    from orbitopt.scenes.builders.mars_transfer import compute_and_export_mars_mission
 
     scene = compute_and_export_mars_mission()
     validate_scene(scene)

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from orbitopt.mission_config import (
+from orbitopt.pipeline.mission_config import (
     config_digest,
     is_valid_mission_config,
     known_kinds,
@@ -83,7 +83,7 @@ def test_cli_view_routes_yaml_through_the_config_cache(tmp_path, monkeypatch):
     """`orbitopt view x.yaml` must validate the config and go through the
     source-fingerprint scene cache rather than trying to read YAML as a
     scene JSON."""
-    import orbitopt.mission_config as mc
+    import orbitopt.pipeline.mission_config as mc
     from orbitopt import cli
 
     seen = {}
@@ -105,10 +105,10 @@ def test_cli_view_routes_yaml_through_the_config_cache(tmp_path, monkeypatch):
 
 
 def test_cached_scene_from_config_uses_scene_cache(tmp_path, monkeypatch):
-    """The view path reuses orbitopt.scene_cache: a second call with the same
+    """The view path reuses orbitopt.scenes.scene_cache: a second call with the same
     config is a cache hit (no rebuild), a changed config recomputes."""
-    import orbitopt.mission_config as mc
-    from orbitopt.scene_format import validate_scene
+    import orbitopt.pipeline.mission_config as mc
+    from orbitopt.scenes.scene_format import validate_scene
 
     monkeypatch.setenv("ORBITOPT_CACHE_DIR", str(tmp_path))
     monkeypatch.delenv("ORBITOPT_NO_SCENE_CACHE", raising=False)
@@ -138,7 +138,7 @@ def test_cached_scene_from_config_uses_scene_cache(tmp_path, monkeypatch):
 @pytest.mark.slow
 def test_cli_run_writes_scene_and_verification_report(tmp_path, capsys):
     from orbitopt.cli import main
-    from orbitopt.scene_format import validate_scene
+    from orbitopt.scenes.scene_format import validate_scene
 
     config = load_mission_config(EXAMPLE)
     config["output"] = {"scene_file": str(tmp_path / "artemis2.json")}

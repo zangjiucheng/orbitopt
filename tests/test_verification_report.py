@@ -206,14 +206,14 @@ def test_finalize_writes_to_env_dir_and_scene_roundtrip(tmp_path, monkeypatch):
 
 
 def _run_cli_with_fake_builder(monkeypatch, tmp_path, report):
-    """`orbitopt run` now goes through orbitopt.pipeline: register a fake
+    """`orbitopt run` now goes through orbitopt.pipeline.pipeline: register a fake
     geo-raising builder (pipeline signature) that attaches ``report`` to a
     valid scene, feed a schema-complete config, and stub the scene writer.
     Returns the dict the written scene lands in."""
     import sys
 
-    import orbitopt.mission_config as mc
-    import orbitopt.scene_format as sf
+    import orbitopt.pipeline.mission_config as mc
+    import orbitopt.scenes.scene_format as sf
     from orbitopt.cli import main
     from orbitopt.viz.scene import body_entry, scene_document
 

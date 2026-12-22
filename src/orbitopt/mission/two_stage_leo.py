@@ -167,7 +167,7 @@ __all__ = [
 ]
 
 #: Mission-config ``kind`` this module implements (registered in
-#: ``orbitopt.mission_config``) and the ``kind`` of its unified report.
+#: ``orbitopt.pipeline.mission_config``) and the ``kind`` of its unified report.
 MISSION_KIND = "two-stage-leo"
 MISSION_REPORT_KIND = "two-stage-leo-mission"
 #: Unified-report filename inside the mission's output directory.
@@ -1778,7 +1778,7 @@ def build_from_config(config: dict, recorder=None) -> dict:
     pass."""
     from orbitopt.flightlab.contract import read_run
     from orbitopt.flightlab.scene_export import run_to_scene
-    from orbitopt.pipeline import REFINE, SEARCH, SELECT, VERIFY, StageRecorder, default_output_path
+    from orbitopt.pipeline.pipeline import REFINE, SEARCH, SELECT, VERIFY, StageRecorder, default_output_path
     from orbitopt.verify.report import attach_to_scene
 
     mission_doc = config["mission"]
@@ -1856,7 +1856,7 @@ def scenario_from_config(config: Mapping[str, Any]) -> TwoStageLeoScenario:
     :func:`load_mission_config` load) and return its scenario. Validated
     against the schema first, so a config that would be rejected by
     ``orbitopt run`` is rejected here too."""
-    from orbitopt.mission_config import validate_mission_config
+    from orbitopt.pipeline.mission_config import validate_mission_config
 
     validate_mission_config(dict(config))
     scenario = dict(config.get("scenario") or {})

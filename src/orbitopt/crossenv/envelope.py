@@ -211,7 +211,7 @@ def write_envelope(exchange_dir, *, stage: str, runner: str, env_label: str,
     _validate_schema(doc)
     # E31-01: atomic -- a crash sealing an envelope must leave the previous
     # exchange.json (if any) intact, never a half-written manifest.
-    from orbitopt.execution import atomic_write_json
+    from orbitopt.runtime.execution import atomic_write_json
 
     return atomic_write_json(ex / EXCHANGE_FILE, doc, indent=1, ensure_ascii=False)
 

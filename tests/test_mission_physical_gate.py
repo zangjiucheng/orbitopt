@@ -344,7 +344,7 @@ def test_physical_gate_survives_the_report_digest_round_trip(tmp_path):
 
 def test_pipeline_verify_stage_records_the_physical_verdict(tmp_path):
     pytest.importorskip("astropy")
-    from orbitopt.pipeline import VERIFY, StageRecorder
+    from orbitopt.pipeline.pipeline import VERIFY, StageRecorder
     from orbitopt.mission.two_stage_leo import build_from_config
 
     scenario = _replay(tmp_path)
