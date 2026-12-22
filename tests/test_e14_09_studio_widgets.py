@@ -62,6 +62,22 @@ def test_the_science_studies_paint_on_the_app_black(workspace):
     assert sum(value > 200 for value in values) / len(values) < 0.03
 
 
+def test_every_library_page_paints_on_the_app_black(workspace):
+    """A new Library panel that is not named in the workbench stylesheet shows the platform's light window colour."""
+    from PySide6.QtGui import QColor
+
+    app, ws = workspace
+    ws.resize(1500, 950)
+    for key in ("subsystems", "constellation", "od", "ssa"):
+        ws.show_node(key)
+        for _ in range(30):
+            app.processEvents()
+        image = ws.grab().toImage()
+        values = [QColor(image.pixel(x, y)).lightness()
+                  for x in range(260, image.width(), 9) for y in range(80, 700, 9)]
+        assert sum(value > 200 for value in values) / len(values) < 0.03, key
+
+
 @pytest.mark.parametrize("name", list(CAPTURE["STATES"]))
 def test_every_state_renders(workspace, name):
     app, ws = workspace
@@ -138,6 +154,7 @@ def test_the_connection_strip_opens_preferences_on_the_connection(workspace):
                    if ws.tree.topLevelItem(i).text(0) == "LIBRARY")
     assert [library.child(i).text(0) for i in range(library.childCount())] == [
         "Science studies", "Subsystem budgets", "Constellation coverage", "Orbit determination",
+        "Conjunction screening",
     ]
     assert [t.objectName() for t in ws.findChildren(QTabWidget) if t.objectName()] == ["outputDock"]  # no page tabs
     assert ws.settings_button.isVisible() and not ws.preferences.isVisible()
