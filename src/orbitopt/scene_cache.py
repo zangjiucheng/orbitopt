@@ -33,6 +33,7 @@ import hashlib
 import json
 import os
 from functools import lru_cache
+from importlib import resources
 from pathlib import Path
 from typing import Callable
 
@@ -55,7 +56,7 @@ SHIPPED_STALE_KEY = "_shippedFromOlderCode"
 
 
 def shipped_dir() -> Path:
-    return Path(__file__).resolve().parent / "data" / "scenes"
+    return Path(str(resources.files("orbitopt").joinpath("data", "scenes")))
 
 
 def _manifest(directory: Path) -> dict:
@@ -137,7 +138,7 @@ def source_fingerprint() -> str:
     must agree with it; the new code (and new fingerprint) take effect on the
     next process start.
     """
-    root = Path(__file__).resolve().parent
+    root = Path(str(resources.files("orbitopt")))
     digest = hashlib.sha256()
     for path in sorted(root.rglob("*.py")):
         digest.update(path.relative_to(root).as_posix().encode("utf-8"))

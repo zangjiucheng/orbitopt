@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 from functools import lru_cache
+from importlib import resources
 from pathlib import Path
 
 import yaml
@@ -14,7 +15,7 @@ from orbitopt.flightlab.contract import load_target, target_digest
 
 @lru_cache(maxsize=1)
 def _packaged_inputs():
-    root = Path(__file__).resolve().parents[1] / "data" / "flightlab"
+    root = Path(str(resources.files("orbitopt").joinpath("data", "flightlab")))
     vehicles, targets = {}, {}
     for path in (root / "vehicles").glob("*.yaml"):
         vehicles[hashlib.sha256(path.read_bytes()).hexdigest()] = path
@@ -59,7 +60,7 @@ def replay_inputs(run, run_dir):
 @lru_cache(maxsize=1)
 def _recorded_mission_configs():
     """Index mission configs whose recorded ascent is available in this checkout."""
-    data = Path(__file__).resolve().parents[1] / "data"
+    data = Path(str(resources.files("orbitopt").joinpath("data")))
     repo = Path(__file__).resolve().parents[3]
     configs = {}
     for path in sorted(data.glob("mission_two_stage_leo*.yaml")):

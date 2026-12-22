@@ -51,6 +51,7 @@ import random
 from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from importlib import resources
 from pathlib import Path
 from typing import Mapping, Protocol, Sequence, runtime_checkable
 
@@ -90,8 +91,7 @@ CACHE_MANIFEST_NAME = "manifest.json"
 
 #: The table bundled with the package (see module docstring).
 BUNDLED_TABLE_VERSION = "gfz-f107-ap-kp-daily-1.0"
-BUNDLED_CACHE_DIR = (Path(__file__).resolve().parent.parent
-                     / "data" / "space_weather" / BUNDLED_TABLE_VERSION)
+BUNDLED_CACHE_DIR = Path(str(resources.files("orbitopt").joinpath("data", "space_weather", BUNDLED_TABLE_VERSION)))
 
 #: Default relative 1-sigma bands of :class:`StochasticSpaceWeather`, per
 #: column: quiet-day F10.7 reproduces to a few per cent, daily Ap is wildly

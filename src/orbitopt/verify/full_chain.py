@@ -69,6 +69,7 @@ import json
 import math
 import sys
 from datetime import datetime, timezone
+from importlib import resources
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -502,9 +503,8 @@ def build_full_chain_report(reference_root: Path | None = None, *,
             el["inclination_deg"] - ot_orbit["inclination_deg"], "same identity")
 
     # --- F. Tsiolkovsky ideal-dv bound on the stage-2 burn -------------------
-    vehicle = yaml.safe_load((REPO / "src" / "orbitopt" / "data" / "flightlab" /
-                              "vehicles" / "synthetic_two_stage_rtls.yaml").read_text(
-                                 encoding="utf-8"))
+    vehicle = yaml.safe_load(resources.files("orbitopt").joinpath(
+        "data", "flightlab", "vehicles", "synthetic_two_stage_rtls.yaml").read_text(encoding="utf-8"))
     isp2 = float(vehicle["stages"][1]["engine"]["isp_vac_s"])
     ig2 = ot_event["ignition#2"]
     bo2 = ot_event["burnout#2"]

@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass
+from importlib import resources
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -389,7 +390,7 @@ def load_seal(path: str | Path) -> EvidenceSeal:
 
 
 def schema_path() -> Path:
-    return Path(__file__).resolve().parent.parent / "schemas" / SCHEMA_FILE
+    return Path(str(resources.files("orbitopt").joinpath("schemas", SCHEMA_FILE)))
 
 
 __all__ = [

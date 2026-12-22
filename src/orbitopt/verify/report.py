@@ -67,7 +67,7 @@ import json
 import math
 import os
 import platform
-from importlib import metadata as _metadata
+from importlib import metadata as _metadata, resources as _resources
 from pathlib import Path
 from typing import Iterable, Mapping, Optional, Sequence
 
@@ -917,7 +917,7 @@ def finalize_report(report: dict, path=None) -> dict:
 
 
 def schema_path() -> Path:
-    return Path(__file__).resolve().parent.parent / "schemas" / SCHEMA_FILE
+    return Path(str(_resources.files("orbitopt").joinpath("schemas", SCHEMA_FILE)))
 
 
 def validate_report(report: Mapping) -> None:

@@ -34,6 +34,7 @@ import json
 import shutil
 import tempfile
 from dataclasses import dataclass
+from importlib import resources
 from pathlib import Path
 from typing import Iterable, Mapping
 
@@ -145,7 +146,7 @@ def file_digest(path: str | Path) -> str:
 
 
 def _package_root() -> Path:
-    return Path(__file__).resolve().parents[1]  # .../src/orbitopt
+    return Path(str(resources.files("orbitopt")))
 
 
 def verifier_implementation_digest() -> str:
@@ -497,7 +498,7 @@ def qualify_frozen_run(frozen_dir: str | Path, *, out_dir: str | Path | None = N
 
 
 def schema_path(name: str = SCHEMA_FILE) -> Path:
-    return Path(__file__).resolve().parents[1] / "schemas" / name
+    return _package_root() / "schemas" / name
 
 
 __all__ = [
