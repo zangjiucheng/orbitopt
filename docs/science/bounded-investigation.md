@@ -20,3 +20,20 @@ Stop precedence is fixed so two rules firing on one step have one answer.
 Convergence counts successful evaluations whose incumbent improvement does
 not exceed `tolerance * scale` (the rule's scale, else the spread of
 successful values so far).
+
+## Deterministic baselines (E30-02)
+
+`orbitopt.science.baselines` runs dull, deterministic policies over the same
+approved plan, budget, stopping rules, candidate pools and evaluator, so a
+guided investigation can be compared against doing something predictable
+under identical bounds. Each pool entry is tried at most once per policy.
+Policies: `pool_order` (listed order, stage by stage), `cheapest_first`,
+`expensive_first`, and `round_robin` (one candidate per stage, cycling).
+
+`compare_with_baselines` reports, per policy, the incumbent, improvement
+over the first successful evaluation, yield per unit of compute, evaluations,
+failures, spend against the approved limit, and the stop reason. No policy
+is dropped: a run that raises is recorded `failed` with its error, and a run
+that finishes with no successful evaluation is recorded `inconclusive`.
+`BaselineComparison` round-trips through JSON, digests by content, and
+renders the same table as markdown.
