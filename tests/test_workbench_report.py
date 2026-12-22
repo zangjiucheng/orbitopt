@@ -155,3 +155,26 @@ def test_budget_events_become_outputs_and_a_limitation():
                           _runner())
     assert any(o.startswith("Budget event:") for o in report.outputs)
     assert any("budget limit cut the run short" in l for l in report.limitations)
+
+
+def test_a_diverged_or_self_only_replay_is_a_limitation():
+    from orbitopt.viz.optimize import backend
+
+    def report_for(parts, digest_checked):
+        result = backend.ReplayResult(Path("run"), parts, None, None, {}, digest_checked)
+        return build_report(_session(result=object(), replay_result=result), _runner())
+
+    diverged = report_for((backend.ReplayPart("replay", backend.DIVERGED, ("x",)),), True)
+    assert diverged.replay.status == "DIVERGED"
+    assert any(line.startswith("Replay diverged") for line in diverged.limitations)
+    self_only = report_for((backend.ReplayPart("replay", backend.EQUAL),), False)
+    assert self_only.replay.status == "UNVERIFIED"
+    assert any("own manifest" in line for line in self_only.limitations)
+    equal = report_for((backend.ReplayPart("replay", backend.EQUAL),), True)
+    assert not [line for line in equal.limitations if line.startswith("Replay")]
+
+
+def test_a_replay_result_without_a_path_still_reports():
+    result = SimpleNamespace(status="DIVERGED", digest_checked=False, path=None, parts=())
+    report = build_report(_session(result=object(), replay_result=result), _runner())
+    assert report.replay.detail.startswith("replay: DIVERGED")

@@ -249,7 +249,8 @@ def _replay_info(session: Any) -> ReplayInfo:
     checked = bool(_get(result, "digest_checked", False))
     path = _get(result, "path")
     parts = _get(result, "parts") or ()
-    detail = f"{Path(path).name}: {status}; manifest digest {'checked' if checked else 'not checked'}"
+    where = Path(path).name if path is not None else "replay"
+    detail = f"{where}: {status}; manifest digest {'checked' if checked else 'not checked'}"
     if parts:
         detail += "; " + ", ".join(f"{_text(_get(p, 'name'))} {_text(_get(p, 'status'))}".strip() for p in parts)
     return ReplayInfo(True, status, checked, detail)
@@ -376,8 +377,16 @@ def build_report(session: Any, runner: Any, project: Any = None, *, folder: Any 
         limitations.append(f"Global optimality not certified: optimality_certified is {outcome}.")
     if runner is not None and _get(runner, "uncertainty") is None:
         limitations.append("No robust pair or statistical audit in this sequence: no uncertainty resource is set.")
-    if _get(session, "replay_result") is None:
+    replay_result = _get(session, "replay_result")
+    if replay_result is None:
         limitations.append("Replay not yet checked: no replay result is recorded.")
+    else:
+        replay_status = _text(_get(replay_result, "status"), "")
+        if replay_status == "DIVERGED":
+            limitations.append("Replay diverged: re-running the recorded run did not reproduce it.")
+        elif replay_status == "UNVERIFIED":
+            limitations.append("Replay matched only the run's own manifest: no digest pinned outside the run "
+                               "was checked, so the match is not independent evidence.")
     limitations.extend(f"Unsupported compile entry: {entry}" for entry in unsupported)
     if _project_limits(project) is None:
         limitations.append("Project sets no limits: runtime defaults apply.")

@@ -91,6 +91,20 @@ class ReleaseAcceptanceReport:
 
 # --------------------------------------------------------------------------- helpers
 
+class AcceptanceFailure(AssertionError):
+    """An acceptance claim did not hold."""
+
+
+def _require(condition: object, message: object) -> None:
+    """Fail the current check unless ``condition`` holds.
+
+    The checks deliberately avoid bare ``assert``: under ``python -O`` every
+    assert is stripped, and a release gate that cannot fail is no gate.
+    """
+    if not condition:
+        raise AcceptanceFailure(str(message))
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -118,8 +132,9 @@ def _earth_mars_bundle(root: Path) -> tuple[Path, object, object]:
 
     draft = build_workflow({"destination": "mars", "require_high_fidelity": False,
                             "max_promoted": 2})
-    assert draft.request.origin == "earth" and draft.request.destination == "mars"
-    assert review_workflow_plan(draft.plan).ok
+    _require(draft.request.origin == "earth" and draft.request.destination == "mars",
+             'the form must build an Earth-Mars request')
+    _require(review_workflow_plan(draft.plan).ok, 'review_workflow_plan(draft.plan).ok')
     approved = approve_workflow_plan(draft.plan, "reviewer", "2026-12-21T00:00:00Z",
                                      expected_digest=draft.plan.digest())
     report = run_workflow(draft.request, approved,
@@ -140,8 +155,8 @@ def _run_guided(root: Path, example: str, kinds: tuple[str, ...]):
     session.select_example(example)
     runner = SequenceRunner(session, root=root / "work",
                             sequence=tuple(Step(kind) for kind in kinds))
-    assert runner.run_inline() == Next("confirm", "gate"), "confirm must gate before any solve"
-    assert runner.run_inline(approve=True) == Next(None, "done"), "approved run must finish"
+    _require(runner.run_inline() == Next("confirm", "gate"), "confirm must gate before any solve")
+    _require(runner.run_inline(approve=True) == Next(None, "done"), "approved run must finish")
     return session, runner
 
 
@@ -153,14 +168,16 @@ def _guided_workflow(root: Path) -> AcceptanceCheck:
 
     session, runner = _run_guided(
         root, "halfplane", ("compile", "confirm", "solve.agent", "verify.guard", "replay"))
-    assert getattr(session.provider, "real", False) is False, "guided flow must use the offline mock"
-    assert {view.state for view in runner.states().values()} == {State.DONE}
+    _require(getattr(session.provider, "real", False) is False, "guided flow must use the offline mock")
+    _require({view.state for view in runner.states().values()} == {State.DONE},
+             'every guided stage must finish DONE')
     status = runner.global_status()
-    assert status.label == "VERIFIED", status.text
-    assert runner.outputs[REPLAY].status == "EQUAL"
+    _require(status.label == "VERIFIED", status.text)
+    _require(runner.outputs[REPLAY].status == "EQUAL", 'runner.outputs[REPLAY].status == "EQUAL"')
     report = build_report(session, runner)
-    assert report.verdicts and all(v.source == "independent guard re-grade" for v in report.verdicts)
-    assert report.budgets and report.replay.available
+    _require(report.verdicts and all(v.source == "independent guard re-grade" for v in report.verdicts),
+             'guard verdicts must be present and sourced to the independent re-grade')
+    _require(report.budgets and report.replay.available, 'report.budgets and report.replay.available')
     return AcceptanceCheck(
         "guided_workflow_verified_and_replayed",
         "New user completes the guided Workbench flow without code and replays it",
@@ -172,9 +189,11 @@ def _earth_mars(root: Path) -> AcceptanceCheck:
     from orbitopt.astro.workflow import replay_workflow_bundle
 
     path, report, _draft = _earth_mars_bundle(root)
-    assert [p.candidate.candidate_id for p in report.promoted] == ["c1", "c2"]
-    assert report.mode == "candidates" and report.qualification is None and report.passed
-    assert replay_workflow_bundle(path).verdict == "passed"
+    _require([p.candidate.candidate_id for p in report.promoted] == ["c1", "c2"],
+             'the workflow must promote c1 and c2')
+    _require(report.mode == "candidates" and report.qualification is None and report.passed,
+             'the run must be candidates-only, unqualified and passed')
+    _require(replay_workflow_bundle(path).verdict == "passed", 'replay_workflow_bundle(path).verdict == "passed"')
     return AcceptanceCheck(
         "earth_mars_no_code_workflow",
         "New user completes the Earth-Mars workflow from a form, on injected data only",
@@ -194,18 +213,19 @@ def _inconclusive(root: Path) -> AcceptanceCheck:
 
     session, runner = _run_guided(root, "fc001", ("compile", "confirm", "solve.agent", "verify.guard"))
     status = runner.global_status()
-    assert status.label == "UNVERIFIED", status.text
+    _require(status.label == "UNVERIFIED", status.text)
     report = build_report(session, runner)
     outcomes = {v.outcome for v in report.verdicts}
-    assert "not_assessed" in outcomes, outcomes  # the workbench's inconclusive: not graded, never a pass
-    assert len([v for v in report.verdicts if v.outcome == "passed"]) < len(report.verdicts)
+    _require("not_assessed" in outcomes, outcomes)  # the workbench's inconclusive: not graded, never a pass
+    _require(len([v for v in report.verdicts if v.outcome == "passed"]) < len(report.verdicts),
+             'an unverified run must not read all-passed')
 
     seal = seal_claim("acceptance:inconclusive", "a claim the evidence cannot decide", "inconclusive",
                       VerifierIdentity("orbitopt.acceptance", "1.0.0", "0" * 64),
                       [{"name": "acceptance-input", "digest": "a" * 64, "kind": "input"}])
-    assert verify_seal(seal) == seal
+    _require(verify_seal(seal) == seal, 'verify_seal(seal) == seal')
     decision = check_qualification([seal])
-    assert not decision.qualified and any("inconclusive" in b for b in decision.blockers), decision.blockers
+    _require(not decision.qualified and any("inconclusive" in b for b in decision.blockers), decision.blockers)
     return AcceptanceCheck(
         "inconclusive_verdict_visible",
         "Inconclusive verdicts are shown and never qualify",
@@ -228,15 +248,17 @@ def _failed(root: Path) -> AcceptanceCheck:
     session = StudioSession(root=root / "runs", environ={}, scratch=root / "scratch")
     session.set_prompt("Maximise the profit of my bakery.")
     runner = SequenceRunner(session, root=root / "work")
-    assert runner.run_inline() == Next("compile", "failed")
-    assert runner.states()["compile"].state is State.FAILED
+    _require(runner.run_inline() == Next("compile", "failed"), 'runner.run_inline() == Next("compile", "failed")')
+    _require(runner.states()["compile"].state is State.FAILED, 'runner.states()["compile"].state is State.FAILED')
 
     # The report shows a failed guard grade as failed, sourced, never rounded up.
     guard = SimpleNamespace(statuses={c: "failed" for c in CLAIMS},
                             reasons={c: "refuted by the guard" for c in CLAIMS})
     report = build_report(_fake_session(), _fake_runner(guard))
-    assert report.verdicts and all(v.outcome == "failed" for v in report.verdicts)
-    assert all(v.source == "independent guard re-grade" for v in report.verdicts)
+    _require(report.verdicts and all(v.outcome == "failed" for v in report.verdicts),
+             'a failed guard grade must read failed for every claim')
+    _require(all(v.source == "independent guard re-grade" for v in report.verdicts),
+             'failed verdicts must be sourced to the independent re-grade')
 
     # A tampered sealed bundle seals a failed verdict that the gate blocks.
     from orbitopt.evidence import check_qualification, qualify_replay
@@ -246,8 +268,9 @@ def _failed(root: Path) -> AcceptanceCheck:
     doc["report"]["screening"]["screened"][0]["cost"] += 1.0
     path.write_text(json.dumps(doc), encoding="utf-8")
     result = qualify_replay(path)
-    assert result.verdict == "failed" and not result.qualified and result.seal.verdict == "failed"
-    assert not check_qualification([result.seal]).qualified
+    _require(result.verdict == "failed" and not result.qualified and result.seal.verdict == "failed",
+             'a tampered bundle must seal a failed, unqualified verdict')
+    _require(not check_qualification([result.seal]).qualified, 'not check_qualification([result.seal]).qualified')
     return AcceptanceCheck(
         "failed_verdict_visible",
         "Failed verdicts are shown and block qualification",
@@ -291,11 +314,14 @@ def _sealed_replay(root: Path) -> AcceptanceCheck:
     freeze_run(path, frozen_dir)
     before = {p.name: _sha256(p) for p in sorted(frozen_dir.iterdir())}
     result = qualify_frozen_run(frozen_dir, out_dir=root / "out")
-    assert result.qualified and result.verdict == "passed"
-    assert verify_seal(result.seal) == result.seal
-    assert result.qualification_reproduced is False  # screening/independent only, honestly
-    assert {p.name: _sha256(p) for p in sorted(frozen_dir.iterdir())} == before
-    assert verify_frozen_run(frozen_dir).bundle_digest == _sha256(frozen_dir / "bundle.json")
+    _require(result.qualified and result.verdict == "passed", 'result.qualified and result.verdict == "passed"')
+    _require(verify_seal(result.seal) == result.seal, 'verify_seal(result.seal) == result.seal')
+    _require(result.qualification_reproduced is False,
+             'qualification_reproduced must be reported honestly as false')  # screening/independent only, honestly
+    _require({p.name: _sha256(p) for p in sorted(frozen_dir.iterdir())} == before,
+             'the frozen directory must stay byte-identical')
+    _require(verify_frozen_run(frozen_dir).bundle_digest == _sha256(frozen_dir / "bundle.json"),
+             'the frozen manifest must still bind the frozen bundle')
     return AcceptanceCheck(
         "sealed_run_replayed_offline_frozen",
         "Sealed runs replay offline in a clean environment and frozen runs stay byte-identical",

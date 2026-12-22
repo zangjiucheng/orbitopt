@@ -106,3 +106,25 @@ def test_cli_parser_accepts_release_acceptance():
 
     args = build_parser().parse_args(["release-acceptance", "-o", "out", "--json"])
     assert args.command == "release-acceptance" and args.output == "out" and args.json
+
+
+def test_cli_json_prints_the_written_document(monkeypatch, tmp_path, capsys):
+    from orbitopt import cli
+
+    monkeypatch.setattr(acceptance, "run_release_acceptance", lambda _root=None: _fake_report(True))
+    with pytest.raises(SystemExit) as excinfo:
+        cli._cmd_release_acceptance(SimpleNamespace(output=str(tmp_path), json=True))
+    assert excinfo.value.code == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert printed == json.loads((tmp_path / "release-acceptance.json").read_text(encoding="utf-8"))
+
+
+def test_checks_do_not_rely_on_assert_statements():
+    """``python -O`` strips ``assert``; a gate built on it would pass vacuously."""
+    import ast
+    import inspect
+
+    tree = ast.parse(inspect.getsource(acceptance))
+    assert not [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert)]
+    with pytest.raises(acceptance.AcceptanceFailure, match="must hold"):
+        acceptance._require(False, "must hold")

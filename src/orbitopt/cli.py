@@ -2088,9 +2088,10 @@ def _cmd_release_acceptance(args):
                                      write_acceptance_report)
 
     report = run_release_acceptance()
-    path = write_acceptance_report(report, Path(args.output) / ACCEPTANCE_FILENAME)
+    path = Path(args.output) / ACCEPTANCE_FILENAME
+    doc = write_acceptance_report(report, path)
     if args.json:
-        print(path.read_text(encoding="utf-8"), end="")
+        print(json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False))
     else:
         for check in report.checks:
             print(f"{'PASS' if check.passed else 'FAIL'} {check.check_id}: {check.detail}")
