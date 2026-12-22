@@ -161,7 +161,7 @@ class WorkbenchPage(QWidget):
         splitter.addWidget(self._build_tree_panel())
         splitter.addWidget(self._build_centre())
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([250, 1350])
+        splitter.setSizes([280, 1320])
         outer.addWidget(splitter, 1)
         self.settings_page = OptimizationSettings(self.session, settings)   # restores the saved connection now
         self.settings_page.setStyleSheet(_QSS)   # its look travels with it into the Preferences dialog
@@ -213,8 +213,9 @@ class WorkbenchPage(QWidget):
         self.tree.setIndentation(12)
         self.tree.setRootIsDecorated(False)
         self.tree.header().setStretchLastSection(False)
-        self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
-        self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        # Labels keep their full width; a long status is the part that elides.
+        self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        self.tree.header().setSectionResizeMode(1, QHeaderView.Stretch)
         self.tree.currentItemChanged.connect(self._on_tree_item)
         resources = self._section("RESOURCES")
         for key, label in (("statement", "Statement"), ("problem", "Problem"), ("uncertainty", "+ Add uncertainty"),
