@@ -44,7 +44,7 @@ __all__ = [
     "write_run",
 ]
 
-# target_export needs numpy (it asks orbitopt.launch_windows for node passes),
+# target_export needs numpy (it asks orbitopt.launch.launch_windows for node passes),
 # and the Gate-B pipeline (simulate/evaluate) pulls the adapter + frame bridge
 # (numpy), so their names resolve lazily: `import orbitopt.flightlab` stays
 # stdlib-only, and `from orbitopt.flightlab import build_target` / `simulate`

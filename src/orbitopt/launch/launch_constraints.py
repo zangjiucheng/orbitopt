@@ -5,13 +5,13 @@ A candidate's departure hyperbolic-excess vector ``v_inf`` (heliocentric,
 m/s) is checked against
 
 * **C3**: ``C3 = |v_inf|^2`` [km^2/s^2] must not exceed the vehicle's
-  ``max_c3(payload_kg)`` (orbitopt.launch_vehicles; never extrapolated).
+  ``max_c3(payload_kg)`` (orbitopt.launch.launch_vehicles; never extrapolated).
 * **DLA**: the declination of ``v_inf`` in the Earth equatorial (J2000)
   frame. A departure from a circular parking orbit of inclination ``i``
   can only point its asymptote at ``|DLA| <= min(i, 180 - i)``, so the
   constraint is ``|DLA| <= max_abs_dla_deg`` where the limit is the best
   ``min(i, 180 - i)`` over the site's direct-ascent reachable inclinations
-  (orbitopt.launch_sites).
+  (orbitopt.launch.launch_sites).
 
 Violating candidates are either marked invalid (fitness replaced by
 ``invalid_fitness`` -- the sentinel the problems already use for failed
@@ -22,7 +22,7 @@ excess in km^2/s^2 for C3 and deg for DLA).
 ``evaluate`` / ``apply`` are written against the numpy/cupy array-module
 abstraction so the same code serves the CPU and GPU batch-fitness paths.
 
-    from orbitopt.launch_constraints import LaunchConstraints
+    from orbitopt.launch.launch_constraints import LaunchConstraints
     lc = LaunchConstraints.from_names("falcon-heavy", 4000.0, "cape-canaveral")
     problem = Transfer2BodyProblem(earth, mars, t0b, tofb, launch_constraints=lc)
 """
@@ -34,8 +34,8 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from orbitopt.data_provenance import DataSource, data_sources_report
-from orbitopt.launch_sites import LaunchSite, get_launch_site
-from orbitopt.launch_vehicles import LaunchVehicle, get_launch_vehicle
+from orbitopt.launch.launch_sites import LaunchSite, get_launch_site
+from orbitopt.launch.launch_vehicles import LaunchVehicle, get_launch_vehicle
 
 # IAU 1976 / J2000 mean obliquity of the ecliptic [deg].
 OBLIQUITY_J2000_DEG = 23.4392911

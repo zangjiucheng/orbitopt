@@ -1,5 +1,5 @@
 """Checks for the optional ``launch`` section of mars-transfer mission configs
-and orbitopt.launch_injection (site + rocket -> parking orbit -> verified
+and orbitopt.launch.launch_injection (site + rocket -> parking orbit -> verified
 TMI), the launch-to-injection step shared by the config pipeline and
 examples/14_mars2020_replay.py. Needs numpy/scipy only (no pykep/tudatpy),
 except the adapter test, which skips without pykep."""
@@ -12,10 +12,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from orbitopt.injection import (InjectionTarget, asymptote_unit_vector, equatorial_to_ecliptic,
-                                plan_departure, verify_injection)
-from orbitopt.launch_injection import LaunchSpec, launch_to_injection
-from orbitopt.launch_windows import as_mjd2000, asymptote_launch_windows
+from orbitopt.launch.injection import (InjectionTarget, asymptote_unit_vector, equatorial_to_ecliptic,
+                                       plan_departure, verify_injection)
+from orbitopt.launch.launch_injection import LaunchSpec, launch_to_injection
+from orbitopt.launch.launch_windows import as_mjd2000, asymptote_launch_windows
 from orbitopt.mission_config import is_valid_mission_config, load_mission_config
 
 REPLAY = Path(__file__).parents[1] / "examples" / "mars2020_replay.yaml"

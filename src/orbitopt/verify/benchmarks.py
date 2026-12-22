@@ -342,8 +342,8 @@ for it, it is not imposed."""
 
 @lru_cache(maxsize=1)
 def _booster_return():
-    from orbitopt.ground_track import ecef_to_geodetic, surface_distance_km
-    from orbitopt.launch_sites import get_launch_site
+    from orbitopt.launch.ground_track import ecef_to_geodetic, surface_distance_km
+    from orbitopt.launch.launch_sites import get_launch_site
     from orbitopt.viz.starship_ascent import solve_booster_return
 
     site = get_launch_site(ASCENT_SITE_ID)

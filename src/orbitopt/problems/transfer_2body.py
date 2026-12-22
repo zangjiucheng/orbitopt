@@ -5,7 +5,7 @@ t0 and time of flight to minimize total hyperbolic-excess delta-v (departure
 Decision vector: [t0_mjd2000, tof_days].
 Objective: |v1 - v_dep_planet(t0)| + |v2 - v_arr_planet(t0 + tof)|.
 
-Optional ``launch_constraints`` (orbitopt.launch_constraints.LaunchConstraints)
+Optional ``launch_constraints`` (orbitopt.launch.launch_constraints.LaunchConstraints)
 check the departure v_inf against a rocket's C3 capability and a launch
 site's reachable DLA, marking violators invalid or penalizing them, in both
 fitness() and the batched (CPU/GPU) batch_fitness().

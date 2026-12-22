@@ -1,4 +1,4 @@
-"""Checks for orbitopt.launch_windows: geometry of in-plane / dogleg windows,
+"""Checks for orbitopt.launch.launch_windows: geometry of in-plane / dogleg windows,
 corridor filtering, the porkchop link, and plausibility against flown
 missions. Everything except the porkchop tests needs only numpy."""
 from __future__ import annotations
@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 
 from orbitopt.cli import main as cli_main
-from orbitopt.launch_sites import get_launch_site
-from orbitopt.launch_windows import (
+from orbitopt.launch.launch_sites import get_launch_site
+from orbitopt.launch.launch_windows import (
     OrbitPlane,
     _site_vectors,
     as_mjd2000,
@@ -276,7 +276,7 @@ def test_mars2020_launch_time_plausible(mars2020_grid):
 
 
 def test_porkchop_launch_windows_marks_dates(mars2020_grid, tmp_path):
-    from orbitopt.launch_windows import porkchop_launch_windows
+    from orbitopt.launch.launch_windows import porkchop_launch_windows
     from orbitopt.viz.porkchop import plot_porkchop
 
     g = mars2020_grid

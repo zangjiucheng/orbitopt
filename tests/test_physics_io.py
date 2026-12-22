@@ -254,7 +254,7 @@ def test_timescales_reject_an_out_of_range_mjd2000_label():
 
 
 def test_as_mjd2000_validates_a_bare_number():
-    from orbitopt.launch_windows import as_mjd2000
+    from orbitopt.launch.launch_windows import as_mjd2000
     assert as_mjd2000(EPOCH_MJD2000) == EPOCH_MJD2000
     assert as_mjd2000("2026-11-04T12:00:00Z") == pytest.approx(EPOCH_MJD2000, abs=1e-4)
     with pytest.raises(EpochMismatchError):
@@ -368,8 +368,8 @@ def test_specs_are_registered_and_serialisable():
     assert set(PHYSICS_IO) == {
         "orbitopt.dynamics.nbody_gpu",
         "orbitopt.dynamics.nbody_gpu.propagate_kepler_batch",
-        "orbitopt.flightlab.frames", "orbitopt.injection",
-        "orbitopt.ground_track", "orbitopt.lambert",
+        "orbitopt.flightlab.frames", "orbitopt.launch.injection",
+        "orbitopt.launch.ground_track", "orbitopt.lambert",
         "orbitopt.relative", "orbitopt.relative.propagation",
     }
     assert spec_for("orbitopt.dynamics.nbody_gpu") is NBODY_SCREENING
@@ -426,7 +426,7 @@ def test_flightlab_bridge_still_checks_shapes_before_units():
 
 
 def test_ground_track_rejects_an_ephemeris_seconds_epoch_column():
-    from orbitopt.ground_track import eci_to_ecef
+    from orbitopt.launch.ground_track import eci_to_ecef
     r = np.repeat(LEO_R_M, 3, axis=0)
     with pytest.raises(EpochMismatchError):
         eci_to_ecef(r, np.full(3, EPOCH_TDB_S))
@@ -527,7 +527,7 @@ def test_lambert_batch_contract_unchanged_per_row():
 
 
 def test_injection_parking_orbit_validates_epoch_and_mu():
-    from orbitopt.injection import ParkingOrbit
+    from orbitopt.launch.injection import ParkingOrbit
     ok = ParkingOrbit(altitude_km=200.0, inclination_deg=28.5, raan_deg=40.0,
                       epoch_mjd2000=EPOCH_MJD2000)
     state = ok.state_at(EPOCH_MJD2000)

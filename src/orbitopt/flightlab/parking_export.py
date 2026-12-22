@@ -3,8 +3,8 @@
 :func:`parking_orbit_from_insertion` reads the insertion (SECO) state out of
 a Gate-B-verified :class:`~orbitopt.flightlab.contract.FlightRun` -- GCRS
 state, the frame-bridged single source of truth -- and re-expresses it as the
-:data:`~orbitopt.injection.ParkingOrbit` input type the existing orbitopt
-flows consume (:mod:`orbitopt.injection` / :mod:`orbitopt.launch_injection`:
+:data:`~orbitopt.launch.injection.ParkingOrbit` input type the existing orbitopt
+flows consume (:mod:`orbitopt.launch.injection` / :mod:`orbitopt.launch.launch_injection`:
 ``plan_injection``, ``verify_injection``, ``parking_orbit_from_launch``'s
 own return type). From there a Flight Lab ascent feeds a Mars/GEO/Artemis
 plan exactly like a launch-window parking orbit does.
@@ -27,8 +27,8 @@ from typing import Any, Sequence
 import numpy as np
 
 from orbitopt.flightlab import checks as _checks
-from orbitopt.injection import ParkingOrbit
-from orbitopt.launch_windows import SECONDS_PER_DAY, as_mjd2000
+from orbitopt.launch.injection import ParkingOrbit
+from orbitopt.launch.launch_windows import SECONDS_PER_DAY, as_mjd2000
 
 __all__ = ["AscentHandoff", "parking_orbit_from_insertion"]
 

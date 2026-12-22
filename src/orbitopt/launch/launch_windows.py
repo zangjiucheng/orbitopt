@@ -41,7 +41,7 @@ from typing import Callable, Sequence
 
 import numpy as np
 
-from orbitopt.launch_sites import LaunchSite, get_launch_site
+from orbitopt.launch.launch_sites import LaunchSite, get_launch_site
 from orbitopt.physics_io import check_epoch
 from orbitopt.timescales import MJD2000_EPOCH_UTC, mjd2000_to_utc_datetime, utc_datetime_to_mjd2000
 
@@ -93,7 +93,7 @@ def as_mjd2000(t) -> float:
         return datetime_to_mjd2000(t)
     if isinstance(t, str):
         return datetime_to_mjd2000(datetime.fromisoformat(t.replace("Z", "+00:00")))
-    return float(check_epoch(t, "mjd2000", where="orbitopt.launch_windows.as_mjd2000"))
+    return float(check_epoch(t, "mjd2000", where="orbitopt.launch.launch_windows.as_mjd2000"))
 
 
 def gmst_deg(mjd2000):

@@ -87,7 +87,7 @@ def test_tile_mesh_sits_on_the_ellipsoid_in_the_globe_frame():
     tile = (13, 2912, 3770)
     pts, faces, uv, normals = et.tile_mesh_arrays(tile, scale=1.0, n=4)
     assert pts.shape == (25, 3) and faces.size == 16 * 5 and uv.shape == (25, 2)
-    from orbitopt.ground_track import ecef_to_geodetic
+    from orbitopt.launch.ground_track import ecef_to_geodetic
 
     ecef = pts * np.array([-1.0, -1.0, 1.0])  # globe mesh frame: Greenwich at local -X
     lat, lon, h = ecef_to_geodetic(ecef * 1000.0)

@@ -7,7 +7,7 @@ The data lives in a configurable YAML/JSON file (default: the packaged
 (with provenance official / public_estimate / derived, accuracy and date);
 ``site.data_sources()`` returns them for reports.
 
-    from orbitopt.launch_sites import get_launch_site
+    from orbitopt.launch.launch_sites import get_launch_site
     site = get_launch_site("Kourou")          # name, id or alias, case-insensitive
     site.reachable_inclination_range()        # (5.24, 100.4) deg
     site.can_reach_inclination(51.6)          # True

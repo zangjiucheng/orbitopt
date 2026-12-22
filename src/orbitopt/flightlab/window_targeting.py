@@ -5,7 +5,7 @@ ascent optimizer:
 
 * :func:`derive_in_plane_liftoff` turns a RAAN-constrained target into a
   target whose liftoff epoch is the first in-plane node pass computed by
-  :func:`orbitopt.launch_windows.plane_launch_windows` (the same planning
+  :func:`orbitopt.launch.launch_windows.plane_launch_windows` (the same planning
   model ``build_target`` uses -- linear GMST, J2 nodal regression at the
   mean orbit altitude), so the epoch the optimizer flies at is the epoch
   that makes the target plane reachable from the site;
@@ -23,7 +23,7 @@ ascent optimizer:
   figure the task asks for.
 
 Everything here reuses the two existing single sources of truth:
-``orbitopt.launch_windows`` for windows, ``orbitopt.flightlab.checks`` for
+``orbitopt.launch.launch_windows`` for windows, ``orbitopt.flightlab.checks`` for
 grading. Nothing is re-implemented, and no tolerance is invented.
 """
 from __future__ import annotations
@@ -37,8 +37,8 @@ from orbitopt.flightlab import checks as _checks
 from orbitopt.flightlab.adapters.opentsiolkovsky import AttitudePoint, run_ascent
 from orbitopt.flightlab.contract import FlightTarget
 from orbitopt.flightlab import frames
-from orbitopt.launch_sites import LaunchSite
-from orbitopt.launch_windows import (
+from orbitopt.launch.launch_sites import LaunchSite
+from orbitopt.launch.launch_windows import (
     SECONDS_PER_DAY,
     OrbitPlane,
     as_mjd2000,
@@ -64,7 +64,7 @@ class LaunchEpochDerivation:
     (mission epoch, target-orbit epoch/RAAN all consistent at that instant)."""
 
     target: FlightTarget
-    window: Any               # orbitopt.launch_windows.LaunchWindow
+    window: Any               # orbitopt.launch.launch_windows.LaunchWindow
     anchor_utc: str           # the epoch the search started from, ISO-Z
     requested_raan_deg: float
     epoch_raan_deg: float     # plane RAAN at the derived epoch (what is graded)
@@ -82,7 +82,7 @@ def site_for_target(target: FlightTarget) -> LaunchSite:
     packaged database record when the target's site name resolves to one,
     else an ad-hoc record from the target's own lat/lon/altitude with fully
     open azimuth corridors (a FlightTarget carries no corridor data)."""
-    from orbitopt.launch_sites import get_launch_site
+    from orbitopt.launch.launch_sites import get_launch_site
 
     try:
         return get_launch_site(target.launch_site.name)
@@ -155,7 +155,7 @@ def derive_in_plane_liftoff(target: FlightTarget, *,
             f"FL-203: liftoff epoch {epoch_iso} = modelled {window.direction} "
             f"in-plane node pass at azimuth {window.azimuth_optimal_deg:.2f} deg, "
             f"first pass on or after {_iso_utc_z(anchor)} within {window_days:g} d "
-            f"(orbitopt.launch_windows, J2 regression at {mean_alt_km:g} km mean "
+            f"(orbitopt.launch.launch_windows, J2 regression at {mean_alt_km:g} km mean "
             f"altitude); target raan_deg {epoch_raan:g} applies at that epoch",
         ),
     )

@@ -16,7 +16,7 @@ database has no Atlas V 541; Atlas V 551 stands in for it.
 Steps 4-5 (and the site / vehicle / payload / parking orbit / real
 departure used by step 3) come from the ``launch`` section of
 examples/mars2020_replay.yaml and run through the same
-orbitopt.launch_injection.launch_to_injection the config-driven pipeline
+orbitopt.launch.launch_injection.launch_to_injection the config-driven pipeline
 uses, so `orbitopt run examples/mars2020_replay.yaml` reproduces this
 launch-to-injection step and then flies the full tudatpy cruise (TCM + Mars
 orbit insertion) from it.
@@ -36,10 +36,10 @@ import pykep as pk
 
 from orbitopt.bodies import mjd2000_from_date, planet
 from orbitopt.lambert.gpu_batch import solve_lambert_batch
-from orbitopt.launch_constraints import LaunchConstraints
-from orbitopt.launch_injection import LaunchSpec, launch_to_injection
-from orbitopt.launch_vehicles import OutOfPerformanceRange, get_launch_vehicle
-from orbitopt.launch_windows import asymptote_from_v_inf, format_windows, mjd2000_to_datetime
+from orbitopt.launch.launch_constraints import LaunchConstraints
+from orbitopt.launch.launch_injection import LaunchSpec, launch_to_injection
+from orbitopt.launch.launch_vehicles import OutOfPerformanceRange, get_launch_vehicle
+from orbitopt.launch.launch_windows import asymptote_from_v_inf, format_windows, mjd2000_to_datetime
 from orbitopt.mission_config import load_mission_config
 from orbitopt.optimize.multistart import find_diverse_basins, multistart_optimize
 from orbitopt.problems.transfer_2body import Transfer2BodyProblem

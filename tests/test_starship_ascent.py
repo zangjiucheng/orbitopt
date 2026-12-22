@@ -4,8 +4,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from orbitopt.ground_track import ecef_to_geodetic, surface_distance_km
-from orbitopt.launch_sites import get_launch_site
+from orbitopt.launch.ground_track import ecef_to_geodetic, surface_distance_km
+from orbitopt.launch.launch_sites import get_launch_site
 from orbitopt.viz import starship_ascent as sa
 
 

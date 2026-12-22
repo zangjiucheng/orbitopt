@@ -22,6 +22,8 @@ MUTUAL_IMPORTS = {
     ("flightlab", "viz"),
     ("gnc", "rendezvous"),
     ("gnc", "verify"),
+    # Older than the launch package: verify -> ground_track -> injection -> verify was a cycle of three units.
+    ("launch", "verify"),
     ("mission", "verify"),
     ("mission_config", "pipeline"),
     ("missions", "viz"),

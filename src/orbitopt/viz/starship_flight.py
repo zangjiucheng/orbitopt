@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from orbitopt.ground_track import (
+from orbitopt.launch.ground_track import (
     GMST_SIDEREAL_PERIOD_HOURS,
     ecef_to_eci,
     ecef_to_geodetic,
@@ -39,7 +39,7 @@ from orbitopt.ground_track import (
     gmst_earth_basis_ecliptic,
     site_passes,
 )
-from orbitopt.injection import (
+from orbitopt.launch.injection import (
     DEFAULT_ATOL,
     DEFAULT_RTOL,
     TudatEarthPropagator,
@@ -47,8 +47,8 @@ from orbitopt.injection import (
     mjd2000_to_ephemeris_seconds,
     parking_orbit_from_launch,
 )
-from orbitopt.launch_sites import get_launch_site
-from orbitopt.launch_windows import as_mjd2000
+from orbitopt.launch.launch_sites import get_launch_site
+from orbitopt.launch.launch_windows import as_mjd2000
 from orbitopt.timescales import mjd2000_to_utc_datetime
 from orbitopt.viz import starship_ascent as ascent_mod
 from orbitopt.viz.scene import COLOR, RADIUS_DISPLAY, TEXTURE, body_entry, phase_spans, scene_document

@@ -25,7 +25,7 @@ class PorkchopGrid:
     converged: np.ndarray  # (n_tof, n_t0) bool
     # Departure excess-velocity vectors (n_tof, n_t0, 3) km/s in the
     # ephemeris frame (heliocentric ecliptic J2000 for jpl_lp); feeds
-    # orbitopt.launch_windows.porkchop_launch_windows (asymptote RLA/DLA).
+    # orbitopt.launch.launch_windows.porkchop_launch_windows (asymptote RLA/DLA).
     v_inf_departure: np.ndarray | None = None
 
 

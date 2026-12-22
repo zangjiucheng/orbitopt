@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from orbitopt.ground_track import WGS84_A_M, WGS84_E2
+from orbitopt.launch.ground_track import WGS84_A_M, WGS84_E2
 
 LAYER = "s2cloudless-2024"
 URL_TEMPLATE = "https://tiles.maps.eox.at/wmts/1.0.0/{layer}/default/WGS84/{z}/{row}/{col}.jpg"
@@ -113,7 +113,7 @@ class CameraView:
     half_fov_rad: float    # half the *diagonal* field of view
 
     def subpoint(self) -> tuple[float, float]:
-        from orbitopt.ground_track import ecef_to_geodetic
+        from orbitopt.launch.ground_track import ecef_to_geodetic
 
         lat, lon, _h = ecef_to_geodetic(self.position * 1000.0)
         return float(lat[0]), float(lon[0])

@@ -46,7 +46,7 @@ import yaml
 from orbitopt.flightlab.checks import MIN_LIFTOFF_THRUST_TO_WEIGHT, STANDARD_GRAVITY
 from orbitopt.flightlab.contract import FLIGHT_PROVENANCE_TAGS, FlightTarget
 from orbitopt.flightlab.target_export import build_target
-from orbitopt.launch_sites import LaunchSite, default_launch_sites, get_launch_site
+from orbitopt.launch.launch_sites import LaunchSite, default_launch_sites, get_launch_site
 
 #: Sea-level standard atmosphere [Pa], used only for the derived *display*
 #: value "thrust at sea level = vacuum thrust - exit area x p0" (OT's own

@@ -111,7 +111,7 @@ _EVENT_LABELS = {
 
 def _gmst_deg(mjd2000_utc: float) -> float:
     """Greenwich mean sidereal time [deg] at UT1 ~= UTC (IAU 1982 linear
-    term) -- the same model as orbitopt.launch_windows.gmst_deg, restated
+    term) -- the same model as orbitopt.launch.launch_windows.gmst_deg, restated
     with ``math`` so this package stays dependency-light."""
     d = mjd2000_utc - 0.5  # days since J2000.0 (12:00 TT ~= 12:00 UTC)
     return (280.46061837 + 360.98564736629 * d) % 360.0

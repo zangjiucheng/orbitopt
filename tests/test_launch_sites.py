@@ -1,4 +1,4 @@
-"""Checks for orbitopt.launch_sites (launch-site database). Compute-free:
+"""Checks for orbitopt.launch.launch_sites (launch-site database). Compute-free:
 needs only pyyaml + jsonschema."""
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import jsonschema
 import pytest
 import yaml
 
-from orbitopt.launch_sites import (
+from orbitopt.launch.launch_sites import (
     get_launch_site,
     inclination_from_azimuth,
     load_launch_sites,

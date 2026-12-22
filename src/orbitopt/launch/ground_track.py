@@ -2,9 +2,9 @@
 longitude, and the passes of a track near a ground site.
 
 Earth rotation is the same GMST model the launch-site code uses
-(:func:`orbitopt.launch_windows.gmst_deg`, UT1 ~= UTC, no polar motion or
+(:func:`orbitopt.launch.launch_windows.gmst_deg`, UT1 ~= UTC, no polar motion or
 precession/nutation), so a track computed here lines up with the orbit planes
-:func:`orbitopt.injection.parking_orbit_from_launch` builds from a site.
+:func:`orbitopt.launch.injection.parking_orbit_from_launch` builds from a site.
 That is planning-grade -- tens of metres to a few hundred metres on the
 ground over a day -- not a precise ITRF conversion.
 
@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from orbitopt.launch_windows import gmst_deg
+from orbitopt.launch.launch_windows import gmst_deg
 from orbitopt.physics_io import GROUND_TRACK
 
 WGS84_A_M = 6378137.0
@@ -35,7 +35,7 @@ def eci_to_ecef(r_eci, utc_mjd2000) -> np.ndarray:
     rotates the track by a nonsense Earth angle rather than by GMST."""
     r = np.atleast_2d(np.asarray(r_eci, dtype=float))
     epochs = GROUND_TRACK.check_epochs(np.atleast_1d(np.asarray(utc_mjd2000, dtype=float)),
-                                      where="orbitopt.ground_track.eci_to_ecef")
+                                      where="orbitopt.launch.ground_track.eci_to_ecef")
     g = np.radians(gmst_deg(epochs))
     c, s = np.cos(g), np.sin(g)
     return np.column_stack([c * r[:, 0] + s * r[:, 1], -s * r[:, 0] + c * r[:, 1], r[:, 2]])
@@ -71,7 +71,7 @@ def ecef_to_eci(r_ecef, utc_mjd2000) -> np.ndarray:
     """Inverse of :func:`eci_to_ecef` (e.g. a ground site's inertial path)."""
     r = np.atleast_2d(np.asarray(r_ecef, dtype=float))
     epochs = GROUND_TRACK.check_epochs(np.atleast_1d(np.asarray(utc_mjd2000, dtype=float)),
-                                      where="orbitopt.ground_track.ecef_to_eci")
+                                      where="orbitopt.launch.ground_track.ecef_to_eci")
     g = np.radians(gmst_deg(epochs))
     c, s = np.cos(g), np.sin(g)
     return np.column_stack([c * r[:, 0] - s * r[:, 1], s * r[:, 0] + c * r[:, 1], r[:, 2]])
@@ -150,7 +150,7 @@ def gmst_earth_basis_ecliptic(utc_mjd2000: float) -> np.ndarray:
     body_fixed_to_eclipj2000_matrix) includes precession since J2000 and
     puts the ground ~0.36 deg of longitude away (2026) from the GMST frame,
     which drew Starbase ~38 km off its spot on the texture."""
-    from orbitopt.injection import equatorial_to_ecliptic
+    from orbitopt.launch.injection import equatorial_to_ecliptic
 
     ecef_to_eq = ecef_to_eci(np.eye(3), np.full(3, float(utc_mjd2000)))  # rows: axes in the equator frame
     return np.column_stack([equatorial_to_ecliptic(ecef_to_eq[i]) for i in range(3)])

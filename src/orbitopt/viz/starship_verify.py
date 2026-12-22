@@ -36,7 +36,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from orbitopt.ground_track import eci_to_ecef
+from orbitopt.launch.ground_track import eci_to_ecef
 from orbitopt.verify.report import (
     CHECK_HISTORICAL,
     CHECK_MODEL,

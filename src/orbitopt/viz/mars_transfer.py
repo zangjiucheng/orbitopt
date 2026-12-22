@@ -50,7 +50,7 @@ from orbitopt.candidate_selection import (
     select_candidates,
     walk_candidates,
 )
-from orbitopt.injection import (
+from orbitopt.launch.injection import (
     DEFAULT_ATOL,
     DEFAULT_RTOL,
     EARTH_GRAVITY,
@@ -59,7 +59,7 @@ from orbitopt.injection import (
     equatorial_to_ecliptic,
 )
 from orbitopt.lambert.gpu_batch import solve_lambert_batch
-from orbitopt.launch_injection import LaunchSpec, launch_to_injection
+from orbitopt.launch.launch_injection import LaunchSpec, launch_to_injection
 from orbitopt.model_fidelity import (
     NOT_MODELLED_DRAG,
     NOT_MODELLED_IMPULSIVE_BURNS,
@@ -164,7 +164,7 @@ def _search_transfer(
     and returns every distinct optimum, best first, together with the
     MultistartReport recording how this compares to the single-basin result.
 
-    ``launch_constraints`` (orbitopt.launch_constraints.LaunchConstraints,
+    ``launch_constraints`` (orbitopt.launch.launch_constraints.LaunchConstraints,
     ecliptic frame) is applied to every PSO fitness -- the porkchop screen
     stays unconstrained, it only seeds the basins.
 
@@ -323,7 +323,7 @@ def _build_mars_mission(
     launch: LaunchSpec | None = None,
     recorder=None,
 ):
-    """``launch`` (orbitopt.launch_injection.LaunchSpec) switches on the
+    """``launch`` (orbitopt.launch.launch_injection.LaunchSpec) switches on the
     real launch: the search is launch-constrained (vehicle C3 + site DLA),
     or skipped for a pinned ``launch.departure``, and every candidate is
     flown from a launch-window lift-off into a site-reachable parking orbit
@@ -543,7 +543,7 @@ def _fly_transfer(
     export it as a scene. Raises _CandidateRejected when
     ``require_tcm_converged`` and the TCM targeter did not converge.
 
-    ``injection`` (orbitopt.launch_injection.LaunchInjection) replaces the
+    ``injection`` (orbitopt.launch.launch_injection.LaunchInjection) replaces the
     idealized parking orbit by the real launch: the timeline starts at the
     launch-window lift-off, the trail at parking-orbit insertion into the
     site-reachable plane, and the TMI is the numerically verified burn."""

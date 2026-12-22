@@ -166,7 +166,7 @@ def _cmd_run(args):
 
 
 def _cmd_launch_window(args):
-    from orbitopt import launch_windows as lw
+    from orbitopt.launch import launch_windows as lw
 
     start = args.start or args.epoch
     if args.rla is not None or args.dla is not None:
@@ -195,7 +195,7 @@ def _cmd_launch_window(args):
     else:
         print("no launch window in the requested interval")
     from orbitopt.data_provenance import format_data_sources
-    from orbitopt.launch_sites import get_launch_site
+    from orbitopt.launch.launch_sites import get_launch_site
 
     # Windows depend on the site's location and (unless overridden on the
     # command line) its range-safety azimuth corridors.

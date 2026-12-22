@@ -9,14 +9,14 @@ its departure epoch, this
 
 1. converts it to the departure asymptote (C3, RLA, DLA, Earth equatorial),
 2. finds that UTC day's launch windows from the site
-   (:func:`orbitopt.launch_windows.asymptote_launch_windows`) and picks the
+   (:func:`orbitopt.launch.launch_windows.asymptote_launch_windows`) and picks the
    one whose optimum is nearest ``preferred_liftoff_utc`` (or the first),
-3. plans site -> parking orbit -> TMI (:func:`orbitopt.injection.plan_departure`)
+3. plans site -> parking orbit -> TMI (:func:`orbitopt.launch.injection.plan_departure`)
    and verifies it numerically, with the vehicle C3 / site DLA checks
-   (:func:`orbitopt.injection.verify_injection`).
+   (:func:`orbitopt.launch.injection.verify_injection`).
 
 Every epoch here is MJD2000 UTC; ISO strings / datetimes are converted with
-:func:`orbitopt.launch_windows.as_mjd2000` and printed with
+:func:`orbitopt.launch.launch_windows.as_mjd2000` and printed with
 :func:`orbitopt.timescales.mjd2000_to_utc_datetime` -- the unified time API,
 no ad-hoc conversions. Needs numpy/scipy only (no pykep / tudatpy).
 """
@@ -28,9 +28,9 @@ from typing import Optional
 
 import numpy as np
 
-from orbitopt.injection import InjectionPlan, InjectionTarget, InjectionVerification, plan_departure, verify_injection
-from orbitopt.launch_constraints import LaunchConstraints
-from orbitopt.launch_windows import LaunchWindow, as_mjd2000, asymptote_from_v_inf, asymptote_launch_windows
+from orbitopt.launch.injection import InjectionPlan, InjectionTarget, InjectionVerification, plan_departure, verify_injection
+from orbitopt.launch.launch_constraints import LaunchConstraints
+from orbitopt.launch.launch_windows import LaunchWindow, as_mjd2000, asymptote_from_v_inf, asymptote_launch_windows
 from orbitopt.timescales import mjd2000_to_utc_datetime
 
 # Defaults match examples/14_mars2020_replay.py.

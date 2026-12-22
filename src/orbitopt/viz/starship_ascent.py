@@ -24,7 +24,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from orbitopt.ground_track import ecef_to_eci, ecef_to_geodetic, eci_to_ecef, geodetic_to_ecef
+from orbitopt.launch.ground_track import ecef_to_eci, ecef_to_geodetic, eci_to_ecef, geodetic_to_ecef
 
 # --------------------------------------------------------- published plan
 # Flight 15 plan as listed in Wikipedia's flight table (MECO, hot staging) and

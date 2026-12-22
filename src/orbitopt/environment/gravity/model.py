@@ -21,7 +21,7 @@
 
 Orientation per body: Earth is precessed from J2000 to the mean equator and
 equinox of date (IAU 1976, Lieske et al. 1977) and then rotated by the linear
-GMST of :mod:`orbitopt.launch_windows`, which is measured from that equinox;
+GMST of :mod:`orbitopt.launch.launch_windows`, which is measured from that equinox;
 nutation (pole <= 9.2") and polar motion (<= 0.5") are not modelled. Without
 the precession the pole would drift 20" a year from J2000 -- ~1e-4 m/s^2 of
 misdirected J2 at LEO by 2026. Moon and Mars use the
@@ -48,7 +48,7 @@ from ...timescales import SECONDS_PER_DAY, utc_mjd2000_to_tdb_seconds
 from .coefficients import GravityField, load_catalog_field
 from .legendre import alf_table
 
-#: IAU-82 linear GMST constants -- identical to orbitopt.launch_windows,
+#: IAU-82 linear GMST constants -- identical to orbitopt.launch.launch_windows,
 #: and a test binds the two implementations together.
 _GMST0_DEG = 280.46061837
 _GMST_RATE_DEG_DAY = 360.98564736629
@@ -108,7 +108,7 @@ def prime_meridian_rad(body: str, t_mjd2000: float) -> float:
     """Prime-meridian angle of the body-fixed x axis [rad], in [0, 2 pi).
 
     Earth: IAU-82 linear GMST (identical to
-    :func:`orbitopt.launch_windows.gmst_deg`), measured from the mean
+    :func:`orbitopt.launch.launch_windows.gmst_deg`), measured from the mean
     equinox of date.
     Moon/Mars: the IAU angle ``W``, measured along the body's equator from
     its ascending node on the GCRS equator (see :func:`body_fixed_rotation`

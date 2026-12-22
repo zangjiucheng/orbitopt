@@ -34,6 +34,7 @@ GROUPS = {
     "flightlab": "Flight Lab",
     "gnc": "GNC closed-loop simulation",
     "lambert": "Lambert solvers",
+    "launch": "Launch sites, windows and injection",
     "mission": "Mission integration",
     "od": "Orbit determination",
     "optimization": "Optimization problems and solvers (IR)",

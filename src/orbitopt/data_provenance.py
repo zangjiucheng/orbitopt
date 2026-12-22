@@ -1,7 +1,7 @@
 """Provenance records for the launch-site / launch-vehicle data, so reports can
 say where every number came from and how much to trust it.
 
-    from orbitopt.launch_constraints import LaunchConstraints
+    from orbitopt.launch.launch_constraints import LaunchConstraints
     lc = LaunchConstraints.from_names("falcon-9", 4000.0, "kourou")
     print(format_data_sources(lc.data_sources()))
 

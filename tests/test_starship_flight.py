@@ -5,7 +5,7 @@ import pytest
 
 pytest.importorskip("tudatpy")
 
-from orbitopt.launch_sites import get_launch_site  # noqa: E402
+from orbitopt.launch.launch_sites import get_launch_site  # noqa: E402
 from orbitopt.viz.starship_flight import (  # noqa: E402
     ANNOUNCED_ENTRY_S,
     build_flight15_scene,
@@ -130,7 +130,7 @@ def test_full_scene_shows_the_raptor_burns(prediction, solution):
 def test_full_scene_has_the_ascent_and_the_booster(prediction, solution):
     import numpy as np
 
-    from orbitopt.launch_sites import get_launch_site
+    from orbitopt.launch.launch_sites import get_launch_site
     from orbitopt.scene_format import validate_scene
     from orbitopt.viz import starship_ascent as sa
     from orbitopt.viz.starship_flight import SECO_S
@@ -156,7 +156,7 @@ def test_return_verification_reports(prediction, solution):
     """The four reports validate, and say what they found: the numerics hold,
     the loads and timeline are fine, and only a 10% lift shortfall cannot be
     recovered -- the nominal already flies at the entry's full cross-range."""
-    from orbitopt.injection import DEFAULT_ATOL, DEFAULT_RTOL
+    from orbitopt.launch.injection import DEFAULT_ATOL, DEFAULT_RTOL
     from orbitopt.verify.report import publish_to_scene, validate_report
     from orbitopt.viz.starship_verify import verify_return
 

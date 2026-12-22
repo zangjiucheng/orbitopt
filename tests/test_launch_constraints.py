@@ -1,4 +1,4 @@
-"""Checks for orbitopt.launch_constraints (C3 / DLA launch constraints in the
+"""Checks for orbitopt.launch.launch_constraints (C3 / DLA launch constraints in the
 optimizer fitness). The constraint math is compute-free; the problem-level
 tests exercise Transfer2BodyProblem's fitness() and batch_fitness() paths.
 """
@@ -9,13 +9,13 @@ import math
 import numpy as np
 import pytest
 
-from orbitopt.launch_constraints import (
+from orbitopt.launch.launch_constraints import (
     OBLIQUITY_J2000_DEG,
     LaunchConstraints,
     max_abs_dla_for_site,
 )
-from orbitopt.launch_sites import LaunchSite, SourceRef, get_launch_site
-from orbitopt.launch_vehicles import OutOfPerformanceRange, get_launch_vehicle
+from orbitopt.launch.launch_sites import LaunchSite, SourceRef, get_launch_site
+from orbitopt.launch.launch_vehicles import OutOfPerformanceRange, get_launch_vehicle
 
 
 def _site(lat, corridors):

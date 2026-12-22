@@ -7,7 +7,7 @@ Chain
    :func:`parking_orbit_for_asymptote`). The parking-orbit plane is the
    inertial plane through the site at lift-off and the launch azimuth (or,
    for an interplanetary departure, the plane through the site and the
-   departure asymptote -- the plane :func:`orbitopt.launch_windows.
+   departure asymptote -- the plane :func:`orbitopt.launch.launch_windows.
    asymptote_launch_windows` opens windows for). Ascent is kinematic: the
    vehicle is inserted ``ascent_time_s`` after lift-off, ``ascent_downrange_deg``
    along the plane from the lift-off point, into a circular orbit at
@@ -45,7 +45,7 @@ Chain
 
 Frames and time: everything here is Earth-centred J2000 *equatorial*
 (EME2000), metres / m/s, epochs as MJD2000 UTC days (the
-:mod:`orbitopt.launch_windows` convention; GMST with UT1 ~= UTC). Tudat
+:mod:`orbitopt.launch.launch_windows` convention; GMST with UT1 ~= UTC). Tudat
 ephemeris seconds are TDB since J2000 noon; :func:`mjd2000_to_ephemeris_seconds`
 is the leap-second-aware UTC -> TDB conversion of :mod:`orbitopt.timescales`
 (the same one :func:`orbitopt.bodies.mjd2000_to_ephemeris_seconds` uses). V-infinity inputs may be given
@@ -65,8 +65,8 @@ from typing import Callable, Optional, Sequence
 
 import numpy as np
 
-from orbitopt.launch_sites import LaunchSite, get_launch_site
-from orbitopt.launch_windows import (
+from orbitopt.launch.launch_sites import LaunchSite, get_launch_site
+from orbitopt.launch.launch_windows import (
     OBLIQUITY_J2000_DEG,
     SECONDS_PER_DAY,
     LaunchWindow,
@@ -328,7 +328,7 @@ def parking_orbit_from_launch(
         orbit=orbit, site_offplane_deg=offplane,
         azimuth_in_corridor=bool(_azimuth_mask(np.array([azimuth_deg]), site.azimuth_corridors_deg)[0]),
         # The site database's own (geodetic-latitude) model, so this check
-        # agrees with orbitopt.launch_sites / launch_constraints.
+        # agrees with orbitopt.launch.launch_sites / launch_constraints.
         inclination_reachable=bool(site.can_reach_inclination(site.inclination_for_azimuth(azimuth_deg),
                                                               tol_deg=1e-3)),
     )
@@ -351,7 +351,7 @@ def parking_orbit_for_asymptote(
 ) -> LaunchToOrbit:
     """Parking orbit whose plane contains both the site at lift-off and the
     departure asymptote (RLA, DLA) -- the geometry
-    :func:`orbitopt.launch_windows.asymptote_launch_windows` uses, so a
+    :func:`orbitopt.launch.launch_windows.asymptote_launch_windows` uses, so a
     window's ``optimal_mjd2000`` is a valid ``liftoff``."""
     site = _resolve_site(site)
     t0 = as_mjd2000(liftoff)
@@ -782,7 +782,7 @@ def _propagate_arcs(prop, state0, arcs, initial_epoch_s: float) -> ArcPropagatio
         raise ValueError("at least one coast arc is required")
     epochs = np.concatenate(all_e) - float(initial_epoch_s)
     model = prop.model_description()
-    model.update(function=f"orbitopt.injection.{type(prop).__name__}.propagate_arcs",
+    model.update(function=f"orbitopt.launch.injection.{type(prop).__name__}.propagate_arcs",
                  initial_state=np.asarray(state0, dtype=float), initial_epoch_ephemeris_s=float(initial_epoch_s),
                  duration_s=float(epochs[-1]),
                  arcs=[{"type": "coast", "duration": float(a["duration"])} if a["type"] == "coast"
@@ -919,7 +919,7 @@ def verify_injection(
     two-body conservation, parking-coast residual (numerical vs analytic,
     ``coast_tolerance_km``), targeting convergence, launch geometry (site in plane, azimuth in a
     range-safety corridor, inclination reachable) and, if
-    ``launch_constraints`` (:class:`orbitopt.launch_constraints.
+    ``launch_constraints`` (:class:`orbitopt.launch.launch_constraints.
     LaunchConstraints`) is given, the vehicle C3 limit (both hyperbolic and
     elliptic targets: C3 from the energy of the corrected post-burn state,
     so a TLI with C3 ~ -2 km^2/s^2 is checked against the curve too) and,

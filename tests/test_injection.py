@@ -1,4 +1,4 @@
-"""Checks for orbitopt.injection: launch site -> LEO parking orbit -> TLI /
+"""Checks for orbitopt.launch.injection: launch site -> LEO parking orbit -> TLI /
 TMI burn from v-infinity -> numerically verified escape / translunar arc.
 Pure numpy/scipy except the final tudatpy test (skipped without tudatpy)."""
 from __future__ import annotations
@@ -10,7 +10,7 @@ import pytest
 
 pytest.importorskip("scipy")
 
-from orbitopt.injection import (  # noqa: E402
+from orbitopt.launch.injection import (  # noqa: E402
     MU_EARTH_M3_S2,
     InjectionTarget,
     NumpyEarthPropagator,
@@ -27,9 +27,9 @@ from orbitopt.injection import (  # noqa: E402
     plan_injection,
     verify_injection,
 )
-from orbitopt.launch_constraints import LaunchConstraints  # noqa: E402
-from orbitopt.launch_sites import get_launch_site  # noqa: E402
-from orbitopt.launch_windows import _site_vectors, as_mjd2000, asymptote_from_v_inf  # noqa: E402
+from orbitopt.launch.launch_constraints import LaunchConstraints  # noqa: E402
+from orbitopt.launch.launch_sites import get_launch_site  # noqa: E402
+from orbitopt.launch.launch_windows import _site_vectors, as_mjd2000, asymptote_from_v_inf  # noqa: E402
 from orbitopt.verify import report as vr  # noqa: E402
 from orbitopt.verify.b_plane import b_plane_state  # noqa: E402
 
@@ -163,7 +163,7 @@ def test_plan_departure_uses_first_launch_window():
 
 
 def test_plan_departure_liftoff_within_search_span():
-    from orbitopt.launch_windows import asymptote_launch_windows
+    from orbitopt.launch.launch_windows import asymptote_launch_windows
 
     rla, dla = TMI.rla_dla_deg
     (w0, *_) = asymptote_launch_windows("cape-canaveral", rla, dla, START, 1.0)
@@ -272,7 +272,7 @@ def test_tudat_backend_uses_injection_earth_gravity(monkeypatch):
     import sys
     import types
 
-    from orbitopt import injection
+    from orbitopt.launch import injection
 
     seen = {}
 
