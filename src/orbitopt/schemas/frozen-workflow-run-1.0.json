@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbitopt.dev/schemas/frozen-workflow-run-1.0.json",
+  "title": "Frozen workflow run (E32-02)",
+  "description": "Manifest for a frozen historical workflow bundle. The digest is orbitopt.optimization.problem.canonical_digest over the document without the digest field; orbitopt.evidence.replay verifies it and every entry on load. Structure only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_kind", "workflow_id", "entries", "digest"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "frozen_workflow_run"},
+    "workflow_id": {"type": "string", "minLength": 1},
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "digest", "size"],
+        "properties": {
+          "name": {"const": "bundle.json"},
+          "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}
