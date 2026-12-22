@@ -68,9 +68,9 @@ from orbitopt.model_fidelity import (
     NOT_MODELLED_SRP,
     NOT_MODELLED_THIRD_BODIES,
 )
-from orbitopt.optimize.multistart import SINGLE_BASIN_HALF_WIDTH, find_diverse_basins, multistart_optimize
+from orbitopt.numerics.multistart import SINGLE_BASIN_HALF_WIDTH, find_diverse_basins, multistart_optimize
 from orbitopt.pipeline.pipeline import CONSTRAINTS, OPTIMIZE, REFINE, SEARCH, SELECT, VERIFY, StageRecorder
-from orbitopt.problems.transfer_2body import Transfer2BodyProblem
+from orbitopt.numerics.transfer_2body import Transfer2BodyProblem
 from orbitopt.timescales import mjd2000_to_utc_datetime
 from orbitopt.verify import report as verification_report
 from orbitopt.verify.mars_insertion import (
@@ -84,8 +84,8 @@ from orbitopt.verify.tudat_propagate import (
     body_velocity_at_absolute_epoch,
     propagate_multi_arc,
 )
-from orbitopt.viz.candidates import build_candidate_entries
-from orbitopt.viz.porkchop import compute_porkchop, porkchop_document
+from orbitopt.scenes.builders.candidates import build_candidate_entries
+from orbitopt.numerics.porkchop import compute_porkchop, porkchop_document
 from orbitopt.viz.scene import (
     COLOR,
     RADIUS_DISPLAY,
@@ -128,7 +128,7 @@ DEPARTURE_WINDOW_START = (2026, 9, 1)
 DEPARTURE_WINDOW_END = (2027, 2, 1)
 TOF_RANGE_DAYS = (130.0, 320.0)
 
-# Multi-basin window search (see orbitopt.optimize.multistart): how many
+# Multi-basin window search (see orbitopt.numerics.multistart): how many
 # distinct porkchop valleys get their own independent PSO run, how far apart
 # (departure days, TOF days) two valleys must be to count as distinct, and
 # how many ranked candidates tudatpy gets to try before falling back.

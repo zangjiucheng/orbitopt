@@ -50,7 +50,7 @@ from orbitopt.launch.injection import (
 from orbitopt.launch.launch_sites import get_launch_site
 from orbitopt.launch.launch_windows import as_mjd2000
 from orbitopt.timescales import mjd2000_to_utc_datetime
-from orbitopt.viz import starship_ascent as ascent_mod
+from orbitopt.scenes.builders import starship_ascent as ascent_mod
 from orbitopt.viz.scene import COLOR, RADIUS_DISPLAY, TEXTURE, body_entry, phase_spans, scene_document
 
 # ---------------------------------------------------------------- inputs
@@ -749,9 +749,9 @@ def compute_and_export_flight15() -> dict:
     scene = build_flight15_scene(pred, convergence, solution, ascent)
     if solution.converged and tight.return_pass is not None:
         from orbitopt.verify.report import publish_to_scene
-        from orbitopt.viz.starship_verify import verify_return
+        from orbitopt.scenes.builders.starship_verify import verify_return
 
-        from orbitopt.viz.starship_verify import inclination_limits
+        from orbitopt.scenes.builders.starship_verify import inclination_limits
 
         publish_to_scene(scene, verify_return(pred, tight, solution, inclination_limits(pred)))
     return scene

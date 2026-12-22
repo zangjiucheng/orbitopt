@@ -79,9 +79,9 @@ agent = [
     "orbitopt[solvers]",
 ]
 # Deliberately no "compute" extras group here: pykep, pygmo, and tudatpy
-# (needed by orbitopt.problems / orbitopt.verify / the mission-*computing*
-# viz exporters) ship only on conda-forge/tudat-team and do not exist on
-# PyPI at all -- listing them in optional-dependencies would make
+# (needed by orbitopt.numerics / orbitopt.verify / orbitopt.scenes.builders)
+# ship only on conda-forge/tudat-team and do not exist on PyPI at all --
+# listing them in optional-dependencies would make
 # `pip install orbitopt[compute]` fail outright, not degrade gracefully.
 # Building the compute stack means a conda environment; see envs/README.md
 # and this README's Setup section.

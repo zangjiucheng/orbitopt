@@ -23,7 +23,7 @@ import time
 
 import pygmo as pg
 
-from orbitopt.optimize.gpu_bfe import CPU, GPU, GpuBatchFitnessEvaluator
+from orbitopt.numerics.gpu_bfe import CPU, GPU, GpuBatchFitnessEvaluator
 
 
 class OptimizationResult(tuple):
@@ -81,7 +81,7 @@ def run_optimization(
     use_gpu_bfe=True,
     verbose=True,
 ):
-    """Optimize an orbitopt.core.problem.OrbitOptProblem with a
+    """Optimize an orbitopt.numerics.problem.OrbitOptProblem with a
     generation-based pygmo algorithm, routing evaluation through a batch
     fitness evaluator (GPU-vectorized when the problem supports it).
 

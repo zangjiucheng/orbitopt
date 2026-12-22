@@ -39,14 +39,14 @@ API symmetry with the GTO's other two elements.
 
 Units: km and km/s internally (matching dynamics/nbody_gpu); the fitness
 objective is total delta-v (+ any penalty) in **m/s**. Hand off to the
-SI-meters tudatpy stage with ``orbitopt.problems.free_return.as_meters``.
+SI-meters tudatpy stage with ``orbitopt.numerics.free_return.as_meters``.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from orbitopt.core.gpu import get_array_module, to_numpy
-from orbitopt.core.problem import OrbitOptProblem
+from orbitopt.numerics.problem import OrbitOptProblem
 from orbitopt.dynamics.nbody_gpu import MU_EARTH_KM3_S2
 
 R_EARTH_KM = 6378.137

@@ -13,7 +13,7 @@ pytest.importorskip("PySide6")
 from orbitopt.bodies import mjd2000_to_ephemeris_seconds, planet  # noqa: E402
 from orbitopt.scenes.scene_format import validate_scene  # noqa: E402
 from orbitopt.viz.candidate_panel import candidate_status, candidate_summary  # noqa: E402
-from orbitopt.viz.candidates import SCREENING_FIDELITY, build_candidate_entries, lambert_arc_km  # noqa: E402
+from orbitopt.scenes.builders.candidates import SCREENING_FIDELITY, build_candidate_entries, lambert_arc_km  # noqa: E402
 from orbitopt.viz.scene_renderer import CANDIDATE_SELECTED_COLOR, SceneRenderer  # noqa: E402
 from orbitopt.viz.state import MissionState  # noqa: E402
 

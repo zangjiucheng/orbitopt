@@ -68,7 +68,7 @@ ARTIFACT_KIND = "cislunar_execution"
 REPORT_FILENAME = "execution.json"
 
 #: Moon mean radius (km), the altitude datum for ``perilune_altitude_km``.
-#: Same value as ``orbitopt.viz.mission_timeline.MOON_RADIUS_KM``; kept here
+#: Same value as ``orbitopt.scenes.builders.mission_timeline.MOON_RADIUS_KM``; kept here
 #: so the execution core never imports the viz layer.
 MOON_RADIUS_KM = 1737.4
 

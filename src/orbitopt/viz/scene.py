@@ -1,9 +1,8 @@
 """Internal builder helpers over orbitopt's public scene file format
 (orbitopt.scenes.scene_format / orbitopt/schemas/scene-1.0.json). Every
-orbitopt.viz.* exporter (solar_system.py, mission_timeline.py,
-geo_raising.py, and any future one) builds its output through
-``body_entry``/``scene_document`` so every exporter produces the exact same
-document shape -- the distinction between a static heliocentric snapshot and
+exporter (viz/solar_system.py and the scenes/builders/ modules) builds its
+output through ``body_entry``/``scene_document`` so every exporter produces
+the exact same document shape -- the distinction between a static heliocentric snapshot and
 a scrubbable mission timeline is just whether ``timeline``/``trail`` fields
 are present, not a different document format.
 
@@ -108,7 +107,7 @@ def earth_texture_mesh_azimuth_deg(longitude_deg: float) -> float:
     ``body_entry``) that aligns a textured body's rendered orientation with
     a real epoch, given that epoch's real body-fixed-to-inertial rotation
     (e.g. ``orbitopt.bodies.earth_body_fixed_to_eclipj2000``) -- see
-    ``viz/geo_raising.py``'s launch-site orientation fix for a worked
+    ``scenes/builders/geo_raising.py``'s launch-site orientation fix for a worked
     example. Pure math, no epoch/frame dependency itself, so it stays in
     this compute-stack-free module rather than ``orbitopt.bodies``.
     """

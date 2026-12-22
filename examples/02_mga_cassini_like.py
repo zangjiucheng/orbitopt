@@ -9,7 +9,7 @@ from __future__ import annotations
 import pygmo as pg
 
 from orbitopt.bodies import mjd2000_from_date
-from orbitopt.problems.mga import build_mga_1dsm, rank_windows_by_full_mga, screen_departure_windows
+from orbitopt.numerics.mga import build_mga_1dsm, rank_windows_by_full_mga, screen_departure_windows
 
 
 def main():

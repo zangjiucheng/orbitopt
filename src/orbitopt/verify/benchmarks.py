@@ -19,7 +19,7 @@ the measurement is the physics engine's answer, never the reference.
    zero (the analytic frozen-perigee condition, 5cos^2 i = 1). Drift rates
    per Vallado, *Fundamentals of Astrodynamics*, 4th ed., Sec. 9.7.
 3. **starship_booster_catch** -- the Super Heavy booster return of Starship
-   Flight 15: the catch time solved by ``orbitopt.viz.starship_ascent``'s
+   Flight 15: the catch time solved by ``orbitopt.scenes.builders.starship_ascent``'s
    physics (boostback, ballistic fall under the entry atmosphere model,
    landing burn) against the *published* timeline (~T+6:35, booster caught
    over the launch tower at the pad). The announced time is never an input
@@ -344,7 +344,7 @@ for it, it is not imposed."""
 def _booster_return():
     from orbitopt.launch.ground_track import ecef_to_geodetic, surface_distance_km
     from orbitopt.launch.launch_sites import get_launch_site
-    from orbitopt.viz.starship_ascent import solve_booster_return
+    from orbitopt.scenes.builders.starship_ascent import solve_booster_return
 
     site = get_launch_site(ASCENT_SITE_ID)
     b = solve_booster_return(site, ASCENT_AZIMUTH_DEG)

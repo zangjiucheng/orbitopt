@@ -29,7 +29,7 @@ def app():
 
 
 def _porkchop_doc():
-    from orbitopt.viz.porkchop import PorkchopGrid, porkchop_document
+    from orbitopt.numerics.porkchop import PorkchopGrid, porkchop_document
 
     t0 = np.linspace(9800.0, 9860.0, 7)
     tof = np.linspace(200.0, 320.0, 5)

@@ -251,7 +251,7 @@ def _load_starship_flight15() -> dict:
     from orbitopt.scenes.scene_cache import cached_scene
 
     def compute() -> dict:
-        from orbitopt.viz.starship_flight import compute_and_export_flight15
+        from orbitopt.scenes.builders.starship_flight import compute_and_export_flight15
         return compute_and_export_flight15()
 
     return cached_scene("starship-flight-15", compute)

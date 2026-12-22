@@ -26,7 +26,7 @@ def test_crossing_times_interpolate_between_samples():
 
 def test_mars_phases_follow_the_event_times():
     pytest.importorskip("pykep")
-    from orbitopt.viz.mars_transfer import _mars_phases
+    from orbitopt.scenes.builders.mars_transfer import _mars_phases
 
     events = [{"label": "Liftoff", "time": 0.0}, {"label": "Parking-orbit insertion", "time": 0.0},
               {"label": "TMI burn", "time": 0.06}, {"label": "Earth-SOI exit", "time": 3.14},
@@ -42,7 +42,7 @@ def test_mars_phases_follow_the_event_times():
 
 def test_geo_phases_bracket_the_burns():
     pytest.importorskip("pykep")
-    from orbitopt.viz.geo_raising import _geo_phases
+    from orbitopt.scenes.builders.geo_raising import _geo_phases
 
     events = [{"label": "Liftoff", "time": 0.0}, {"label": "Apogee burn 1", "time": 0.4, "vector": {}},
               {"label": "Apogee burn 2", "time": 2.1, "vector": {}}, {"label": "GEO insertion", "time": 3.0}]
@@ -52,7 +52,7 @@ def test_geo_phases_bracket_the_burns():
 
 def test_artemis_flyby_phase_is_the_moon_soi_crossing():
     pytest.importorskip("pykep")
-    from orbitopt.viz.mission_timeline import MOON_SOI_RADIUS_KM, _artemis_phases
+    from orbitopt.scenes.builders.mission_timeline import MOON_SOI_RADIUS_KM, _artemis_phases
 
     days = np.linspace(0.0, 8.0, 81)
     moon = np.column_stack([np.full(81, 3.84e5), np.zeros(81), np.zeros(81)])

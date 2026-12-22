@@ -10,7 +10,7 @@ import time
 
 from orbitopt.bodies import mjd2000_from_date, planet
 from orbitopt.core.gpu import GPU_AVAILABLE, device_info
-from orbitopt.viz.porkchop import compute_porkchop, plot_porkchop
+from orbitopt.numerics.porkchop import compute_porkchop, plot_porkchop
 
 
 def main():

@@ -6,7 +6,7 @@ a specific target distance from the Moon.
 This is the "cheap, wide search" half of the two-stage pipeline promised by
 the framework's design: a population of candidate burns is batch-evaluated
 in one GPU call per generation (same wiring as
-orbitopt.problems.transfer_2body, via batch_fitness/optimize.runner), and
+orbitopt.numerics.transfer_2body, via batch_fitness/numerics.runner), and
 the best candidate found here is meant to seed
 orbitopt.verify.differential_correction.target_lunar_flyby for precise,
 high-fidelity refinement -- NOT to be trusted as a final answer on its own,
@@ -28,7 +28,7 @@ import warnings
 import numpy as np
 
 from orbitopt.core import gpu as gpu_mod
-from orbitopt.core.problem import BackendUsage, OrbitOptProblem
+from orbitopt.numerics.problem import BackendUsage, OrbitOptProblem
 from orbitopt.dynamics import nbody_fused as nf
 from orbitopt.dynamics import nbody_gpu as nb
 

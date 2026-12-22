@@ -27,7 +27,7 @@ This module instead
    the comparison costs nothing extra.
 
 The ranked candidate list is what downstream high-fidelity verification
-(tudatpy, see orbitopt.viz.mars_transfer) walks through, instead of being
+(tudatpy, see orbitopt.scenes.builders.mars_transfer) walks through, instead of being
 handed a single answer it can only accept.
 
 Pure numpy here (pygmo is only imported by the default optimizer), so the
@@ -236,7 +236,7 @@ def merge_candidates(runs, merge_distance):
 
 
 def _default_optimize(problem, pop_size, generations, seed, algorithm_factory):
-    from orbitopt.optimize.runner import run_optimization
+    from orbitopt.numerics.runner import run_optimization
 
     algorithm = None if algorithm_factory is None else algorithm_factory(generations, seed)
     return run_optimization(

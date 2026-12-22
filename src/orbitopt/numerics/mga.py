@@ -2,7 +2,7 @@
 a thin, framework-conformant wrapper around pykep.trajopt.mga_1dsm.
 
 This demonstrates that orbitopt is not limited to the toy single-leg problem
-in orbitopt.problems.transfer_2body: pykep's own trajopt UDPs (mga, mga_1dsm,
+in orbitopt.numerics.transfer_2body: pykep's own trajopt UDPs (mga, mga_1dsm,
 pl2pl_N_impulses, ...) plug in directly. Their fitness() is pykep's compiled
 C++ implementation, so there is no batch_fitness() to GPU-accelerate here --
 the GPU payoff for this problem class instead comes from pre-screening the
@@ -17,8 +17,8 @@ import pykep as pk
 from pykep.trajopt import mga_1dsm
 
 from orbitopt.bodies import planet
-from orbitopt.optimize.multistart import find_diverse_basins
-from orbitopt.viz.porkchop import compute_porkchop
+from orbitopt.numerics.multistart import find_diverse_basins
+from orbitopt.numerics.porkchop import compute_porkchop
 
 
 def build_mga_1dsm(
@@ -67,7 +67,7 @@ def screen_departure_windows(
     launch windows (best first-leg total dv first).
 
     With ``diverse=True`` (default) the windows are ``top_k`` spatially
-    distinct local minima of the grid (orbitopt.optimize.multistart.
+    distinct local minima of the grid (orbitopt.numerics.multistart.
     find_diverse_basins), i.e. genuinely different launch opportunities.
     ``diverse=False`` keeps the legacy behaviour of the ``top_k`` lowest
     *cells*, which on a dense grid are almost always neighbours inside one

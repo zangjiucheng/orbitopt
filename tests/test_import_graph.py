@@ -28,10 +28,11 @@ MUTUAL_IMPORTS = {
     ("optimization", "uncertainty"),
     # Older than the packages: the mission registry runs the pipeline, and the pipeline reads the scene format and cache.
     ("pipeline", "scenes"),
-    ("problems", "viz"),
     ("rendezvous", "verify"),
+    # verify <-> viz until the scene builders moved from viz to scenes: builders verify what they fly, and
+    # verify.benchmarks flies the starship_ascent builder.
+    ("scenes", "verify"),
     ("scenes", "viz"),
-    ("verify", "viz"),
 }
 
 # importer -> imported units, for each import that runs at import time and lies on a cycle of such imports.
@@ -41,16 +42,17 @@ MODULE_LEVEL_CYCLE = {
     "cislunar": {"astro", "mission"},
     "digital_twin": {"attitude", "environment", "flightlab", "mission", "subsystems"},
     "environment": {"flightlab"},
-    "flightlab": {"viz"},
+    "flightlab": {"scenes", "viz"},
     "gnc": {"flightlab", "mission", "rendezvous"},
     "mission": {"flightlab", "verify"},
     "od": {"flightlab", "mission"},
-    "problems": {"viz"},
     "rendezvous": {"flightlab", "gnc", "mission", "verify"},
+    # The scene builders, which were in viz. The scene format, cache and registry are not on a cycle.
+    "scenes": {"verify", "viz"},
     "ssa": {"flightlab", "mission", "od"},
     "subsystems": {"environment"},
     "verify": {"flightlab", "gnc", "rendezvous"},
-    "viz": {"astro", "attitude", "cislunar", "digital_twin", "environment", "mission", "od", "problems", "ssa",
+    "viz": {"astro", "attitude", "cislunar", "digital_twin", "environment", "mission", "od", "scenes", "ssa",
             "subsystems", "verify"},
 }
 

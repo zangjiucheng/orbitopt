@@ -1,7 +1,7 @@
 """Launch site + rocket -> parking orbit -> injection, for a departure
 asymptote picked by an interplanetary search: the one launch-to-injection
 step shared by the config-driven Mars transfer (``launch`` section of a
-mission-mars-transfer-1.0 YAML, :func:`orbitopt.viz.mars_transfer.
+mission-mars-transfer-1.0 YAML, :func:`orbitopt.scenes.builders.mars_transfer.
 build_from_config`) and ``examples/14_mars2020_replay.py``.
 
 Given the heliocentric departure excess velocity of a Lambert transfer and

@@ -98,7 +98,7 @@ def test_invalid_mode_rejects_bad_config():
 
 def _problem(lc):
     from orbitopt.bodies import mjd2000_from_date, planet
-    from orbitopt.problems.transfer_2body import Transfer2BodyProblem
+    from orbitopt.numerics.transfer_2body import Transfer2BodyProblem
 
     return Transfer2BodyProblem(
         departure_body=planet("earth"),

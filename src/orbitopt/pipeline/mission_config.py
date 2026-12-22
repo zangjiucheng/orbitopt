@@ -46,9 +46,9 @@ _KIND_SCHEMAS = {
 # built, not merely validated) via importlib, not a module-level import, so validating a config never requires that kind's compute stack
 # (pykep/pygmo/tudatpy) to be installed -- only jsonschema + pyyaml.
 _KIND_BUILDERS = {
-    "geo-raising": ("orbitopt.viz.geo_raising", "build_from_config"),
-    "mars-transfer": ("orbitopt.viz.mars_transfer", "build_from_config"),
-    "lunar-free-return": ("orbitopt.viz.mission_timeline", "build_from_config"),
+    "geo-raising": ("orbitopt.scenes.builders.geo_raising", "build_from_config"),
+    "mars-transfer": ("orbitopt.scenes.builders.mars_transfer", "build_from_config"),
+    "lunar-free-return": ("orbitopt.scenes.builders.mission_timeline", "build_from_config"),
     "flight-lab": ("orbitopt.flightlab.mission", "build_from_config"),
     "two-stage-leo": ("orbitopt.mission.two_stage_leo", "build_from_config"),
 }

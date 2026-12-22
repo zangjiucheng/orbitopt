@@ -3,7 +3,7 @@
 The fast tests stub the targeter, the propagation and the ephemerides, then
 run the real lunar-free-return builder through ``run_pipeline``. They check
 that every stage has a record and that the Verification Gate shows the
-verdict. They still need pykep/tudatpy to import orbitopt.viz.mission_timeline.
+verdict. They still need pykep/tudatpy to import orbitopt.scenes.builders.mission_timeline.
 """
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def _crossing(fpa_deg):
 def stubbed(monkeypatch):
     """Compute-free stand-ins for SPICE, Lambert, the targeter and TudatPy."""
     from orbitopt.verify.tudat_propagate import PropagationResult
-    from orbitopt.viz import mission_timeline as mt
+    from orbitopt.scenes.builders import mission_timeline as mt
 
     state = {"targeting": _targeting(), "entry_fpa": -6.0}
     monkeypatch.setattr(mt, "mjd2000_to_ephemeris_seconds", lambda mjd: 0.0)

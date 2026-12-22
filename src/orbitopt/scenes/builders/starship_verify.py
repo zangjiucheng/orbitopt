@@ -1,4 +1,4 @@
-"""Verification of the Starship Flight 15 return (orbitopt.viz.starship_flight).
+"""Verification of the Starship Flight 15 return (orbitopt.scenes.builders.starship_flight).
 
 The return is *targeted* inside its own model -- 0.3 m from the landing
 point it was solved for -- so flying the same model again would prove
@@ -50,8 +50,8 @@ from orbitopt.verify.report import (
     state_residual,
     status_from_checks,
 )
-from orbitopt.viz import starship_ascent as ascent_mod
-from orbitopt.viz import starship_flight as sf
+from orbitopt.scenes.builders import starship_ascent as ascent_mod
+from orbitopt.scenes.builders import starship_flight as sf
 
 # ------------------------------------------------------------ thresholds
 REFLY_TOLERANCE_M = 100.0

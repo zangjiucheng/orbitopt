@@ -4,7 +4,7 @@ A pygmo "user defined problem" (UDP) only strictly needs get_bounds() and
 fitness(). Problems in this framework additionally implement batch_fitness()
 so that population-based algorithms can route candidate-solution evaluation
 through a vectorized GPU/CPU kernel via GpuBatchFitnessEvaluator (see
-orbitopt.optimize.gpu_bfe) instead of evaluating one candidate at a time.
+orbitopt.numerics.gpu_bfe) instead of evaluating one candidate at a time.
 """
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ class OrbitOptProblem(abc.ABC):
         convention: decision vector i occupies dvs[i*n:(i+1)*n]. The default
         implementation just loops over fitness() -- subclasses override this
         with a real vectorized (GPU-capable) implementation to get any
-        speedup; see orbitopt.problems.transfer_2body for an example.
+        speedup; see orbitopt.numerics.transfer_2body for an example.
         """
         n = len(self.get_bounds()[0])
         dv_matrix = np.asarray(dvs, dtype=float).reshape(-1, n)

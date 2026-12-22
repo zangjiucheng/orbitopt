@@ -6,7 +6,7 @@ import pytest
 pytest.importorskip("tudatpy")
 
 from orbitopt.launch.launch_sites import get_launch_site  # noqa: E402
-from orbitopt.viz.starship_flight import (  # noqa: E402
+from orbitopt.scenes.builders.starship_flight import (  # noqa: E402
     ANNOUNCED_ENTRY_S,
     build_flight15_scene,
     predict_return,
@@ -66,7 +66,7 @@ def test_scene_validates_and_labels_what_is_not_modelled(prediction):
 
 @pytest.fixture(scope="module")
 def solution(prediction):
-    from orbitopt.viz.starship_flight import solve_return
+    from orbitopt.scenes.builders.starship_flight import solve_return
 
     return solve_return(prediction)
 
@@ -93,7 +93,7 @@ def test_return_bank_is_the_best_reach(prediction, solution):
     way (burn time re-solved for downrange) lands farther off to the side.
     The search is over the bank itself -- no starting guess to stall on (the
     old 2-D solve stopped short on x86-64 macOS, 48 s off in burn time)."""
-    from orbitopt.viz import starship_flight as sf
+    from orbitopt.scenes.builders import starship_flight as sf
 
     assert solution.dv_normal_m_s != 0.0  # stage 2 ran: the bank alone can't reach
 
@@ -132,8 +132,8 @@ def test_full_scene_has_the_ascent_and_the_booster(prediction, solution):
 
     from orbitopt.launch.launch_sites import get_launch_site
     from orbitopt.scenes.scene_format import validate_scene
-    from orbitopt.viz import starship_ascent as sa
-    from orbitopt.viz.starship_flight import SECO_S
+    from orbitopt.scenes.builders import starship_ascent as sa
+    from orbitopt.scenes.builders.starship_flight import SECO_S
 
     ascent = sa.build_ascent(get_launch_site("starbase"), prediction.azimuth_deg, prediction.liftoff_mjd2000,
                              SECO_S, prediction.states_eq[0])
@@ -158,7 +158,7 @@ def test_return_verification_reports(prediction, solution):
     recovered -- the nominal already flies at the entry's full cross-range."""
     from orbitopt.launch.injection import DEFAULT_ATOL, DEFAULT_RTOL
     from orbitopt.verify.report import publish_to_scene, validate_report
-    from orbitopt.viz.starship_verify import verify_return
+    from orbitopt.scenes.builders.starship_verify import verify_return
 
     tight = predict_return(rtol=DEFAULT_RTOL * 0.01, atol=DEFAULT_ATOL * 0.01)
     reports = verify_return(prediction, tight, solution, inclinations={"nominal": 29.97, "lift_low": None})
@@ -186,7 +186,7 @@ def test_return_verification_reports(prediction, solution):
 def test_entry_alone_reaches_starbase_below_about_30_deg(prediction):
     """Flight 14's 30.5 deg needs an out-of-plane burn; somewhat lower the bank
     alone suffices (29.5 deg: bank ~34 deg, no burn; 30.0: still ~3 m/s)."""
-    from orbitopt.viz.starship_verify import entry_reach_inclination
+    from orbitopt.scenes.builders.starship_verify import entry_reach_inclination
 
     inc = entry_reach_inclination(prediction, xtol_deg=0.1)
     assert inc is not None and 29.5 < inc < 30.1

@@ -30,7 +30,7 @@ Backends (all optional dependencies, imported lazily):
   steps, compiled by XLA (``jax.jit``); enables ``jax_enable_x64``.
 
 Only ``"numba-cpu"`` is used in production: task #164 wired it into
-``orbitopt.problems.free_return.FreeReturnScreeningProblem`` (``backend=
+``orbitopt.numerics.free_return.FreeReturnScreeningProblem`` (``backend=
 "auto"|"numba-cpu"``). The other backends remain evaluation artifacts; see
 the decision record in the benchmark doc before wiring them in.
 """

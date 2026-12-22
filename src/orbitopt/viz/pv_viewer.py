@@ -1,10 +1,10 @@
 """General-purpose interactive 3D scene viewer, built on PyVista/VTK --
 a real desktop window, not a browser page, and no HTML/CSS/JS anywhere in
 this package. Consumes the same SceneData dict produced by every
-orbitopt.viz.* exporter (solar_system.py, mission_timeline.py, and any
-future one) -- this module has no per-scenario code path, only a generic
-renderer for that one schema (see orbitopt.viz.scene for the schema
-helpers, and load_scene/show_scene below for how you actually open one).
+exporter (viz/solar_system.py and the scenes/builders/ modules) -- this
+module has no per-scenario code path, only a generic renderer for that one
+schema (see orbitopt.viz.scene for the schema helpers, and
+load_scene/show_scene below for how you actually open one).
 
 Usage:
     from orbitopt.viz.pv_viewer import load_scene, show_scene
@@ -47,7 +47,7 @@ ACCENT = "#ffffff"
 
 def load_scene(path) -> dict:
     """Read + validate a SceneData JSON document (as produced by any
-    orbitopt.viz.* exporter) from disk. A thin, viewer-side name for
+    exporter) from disk. A thin, viewer-side name for
     orbitopt.scenes.scene_format.read_scene -- kept so existing callers importing
     load_scene from here don't need to change."""
     return read_scene(path)

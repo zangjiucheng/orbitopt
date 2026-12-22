@@ -116,7 +116,7 @@ def test_preferred_liftoff_selects_nearest_window():
 
 def test_build_from_config_only_enables_launch_when_configured(monkeypatch):
     pytest.importorskip("pykep")
-    import orbitopt.viz.mars_transfer as mt
+    import orbitopt.scenes.builders.mars_transfer as mt
 
     seen = []
 

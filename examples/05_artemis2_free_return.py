@@ -33,7 +33,7 @@ import pykep as pk
 
 from orbitopt.bodies import mjd2000_from_date, mjd2000_to_ephemeris_seconds, moon_state
 from orbitopt.lambert.cpu import solve_lambert_single
-from orbitopt.problems.free_return import FreeReturnScreeningProblem
+from orbitopt.numerics.free_return import FreeReturnScreeningProblem
 from orbitopt.verify.differential_correction import target_lunar_flyby
 from orbitopt.verify.tudat_propagate import (
     find_altitude_crossing,
@@ -86,7 +86,7 @@ def plane_aligned_parking_orbit(r_moon_arrival, v_moon_arrival, altitude_km, mu_
     # 134 degrees: the transfer angle also sets which side of the Moon the
     # flyby passes on, which determines whether the return leg bends back
     # toward Earth or swings wide of it -- see
-    # orbitopt.viz.mission_timeline._plane_aligned_parking_orbit's docstring
+    # orbitopt.scenes.builders.mission_timeline._plane_aligned_parking_orbit's docstring
     # for how this value was found (a swept search over candidates, picking
     # the closest-to-genuine-free-return one with a physically sane delta-v).
     theta = np.radians(134.0)

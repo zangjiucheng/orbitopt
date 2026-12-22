@@ -2,7 +2,7 @@
 a translunar-injection burn.
 
 This is the piece that turns a coarse GPU-screened guess (see
-orbitopt.problems.free_return / orbitopt.dynamics.nbody_gpu) into a precise
+orbitopt.numerics.free_return / orbitopt.dynamics.nbody_gpu) into a precise
 trajectory: hold the coast duration fixed at (a refined estimate of) the
 guess's own closest-approach time, then adjust the TLI delta-v vector via
 Newton-Raphson so the high-fidelity tudatpy-propagated miss vector at that
@@ -498,7 +498,7 @@ def target_lunar_b_plane(
     produce, so the resulting B-plane angle -- and so the return leg's
     entry altitude and entry angle -- is incidental, not controlled. This
     function is the real fix free_return_search.py's module docstring and
-    DEFAULT_TRANSFER_THETA_DEG's docstring (orbitopt.viz.mission_timeline)
+    DEFAULT_TRANSFER_THETA_DEG's docstring (orbitopt.scenes.builders.mission_timeline)
     both flagged as still-needed follow-up work.
 
     Each round is a square (3 equations, 3 unknowns) Newton-Raphson, same
@@ -625,7 +625,7 @@ def target_lunar_b_plane(
 # Joint lunar B-plane + Earth-return entry-corridor targeting (task #144)
 # --------------------------------------------------------------------------
 
-EARTH_RADIUS_KM = 6378.0  # same spherical-Earth radius viz.mission_timeline reports altitudes against
+EARTH_RADIUS_KM = 6378.0  # same spherical-Earth radius scenes.builders.mission_timeline reports altitudes against
 EARTH_ENTRY_INTERFACE_ALTITUDE_KM = 121.92  # 400,000 ft, the conventional atmospheric entry interface
 LUNAR_RETURN_ENTRY_FPA_DEG = -6.0
 """Default target inertial flight-path angle at the entry interface: the

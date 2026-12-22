@@ -252,7 +252,7 @@ def _planet(name):
 @pytest.fixture(scope="module")
 def mars2020_grid():
     pytest.importorskip("pykep")
-    from orbitopt.viz.porkchop import compute_porkchop
+    from orbitopt.numerics.porkchop import compute_porkchop
 
     t0 = datetime_to_mjd2000(_utc(2020, 7, 30))
     return compute_porkchop(_planet("earth"), _planet("mars"), (t0 - 2, t0 + 2), (190.0, 215.0),
@@ -277,7 +277,7 @@ def test_mars2020_launch_time_plausible(mars2020_grid):
 
 def test_porkchop_launch_windows_marks_dates(mars2020_grid, tmp_path):
     from orbitopt.launch.launch_windows import porkchop_launch_windows
-    from orbitopt.viz.porkchop import plot_porkchop
+    from orbitopt.numerics.porkchop import plot_porkchop
 
     g = mars2020_grid
     assert g.v_inf_departure.shape == g.c3_departure.shape + (3,)

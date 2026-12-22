@@ -32,6 +32,7 @@ for config in BUILTIN_MISSION_CONFIGS.values():
     (COMPUTE, "import orbitopt.scenes.missions; orbitopt.scenes.missions.list_missions()"),
     (COMPUTE, "import orbitopt.pipeline.mission_config"),
     (COMPUTE, VALIDATE_CONFIG),
+    (COMPUTE | BASE, "import orbitopt.numerics, orbitopt.scenes.builders"),
     (COMPUTE | BASE, "import orbitopt.runtime.execution, orbitopt.runtime.execution_remote"),
     (COMPUTE | BASE, "import orbitopt.runtime._compute_worker"),
 ])

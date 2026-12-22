@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 
 from orbitopt.dynamics import nbody_gpu as nb
-from orbitopt.problems.free_return import FreeReturnScreeningProblem
+from orbitopt.numerics.free_return import FreeReturnScreeningProblem
 
 EPOCH0 = 838_000_000.0  # ~2026-07 ET; any value works, it only keys the seed cache
 MOON_R0_KM = np.array([-291_608.0, -266_716.0, 22_850.0])

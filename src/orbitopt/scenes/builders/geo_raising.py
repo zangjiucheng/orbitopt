@@ -2,7 +2,7 @@
 GOES-style launch-to-GEO campaign: the real Atlas V/Centaur launch-to-GTO
 profile (docs/goes_gto_geo_mission_plan.md Section 2), followed by the
 apogee-raising campaign optimized by
-orbitopt.problems.geo_raising.GeoRaisingProblem -- the Earth-centered analog of
+orbitopt.numerics.geo_raising.GeoRaisingProblem -- the Earth-centered analog of
 mission_timeline.py, and a new mission in the Mission Control app.
 
 The screening optimizer produces an impulsive burn *schedule* (target
@@ -69,9 +69,9 @@ from orbitopt.model_fidelity import (
     NOT_MODELLED_SRP,
     NOT_MODELLED_THIRD_BODIES,
 )
-from orbitopt.optimize.runner import run_optimization
+from orbitopt.numerics.runner import run_optimization
 from orbitopt.pipeline.pipeline import CONSTRAINTS, OPTIMIZE, REFINE, SEARCH, VERIFY, StageRecorder
-from orbitopt.problems.geo_raising import (
+from orbitopt.numerics.geo_raising import (
     GeoRaisingProblem,
     MU_EARTH_KM3_S2,
     single_impulse_geo_insertion_ms,
@@ -91,7 +91,7 @@ from orbitopt.viz.scene import (
 
 # gto_apogee_km only feeds single_impulse_geo_insertion_ms's closed form below --
 # GeoRaisingProblem always models the shared burn apogee at r_geo (see the
-# "known floor" note in problems/geo_raising.py), so it isn't a constructor
+# "known floor" note in numerics/geo_raising.py), so it isn't a constructor
 # parameter of the problem itself.
 GOES_GTO = dict(gto_perigee_km=8108.0, gto_apogee_km=35286.0, gto_inclination_deg=10.6)
 GEO_RAISING_KWARGS = {k: v for k, v in GOES_GTO.items() if k != "gto_apogee_km"}

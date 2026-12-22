@@ -53,7 +53,7 @@ def test_artemis_free_return_enters_inside_the_safe_corridor():
     from orbitopt.lambert.cpu import solve_lambert_single
     from orbitopt.verify import report as rpt
     from orbitopt.verify.differential_correction import target_free_return_entry_corridor
-    from orbitopt.viz.mission_timeline import (
+    from orbitopt.scenes.builders.mission_timeline import (
         ARTEMIS_II_PERILUNE_ALTITUDE_KM,
         LAMBERT_AIM_OFFSET_KM,
         MOON_RADIUS_KM,
@@ -117,7 +117,7 @@ def _stub_mission_geometry(monkeypatch, mt):
     (False, True, -6.0),
 ])
 def test_mission_timeline_rejects_targeting_that_is_not_converged_and_in_corridor(monkeypatch, converged, in_corridor, fpa):
-    from orbitopt.viz import mission_timeline as mt
+    from orbitopt.scenes.builders import mission_timeline as mt
 
     _stub_mission_geometry(monkeypatch, mt)
     monkeypatch.setattr(mt, "target_free_return_entry_corridor",
@@ -145,7 +145,7 @@ def test_mission_timeline_independently_rejects_an_out_of_corridor_export(monkey
     """The targeter claims converged + in_corridor, but the full re-propagated
     trajectory enters too steeply: the export must still be refused."""
     from orbitopt.verify.tudat_propagate import PropagationResult
-    from orbitopt.viz import mission_timeline as mt
+    from orbitopt.scenes.builders import mission_timeline as mt
 
     _stub_mission_geometry(monkeypatch, mt)
     monkeypatch.setattr(mt, "target_free_return_entry_corridor",
@@ -165,7 +165,7 @@ def test_mission_timeline_independently_rejects_an_out_of_corridor_export(monkey
 
 @pytest.mark.parametrize("fpa, ok", [(-6.0, True), (-5.05, True), (-6.95, True), (-4.5, False), (-7.5, False)])
 def test_verify_entry_corridor_bounds(monkeypatch, fpa, ok):
-    from orbitopt.viz import mission_timeline as mt
+    from orbitopt.scenes.builders import mission_timeline as mt
 
     monkeypatch.setattr(mt, "find_altitude_crossing", lambda *a, **kw: _entry_crossing(fpa))
     if ok:

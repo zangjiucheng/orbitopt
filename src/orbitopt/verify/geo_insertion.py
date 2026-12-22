@@ -1,5 +1,5 @@
 """High-fidelity (tudatpy) verification of a GTO -> GEO orbit-raising schedule
-produced by the coarse screening optimizer (orbitopt.problems.geo_raising).
+produced by the coarse screening optimizer (orbitopt.numerics.geo_raising).
 
 This is the "expensive, accurate" half of the framework's two-stage pattern for
 the GOES mission, the analog of verify.differential_correction for the free
@@ -10,14 +10,14 @@ refine the *final* apogee burn with a damped Newton targeter so the achieved
 osculating (a, e, i) land on true GEO, closing the ~500 km "apogee-at-GEO" floor
 the closed-form screening model leaves open.
 
-Geometry matches problems.geo_raising / viz.geo_raising: every burn fires at a
+Geometry matches numerics.geo_raising / scenes.builders.geo_raising: every burn fires at a
 shared apogee placed on +X at the orbit's node (raan=0, arg_perigee=180 deg),
 so consecutive orbits share the apogee *position* and a burn is purely a
 velocity change there. Reconstructing the 3D burn vectors from the abstract
 (perigee, inclination) schedule is exactly this velocity difference.
 
 Units are SI meters / m/s throughout (tudat convention); the caller hands over
-from problems.geo_raising's km via orbitopt.problems.free_return.as_meters.
+from numerics.geo_raising's km via orbitopt.numerics.free_return.as_meters.
 """
 from __future__ import annotations
 
@@ -159,14 +159,14 @@ def verify_geo_raising(problem, decision_vector, step_size=120.0, stationkeeping
                        epoch_mjd2000: float | None = None, report_path=None) -> GeoInsertionResult:
     """Re-fly ``problem``'s optimized schedule under J2+J22+Sun+Moon and refine
     the final burn to true GEO. ``problem`` is an
-    orbitopt.problems.geo_raising.GeoRaisingProblem, ``decision_vector`` its
+    orbitopt.numerics.geo_raising.GeoRaisingProblem, ``decision_vector`` its
     optimized champion.
 
     ``epoch_mjd2000`` is the real mission epoch (the first-apogee / injection
     date) as MJD2000. It anchors *both* the raising propagation and the
     stationkeeping propagation that follows it, in SPICE ephemeris seconds via
     ``orbitopt.bodies.mjd2000_to_ephemeris_seconds`` -- the same pattern
-    ``verify.differential_correction`` / ``viz.mission_timeline`` use for the
+    ``verify.differential_correction`` / ``scenes.builders.mission_timeline`` use for the
     lunar-flyby case -- so the J2/J22 field orientation and Sun/Moon third-body
     geometry (which drive the station-keeping drift this function reports)
     correspond to an actual calendar date instead of the J2000 placeholder
@@ -174,7 +174,7 @@ def verify_geo_raising(problem, decision_vector, step_size=120.0, stationkeeping
     iterates the epoch back toward consistency, so leaving it at the J2000
     default silently reports drift/libration for a date with no relation to
     the mission. Defaults to 2026-08-01 absent a published GOES-like launch
-    date (matching ``viz.mission_timeline``'s Artemis II placeholder).
+    date (matching ``scenes.builders.mission_timeline``'s Artemis II placeholder).
 
     Always attaches a verification report (``result.report``, see
     :mod:`orbitopt.verify.report`) covering the raising and station-keeping

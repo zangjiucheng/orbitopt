@@ -6,7 +6,7 @@ import pytest
 
 from orbitopt.launch.ground_track import ecef_to_geodetic, surface_distance_km
 from orbitopt.launch.launch_sites import get_launch_site
-from orbitopt.viz import starship_ascent as sa
+from orbitopt.scenes.builders import starship_ascent as sa
 
 
 def test_booster_return_lands_on_the_tower_near_the_announced_time():
@@ -36,7 +36,7 @@ def test_powered_descent_ends_at_rest_instead_of_hovering():
 @pytest.mark.slow
 def test_ascent_starts_on_the_pad_and_ends_on_the_orbit():
     pytest.importorskip("tudatpy")
-    from orbitopt.viz.starship_flight import SECO_S, predict_return
+    from orbitopt.scenes.builders.starship_flight import SECO_S, predict_return
 
     site = get_launch_site("starbase")
     pred = predict_return()

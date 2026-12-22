@@ -22,7 +22,7 @@ its optional numpy/astropy dependencies are available. A base install may still
 export default-texture GCRS runs through the stdlib GMST fallback, and records
 that approximation as a scene assumption.
 
-Scene-side conventions mirror orbitopt.viz.geo_raising / starship_flight
+Scene-side conventions mirror orbitopt.scenes.builders.geo_raising / starship_flight
 (km-unit Earth scene) but this module re-implements the handful of Earth
 constants it needs rather than importing ``orbitopt.viz``: no module in this
 package may depend on Qt/pyvista (see this package's ``__init__``), so a run

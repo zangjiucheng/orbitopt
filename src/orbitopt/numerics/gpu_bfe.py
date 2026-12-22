@@ -1,6 +1,6 @@
 """Custom pygmo batch-fitness evaluator (UDBFE) that dispatches to a
 problem's own ``batch_fitness()`` -- which, for orbitopt problems, is
-typically GPU-vectorized (see orbitopt.problems.transfer_2body).
+typically GPU-vectorized (see orbitopt.numerics.transfer_2body).
 
 pygmo's UDBFE protocol: a callable ``udbfe(prob, dvs) -> fitness_vector``
 where ``dvs``/``fitness_vector`` are flat, contiguous 1D sequences (decision
@@ -47,7 +47,7 @@ class GpuBatchFitnessEvaluator:
 
         A problem without batch_fitness() goes through the per-item
         fitness() loop, which is CPU. Otherwise the backend is read from the
-        problem's ``array_module()`` (orbitopt.core.problem.OrbitOptProblem
+        problem's ``array_module()`` (orbitopt.numerics.problem.OrbitOptProblem
         provides it from ``use_gpu``); a third-party UDP that declares
         neither ``array_module()`` nor ``use_gpu`` is assumed to be NumPy.
         """
