@@ -47,7 +47,7 @@ from __future__ import annotations
 from .active import (AutonomousCampaign, DecisionRecord, SelectionStudy, SelectionStudyRow, StopDecision, StopPolicy,
                      expected_information_gain, run_autonomous, selection_study)
 from .base import (CALIBRATION_LEVELS, SURROGATES, Calibration, CrossValidation, FittedSurrogate, FoldResult,
-                   Metrics, Prediction, Surrogate, cross_validate, list_surrogates, regression_metrics,
+                   Metrics, Prediction, Surrogate, calibrate, cross_validate, list_surrogates, regression_metrics,
                    register_surrogate, surrogate)
 from .design import DatasetSource, DesignWindow, SurrogateDataset, design_window, sample_design, split_dataset
 from .gp import GaussianProcess, GaussianProcessFit
@@ -67,11 +67,12 @@ __all__ = ["CALIBRATION_LEVELS", "AutonomousCampaign", "BoCampaign", "BoStep", "
            "PolynomialRidge", "Prediction", "RECOVERY_FALLBACK", "RECOVERY_POLICIES", "RECOVERY_RAISE",
            "ReferenceComparison", "SelectionStudy", "SelectionStudyRow",
            "SURROGATES", "StopDecision", "StopPolicy", "Surrogate", "SurrogateDataset", "SurrogateFitEvent",
-           "SurrogateStudy", "acquisition_score", "cross_validate", "default_models", "describe_conditioning",
+           "SurrogateStudy", "acquisition_score", "calibrate", "cross_validate", "default_models", "describe_conditioning",
            "design_window",
            "expected_improvement", "expected_information_gain", "fit_with_recovery", "list_surrogates",
            "measure_ladder",
            "multifidelity_study", "regression_metrics", "regularized_gp",
-           "register_surrogate", "run_autonomous", "run_bo", "sample_design", "sample_ladder", "split_dataset",
+           "register_surrogate", "run_autonomous", "run_bo", "sample_design", "sample_ladder", "selection_study",
+           "split_dataset",
            "surrogate",
            "surrogate_study"]

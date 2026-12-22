@@ -17,6 +17,10 @@ Importing this package registers the starter cases.
 from __future__ import annotations
 
 from . import cases  # noqa: F401 -- importing registers the starter cases
+from .baselines import (BASELINE_FORMAT, BASELINE_SCHEMA_VERSION, BASELINE_STATUSES, BaselineComparison,
+                        BaselineEntry, BaselineResult, DEFAULT_BASELINES, POLICY_CHEAPEST_FIRST,
+                        POLICY_EXPENSIVE_FIRST, POLICY_NAMES, POLICY_POOL_ORDER, POLICY_ROUND_ROBIN,
+                        baseline_stages, compare_with_baselines)
 from .artifact import (ARTIFACT_SCHEMA, ARTIFACT_SCHEMA_VERSION, ARTIFACT_STATUSES, ArtifactFormatError,
                        CAMPAIGN_FORMAT, CAMPAIGN_SCHEMAS, dumps_strict, ensure_strict, loads_strict, read_artifact,
                        to_strict, validate_artifact, write_artifact)
@@ -26,11 +30,19 @@ from .contract import (IOField, MODEL_SCHEMA_VERSION, ReferenceSolution, Simulat
 from .cost import COMPUTE_KINDS, ComputeMeasure, Cost, CostEstimate, timed
 from .design import (DesignPoint, DesignSweep, InitialDesign, SamplingBudget, default_points, evaluate_design,
                      load_design, plan_initial_design, store_design)
-from .errors import (ContractError, DesignError, FidelityMismatchError, MalformedDesignError, MalformedRecordError,
-                      PhysicsFeatureError, PromotionError, QualificationError, ReferenceDisagreementError,
-                      SamplingBudgetExceededError, ScienceError,
+from .errors import (ContractError, DesignError, FidelityMismatchError, InvestigationError,
+                     MalformedDesignError, MalformedRecordError,
+                     PhysicsFeatureError, PromotionError, QualificationError, ReferenceDisagreementError,
+                     SamplingBudgetExceededError, ScienceError,
                      StatsError, SurrogateError, SurrogateFitError, UnitMismatchError, UnknownCaseError,
                      UnknownFeatureSetError, UnknownSurrogateError)
+from .investigation import (ApprovedInvestigation, CandidateExperiment, CallableStage, EvaluationBudget,
+                            ExperimentOutcome, InvestigationApproval, InvestigationPlan, InvestigationRecord,
+                            InvestigationStage, InvestigationState, PreregisteredStoppingRules, SelectedExperiment,
+                            StopRecord, StoppingRule, STOP_BUDGET_EXHAUSTED, STOP_CONVERGED,
+                            STOP_EVALUATION_BUDGET, STOP_MAX_FAILURES, STOP_MAX_STEPS, STOP_NO_CANDIDATES,
+                            STOP_REASONS, STOP_TARGET, STOP_UNCERTAINTY, STOP_WALL_BUDGET, approve_investigation,
+                            preregister_stopping_rules, run_investigation, verify_approval)
 from .record import (RUN_SCHEMA_VERSION, Agreement, GivenInput, OutputValue, ReferenceCheck, SimulationRun,
                      check_reference, load_run, provenance, run_experiment)
 from .registry import REGISTRY, Evaluation, ExperimentCase, case, cases as list_cases, register
@@ -134,22 +146,32 @@ def __dir__():
                               "surrogates", "uq"]
 
 
-__all__ = ["Agreement", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION", "ARTIFACT_STATUSES", "ArtifactFormatError",
+__all__ = ["Agreement", "ApprovedInvestigation", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION",
+           "ARTIFACT_STATUSES", "ArtifactFormatError", "BASELINE_FORMAT", "BASELINE_SCHEMA_VERSION",
+           "BASELINE_STATUSES", "BaselineComparison", "BaselineEntry", "BaselineResult", "DEFAULT_BASELINES",
            "CAMPAIGN_FORMAT", "CAMPAIGN_SCHEMAS", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cost",
-           "CostEstimate", "Design", "DesignError", "DesignPoint", "DesignSweep", "Evaluation", "ExperimentCase",
-           "FidelityMismatchError",
-           "GivenInput", "IOField", "InitialDesign", "MalformedDesignError", "MalformedRecordError", "MAX_POINTS",
-           "MODEL_SCHEMA_VERSION", "OutputValue",            "PhysicsFeatureError", "PromotionError", "QualificationError", "REGISTRY", "ReferenceCheck",
+           "CostEstimate", "Design", "DesignError", "DesignPoint", "DesignSweep", "Evaluation",
+           "EvaluationBudget", "ExperimentCase", "ExperimentOutcome",
+           "FidelityMismatchError", "GivenInput", "IOField", "InitialDesign", "InvestigationApproval",
+           "InvestigationError", "InvestigationPlan", "InvestigationRecord", "InvestigationStage",
+           "InvestigationState", "MalformedDesignError", "MalformedRecordError", "MAX_POINTS",
+           "MODEL_SCHEMA_VERSION", "OutputValue",            "PhysicsFeatureError", "PreregisteredStoppingRules", "PromotionError", "QualificationError", "REGISTRY", "ReferenceCheck",
            "ReferenceDisagreementError", "ReferenceSolution", "RUN_SCHEMA_VERSION", "SAMPLERS",
-           "SPACE_FILLING_SAMPLERS", "SamplingBudget", "SamplingBudgetExceededError", "ScienceError",
-           "SimulationModel", "SimulationRun", "SpaceFillingMetrics", "SurrogateError", "SurrogateFitError",
+           "SelectedExperiment", "SPACE_FILLING_SAMPLERS", "SamplingBudget", "SamplingBudgetExceededError", "ScienceError",
+           "SimulationModel", "SimulationRun", "SpaceFillingMetrics", "StopRecord", "StoppingRule",
+           "SurrogateError", "SurrogateFitError",
            "Tolerance", "UnitMismatchError", "UnknownCaseError", "UnknownFeatureSetError", "UnknownSurrogateError",
-           "adaptive", "adaptive_pool_size", "canonical_digest", "case", "check_domain", "check_reference",
+           "STOP_BUDGET_EXHAUSTED", "STOP_CONVERGED", "STOP_EVALUATION_BUDGET", "STOP_MAX_FAILURES",
+           "STOP_MAX_STEPS", "STOP_NO_CANDIDATES", "STOP_REASONS", "STOP_TARGET", "STOP_UNCERTAINTY",
+           "STOP_WALL_BUDGET", "CallableStage", "POLICY_CHEAPEST_FIRST", "POLICY_EXPENSIVE_FIRST",
+           "POLICY_NAMES", "POLICY_POOL_ORDER", "POLICY_ROUND_ROBIN",
+           "adaptive", "adaptive_pool_size", "approve_investigation", "baseline_stages", "canonical_digest", "case",
+           "check_domain", "check_reference", "compare_with_baselines",
            "coerce_input", "default_points", "dumps_strict", "ensure_strict", "evaluate_design", "l2_discrepancy",
            "latin_hypercube", "list_cases", "load_design", "load_run", "loads_strict", "min_distance", "parse_model",
            "parse_unit",
-           "plan_initial_design", "provenance", "read_artifact", "register", "run_experiment", "sobol",
+           "plan_initial_design", "preregister_stopping_rules", "provenance", "read_artifact", "register", "run_experiment", "run_investigation", "sobol",
            "space_filling_metrics", "store_design", "stratified", "timed", "to_si", "to_strict", "uniform",
-           "validate_artifact", "validate_contract", "validate_sampler", "write_artifact"] + list(_SURROGATES) \
+           "validate_artifact", "validate_contract", "validate_sampler", "verify_approval", "write_artifact"] + list(_SURROGATES) \
             + list(_PHYSICS_FEATURES) + list(_ACQUISITION) + list(_UQ) + list(_STATS) + list(_PROMOTION) \
             + list(_QUALIFICATION)

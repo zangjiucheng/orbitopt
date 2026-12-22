@@ -530,3 +530,26 @@ def test_reference_scenario_end_to_end_is_green(tmp_path):
     validate_report(report)
     assert report["status"]["result"] == "passed"
     assert report["targets"]["converged"] is True
+
+
+def test_a_failed_ascent_handoff_is_graded_red_not_a_name_error(tmp_path, monkeypatch):
+    """When the handoff gate fails, the ascent report carries no parking
+    elements and the mission recomputes them from the handoff state; that
+    fallback must resolve (it was an undefined name) and grade the run red."""
+    from orbitopt.mission import ascent
+
+    real = ascent.check_ascent_to_parking_orbit
+
+    def failing_gate(*args, **kwargs):
+        report = real(*args, **kwargs)
+        broken = HandoffCheck(id="handoff.position_continuous", passed=False,
+                              reason_code="forced_by_test")
+        return dataclasses.replace(
+            report, parking_elements={},
+            handoff=dataclasses.replace(report.handoff, checks=(broken,)))
+
+    monkeypatch.setattr(ascent, "check_ascent_to_parking_orbit", failing_gate)
+    mission = run_two_stage_leo(_replay(tmp_path), tmp_path / "m07", propagate=False)
+    assert mission.parking["parking_elements"] == {}
+    assert mission.parking["passed"] is False
+    assert mission.status != "passed"
