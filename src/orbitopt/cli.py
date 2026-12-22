@@ -1613,9 +1613,35 @@ def build_parser() -> argparse.ArgumentParser:
                               help="remote worker work directory (default: a temp directory)")
     exec_qualify.add_argument("-o", "--output", default=None, metavar="FILE",
                               help="write the qualification report JSON here")
-    exec_qualify.add_argument("--json", action="store_true", help="print the report as JSON")
+    exec_qualify.add_argument("--json", action="store_true",
+                              help="print the report as JSON")
+    evidence = sub.add_parser(
+        "evidence", help="E32 sealed evidence: qualify supported workflow replay "
+                         "in a clean environment and freeze historical runs")
+    evidence_sub = evidence.add_subparsers(dest="evidence_command", required=True)
+    ev_qualify = evidence_sub.add_parser(
+        "qualify-replay", help="replay a sealed workflow bundle in a clean directory, "
+                               "seal the independent verdict; exit 0 only when qualified")
+    ev_qualify.add_argument("--bundle", required=True, metavar="FILE")
+    ev_qualify.add_argument("--workflow-id", default="earth-mars-workflow", metavar="ID")
+    ev_qualify.add_argument("-o", "--output", required=True, metavar="DIR",
+                            help="directory for evidence-seal.json and replay-qualification.json")
+    ev_qualify.add_argument("--json", action="store_true", help="print the qualification as JSON")
+    ev_freeze = evidence_sub.add_parser(
+        "freeze-run", help="freeze a workflow bundle into a digest-manifested directory "
+                           "without overwriting differing bytes")
+    ev_freeze.add_argument("--bundle", required=True, metavar="FILE")
+    ev_freeze.add_argument("--workflow-id", default="earth-mars-workflow", metavar="ID")
+    ev_freeze.add_argument("-o", "--output", required=True, metavar="DIR")
+    ev_freeze.add_argument("--json", action="store_true", help="print the frozen run as JSON")
+    ev_qualify_frozen = evidence_sub.add_parser(
+        "qualify-frozen", help="verify a frozen run, replay a clean copy, verify it unchanged; "
+                               "exit 0 only when qualified")
+    ev_qualify_frozen.add_argument("--frozen", required=True, metavar="DIR")
+    ev_qualify_frozen.add_argument("-o", "--output", required=True, metavar="DIR",
+                                   help="directory for evidence-seal.json and replay-qualification.json")
+    ev_qualify_frozen.add_argument("--json", action="store_true", help="print the qualification as JSON")
     return parser
-
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
@@ -1666,6 +1692,8 @@ def main(argv=None):
         _cmd_cislunar(args)
     elif args.command == "execution":
         _cmd_execution(args)
+    elif args.command == "evidence":
+        _cmd_evidence(args)
 
 
 def _cmd_plan(args):
@@ -1989,6 +2017,55 @@ def _cmd_execution(args):
             tag = "SKIP" if check.get("skipped") else ("PASS" if check["passed"] else "FAIL")
             print(f"  {tag} {check['name']}: {check['detail']}")
     raise SystemExit(0 if report.qualified else 1)
+
+
+def _cmd_evidence(args):
+    """`orbitopt evidence ...`: E32-02 replay qualification and freezing."""
+    import sys
+
+    from orbitopt.evidence import (
+        ReplayError, freeze_run, qualify_frozen_run, qualify_replay,
+    )
+    from orbitopt.evidence.sealing import EvidenceError
+
+    def _fail(exc):
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+
+    try:
+        if args.evidence_command == "qualify-replay":
+            result = qualify_replay(args.bundle, workflow_id=args.workflow_id, out_dir=args.output)
+            if args.json:
+                print(json.dumps(result.to_document(), indent=2, sort_keys=True))
+            else:
+                print(f"{result.workflow_id}: replay {result.verdict} qualified={result.qualified}")
+                for check in result.checks:
+                    print(f"  {'PASS' if check.passed else 'FAIL'} {check.name}")
+                for blocker in result.blockers:
+                    print(f"  blocker: {blocker}")
+                print(f"  seal: {result.seal_path}")
+            raise SystemExit(0 if result.qualified else 1)
+        if args.evidence_command == "freeze-run":
+            frozen = freeze_run(args.bundle, args.output, workflow_id=args.workflow_id)
+            if args.json:
+                print(json.dumps(frozen.to_document(), indent=2, sort_keys=True))
+            else:
+                print(f"frozen {frozen.workflow_id} {frozen.bundle_digest} -> {args.output}")
+            raise SystemExit(0)
+        if args.evidence_command == "qualify-frozen":
+            result = qualify_frozen_run(args.frozen, out_dir=args.output)
+            if args.json:
+                print(json.dumps(result.to_document(), indent=2, sort_keys=True))
+            else:
+                print(f"{result.workflow_id}: replay {result.verdict} qualified={result.qualified}")
+                for blocker in result.blockers:
+                    print(f"  blocker: {blocker}")
+                print(f"  seal: {result.seal_path}")
+            raise SystemExit(0 if result.qualified else 1)
+    except SystemExit:
+        raise
+    except (ReplayError, EvidenceError, OSError, ValueError, json.JSONDecodeError) as exc:
+        _fail(exc)
 
 
 if __name__ == "__main__":

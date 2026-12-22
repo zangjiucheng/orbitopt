@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbitopt.dev/schemas/replay-qualification-1.0.json",
+  "title": "Replay qualification (E32-02)",
+  "description": "One clean-environment replay of a supported workflow bundle, sealed to the bundle digest and verifier implementation digest. Structure only -- digest validity, required checks and qualification are enforced in orbitopt.evidence.replay.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_kind", "workflow_id", "workflow_version", "claim_id", "bundle_digest", "plan_digest", "request_id", "verdict", "qualified", "qualification_reproduced", "blockers", "checks", "seal", "seal_digest"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "artifact_kind": {"const": "replay_qualification"},
+    "workflow_id": {"type": "string", "minLength": 1},
+    "workflow_version": {"type": "string", "minLength": 1},
+    "claim_id": {"type": "string", "minLength": 1},
+    "bundle_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "plan_digest": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "request_id": {"type": ["string", "null"], "minLength": 1},
+    "verdict": {"enum": ["passed", "failed"]},
+    "qualified": {"type": "boolean"},
+    "qualification_reproduced": {"type": "boolean"},
+    "blockers": {"type": "array", "items": {"type": "string"}},
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "passed", "detail"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "passed": {"type": "boolean"},
+          "detail": {"type": "string"}
+        }
+      }
+    },
+    "seal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "artifact_kind", "claim_id", "statement", "verdict", "verifier", "inputs", "digest"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "artifact_kind": {"const": "evidence_seal"},
+        "claim_id": {"type": "string", "minLength": 1},
+        "statement": {"type": "string", "minLength": 1},
+        "verdict": {"enum": ["passed", "failed", "inconclusive"]},
+        "verifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version", "implementation_digest"],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "version": {"type": "string", "minLength": 1},
+            "implementation_digest": {"type": "string", "pattern": "^(sha256:)?[0-9a-f]{64}$"}
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "digest", "kind"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "digest": {"type": "string", "pattern": "^(sha256:)?[0-9a-f]{64}$"},
+              "kind": {"enum": ["input", "artifact", "reference"]}
+            }
+          }
+        },
+        "digest": {"type": "string", "pattern": "^(sha256:)?[0-9a-f]{64}$"}
+      }
+    },
+    "seal_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}
