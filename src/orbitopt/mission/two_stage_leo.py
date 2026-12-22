@@ -120,6 +120,7 @@ from orbitopt.mission.ascent import (
     ascent_handoff_state,
     check_ascent_to_parking_orbit,
     epoch_at_ascent_time,
+    parking_orbit_elements,
 )
 from orbitopt.mission.contract import (
     HandoffCheck,

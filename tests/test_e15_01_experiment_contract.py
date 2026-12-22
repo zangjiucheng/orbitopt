@@ -275,3 +275,15 @@ def test_cost_estimate_rejects_a_nonpositive_measure():
         sci.ComputeMeasure("flop_estimate", 0.0)
     with pytest.raises(sci.ContractError):
         sci.ComputeMeasure("benchmarks", 1.0)
+
+
+def test_every_public_science_name_resolves():
+    """``__all__`` is the star-import contract: a lazily re-exported name
+    that no submodule defines breaks ``from orbitopt.science import *``."""
+    import orbitopt.science as science
+
+    missing = [name for name in science.__all__ if not hasattr(science, name)]
+    assert missing == []
+    namespace: dict = {}
+    exec("from orbitopt.science import *", namespace)
+    assert "calibrate" in namespace and "run_investigation" in namespace
