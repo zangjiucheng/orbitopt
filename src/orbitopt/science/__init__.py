@@ -17,6 +17,10 @@ Importing this package registers the starter cases.
 from __future__ import annotations
 
 from . import cases  # noqa: F401 -- importing registers the starter cases
+from .baselines import (BASELINE_FORMAT, BASELINE_SCHEMA_VERSION, BASELINE_STATUSES, BaselineComparison,
+                        BaselineEntry, BaselineResult, DEFAULT_BASELINES, POLICY_CHEAPEST_FIRST,
+                        POLICY_EXPENSIVE_FIRST, POLICY_NAMES, POLICY_POOL_ORDER, POLICY_ROUND_ROBIN,
+                        baseline_stages, compare_with_baselines)
 from .artifact import (ARTIFACT_SCHEMA, ARTIFACT_SCHEMA_VERSION, ARTIFACT_STATUSES, ArtifactFormatError,
                        CAMPAIGN_FORMAT, CAMPAIGN_SCHEMAS, dumps_strict, ensure_strict, loads_strict, read_artifact,
                        to_strict, validate_artifact, write_artifact)
@@ -143,7 +147,8 @@ def __dir__():
 
 
 __all__ = ["Agreement", "ApprovedInvestigation", "ARTIFACT_SCHEMA", "ARTIFACT_SCHEMA_VERSION",
-           "ARTIFACT_STATUSES", "ArtifactFormatError",
+           "ARTIFACT_STATUSES", "ArtifactFormatError", "BASELINE_FORMAT", "BASELINE_SCHEMA_VERSION",
+           "BASELINE_STATUSES", "BaselineComparison", "BaselineEntry", "BaselineResult", "DEFAULT_BASELINES",
            "CAMPAIGN_FORMAT", "CAMPAIGN_SCHEMAS", "COMPUTE_KINDS", "ComputeMeasure", "ContractError", "Cost",
            "CostEstimate", "Design", "DesignError", "DesignPoint", "DesignSweep", "Evaluation",
            "EvaluationBudget", "ExperimentCase", "ExperimentOutcome",
@@ -158,8 +163,10 @@ __all__ = ["Agreement", "ApprovedInvestigation", "ARTIFACT_SCHEMA", "ARTIFACT_SC
            "Tolerance", "UnitMismatchError", "UnknownCaseError", "UnknownFeatureSetError", "UnknownSurrogateError",
            "STOP_BUDGET_EXHAUSTED", "STOP_CONVERGED", "STOP_EVALUATION_BUDGET", "STOP_MAX_FAILURES",
            "STOP_MAX_STEPS", "STOP_NO_CANDIDATES", "STOP_REASONS", "STOP_TARGET", "STOP_UNCERTAINTY",
-           "STOP_WALL_BUDGET", "CallableStage",
-           "adaptive", "adaptive_pool_size", "approve_investigation", "canonical_digest", "case", "check_domain", "check_reference",
+           "STOP_WALL_BUDGET", "CallableStage", "POLICY_CHEAPEST_FIRST", "POLICY_EXPENSIVE_FIRST",
+           "POLICY_NAMES", "POLICY_POOL_ORDER", "POLICY_ROUND_ROBIN",
+           "adaptive", "adaptive_pool_size", "approve_investigation", "baseline_stages", "canonical_digest", "case",
+           "check_domain", "check_reference", "compare_with_baselines",
            "coerce_input", "default_points", "dumps_strict", "ensure_strict", "evaluate_design", "l2_discrepancy",
            "latin_hypercube", "list_cases", "load_design", "load_run", "loads_strict", "min_distance", "parse_model",
            "parse_unit",
