@@ -1641,6 +1641,15 @@ def build_parser() -> argparse.ArgumentParser:
     ev_qualify_frozen.add_argument("-o", "--output", required=True, metavar="DIR",
                                    help="directory for evidence-seal.json and replay-qualification.json")
     ev_qualify_frozen.add_argument("--json", action="store_true", help="print the qualification as JSON")
+
+    release = sub.add_parser(
+        "release-acceptance", help="E33-02: run the OrbitOpt 1.0 release acceptance gate "
+                         "offline (guided Workbench flow, Earth-Mars workflow, inconclusive "
+                         "and failed verdicts, sealed offline replay) and write "
+                         "release-acceptance.json")
+    release.add_argument("-o", "--output", required=True, metavar="DIR",
+                         help="directory for release-acceptance.json")
+    release.add_argument("--json", action="store_true", help="print the acceptance report as JSON")
     return parser
 
 
@@ -1695,6 +1704,8 @@ def main(argv=None):
         _cmd_execution(args)
     elif args.command == "evidence":
         _cmd_evidence(args)
+    elif args.command == "release-acceptance":
+        _cmd_release_acceptance(args)
 
 
 def _cmd_plan(args):
@@ -2067,6 +2078,25 @@ def _cmd_evidence(args):
         raise
     except (ReplayError, EvidenceError, OSError, ValueError, json.JSONDecodeError) as exc:
         _fail(exc)
+
+
+def _cmd_release_acceptance(args):
+    """`orbitopt release-acceptance -o DIR`: E33-02 gate; exit 0 only when every check passes."""
+    import sys
+
+    from orbitopt.acceptance import (ACCEPTANCE_FILENAME, run_release_acceptance,
+                                     write_acceptance_report)
+
+    report = run_release_acceptance()
+    path = write_acceptance_report(report, Path(args.output) / ACCEPTANCE_FILENAME)
+    if args.json:
+        print(path.read_text(encoding="utf-8"), end="")
+    else:
+        for check in report.checks:
+            print(f"{'PASS' if check.passed else 'FAIL'} {check.check_id}: {check.detail}")
+        print(f"release acceptance {'passed' if report.passed else 'FAILED'} "
+              f"(digest {report.digest}) -> {path}")
+    raise SystemExit(0 if report.passed else 1)
 
 
 if __name__ == "__main__":
