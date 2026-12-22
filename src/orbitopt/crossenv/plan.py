@@ -264,8 +264,8 @@ def to_resolved_dict(plan: CrossEnvPlan) -> dict:
 
 
 def write_resolved_plan(plan: CrossEnvPlan, path) -> Path:
-    # E31-01: atomic publication (see orbitopt.execution).
-    from orbitopt.execution import atomic_write_json
+    # E31-01: atomic publication (see orbitopt.runtime.execution).
+    from orbitopt.runtime.execution import atomic_write_json
 
     return atomic_write_json(Path(path), to_resolved_dict(plan), indent=1, ensure_ascii=False)
 
@@ -279,11 +279,11 @@ def run_stage_subprocess(plan: CrossEnvPlan, stage: CrossEnvStage, out_dir,
     checkout, so the subprocess exercises the same code the orchestrator
     runs, not an older installed copy.
 
-    E31-01: routed through :func:`orbitopt.execution.run_command`, so a
+    E31-01: routed through :func:`orbitopt.runtime.execution.run_command`, so a
     ``cancel_event`` (token or ``threading.Event``) or ``timeout`` actually
     terminates the child instead of blocking until it exits.
     """
-    from orbitopt.execution import run_command
+    from orbitopt.runtime.execution import run_command
 
     env = dict(os.environ)
     pkg = Path(__file__).resolve()

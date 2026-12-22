@@ -4,7 +4,7 @@ frozen dataclasses over independently-versioned JSON Schemas
 (``orbitopt/schemas/flight-target-1.0.json``,
 ``orbitopt/schemas/flight-result-1.0.json``).
 
-Like orbitopt.scene_format / orbitopt.mission_config, this module needs
+Like orbitopt.scenes.scene_format / orbitopt.pipeline.mission_config, this module needs
 nothing but the standard library + jsonschema + pyyaml -- no numpy, no Qt,
 no pyvista, no compute stack -- so a producer (an ascent optimizer, an
 external CLI adapter) and a consumer (the scene importer, Mission Control)
@@ -43,7 +43,7 @@ is optional (pre-task-261 run dirs have none, read back as null).
     run = read_run("runs/demo-0001")                        # schema + CSV + cross-file checks
     write_run("runs/copy", run)                             # round-trips
 
-Compatibility policy: same as orbitopt.scene_format -- a document's own
+Compatibility policy: same as orbitopt.scenes.scene_format -- a document's own
 ``schema_version`` picks the schema; readers ignore unknown OPTIONAL fields,
 so adding one is not breaking; removing/renaming/narrowing is, and gets a
 new schema file (flight-target-2.0.json etc.).
@@ -103,7 +103,7 @@ def _schema(name: str) -> dict:
     """Load and cache a packaged JSON Schema by filename. Uses
     importlib.resources, not a hand-built filesystem path, so this works from
     an installed wheel as well as a source checkout -- same approach as
-    orbitopt.scene_format._schema."""
+    orbitopt.scenes.scene_format._schema."""
     traversable = resources.files("orbitopt").joinpath("schemas", name)
     try:
         text = traversable.read_text(encoding="utf-8")
@@ -323,7 +323,7 @@ def validate_target(target: Mapping[str, Any]) -> None:
     ``jsonschema.ValidationError`` on a schema mismatch, or ``ValueError``
     for missing/unknown ``schema_version``, an unparseable timestamp, or an
     orbit with apoapsis below periapsis -- the cross-field checks JSON Schema
-    cannot express, same split as orbitopt.scene_format.validate_scene."""
+    cannot express, same split as orbitopt.scenes.scene_format.validate_scene."""
     version = target.get("schema_version") if isinstance(target, Mapping) else None
     if version is None:
         raise ValueError(

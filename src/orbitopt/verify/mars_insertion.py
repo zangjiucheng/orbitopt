@@ -440,7 +440,7 @@ def insert_mars_orbit(
     incoming hyperbola's periapsis (``r_rel_m``/``v_rel_m_s``, Mars-relative,
     assumed already there -- r . v ~ 0), it changes only the *other* apsis,
     from the hyperbola's implicit one at infinity to ``apoapsis_km`` --
-    same apsis-preserving shape as viz.geo_raising's GEO-raising burns, just
+    same apsis-preserving shape as scenes.builders.geo_raising's GEO-raising burns, just
     a capture (hyperbola -> ellipse) instead of a raise (ellipse -> bigger
     ellipse), and with no inclination change to solve for (nothing here
     constrains Mars orbit inclination the way a ground-station longitude

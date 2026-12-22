@@ -32,7 +32,7 @@ The same commands work as ``python -m orbitopt ...``. Installed as the
 after ``pip install -e .`` they are on PATH. The examples/ scripts remain as
 annotated references; they are no longer the way to start the app.
 
-Built-in and plugin missions both come from ``orbitopt.missions`` -- see that
+Built-in and plugin missions both come from ``orbitopt.scenes.missions`` -- see that
 module for how a third-party package adds its own without touching this file.
 """
 from __future__ import annotations
@@ -41,8 +41,8 @@ import argparse
 import json
 from pathlib import Path
 
-from orbitopt.missions import list_missions
-from orbitopt.scene_format import read_scene
+from orbitopt.scenes.missions import list_missions
+from orbitopt.scenes.scene_format import read_scene
 
 
 _CONFIG_SUFFIXES = (".yaml", ".yml")
@@ -50,15 +50,15 @@ _CONFIG_SUFFIXES = (".yaml", ".yml")
 
 def resolve_scene(name: str) -> dict:
     """Return a SceneData dict for a registered mission id (built-in or a
-    third-party plugin -- see orbitopt.missions), a mission config YAML path
-    (see orbitopt.mission_config), or a scene JSON file path."""
-    from orbitopt.missions import get
+    third-party plugin -- see orbitopt.scenes.missions), a mission config YAML
+    path (see orbitopt.pipeline.mission_config), or a scene JSON file path."""
+    from orbitopt.scenes.missions import get
 
     try:
         mission = get(name)
     except KeyError:
         if Path(name).suffix.lower() in _CONFIG_SUFFIXES:
-            from orbitopt.mission_config import cached_scene_from_config
+            from orbitopt.pipeline.mission_config import cached_scene_from_config
 
             config = _load_and_validate_config(name)
             print(f"Computing the {config['mission']['id']!r} scene from {name} "
@@ -68,7 +68,7 @@ def resolve_scene(name: str) -> dict:
     if mission.id != "solar-system":
         print(f"Loading the {mission.id!r} scene (precomputed or cached, else computed -- "
               "that can take minutes)...")
-    from orbitopt.scene_cache import ENV_RECOMPUTE, pop_shipped_marker
+    from orbitopt.scenes.scene_cache import ENV_RECOMPUTE, pop_shipped_marker
 
     scene = mission.load()
     if pop_shipped_marker(scene) is not None:
@@ -109,7 +109,7 @@ def _load_and_validate_config(path):
     readable pass/fail is the entire point of these two commands."""
     import jsonschema
 
-    from orbitopt.mission_config import load_mission_config
+    from orbitopt.pipeline.mission_config import load_mission_config
 
     try:
         return load_mission_config(path)
@@ -125,7 +125,7 @@ def _cmd_validate(args):
 
 
 def _cmd_run(args):
-    from orbitopt.pipeline import run_pipeline
+    from orbitopt.pipeline.pipeline import run_pipeline
     from orbitopt.verify.report import RESULT_PASSED, format_status, status_result
 
     config = _load_and_validate_config(args.config)
@@ -134,7 +134,7 @@ def _cmd_run(args):
 
     mission = config["mission"]
     print(f"Running {mission['id']!r} (kind: {mission['kind']})...")
-    # The same unified pipeline (orbitopt.pipeline) the GUI and Python API
+    # The same unified pipeline (orbitopt.pipeline.pipeline) the GUI and Python API
     # use: MissionConfig -> Constraints -> Search -> Optimize -> Refine ->
     # Verify -> Export, writing the scene, its verification report (task
     # #137) and the standardized pipeline result next to each other.
@@ -166,7 +166,7 @@ def _cmd_run(args):
 
 
 def _cmd_launch_window(args):
-    from orbitopt import launch_windows as lw
+    from orbitopt.launch import launch_windows as lw
 
     start = args.start or args.epoch
     if args.rla is not None or args.dla is not None:
@@ -195,7 +195,7 @@ def _cmd_launch_window(args):
     else:
         print("no launch window in the requested interval")
     from orbitopt.data_provenance import format_data_sources
-    from orbitopt.launch_sites import get_launch_site
+    from orbitopt.launch.launch_sites import get_launch_site
 
     # Windows depend on the site's location and (unless overridden on the
     # command line) its range-safety azimuth corridors.
@@ -1976,8 +1976,8 @@ def _cmd_execution(args):
     import sys
     import tempfile
 
-    from orbitopt.execution import ExecutionError, atomic_write_json
-    from orbitopt.execution_remote import (SubprocessTransport, assess_demand,
+    from orbitopt.runtime.execution import ExecutionError, atomic_write_json
+    from orbitopt.runtime.execution_remote import (SubprocessTransport, assess_demand,
                                            measure_local_capacity, qualify_remote)
 
     def _measure():

@@ -8,7 +8,7 @@ import pykep as pk
 import pytest
 
 from orbitopt.lambert.gpu_batch import solve_lambert_batch
-from orbitopt.viz.porkchop import _eph_cubic, compute_porkchop
+from orbitopt.numerics.porkchop import _eph_cubic, compute_porkchop
 
 T0_RANGE = (9740.0, 9862.0)  # ~Sep 2026 .. Jan 2027 MJD2000 (Earth->Mars window)
 TOF_RANGE = (150.0, 350.0)

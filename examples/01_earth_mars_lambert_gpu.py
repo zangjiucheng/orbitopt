@@ -9,8 +9,8 @@ from __future__ import annotations
 import pygmo as pg
 
 from orbitopt.bodies import mjd2000_from_date, planet
-from orbitopt.optimize.runner import run_optimization
-from orbitopt.problems.transfer_2body import Transfer2BodyProblem
+from orbitopt.numerics.runner import run_optimization
+from orbitopt.numerics.transfer_2body import Transfer2BodyProblem
 
 
 def main():

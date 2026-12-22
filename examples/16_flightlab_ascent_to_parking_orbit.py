@@ -12,7 +12,7 @@ Fidelity split (the two are deliberately not mixed):
     and the US76 atmosphere, integrated by OpenTsiolkovsky and graded by the
     Flight Lab Gate A/B checks -- NOT patched conic;
   * everything after insertion (step 5: parking-orbit J2 precession and the
-    TMI burn) is patched conic -- the regular ``orbitopt.injection``
+    TMI burn) is patched conic -- the regular ``orbitopt.launch.injection``
     machinery, exactly as fed by a launch window in
     ``examples/13_launch_to_injection.py``.
 
@@ -200,7 +200,7 @@ def main() -> int:
           f"-> {path}")
 
     print("\n== 5. patched conic from here on: TMI from the exported orbit ==")
-    from orbitopt.injection import InjectionTarget, plan_injection
+    from orbitopt.launch.injection import InjectionTarget, plan_injection
 
     mt = InjectionTarget.from_c3_rla_dla(9.0, 340.0, 20.0, name="TMI")
     burn = plan_injection(o, mt, min_coast_s=600.0)

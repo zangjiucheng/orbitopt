@@ -509,7 +509,7 @@ def optimize_ascent(target: FlightTarget, vehicle_path: str | Path,
                             "(geometric pass leaves an ascent tilt the "
                             "attitude cannot pay down)")
             assumptions += (assumed + "; planning-grade window model -- see "
-                            "the run assumptions and orbitopt.launch_windows",)
+                            "the run assumptions and orbitopt.launch.launch_windows",)
         run = dataclasses.replace(
             run,
             assumptions=assumptions,

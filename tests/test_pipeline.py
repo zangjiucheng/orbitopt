@@ -1,4 +1,4 @@
-"""Checks for the unified mission pipeline (orbitopt.pipeline, task #170).
+"""Checks for the unified mission pipeline (orbitopt.pipeline.pipeline, task #170).
 
 The fast tests are compute-free: they swap each mission kind's builder for a
 stand-in that records stage results the way the real geo-raising /
@@ -16,8 +16,8 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from orbitopt import mission_config
-from orbitopt.pipeline import (
+from orbitopt.pipeline import mission_config
+from orbitopt.pipeline.pipeline import (
     STAGES,
     StageRecorder,
     run_pipeline,
@@ -214,7 +214,7 @@ def test_cli_run_goes_through_the_pipeline(fake_builders, tmp_path, capsys):
 
 
 def test_builtin_gui_missions_have_valid_pipeline_configs():
-    from orbitopt.missions import builtin_mission_config
+    from orbitopt.scenes.missions import builtin_mission_config
 
     for mission_id in ("artemis2", "goes", "mars"):
         mission_config.validate_mission_config(builtin_mission_config(mission_id))

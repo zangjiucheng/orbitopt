@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from orbitopt.viz.mission_timeline import compute_and_export_mission
+from orbitopt.scenes.builders.mission_timeline import compute_and_export_mission
 
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "scenes" / "artemis2-mission.json"
 

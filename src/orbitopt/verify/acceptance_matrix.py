@@ -62,6 +62,7 @@ import json
 import math
 import sys
 from dataclasses import dataclass, field, replace
+from importlib import resources
 from pathlib import Path
 from typing import Mapping, Sequence
 
@@ -242,13 +243,12 @@ DEFAULT_MATRIX_RESOURCE = ("data", "acceptance_matrix.yaml")
 
 def matrix_schema_path() -> Path:
     """Path of the packaged JSON Schema for matrix configuration files."""
-    return Path(__file__).resolve().parent.parent / "schemas" / MATRIX_SCHEMA_FILE
+    return Path(str(resources.files("orbitopt").joinpath("schemas", MATRIX_SCHEMA_FILE)))
 
 
 def default_matrix_path() -> Path:
     """Path of the shipped default matrix (``orbitopt/data/acceptance_matrix.yaml``)."""
-    return Path(__file__).resolve().parent.parent / DEFAULT_MATRIX_RESOURCE[0] \
-        / DEFAULT_MATRIX_RESOURCE[1]
+    return Path(str(resources.files("orbitopt").joinpath(*DEFAULT_MATRIX_RESOURCE)))
 
 
 @dataclass(frozen=True)

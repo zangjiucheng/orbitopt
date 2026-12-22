@@ -1,4 +1,4 @@
-"""orbitopt.mission_config adapter for ``mission.kind == "flight-lab"``
+"""orbitopt.pipeline.mission_config adapter for ``mission.kind == "flight-lab"``
 (M-03, task #221): run a Flight Lab segment through the unified mission
 pipeline and land its ``FlightRun`` in the standardized run record.
 
@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from orbitopt.pipeline import (
+from orbitopt.pipeline.pipeline import (
     REFINE,
     SEARCH,
     SELECT,

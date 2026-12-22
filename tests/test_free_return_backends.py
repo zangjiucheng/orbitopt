@@ -16,8 +16,8 @@ import pytest
 import orbitopt.core.gpu as gpu
 from orbitopt.dynamics import nbody_fused as nf
 from orbitopt.dynamics import nbody_gpu as nb
-from orbitopt.problems import free_return as fr
-from orbitopt.problems.free_return import FreeReturnScreeningProblem
+from orbitopt.numerics import free_return as fr
+from orbitopt.numerics.free_return import FreeReturnScreeningProblem
 
 HAS_NUMBA = importlib.util.find_spec("numba") is not None
 HAS_PYGMO = importlib.util.find_spec("pygmo") is not None
@@ -171,7 +171,7 @@ def test_cupy_fitness_matches_numpy():
 # --- run_optimization reports the backend --------------------------------------
 
 def _optimize(problem, pop_size):
-    from orbitopt.optimize.runner import run_optimization
+    from orbitopt.numerics.runner import run_optimization
 
     return run_optimization(problem, pop_size=pop_size, generations=3, seed=1, verbose=False)
 

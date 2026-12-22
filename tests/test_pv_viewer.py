@@ -23,7 +23,7 @@ def test_show_scene_offscreen_solar_system():
 
 @pytest.mark.slow
 def test_mission_timeline_slider_updates_spacecraft_position():
-    from orbitopt.viz.mission_timeline import compute_and_export_mission
+    from orbitopt.scenes.builders.mission_timeline import compute_and_export_mission
 
     scene = compute_and_export_mission()
     plotter = show_scene(scene, off_screen=True)

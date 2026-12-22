@@ -43,7 +43,7 @@ Results are cached per problem instance by
 ``sha256(x, target digest, vehicle-file digest, objective, payload)`` so a
 re-evaluation of a sampled point (DE re-judging elites, restarts, a manual
 replay) costs nothing; ``__deepcopy__`` deliberately shares the cache between
-pygmo's copies of the UDP (same pattern as orbitopt.core.problem.BackendUsage).
+pygmo's copies of the UDP (same pattern as orbitopt.numerics.problem.BackendUsage).
 
 pygmo itself is never imported here -- a UDP is duck-typed, so this module
 (and its tests) work on a base install. The constraint counts follow pygmo's

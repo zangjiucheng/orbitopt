@@ -3,7 +3,7 @@ mission, each with its numbers and what happened to it, one click away from
 being highlighted in the 3D view and detailed in the inspector.
 
 Viewer-only (no pykep/tudatpy): it reads the scene's ``candidates`` entries
-that orbitopt.viz.candidates wrote.
+that orbitopt.scenes.builders.candidates wrote.
 """
 from __future__ import annotations
 

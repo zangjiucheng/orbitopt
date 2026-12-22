@@ -42,7 +42,7 @@ class ComputePool:
       waiting in ``run()``, and permanently closes the pool, so a load racing
       the quit cannot spawn a new worker after it;
     * the worker exits on its own within ~1 s if the app dies without calling
-      ``terminate()`` (orbitopt._compute_worker.watch_parent).
+      ``terminate()`` (orbitopt.runtime._compute_worker.watch_parent).
 
     ``run()`` is called from the loader QThread and ``terminate()`` from the
     main thread, so all executor bookkeeping happens under one lock.
@@ -133,7 +133,7 @@ class ComputePool:
             import multiprocessing as mp
             from concurrent.futures import ProcessPoolExecutor
 
-            from orbitopt._compute_worker import watch_parent
+            from orbitopt.runtime._compute_worker import watch_parent
 
             self._executor = ProcessPoolExecutor(
                 max_workers=1, mp_context=mp.get_context("spawn"),

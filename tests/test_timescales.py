@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pytest
 
 from orbitopt import timescales as ts
-from orbitopt.launch_windows import as_mjd2000, datetime_to_mjd2000, mjd2000_to_datetime
+from orbitopt.launch.launch_windows import as_mjd2000, datetime_to_mjd2000, mjd2000_to_datetime
 
 
 def _mjd(iso: str) -> float:
@@ -68,7 +68,7 @@ EPOCHS = [0.5, 2402.0, 7516.75, _mjd("2026-11-08T00:00:00")]
 @pytest.mark.parametrize("mjd", EPOCHS)
 def test_injection_matches_timescales(mjd):
     pytest.importorskip("scipy")
-    from orbitopt.injection import mjd2000_to_ephemeris_seconds
+    from orbitopt.launch.injection import mjd2000_to_ephemeris_seconds
 
     assert mjd2000_to_ephemeris_seconds(mjd) == ts.utc_mjd2000_to_tdb_seconds(mjd)
 
@@ -78,7 +78,8 @@ def test_bodies_matches_injection(mjd):
     pytest.importorskip("scipy")
     pytest.importorskip("tudatpy")
     pytest.importorskip("pykep")
-    from orbitopt import bodies, injection
+    from orbitopt import bodies
+    from orbitopt.launch import injection
 
     assert bodies.mjd2000_to_ephemeris_seconds(mjd) == injection.mjd2000_to_ephemeris_seconds(mjd)
 

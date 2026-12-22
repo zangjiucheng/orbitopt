@@ -235,8 +235,8 @@ def run_plan(plan_path, *, out=None, env_overrides: Mapping[str, str] | None = N
         },
         "report_file": str(out_dir / MISSION_REPORT_FILE),
     }
-    # E31-01: atomic publication (see orbitopt.execution).
-    from orbitopt.execution import atomic_write_json
+    # E31-01: atomic publication (see orbitopt.runtime.execution).
+    from orbitopt.runtime.execution import atomic_write_json
 
     atomic_write_json(out_dir / MISSION_REPORT_FILE, report, indent=1, ensure_ascii=False)
     if verbose:

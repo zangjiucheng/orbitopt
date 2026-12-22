@@ -22,7 +22,7 @@ its optional numpy/astropy dependencies are available. A base install may still
 export default-texture GCRS runs through the stdlib GMST fallback, and records
 that approximation as a scene assumption.
 
-Scene-side conventions mirror orbitopt.viz.geo_raising / starship_flight
+Scene-side conventions mirror orbitopt.scenes.builders.geo_raising / starship_flight
 (km-unit Earth scene) but this module re-implements the handful of Earth
 constants it needs rather than importing ``orbitopt.viz``: no module in this
 package may depend on Qt/pyvista (see this package's ``__init__``), so a run
@@ -61,7 +61,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from orbitopt.scene_format import validate_scene
+from orbitopt.scenes.scene_format import validate_scene
 from orbitopt.timescales import utc_datetime_to_mjd2000, utc_mjd2000_to_tdb_seconds
 
 from orbitopt.flightlab.contract import FlightRun, _parse_utc
@@ -111,7 +111,7 @@ _EVENT_LABELS = {
 
 def _gmst_deg(mjd2000_utc: float) -> float:
     """Greenwich mean sidereal time [deg] at UT1 ~= UTC (IAU 1982 linear
-    term) -- the same model as orbitopt.launch_windows.gmst_deg, restated
+    term) -- the same model as orbitopt.launch.launch_windows.gmst_deg, restated
     with ``math`` so this package stays dependency-light."""
     d = mjd2000_utc - 0.5  # days since J2000.0 (12:00 TT ~= 12:00 UTC)
     return (280.46061837 + 360.98564736629 * d) % 360.0

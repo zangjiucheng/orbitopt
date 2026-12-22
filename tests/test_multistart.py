@@ -1,4 +1,4 @@
-"""Checks for orbitopt.optimize.multistart (multi-basin global search) on a
+"""Checks for orbitopt.numerics.multistart (multi-basin global search) on a
 synthetic two-basin landscape -- no pykep/tudatpy needed.
 
 The landscape is built to defeat the old single-basin recipe on purpose: a
@@ -13,8 +13,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from orbitopt.core.problem import OrbitOptProblem
-from orbitopt.optimize.multistart import (
+from orbitopt.numerics.problem import OrbitOptProblem
+from orbitopt.numerics.multistart import (
     SINGLE_BASIN_HALF_WIDTH,
     Basin,
     Candidate,

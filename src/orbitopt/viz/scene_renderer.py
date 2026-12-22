@@ -182,7 +182,7 @@ def _equirectangular_sphere(radius: float) -> pv.PolyData:
         -X and u increases with the same right-handed sense about +Z that
         SceneRenderer's rotation uses -- exactly what
         viz.scene.earth_texture_mesh_azimuth_deg = (longitude + 180) documents
-        and viz.geo_raising's launch-site orientation relies on.
+        and scenes.builders.geo_raising's launch-site orientation relies on.
       * v = 1 - phi/pi, putting the +Z pole (this app's rotation axis, see
         advance_rotation) at the image's north edge -- so looking down +Z
         shows the Arctic, not Antarctica.

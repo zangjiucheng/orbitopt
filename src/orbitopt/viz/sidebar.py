@@ -1,5 +1,5 @@
 """The left-hand sidebar: a Missions | Flight Lab mode switch over two pages.
-Missions lists the built-in missions from orbitopt.missions plus any scene
+Missions lists the built-in missions from orbitopt.scenes.missions plus any scene
 file opened via File > Open, each with a load-status marker; the Flight Lab
 page lists the flight runs on disk (set_flightlab_panel)."""
 from __future__ import annotations

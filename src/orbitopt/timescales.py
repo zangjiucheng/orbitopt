@@ -3,7 +3,7 @@
 Time scales and conventions used across the package:
 
 * **MJD2000 (UTC)** -- days since 2000-01-01 00:00:00 UTC, the convention of
-  :mod:`orbitopt.launch_windows`, :mod:`orbitopt.injection` and
+  :mod:`orbitopt.launch.launch_windows`, :mod:`orbitopt.launch.injection` and
   :func:`orbitopt.bodies.mjd2000_from_date`. Like a calendar date / ISO
   string it is a UTC *label*: every day is counted as 86400 s and the
   fraction is the UTC time of day (leap seconds are not counted inside the

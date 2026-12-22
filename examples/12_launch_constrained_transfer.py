@@ -19,9 +19,9 @@ import pykep as pk
 
 from orbitopt.bodies import mjd2000_from_date, planet
 from orbitopt.lambert.gpu_batch import solve_lambert_batch
-from orbitopt.launch_constraints import LaunchConstraints
-from orbitopt.optimize.runner import run_optimization
-from orbitopt.problems.transfer_2body import Transfer2BodyProblem
+from orbitopt.launch.launch_constraints import LaunchConstraints
+from orbitopt.numerics.runner import run_optimization
+from orbitopt.numerics.transfer_2body import Transfer2BodyProblem
 
 
 def _describe_solution(problem, x, f):

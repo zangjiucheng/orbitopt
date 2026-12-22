@@ -11,13 +11,13 @@ Everything the exported document claims is *derived or declared, never
 invented*:
 
 * the site block comes from the packaged launch-site database
-  (:mod:`orbitopt.launch_sites`) with its cited sources;
+  (:mod:`orbitopt.launch.launch_sites`) with its cited sources;
 * inclination feasibility (direct ascent, range-safety azimuth corridors)
   is checked before anything is written -- an inclination below |latitude|
   or outside every corridor-reachable band is rejected with a reason;
 * when RAAN is constrained the liftoff epoch is *derived*, not typed: the
   first in-plane (node-pass) opportunity on or after the requested date
-  within the search span, from :mod:`orbitopt.launch_windows` (J2 nodal
+  within the search span, from :mod:`orbitopt.launch.launch_windows` (J2 nodal
   regression of the target plane applied at the orbit's mean altitude), and
   the exported ``raan_deg`` is that plane's RAAN at the derived epoch;
 * every field the call cannot derive (vehicle, backends, terminal state,
@@ -45,9 +45,9 @@ from orbitopt.flightlab.checks import (
     DEFAULT_ORBIT_ALTITUDE_TOLERANCE_M,
 )
 from orbitopt.flightlab.contract import FlightTarget, validate_target
-from orbitopt.launch_constraints import max_abs_dla_for_site
-from orbitopt.launch_sites import LaunchSite, get_launch_site
-from orbitopt.launch_windows import OrbitPlane, as_mjd2000, plane_launch_windows
+from orbitopt.launch.launch_constraints import max_abs_dla_for_site
+from orbitopt.launch.launch_sites import LaunchSite, get_launch_site
+from orbitopt.launch.launch_windows import OrbitPlane, as_mjd2000, plane_launch_windows
 from orbitopt.timescales import MJD2000_EPOCH_UTC, SECONDS_PER_DAY
 
 #: Default forward search span [days] for the first feasible liftoff when
@@ -81,7 +81,7 @@ def parse_orbit_spec(spec: str) -> tuple[float, float, float]:
 
 def parse_window_spec(spec: str) -> tuple[str, float]:
     """Parse ``--window START[/DAYS]`` into ``(start_iso, days)``. START is any
-    epoch :func:`orbitopt.launch_windows.as_mjd2000` accepts (ISO-8601 UTC,
+    epoch :func:`orbitopt.launch.launch_windows.as_mjd2000` accepts (ISO-8601 UTC,
     date-only = 00:00Z, or MJD2000 days); DAYS defaults to
     :data:`DEFAULT_WINDOW_DAYS`."""
     start, _, days_text = (spec or "").partition("/")
@@ -125,7 +125,7 @@ def _inclination_infeasibility(site: LaunchSite, inclination_deg: float) -> str 
 def feasibility_report(site_id: str, inclination_deg: float) -> dict:
     """Azimuth/inclination feasibility summary for a site + inclination: the
     direct-ascent inclination bands the range-safety corridors admit, whether
-    ``inclination_deg`` lies in one, and (from orbitopt.launch_constraints)
+    ``inclination_deg`` lies in one, and (from orbitopt.launch.launch_constraints)
     the largest |DLA| any direct ascent from this site could ever deliver a
     departure asymptote to -- the interplanetary counterpart of the same
     azimuth geometry. Raises KeyError for an unknown site."""

@@ -53,11 +53,11 @@ def state(body: pk.planet._base, mjd2000: float):
 
 def mjd2000_to_ephemeris_seconds(mjd2000: float) -> float:
     """Convert an MJD2000 UTC epoch (days since 2000-01-01 00:00:00 UTC,
-    pykep's / :mod:`orbitopt.launch_windows`' convention) to ephemeris
+    pykep's / :mod:`orbitopt.launch.launch_windows`' convention) to ephemeris
     seconds -- TDB seconds since J2000 (2000-01-01 12:00:00 TDB), the time
     argument tudatpy/SPICE expect. Leap-second aware (TT - UTC is 64.184 s
     in 2000, 69.184 s since 2017); this is the same conversion
-    :func:`orbitopt.injection.mjd2000_to_ephemeris_seconds` uses, both from
+    :func:`orbitopt.launch.injection.mjd2000_to_ephemeris_seconds` uses, both from
     :func:`orbitopt.timescales.utc_mjd2000_to_tdb_seconds`.
     """
     return utc_mjd2000_to_tdb_seconds(mjd2000)

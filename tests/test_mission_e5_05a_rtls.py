@@ -36,7 +36,7 @@ import pytest
 from orbitopt.flightlab.contract import load_target, read_run
 from orbitopt.flightlab.recovery.propagator import BoosterModel
 from orbitopt.mission.two_stage_leo import scenario_from_config
-from orbitopt.mission_config import load_mission_config
+from orbitopt.pipeline.mission_config import load_mission_config
 
 REPO = Path(__file__).resolve().parents[1]
 VEHICLE = REPO / "src" / "orbitopt" / "data" / "flightlab" / "vehicles" / \

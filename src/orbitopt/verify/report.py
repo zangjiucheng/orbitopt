@@ -67,7 +67,7 @@ import json
 import math
 import os
 import platform
-from importlib import metadata as _metadata
+from importlib import metadata as _metadata, resources as _resources
 from pathlib import Path
 from typing import Iterable, Mapping, Optional, Sequence
 
@@ -917,7 +917,7 @@ def finalize_report(report: dict, path=None) -> dict:
 
 
 def schema_path() -> Path:
-    return Path(__file__).resolve().parent.parent / "schemas" / SCHEMA_FILE
+    return Path(str(_resources.files("orbitopt").joinpath("schemas", SCHEMA_FILE)))
 
 
 def validate_report(report: Mapping) -> None:
@@ -931,7 +931,7 @@ def validate_report(report: Mapping) -> None:
         raise ValueError("verification report digest does not match its content")
 
 
-# Scene documents travel through orbitopt.mission_config adapters; reports
+# Scene documents travel through orbitopt.pipeline.mission_config adapters; reports
 # ride along under this private key and are popped off (and written next to
 # the scene) by ``orbitopt run`` before the scene is validated / written.
 SCENE_REPORTS_KEY = "_verificationReports"

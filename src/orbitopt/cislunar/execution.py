@@ -68,7 +68,7 @@ ARTIFACT_KIND = "cislunar_execution"
 REPORT_FILENAME = "execution.json"
 
 #: Moon mean radius (km), the altitude datum for ``perilune_altitude_km``.
-#: Same value as ``orbitopt.viz.mission_timeline.MOON_RADIUS_KM``; kept here
+#: Same value as ``orbitopt.scenes.builders.mission_timeline.MOON_RADIUS_KM``; kept here
 #: so the execution core never imports the viz layer.
 MOON_RADIUS_KM = 1737.4
 
@@ -437,7 +437,7 @@ def write_execution_report(report: ExecutionReport, out_dir: str | Path) -> Path
     E31-01: published atomically, so an interrupted write never leaves a
     truncated report behind a previous good one.
     """
-    from orbitopt.execution import atomic_write_json
+    from orbitopt.runtime.execution import atomic_write_json
 
     return atomic_write_json(Path(out_dir) / REPORT_FILENAME, report.to_dict(),
                              indent=2, sort_keys=True, allow_nan=False)

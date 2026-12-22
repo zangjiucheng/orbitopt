@@ -22,7 +22,7 @@ from orbitopt.cli import main as cli_main
 from orbitopt.flightlab.contract import BodyTrack, Event, FlightRun, read_run, write_run
 from orbitopt.flightlab.frames import itrs_to_gcrs_matrix, to_gcrs
 from orbitopt.flightlab.scene_export import run_to_scene
-from orbitopt.scene_format import read_scene, validate_scene
+from orbitopt.scenes.scene_format import read_scene, validate_scene
 from orbitopt.timescales import utc_datetime_to_mjd2000
 
 RUN_FIXTURE = Path(__file__).parent / "data" / "flightlab" / "synthetic_run"

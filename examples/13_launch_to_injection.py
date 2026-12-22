@@ -17,9 +17,9 @@ import argparse
 
 import numpy as np
 
-from orbitopt.injection import InjectionTarget, plan_departure, verify_injection
-from orbitopt.launch_constraints import LaunchConstraints
-from orbitopt.launch_windows import mjd2000_to_datetime
+from orbitopt.launch.injection import InjectionTarget, plan_departure, verify_injection
+from orbitopt.launch.launch_constraints import LaunchConstraints
+from orbitopt.launch.launch_windows import mjd2000_to_datetime
 
 
 def main() -> None:

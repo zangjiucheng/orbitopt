@@ -9,7 +9,7 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QPointF  # noqa: E402
 
-from orbitopt.scene_format import validate_scene  # noqa: E402
+from orbitopt.scenes.scene_format import validate_scene  # noqa: E402
 from orbitopt.viz.charts import (  # noqa: E402
     ChartPanel,
     _ramp_rgb,
@@ -29,7 +29,7 @@ def app():
 
 
 def _porkchop_doc():
-    from orbitopt.viz.porkchop import PorkchopGrid, porkchop_document
+    from orbitopt.numerics.porkchop import PorkchopGrid, porkchop_document
 
     t0 = np.linspace(9800.0, 9860.0, 7)
     tof = np.linspace(200.0, 320.0, 5)

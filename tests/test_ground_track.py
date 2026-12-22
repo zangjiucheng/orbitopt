@@ -6,7 +6,7 @@ import math
 import numpy as np
 import pytest
 
-from orbitopt.ground_track import (
+from orbitopt.launch.ground_track import (
     MEAN_EARTH_RADIUS_KM,
     WGS84_A_M,
     ecef_to_eci,
@@ -16,7 +16,7 @@ from orbitopt.ground_track import (
     site_passes,
     surface_distance_km,
 )
-from orbitopt.launch_windows import gmst_deg
+from orbitopt.launch.launch_windows import gmst_deg
 
 
 def test_geodetic_round_trip_on_and_above_the_surface():
@@ -58,8 +58,8 @@ def test_site_passes_refines_minimum_and_reports_side_and_heading():
 
 
 def test_gmst_earth_basis_matches_the_ground_track_frame():
-    from orbitopt.ground_track import GMST_SIDEREAL_PERIOD_HOURS, gmst_earth_basis_ecliptic
-    from orbitopt.injection import equatorial_to_ecliptic
+    from orbitopt.launch.ground_track import GMST_SIDEREAL_PERIOD_HOURS, gmst_earth_basis_ecliptic
+    from orbitopt.launch.injection import equatorial_to_ecliptic
 
     t = 9813.99
     basis = gmst_earth_basis_ecliptic(t)

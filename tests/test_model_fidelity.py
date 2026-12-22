@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from orbitopt import mission_config
+from orbitopt.pipeline import mission_config
 from orbitopt.model_fidelity import (
     FIDELITIES,
     MissionSegment,
@@ -20,7 +20,7 @@ from orbitopt.model_fidelity import (
     model_coverage,
     segments_from_stages,
 )
-from orbitopt.pipeline import StageRecorder, run_pipeline, validate_pipeline_result
+from orbitopt.pipeline.pipeline import StageRecorder, run_pipeline, validate_pipeline_result
 from orbitopt.viz.scene import body_entry, scene_document
 
 GEO_CONFIG = {
@@ -184,8 +184,8 @@ def test_all_builders_record_physics_metadata():
     from pathlib import Path
 
     src = Path(__file__).resolve().parent.parent / "src" / "orbitopt"
-    for builder in ("viz/mars_transfer.py", "viz/geo_raising.py", "viz/mission_timeline.py"):
-        text = (src / builder).read_text(encoding="utf-8")
+    for builder in ("mars_transfer.py", "geo_raising.py", "mission_timeline.py"):
+        text = (src / "scenes" / "builders" / builder).read_text(encoding="utf-8")
         models = re.findall(r'"fidelity": "(?!none)([a-z-]+)"', text)
         records = text.count("record_physics(")
         assert models and records, builder

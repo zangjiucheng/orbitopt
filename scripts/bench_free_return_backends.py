@@ -10,7 +10,7 @@ class runs in production:
 - ``batch_fitness``: one ``FreeReturnScreeningProblem.batch_fitness()`` call
   of ``--pop`` candidates (decision-vector reshape, Moon grid precompute,
   propagation, objective) -- median of ``--repeat`` warm calls.
-- ``run_optimization``: a full ``orbitopt.optimize.runner.run_optimization``
+- ``run_optimization``: a full ``orbitopt.numerics.runner.run_optimization``
   PSO run (``--pop`` x ``--generations``, pygmo overhead included) --
   median of ``--repeat`` warm runs.
 
@@ -37,7 +37,7 @@ import numpy as np
 from orbitopt.core import gpu as gpu_mod
 from orbitopt.dynamics import nbody_fused as nf
 from orbitopt.dynamics import nbody_gpu as nb
-from orbitopt.problems.free_return import BACKENDS, FreeReturnScreeningProblem
+from orbitopt.numerics.free_return import BACKENDS, FreeReturnScreeningProblem
 
 EPOCH0 = 838_000_000.0
 MOON_STATE0 = (np.array([-291_608.0, -266_716.0, 22_850.0]), np.array([0.6439, -0.6974, 0.0136]))
@@ -88,7 +88,7 @@ def bench_backend(backend, args, ref_fitness, crash):
     if backend == "cupy" and not gpu_mod.GPU_AVAILABLE:
         return {"skipped": "CuPy/CUDA unavailable"}
 
-    from orbitopt.optimize.runner import run_optimization
+    from orbitopt.numerics.runner import run_optimization
 
     problem = make_problem(backend, args.steps)
     dvs = make_dvs(args.pop)

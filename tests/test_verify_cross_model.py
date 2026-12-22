@@ -233,7 +233,7 @@ def test_unavailable_and_failed_backends_are_recorded_not_faked(fake_pair):
 
 
 def test_pipeline_gate_consumes_the_report(fake_pair):
-    from orbitopt.candidate_selection import VERDICT_ACCEPTED, VERDICT_DEGRADED, VerificationGate
+    from orbitopt.pipeline.candidate_selection import VERDICT_ACCEPTED, VERDICT_DEGRADED, VerificationGate
 
     good = run_cross_model(backends=["fake_a", "fake_b"])
     gate = VerificationGate()

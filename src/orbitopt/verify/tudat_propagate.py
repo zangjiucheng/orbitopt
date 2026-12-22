@@ -320,7 +320,7 @@ class ReusableCoastPropagator:
     ``propagate_multi_arc`` builds that dynamical model once and reuses it for
     every arc it's handed -- but only when the whole arc sequence is known
     upfront. A caller whose *next* arc depends on the numerically-propagated
-    end state of the current one (e.g. viz.geo_raising applies an analytic
+    end state of the current one (e.g. scenes.builders.geo_raising applies an analytic
     apsis burn computed from each coast's actual final state, then decimates
     that arc on its own smoothness budget before the next coast) can't hand
     over the full sequence, and so used to call propagate_multi_arc once per

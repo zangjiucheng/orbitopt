@@ -1,4 +1,4 @@
-"""Checks for orbitopt.launch_vehicles (launch-vehicle performance model)."""
+"""Checks for orbitopt.launch.launch_vehicles (launch-vehicle performance model)."""
 from __future__ import annotations
 
 import copy
@@ -8,7 +8,7 @@ import jsonschema
 import pytest
 import yaml
 
-from orbitopt.launch_vehicles import (
+from orbitopt.launch.launch_vehicles import (
     PROVENANCES,
     OutOfPerformanceRange,
     get_launch_vehicle,

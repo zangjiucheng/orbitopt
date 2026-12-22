@@ -1,15 +1,15 @@
-"""Shipped precomputed scenes (orbitopt.scene_cache): lookup order, the
+"""Shipped precomputed scenes (orbitopt.scenes.scene_cache): lookup order, the
 stale marker, and the scenes actually committed in the repo."""
 from __future__ import annotations
 
 import pytest
 
-from orbitopt import scene_cache as sc
+from orbitopt.scenes import scene_cache as sc
 
 
 @pytest.fixture(scope="module")
 def scene():
-    from orbitopt.missions import get
+    from orbitopt.scenes.missions import get
 
     return get("solar-system").load()
 

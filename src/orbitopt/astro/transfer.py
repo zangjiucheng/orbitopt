@@ -23,7 +23,7 @@ Conventions (normative -- the contract IS the convention)
   ``ECLIPJ2000`` (ecliptic inertial, J2000.0 equinox), Sun-centred.
   Departure/arrival states are body-centred with axes *parallel* to
   the inertial frame, origin riding the body -- exactly how
-  ``orbitopt.viz.mars_transfer`` converts planet-centred legs to
+  ``orbitopt.scenes.builders.mars_transfer`` converts planet-centred legs to
   heliocentric ones by vector addition. ``IAU_BODY_FIXED`` is rotating
   and is never valid for a transfer state. Frame mismatch fails
   closed; there is no silent frame conversion in this module.
@@ -320,7 +320,7 @@ BODY_CITATIONS: Mapping[str, tuple] = {
     "mars": (_citation("gm_km3_s2[mars]", "official", f"{_DE431}, BODY499_GM",
                        "GM_Mars 42828.3757 km^3/s^2 (6 decimals)", "2014"),
              _citation("radius_km[mars]", "public_estimate",
-                       "orbitopt.viz.mars_transfer / solar_system mean radius",
+                       "orbitopt.scenes.builders.mars_transfer / viz.solar_system mean radius",
                        "3389.5 km mean radius", "")),
 }
 
@@ -913,7 +913,7 @@ class TransferRequest:
 
 def preset_request(request_id: str = "earth-mars") -> TransferRequest:
     """The built-in Earth->Mars screening request: the Hohmann-class
-    window and TOF range of ``orbitopt.viz.mars_transfer`` (2026-09-01
+    window and TOF range of ``orbitopt.scenes.builders.mars_transfer`` (2026-09-01
     to 2027-02-01, 130-320 days), Mars capture periapsis aim point
     500 km altitude, and a 100 km minimum periapsis altitude. The
     returned request cites the BODIES constants; nothing here is a

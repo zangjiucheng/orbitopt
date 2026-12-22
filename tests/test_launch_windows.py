@@ -1,4 +1,4 @@
-"""Checks for orbitopt.launch_windows: geometry of in-plane / dogleg windows,
+"""Checks for orbitopt.launch.launch_windows: geometry of in-plane / dogleg windows,
 corridor filtering, the porkchop link, and plausibility against flown
 missions. Everything except the porkchop tests needs only numpy."""
 from __future__ import annotations
@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 
 from orbitopt.cli import main as cli_main
-from orbitopt.launch_sites import get_launch_site
-from orbitopt.launch_windows import (
+from orbitopt.launch.launch_sites import get_launch_site
+from orbitopt.launch.launch_windows import (
     OrbitPlane,
     _site_vectors,
     as_mjd2000,
@@ -252,7 +252,7 @@ def _planet(name):
 @pytest.fixture(scope="module")
 def mars2020_grid():
     pytest.importorskip("pykep")
-    from orbitopt.viz.porkchop import compute_porkchop
+    from orbitopt.numerics.porkchop import compute_porkchop
 
     t0 = datetime_to_mjd2000(_utc(2020, 7, 30))
     return compute_porkchop(_planet("earth"), _planet("mars"), (t0 - 2, t0 + 2), (190.0, 215.0),
@@ -276,8 +276,8 @@ def test_mars2020_launch_time_plausible(mars2020_grid):
 
 
 def test_porkchop_launch_windows_marks_dates(mars2020_grid, tmp_path):
-    from orbitopt.launch_windows import porkchop_launch_windows
-    from orbitopt.viz.porkchop import plot_porkchop
+    from orbitopt.launch.launch_windows import porkchop_launch_windows
+    from orbitopt.numerics.porkchop import plot_porkchop
 
     g = mars2020_grid
     assert g.v_inf_departure.shape == g.c3_departure.shape + (3,)

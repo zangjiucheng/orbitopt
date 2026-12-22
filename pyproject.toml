@@ -27,8 +27,8 @@ classifiers = [
     "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
 ]
 # jsonschema + pyyaml are the only base dependencies: they're what
-# orbitopt.scene_format (the scene file format's read/write/validate surface)
-# and orbitopt.mission_config (the YAML mission-config read/validate surface)
+# orbitopt.scenes.scene_format (the scene file format's read/write/validate surface)
+# and orbitopt.pipeline.mission_config (the YAML mission-config read/validate surface)
 # need, and nothing else in the base package requires numpy/pyvista/pykep/etc.
 # -- see the [project.optional-dependencies] note below for why the compute
 # stack (pykep/pygmo/tudatpy) is deliberately absent from this file entirely.
@@ -45,7 +45,7 @@ Repository = "https://github.com/zangjiucheng/orbitopt"
 
 [project.optional-dependencies]
 # The pip-installable subset: read/validate/view any SceneData scene file
-# (orbitopt.scene_format, orbitopt.viz.pv_viewer, Mission Control) -- no conda
+# (orbitopt.scenes.scene_format, orbitopt.viz.pv_viewer, Mission Control) -- no conda
 # needed. `pip install orbitopt[viewer]` gets exactly this.
 viewer = [
     "numpy>=1.26",
@@ -79,9 +79,9 @@ agent = [
     "orbitopt[solvers]",
 ]
 # Deliberately no "compute" extras group here: pykep, pygmo, and tudatpy
-# (needed by orbitopt.problems / orbitopt.verify / the mission-*computing*
-# viz exporters) ship only on conda-forge/tudat-team and do not exist on
-# PyPI at all -- listing them in optional-dependencies would make
+# (needed by orbitopt.numerics / orbitopt.verify / orbitopt.scenes.builders)
+# ship only on conda-forge/tudat-team and do not exist on PyPI at all --
+# listing them in optional-dependencies would make
 # `pip install orbitopt[compute]` fail outright, not degrade gracefully.
 # Building the compute stack means a conda environment; see envs/README.md
 # and this README's Setup section.
@@ -96,7 +96,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 # The scene-format JSON Schema(s) and the planet/moon/sun texture images
 # must ship inside the wheel/sdist -- by default setuptools only includes
-# .py files, and both orbitopt.scene_format and orbitopt.viz.scene_renderer
+# .py files, and both orbitopt.scenes.scene_format and orbitopt.viz.scene_renderer
 # load these at runtime via importlib.resources.
 # data/scenes: the precomputed built-in missions (scripts/precompute_scenes.py).
 # data/robust: the Robust Studio's "Load example" problem (orbitopt.viz.robust.workspace).

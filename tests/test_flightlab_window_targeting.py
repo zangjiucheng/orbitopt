@@ -108,7 +108,7 @@ def test_derivation_first_in_plane_pass_consistent(raan_target):
     # the gradeable RAAN is the plane RAAN *at the derived epoch*, not the
     # anchor RAAN (J2 regression moves the plane between the two)
     assert der.epoch_raan_deg != pytest.approx(der.requested_raan_deg)
-    from orbitopt.launch_windows import OrbitPlane, as_mjd2000
+    from orbitopt.launch.launch_windows import OrbitPlane, as_mjd2000
 
     anchor = as_mjd2000(der.anchor_utc)
     plane = OrbitPlane.from_altitude(51.6, 125.7425, anchor, 470.0)
@@ -120,7 +120,7 @@ def test_derivation_first_in_plane_pass_consistent(raan_target):
 
 
 def test_derivation_is_idempotent(raan_target):
-    from orbitopt.launch_windows import SECONDS_PER_DAY, as_mjd2000
+    from orbitopt.launch.launch_windows import SECONDS_PER_DAY, as_mjd2000
 
     once = derive_in_plane_liftoff(raan_target)
     twice = derive_in_plane_liftoff(once.target)
@@ -131,7 +131,7 @@ def test_derivation_is_idempotent(raan_target):
 
 
 def test_site_for_target_ad_hoc_open_corridors(target):
-    from orbitopt.launch_windows import geocentric_latitude_deg
+    from orbitopt.launch.launch_windows import geocentric_latitude_deg
 
     site = site_for_target(target)      # "selected-site" is not a DB site
     assert site.azimuth_corridors_deg == ((0.0, 360.0),)
@@ -307,7 +307,7 @@ def test_parking_export_gates_on_verification(stub_run):
 
 def test_parking_export_maps_gcrs_insertion_state(stub_run):
     from orbitopt.flightlab.parking_export import parking_orbit_from_insertion
-    from orbitopt.injection import ParkingOrbit
+    from orbitopt.launch.injection import ParkingOrbit
 
     hand = parking_orbit_from_insertion(stub_run, require_verified=False)
     assert isinstance(hand.orbit, ParkingOrbit)
