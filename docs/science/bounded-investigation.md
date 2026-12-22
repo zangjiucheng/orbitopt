@@ -19,7 +19,8 @@ them, the composer decides what is bought and records why.
 Stop precedence is fixed so two rules firing on one step have one answer.
 Convergence counts successful evaluations whose incumbent improvement does
 not exceed `tolerance * scale` (the rule's scale, else the spread of
-successful values so far).
+successful values so far). The step cap counts failed steps too and is
+checked before the consecutive-failure cap.
 
 ## Deterministic baselines (E30-02)
 
@@ -29,6 +30,9 @@ guided investigation can be compared against doing something predictable
 under identical bounds. Each pool entry is tried at most once per policy.
 Policies: `pool_order` (listed order, stage by stage), `cheapest_first`,
 `expensive_first`, and `round_robin` (one candidate per stage, cycling).
+Every policy skips entries the remaining budget can no longer buy, so an
+unaffordable head of its order does not end the run while cheaper entries
+still fit; it stops on `budget_exhausted` only when nothing remaining fits.
 
 `compare_with_baselines` reports, per policy, the incumbent, improvement
 over the first successful evaluation, yield per unit of compute, evaluations,

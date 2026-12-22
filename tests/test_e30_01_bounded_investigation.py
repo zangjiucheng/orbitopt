@@ -234,3 +234,33 @@ def test_record_round_trips_through_json_and_carries_digests():
     assert "budget_exhausted" in restored.markdown()
     with pytest.raises(InvestigationError, match="not an"):
         InvestigationRecord.from_dict({"format": "nope"})
+
+
+def test_step_cap_applies_after_failed_evaluations():
+    """max_steps counts failed steps too and outranks the failure cap on the same step."""
+    from orbitopt.science.investigation import STOP_MAX_STEPS
+
+    plan = InvestigationPlan(
+        name="failing", objective="value",
+        budget=EvaluationBudget(compute_kind="function_evaluations", limit=100.0, max_evaluations=10),
+        rules=preregister_stopping_rules(StoppingRule(kind="max_steps", threshold=2.0),
+                                         StoppingRule(kind="max_consecutive_failures", threshold=2.0)),
+        stage_names=("a",))
+
+    def propose(state):
+        return [CandidateExperiment(f"c{state.step}", "a", (0.0,), "lo", 1.0,
+                                    ComputeMeasure(kind="function_evaluations", magnitude=1.0))]
+
+    def explode(candidate):
+        raise RuntimeError("boom")
+
+    record = run_investigation(approve_investigation(plan, "user", "2026-12-21T00:00:00Z"),
+                               [CallableStage("a", True, propose, explode)])
+    assert record.stop.reason == STOP_MAX_STEPS
+    assert len(record.selections) == 2 and record.failures == 2
+
+
+@pytest.mark.parametrize("threshold", [float("nan"), float("inf"), True, 1.5, 0.0])
+def test_count_thresholds_reject_non_counts(threshold):
+    with pytest.raises(InvestigationError):
+        StoppingRule(kind="max_steps", threshold=threshold)

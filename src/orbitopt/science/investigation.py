@@ -194,7 +194,8 @@ class StoppingRule:
             if any(v is not None for v in (self.threshold, self.tolerance, self.patience, self.scale)):
                 raise InvestigationError("a target rule takes only target")
         else:  # max_steps / max_consecutive_failures: threshold is a count
-            if self.threshold is None or int(self.threshold) != self.threshold or int(self.threshold) < 1:
+            if self.threshold is None or isinstance(self.threshold, bool) \
+                    or _finite("threshold", self.threshold) != int(self.threshold) or self.threshold < 1:
                 raise InvestigationError(f"a {self.kind} rule needs a positive integer threshold, "
                                          f"got {self.threshold!r}")
             if any(v is not None for v in (self.tolerance, self.patience, self.target, self.scale)):
@@ -709,6 +710,12 @@ def run_investigation(approved: ApprovedInvestigation, stages: Sequence[Investig
                                                  spent_after=spent_compute, incumbent_after=incumbent,
                                                  rationale=rationale))
             step += 1
+            # Same precedence as after a success: the step cap outranks the failure cap.
+            max_steps = plan.rules.by_kind("max_steps")
+            if max_steps is not None and step >= int(max_steps.threshold):
+                return _finish(plan, approved, selections, stop(STOP_MAX_STEPS, step, {
+                    "steps": float(step), "threshold": float(max_steps.threshold)}),
+                               incumbent, spent_compute, spent_wall_s)
             rule = plan.rules.by_kind("max_consecutive_failures")
             if rule is not None and consecutive_failures >= int(rule.threshold):
                 return _finish(plan, approved, selections, stop(STOP_MAX_FAILURES, step, {

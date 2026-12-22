@@ -19,6 +19,11 @@ Four policies ship:
   across stages (the front-loaded, high-fidelity-first choice).
 * ``round_robin`` — take one candidate from each stage in plan order, cycling.
 
+Every policy skips entries the remaining budget cannot buy and proposes its
+most-preferred entry that still fits, so an unaffordable head of the order
+does not end a run while cheaper entries would still fit; the run stops on
+``budget_exhausted`` only when no remaining entry fits.
+
 Yield is measured without an external reference, from the run itself: the
 incumbent (lowest value seen), the improvement over the first successful
 evaluation, and that improvement per unit of compute spent. Cost is what the
@@ -129,10 +134,11 @@ class _SharedPools:
     def remaining(self, name: str) -> list[BaselineEntry]:
         return [entry for entry in self.pools[name] if entry.candidate_id not in self.consumed[name]]
 
-    def next_stage(self) -> str | None:
+    def next_stage(self, fits: Callable[[BaselineEntry], bool] = lambda entry: True) -> str | None:
+        """The stage whose turn it is, skipping stages with no remaining entry that ``fits``."""
         for offset in range(len(self.order)):
             name = self.order[(self.turn + offset) % len(self.order)]
-            if self.remaining(name):
+            if any(fits(entry) for entry in self.remaining(name)):
                 return name
         return None
 
@@ -152,15 +158,36 @@ class _BaselineStage:
     stage_order: tuple[str, ...]
     global_index: Mapping[tuple[str, str], int] = field(default_factory=dict)
     shared: _SharedPools | None = None
+    budget: EvaluationBudget | None = None
     _consumed: set[str] = field(default_factory=set, repr=False)
 
+    def _fits(self, state: InvestigationState) -> Callable[[BaselineEntry], bool]:
+        """Whether the runner could buy ``entry`` now; every entry fits when no budget is known."""
+        if self.budget is None or state is None:
+            return lambda entry: True
+        budget = self.budget
+        return lambda entry: budget.can_afford(entry.estimated_cost, evaluations_used=state.evaluations + state.failures,
+                                               spent_compute=state.spent_compute, spent_wall_s=state.spent_wall_s,
+                                               estimated_wall_s=entry.estimated_wall_s)
+
     def propose(self, state: InvestigationState) -> Sequence[CandidateExperiment]:
+        fits = self._fits(state)
         if self.policy == POLICY_ROUND_ROBIN:
-            if self.shared is None or self.shared.next_stage() != self.name:
+            if self.shared is None:
                 return ()
-            entry = self.shared.remaining(self.name)[0]
+            turn = self.shared.next_stage(fits)
+            if turn is None:  # nothing fits: propose the plain next entry so the runner books the budget stop
+                if self.shared.next_stage() != self.name:
+                    return ()
+                return (self.shared.remaining(self.name)[0].to_candidate(self.name, 1.0),)
+            if turn != self.name:
+                return ()
+            entry = next(entry for entry in self.shared.remaining(self.name) if fits(entry))
             return (entry.to_candidate(self.name, 1.0),)
         remaining = [entry for entry in self.entries if entry.candidate_id not in self._consumed]
+        # Skip what the budget cannot buy; if nothing fits, still propose so the
+        # runner records the budget stop with the cheapest estimate.
+        remaining = [entry for entry in remaining if fits(entry)] or remaining
         if not remaining:
             return ()
         if self.policy == POLICY_POOL_ORDER:
@@ -212,6 +239,7 @@ def baseline_stages(approved: ApprovedInvestigation, pools: Mapping[str, Sequenc
 
     Every call builds fresh stages with no consumed entries, so the same
     pools can be run under every policy (and re-run) without cross-talk.
+    Stages skip entries the approved budget can no longer buy.
     """
     if policy not in POLICY_NAMES:
         raise InvestigationError(f"unknown baseline policy {policy!r}; known policies are {POLICY_NAMES!r}")
@@ -229,7 +257,8 @@ def baseline_stages(approved: ApprovedInvestigation, pools: Mapping[str, Sequenc
             position += 1
     shared = _SharedPools(order, cleaned) if policy == POLICY_ROUND_ROBIN else None
     return [_BaselineStage(name=name, entries=cleaned[name], evaluator=evaluator, policy=policy,
-                           stage_order=order, global_index=global_index, shared=shared) for name in order]
+                           stage_order=order, global_index=global_index, shared=shared,
+                           budget=approved.plan.budget) for name in order]
 
 
 # ------------------------------------------------------------------ results

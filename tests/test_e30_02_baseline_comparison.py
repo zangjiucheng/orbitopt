@@ -80,8 +80,11 @@ def test_yield_and_cost_within_a_tight_budget():
     comparison = compare_with_baselines(approved_plan(limit=35.0), pools(), evaluate)
     by_policy = {result.policy: result for result in comparison.results}
     pool = by_policy[POLICY_POOL_ORDER]
-    assert pool.incumbent == 100.0 and pool.improvement_over_first == 0.0
-    assert pool.evaluations == 1 and pool.spent_compute == 30.0 and pool.stop_reason == "budget_exhausted"
+    # Pool order buys s0 (30), then skips s1/s2/f0 that no longer fit and buys f1 (5)
+    # instead of stopping with budget left over.
+    assert [s.candidate_id for s in pool.record.selections] == ["s0", "f1"]
+    assert pool.incumbent == -10.0 and pool.improvement_over_first == 110.0
+    assert pool.evaluations == 2 and pool.spent_compute == 35.0 and pool.stop_reason == "budget_exhausted"
     cheap = by_policy[POLICY_CHEAPEST_FIRST]
     # Cheapest buys f1 first, which happens to be the optimum: best incumbent,
     # but no improvement over its own first evaluation.
@@ -180,3 +183,19 @@ def test_comparison_round_trips_through_json():
     assert "cheapest_first" in restored.markdown()
     with pytest.raises(InvestigationError, match="not a"):
         BaselineComparison.from_dict({"format": "nope"})
+
+
+@pytest.mark.parametrize("policy", [POLICY_POOL_ORDER, POLICY_CHEAPEST_FIRST, POLICY_EXPENSIVE_FIRST,
+                                    POLICY_ROUND_ROBIN])
+def test_unaffordable_head_of_order_does_not_end_the_run(policy):
+    """A policy whose preferred entry no longer fits buys the next entry that does."""
+    pool = {"screen": (BaselineEntry("big", (0.0,), "screen", cm(50.0)),
+                       BaselineEntry("mid", (1.0,), "screen", cm(10.0)),
+                       BaselineEntry("small", (2.0,), "screen", cm(5.0))),
+            "fine": (BaselineEntry("huge", (3.0,), "fine", cm(80.0)),)}
+    comparison = compare_with_baselines(approved_plan(limit=25.0), pool, evaluate, policies=(policy,))
+    result = comparison.results[0]
+    assert result.status == "completed"
+    assert sorted(s.candidate_id for s in result.record.selections) == ["mid", "small"]
+    assert result.spent_compute == 15.0 and result.stop_reason == "budget_exhausted"
+    assert result.within_budget
