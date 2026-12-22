@@ -33,7 +33,7 @@ from orbitopt.model_fidelity import (
     NOT_MODELLED_RELATIVITY,
     NOT_MODELLED_SRP,
 )
-from orbitopt.pipeline import (
+from orbitopt.pipeline.pipeline import (
     CONSTRAINTS,
     OPTIMIZE,
     REFINE,
@@ -284,7 +284,7 @@ def _build_artemis2_mission(
     machine-readable verification report to the scene. ``publish_report=False``
     (``verification.enabled: false``) leaves the report out of the gate.
 
-    ``recorder`` (orbitopt.pipeline.StageRecorder) receives every stage of
+    ``recorder`` (orbitopt.pipeline.pipeline.StageRecorder) receives every stage of
     the unified pipeline this kind has:
 
     - constraints: perilune target, entry-interface altitude and corridor;
@@ -627,7 +627,7 @@ def _artemis_phases(days, spacecraft_km, moon_positions_km, events):
 
 
 def build_from_config(config: dict, recorder=None) -> dict:
-    """orbitopt.mission_config adapter for mission.kind == "lunar-free-return"
+    """orbitopt.pipeline.mission_config adapter for mission.kind == "lunar-free-return"
     (the Artemis II free return; schema mission-lunar-free-return-1.0.json).
     Every omitted field falls back to compute_and_export_mission's defaults,
     i.e. the "artemis2" built-in mission.
@@ -638,7 +638,7 @@ def build_from_config(config: dict, recorder=None) -> dict:
     (``orbitopt run --skip-verify``) only drops the machine-readable report
     from the output -- the corridor check still gates the export.
 
-    ``recorder`` (an orbitopt.pipeline.StageRecorder) receives the
+    ``recorder`` (an orbitopt.pipeline.pipeline.StageRecorder) receives the
     constraints, search, optimize, select, refine and verify stage results
     and drives the Verification Gate (see _build_artemis2_mission). With
     ``verification.enabled: false`` the corridor check still runs, but no

@@ -23,7 +23,7 @@ NOT_SHIPPED = {"orbitopt/data/flightlab/mission_leo_two_stage.yaml"}
 LOAD_RESOURCES = """
 import json
 import orbitopt
-from orbitopt import scene_cache
+from orbitopt.scenes import scene_cache
 from orbitopt.environment.space_weather import BUNDLED_CACHE_DIR, load_space_weather_cache
 from orbitopt.evidence import replay, sealing
 from orbitopt.flightlab.replay_context import _packaged_inputs

@@ -1,12 +1,12 @@
 """The unified mission pipeline: one stage lifecycle and one standardized
 result document for every config-driven mission kind, shared by the CLI
 (``orbitopt run``), the GUI (the built-in "artemis2"/"goes"/"mars" missions in
-orbitopt.missions) and the Python API.
+orbitopt.scenes.missions) and the Python API.
 
     MissionConfig -> Constraints -> Search -> Optimize -> Select -> Refine -> Verify -> Export
 
-    from orbitopt.mission_config import load_mission_config
-    from orbitopt.pipeline import run_pipeline
+    from orbitopt.pipeline.mission_config import load_mission_config
+    from orbitopt.pipeline.pipeline import run_pipeline
 
     result = run_pipeline(load_mission_config("goes.yaml"))
     result.scene                # SceneData dict (verification reports removed)
@@ -23,7 +23,7 @@ doesn't have is ``skipped``; a stage that never ran because an earlier one
 raised is ``not_run``.
 
 Candidate Selection and the Verification Gate (task #171, see
-orbitopt.candidate_selection): the ``select`` stage dedupes, ranks and
+orbitopt.pipeline.candidate_selection): the ``select`` stage dedupes, ranks and
 diversity-filters the optimizer's candidates into the short list refinement
 walks through, recording why each candidate was kept or dropped. The gate
 (``StageRecorder.gate``) records each candidate's verdict -- rejected by
@@ -183,7 +183,7 @@ class StageRecorder:
     """
 
     def __init__(self, on_stage: Callable[[StageResult], None] | None = None):
-        from orbitopt.candidate_selection import VerificationGate
+        from orbitopt.pipeline.candidate_selection import VerificationGate
 
         self.results = {name: StageResult(name) for name in STAGES}
         self.gate = VerificationGate()
@@ -240,11 +240,11 @@ class PipelineResult:
     verification_reports: list = field(default_factory=list)
     outputs: dict = field(default_factory=dict)
     error: str | None = None
-    gate: object = None  # orbitopt.candidate_selection.VerificationGate
+    gate: object = None  # orbitopt.pipeline.candidate_selection.VerificationGate
 
     def __post_init__(self):
         if self.gate is None:
-            from orbitopt.candidate_selection import VerificationGate
+            from orbitopt.pipeline.candidate_selection import VerificationGate
 
             self.gate = VerificationGate()
 
@@ -411,7 +411,7 @@ def run_pipeline(
     """
     import importlib
 
-    from orbitopt import mission_config as mc
+    from orbitopt.pipeline import mission_config as mc
 
     if scene_path is not None:
         # The scene path decides where *every* output goes, not just the
@@ -454,7 +454,7 @@ def run_pipeline(
         publish_to_scene(scene, reports)
 
         with recorder.stage(EXPORT) as st:
-            from orbitopt.scene_format import validate_scene
+            from orbitopt.scenes.scene_format import validate_scene
 
             validate_scene(scene)
             result.scene = scene
@@ -489,7 +489,7 @@ def _apply_gate(gate, reports: list, scene: dict) -> None:
     """Close the Verification Gate for the exported scene. A builder that
     drove the gate itself (``gate.exported`` set) is taken as is; otherwise
     the exported scene is the one candidate and its reports decide."""
-    from orbitopt.candidate_selection import mark_scene_best_effort
+    from orbitopt.pipeline.candidate_selection import mark_scene_best_effort
     from orbitopt.verify.report import RESULT_FAILED
 
     if gate.exported is None:
@@ -499,7 +499,7 @@ def _apply_gate(gate, reports: list, scene: dict) -> None:
 
 
 def _write_outputs(result: PipelineResult, config: dict, scene_path) -> None:
-    from orbitopt.scene_format import write_scene
+    from orbitopt.scenes.scene_format import write_scene
     from orbitopt.verify.report import write_report
 
     output = config.get("output") or {}

@@ -45,7 +45,7 @@ from orbitopt.bodies import (
     mjd2000_to_ephemeris_seconds,
     planet,
 )
-from orbitopt.candidate_selection import (
+from orbitopt.pipeline.candidate_selection import (
     mark_scene_best_effort,
     select_candidates,
     walk_candidates,
@@ -69,7 +69,7 @@ from orbitopt.model_fidelity import (
     NOT_MODELLED_THIRD_BODIES,
 )
 from orbitopt.optimize.multistart import SINGLE_BASIN_HALF_WIDTH, find_diverse_basins, multistart_optimize
-from orbitopt.pipeline import CONSTRAINTS, OPTIMIZE, REFINE, SEARCH, SELECT, VERIFY, StageRecorder
+from orbitopt.pipeline.pipeline import CONSTRAINTS, OPTIMIZE, REFINE, SEARCH, SELECT, VERIFY, StageRecorder
 from orbitopt.problems.transfer_2body import Transfer2BodyProblem
 from orbitopt.timescales import mjd2000_to_utc_datetime
 from orbitopt.verify import report as verification_report
@@ -135,7 +135,7 @@ TOF_RANGE_DAYS = (130.0, 320.0)
 MULTISTART_MAX_BASINS = 4
 MULTISTART_BASIN_SEPARATION = (20.0, 40.0)
 MAX_TUDAT_CANDIDATES = 3
-# Candidate Selection (orbitopt.candidate_selection): two optima closer than
+# Candidate Selection (orbitopt.pipeline.candidate_selection): two optima closer than
 # this (departure days, TOF days) are the same trajectory.
 SELECTION_DUPLICATE_TOLERANCE = (1.0, 2.0)
 
@@ -932,7 +932,7 @@ def compute_and_export_mars_mission(**kwargs) -> dict:
 
 
 def build_from_config(config: dict, recorder=None) -> dict:
-    """orbitopt.mission_config adapter for mission.kind == "mars-transfer"."""
+    """orbitopt.pipeline.mission_config adapter for mission.kind == "mars-transfer"."""
     mission = config["mission"]
     launch_window = config.get("launch_window", {})
     parking_orbit = config.get("parking_orbit", {})

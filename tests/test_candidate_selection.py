@@ -1,4 +1,4 @@
-"""Candidate Selection and the Verification Gate (orbitopt.candidate_selection,
+"""Candidate Selection and the Verification Gate (orbitopt.pipeline.candidate_selection,
 task #171). Compute-free: candidates are plain tuples and verification
 reports are minimal tri-state stand-ins."""
 from __future__ import annotations
@@ -9,8 +9,8 @@ import math
 
 import pytest
 
-from orbitopt import mission_config
-from orbitopt.candidate_selection import (
+from orbitopt.pipeline import mission_config
+from orbitopt.pipeline.candidate_selection import (
     BEST_EFFORT_WARNING,
     VerificationGate,
     mark_scene_best_effort,
@@ -18,7 +18,7 @@ from orbitopt.candidate_selection import (
     verification_outcome,
     walk_candidates,
 )
-from orbitopt.pipeline import StageRecorder, run_pipeline, validate_pipeline_result
+from orbitopt.pipeline.pipeline import StageRecorder, run_pipeline, validate_pipeline_result
 from orbitopt.verify import report as verification_report
 from orbitopt.viz.scene import body_entry, scene_document
 

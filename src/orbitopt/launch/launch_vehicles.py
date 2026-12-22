@@ -14,7 +14,7 @@ flagged ``in_range=False`` (``query_max_payload`` / ``query_max_c3``).
     f9.max_payload(12.0)     # kg deliverable at C3 = 12 km^2/s^2
     f9.max_c3(3000.0)        # highest C3 reachable with a 3000 kg payload
 
-Needs only pyyaml + jsonschema, like orbitopt.mission_config.
+Needs only pyyaml + jsonschema, like orbitopt.pipeline.mission_config.
 """
 from __future__ import annotations
 

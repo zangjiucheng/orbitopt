@@ -61,7 +61,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from orbitopt.scene_format import validate_scene
+from orbitopt.scenes.scene_format import validate_scene
 from orbitopt.timescales import utc_datetime_to_mjd2000, utc_mjd2000_to_tdb_seconds
 
 from orbitopt.flightlab.contract import FlightRun, _parse_utc

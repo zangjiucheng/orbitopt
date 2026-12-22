@@ -437,7 +437,7 @@ def write_execution_report(report: ExecutionReport, out_dir: str | Path) -> Path
     E31-01: published atomically, so an interrupted write never leaves a
     truncated report behind a previous good one.
     """
-    from orbitopt.execution import atomic_write_json
+    from orbitopt.runtime.execution import atomic_write_json
 
     return atomic_write_json(Path(out_dir) / REPORT_FILENAME, report.to_dict(),
                              indent=2, sort_keys=True, allow_nan=False)

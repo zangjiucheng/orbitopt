@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from orbitopt.scene_format import validate_scene
+from orbitopt.scenes.scene_format import validate_scene
 from orbitopt.viz.scene import crossing_times, phase_spans
 
 

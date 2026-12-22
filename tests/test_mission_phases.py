@@ -213,7 +213,7 @@ def _mission(scenario, checks, *, not_assessed=(), propagation=None):
 @pytest.mark.parametrize('with_recovery', [False, True])
 def test_mission_preserves_the_independent_ascent_physics_verdict(tmp_path, monkeypatch, physics, with_recovery):
     from orbitopt.flightlab.contract import read_run
-    from orbitopt.mission_config import load_mission_config
+    from orbitopt.pipeline.mission_config import load_mission_config
     from orbitopt.mission.two_stage_leo import scenario_from_config
     import orbitopt.mission.two_stage_leo as chain
 
@@ -355,7 +355,7 @@ def test_gate_survives_report_validation_and_digest_round_trip(tmp_path):
 
 def test_pipeline_verify_stage_records_the_full_mission_verdict(tmp_path):
     pytest.importorskip("astropy")  # the scene export at the end of the builder
-    from orbitopt.pipeline import VERIFY, StageRecorder
+    from orbitopt.pipeline.pipeline import VERIFY, StageRecorder
 
     scenario = _replay(tmp_path, expected=dataclasses.replace(
         reference_scenario().expected, propagation_result="not_checked"))
@@ -528,7 +528,7 @@ def test_full_mission_declaration_with_out_of_scope_propagation_warns():
 
 def test_declared_full_mission_gate_survives_the_reference_chain(tmp_path, monkeypatch):
     from orbitopt.flightlab.contract import read_run
-    from orbitopt.mission_config import load_mission_config
+    from orbitopt.pipeline.mission_config import load_mission_config
     from orbitopt.mission.two_stage_leo import scenario_from_config
     import orbitopt.mission.two_stage_leo as chain
 
@@ -554,7 +554,7 @@ def test_declared_full_mission_gate_survives_the_reference_chain(tmp_path, monke
 
 def test_pipeline_verify_stage_records_coverage_and_qualification(tmp_path):
     pytest.importorskip("astropy")  # the scene export at the end of the builder
-    from orbitopt.pipeline import VERIFY, StageRecorder
+    from orbitopt.pipeline.pipeline import VERIFY, StageRecorder
 
     scenario = _replay(tmp_path, expected=dataclasses.replace(
         reference_scenario().expected, propagation_result="not_checked"),

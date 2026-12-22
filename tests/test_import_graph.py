@@ -13,7 +13,6 @@ GRAPH = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "im
 # Units that import each other, counting every import (function bodies and TYPE_CHECKING blocks too).
 MUTUAL_IMPORTS = {
     ("agent", "llm_env"),
-    ("candidate_selection", "pipeline"),
     ("cli", "crossenv"),
     ("crossenv", "rendezvous"),
     ("crossenv", "verify"),
@@ -25,12 +24,13 @@ MUTUAL_IMPORTS = {
     # Older than the launch package: verify -> ground_track -> injection -> verify was a cycle of three units.
     ("launch", "verify"),
     ("mission", "verify"),
-    ("mission_config", "pipeline"),
-    ("missions", "viz"),
     ("optimization", "science"),
     ("optimization", "uncertainty"),
+    # Older than the packages: the mission registry runs the pipeline, and the pipeline reads the scene format and cache.
+    ("pipeline", "scenes"),
     ("problems", "viz"),
     ("rendezvous", "verify"),
+    ("scenes", "viz"),
     ("verify", "viz"),
 }
 

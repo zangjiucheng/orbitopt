@@ -11,18 +11,22 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
 import pytest
 
-from orbitopt.execution import (
+import orbitopt
+
+from orbitopt.runtime.execution import (
     CancelledError, CancellationToken, ExecutionError, JobStatus,
     content_digest, load_record, run_job,
 )
-from orbitopt.execution_remote import (
+from orbitopt.runtime.execution_remote import (
     CapacityReport, DemandCriteria, RemoteExecutionError, RemoteRequest, RemoteResult,
     RemoteTransportError, SubprocessTransport, _verify_remote_result, assess_demand,
     make_work, measure_local_capacity, qualify_remote, run_remote_job,
@@ -210,13 +214,31 @@ class TestRemoteJob:
             "artifact_name": "../../escape.json",
         }
         proc = subprocess.run(
-            [sys.executable, "-m", "orbitopt.execution_remote", "--worker", str(tmp_path / "w")],
+            [sys.executable, "-m", "orbitopt.runtime.execution_remote", "--worker", str(tmp_path / "w")],
             input=json.dumps(bad_req) + "\n", capture_output=True, text=True, check=True,
         )
         reply = json.loads(proc.stdout.strip().splitlines()[-1])
         assert reply["status"] == "failed"
         assert "artifact_name" in reply["error"]
         assert not (tmp_path / "escape.json").exists()
+
+    @pytest.mark.skipif(os.name != "posix", reason="the stand-in interpreter is a shell script")
+    @pytest.mark.parametrize("prior", [None, "/elsewhere"])
+    def test_worker_process_can_import_this_orbitopt(self, tmp_path, monkeypatch, prior):
+        # Without it the worker runs whichever orbitopt is installed, or none.
+        if prior is None:
+            monkeypatch.delenv("PYTHONPATH", raising=False)
+        else:
+            monkeypatch.setenv("PYTHONPATH", prior)
+        fake_python = tmp_path / "python"
+        fake_python.write_text('#!/bin/sh\ncat > /dev/null\nprintf %s "$PYTHONPATH"\n', encoding="utf-8")
+        fake_python.chmod(0o755)
+        proc = SubprocessTransport(tmp_path / "w", python=str(fake_python)).submit(
+            RemoteRequest(spec="sum-squares", params={"n": 1}, idempotency_key="path-1"))
+        with proc:  # submit() already closed stdin, so communicate() would raise
+            out = proc.stdout.read()
+        src_dir = str(Path(orbitopt.__file__).resolve().parents[1])
+        assert out.split(os.pathsep) == [src_dir] + ([prior] if prior else [])
 
     def test_subprocess_transport_does_not_deadlock_on_large_output(self, tmp_path):
         # Emit >128 KiB (>64 KiB Linux pipe buffer) on stdout to prove wait() drains concurrently.

@@ -15,8 +15,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from orbitopt.mission_config import is_valid_mission_config, known_kinds, load_mission_config, validate_mission_config
-from orbitopt.scene_format import validate_scene
+from orbitopt.pipeline.mission_config import (
+    is_valid_mission_config,
+    known_kinds,
+    load_mission_config,
+    validate_mission_config,
+)
+from orbitopt.scenes.scene_format import validate_scene
 
 FIXTURE = Path(__file__).parent / "fixtures" / "mars_transfer_config.yaml"
 
@@ -61,7 +66,7 @@ def test_launch_window_dates_must_be_year_month_day_triples():
 
 @pytest.mark.slow
 def test_build_scene_from_config_produces_a_valid_scene():
-    from orbitopt.mission_config import build_scene_from_config
+    from orbitopt.pipeline.mission_config import build_scene_from_config
 
     config = load_mission_config(FIXTURE)
     scene = build_scene_from_config(config)

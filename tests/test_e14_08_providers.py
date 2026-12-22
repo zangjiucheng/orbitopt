@@ -591,7 +591,7 @@ def test_make_provider_builds_each_kind(tmp_path):
 
 CORE_PROBE = r"""
 import json, sys
-import orbitopt, orbitopt.cli, orbitopt.missions, orbitopt.scene_format, orbitopt.__main__
+import orbitopt, orbitopt.cli, orbitopt.scenes.missions, orbitopt.scenes.scene_format, orbitopt.__main__
 print(json.dumps(sorted(m for m in sys.modules if m.startswith("orbitopt.agent"))))
 """
 

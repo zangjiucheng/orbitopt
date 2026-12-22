@@ -1,5 +1,5 @@
 """Regenerate the precomputed built-in mission scenes shipped in
-src/orbitopt/data/scenes (see orbitopt.scene_cache).
+src/orbitopt/data/scenes (see orbitopt.scenes.scene_cache).
 
 Run after changing mission code, then commit the files:
 
@@ -20,8 +20,8 @@ import time
 
 
 def main(argv: list[str]) -> int:
-    from orbitopt.missions import get, list_missions
-    from orbitopt.scene_cache import ENV_WRITE_SHIPPED, shipped_dir, source_fingerprint
+    from orbitopt.scenes.missions import get, list_missions
+    from orbitopt.scenes.scene_cache import ENV_WRITE_SHIPPED, shipped_dir, source_fingerprint
 
     os.environ[ENV_WRITE_SHIPPED] = "1"
     ids = argv or [m.id for m in list_missions() if m.id != "solar-system"]  # solar system: instant, uncached

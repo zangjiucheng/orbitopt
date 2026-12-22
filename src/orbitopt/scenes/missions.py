@@ -1,5 +1,5 @@
 """A registry of named missions -- (id, title, zero-arg loader) triples that
-each produce a validated orbitopt.scene_format SceneData document -- shared
+each produce a validated orbitopt.scenes.scene_format SceneData document -- shared
 by Mission Control (orbitopt.viz.app) and the CLI (orbitopt.cli) so both
 consume one list instead of maintaining their own copies (previously a
 source of drift: a mission added to one and not the other).
@@ -7,7 +7,7 @@ source of drift: a mission added to one and not the other).
 Built-in missions are registered here, lazily -- each loader defers its
 import of the actual compute module (which may need pykep/pygmo/tudatpy)
 until called, so importing this module itself costs nothing beyond stdlib +
-orbitopt.scene_format.
+orbitopt.scenes.scene_format.
 
 Third parties can add their own missions without touching orbitopt's source,
 via a setuptools entry point in the ``orbitopt.missions`` group. Each entry
@@ -19,14 +19,14 @@ point resolves to a zero-arg callable returning a Mission (or an
     my-mission = "my_package.missions:my_mission"
 
     # my_package/missions.py
-    from orbitopt.missions import Mission
+    from orbitopt.scenes.missions import Mission
 
     def my_mission() -> Mission:
         return Mission("my-mission", "My Mission", _load)
 
     def _load() -> dict:
         ...  # build (or read_scene() a bundled file) and return a
-        ...  # SceneData dict; orbitopt.scene_format.validate_scene it first
+        ...  # SceneData dict; orbitopt.scenes.scene_format.validate_scene it first
         return scene
 
 Once that package is pip-installed alongside orbitopt, "my-mission" shows up
@@ -116,11 +116,11 @@ def get(id: str) -> Mission:
 
 # --- built-in missions ---------------------------------------------------
 # Each loader's import of the actual compute module is deferred to call time,
-# so `import orbitopt.missions` itself never needs pykep/pygmo/tudatpy --
+# so `import orbitopt.scenes.missions` itself never needs pykep/pygmo/tudatpy --
 # only actually loading a compute-backed mission does.
 
 # The compute-backed missions (everything but the near-instant Solar System
-# data export) go through orbitopt.scene_cache.cached_scene: seconds of
+# data export) go through orbitopt.scenes.scene_cache.cached_scene: seconds of
 # optimization + tudatpy propagation the first time, then a disk-cached JSON
 # read on every later load (across app restarts) until the orbitopt source
 # that produces the scene changes. See scene_cache for the fingerprint-based
@@ -132,7 +132,7 @@ def _load_solar_system() -> dict:
 
 
 # The config-driven built-ins run through the unified mission pipeline
-# (orbitopt.pipeline) -- the same code path as `orbitopt run <config>` and the
+# (orbitopt.pipeline.pipeline) -- the same code path as `orbitopt run <config>` and the
 # Python API -- from these minimal configs. Every omitted section falls back
 # to the builder's own defaults, so the scenes are identical to the
 # zero-argument compute_and_export_*_mission() calls. The GOES high-fidelity
@@ -165,26 +165,26 @@ BUILTIN_MISSION_CONFIGS = {
 
 def builtin_mission_config(id: str) -> dict:
     """A fresh copy of the mission config a config-driven built-in mission
-    ("artemis2", "goes", "mars") runs through orbitopt.pipeline.run_pipeline."""
+    ("artemis2", "goes", "mars") runs through orbitopt.pipeline.pipeline.run_pipeline."""
     import copy
 
     return copy.deepcopy(BUILTIN_MISSION_CONFIGS[id])
 
 
 def _run_builtin_pipeline(id: str) -> dict:
-    from orbitopt.pipeline import run_pipeline
+    from orbitopt.pipeline.pipeline import run_pipeline
 
     return run_pipeline(builtin_mission_config(id)).scene
 
 
 def _load_artemis2() -> dict:
-    from orbitopt.scene_cache import cached_scene
+    from orbitopt.scenes.scene_cache import cached_scene
 
     return cached_scene("artemis2", lambda: _run_builtin_pipeline("artemis2"))
 
 
 def _load_goes() -> dict:
-    from orbitopt.scene_cache import cached_scene
+    from orbitopt.scenes.scene_cache import cached_scene
 
     return cached_scene("goes", lambda: _run_builtin_pipeline("goes"))
 
@@ -193,8 +193,8 @@ def _load_goes_verified() -> dict:
     """GOES with the TudatPy high-fidelity re-fly switched on -- the
     one-click "run verification" entry in Mission Control. Cached under its
     own id so the fast default scene stays cached alongside it."""
-    from orbitopt.pipeline import run_pipeline
-    from orbitopt.scene_cache import cached_scene
+    from orbitopt.pipeline.pipeline import run_pipeline
+    from orbitopt.scenes.scene_cache import cached_scene
 
     def compute() -> dict:
         config = builtin_mission_config("goes")
@@ -236,7 +236,7 @@ def high_fidelity_loader(id: str) -> SceneLoader | None:
 
 
 def _load_mars() -> dict:
-    from orbitopt.scene_cache import cached_scene
+    from orbitopt.scenes.scene_cache import cached_scene
 
     return cached_scene("mars", lambda: _run_builtin_pipeline("mars"))
 
@@ -248,7 +248,7 @@ register("mars", "Mars — Earth to Orbit Insertion", _load_mars)
 
 
 def _load_starship_flight15() -> dict:
-    from orbitopt.scene_cache import cached_scene
+    from orbitopt.scenes.scene_cache import cached_scene
 
     def compute() -> dict:
         from orbitopt.viz.starship_flight import compute_and_export_flight15

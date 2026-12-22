@@ -37,7 +37,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Callable
 
-from orbitopt.scene_format import read_scene, write_scene
+from orbitopt.scenes.scene_format import read_scene, write_scene
 
 # Set ORBITOPT_NO_SCENE_CACHE=1 to always recompute (never read/write the
 # cache); set ORBITOPT_CACHE_DIR to relocate it off the default under the
@@ -69,7 +69,7 @@ def _manifest(directory: Path) -> dict:
 def read_shipped(mission_id: str, directory: Path | None = None) -> tuple[dict, str] | None:
     """(scene, fingerprint of the code that computed it) for a shipped
     precomputed scene, or None."""
-    from orbitopt.scene_format import validate_scene
+    from orbitopt.scenes.scene_format import validate_scene
 
     directory = directory if directory is not None else shipped_dir()
     path = directory / f"{mission_id}.json.gz"
@@ -87,7 +87,7 @@ def read_shipped(mission_id: str, directory: Path | None = None) -> tuple[dict, 
 def write_shipped(mission_id: str, scene: dict, fingerprint: str, directory: Path | None = None) -> Path:
     """Write a precomputed scene (validated, gzip with a fixed mtime so equal
     scenes give equal bytes) and record its fingerprint in the manifest."""
-    from orbitopt.scene_format import validate_scene
+    from orbitopt.scenes.scene_format import validate_scene
 
     validate_scene(scene)
     directory = directory if directory is not None else shipped_dir()

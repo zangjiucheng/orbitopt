@@ -70,7 +70,7 @@ from orbitopt.model_fidelity import (
     NOT_MODELLED_THIRD_BODIES,
 )
 from orbitopt.optimize.runner import run_optimization
-from orbitopt.pipeline import CONSTRAINTS, OPTIMIZE, REFINE, SEARCH, VERIFY, StageRecorder
+from orbitopt.pipeline.pipeline import CONSTRAINTS, OPTIMIZE, REFINE, SEARCH, VERIFY, StageRecorder
 from orbitopt.problems.geo_raising import (
     GeoRaisingProblem,
     MU_EARTH_KM3_S2,
@@ -261,7 +261,7 @@ def _search_feasible_schedule(
     single source of truth for those numbers instead of duplicating them
     here.
 
-    ``recorder`` (orbitopt.pipeline.StageRecorder) receives the constraints
+    ``recorder`` (orbitopt.pipeline.pipeline.StageRecorder) receives the constraints
     (finite-burn per-pass cap), search (burn-count sweep) and optimize (the
     winning PSO run) stage results.
     """
@@ -368,7 +368,7 @@ def _build_geo_mission(
     generations/points_per_arc defaults to None and falls back to the real
     GOES-16 numbers this module has always used (PARKING_ORBIT, GOES_GTO,
     etc.) -- so the zero-argument call is unchanged. These parameters exist
-    so orbitopt.mission_config's config-driven path can override any of them
+    so orbitopt.pipeline.mission_config's config-driven path can override any of them
     from a user-edited YAML file instead of editing this source.
 
     ``launch_epoch_mjd2000`` (default DEFAULT_LAUNCH_EPOCH_MJD2000) is the
@@ -701,7 +701,7 @@ def compute_and_export_geo_mission(seed=1, step_size_s=2.0, max_output_points=25
     optimizer/points knobs, to today's already-tuned values) and falls back
     to the real GOES-16 numbers this module has always used -- so the
     zero-argument call (the "goes" built-in mission, see missions.py) is
-    unchanged. These parameters exist so orbitopt.mission_config's
+    unchanged. These parameters exist so orbitopt.pipeline.mission_config's
     config-driven path (see build_from_config below) can override any of
     them from a user-edited YAML file instead of editing this source.
 
@@ -720,7 +720,7 @@ def compute_and_export_geo_mission(seed=1, step_size_s=2.0, max_output_points=25
 
 
 def build_from_config(config: dict, recorder=None) -> dict:
-    """orbitopt.mission_config adapter for mission.kind == "geo-raising":
+    """orbitopt.pipeline.mission_config adapter for mission.kind == "geo-raising":
     unpack a validated config dict into _build_geo_mission's parameters, run
     it, and -- unless verification.enabled is explicitly False -- re-fly the
     winning schedule through orbitopt.verify.geo_insertion.verify_geo_raising's

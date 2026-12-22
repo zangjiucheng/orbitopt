@@ -50,7 +50,7 @@ def test_ground_track_does_not_depend_on_the_launch_time(prediction):
 
 @pytest.mark.slow
 def test_scene_validates_and_labels_what_is_not_modelled(prediction):
-    from orbitopt.scene_format import validate_scene
+    from orbitopt.scenes.scene_format import validate_scene
 
     scene = build_flight15_scene(prediction)
     validate_scene(scene)
@@ -115,7 +115,7 @@ def test_return_bank_is_the_best_reach(prediction, solution):
 
 @pytest.mark.slow
 def test_full_scene_shows_the_raptor_burns(prediction, solution):
-    from orbitopt.scene_format import validate_scene
+    from orbitopt.scenes.scene_format import validate_scene
 
     scene = build_flight15_scene(prediction, solution=solution)
     validate_scene(scene)
@@ -131,7 +131,7 @@ def test_full_scene_has_the_ascent_and_the_booster(prediction, solution):
     import numpy as np
 
     from orbitopt.launch.launch_sites import get_launch_site
-    from orbitopt.scene_format import validate_scene
+    from orbitopt.scenes.scene_format import validate_scene
     from orbitopt.viz import starship_ascent as sa
     from orbitopt.viz.starship_flight import SECO_S
 

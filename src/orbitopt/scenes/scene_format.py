@@ -22,7 +22,7 @@ existing field's type is breaking and gets a new schema file (scene-2.0.json,
 etc.); a document's own ``schemaVersion`` field says which one it was written
 against, so a reader can tell.
 
-    from orbitopt.scene_format import read_scene, write_scene, validate_scene
+    from orbitopt.scenes.scene_format import read_scene, write_scene, validate_scene
     scene = read_scene("some_scene.json")
     validate_scene(scene)  # raises jsonschema.ValidationError on mismatch
 """
@@ -76,7 +76,7 @@ def validate_scene(scene: dict) -> None:
         raise ValueError(
             "scene document has no 'schemaVersion' field -- not a valid "
             "orbitopt SceneData document. If you're building one by hand, "
-            f"set schemaVersion={SCHEMA_VERSION!r} (see orbitopt.scene_format.SCHEMA_VERSION)."
+            f"set schemaVersion={SCHEMA_VERSION!r} (see orbitopt.scenes.scene_format.SCHEMA_VERSION)."
         )
     jsonschema.validate(instance=scene, schema=_schema(version))
 

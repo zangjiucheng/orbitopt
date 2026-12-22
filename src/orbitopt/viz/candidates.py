@@ -2,7 +2,7 @@
 viewer.
 
 The Mars pipeline searches the departure window, keeps a ranked, diverse
-short list (orbitopt.candidate_selection) and flies the list through tudatpy
+short list (orbitopt.pipeline.candidate_selection) and flies the list through tudatpy
 until one passes verification. Only that one has a high-fidelity
 trajectory; the others exist as (departure, time of flight, Lambert delta-v)
 points plus the gate's verdict. This module turns each into a scene

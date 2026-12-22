@@ -232,7 +232,7 @@ def test_panel_follows_the_candidate_selection(app):
 def test_goes_default_load_is_flagged_unverified_with_a_verified_variant():
     import pickle
 
-    from orbitopt import missions
+    from orbitopt.scenes import missions
 
     assert missions.builtin_mission_config("goes")["verification"] == {"enabled": False}
     note = missions.verification_off_note("goes")

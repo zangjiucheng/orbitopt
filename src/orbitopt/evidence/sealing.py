@@ -62,7 +62,7 @@ class EvidenceError(ValueError):
 
 def is_digest(value: Any) -> bool:
     """Whether ``value`` is a SHA-256 digest: 64 lowercase hex chars, with an
-    optional ``sha256:`` prefix (the :mod:`orbitopt.execution` spelling)."""
+    optional ``sha256:`` prefix (the :mod:`orbitopt.runtime.execution` spelling)."""
     return isinstance(value, str) and _DIGEST_RE.match(value) is not None
 
 

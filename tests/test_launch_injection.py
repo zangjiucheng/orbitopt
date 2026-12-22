@@ -16,7 +16,7 @@ from orbitopt.launch.injection import (InjectionTarget, asymptote_unit_vector, e
                                        plan_departure, verify_injection)
 from orbitopt.launch.launch_injection import LaunchSpec, launch_to_injection
 from orbitopt.launch.launch_windows import as_mjd2000, asymptote_launch_windows
-from orbitopt.mission_config import is_valid_mission_config, load_mission_config
+from orbitopt.pipeline.mission_config import is_valid_mission_config, load_mission_config
 
 REPLAY = Path(__file__).parents[1] / "examples" / "mars2020_replay.yaml"
 MINIMAL = {

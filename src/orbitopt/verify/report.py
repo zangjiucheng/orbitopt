@@ -931,7 +931,7 @@ def validate_report(report: Mapping) -> None:
         raise ValueError("verification report digest does not match its content")
 
 
-# Scene documents travel through orbitopt.mission_config adapters; reports
+# Scene documents travel through orbitopt.pipeline.mission_config adapters; reports
 # ride along under this private key and are popped off (and written next to
 # the scene) by ``orbitopt run`` before the scene is validated / written.
 SCENE_REPORTS_KEY = "_verificationReports"

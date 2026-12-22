@@ -11,8 +11,12 @@ migrate callers that arrive later in a merge. ``--check`` writes nothing and exi
 
 ``orbitopt.<old>.<name>`` is rewritten only when ``<name>`` exists in the module, because the repository also uses
 such strings as format ids (``orbitopt.execution.record``). Ids in the packaged schemas are always kept, and
-``--keep`` protects an id that equals a module path. Kept strings and mentions in skipped trees (docs, translations,
-JSON, recorded data) are listed at the end. The target package needs an ``__init__.py``; the script does not write one.
+``--keep`` protects an id that equals a module path, except in an import statement. Kept strings and mentions in skipped
+trees (docs, translations, JSON, recorded data) are listed at the end. The target package needs an ``__init__.py``; the
+script does not write one.
+
+A module may move into a package of its own name (``pipeline=pipeline.pipeline``). ``orbitopt.pipeline`` alone then
+still means the old module, so name the new package ``orbitopt/pipeline/`` in prose.
 """
 from __future__ import annotations
 
@@ -28,14 +32,18 @@ REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / "src"
 PACKAGE = SRC / "orbitopt"
 ROOTS = ("src/", "tests/", "benchmarks/", "scripts/", "examples/", ".github/workflows/", "pyproject.toml")
-SKIPPED = ("benchmarks/results/", "tests/data/", "examples/runs/", "scripts/codemod_move_module.py")
+# src/orbitopt/__init__.py is in the E14 code digest (CODE_GLOBS in benchmarks/e14_common.py): even a docstring edit
+# would move it.
+SKIPPED = ("benchmarks/results/", "tests/data/", "examples/runs/", "src/orbitopt/__init__.py",
+           "scripts/codemod_move_module.py")
 SUFFIXES = {".py", ".toml", ".yml", ".yaml", ".md", ".sh"}
 
 
 def source_file(module: str) -> Path:
     """The file of ``orbitopt.<module>``, or the directory when it is a package."""
     path = PACKAGE.joinpath(*module.split("."))
-    return path if path.is_dir() else path.with_name(path.name + ".py")
+    file = path.with_name(path.name + ".py")
+    return path if path.is_dir() and not file.exists() else file
 
 
 def defined_names(path: Path) -> set[str]:
@@ -79,32 +87,54 @@ class Codemod:
     def __init__(self, moves: dict[str, str], keep: set[str]):
         self.moves = {f"orbitopt.{old}": f"orbitopt.{new}" for old, new in moves.items()}
         self.names = {}
+        self.arrived: dict[str, set[str]] = {}
+        """Modules below ``old`` that are new paths, when a move goes into a package named like the module."""
         for old, new in moves.items():
             path = source_file(old)
-            self.names[f"orbitopt.{old}"] = defined_names(path if path.exists() else source_file(new))
+            self.names[f"orbitopt.{old}"] = defined_names(path if is_pending(old, new) else source_file(new))
+            self.arrived[f"orbitopt.{old}"] = set() if not new.startswith(old + ".") else (
+                {n.split(".")[-1] for n in moves.values() if n.rpartition(".")[0] == old}
+                | {p.stem for p in PACKAGE.joinpath(*old.split(".")).glob("*") if not p.name.startswith("__")})
         self.keep = keep | schema_ids()
         olds = "|".join(re.escape(old) for old in sorted(self.moves, key=len, reverse=True))
         self.dotted = re.compile(rf"(?<![\w.])({olds})(?![\w-])((?:\.\w+)*)")
-        paths = "|".join(re.escape(old.replace(".", "/")) for old in sorted(self.moves, key=len, reverse=True))
-        self.slashed = re.compile(rf"(?<!\w)({paths})(?=\.py\b|/)")
+        paths = "|".join(re.escape(old.replace(".", "/")) + (r"(?=\.py\b)" if self.arrived[old] else r"(?=\.py\b|/)")
+                         for old in sorted(self.moves, key=len, reverse=True))
+        self.slashed = re.compile(rf"(?<!\w)({paths})")
+        # `from package import module` in a docstring or a code string, where rewrite_imports cannot see it.
+        by_name = "|".join(rf"from {re.escape(package)} import {name}"
+                           for package, _, name in (old.rpartition(".") for old in self.moves))
+        self.by_name = re.compile(rf"\b({by_name})\b(?!\s*,)")
         self.kept: list[str] = []
 
     def moved(self, module: str) -> str | None:
         """The new path of ``module`` when it, or a package above it, moves."""
         for old, new in self.moves.items():
-            if module == old or module.startswith(old + "."):
+            below = module.removeprefix(old + ".")
+            if module == old or below != module and below.split(".")[0] not in self.arrived[old]:
                 return new + module[len(old):]
         return None
 
     def rewrite_text(self, text: str, where: str) -> str:
         def dotted(match: re.Match) -> str:
             old, rest = match.groups()
-            if match.group() in self.keep or rest and rest.split(".")[1] not in self.names[old]:
+            before = text[text.rfind("\n", 0, match.start()) + 1:match.start()]
+            imported = re.match(r"\s+import\s+\(?\s*(\w+)", text[match.end():])
+            below = rest.split(".")[1] if rest else imported.group(1) if imported else None
+            if below in self.arrived[old]:
+                return match.group()
+            in_import = re.search(r"(^\s*import\s[\w\s.,]*|\b(from|import)\s+)$", before)
+            if match.group() in self.keep and not in_import or rest and below not in self.names[old]:
                 self.kept.append(f"{where}: {match.group()}")
                 return match.group()
             return self.moves[old] + rest
 
-        text = self.dotted.sub(dotted, text)
+        def by_name(match: re.Match) -> str:
+            _, package, _, name = match.group().split()
+            target, _, new_name = self.moves[f"{package}.{name}"].rpartition(".")
+            return f"from {target} import {new_name}" + (f" as {name}" if new_name != name else "")
+
+        text = self.by_name.sub(by_name, self.dotted.sub(dotted, text))
         return self.slashed.sub(lambda m: self.moves[m.group(1).replace("/", ".")].replace(".", "/"), text)
 
     def rewrite_imports(self, text: str, package: tuple[str, ...], file_moves: bool) -> str:
@@ -117,6 +147,8 @@ class Codemod:
             if module.split(".")[0] != "orbitopt":
                 continue
             groups: dict[str, list[str]] = {}
+            if any(alias.name in self.arrived.get(module, ()) for alias in node.names):
+                continue
             changed = bool(node.level) and (file_moves or self.moved(module) is not None)
             for alias in node.names:
                 source, name = self.moved(module) or module, alias.name
@@ -128,7 +160,7 @@ class Codemod:
                 groups.setdefault(source, []).append(name if name == bound else f"{name} as {bound}")
             if not changed:
                 continue
-            first, last = node.lineno - 1, node.end_lineno - 1
+            first, last = node.lineno - 1, (node.end_lineno or node.lineno) - 1
             indent = b" " * node.col_offset
             statements = [f"from {source} import {', '.join(names)}" for source, names in groups.items()]
             statements = [s if node.col_offset + len(s) <= 120 else
@@ -136,6 +168,12 @@ class Codemod:
             new = "\n".join(statements).encode("utf-8").replace(b"\n", b"\n" + indent)
             lines[first:last + 1] = [lines[first][:node.col_offset] + new + lines[last][node.end_col_offset:]]
         return b"".join(lines).decode("utf-8")
+
+
+def is_pending(old: str, new: str) -> bool:
+    """Whether ``old`` still has to move: its path exists and is not just the package that ``new`` lives in."""
+    path = source_file(old)
+    return path.exists() and not (path.is_dir() and new.startswith(old + "."))
 
 
 def tracked_files() -> list[str]:
@@ -153,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
 
     moves = dict(move.split("=", 1) for move in args.moves)
     codemod = Codemod(moves, set(args.keep))
-    pending = {old: new for old, new in moves.items() if source_file(old).exists()}
+    pending = {old: new for old, new in moves.items() if is_pending(old, new)}
 
     changed, leftovers = [], []
     for name in tracked_files():
@@ -167,13 +205,12 @@ def main(argv: list[str] | None = None) -> int:
                 leftovers.append(name)
             continue
         text = path.read_text(encoding="utf-8")
-        new = text
+        new = codemod.rewrite_text(text, name)
         if path.suffix == ".py":
             in_src = path.is_relative_to(SRC)
             package = path.relative_to(SRC).parts[:-1] if in_src else ()
             module = ".".join(path.relative_to(SRC).with_suffix("").parts) if in_src else ""
             new = codemod.rewrite_imports(new, package, codemod.moved(module) is not None)
-        new = codemod.rewrite_text(new, name)
         if new != text:
             changed.append(name)
             if not args.check:

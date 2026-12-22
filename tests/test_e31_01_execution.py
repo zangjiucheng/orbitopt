@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from orbitopt.execution import (CancelledError, CancellationToken, ExecutionError,
+from orbitopt.runtime.execution import (CancelledError, CancellationToken, ExecutionError,
                                 JobRecord, JobStatus, artifact_id, atomic_write_bytes,
                                 atomic_write_json, atomic_write_text, canonical_digest,
                                 load_record, run_command, run_job, verify_job)

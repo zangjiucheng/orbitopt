@@ -127,13 +127,13 @@ def test_tudatpy_verification_reaches_geo():
 @pytest.mark.slow
 def test_compute_and_export_geo_mission_zero_arg_call_is_unchanged():
     """compute_and_export_geo_mission() grew a large set of optional
-    parameters (see orbitopt.mission_config's config-driven path) so a user
+    parameters (see orbitopt.pipeline.mission_config's config-driven path) so a user
     can override the GOES-16 numbers this module has always used from a YAML
     file -- but every one of them defaults to None/today's value, so the
     zero-argument call (the "goes" built-in mission, missions.py) must keep
     producing the exact same scene. This guards that against silent drift
     from the refactor."""
-    from orbitopt.scene_format import validate_scene
+    from orbitopt.scenes.scene_format import validate_scene
     from orbitopt.viz.geo_raising import compute_and_export_geo_mission
 
     scene = compute_and_export_geo_mission()

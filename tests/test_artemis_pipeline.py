@@ -15,8 +15,8 @@ import pytest
 pytest.importorskip("pykep")
 pytest.importorskip("tudatpy")
 
-from orbitopt import mission_config
-from orbitopt.pipeline import STAGES, run_pipeline, validate_pipeline_result
+from orbitopt.pipeline import mission_config
+from orbitopt.pipeline.pipeline import STAGES, run_pipeline, validate_pipeline_result
 from orbitopt.verify import report as verification_report
 from orbitopt.verify.differential_correction import (
     EARTH_ENTRY_INTERFACE_ALTITUDE_KM,
@@ -158,13 +158,13 @@ def test_out_of_corridor_export_fails_in_verify(stubbed):
 
 
 def test_builtin_artemis_runs_through_the_pipeline(monkeypatch):
-    from orbitopt import missions
+    from orbitopt.scenes import missions
 
     config = missions.builtin_mission_config("artemis2")
     mission_config.validate_mission_config(config)
     assert config["mission"]["id"] == "artemis2-mission"
     seen = []
-    monkeypatch.setattr("orbitopt.pipeline.run_pipeline",
+    monkeypatch.setattr("orbitopt.pipeline.pipeline.run_pipeline",
                         lambda cfg: seen.append(cfg) or type("R", (), {"scene": {"id": "x"}})())
     assert missions._run_builtin_pipeline("artemis2") == {"id": "x"}
     assert seen[0]["mission"]["kind"] == "lunar-free-return"

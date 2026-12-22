@@ -17,7 +17,7 @@ is a gate first and a remote executor second:
   replays a verified artifact instead of re-running), and cancels the
   in-flight handle when its token fires. :class:`SubprocessTransport` is a
   real process-boundary transport: the worker runs the same
-  :func:`orbitopt.execution.run_job` in its own work directory, and the
+  :func:`orbitopt.runtime.execution.run_job` in its own work directory, and the
   caller re-hashes the returned bytes against the record before trusting
   them. A network transport implements the same three methods.
 * **Qualification.** :func:`qualify_remote` runs parity, retry, idempotent
@@ -26,7 +26,7 @@ is a gate first and a remote executor second:
   ``not_justified`` report with the checks skipped -- a negative result,
   not a silent skip.
 
-Stdlib only, like :mod:`orbitopt.execution`.
+Stdlib only, like :mod:`orbitopt.runtime.execution`.
 """
 
 from __future__ import annotations
@@ -43,10 +43,11 @@ import tempfile
 import threading
 import time
 from dataclasses import dataclass, field, replace
+from importlib import resources
 from pathlib import Path
 from typing import Any, Callable, Mapping, Protocol
 
-from orbitopt.execution import (
+from orbitopt.runtime.execution import (
     CancelledError, CancellationToken, ExecutionError, JobRecord, JobStatus,
     _close_pipes, _terminate_process, _validate_artifact_name,
     artifact_id, atomic_write_json, canonical_digest, content_digest, run_job,
@@ -359,12 +360,11 @@ class SubprocessTransport:
     def submit(self, request: RemoteRequest) -> subprocess.Popen:
         self.worker_root.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ)
-        src_dir = Path(__file__).resolve().parents[1]
-        if (src_dir / "orbitopt").is_dir():
-            prior = env.get("PYTHONPATH")
-            parts = prior.split(os.pathsep) if prior else []
-            if str(src_dir) not in parts:
-                env["PYTHONPATH"] = str(src_dir) + (os.pathsep + prior if prior else "")
+        src_dir = Path(str(resources.files("orbitopt"))).resolve().parent
+        prior = env.get("PYTHONPATH")
+        parts = prior.split(os.pathsep) if prior else []
+        if str(src_dir) not in parts:
+            env["PYTHONPATH"] = str(src_dir) + (os.pathsep + prior if prior else "")
         popen_kw: dict[str, Any] = {
             "stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE,
             "text": True, "env": env,
@@ -372,7 +372,7 @@ class SubprocessTransport:
         if os.name == "posix":
             popen_kw["start_new_session"] = True
         proc = subprocess.Popen(
-            [self.python, "-m", "orbitopt.execution_remote", "--worker", str(self.worker_root)],
+            [self.python, "-m", "orbitopt.runtime.execution_remote", "--worker", str(self.worker_root)],
             **popen_kw)
         try:
             assert proc.stdin is not None
@@ -540,10 +540,10 @@ def _verify_remote_result(request: RemoteRequest, result: RemoteResult) -> None:
 
 
 def worker_main(argv: list[str]) -> int:
-    """``python -m orbitopt.execution_remote --worker WORKER_ROOT``: read one
+    """``python -m orbitopt.runtime.execution_remote --worker WORKER_ROOT``: read one
     JSON request on stdin, run it via :func:`run_job`, print one JSON response."""
     if len(argv) != 2 or argv[0] != "--worker":
-        print("usage: python -m orbitopt.execution_remote --worker WORKER_ROOT", file=sys.stderr)
+        print("usage: python -m orbitopt.runtime.execution_remote --worker WORKER_ROOT", file=sys.stderr)
         return 2
     line = sys.stdin.readline()
     if not line.strip():

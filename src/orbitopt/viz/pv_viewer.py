@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import pyvista as pv
 
-from orbitopt.scene_format import read_scene
+from orbitopt.scenes.scene_format import read_scene
 from orbitopt.viz.scene_renderer import SceneRenderer
 
 BACKGROUND = "#000000"
@@ -48,7 +48,7 @@ ACCENT = "#ffffff"
 def load_scene(path) -> dict:
     """Read + validate a SceneData JSON document (as produced by any
     orbitopt.viz.* exporter) from disk. A thin, viewer-side name for
-    orbitopt.scene_format.read_scene -- kept so existing callers importing
+    orbitopt.scenes.scene_format.read_scene -- kept so existing callers importing
     load_scene from here don't need to change."""
     return read_scene(path)
 

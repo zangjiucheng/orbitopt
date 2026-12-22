@@ -510,7 +510,7 @@ def _curve_at0(value: Any) -> float | None:
 
 def cache_root() -> Path:
     """``$ORBITOPT_CACHE_DIR/flightlab`` (or ``~/.cache/orbitopt/flightlab``)
-    -- outside the repo, same convention as :mod:`orbitopt.scene_cache`."""
+    -- outside the repo, same convention as :mod:`orbitopt.scenes.scene_cache`."""
     override = os.environ.get("ORBITOPT_CACHE_DIR")
     if override:
         return Path(override).expanduser() / "flightlab"

@@ -40,7 +40,7 @@ from orbitopt.launch.launch_constraints import LaunchConstraints
 from orbitopt.launch.launch_injection import LaunchSpec, launch_to_injection
 from orbitopt.launch.launch_vehicles import OutOfPerformanceRange, get_launch_vehicle
 from orbitopt.launch.launch_windows import asymptote_from_v_inf, format_windows, mjd2000_to_datetime
-from orbitopt.mission_config import load_mission_config
+from orbitopt.pipeline.mission_config import load_mission_config
 from orbitopt.optimize.multistart import find_diverse_basins, multistart_optimize
 from orbitopt.problems.transfer_2body import Transfer2BodyProblem
 from orbitopt.viz.porkchop import compute_porkchop

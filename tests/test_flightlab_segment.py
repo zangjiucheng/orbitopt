@@ -3,7 +3,7 @@
 Fast tests reuse the FL-004 CLI stub (recorded v1.0.0 outputs) so the
 segment -> simulate -> verdict pipeline runs without the real binary, and
 run the ``flight-lab`` mission kind end-to-end through
-``orbitopt.pipeline.run_pipeline``: the run lands in the standardized
+``orbitopt.pipeline.pipeline.run_pipeline``: the run lands in the standardized
 pipeline result (stages + gate), the verification report enters the unified
 run record, and an honest red verdict flows through as a best-effort export
 -- never a silent pass. The reverse case (verdict green when the target
@@ -28,8 +28,8 @@ from orbitopt.flightlab.contract import (
 )
 from orbitopt.flightlab.segment import FlightLabSegment, flight_run_report
 from orbitopt.flightlab.target_export import save_target
-from orbitopt.mission_config import is_valid_mission_config, known_kinds, validate_mission_config
-from orbitopt.pipeline import run_pipeline, validate_pipeline_result
+from orbitopt.pipeline.mission_config import is_valid_mission_config, known_kinds, validate_mission_config
+from orbitopt.pipeline.pipeline import run_pipeline, validate_pipeline_result
 from orbitopt.verify.report import RESULT_FAILED, RESULT_PASSED, status_result, validate_report
 
 FIX = Path(__file__).parent / "fixtures" / "flightlab" / "opentsiolkovsky"

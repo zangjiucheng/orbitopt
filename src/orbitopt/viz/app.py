@@ -60,7 +60,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from orbitopt.missions import high_fidelity_loader, list_missions, verification_off_note
+from orbitopt.scenes.missions import high_fidelity_loader, list_missions, verification_off_note
 from orbitopt.viz import icons
 from orbitopt.viz.candidate_panel import CandidatePanel
 from orbitopt.viz.charts import ChartPanel
@@ -1342,7 +1342,7 @@ class MissionControlWindow(QMainWindow):
 
     # ------------------------------------------------------------- Missions
     def _populate_builtin_missions(self, *, auto_select: bool = True):
-        # Sourced from orbitopt.missions -- the registry shared with the CLI,
+        # Sourced from orbitopt.scenes.missions -- the registry shared with the CLI,
         # so a mission (built-in or a third-party plugin) added there shows up
         # here with no separate list to keep in sync.
         missions = list_missions()
@@ -1368,7 +1368,7 @@ class MissionControlWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Open scene JSON", "", "Scene files (*.json)")
         if not path:
             return
-        from orbitopt.scene_format import read_scene
+        from orbitopt.scenes.scene_format import read_scene
 
         self._leave_home()
         self._leave_optimize()
@@ -2228,7 +2228,7 @@ class MissionControlWindow(QMainWindow):
         if self._active_key in self._stale_keys and mission_id is not None:
             # Skip its shipped scene from now on (the worker reads this at
             # load time; it is spawned after this point, so it inherits it).
-            from orbitopt.scene_cache import ENV_RECOMPUTE
+            from orbitopt.scenes.scene_cache import ENV_RECOMPUTE
 
             ids = {x for x in os.environ.get(ENV_RECOMPUTE, "").split(",") if x}
             os.environ[ENV_RECOMPUTE] = ",".join(sorted(ids | {mission_id}))
@@ -2253,7 +2253,7 @@ class MissionControlWindow(QMainWindow):
             # real guard against touching self.plotter/self.renderer after
             # closeEvent has closed them; the disconnect there is just hygiene.
             return
-        from orbitopt.scene_cache import pop_shipped_marker
+        from orbitopt.scenes.scene_cache import pop_shipped_marker
 
         if pop_shipped_marker(scene) is not None:
             self._stale_keys.add(name)

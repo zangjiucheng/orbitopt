@@ -268,7 +268,7 @@ def test_matrix_report_is_schema_valid_and_gates_the_pipeline(fake_backends):
     causes = res.report["inputs"]["summary"]["by_failure_class"]
     assert causes.get("backend_environment") and causes.get("backend_runtime_error")
 
-    from orbitopt.candidate_selection import VERDICT_ACCEPTED, VerificationGate
+    from orbitopt.pipeline.candidate_selection import VERDICT_ACCEPTED, VerificationGate
 
     gate = VerificationGate()
     gate.register(0, scenario="acceptance-matrix")
@@ -285,7 +285,7 @@ def test_a_failed_row_carries_its_declared_cause(fake_backends):
     assert res.result == "failed"
     assert res.report["status"]["result"] == "failed"
 
-    from orbitopt.candidate_selection import VERDICT_DEGRADED, VerificationGate
+    from orbitopt.pipeline.candidate_selection import VERDICT_DEGRADED, VerificationGate
 
     gate = VerificationGate()
     gate.register(1)

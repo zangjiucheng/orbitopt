@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from orbitopt import mission_config
+from orbitopt.pipeline import mission_config
 from orbitopt.model_fidelity import (
     FIDELITIES,
     MissionSegment,
@@ -20,7 +20,7 @@ from orbitopt.model_fidelity import (
     model_coverage,
     segments_from_stages,
 )
-from orbitopt.pipeline import StageRecorder, run_pipeline, validate_pipeline_result
+from orbitopt.pipeline.pipeline import StageRecorder, run_pipeline, validate_pipeline_result
 from orbitopt.viz.scene import body_entry, scene_document
 
 GEO_CONFIG = {

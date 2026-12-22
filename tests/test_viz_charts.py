@@ -9,7 +9,7 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtCore import QPointF  # noqa: E402
 
-from orbitopt.scene_format import validate_scene  # noqa: E402
+from orbitopt.scenes.scene_format import validate_scene  # noqa: E402
 from orbitopt.viz.charts import (  # noqa: E402
     ChartPanel,
     _ramp_rgb,

@@ -14,7 +14,7 @@ The data lives in a configurable YAML/JSON file (default: the packaged
 
 Inclinations are for a *direct* ascent (no dog-leg / plane change):
 ``cos i = cos(phi) * sin(Az)`` with geodetic latitude ``phi`` and launch
-azimuth ``Az``. Like orbitopt.mission_config this module needs only pyyaml +
+azimuth ``Az``. Like orbitopt.pipeline.mission_config this module needs only pyyaml +
 jsonschema -- no compute stack.
 """
 from __future__ import annotations

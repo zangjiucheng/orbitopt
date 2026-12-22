@@ -1,6 +1,6 @@
 """Candidate Selection and the Verification Gate (task #171).
 
-Two explicit steps of the unified mission pipeline (orbitopt.pipeline) that
+Two explicit steps of the unified mission pipeline (orbitopt.pipeline.pipeline) that
 sit between the cheap search/optimize stages and the high-fidelity verify
 stage:
 
@@ -271,7 +271,7 @@ class VerificationGate:
         return []
 
     def to_dict(self) -> dict:
-        from orbitopt.pipeline import _jsonable
+        from orbitopt.pipeline.pipeline import _jsonable
 
         counts = {v: 0 for v in VERDICTS}
         for c in self.candidates:

@@ -1,5 +1,5 @@
 """Internal builder helpers over orbitopt's public scene file format
-(orbitopt.scene_format / orbitopt/schemas/scene-1.0.json). Every
+(orbitopt.scenes.scene_format / orbitopt/schemas/scene-1.0.json). Every
 orbitopt.viz.* exporter (solar_system.py, mission_timeline.py,
 geo_raising.py, and any future one) builds its output through
 ``body_entry``/``scene_document`` so every exporter produces the exact same
@@ -9,7 +9,7 @@ are present, not a different document format.
 
 This module is orbitopt's own *producer* convenience layer; it is not the
 format's definition. The format itself -- what makes a document valid, and
-what stays stable release to release -- lives in orbitopt.scene_format and
+what stays stable release to release -- lives in orbitopt.scenes.scene_format and
 the JSON Schema it validates against, independent of whatever helpers this
 module happens to offer. ``scene_document()`` stamps every document with the
 current ``schemaVersion`` and validates it before returning, so a bug that
@@ -22,7 +22,7 @@ dataviz's scripts/validate_palette.js against any change here.
 """
 from __future__ import annotations
 
-from orbitopt.scene_format import SCHEMA_VERSION, validate_scene
+from orbitopt.scenes.scene_format import SCHEMA_VERSION, validate_scene
 
 COLOR = {
     "sun": "#fff4d6",
