@@ -2,8 +2,10 @@
 
 CI installs the package in editable mode, where a file missing from ``[tool.setuptools.package-data]`` still loads.
 """
+import importlib.metadata
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -12,8 +14,20 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("pip")
-pytest.importorskip("setuptools", minversion="70.1")  # the first release that builds wheels without the wheel package
+def _installed(name: str, minimum: tuple[int, ...] = ()) -> bool:
+    """Read the version from metadata; importing setuptools can trip its distutils shim in a conda env."""
+    try:
+        version = importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return False
+    parts = tuple(int(p) for p in re.findall(r"\d+", version)[: len(minimum)])
+    return parts >= minimum
+
+
+pytestmark = pytest.mark.skipif(
+    not (_installed("pip") and _installed("setuptools", (70, 1))),  # 70.1 is the first release that builds wheels without the wheel package
+    reason="needs pip and setuptools >= 70.1",
+)
 
 REPO = Path(__file__).resolve().parents[1]
 
