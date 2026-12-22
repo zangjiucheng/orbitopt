@@ -193,3 +193,17 @@ def test_load_seal_refuses_tampered_file(tmp_path):
     path.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(EvidenceError, match="refused"):
         load_seal(path)
+
+
+@pytest.mark.parametrize("field", ["required_claim_ids", "required_verifiers"])
+def test_a_bare_string_requirement_is_refused_not_split_into_characters(field):
+    with pytest.raises(EvidenceError, match="single string"):
+        check_qualification([_seal()], **{field: "claim-1"})
+
+
+def test_non_json_seal_content_is_a_blocker_not_a_crash():
+    doc = _seal().to_dict()
+    doc["inputs"] = [{"name": "a", "digest": "0" * 64, "kind": "input", "extra": {1, 2}}]
+    decision = check_qualification([doc])
+    assert not decision.qualified
+    assert "not canonical JSON" in decision.blockers[0]

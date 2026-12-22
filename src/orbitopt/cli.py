@@ -1643,6 +1643,7 @@ def build_parser() -> argparse.ArgumentParser:
     ev_qualify_frozen.add_argument("--json", action="store_true", help="print the qualification as JSON")
     return parser
 
+
 def main(argv=None):
     args = build_parser().parse_args(argv)
     if args.env_file is not None:

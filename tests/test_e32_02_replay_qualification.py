@@ -243,3 +243,22 @@ def test_cli_qualify_freeze_and_qualify_frozen(tmp_path):
     cli("qualify-replay", "--bundle", str(bad), "-o", str(tmp_path / "out-bad"), expect=1)
     cli("qualify-replay", "--bundle", str(path), "--workflow-id", "venus-workflow",
         "-o", str(tmp_path / "out-venus"), expect=2)
+
+
+@pytest.mark.parametrize("where", ["out_dir_is_frozen", "out_dir_inside", "clean_dir_inside"])
+def test_qualifying_a_frozen_run_never_writes_into_it(tmp_path, where):
+    bundle, _ = _bundle(tmp_path)
+    frozen_dir = tmp_path / "frozen"
+    freeze_run(bundle, frozen_dir)
+    kwargs = {"out_dir_is_frozen": {"out_dir": frozen_dir},
+              "out_dir_inside": {"out_dir": frozen_dir / "evidence"},
+              "clean_dir_inside": {"clean_dir": frozen_dir / "clean"}}[where]
+    with pytest.raises(ReplayError) as excinfo:
+        qualify_frozen_run(frozen_dir, **kwargs)
+    assert excinfo.value.category == "frozen_mismatch"
+    assert sorted(p.name for p in frozen_dir.iterdir()) == ["bundle.json", "frozen-manifest.json"]
+    verify_frozen_run(frozen_dir)  # still intact
+    # The direct replay entry point protects the frozen directory too.
+    with pytest.raises(ReplayError):
+        qualify_replay(frozen_dir / "bundle.json", out_dir=frozen_dir)
+    verify_frozen_run(frozen_dir)

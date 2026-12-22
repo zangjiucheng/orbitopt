@@ -212,8 +212,11 @@ class EvidenceSeal:
             raise EvidenceError("evidence seal inputs must be a non-empty list")
         # Digest over the *whole* document, so no field -- known or stray --
         # escapes sealing; only then parse the typed fields.
-        if not is_digest(data["digest"]) \
-                or canonical_digest({k: v for k, v in data.items() if k != "digest"}) != data["digest"]:
+        try:
+            content_digest = canonical_digest({k: v for k, v in data.items() if k != "digest"})
+        except (TypeError, ValueError) as exc:  # non-JSON content cannot be sealed evidence
+            raise EvidenceError(f"evidence seal content is not canonical JSON: {exc}") from None
+        if not is_digest(data["digest"]) or content_digest != data["digest"]:
             raise EvidenceError("evidence seal digest does not match its content (missing or tampered evidence)")
         seal = cls(claim_id=data["claim_id"], statement=data["statement"], verdict=data["verdict"],
                    verifier=_coerce_verifier(data["verifier"]),
@@ -268,6 +271,9 @@ class QualificationDecision:
 
 
 def _require_name_list(field: str, values: Iterable[str]) -> tuple[str, ...]:
+    if isinstance(values, (str, bytes)):
+        # A bare string would silently become one requirement per character.
+        raise EvidenceError(f"{field}: expected a list of names, got the single string {values!r}")
     names = tuple(values)
     for name in names:
         _require_nonempty_str(f"{field} entry", name)

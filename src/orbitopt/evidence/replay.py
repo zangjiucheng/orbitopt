@@ -35,7 +35,7 @@ import shutil
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Iterable, Mapping
 
 from orbitopt.astro.workflow import (
     WORKFLOW_BUNDLE_KIND,
@@ -46,10 +46,8 @@ from orbitopt.astro.workflow import (
 from orbitopt.evidence.sealing import (
     EvidenceError,
     EvidenceSeal,
-    InputBinding,
     VerifierIdentity,
     check_qualification,
-    require_qualification,
     seal_claim,
     write_seal,
 )
@@ -242,6 +240,22 @@ def _write_report(result: "ReplayQualification", out_dir: Path) -> Path:
     return path
 
 
+def _refuse_inside(frozen_dir: Path, target: str | Path | None, label: str) -> None:
+    """Refuse an output/scratch location in (or equal to) a frozen directory.
+
+    Writing there would add files the manifest does not list, so the frozen
+    run would fail verification from then on -- evidence destroyed by the
+    act of qualifying it.
+    """
+    if target is None:
+        return
+    frozen = frozen_dir.resolve()
+    resolved = Path(target).resolve()
+    if resolved == frozen or frozen in resolved.parents:
+        raise ReplayError(f"{label} {target} is inside the frozen run {frozen_dir}; "
+                          "frozen historical runs are never written to", category="frozen_mismatch")
+
+
 def qualify_replay(bundle: str | Path, *, workflow_id: str = "earth-mars-workflow",
                    out_dir: str | Path | None = None,
                    clean_dir: str | Path | None = None,
@@ -257,6 +271,9 @@ def qualify_replay(bundle: str | Path, *, workflow_id: str = "earth-mars-workflo
     """
     workflow = get_supported_workflow(workflow_id)
     source = Path(bundle)
+    if (source.parent / FROZEN_MANIFEST_FILENAME).exists():
+        _refuse_inside(source.parent, out_dir, "out_dir")
+        _refuse_inside(source.parent, clean_dir, "clean_dir")
     try:
         source_bytes = source.read_bytes()
     except OSError as exc:
@@ -468,6 +485,8 @@ def qualify_frozen_run(frozen_dir: str | Path, *, out_dir: str | Path | None = N
     """Qualify a frozen run: verify the manifest, replay a clean copy, then
     verify the frozen directory is byte-identical to how it was found."""
     frozen_dir = Path(frozen_dir)
+    _refuse_inside(frozen_dir, out_dir, "out_dir")
+    _refuse_inside(frozen_dir, clean_dir, "clean_dir")
     frozen = verify_frozen_run(frozen_dir)
     result = qualify_replay(frozen_dir / FROZEN_BUNDLE_NAME, workflow_id=frozen.workflow_id,
                             out_dir=out_dir, clean_dir=clean_dir,
