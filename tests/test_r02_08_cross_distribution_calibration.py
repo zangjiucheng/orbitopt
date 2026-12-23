@@ -154,11 +154,23 @@ def _load_bench():
     return module
 
 
+def _same_up_to_rounding(a, b) -> bool:
+    """Equal, except that floats may differ in their last digits between CPU architectures."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same_up_to_rounding(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(map(_same_up_to_rounding, a, b))
+    if type(a) is float and type(b) is float:
+        return a == pytest.approx(b, rel=1e-12, abs=0.0)
+    return type(a) is type(b) and a == b
+
+
 def test_committed_report_regenerates_and_negative_control_fails(tmp_path):
     assert REPORT.is_file(), "run benchmarks/bench_r02_08_cross_distribution_calibration.py first"
     committed = json.loads(REPORT.read_text(encoding="utf-8"))
     fresh = _load_bench().run(tmp_path / "report.json")
-    assert fresh["evaluations"] == committed["evaluations"]
+    regenerated = json.loads(json.dumps(fresh["evaluations"]))
+    assert _same_up_to_rounding(regenerated, committed["evaluations"])
     assert fresh["protocol"] == committed["protocol"]
     assert committed["evaluations"]["calibrated"]["pass"] is True
     over = committed["evaluations"]["overconfident"]
