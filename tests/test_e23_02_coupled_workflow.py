@@ -20,10 +20,11 @@ from orbitopt.digital_twin import (
 )
 from orbitopt.digital_twin.composition import (
     CoupledRunConfig, ProducerSeries, StageBinding, build_timeline,
-    load_coupled_report, run_coupled_workflow, topological_order,
-    write_coupled_report,
+    circular_orbit_points, load_coupled_report, orbit_payload, run_coupled_workflow,
+    topological_order, write_coupled_report,
 )
 from orbitopt.digital_twin.qualification import qualify_coupled_workflow
+from orbitopt.subsystems import get_consumer
 from orbitopt.viz.workbench import digital_twin as wb
 
 
@@ -197,6 +198,14 @@ def test_common_grid_thermal_and_communications_qualify():
         sync=SynchronizationPolicy(mode="common_grid", max_step_s=20.0))
     report = qualify_coupled_workflow(wf)
     assert report.passed, [(c.name, c.detail) for c in report.checks if not c.passed]
+
+
+def test_ground_geometry_keeps_a_geostationary_satellite_overhead():
+    geo = get_consumer("geo-reference-bus")
+    for point in circular_orbit_points(geo, (0.0, 21600.0, 43200.0)):
+        view = orbit_payload(point, "ground_geometry", geo.ground_station_m)
+        assert view["elevation_deg"] == pytest.approx(90.0, abs=0.1)
+        assert view["range_m"] == pytest.approx(35_786_000.0, rel=1e-6)
 
 
 # ------------------------------------------------------------------ workbench
