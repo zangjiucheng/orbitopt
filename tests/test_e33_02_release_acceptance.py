@@ -88,7 +88,7 @@ def test_full_release_acceptance_passes(tmp_path):
 
 
 def test_cli_writes_the_report_and_exits_with_its_verdict(monkeypatch, tmp_path):
-    from orbitopt import cli
+    from orbitopt.cli import workflows as cli
 
     for passed, code in ((True, 0), (False, 1)):
         monkeypatch.setattr(acceptance, "run_release_acceptance",
@@ -109,7 +109,7 @@ def test_cli_parser_accepts_release_acceptance():
 
 
 def test_cli_json_prints_the_written_document(monkeypatch, tmp_path, capsys):
-    from orbitopt import cli
+    from orbitopt.cli import workflows as cli
 
     monkeypatch.setattr(acceptance, "run_release_acceptance", lambda _root=None: _fake_report(True))
     with pytest.raises(SystemExit) as excinfo:
