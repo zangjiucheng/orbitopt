@@ -7,18 +7,18 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 ## Release
 
 - Package: `orbitopt 0.1.0` (requires Python >=3.10,<3.13)
-- `pyproject.toml`: sha256 `8b947e8d794514b19f2e96babfbb88e89640119c01066bf4167de9d2e1453349` (6026 bytes)
+- `pyproject.toml`: sha256 `5a7c014aba1c8865e7c0eaaf7ce6db7719056d700ae8877b04e0e315e480f863` (6043 bytes)
 - Qualified SHA: `45c687ab1973bea23f0fc3a2510edf6ad43475f9` (from `docs/r02-01-ci-qualification.md`)
 
 ## Counts
 
 | Section | Entries |
 |---|---|
-| Schemas | 58 |
-| Experiment results (`benchmarks/results/`) | 689 |
+| Schemas | 63 |
+| Experiment results (`benchmarks/results/`) | 691 |
 | CI workflows | 4 |
 | CI runs | 0 (GAP: see below) |
-| Documentation | 138 |
+| Documentation | 196 |
 | R02 aggregations | 10 |
 
 ## Schemas
@@ -34,6 +34,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/agent-trace-1.4.json` | 1.4 | https://zangjiucheng.github.io/orbitopt/schemas/agent-trace-1.4.json |
 | `src/orbitopt/schemas/attitude-stage-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/attitude-stage-1.0.json |
 | `src/orbitopt/schemas/cislunar-reference-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/cislunar-reference-1.0.json |
+| `src/orbitopt/schemas/conjunction-screening-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/conjunction-screening-1.0.json |
 | `src/orbitopt/schemas/constellation-stage-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/constellation-stage-1.0.json |
 | `src/orbitopt/schemas/crossenv-exchange-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/crossenv-exchange-1.0.json |
 | `src/orbitopt/schemas/crossenv-plan-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/crossenv-plan-1.0.json |
@@ -45,13 +46,16 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/env-comparison-1.1.json` | 1.1 | https://github.com/zangjiucheng/orbitopt/schemas/env-comparison-1.1.json |
 | `src/orbitopt/schemas/env-comparison-series-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/env-comparison-series-1.0.json |
 | `src/orbitopt/schemas/error-budget-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/raw/main/src/orbitopt/schemas/error-budget-1.0.json |
+| `src/orbitopt/schemas/evidence-seal-1.0.json` | 1.0 | https://orbitopt.dev/schemas/evidence-seal-1.0.json |
 | `src/orbitopt/schemas/experiment-artifact-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/experiment-artifact-1.0.json |
 | `src/orbitopt/schemas/flight-result-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/flight-result-1.0.json |
 | `src/orbitopt/schemas/flight-target-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/flight-target-1.0.json |
 | `src/orbitopt/schemas/force-stack-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/force-stack-1.0.json |
+| `src/orbitopt/schemas/frozen-workflow-run-1.0.json` | 1.0 | https://orbitopt.dev/schemas/frozen-workflow-run-1.0.json |
 | `src/orbitopt/schemas/gnc-contracts-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/gnc-contracts-1.0.json |
 | `src/orbitopt/schemas/gnc-sensor-config-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/gnc-sensor-config-1.0.json |
 | `src/orbitopt/schemas/handoff-state-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/handoff-state-1.0.json |
+| `src/orbitopt/schemas/interplanetary-transfer-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/interplanetary-transfer-1.0.json |
 | `src/orbitopt/schemas/launch-sites-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/launch-sites-1.0.json |
 | `src/orbitopt/schemas/launch-vehicles-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/launch-vehicles-1.0.json |
 | `src/orbitopt/schemas/mission-flight-lab-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/mission-flight-lab-1.0.json |
@@ -74,6 +78,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/relative-state-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/relative-state-1.0.json |
 | `src/orbitopt/schemas/release-manifest-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/release-manifest-1.0.json |
 | `src/orbitopt/schemas/rendezvous-mission-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/rendezvous-mission-1.0.json |
+| `src/orbitopt/schemas/replay-qualification-1.0.json` | 1.0 | https://orbitopt.dev/schemas/replay-qualification-1.0.json |
 | `src/orbitopt/schemas/scene-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/scene-1.0.json |
 | `src/orbitopt/schemas/scientific-design-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/scientific-design-1.0.json |
 | `src/orbitopt/schemas/scientific-model-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/scientific-model-1.0.json |

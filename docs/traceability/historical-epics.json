@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "f26eeab9ea4a398669b18f1d92e37d49f264ce38",
-    "commit_count": 1320,
+    "head_sha": "bea1c53c0aa9c583b7fe9381e970a001894d75eb",
+    "commit_count": 1382,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
@@ -2105,6 +2105,50 @@
       "gaps": []
     },
     {
+      "openproject_epic_id": 538,
+      "slug": "e19-interplanetary-astrodynamics-and-solar-syste",
+      "merge_commits": [
+        {
+          "sha": "d092d52b543bb42d822df6d3af181b9c85b00da3",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/538-epic-e19-interplanetary-astrodynamics-and-solar-syste-558-task-e19-01-define-the-transfer-contract' into 538-epic-e19-interplanetary-astrodynamics-and-solar-syste-main"
+        },
+        {
+          "sha": "02e2b904800a7b5b0a0fc8bedea6869529edf328",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/538-epic-e19-interplanetary-astrodynamics-and-solar-syste-559-task-e19-02-screen-and-promote-transfer-candidates' into 538-epic-e19-interplanetary-astrodynamics-and-solar-syste-main"
+        },
+        {
+          "sha": "ef9b5009209ce6ad7d979680b1ed5292d608877d",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/538-epic-e19-interplanetary-astrodynamics-and-solar-syste-560-task-e19-03-qualify-trajectory-and-launch-window-sear' into 538-epic-e19-interplanetary-astrodynamics-and-solar-syste-main"
+        },
+        {
+          "sha": "bbf4991ffa8aed0e958cacb9e970b98498865ad8",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/538-epic-e19-interplanetary-astrodynamics-and-solar-syste-561-task-e19-04-add-the-no-code-earth-mars-workflow' into 538-epic-e19-interplanetary-astrodynamics-and-solar-syste-main"
+        },
+        {
+          "sha": "8a4901ca9149902e592c42f1081391733198ca7a",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/main' into 538-epic-e19-interplanetary-astrodynamics-and-solar-syste-main"
+        },
+        {
+          "sha": "451d63eb82f6fdcd91d46391d86c8b7a9a1729bc",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/538-epic-e19-interplanetary-astrodynamics-and-solar-syste-main'"
+        }
+      ],
+      "task_ids_evidenced": [
+        558,
+        559,
+        560,
+        561
+      ],
+      "workstream_code": "e19",
+      "gaps": []
+    },
+    {
       "openproject_epic_id": 539,
       "slug": "e21-spacecraft-attitude-dynamics",
       "merge_commits": [
@@ -2223,6 +2267,38 @@
       "gaps": []
     },
     {
+      "openproject_epic_id": 543,
+      "slug": "e25-civil-space-situational-awareness",
+      "merge_commits": [
+        {
+          "sha": "c067f799fa1e0853727599441e1148566c4a8ac7",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/543-epic-e25-civil-space-situational-awareness-571-task-e25-01-compose-civil-conjunction-screening' into 543-epic-e25-civil-space-situational-awareness-main"
+        },
+        {
+          "sha": "2cc6720b7e2365ee1ce1a46eaaec01ccbcd535cd",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/543-epic-e25-civil-space-situational-awareness-572-task-e25-02-verify-conjunction-observables' into 543-epic-e25-civil-space-situational-awareness-main"
+        },
+        {
+          "sha": "183d01e3fb16ef1291fab661fe785c86faead0e2",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/main' into 543-epic-e25-civil-space-situational-awareness-main"
+        },
+        {
+          "sha": "fe84966a7d6c77ebe5441505813d7c1800655407",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/543-epic-e25-civil-space-situational-awareness-main'"
+        }
+      ],
+      "task_ids_evidenced": [
+        571,
+        572
+      ],
+      "workstream_code": "e25",
+      "gaps": []
+    },
+    {
       "openproject_epic_id": 544,
       "slug": "e26-constellation-engineering-and-coverage-analy",
       "merge_commits": [
@@ -2247,6 +2323,38 @@
         574
       ],
       "workstream_code": "e26",
+      "gaps": []
+    },
+    {
+      "openproject_epic_id": 545,
+      "slug": "e27-uncertainty-aware-orbital-science-and-robust",
+      "merge_commits": [
+        {
+          "sha": "265c917d8031a0e05056413f8aae8f2ccd080d71",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/545-epic-e27-uncertainty-aware-orbital-science-and-robust-575-task-e27-01-define-orbital-uncertainty-and-frozen-pro' into 545-epic-e27-uncertainty-aware-orbital-science-and-robust-main"
+        },
+        {
+          "sha": "c6ac58c7f9c4462dd6865e9e7dfcd0985f5a9023",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/545-epic-e27-uncertainty-aware-orbital-science-and-robust-576-task-e27-02-compose-and-independently-verify-orbital' into 545-epic-e27-uncertainty-aware-orbital-science-and-robust-main"
+        },
+        {
+          "sha": "f6211c89af93bfa2f1cbe4481fa60b163642a458",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/main' into 545-epic-e27-uncertainty-aware-orbital-science-and-robust-main"
+        },
+        {
+          "sha": "09f41610b7b09939888ccd24eb21bb664126865e",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/545-epic-e27-uncertainty-aware-orbital-science-and-robust-main'"
+        }
+      ],
+      "task_ids_evidenced": [
+        575,
+        576
+      ],
+      "workstream_code": "e27",
       "gaps": []
     },
     {
@@ -2311,6 +2419,102 @@
         580
       ],
       "workstream_code": "e29",
+      "gaps": []
+    },
+    {
+      "openproject_epic_id": 548,
+      "slug": "e30-agentic-scientific-investigation",
+      "merge_commits": [
+        {
+          "sha": "9ac7a31cc5aeb96ee66addb74291969026ef3e1c",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/548-epic-e30-agentic-scientific-investigation-581-task-e30-01-compose-bounded-scientific-investigation' into 548-epic-e30-agentic-scientific-investigation-main"
+        },
+        {
+          "sha": "c8c4c847340c4c1bd7986a0c4b12001831758cfa",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/548-epic-e30-agentic-scientific-investigation-582-task-e30-02-compare-with-deterministic-investigation' into 548-epic-e30-agentic-scientific-investigation-main"
+        },
+        {
+          "sha": "5359439d7695ab65809f9ebfa43d61e30414b556",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/main' into 548-epic-e30-agentic-scientific-investigation-main"
+        },
+        {
+          "sha": "49046367bb1338bd456ec090f2b1b23c498a42ef",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/548-epic-e30-agentic-scientific-investigation-main'"
+        }
+      ],
+      "task_ids_evidenced": [
+        581,
+        582
+      ],
+      "workstream_code": "e30",
+      "gaps": []
+    },
+    {
+      "openproject_epic_id": 549,
+      "slug": "e31-distributed-astrodynamics-computing-and-exec",
+      "merge_commits": [
+        {
+          "sha": "a7d1ab1a1802112654887c18c5dcc36110180aab",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/549-epic-e31-distributed-astrodynamics-computing-and-exec-583-task-e31-01-harden-the-local-execution-seam' into 549-epic-e31-distributed-astrodynamics-computing-and-exec-main"
+        },
+        {
+          "sha": "39111a9064168c8f5abda4c969a34313b6004e07",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/549-epic-e31-distributed-astrodynamics-computing-and-exec-584-task-e31-02-validate-remote-execution-when-demand-is' into 549-epic-e31-distributed-astrodynamics-computing-and-exec-main"
+        },
+        {
+          "sha": "0ceb0dab61075549d80393f4ef90f40c6d51ec88",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/main' into 549-epic-e31-distributed-astrodynamics-computing-and-exec-main"
+        },
+        {
+          "sha": "7ffab94d0703933ccc7bdad9b6b446eb3bc9d92d",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/549-epic-e31-distributed-astrodynamics-computing-and-exec-main'"
+        }
+      ],
+      "task_ids_evidenced": [
+        583,
+        584
+      ],
+      "workstream_code": "e31",
+      "gaps": []
+    },
+    {
+      "openproject_epic_id": 550,
+      "slug": "e32-scientific-reproducibility-evidence-and-qual",
+      "merge_commits": [
+        {
+          "sha": "782cc0e99288b60d50cabc4a3af30dc0c50a77ff",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/550-epic-e32-scientific-reproducibility-evidence-and-qual-585-task-e32-01-define-evidence-and-sealing-requirements' into 550-epic-e32-scientific-reproducibility-evidence-and-qual-main"
+        },
+        {
+          "sha": "93a31b3497a46b0147e781eb93377e870a90c13a",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/550-epic-e32-scientific-reproducibility-evidence-and-qual-586-task-e32-02-qualify-supported-workflow-replay' into 550-epic-e32-scientific-reproducibility-evidence-and-qual-main"
+        },
+        {
+          "sha": "d15244155e2b0214ac047617de0a1239607a5307",
+          "date": "2026-12-21",
+          "subject": "Merge remote-tracking branch 'origin/main' into 550-epic-e32-scientific-reproducibility-evidence-and-qual-main"
+        },
+        {
+          "sha": "fd2c49cf6f166b79225144868e600d76bf2c4cb8",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/550-epic-e32-scientific-reproducibility-evidence-and-qual-main'"
+        }
+      ],
+      "task_ids_evidenced": [
+        585,
+        586
+      ],
+      "workstream_code": "e32",
       "gaps": []
     },
     {
@@ -2381,6 +2585,11 @@
           "sha": "f26eeab9ea4a398669b18f1d92e37d49f264ce38",
           "date": "2026-12-21",
           "subject": "Merge remote-tracking branch 'origin/main' into 615-epic-r02-review-remediation-round-2-main"
+        },
+        {
+          "sha": "d189841ddecf5078e2ae48bfd51ea588f9698fcf",
+          "date": "2026-12-21",
+          "subject": "Merge epic #615 into main"
         }
       ],
       "task_ids_evidenced": [
@@ -6188,8 +6397,8 @@
         },
         {
           "path": "tests/test_e14_08_providers.py",
-          "last_touched_commit": "c8520e8458cc1844fc9e38b0ce9e9e5f3045d349",
-          "last_touched_date": "2026-12-02"
+          "last_touched_commit": "80097cfd6c13c7f0167c9f0f42e03ee700618061",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e14_09_studio.py",
@@ -6198,7 +6407,7 @@
         },
         {
           "path": "tests/test_e14_09_studio_widgets.py",
-          "last_touched_commit": "798914d5bfedb8e6ee9ebb0c73b90a9d49861155",
+          "last_touched_commit": "234337adc804a5984ce0fe8a5b62f939893618ae",
           "last_touched_date": "2026-12-21"
         },
         {
@@ -6703,8 +6912,8 @@
         },
         {
           "path": "tests/test_e15_01_experiment_contract.py",
-          "last_touched_commit": "03355e328037eccc87b47e3cb2ddab67aa59dc11",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "a5e9e189084f5521a595a4d9c60fea5ec93b36fe",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e15_02_design_of_experiments.py",
@@ -9181,6 +9390,63 @@
       "gaps": []
     },
     {
+      "code": "e19",
+      "openproject_epic_id": 538,
+      "commit_count": 10,
+      "first_commit": "988848f74b193041f1747db0cd3e5dbff2ad8f6f",
+      "last_commit": "451d63eb82f6fdcd91d46391d86c8b7a9a1729bc",
+      "commits": [
+        "988848f74b193041f1747db0cd3e5dbff2ad8f6f",
+        "d092d52b543bb42d822df6d3af181b9c85b00da3",
+        "eec586b5774f32ae0856088b04b59243eb8370bf",
+        "02e2b904800a7b5b0a0fc8bedea6869529edf328",
+        "ef9b5009209ce6ad7d979680b1ed5292d608877d",
+        "ac808b8906b074cc3e03528b3ec69e977fa48243",
+        "bbf4991ffa8aed0e958cacb9e970b98498865ad8",
+        "8a4901ca9149902e592c42f1081391733198ca7a",
+        "ae5f6b8fde00b8cccaf0a74e8495ff17316a9a59",
+        "451d63eb82f6fdcd91d46391d86c8b7a9a1729bc"
+      ],
+      "evidence_artifacts": [
+        {
+          "path": "benchmarks/bench_e19_05_fidelity_tradeoffs.py",
+          "last_touched_commit": "ac808b8906b074cc3e03528b3ec69e977fa48243",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "benchmarks/results/e19-05/fidelity-tradeoffs.json",
+          "last_touched_commit": "ac808b8906b074cc3e03528b3ec69e977fa48243",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e19_01_transfer_contract.py",
+          "last_touched_commit": "ae5f6b8fde00b8cccaf0a74e8495ff17316a9a59",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e19_02_transfer_screening.py",
+          "last_touched_commit": "ae5f6b8fde00b8cccaf0a74e8495ff17316a9a59",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e19_03_qualification.py",
+          "last_touched_commit": "ae5f6b8fde00b8cccaf0a74e8495ff17316a9a59",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e19_04_workflow.py",
+          "last_touched_commit": "ae5f6b8fde00b8cccaf0a74e8495ff17316a9a59",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e19_05_fidelity_tradeoffs.py",
+          "last_touched_commit": "ae5f6b8fde00b8cccaf0a74e8495ff17316a9a59",
+          "last_touched_date": "2026-12-21"
+        }
+      ],
+      "gaps": []
+    },
+    {
       "code": "e20",
       "openproject_epic_id": 504,
       "commit_count": 49,
@@ -9265,8 +9531,8 @@
         },
         {
           "path": "tests/test_e20_02_spherical_harmonic_gravity.py",
-          "last_touched_commit": "6ee4feb929cbfffe71b8b8530083811a78bf3ce6",
-          "last_touched_date": "2026-12-03"
+          "last_touched_commit": "ae1ed59ba99df9b0e7c93c37a4ed9a4c9546f0a1",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e20_03_third_body_perturbations.py",
@@ -9431,6 +9697,44 @@
       "gaps": []
     },
     {
+      "code": "e25",
+      "openproject_epic_id": 543,
+      "commit_count": 6,
+      "first_commit": "0cdd017c96c161ce8b072897db171ef95778e007",
+      "last_commit": "fe84966a7d6c77ebe5441505813d7c1800655407",
+      "commits": [
+        "0cdd017c96c161ce8b072897db171ef95778e007",
+        "c067f799fa1e0853727599441e1148566c4a8ac7",
+        "e8759c292211baa0efd9143805ecfa9112c454c8",
+        "2cc6720b7e2365ee1ce1a46eaaec01ccbcd535cd",
+        "183d01e3fb16ef1291fab661fe785c86faead0e2",
+        "fe84966a7d6c77ebe5441505813d7c1800655407"
+      ],
+      "evidence_artifacts": [
+        {
+          "path": "benchmarks/bench_e25_02_conjunction_verification.py",
+          "last_touched_commit": "b6be719f25761f87736272a376d4eead1c484df1",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "benchmarks/results/e25-02/verification.json",
+          "last_touched_commit": "b6be719f25761f87736272a376d4eead1c484df1",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e25_01_conjunction_screening.py",
+          "last_touched_commit": "b6be719f25761f87736272a376d4eead1c484df1",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e25_02_conjunction_verification.py",
+          "last_touched_commit": "b6be719f25761f87736272a376d4eead1c484df1",
+          "last_touched_date": "2026-12-21"
+        }
+      ],
+      "gaps": []
+    },
+    {
       "code": "e26",
       "openproject_epic_id": 544,
       "commit_count": 6,
@@ -9463,6 +9767,35 @@
         {
           "path": "tests/test_e26_02_constellation_verification.py",
           "last_touched_commit": "4597b0ffdd0a0b0473d0cd4db84930a704ad8ec2",
+          "last_touched_date": "2026-12-21"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "code": "e27",
+      "openproject_epic_id": 545,
+      "commit_count": 7,
+      "first_commit": "5234297381d2c918272c4a68215bc0fd9c4d26b9",
+      "last_commit": "09f41610b7b09939888ccd24eb21bb664126865e",
+      "commits": [
+        "5234297381d2c918272c4a68215bc0fd9c4d26b9",
+        "265c917d8031a0e05056413f8aae8f2ccd080d71",
+        "9139c650c5c789b386a4b6681a2085333bd05a78",
+        "c6ac58c7f9c4462dd6865e9e7dfcd0985f5a9023",
+        "f6211c89af93bfa2f1cbe4481fa60b163642a458",
+        "bcb5f3e7468ad30e966847fdc33fc8e0195e5b1a",
+        "09f41610b7b09939888ccd24eb21bb664126865e"
+      ],
+      "evidence_artifacts": [
+        {
+          "path": "tests/test_e27_01_orbital_uncertainty_protocol.py",
+          "last_touched_commit": "bcb5f3e7468ad30e966847fdc33fc8e0195e5b1a",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e27_02_orbital_composition.py",
+          "last_touched_commit": "bcb5f3e7468ad30e966847fdc33fc8e0195e5b1a",
           "last_touched_date": "2026-12-21"
         }
       ],
@@ -9549,6 +9882,89 @@
         {
           "path": "tests/test_e29_02_replanning.py",
           "last_touched_commit": "8131d71f7ed633e4ab7cb4d215c014fc9e82fece",
+          "last_touched_date": "2026-12-21"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "code": "e30",
+      "openproject_epic_id": 548,
+      "commit_count": 6,
+      "first_commit": "0a0c19c3bdcea72865c84af05794417ccce692b5",
+      "last_commit": "49046367bb1338bd456ec090f2b1b23c498a42ef",
+      "commits": [
+        "0a0c19c3bdcea72865c84af05794417ccce692b5",
+        "9ac7a31cc5aeb96ee66addb74291969026ef3e1c",
+        "a2d37f168180b0c397e10d4a1437f07ddd0d490b",
+        "c8c4c847340c4c1bd7986a0c4b12001831758cfa",
+        "5359439d7695ab65809f9ebfa43d61e30414b556",
+        "49046367bb1338bd456ec090f2b1b23c498a42ef"
+      ],
+      "evidence_artifacts": [
+        {
+          "path": "tests/test_e30_01_bounded_investigation.py",
+          "last_touched_commit": "863247fbd1c761eb86603442fcfe7d4319fd8db4",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e30_02_baseline_comparison.py",
+          "last_touched_commit": "863247fbd1c761eb86603442fcfe7d4319fd8db4",
+          "last_touched_date": "2026-12-21"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "code": "e31",
+      "openproject_epic_id": 549,
+      "commit_count": 5,
+      "first_commit": "300188659818be360259a2245bfe0af68062df93",
+      "last_commit": "7ffab94d0703933ccc7bdad9b6b446eb3bc9d92d",
+      "commits": [
+        "300188659818be360259a2245bfe0af68062df93",
+        "a7d1ab1a1802112654887c18c5dcc36110180aab",
+        "39111a9064168c8f5abda4c969a34313b6004e07",
+        "0ceb0dab61075549d80393f4ef90f40c6d51ec88",
+        "7ffab94d0703933ccc7bdad9b6b446eb3bc9d92d"
+      ],
+      "evidence_artifacts": [
+        {
+          "path": "tests/test_e31_01_execution.py",
+          "last_touched_commit": "80097cfd6c13c7f0167c9f0f42e03ee700618061",
+          "last_touched_date": "2026-12-22"
+        },
+        {
+          "path": "tests/test_e31_02_remote_execution.py",
+          "last_touched_commit": "80097cfd6c13c7f0167c9f0f42e03ee700618061",
+          "last_touched_date": "2026-12-22"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "code": "e32",
+      "openproject_epic_id": 550,
+      "commit_count": 6,
+      "first_commit": "2bfeb9511e858b1bda3a2076e0cd41792a1c6306",
+      "last_commit": "fd2c49cf6f166b79225144868e600d76bf2c4cb8",
+      "commits": [
+        "2bfeb9511e858b1bda3a2076e0cd41792a1c6306",
+        "782cc0e99288b60d50cabc4a3af30dc0c50a77ff",
+        "f6e4a10ae859700024d1419990cbfcf10b34bd83",
+        "93a31b3497a46b0147e781eb93377e870a90c13a",
+        "d15244155e2b0214ac047617de0a1239607a5307",
+        "fd2c49cf6f166b79225144868e600d76bf2c4cb8"
+      ],
+      "evidence_artifacts": [
+        {
+          "path": "tests/test_e32_01_evidence_sealing.py",
+          "last_touched_commit": "f9d4fc549f2ec2c34d698b4c8263716f10dc2aaa",
+          "last_touched_date": "2026-12-21"
+        },
+        {
+          "path": "tests/test_e32_02_replay_qualification.py",
+          "last_touched_commit": "f9d4fc549f2ec2c34d698b4c8263716f10dc2aaa",
           "last_touched_date": "2026-12-21"
         }
       ],
