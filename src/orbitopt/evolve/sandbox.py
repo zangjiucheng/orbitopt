@@ -10,6 +10,11 @@ The two processes exchange one JSON object per line. The child sends ``ready``, 
 ``x`` of a message is read. This process gates every vector, counts evaluations, kills the child on the first broken
 rule, and computes the final score itself after the child is dead.
 
+The caller chooses ``problem.seed``. The same source, problem and seed give the same answer on one machine, because
+string hashes are fixed and the global ``random`` generator starts from the seed. A program can still break this: with
+the clock, ``os.urandom``, an unseeded ``random.Random()``, the order of a set of objects hashed by address, or by
+running close to a time or memory limit.
+
 macOS uses ``sandbox-exec`` with a deny-default profile and a watchdog for memory and CPU time. Linux (x86-64) uses Landlock, seccomp
 and rlimits, which need no privileges, no user namespace and no extra package. If the isolation cannot be set up,
 :class:`IsolationUnavailable` is raised and the candidate source never leaves this process.
@@ -39,6 +44,7 @@ from .problem import Problem, Reason, Rejection, Score, gate
 
 POLL_S = 0.01
 MAX_FILES = 256
+CHILD_ENVIRONMENT = {"PYTHONHASHSEED": "0"}
 
 # (deny default) does not cover process-info on macOS. Without the explicit rule a candidate can read this process's
 # environment through the KERN_PROCARGS2 sysctl.
@@ -97,7 +103,7 @@ class RunResult:
     log: str
 
 
-def run_candidate(source: str, problem: Problem, limits: Limits = Limits()) -> RunResult:
+def run_candidate(source: str, problem: Problem, limits: Limits = Limits(), seed: int = 0) -> RunResult:
     root = Path(tempfile.mkdtemp(prefix="orbitopt-evolve-")).resolve()
     try:
         work, canary = root / "work", root / "canary"
@@ -106,12 +112,12 @@ def run_candidate(source: str, problem: Problem, limits: Limits = Limits()) -> R
         config = {"work": str(work), "canary": str(canary), "cpu_s": limits.cpu_s, "disk_bytes": limits.disk_bytes,
                   "memory_bytes": limits.memory_bytes, **_interpreter()}
         with _Child(_command(config), work, limits) as child:
-            return _converse(child, config, source, problem)
+            return _converse(child, config, source, problem, seed)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
 
-def _converse(child: _Child, config: dict, source: str, problem: Problem) -> RunResult:
+def _converse(child: _Child, config: dict, source: str, problem: Problem, seed: int) -> RunResult:
     x, score, evaluations = None, None, 0
     try:
         child.send(config)
@@ -126,7 +132,8 @@ def _converse(child: _Child, config: dict, source: str, problem: Problem) -> Run
             raise Rejection(*child.verdict)
         if sys.platform == "darwin" and _macos_usage(child.pid) is None:
             raise IsolationUnavailable("cannot measure the candidate's memory and CPU time")
-        child.send({"source": source, "lower": problem.lower, "upper": problem.upper, "budget": problem.budget})
+        child.send({"source": source, "lower": problem.lower, "upper": problem.upper, "budget": problem.budget,
+                    "seed": seed})
         while True:
             message = child.receive()
             kind = message.get("type") if type(message) is dict else None
@@ -163,7 +170,8 @@ class _Child:
         self._received = b""
         self._started = time.monotonic()
         self._process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                         stderr=subprocess.PIPE, bufsize=0, cwd=work, env={}, start_new_session=True)
+                                         stderr=subprocess.PIPE, bufsize=0, cwd=work, env=CHILD_ENVIRONMENT,
+                                         start_new_session=True)
         self.pid = self._process.pid
         self._watcher = threading.Thread(target=self._watch, daemon=True)
         self._logger = threading.Thread(target=self._drain_log, daemon=True)
@@ -299,7 +307,9 @@ def _interpreter() -> dict:
 
 
 def _command(config: dict) -> list[str]:
-    python = [config["executable"], "-I", "-S", "-B", "-u", "-X", "utf8", "-c",
+    # Not -I: it ignores PYTHONHASHSEED. The rest of -I is covered by CHILD_ENVIRONMENT being the whole environment,
+    # by -S, which also drops the user's site directory, and by _child.py taking the current directory off sys.path.
+    python = [config["executable"], "-S", "-B", "-u", "-X", "utf8", "-c",
               Path(__file__).with_name("_child.py").read_text(encoding="utf-8")]
     if sys.platform == "linux" and platform.machine() == "x86_64":
         return python

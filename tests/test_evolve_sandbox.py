@@ -3,6 +3,7 @@
 ``ESCAPES`` holds actions that must work in a plain interpreter and fail in the sandbox. Each one runs both ways, so a
 test cannot pass because the action was broken to begin with.
 """
+import ast
 import os
 import socket
 import subprocess
@@ -90,6 +91,34 @@ def test_the_scratch_directory_is_usable_and_removed():
     """)
     assert result.x == (1.0, -2.0), result
     assert not Path(result.log.strip()).exists()
+
+
+def test_the_same_seed_repeats_a_run_and_another_seed_changes_it():
+    source = textwrap.dedent("""
+        import random
+        def solve(problem):
+            own = random.Random(problem.seed).uniform(-1, 1)
+            order = list({"mars", "venus", "earth", "saturn", "jupiter", "mercury"})
+            print(problem.seed, order)
+            return [own + 0.1 * order.index("mars"), random.uniform(-1, 1)]
+    """)
+    first, again, other = (run_candidate(source, TOY, seed=seed) for seed in (7, 7, 8))
+    assert first.reason is Reason.SCORED and first.log.startswith("7 "), first
+    assert (again.x, again.score, again.log) == (first.x, first.score, first.log)
+    assert other.log.startswith("8 ") and other.x[0] != first.x[0] and other.x[1] != first.x[1]
+
+
+def test_the_candidate_starts_without_the_current_directory_on_its_path():
+    result = run("""
+        import os, sys
+        def solve(problem):
+            print(dict(os.environ), "" in sys.path or os.getcwd() in sys.path, "site" in sys.modules)
+            return [0, 0]
+    """)
+    environment, _, rest = result.log.strip().partition("} ")
+    assert rest == "False False", result
+    names = set(ast.literal_eval(environment + "}"))
+    assert names <= {"PYTHONHASHSEED", "LC_CTYPE", "__CF_USER_TEXT_ENCODING"}
 
 
 # --- cheating on the score ---------------------------------------------------------------------------------------

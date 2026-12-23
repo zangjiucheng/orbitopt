@@ -3,10 +3,13 @@
 It locks the process down, proves the lock by trying what must fail, and only then asks the parent for the candidate
 source. The parent trusts nothing this process says after that point.
 """
+import sys
+
+sys.path[:] = [entry for entry in sys.path if entry]  # python -c puts the current directory first
+
 import json
 import os
 import resource
-import sys
 
 # Linux x86-64 system calls a single-threaded Python program needs. Anything else fails with EPERM. There is no call
 # here that creates a process or thread, opens a socket, signals or traces a process, or changes file metadata: the
@@ -166,6 +169,7 @@ class Problem:
         self.lower = spec["lower"]
         self.upper = spec["upper"]
         self.budget = spec["budget"]
+        self.seed = spec["seed"]
         self._ask = ask
 
     def evaluate(self, x):
@@ -199,6 +203,8 @@ def main():
         return json.loads(reply)
 
     start = ask({"type": "ready"})
+    import random
+    random.seed(start["seed"])
     namespace = {"__name__": "candidate"}
     exec(compile(start["source"], "candidate.py", "exec"), namespace)
     send({"type": "answer", "x": namespace["solve"](Problem(start, ask))})
