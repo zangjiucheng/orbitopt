@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (1f15acc06721a1fbf1396112a8385d953be29399), 1402 commits. Regenerate with:
+Generated from `HEAD` (a5c9b4adac8b7812b11a344c6a6b4213e3f71ddd), 1405 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -1357,7 +1357,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e17_05_jacobi_hill_regions.py` (last touched 3dbd6d2, 2026-12-03)
 - `tests/test_e17_06_periodic_orbits.py` (last touched f2d6919, 2026-12-03)
 - `tests/test_e17_07_nonlinear_stability.py` (last touched dc09132, 2026-12-03)
-- `tests/test_e17_08_poincare_sections.py` (last touched 47233fe, 2026-12-03)
+- `tests/test_e17_08_poincare_sections.py` (last touched 9f7f230, 2026-12-23)
 - `tests/test_e17_09_multibody_studio.py` (last touched 84e8d35, 2026-12-03)
 - `tests/test_e17_09_multibody_workspace.py` (last touched dcf0650, 2026-12-03)
 - `tests/test_e17_10_qualification.py` (last touched 849db1a, 2026-12-03)
