@@ -231,7 +231,7 @@ def _run_cli_with_fake_builder(monkeypatch, tmp_path, report):
     monkeypatch.setattr(sys.modules[__name__], "_fake_cli_builder", fake_builder, raising=False)
     monkeypatch.setitem(mc._KIND_BUILDERS, "geo-raising", (__name__, "_fake_cli_builder"))
     monkeypatch.setattr(sf, "write_scene", fake_write)
-    monkeypatch.setattr("orbitopt.cli._load_and_validate_config",
+    monkeypatch.setattr("orbitopt.cli.core._load_and_validate_config",
                         lambda path: {"schemaVersion": "1.0",
                                       "mission": {"id": "m", "title": "M", "kind": "geo-raising"},
                                       "output": {"scene_file": str(tmp_path / "scene.json")}})

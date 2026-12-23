@@ -4,8 +4,7 @@
 environments; ``stage`` is the internal entry the orchestrator invokes inside
 each declared interpreter; ``verify`` re-validates a sealed exchange. The
 argument parser is the main CLI's (the ``crossenv`` group is declared in
-``orbitopt/cli.py`` so the docs generator can extract it); standalone use
-just prepends the group name.
+``orbitopt/cli/crossenv.py``); standalone use just prepends the group name.
 """
 
 from __future__ import annotations

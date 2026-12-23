@@ -84,7 +84,7 @@ def test_cli_view_routes_yaml_through_the_config_cache(tmp_path, monkeypatch):
     source-fingerprint scene cache rather than trying to read YAML as a
     scene JSON."""
     import orbitopt.pipeline.mission_config as mc
-    from orbitopt import cli
+    from orbitopt.cli.core import resolve_scene
 
     seen = {}
 
@@ -95,13 +95,13 @@ def test_cli_view_routes_yaml_through_the_config_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(mc, "cached_scene_from_config", fake_cached)
     path = tmp_path / "a2.yml"
     path.write_text(yaml.safe_dump(MINIMAL_CONFIG), encoding="utf-8")
-    assert cli.resolve_scene(str(path))["id"] == "artemis2"
+    assert resolve_scene(str(path))["id"] == "artemis2"
     assert seen["config"]["mission"]["kind"] == "lunar-free-return"
 
     broken = tmp_path / "broken.yaml"
     broken.write_text(yaml.safe_dump(_with(entry={"target_fpa_deg": 3.0})), encoding="utf-8")
     with pytest.raises(SystemExit):
-        cli.resolve_scene(str(broken))
+        resolve_scene(str(broken))
 
 
 def test_cached_scene_from_config_uses_scene_cache(tmp_path, monkeypatch):

@@ -26,6 +26,7 @@ GROUPS = {
     "environment": "Space environment contract",
     "evidence": "Sealed evidence and replay qualification",
     "agent": "LLM agent runtime",
+    "cli": "Command line",
     "astro": "Multi-body astrodynamics",
     "attitude": "Spacecraft attitude dynamics",
     "cislunar": "Integrated cislunar scientific analysis",
@@ -356,14 +357,24 @@ def literal_or_source(node):
         return ast.unparse(node)
 
 
+def parser_statements(module="__init__", function="build_parser"):
+    """The statements that declare the CLI parsers, with each group's ``register`` in place of the loop over groups."""
+    tree = ast.parse((PACKAGE / "cli" / f"{module}.py").read_text(encoding="utf-8"))
+    builder = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == function)
+    for statement in builder.body:
+        if isinstance(statement, ast.For):
+            for group in statement.iter.elts:
+                yield from parser_statements(group.id, "register")
+        else:
+            yield statement
+
+
 def cli_commands():
     """Read argparse declarations without importing optional dependencies."""
-    tree = ast.parse((PACKAGE / "cli.py").read_text(encoding="utf-8"))
-    builder = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "build_parser")
     commands = {"orbitopt": {"help": "Launch Mission Control by default.", "arguments": []}}
     owners = {"parser": "orbitopt"}
     subparsers = {}
-    for statement in builder.body:
+    for statement in parser_statements():
         call = statement.value if isinstance(statement, (ast.Assign, ast.Expr)) else None
         if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
             continue
