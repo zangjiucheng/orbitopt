@@ -41,7 +41,8 @@ from orbitopt.scenes import scene_cache
 from orbitopt.environment.space_weather import BUNDLED_CACHE_DIR, load_space_weather_cache
 from orbitopt.evidence import replay, sealing
 from orbitopt.flightlab.replay_context import _packaged_inputs
-from orbitopt.verify import acceptance_matrix, independent_dynamics, report
+from orbitopt.hifi import report
+from orbitopt.verify import acceptance_matrix, independent_dynamics
 
 acceptance_matrix.load_matrix()
 load_space_weather_cache(BUNDLED_CACHE_DIR)

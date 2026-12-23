@@ -30,7 +30,7 @@ from orbitopt.verify.full_chain import (
     build_full_chain_report,
     verify_reference_digests,
 )
-from orbitopt.verify.report import EVIDENCE_TYPES, report_digest
+from orbitopt.hifi.report import EVIDENCE_TYPES, report_digest
 
 REPO = Path(__file__).resolve().parents[1]
 REF_ROOT = Path(__file__).parent / "data" / "mission" / "reference" / "e5-05-reference-mission"

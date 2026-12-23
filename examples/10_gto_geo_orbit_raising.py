@@ -84,7 +84,7 @@ def main():
 def _verify_in_tudatpy(problem, x):
     """Stage two: re-fly the screening champion under J2+J22+Sun+Moon and refine
     the final apogee burn to true GEO -- the framework's high-fidelity check."""
-    from orbitopt.verify.geo_insertion import verify_geo_raising
+    from orbitopt.hifi.geo_insertion import verify_geo_raising
 
     print("\n--- tudatpy verification (J2 + J22 + Sun + Moon) ---")
     r = verify_geo_raising(problem, x, step_size=120.0, stationkeeping_days=3.0)

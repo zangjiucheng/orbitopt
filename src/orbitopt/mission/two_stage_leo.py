@@ -1625,7 +1625,7 @@ def _check_category(name: str) -> str:
     optimizer converging -- is numerical consistency; grading against the
     target orbit, the Gate-B verdict, tudatpy's re-fly and the M-05 report
     (a residual against an analytic coast) is model agreement."""
-    from orbitopt.verify.report import CHECK_MODEL, CHECK_NUMERICAL
+    from orbitopt.hifi.report import CHECK_MODEL, CHECK_NUMERICAL
 
     if name.startswith(("station.", "handoff.", "mass.", "parking.")):
         return CHECK_NUMERICAL
@@ -1659,7 +1659,7 @@ def _check_evidence(name: str) -> str:
     the flight target's own limits) is graded against the **design input**
     itself -- internal consistency, not independent validation. Recovery
     handoff continuity is chain integrity, i.e. numerical consistency."""
-    from orbitopt.verify.report import (
+    from orbitopt.hifi.report import (
         EVIDENCE_ANALYTICAL,
         EVIDENCE_DESIGN_INPUT,
         EVIDENCE_INDEPENDENT_MODEL,
@@ -1691,7 +1691,7 @@ def mission_report(mission: TwoStageLeoMission) -> dict:
     parking handoff documents, propagation summary, not-assessed list, child
     report paths + digests) under ``inputs``. Not written here -- see
     :func:`run_two_stage_leo`."""
-    from orbitopt.verify.report import provenance, report_digest, status_from_checks, to_jsonable
+    from orbitopt.hifi.report import provenance, report_digest, status_from_checks, to_jsonable
 
     checks = {c.id: bool(c.passed) for c in mission.checks}
     status = status_from_checks(checks, {name: _check_category(name) for name in checks},
@@ -1763,7 +1763,7 @@ def mission_report(mission: TwoStageLeoMission) -> dict:
 
 
 def _write_report(mission: TwoStageLeoMission) -> Path:
-    from orbitopt.verify.report import write_report
+    from orbitopt.hifi.report import write_report
 
     return write_report(mission.report, mission.out_dir / _REPORT_FILE)
 
@@ -1779,7 +1779,7 @@ def build_from_config(config: dict, recorder=None) -> dict:
     from orbitopt.flightlab.contract import read_run
     from orbitopt.flightlab.scene_export import run_to_scene
     from orbitopt.pipeline.pipeline import REFINE, SEARCH, SELECT, VERIFY, StageRecorder, default_output_path
-    from orbitopt.verify.report import attach_to_scene
+    from orbitopt.hifi.report import attach_to_scene
 
     mission_doc = config["mission"]
     out_dir = config.get("out_dir") or default_output_path(

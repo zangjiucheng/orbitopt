@@ -29,7 +29,7 @@ from orbitopt.mission.phases import (
     VERDICT_PASSED, full_mission_gate, physical_check_of, physical_mission_gate)
 from orbitopt.mission.two_stage_leo import (
     reference_scenario, run_two_stage_leo, scenario_warnings)
-from orbitopt.verify.report import (RESULT_FAILED, RESULT_NOT_CHECKED, RESULT_PASSED,
+from orbitopt.hifi.report import (RESULT_FAILED, RESULT_NOT_CHECKED, RESULT_PASSED,
                                     validate_report)
 
 REPO = Path(__file__).resolve().parents[1]
@@ -333,7 +333,7 @@ def test_replayed_declared_out_of_scope_propagation_stays_required_physically(tm
 
 
 def test_physical_gate_survives_the_report_digest_round_trip(tmp_path):
-    from orbitopt.verify.report import read_report
+    from orbitopt.hifi.report import read_report
 
     mission = run_two_stage_leo(_replay(tmp_path), tmp_path / "m07", propagate=False)
     report = read_report(mission.report_path)

@@ -61,7 +61,7 @@ _REFLY_NOT_ASSESSED = "orbit-refly-not-assessed"
 
 def _check_category(name: str) -> str:
     """V-04 (task #243) evidence category of one flight-run report check."""
-    from orbitopt.verify.report import CHECK_MODEL, CHECK_NUMERICAL
+    from orbitopt.hifi.report import CHECK_MODEL, CHECK_NUMERICAL
 
     if name == "optimizer_converged":
         return CHECK_NUMERICAL          # converged targeting
@@ -86,7 +86,7 @@ def _check_evidence(name: str) -> str:
     Gate-B check (target band, vehicle limit) grade the flight against the
     **design envelope it was constrained to** -- internal consistency, not
     independent validation."""
-    from orbitopt.verify.report import (
+    from orbitopt.hifi.report import (
         EVIDENCE_DESIGN_INPUT,
         EVIDENCE_INDEPENDENT_MODEL,
         EVIDENCE_NUMERICAL,
@@ -126,7 +126,7 @@ def flight_run_report(run: FlightRun, target: FlightTarget | None = None) -> dic
     pass but also never fabricates a failure; it stays visible as ``null``
     in the report's ``targets`` block. Failed checks carry their
     ``reason_code`` next to them in ``targets.reason_codes``."""
-    from orbitopt.verify.report import build_report, report_digest, status_from_checks
+    from orbitopt.hifi.report import build_report, report_digest, status_from_checks
 
     v = run.verification
     checks: dict[str, bool] = {f"check.{c.id}": bool(c.passed) for c in v.checks}

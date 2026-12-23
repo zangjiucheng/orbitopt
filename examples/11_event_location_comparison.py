@@ -4,7 +4,7 @@ range-rate root finding with local re-propagation), across output steps.
 
 Part A (always runs; numpy/scipy only): a Keplerian lunar flyby with an
 analytic 100 km-altitude perilune -- legacy = nearest sample on the grid,
-new = ``orbitopt.verify.events.find_closest_approach_event`` with a DOP853
+new = ``orbitopt.hifi.events.find_closest_approach_event`` with a DOP853
 re-propagation hook.
 
 Part B (needs tudatpy + SPICE kernels): the same perilune state placed
@@ -20,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.integrate import solve_ivp
 
-from orbitopt.verify import events as ev
+from orbitopt.hifi import events as ev
 
 MU_MOON = 4.9048695e12
 R_MOON_KM = 1737.4
@@ -61,7 +61,7 @@ def part_a():
 def part_b():
     try:
         from orbitopt.bodies import mjd2000_from_date, mjd2000_to_ephemeris_seconds
-        from orbitopt.verify import tudat_propagate as tp
+        from orbitopt.hifi import tudat_propagate as tp
     except Exception as exc:  # pragma: no cover - environment dependent
         print(f"\nPart B skipped (tudatpy stack unavailable: {exc!r})")
         return

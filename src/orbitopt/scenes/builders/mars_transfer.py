@@ -5,7 +5,7 @@ interplanetary analog, and the first mission in this app that leaves Earth's
 sphere of influence at all.
 
 Ends at Mars orbit insertion, not a landing: this framework has no
-atmosphere model (point-mass/N-body gravity only, see verify.tudat_propagate),
+atmosphere model (point-mass/N-body gravity only, see hifi.tudat_propagate),
 so a descent-to-the-surface arc would be fabricated physics, unlike
 everything else this framework claims. Same honesty-about-scope this
 project already applies elsewhere (e.g. geo_raising.py not drawing the
@@ -27,7 +27,7 @@ enough to skip a correction: the real Earth-SOI-exit state (a few days after
 the idealized instant, once Earth's own heliocentric velocity has rotated a
 couple of degrees) misses Mars by well over a million km under real
 Earth/Mars/Jupiter third-body perturbation -- measured, not assumed (see
-verify.mars_insertion's module docstring). A trajectory-correction maneuver
+hifi.mars_insertion's module docstring). A trajectory-correction maneuver
 (TCM) closes this, exactly like every real interplanetary mission flies one
 for the same reason.
 """
@@ -72,13 +72,13 @@ from orbitopt.numerics.multistart import SINGLE_BASIN_HALF_WIDTH, find_diverse_b
 from orbitopt.pipeline.pipeline import CONSTRAINTS, OPTIMIZE, REFINE, SEARCH, SELECT, VERIFY, StageRecorder
 from orbitopt.numerics.transfer_2body import Transfer2BodyProblem
 from orbitopt.timescales import mjd2000_to_utc_datetime
-from orbitopt.verify import report as verification_report
-from orbitopt.verify.mars_insertion import (
+from orbitopt.hifi import report as verification_report
+from orbitopt.hifi.mars_insertion import (
     locate_mars_periapsis,
     target_mars_approach,
     verify_mars_orbit_insertion,
 )
-from orbitopt.verify.tudat_propagate import (
+from orbitopt.hifi.tudat_propagate import (
     body_gravitational_parameter,
     body_position_at_absolute_epoch,
     body_velocity_at_absolute_epoch,

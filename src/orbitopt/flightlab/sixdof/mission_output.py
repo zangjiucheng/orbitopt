@@ -49,7 +49,7 @@ artefacts, beside each other under one directory::
                                           both backends' comparison
 
 The scene document carries the run's verification report under
-``scene["verification"]`` (``orbitopt.verify.report.publish_to_scene``), so
+``scene["verification"]`` (``orbitopt.hifi.report.publish_to_scene``), so
 Mission Control shows the verdicts alongside the trails. ECEF tracks convert
 to GCRS through the FL-002 frame bridge at scene-export time (see
 :mod:`orbitopt.flightlab.scene_export`); the run directory keeps the flown
@@ -598,7 +598,7 @@ def mission_comparison_report(mission_3dof: MissionStudy,
     acceptance checks as the report's checks -- the comparison is green only
     when both runs are. ``inputs.bodies[<body>]`` also carries the run
     terminal bookkeeping of both sides."""
-    from orbitopt.verify.report import (CHECK_NUMERICAL, EVIDENCE_NUMERICAL,
+    from orbitopt.hifi.report import (CHECK_NUMERICAL, EVIDENCE_NUMERICAL,
                                         build_report, report_digest, status_from_checks)
 
     if mission_3dof.backend != BACKEND_3DOF or mission_6dof.backend != BACKEND_6DOF:
@@ -721,7 +721,7 @@ def write_mission_outputs(mission: MissionStudy, run_dir: str | Path, *,
     (``flightlab-<run_id>.verification.json``) and -- with ``scene=True`` --
     the Mission Control scene (``scene.json``, the run's verification report
     published under ``scene["verification"]``). Returns the written paths."""
-    from orbitopt.verify.report import publish_to_scene, write_report
+    from orbitopt.hifi.report import publish_to_scene, write_report
 
     out = Path(run_dir)
     run = to_flight_run_mission(mission, epoch_utc=epoch_utc)
@@ -756,7 +756,7 @@ def write_mission_pair(scenario: TwoStageScenario | None = None,
     Returns ``{"native-pointmass": paths, "native-rigidbody": paths,
     "comparison": report,
     "comparison_path": Path}``."""
-    from orbitopt.verify.report import default_report_path, write_report
+    from orbitopt.hifi.report import default_report_path, write_report
 
     s = scenario or f07_scenario()
     out = Path(out_dir)

@@ -290,7 +290,7 @@ class TestPhysicsVerifiedFromEvidence:
                                                    rendezvous_plan_digest)
         from orbitopt.rendezvous.config import load_reference_config
         from orbitopt.verify.rendezvous_refly import REPORT_KIND, maneuvers_digest
-        from orbitopt.verify.report import report_digest
+        from orbitopt.hifi.report import report_digest
 
         cfg = load_reference_config()
         doc = {"schemaVersion": "1.0", "kind": REPORT_KIND,

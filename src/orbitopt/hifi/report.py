@@ -1,6 +1,6 @@
 """Machine-readable verification report (task #137).
 
-Every high-fidelity verification (``verify.tudat_propagate`` and the mission
+Every high-fidelity verification (``hifi.tudat_propagate`` and the mission
 verifiers built on it) produces one of these: a deterministic JSON document
 that quantifies how far the result can be trusted, rather than a single
 "converged" flag. Each report carries
@@ -57,7 +57,7 @@ file. Validate against ``orbitopt/schemas/verification-report-1.0.json``.
 
 This module is pure numpy/stdlib (no tudatpy import) so it can be unit tested
 and consumed anywhere; the tudat-specific glue lives in
-:func:`orbitopt.verify.tudat_propagate.propagation_report_section` (a thin
+:func:`orbitopt.hifi.tudat_propagate.propagation_report_section` (a thin
 wrapper around :func:`propagation_section`).
 """
 from __future__ import annotations
@@ -395,7 +395,7 @@ def states_at_common_epoch(a, b):
     The run that ends later is interpolated (cubic Hermite dense output,
     impulsive-burn seams respected) down to the shared epoch; the run that
     ends there contributes its own final state unchanged."""
-    from orbitopt.verify.events import HermiteDenseOutput
+    from orbitopt.hifi.events import HermiteDenseOutput
 
     ta, tb = float(a.epochs[-1]), float(b.epochs[-1])
     t = min(ta, tb)
@@ -509,7 +509,7 @@ def propagation_section(
 ) -> dict:
     """One ``propagations[]`` entry of a report.
 
-    ``result`` is duck-typed on :class:`orbitopt.verify.tudat_propagate.
+    ``result`` is duck-typed on :class:`orbitopt.hifi.tudat_propagate.
     PropagationResult`: ``epochs``, ``states``, ``final_state``,
     ``segments`` (coast-arc index ranges), ``model`` (dict with
     ``central_body``, ``perturbing_bodies``, ``earth_spherical_harmonic``,
@@ -864,7 +864,7 @@ def build_report(
     targets: Optional[Mapping] = None,
 ) -> dict:
     """Assemble a complete, digested report. ``propagations`` are sections
-    from :func:`orbitopt.verify.tudat_propagate.propagation_report_section` (a thin
+    from :func:`orbitopt.hifi.tudat_propagate.propagation_report_section` (a thin
 wrapper around :func:`propagation_section`)."""
     propagations = [to_jsonable(p) for p in propagations]
     residuals = [to_jsonable(r) for r in residuals]

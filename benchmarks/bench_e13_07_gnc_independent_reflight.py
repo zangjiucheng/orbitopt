@@ -188,9 +188,9 @@ def independent_verdict(cfg, outcome, log) -> dict:
     from orbitopt.relative.frames import eci_to_lvlh
     from orbitopt.relative.propagation import EARTH_RE
     from orbitopt.rendezvous.safety import PassiveRelease
-    from orbitopt.verify.events import HermiteDenseOutput
-    from orbitopt.verify.tudat_propagate import propagate_multi_arc
-    from orbitopt.verify.tolerances import VERIFY_ATOL, VERIFY_RTOL
+    from orbitopt.hifi.events import HermiteDenseOutput
+    from orbitopt.hifi.tudat_propagate import propagate_multi_arc
+    from orbitopt.hifi.tolerances import VERIFY_ATOL, VERIFY_RTOL
 
     pair = gl._pair_from_truth(log)
     if pair is None:

@@ -157,7 +157,7 @@ def test_return_verification_reports(prediction, solution):
     the loads and timeline are fine, and only a 10% lift shortfall cannot be
     recovered -- the nominal already flies at the entry's full cross-range."""
     from orbitopt.launch.injection import DEFAULT_ATOL, DEFAULT_RTOL
-    from orbitopt.verify.report import publish_to_scene, validate_report
+    from orbitopt.hifi.report import publish_to_scene, validate_report
     from orbitopt.scenes.builders.starship_verify import verify_return
 
     tight = predict_return(rtol=DEFAULT_RTOL * 0.01, atol=DEFAULT_ATOL * 0.01)

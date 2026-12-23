@@ -18,7 +18,7 @@ import pytest
 
 from orbitopt.cli import main
 from orbitopt.mission import launch_pipeline as lp
-from orbitopt.verify.report import read_report, validate_report
+from orbitopt.hifi.report import read_report, validate_report
 
 FIX = Path(__file__).parent / "fixtures" / "flightlab" / "opentsiolkovsky"
 REPO = Path(__file__).resolve().parents[1]

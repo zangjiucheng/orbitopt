@@ -26,7 +26,7 @@ from orbitopt.verify.discrepancy_budget import (
     _lines_for_pair,
     _Probes,
 )
-from orbitopt.verify.report import RESULT_FAILED, RESULT_PASSED, validate_report
+from orbitopt.hifi.report import RESULT_FAILED, RESULT_PASSED, validate_report
 
 
 def _short_coast() -> CrossModelScenario:

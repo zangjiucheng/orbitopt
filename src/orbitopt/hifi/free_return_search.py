@@ -21,7 +21,7 @@ angle (theta), not B-plane coordinates directly -- varying theta changes
 the Lambert-seeded initial guess's direction, which target_lunar_flyby
 then preserves through its own correction, which in turn determines the
 B-plane angle of the *converged* trajectory. Reporting that angle (via
-orbitopt.verify.b_plane) is what makes this a B-plane-*informed* search,
+orbitopt.hifi.b_plane) is what makes this a B-plane-*informed* search,
 even though theta -- not B-plane angle -- is what's actually being swept:
 the Lambert/parking-orbit machinery only knows how to construct a guess
 from theta, so driving B-plane angle directly would need re-deriving that
@@ -35,9 +35,9 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from orbitopt.lambert.cpu import solve_lambert_single
-from orbitopt.verify.b_plane import b_plane_angle_deg, b_plane_state
-from orbitopt.verify.differential_correction import target_lunar_flyby
-from orbitopt.verify.tudat_propagate import (
+from orbitopt.hifi.b_plane import b_plane_angle_deg, b_plane_state
+from orbitopt.hifi.differential_correction import target_lunar_flyby
+from orbitopt.hifi.tudat_propagate import (
     PropagationResult,
     body_gravitational_parameter,
     body_position_at_absolute_epoch,

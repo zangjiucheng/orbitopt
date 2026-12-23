@@ -748,7 +748,7 @@ def compute_and_export_flight15() -> dict:
     solution = solve_return(pred)
     scene = build_flight15_scene(pred, convergence, solution, ascent)
     if solution.converged and tight.return_pass is not None:
-        from orbitopt.verify.report import publish_to_scene
+        from orbitopt.hifi.report import publish_to_scene
         from orbitopt.scenes.builders.starship_verify import verify_return
 
         from orbitopt.scenes.builders.starship_verify import inclination_limits

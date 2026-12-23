@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
 
-from orbitopt.verify import events as ev
+from orbitopt.hifi import events as ev
 
 MU_MOON = 4.9048695e12  # m^3/s^2
 RP = 1737.4e3 + 100e3  # 100 km perilune altitude, m
@@ -226,7 +226,7 @@ def test_graze_found_by_refinement_when_hermite_misses_it():
 
 
 def test_find_altitude_crossing_detects_graze_between_samples():
-    tp = pytest.importorskip("orbitopt.verify.tudat_propagate", exc_type=ImportError)
+    tp = pytest.importorskip("orbitopt.hifi.tudat_propagate", exc_type=ImportError)
     epochs, states = _straddled(GRAZE_STEP)
     t_in, _ = _analytic_crossing_epochs(R_GRAZE_KM)
     body_r_km = 1737.4

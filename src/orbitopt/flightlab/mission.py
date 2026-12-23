@@ -80,7 +80,7 @@ def build_from_config(config: dict, recorder=None) -> dict:
     """Pipeline builder for kind ``flight-lab`` (see module docstring)."""
     from orbitopt.flightlab.scene_export import run_to_scene
     from orbitopt.flightlab.segment import PHYSICAL_MODEL
-    from orbitopt.verify.report import attach_to_scene
+    from orbitopt.hifi.report import attach_to_scene
 
     mission = config["mission"]
     fl = config["flightlab"]

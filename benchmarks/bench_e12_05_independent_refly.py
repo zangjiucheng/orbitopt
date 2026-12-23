@@ -35,7 +35,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from orbitopt.verify import rendezvous_refly as rr  # noqa: E402
-from orbitopt.verify.report import provenance, to_jsonable  # noqa: E402
+from orbitopt.hifi.report import provenance, to_jsonable  # noqa: E402
 
 ARTIFACT_KIND = "orbitopt.bench.e12-05-independent-refly"
 

@@ -16,7 +16,7 @@ third-body perturbation (measured, not assumed) misses Mars by more than two
 million km, an order of magnitude past Mars's own sphere of influence
 (~577,000 km). This is exactly the situation every real interplanetary
 mission flies a TCM for -- so this module targets one, the same way
-verify.differential_correction targets a TLI burn for the lunar case, rather
+hifi.differential_correction targets a TLI burn for the lunar case, rather
 than hand-waving the idealized Lambert arc as if it were flight-ready.
 """
 from __future__ import annotations
@@ -26,14 +26,14 @@ from dataclasses import dataclass, field
 import numpy as np
 from tudatpy.astro import element_conversion
 
-from orbitopt.verify import report as _report
-from orbitopt.verify.b_plane import (
+from orbitopt.hifi import report as _report
+from orbitopt.hifi.b_plane import (
     b_plane_magnitude_for_periapsis,
     b_plane_state,
     perpendicular_basis,
     periapsis_distance_m,
 )
-from orbitopt.verify.tudat_propagate import (
+from orbitopt.hifi.tudat_propagate import (
     body_gravitational_parameter,
     body_position_at_absolute_epoch,
     body_velocity_at_absolute_epoch,
@@ -58,7 +58,7 @@ class TcmTargetingResult:
     # what the B-plane stage actually targets (target_periapsis_km).
     predicted_periapsis_km: float = float("nan")
     b_plane_residual_history_km: list = field(default_factory=list)
-    report: dict | None = None  # machine-readable verification report (orbitopt.verify.report)
+    report: dict | None = None  # machine-readable verification report (orbitopt.hifi.report)
 
 
 def _miss_km(sc_r_helio, sc_v_helio, initial_epoch_et, dv_trial, coast_duration, step_size):
@@ -207,14 +207,14 @@ def target_mars_approach(
     the real, perturbed heliocentric trajectory passes ``target_periapsis_km``
     from Mars's center, in the same miss *direction* the uncorrected
     (dv=0) coast already produces -- same "rescale the existing miss
-    direction" simplification as verify.differential_correction.
+    direction" simplification as hifi.differential_correction.
     target_lunar_flyby, and for the same reason: a good approximation as
     long as the uncorrected miss is already large next to Mars's local
     curvature scale, which it is here (the uncorrected miss is over a
     million km; see the module docstring).
 
     Wrapped in ``outer_rounds`` of re-refinement (mirrors
-    verify.differential_correction.target_lunar_b_plane, for the identical
+    hifi.differential_correction.target_lunar_b_plane, for the identical
     reason its own docstring gives): a correction burn shifts *when* the
     trajectory is nearest Mars, so a coast_duration fixed before that
     correction can land Newton on a stale target time -- confirmed in
@@ -426,7 +426,7 @@ class MoiResult:
     post_burn_state: np.ndarray  # (6,) Mars-relative m, m/s
     achieved: dict  # osculating a_km/e/i_deg immediately after the burn
     stationkeeping: dict  # drift of a/e/i over a short coast, Sun-perturbed
-    report: dict | None = None  # machine-readable verification report (orbitopt.verify.report)
+    report: dict | None = None  # machine-readable verification report (orbitopt.hifi.report)
 
 
 def insert_mars_orbit(
@@ -483,7 +483,7 @@ def verify_mars_orbit_insertion(
     """Compute the MOI burn (insert_mars_orbit) and confirm the resulting
     orbit actually stays captured (doesn't immediately escape or crash) by
     coasting it forward a couple of days under real Sun-third-body
-    perturbation -- the Mars analog of verify.geo_insertion's
+    perturbation -- the Mars analog of hifi.geo_insertion's
     stationkeeping check."""
     delta_v, mu_mars, _a_before = insert_mars_orbit(r_rel_m, v_rel_m_s, periapsis_km, apoapsis_km)
     post_state = np.concatenate([np.asarray(r_rel_m, dtype=float), np.asarray(v_rel_m_s, dtype=float) + delta_v])

@@ -12,7 +12,7 @@ import pytest
 from orbitopt.bodies import mjd2000_from_date, mjd2000_to_ephemeris_seconds, moon_state
 from orbitopt.dynamics import nbody_gpu as nb
 from orbitopt.lambert.cpu import solve_lambert_single
-from orbitopt.verify.differential_correction import target_lunar_flyby
+from orbitopt.hifi.differential_correction import target_lunar_flyby
 
 ARTEMIS_II_PERILUNE_ALTITUDE_KM = 6545.0
 MOON_RADIUS_KM = 1737.4

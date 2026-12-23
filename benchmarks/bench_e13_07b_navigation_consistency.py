@@ -328,7 +328,7 @@ def _reflight_tracks(log):
     (target as recorded; chaser PRE-impulse at shared actuation epochs)."""
     from scipy.integrate import solve_ivp
     from orbitopt.rendezvous.robustness import DragError
-    from orbitopt.verify.tolerances import VERIFY_ATOL, VERIFY_RTOL
+    from orbitopt.hifi.tolerances import VERIFY_ATOL, VERIFY_RTOL
 
     by_sc: dict = {}
     for tr in log.records.get("truth", ()):

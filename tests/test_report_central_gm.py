@@ -10,7 +10,7 @@ import pytest
 
 pytest.importorskip("tudatpy")
 
-from orbitopt.verify.tudat_propagate import (  # noqa: E402
+from orbitopt.hifi.tudat_propagate import (  # noqa: E402
     body_gravitational_parameter,
     propagate_multi_arc,
     propagation_report_section,

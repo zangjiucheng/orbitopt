@@ -119,7 +119,7 @@ def build_scene_from_config(config: dict) -> dict:
     (orbitopt.pipeline.pipeline.run_pipeline), returning just the SceneData dict (see
     orbitopt.scenes.scene_format) ready for ``write_scene`` or the viewer, with any
     verification reports still attached under
-    ``orbitopt.verify.report.SCENE_REPORTS_KEY`` (``pop_from_scene`` them).
+    ``orbitopt.hifi.report.SCENE_REPORTS_KEY`` (``pop_from_scene`` them).
     Use ``run_pipeline`` directly for the standardized per-stage result.
 
     The kind's module -- and whatever compute stack it needs -- is only
@@ -129,7 +129,7 @@ def build_scene_from_config(config: dict) -> dict:
     result = run_pipeline(config)
     scene = result.scene
     if result.verification_reports:
-        from orbitopt.verify.report import SCENE_REPORTS_KEY
+        from orbitopt.hifi.report import SCENE_REPORTS_KEY
 
         scene[SCENE_REPORTS_KEY] = list(result.verification_reports)
     return scene
@@ -149,7 +149,7 @@ def cached_scene_from_config(config: dict) -> dict:
     missions use -- keyed by the mission id plus a digest of the config, so
     editing either the YAML or orbitopt's source recomputes."""
     from orbitopt.scenes.scene_cache import cached_scene
-    from orbitopt.verify.report import pop_from_scene
+    from orbitopt.hifi.report import pop_from_scene
 
     validate_mission_config(config)
 

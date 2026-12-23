@@ -25,7 +25,7 @@ stage:
   a prominent warning (``BEST_EFFORT_WARNING``) in the gate document, the
   scene (``warnings`` + first subtitle line), the CLI output and the log.
 
-Pure stdlib (plus orbitopt.verify.report's tri-state helpers), so the
+Pure stdlib (plus orbitopt.hifi.report's tri-state helpers), so the
 bookkeeping is testable without the compute stack.
 """
 from __future__ import annotations
@@ -167,7 +167,7 @@ def select_candidates(
 def verification_outcome(reports: Sequence) -> tuple[str, list]:
     """Tri-state result of a candidate's verification reports plus the
     reasons it isn't ``passed`` (failed checks, not-checked reports)."""
-    from orbitopt.verify.report import RESULT_FAILED, RESULT_NOT_CHECKED, RESULT_PASSED, status_result
+    from orbitopt.hifi.report import RESULT_FAILED, RESULT_NOT_CHECKED, RESULT_PASSED, status_result
 
     if not reports:
         return RESULT_NOT_CHECKED, ["no verification report was produced"]
@@ -220,7 +220,7 @@ class VerificationGate:
 
     def evaluate(self, index, reports: Sequence, **info) -> dict:
         """Gate a flown candidate on its verification reports."""
-        from orbitopt.verify.report import RESULT_PASSED
+        from orbitopt.hifi.report import RESULT_PASSED
 
         c = self._entry(index, info)
         result, reasons = verification_outcome(reports)
@@ -254,7 +254,7 @@ class VerificationGate:
     @property
     def result(self) -> str:
         """Tri-state result of the exported candidate."""
-        from orbitopt.verify.report import RESULT_NOT_CHECKED
+        from orbitopt.hifi.report import RESULT_NOT_CHECKED
 
         for c in self.candidates:
             if c["index"] == self.exported:

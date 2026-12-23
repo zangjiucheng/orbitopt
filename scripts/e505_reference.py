@@ -578,7 +578,7 @@ def cmd_compare(candidate_dir: Path) -> int:
         print(f"{TOLERANCES}: missing", file=sys.stderr)
         return 2
     tol = json.loads(TOLERANCES.read_text(encoding="utf-8"))
-    from orbitopt.verify.report import read_report
+    from orbitopt.hifi.report import read_report
 
     fails = compare_report(read_report(candidate_dir / "mission.verification.json"), tol)
     fails += compare_runs(candidate_dir / "recovery" / "run", tol)

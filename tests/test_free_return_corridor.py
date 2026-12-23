@@ -8,7 +8,7 @@ import numpy as np
 import pykep as pk
 import pytest
 
-from orbitopt.verify.differential_correction import (
+from orbitopt.hifi.differential_correction import (
     EARTH_ENTRY_INTERFACE_ALTITUDE_KM,
     EARTH_RADIUS_KM,
     LUNAR_RETURN_ENTRY_CORRIDOR_DEG,
@@ -51,8 +51,8 @@ def test_artemis_free_return_enters_inside_the_safe_corridor():
     propagation (find_altitude_crossing), not the conic prediction."""
     from orbitopt.bodies import mjd2000_from_date, mjd2000_to_ephemeris_seconds, moon_state
     from orbitopt.lambert.cpu import solve_lambert_single
-    from orbitopt.verify import report as rpt
-    from orbitopt.verify.differential_correction import target_free_return_entry_corridor
+    from orbitopt.hifi import report as rpt
+    from orbitopt.hifi.differential_correction import target_free_return_entry_corridor
     from orbitopt.scenes.builders.mission_timeline import (
         ARTEMIS_II_PERILUNE_ALTITUDE_KM,
         LAMBERT_AIM_OFFSET_KM,
@@ -92,7 +92,7 @@ def test_artemis_free_return_enters_inside_the_safe_corridor():
 
 
 def _fake_targeting(*, converged, in_corridor, entry_fpa_deg):
-    from orbitopt.verify.differential_correction import FreeReturnTargetingResult
+    from orbitopt.hifi.differential_correction import FreeReturnTargetingResult
 
     return FreeReturnTargetingResult(
         delta_v=np.array([3100.0, 0.0, 0.0]), converged=converged, in_corridor=in_corridor,
@@ -132,7 +132,7 @@ def test_mission_timeline_rejects_targeting_that_is_not_converged_and_in_corrido
 
 
 def _entry_crossing(fpa_deg):
-    from orbitopt.verify.tudat_propagate import AltitudeCrossingResult
+    from orbitopt.hifi.tudat_propagate import AltitudeCrossingResult
 
     r = (EARTH_RADIUS_KM + EARTH_ENTRY_INTERFACE_ALTITUDE_KM) * 1000.0
     v = 11_000.0
@@ -144,7 +144,7 @@ def _entry_crossing(fpa_deg):
 def test_mission_timeline_independently_rejects_an_out_of_corridor_export(monkeypatch):
     """The targeter claims converged + in_corridor, but the full re-propagated
     trajectory enters too steeply: the export must still be refused."""
-    from orbitopt.verify.tudat_propagate import PropagationResult
+    from orbitopt.hifi.tudat_propagate import PropagationResult
     from orbitopt.scenes.builders import mission_timeline as mt
 
     _stub_mission_geometry(monkeypatch, mt)

@@ -34,7 +34,7 @@ from orbitopt.mission.two_stage_leo import (
     run_two_stage_leo,
     staging_handoffs,
 )
-from orbitopt.verify.report import read_report, validate_report
+from orbitopt.hifi.report import read_report, validate_report
 
 REPO = Path(__file__).resolve().parents[1]
 GATEB = REPO / "tests" / "data" / "flightlab" / "reference" / "gateb-leo-two-stage"

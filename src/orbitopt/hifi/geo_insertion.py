@@ -2,7 +2,7 @@
 produced by the coarse screening optimizer (orbitopt.numerics.geo_raising).
 
 This is the "expensive, accurate" half of the framework's two-stage pattern for
-the GOES mission, the analog of verify.differential_correction for the free
+the GOES mission, the analog of hifi.differential_correction for the free
 return: re-fly the optimizer's impulsive burn+coast sequence through numerically
 integrated dynamics with the perturbations that actually matter at GEO -- Earth
 J2 + J22 spherical harmonics and Sun/Moon third-body point masses -- and then
@@ -28,8 +28,8 @@ from tudatpy.astro import element_conversion
 from tudatpy.interface import spice
 
 from orbitopt.bodies import mjd2000_from_date, mjd2000_to_ephemeris_seconds
-from orbitopt.verify import report as _report
-from orbitopt.verify.tudat_propagate import propagate_multi_arc, propagation_report_section
+from orbitopt.hifi import report as _report
+from orbitopt.hifi.tudat_propagate import propagate_multi_arc, propagation_report_section
 
 GEO_PERTURBATIONS = dict(
     perturbing_bodies=("Earth", "Moon", "Sun"),
@@ -78,7 +78,7 @@ class GeoInsertionResult:
     stationkeeping: dict                 # drift of the corrected GEO over stationkeeping_days
     epoch_mjd2000: float                 # real mission epoch (first-apogee/injection date) used throughout
     residual_history: list = field(default_factory=list)
-    report: dict | None = None  # machine-readable verification report (orbitopt.verify.report)
+    report: dict | None = None  # machine-readable verification report (orbitopt.hifi.report)
 
 
 def target_geo_insertion(pre_burn_state, dv_guess, mu, target_radius_m,
@@ -87,7 +87,7 @@ def target_geo_insertion(pre_burn_state, dv_guess, mu, target_radius_m,
     """Refine the final apogee burn 3-vector so the osculating post-burn orbit is
     circular GEO with minimum inclination -- a damped Gauss-Newton least-squares
     fit on the dimensionless residual ``[(a-a_geo)/a_geo, e, i_rad]``, in the
-    spirit of verify.differential_correction.target_lunar_flyby.
+    spirit of hifi.differential_correction.target_lunar_flyby.
 
     Two things this gets right that a stock optimizer stumbles on:
       * The Jacobian is finite-differenced with a *fixed absolute* step
@@ -166,7 +166,7 @@ def verify_geo_raising(problem, decision_vector, step_size=120.0, stationkeeping
     date) as MJD2000. It anchors *both* the raising propagation and the
     stationkeeping propagation that follows it, in SPICE ephemeris seconds via
     ``orbitopt.bodies.mjd2000_to_ephemeris_seconds`` -- the same pattern
-    ``verify.differential_correction`` / ``scenes.builders.mission_timeline`` use for the
+    ``hifi.differential_correction`` / ``scenes.builders.mission_timeline`` use for the
     lunar-flyby case -- so the J2/J22 field orientation and Sun/Moon third-body
     geometry (which drive the station-keeping drift this function reports)
     correspond to an actual calendar date instead of the J2000 placeholder
@@ -177,7 +177,7 @@ def verify_geo_raising(problem, decision_vector, step_size=120.0, stationkeeping
     date (matching ``scenes.builders.mission_timeline``'s Artemis II placeholder).
 
     Always attaches a verification report (``result.report``, see
-    :mod:`orbitopt.verify.report`) covering the raising and station-keeping
+    :mod:`orbitopt.hifi.report`) covering the raising and station-keeping
     propagations; written to ``report_path`` if given (or into
     ``$ORBITOPT_VERIFICATION_REPORT_DIR``)."""
     if epoch_mjd2000 is None:

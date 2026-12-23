@@ -31,7 +31,7 @@ from orbitopt.mission.phases import (
 from orbitopt.mission.two_stage_leo import (
     RecoveryPlan, STATUS_RECOVERY_FAILED, TwoStageLeoScenario, build_from_config,
     reference_scenario, run_two_stage_leo, scenario_warnings)
-from orbitopt.verify.report import (RESULT_FAILED, RESULT_NOT_CHECKED, RESULT_PASSED,
+from orbitopt.hifi.report import (RESULT_FAILED, RESULT_NOT_CHECKED, RESULT_PASSED,
                                     validate_report)
 
 REPO = Path(__file__).resolve().parents[1]
@@ -345,7 +345,7 @@ def test_green_recovery_makes_the_recovery_phase_pass(tmp_path, monkeypatch):
 
 
 def test_gate_survives_report_validation_and_digest_round_trip(tmp_path):
-    from orbitopt.verify.report import read_report
+    from orbitopt.hifi.report import read_report
 
     mission = run_two_stage_leo(_replay(tmp_path), tmp_path / "m07", propagate=False)
     report = read_report(mission.report_path)

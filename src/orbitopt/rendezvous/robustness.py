@@ -241,7 +241,7 @@ INTEGRATION_VS_RK4_TOLERANCES = {
 }
 #: The independent re-fly runs at E12-05's production adaptive-integration
 #: settings, so the line measures the model difference and not a loose
-#: integrator (``orbitopt.verify.tudat_propagate``).
+#: integrator (``orbitopt.hifi.tudat_propagate``).
 INTEGRATION_METHOD = "DOP853"
 
 
@@ -746,7 +746,7 @@ def _integrate_pair(y0: np.ndarray, ts: np.ndarray, deriv, *, sub_dt: float,
     same force law under an adaptive integrator at E12-05's production
     tolerances."""
     if str(integrator).lower() == "dop853":
-        from orbitopt.verify.tolerances import VERIFY_ATOL, VERIFY_RTOL
+        from orbitopt.hifi.tolerances import VERIFY_ATOL, VERIFY_RTOL
         sol = solve_ivp(lambda t, y: deriv(y), (float(ts[0]), float(ts[-1])),
                         np.asarray(y0, dtype=float), method=INTEGRATION_METHOD,
                         t_eval=ts, rtol=VERIFY_RTOL, atol=VERIFY_ATOL)

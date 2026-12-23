@@ -301,7 +301,7 @@ def _build_report(*, inputs: Mapping, window: dict | None, ascent: dict | None,
                   injection: dict | None, checks_map: Mapping[str, bool],
                   message: str, reason_codes: Sequence[str],
                   status: str, label: str) -> dict:
-    from orbitopt.verify.report import (build_report, report_digest,
+    from orbitopt.hifi.report import (build_report, report_digest,
                                         status_from_checks)
 
     targets = {
@@ -326,7 +326,7 @@ def _check_category(name: str) -> str:
     optimizer converging is numerical consistency (converged targeting);
     the window against the site corridor, the Gate-B verdicts and the
     injection against the target orbit are model agreement."""
-    from orbitopt.verify.report import CHECK_MODEL, CHECK_NUMERICAL
+    from orbitopt.hifi.report import CHECK_MODEL, CHECK_NUMERICAL
 
     if name == "ascent.optimizer_converged":
         return CHECK_NUMERICAL
@@ -347,7 +347,7 @@ def _check_evidence(name: str) -> str:
     orbit): internal consistency with the **design input**, not independent
     validation. A green pipeline that has not re-flown is *numerical
     consistency plus matching design input*."""
-    from orbitopt.verify.report import (
+    from orbitopt.hifi.report import (
         EVIDENCE_DESIGN_INPUT,
         EVIDENCE_INDEPENDENT_MODEL,
         EVIDENCE_NUMERICAL,
@@ -364,7 +364,7 @@ def _check_evidence(name: str) -> str:
 
 
 def _write(result_kwargs: dict, report: dict, out: Path):
-    from orbitopt.verify.report import write_report
+    from orbitopt.hifi.report import write_report
 
     path = write_report(report, out / _REPORT_FILE)
     return LaunchPipelineResult(report_path=path, **result_kwargs)

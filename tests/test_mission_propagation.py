@@ -76,8 +76,8 @@ def fake_tudat(monkeypatch):
     # sys.modules['tudatpy...'] but not that binding. The next real-tudatpy
     # test then loaded no kernels (SPICE KERNELVARNOTFOUND: BODY399_RADII)
     # whenever this file ran on its own. Drop such a module on teardown.
-    fresh_import = "orbitopt.verify.tudat_propagate" not in sys.modules
-    import orbitopt.verify.tudat_propagate as tp
+    fresh_import = "orbitopt.hifi.tudat_propagate" not in sys.modules
+    import orbitopt.hifi.tudat_propagate as tp
 
     calls = {"propagate": [], "overrides": []}
 
@@ -100,7 +100,7 @@ def fake_tudat(monkeypatch):
     monkeypatch.setattr(tp, "_override_central_gravity", fake_override)
     yield {"env": env, "prop": prop, "spice": spice, "calls": calls}
     if fresh_import:
-        sys.modules.pop("orbitopt.verify.tudat_propagate", None)
+        sys.modules.pop("orbitopt.hifi.tudat_propagate", None)
 
 
 

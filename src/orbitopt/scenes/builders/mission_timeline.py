@@ -1,5 +1,5 @@
 """Export a time-series SceneData document (see orbitopt.viz.scene) for the
-Artemis-II-like free-return mission (verify.differential_correction /
+Artemis-II-like free-return mission (hifi.differential_correction /
 examples/05_artemis2_free_return.py), for the general-purpose 3D viewer in
 viewer/ -- not a bespoke mission-specific format.
 
@@ -42,14 +42,14 @@ from orbitopt.pipeline.pipeline import (
     VERIFY,
     StageRecorder,
 )
-from orbitopt.verify import report as verification_report
-from orbitopt.verify.differential_correction import (
+from orbitopt.hifi import report as verification_report
+from orbitopt.hifi.differential_correction import (
     LUNAR_RETURN_ENTRY_CORRIDOR_DEG,
     LUNAR_RETURN_ENTRY_FPA_DEG,
     flight_path_angle_deg,
     target_free_return_entry_corridor,
 )
-from orbitopt.verify.tudat_propagate import (
+from orbitopt.hifi.tudat_propagate import (
     DEFAULT_INTEGRATOR,
     PropagationResult,
     body_position_at_absolute_epoch,
@@ -236,7 +236,7 @@ def compute_and_export_mission(
     recorder=None,
 ):
     """Solve the free return with the joint lunar B-plane + Earth-return
-    entry-corridor targeter (verify.differential_correction.
+    entry-corridor targeter (hifi.differential_correction.
     target_free_return_entry_corridor), seeded by an offset Lambert arc
     (see LAMBERT_AIM_OFFSET_KM), and export the resulting trajectory as a
     scrubbable SceneData document. The return leg reaches the entry
@@ -244,7 +244,7 @@ def compute_and_export_mission(
     real lunar-return skip-entry corridor) with no further burns.
 
     ``step_seconds`` defaults to 60s, not a coarser animation-friendly
-    value, for the same reason ``verify.differential_correction`` does: a
+    value, for the same reason ``hifi.differential_correction`` does: a
     900s step produced a spacecraft distance range of roughly 1,100 km to
     19,400,000 km for this exact trajectory -- an inside-the-Earth minimum
     and an escape-trajectory-scale maximum, both numerical artifacts of a

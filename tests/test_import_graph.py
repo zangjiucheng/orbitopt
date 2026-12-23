@@ -16,22 +16,17 @@ MUTUAL_IMPORTS = {
     ("cli", "crossenv"),
     ("crossenv", "rendezvous"),
     ("crossenv", "verify"),
+    # hifi.report reads tool versions from flightlab.toolchain.
+    ("flightlab", "hifi"),
     ("flightlab", "mission"),
-    ("flightlab", "verify"),
     ("flightlab", "viz"),
     ("gnc", "rendezvous"),
     ("gnc", "verify"),
-    # Older than the launch package: verify -> ground_track -> injection -> verify was a cycle of three units.
-    ("launch", "verify"),
-    ("mission", "verify"),
     ("optimization", "science"),
     ("optimization", "uncertainty"),
     # Older than the packages: the mission registry runs the pipeline, and the pipeline reads the scene format and cache.
     ("pipeline", "scenes"),
     ("rendezvous", "verify"),
-    # verify <-> viz until the scene builders moved from viz to scenes: builders verify what they fly, and
-    # verify.benchmarks flies the starship_ascent builder.
-    ("scenes", "verify"),
     ("scenes", "viz"),
 }
 
@@ -43,17 +38,17 @@ MODULE_LEVEL_CYCLE = {
     "digital_twin": {"attitude", "environment", "flightlab", "mission", "subsystems"},
     "environment": {"flightlab"},
     "flightlab": {"scenes", "viz"},
-    "gnc": {"flightlab", "mission", "rendezvous"},
-    "mission": {"flightlab", "verify"},
+    "gnc": {"rendezvous"},
+    "mission": {"flightlab"},
     "od": {"flightlab", "mission"},
-    "rendezvous": {"flightlab", "gnc", "mission", "verify"},
+    "rendezvous": {"gnc", "verify"},
     # The scene builders, which were in viz. The scene format, cache and registry are not on a cycle.
-    "scenes": {"verify", "viz"},
+    "scenes": {"viz"},
     "ssa": {"flightlab", "mission", "od"},
     "subsystems": {"environment"},
-    "verify": {"flightlab", "gnc", "rendezvous"},
+    "verify": {"gnc", "rendezvous"},
     "viz": {"astro", "attitude", "cislunar", "digital_twin", "environment", "mission", "od", "scenes", "ssa",
-            "subsystems", "verify"},
+            "subsystems"},
 }
 
 

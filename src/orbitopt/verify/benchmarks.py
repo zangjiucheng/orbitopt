@@ -54,7 +54,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 
 from orbitopt.entry import J2_EARTH, MU_EARTH_M3_S2, R_EARTH_M
-from orbitopt.verify.report import (
+from orbitopt.hifi.report import (
     EVIDENCE_ANALYTICAL,
     EVIDENCE_HISTORICAL,
     EVIDENCE_NUMERICAL,

@@ -19,7 +19,7 @@ from orbitopt.pipeline.candidate_selection import (
     walk_candidates,
 )
 from orbitopt.pipeline.pipeline import StageRecorder, run_pipeline, validate_pipeline_result
-from orbitopt.verify import report as verification_report
+from orbitopt.hifi import report as verification_report
 from orbitopt.viz.scene import body_entry, scene_document
 
 PASS = {"kind": "moi", "label": "ok",

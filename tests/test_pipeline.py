@@ -23,7 +23,7 @@ from orbitopt.pipeline.pipeline import (
     run_pipeline,
     validate_pipeline_result,
 )
-from orbitopt.verify import report as verification_report
+from orbitopt.hifi import report as verification_report
 from orbitopt.viz.scene import body_entry, scene_document
 
 FIXTURES = Path(__file__).parent / "fixtures"

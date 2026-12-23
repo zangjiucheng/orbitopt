@@ -11,9 +11,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-dc = pytest.importorskip("orbitopt.verify.differential_correction")
+dc = pytest.importorskip("orbitopt.hifi.differential_correction")
 
-from orbitopt.verify.tudat_propagate import ClosestApproachResult, PropagationResult  # noqa: E402
+from orbitopt.hifi.tudat_propagate import ClosestApproachResult, PropagationResult  # noqa: E402
 
 R = 8.0e8
 SPLIT = 5.0e5

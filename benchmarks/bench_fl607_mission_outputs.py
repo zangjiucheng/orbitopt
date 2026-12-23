@@ -51,7 +51,7 @@ from orbitopt.flightlab.sixdof.mission_output import (  # noqa: E402
     f07_scenario, mission_comparison_report, run_mission, write_mission_outputs,
 )
 from orbitopt.flightlab.sixdof.tvc import TvcActuator  # noqa: E402
-from orbitopt.verify.report import default_report_path, write_report  # noqa: E402
+from orbitopt.hifi.report import default_report_path, write_report  # noqa: E402
 
 BODIES = ("stack", "booster", "upper")
 

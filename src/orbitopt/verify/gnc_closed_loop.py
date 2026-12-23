@@ -18,7 +18,7 @@ one flag (task #395's discipline, task #424's acceptance):
 
 ``model_error``
     The same maneuver sequence re-flown in **TudatPy**
-    (:func:`orbitopt.verify.tudat_propagate.propagate_multi_arc`, coast /
+    (:func:`orbitopt.hifi.tudat_propagate.propagate_multi_arc`, coast /
     impulsive arcs behind an independently formulated C++ propagator), with
     the run's exact GM and J2 forced through ``central_gravity``, in
     ECLIPJ2000 -- the SPICE pool tudatpy loads defines no GCRS frame, and a
@@ -83,8 +83,8 @@ import numpy as np
 from orbitopt.gnc.recording import GncRunLog
 from orbitopt.rendezvous.canonical import raw_sha256
 from orbitopt.relative.propagation import EARTH_RE, EARTH_MU, propagate_pair
-from orbitopt.verify.events import HermiteDenseOutput
-from orbitopt.verify.report import (
+from orbitopt.hifi.events import HermiteDenseOutput
+from orbitopt.hifi.report import (
     CHECK_MODEL, CHECK_NUMERICAL, EVIDENCE_ANALYTICAL, EVIDENCE_INDEPENDENT_MODEL,
     EVIDENCE_NUMERICAL, EVIDENCE_QUALIFICATION, RESULT_NOT_CHECKED,
     build_report, report_digest, to_jsonable, write_report)
@@ -746,8 +746,8 @@ def independent_reflight(log: GncRunLog, *, tol_position_m: float = REFLIGHT_TOL
     if pair is None:
         return {"available": False, "reason": TRUTH_TRACK_TOO_SHORT}
     t_t, t_c = pair
-    from orbitopt.verify.tudat_propagate import propagate_multi_arc
-    from orbitopt.verify.tolerances import VERIFY_RTOL, VERIFY_ATOL
+    from orbitopt.hifi.tudat_propagate import propagate_multi_arc
+    from orbitopt.hifi.tolerances import VERIFY_RTOL, VERIFY_ATOL
 
     frame = str(log.config["frame"])
     mu = float(log.config.get("mu_m3_s2", EARTH_MU))
@@ -849,7 +849,7 @@ def _as_log(log: GncRunLog | str | Path | Mapping) -> GncRunLog:
 def _residual(name: str, category: str, evidence_type: str, passed: bool,
                reference: str, **extra) -> dict:
     """A hand-written residual for the report (the shape report.py accepts
-    next to :func:`~orbitopt.verify.report.state_residual`): carries its
+    next to :func:`~orbitopt.hifi.report.state_residual`): carries its
     category, its evidence qualification block and its verdict, so the
     status rollup counts it without pretending it is a state residual."""
     qual = EVIDENCE_QUALIFICATION[evidence_type]

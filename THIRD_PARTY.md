@@ -78,7 +78,7 @@ Flight Lab run manifest under `toolchain`
 - Version: **1.0.x** (`tudatpy=1.0` in `envs/{cpu,gpu}.yml`), from the
   tudat-team conda channel; the exact build is in the lockfiles.
 - Usage: the independent physics verification behind Gate B and Gate C --
-  SPICE frame services and `orbitopt.verify.tudat_propagate` re-flights of
+  SPICE frame services and `orbitopt.hifi.tudat_propagate` re-flights of
   recorded insertion states (see `orbitopt.flightlab.simulate.orbit_refly`).
   Optional at run time: without it the physics gate reports "not assessed".
 - GPL compatibility: BSD-3-Clause is compatible with GPL-3.0-or-later; used

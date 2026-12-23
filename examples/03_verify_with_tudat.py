@@ -15,8 +15,8 @@ import pykep as pk
 
 from orbitopt.bodies import mjd2000_from_date, mjd2000_to_ephemeris_seconds, planet
 from orbitopt.lambert.cpu import solve_lambert_single
-from orbitopt.verify.report import write_report
-from orbitopt.verify.tudat_propagate import (
+from orbitopt.hifi.report import write_report
+from orbitopt.hifi.tudat_propagate import (
     compare_to_lambert_prediction,
     propagate_two_body_leg,
 )

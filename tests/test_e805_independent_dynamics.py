@@ -20,7 +20,7 @@ import pytest
 import orbitopt.verify.independent_dynamics as idyn
 from orbitopt.verify.independent_dynamics import (
     REFERENCE_ROOT, declared_tolerances, verify_independent_dynamics)
-from orbitopt.verify.report import EVIDENCE_TYPES
+from orbitopt.hifi.report import EVIDENCE_TYPES
 
 NOT_RECORDED = pytest.mark.skipif(
     not (REFERENCE_ROOT / "PROVENANCE.json").is_file(),

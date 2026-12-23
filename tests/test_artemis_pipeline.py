@@ -17,8 +17,8 @@ pytest.importorskip("tudatpy")
 
 from orbitopt.pipeline import mission_config
 from orbitopt.pipeline.pipeline import STAGES, run_pipeline, validate_pipeline_result
-from orbitopt.verify import report as verification_report
-from orbitopt.verify.differential_correction import (
+from orbitopt.hifi import report as verification_report
+from orbitopt.hifi.differential_correction import (
     EARTH_ENTRY_INTERFACE_ALTITUDE_KM,
     EARTH_RADIUS_KM,
     FreeReturnTargetingResult,
@@ -57,7 +57,7 @@ def _targeting(*, converged=True, in_corridor=True, report=None):
 
 
 def _crossing(fpa_deg):
-    from orbitopt.verify.tudat_propagate import AltitudeCrossingResult
+    from orbitopt.hifi.tudat_propagate import AltitudeCrossingResult
 
     r = (EARTH_RADIUS_KM + EARTH_ENTRY_INTERFACE_ALTITUDE_KM) * 1000.0
     v = 11_000.0
@@ -69,7 +69,7 @@ def _crossing(fpa_deg):
 @pytest.fixture
 def stubbed(monkeypatch):
     """Compute-free stand-ins for SPICE, Lambert, the targeter and TudatPy."""
-    from orbitopt.verify.tudat_propagate import PropagationResult
+    from orbitopt.hifi.tudat_propagate import PropagationResult
     from orbitopt.scenes.builders import mission_timeline as mt
 
     state = {"targeting": _targeting(), "entry_fpa": -6.0}

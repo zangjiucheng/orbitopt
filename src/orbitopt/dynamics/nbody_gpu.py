@@ -335,7 +335,7 @@ def get_moon_state0(seed_epoch_ephemeris_seconds=0.0):
     J2000 default.
 
     ECLIPJ2000, not the equatorial "J2000" frame, to match the frame used
-    by orbitopt.bodies.moon_state and orbitopt.verify.tudat_propagate's
+    by orbitopt.bodies.moon_state and orbitopt.hifi.tudat_propagate's
     body settings -- SPICE's "J2000" and "ECLIPJ2000" are related by a
     ~23.4-degree rotation (Earth's obliquity), not interchangeable, and
     every other module in this package that touches Moon/Earth ephemerides
@@ -568,7 +568,7 @@ def propagate_spacecraft_batch(
 
     ``r0``/``v0`` are (N, 3) km, km/s, Earth-centered, in the same
     ECLIPJ2000 inertial frame as ``get_moon_state0``/``get_sun_state0``
-    (and as ``orbitopt.bodies.moon_state`` / ``orbitopt.verify.tudat_propagate``).
+    (and as ``orbitopt.bodies.moon_state`` / ``orbitopt.hifi.tudat_propagate``).
     ``t_span`` is (N,) or scalar, seconds. ``epoch0`` is the absolute time
     (seconds since J2000) each case's t=0 corresponds to -- (N,) or scalar,
     defaulting to 0.0 -- needed because the Moon/Sun states depend on

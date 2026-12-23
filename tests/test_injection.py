@@ -30,8 +30,8 @@ from orbitopt.launch.injection import (  # noqa: E402
 from orbitopt.launch.launch_constraints import LaunchConstraints  # noqa: E402
 from orbitopt.launch.launch_sites import get_launch_site  # noqa: E402
 from orbitopt.launch.launch_windows import _site_vectors, as_mjd2000, asymptote_from_v_inf  # noqa: E402
-from orbitopt.verify import report as vr  # noqa: E402
-from orbitopt.verify.b_plane import b_plane_state  # noqa: E402
+from orbitopt.hifi import report as vr  # noqa: E402
+from orbitopt.hifi.b_plane import b_plane_state  # noqa: E402
 
 START = "2026-11-08T00:00:00Z"
 TMI = InjectionTarget.from_c3_rla_dla(9.0, 340.0, 20.0, name="TMI")
@@ -280,9 +280,9 @@ def test_tudat_backend_uses_injection_earth_gravity(monkeypatch):
         def __init__(self, **kw):
             seen.update(kw)
 
-    fake = types.ModuleType("orbitopt.verify.tudat_propagate")
+    fake = types.ModuleType("orbitopt.hifi.tudat_propagate")
     fake.ReusableCoastPropagator = FakeCoast
-    monkeypatch.setitem(sys.modules, "orbitopt.verify.tudat_propagate", fake)
+    monkeypatch.setitem(sys.modules, "orbitopt.hifi.tudat_propagate", fake)
     prop = injection.TudatEarthPropagator()
     g = seen["central_gravity"]
     assert g["gravitational_parameter"] == prop.mu == MU_EARTH_M3_S2

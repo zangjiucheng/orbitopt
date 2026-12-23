@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 from scipy.integrate import solve_ivp
 
-from orbitopt.verify import report as vr
+from orbitopt.hifi import report as vr
 
 MU_EARTH = 3.986004418e14
 R_GEO = 42164.17e3

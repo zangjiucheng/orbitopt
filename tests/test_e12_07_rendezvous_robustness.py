@@ -37,7 +37,7 @@ from orbitopt.rendezvous import (
 from orbitopt.rendezvous import (
     robustness as rb,
 )
-from orbitopt.verify.tolerances import VERIFY_ATOL, VERIFY_RTOL
+from orbitopt.hifi.tolerances import VERIFY_ATOL, VERIFY_RTOL
 
 
 @pytest.fixture(scope="module")
@@ -314,7 +314,7 @@ def test_independent_reflight_tolerances_are_the_production_ones():
     only through ``import tudatpy``: a fresh interpreter that imports nothing
     but the tolerances module still has no tudatpy loaded."""
     probe = (
-        "import sys; import orbitopt.verify.tolerances as t; "
+        "import sys; import orbitopt.hifi.tolerances as t; "
         "print(t.VERIFY_RTOL, t.VERIFY_ATOL, 'tudatpy' in sys.modules)")
     out = subprocess.run([sys.executable, "-c", probe], check=True, capture_output=True,
                          text=True, env={**os.environ,

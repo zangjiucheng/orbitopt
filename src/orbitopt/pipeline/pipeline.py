@@ -10,7 +10,7 @@ orbitopt.scenes.missions) and the Python API.
 
     result = run_pipeline(load_mission_config("goes.yaml"))
     result.scene                # SceneData dict (verification reports removed)
-    result.verification_reports # machine-readable reports (orbitopt.verify.report)
+    result.verification_reports # machine-readable reports (orbitopt.hifi.report)
     result.to_dict()            # pipeline-result-1.0 document, same shape for every kind
     result.success              # True only if the exported candidate passed verification
     result.gate                 # Verification Gate: per-candidate verdicts + warnings
@@ -282,7 +282,7 @@ class PipelineResult:
 
     @property
     def verification_result(self) -> str:
-        from orbitopt.verify.report import RESULT_NOT_CHECKED, bundle, status_result
+        from orbitopt.hifi.report import RESULT_NOT_CHECKED, bundle, status_result
 
         if not self.verification_reports:
             return RESULT_NOT_CHECKED
@@ -292,7 +292,7 @@ class PipelineResult:
 
     def verification_document(self) -> dict | None:
         """One report (or a bundle of several) for writing next to the scene."""
-        from orbitopt.verify.report import bundle
+        from orbitopt.hifi.report import bundle
 
         if not self.verification_reports:
             return None
@@ -369,7 +369,7 @@ def default_output_path(scene_path, suffix: str) -> str:
 def _summarize_verify_from_reports(st: StageResult, reports: list) -> None:
     """Generic verify stage contents derived from verification reports (used
     when the builder didn't record its own verify convergence)."""
-    from orbitopt.verify.report import RESULT_NOT_CHECKED, RESULT_PASSED, status_result
+    from orbitopt.hifi.report import RESULT_NOT_CHECKED, RESULT_PASSED, status_result
 
     results = [status_result(r.get("status") or {}) for r in reports]
     checks = {}
@@ -439,7 +439,7 @@ def run_pipeline(
         builder = getattr(importlib.import_module(module_name), attr)
         scene = builder(config, recorder=recorder)
 
-        from orbitopt.verify.report import pop_from_scene, publish_to_scene
+        from orbitopt.hifi.report import pop_from_scene, publish_to_scene
 
         reports = pop_from_scene(scene)
         result.verification_reports = reports
@@ -490,7 +490,7 @@ def _apply_gate(gate, reports: list, scene: dict) -> None:
     drove the gate itself (``gate.exported`` set) is taken as is; otherwise
     the exported scene is the one candidate and its reports decide."""
     from orbitopt.pipeline.candidate_selection import mark_scene_best_effort
-    from orbitopt.verify.report import RESULT_FAILED
+    from orbitopt.hifi.report import RESULT_FAILED
 
     if gate.exported is None:
         c = gate.evaluate(0, reports, source="exported scene")
@@ -500,7 +500,7 @@ def _apply_gate(gate, reports: list, scene: dict) -> None:
 
 def _write_outputs(result: PipelineResult, config: dict, scene_path) -> None:
     from orbitopt.scenes.scene_format import write_scene
-    from orbitopt.verify.report import write_report
+    from orbitopt.hifi.report import write_report
 
     output = config.get("output") or {}
     out = str(scene_path or output["scene_file"])

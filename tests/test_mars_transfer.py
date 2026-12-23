@@ -2,7 +2,7 @@
 compute-free schema-validation tests for the mars-transfer mission-config
 kind, plus @pytest.mark.slow end-to-end tests that run the real
 porkchop-screen + PSO-optimized Lambert transfer and the tudatpy TCM/MOI
-targeting (verify.mars_insertion), matching test_geo_raising.py's split.
+targeting (hifi.mars_insertion), matching test_geo_raising.py's split.
 
 This mission ends at Mars orbit insertion, not a landing -- see
 docs/mars_mission_plan.md and scenes/builders/mars_transfer.py's module docstring for why.
@@ -84,7 +84,7 @@ def test_full_mission_pipeline_end_to_end():
     continuous heliocentric trail is actually continuous at both phase
     boundaries (no double-back-in-time jump, the exact class of bug found
     and fixed during development -- see docs/mars_mission_plan.md)."""
-    from orbitopt.verify.report import pop_from_scene
+    from orbitopt.hifi.report import pop_from_scene
     from orbitopt.scenes.builders.mars_transfer import _build_mars_mission
 
     # _build_mars_mission is compute_and_export_mars_mission minus the step
@@ -195,8 +195,8 @@ def test_moi_conservation_check_uses_the_integrated_gm():
     Mars GM while tudat integrated with its own (~1.9e-8 relative apart),
     which on an eccentric capture orbit reads as ~1e-7 energy drift and
     failed the 1e-8 tolerance on every run."""
-    from orbitopt.verify.mars_insertion import verify_mars_orbit_insertion
-    from orbitopt.verify.tudat_propagate import body_gravitational_parameter
+    from orbitopt.hifi.mars_insertion import verify_mars_orbit_insertion
+    from orbitopt.hifi.tudat_propagate import body_gravitational_parameter
 
     mu = body_gravitational_parameter("Mars")
     rp_m = 3889.5e3

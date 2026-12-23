@@ -1,7 +1,7 @@
 """The verification layer's integration tolerances, in a module that imports
 nothing heavy.
 
-:meth:`orbitopt.verify.tudat_propagate.propagate_pair_with_events` keeps these
+:meth:`orbitopt.hifi.tudat_propagate.propagate_pair_with_events` keeps these
 values as its defaults, and so does the E12-07 independent-integration spot
 check (:mod:`orbitopt.rendezvous.robustness`), but a numeric tolerance must not
 be reachable only through ``import tudatpy`` -- the point of the cross-check is

@@ -18,7 +18,7 @@ from orbitopt.verify.cross_model import (
     ModelTrack,
     register_backend,
 )
-from orbitopt.verify.report import (
+from orbitopt.hifi.report import (
     CHECK_MODEL,
     CHECK_NUMERICAL,
     RESULT_NOT_CHECKED,

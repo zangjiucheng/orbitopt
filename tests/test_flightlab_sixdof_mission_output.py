@@ -33,7 +33,7 @@ from orbitopt.flightlab.sixdof.mission_output import (
     write_mission_outputs,
 )
 from orbitopt.scenes.scene_format import read_scene
-from orbitopt.verify.report import validate_report
+from orbitopt.hifi.report import validate_report
 
 pytestmark = pytest.mark.slow  # real RK4 propagations
 

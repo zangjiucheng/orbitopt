@@ -129,7 +129,7 @@ def _refly_gcrs_state(st: Mapping, *, orbits: float, max_step_s: float,
     GCRS state dict (``position_m``/``velocity_m_s``/``epoch_utc``/``t_s``),
     rotate GCRS -> ECLIPJ2000 with SPICE (exact, tudatpy's own frame service),
     re-integrate point-mass-Earth with
-    :func:`orbitopt.verify.tudat_propagate.propagate_two_body_leg` for
+    :func:`orbitopt.hifi.tudat_propagate.propagate_two_body_leg` for
     ``orbits`` periods (>= 1 full orbit is the task; 1.05 overshoots the
     return-to-start point so a wrapped-around drift cannot hide), rotate the
     final state back with the SPICE rotation *at the final epoch*, and compare
@@ -156,7 +156,7 @@ def _refly_gcrs_state(st: Mapping, *, orbits: float, max_step_s: float,
         ),), "orbit re-fly: not assessed (tudatpy is not installed)"
     try:
         from orbitopt.timescales import utc_datetime_to_mjd2000, utc_mjd2000_to_tdb_seconds
-        from orbitopt.verify.tudat_propagate import propagate_two_body_leg
+        from orbitopt.hifi.tudat_propagate import propagate_two_body_leg
 
         el = _checks.orbital_elements(st["position_m"], st["velocity_m_s"])
         if not math.isfinite(el["period_s"]) or el["period_s"] <= 0.0:

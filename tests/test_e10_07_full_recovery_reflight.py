@@ -22,7 +22,7 @@ import pytest
 from orbitopt.flightlab.recovery.propagator import BoosterState
 from orbitopt.flightlab.handoff import HandoffState, handoff_digest
 from orbitopt.verify import full_recovery_reflight as fr
-from orbitopt.verify.report import EVIDENCE_INDEPENDENT_MODEL, report_digest
+from orbitopt.hifi.report import EVIDENCE_INDEPENDENT_MODEL, report_digest
 
 REPO = Path(__file__).resolve().parents[1]
 BENCH = REPO / "docs/benchmarks/e10_07_full_recovery_reflight.json"

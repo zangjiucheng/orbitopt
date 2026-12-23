@@ -30,7 +30,7 @@ from orbitopt.flightlab.segment import FlightLabSegment, flight_run_report
 from orbitopt.flightlab.target_export import save_target
 from orbitopt.pipeline.mission_config import is_valid_mission_config, known_kinds, validate_mission_config
 from orbitopt.pipeline.pipeline import run_pipeline, validate_pipeline_result
-from orbitopt.verify.report import RESULT_FAILED, RESULT_PASSED, status_result, validate_report
+from orbitopt.hifi.report import RESULT_FAILED, RESULT_PASSED, status_result, validate_report
 
 FIX = Path(__file__).parent / "fixtures" / "flightlab" / "opentsiolkovsky"
 REPO = Path(__file__).resolve().parents[1]

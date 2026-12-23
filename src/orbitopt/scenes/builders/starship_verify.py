@@ -37,7 +37,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from orbitopt.launch.ground_track import eci_to_ecef
-from orbitopt.verify.report import (
+from orbitopt.hifi.report import (
     CHECK_HISTORICAL,
     CHECK_MODEL,
     CHECK_NUMERICAL,
@@ -118,7 +118,7 @@ def _report(kind: str, label: str, checks: dict, metrics: list, inputs: dict, re
     (task #263) carries evidence type ``evidence`` -- these reports check
     one thing each, so all their checks share a category *and* an evidence
     type; ``evidence=None`` lets the type default from the category (see
-    :func:`orbitopt.verify.report.default_evidence`)."""
+    :func:`orbitopt.hifi.report.default_evidence`)."""
     report = build_report(kind, label, propagations=[], residuals=list(residuals), inputs=inputs,
                           targets={"metrics": metrics})
     report["status"] = status_from_checks(checks, dict.fromkeys(checks, category),

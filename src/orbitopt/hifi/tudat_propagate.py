@@ -18,7 +18,7 @@ coarser than the old RK4 one, while the local truncation error is held to
 ``VERIFY_RTOL``/``VERIFY_ATOL``. Pass ``integrator="rk4"`` to reproduce the
 legacy fixed-step results. Events (periapsis / closest approach, SOI and
 entry-interface crossings) are located by root finding on event functions,
-see :mod:`orbitopt.verify.events`, instead of by picking saved samples.
+see :mod:`orbitopt.hifi.events`, instead of by picking saved samples.
 """
 from __future__ import annotations
 
@@ -30,13 +30,13 @@ from tudatpy import constants, numerical_simulation
 from tudatpy.interface import spice
 from tudatpy.numerical_simulation import environment_setup, propagation_setup
 
-from orbitopt.verify import events as _events
-from orbitopt.verify import report as _report
+from orbitopt.hifi import events as _events
+from orbitopt.hifi import report as _report
 
 # Verification-layer integrator defaults (see module docstring). The tolerance
-# pair lives in orbitopt.verify.tolerances so a tolerance does not require
+# pair lives in orbitopt.hifi.tolerances so a tolerance does not require
 # importing tudatpy; these names remain the propagator's defaults.
-from .tolerances import VERIFY_ATOL, VERIFY_RTOL
+from orbitopt.hifi.tolerances import VERIFY_ATOL, VERIFY_RTOL
 
 DEFAULT_INTEGRATOR = "dop853"
 VERIFY_MIN_STEP = 1e-3  # s
@@ -230,7 +230,7 @@ def compare_to_lambert_prediction(prop_result: PropagationResult, r2_lambert, v2
 
     With ``report`` (default) and a result from :func:`propagate_two_body_leg`
     / :func:`propagate_multi_arc`, the dict also carries ``"report"``: the
-    machine-readable verification report (:mod:`orbitopt.verify.report`),
+    machine-readable verification report (:mod:`orbitopt.hifi.report`),
     written to ``report_path`` if given.
     """
     r2_num, v2_num = prop_result.final_state[:3], prop_result.final_state[3:]
@@ -491,7 +491,7 @@ class ReusableCoastPropagator:
         )
 
     def refine_fn(self, epoch_offset=0.0):
-        """Adapter to :data:`orbitopt.verify.events.RefineFn` for histories
+        """Adapter to :data:`orbitopt.hifi.events.RefineFn` for histories
         whose epochs are relative to ``epoch_offset`` (absolute tudat time)."""
         def refine(state, t_rel, duration, max_step):
             epochs, states = self.coast(state, epoch_offset + t_rel, duration, max_step=max_step)
@@ -619,7 +619,7 @@ def propagation_report_section(
 ) -> dict:
     """One ``propagations[]`` entry of a verification report for a result of
     :func:`propagate_multi_arc` / :func:`propagate_two_body_leg` -- see
-    :func:`orbitopt.verify.report.propagation_section`. ``mu`` defaults to
+    :func:`orbitopt.hifi.report.propagation_section`. ``mu`` defaults to
     the central-body GM the propagation actually integrated with (recorded
     in ``model["central_gravitational_parameter"]``), falling back to the
     SPICE GM for results without that metadata."""
@@ -654,7 +654,7 @@ def body_position_at_absolute_epoch(body_name, absolute_epoch, central_body="Ear
 def body_velocity_at_absolute_epoch(body_name, absolute_epoch, central_body="Earth", frame="ECLIPJ2000"):
     """Same convention as ``body_position_at_absolute_epoch`` but returns the (3,) m/s
     velocity instead -- needed to build a relative (spacecraft - body) velocity, e.g. for
-    B-plane flyby targeting (``verify.differential_correction``), where the encounter's
+    B-plane flyby targeting (``hifi.differential_correction``), where the encounter's
     incoming-asymptote direction depends on the Moon's own motion, not just its position.
     """
     _ensure_spice_loaded()
@@ -677,7 +677,7 @@ def body_gravitational_parameter(body_name):
 
 def spice_body_state_fn(body_name, central_body="Earth", frame="ECLIPJ2000"):
     """``absolute_epoch -> (6,)`` SPICE state of ``body_name`` w.r.t.
-    ``central_body`` -- the ephemeris callable :mod:`orbitopt.verify.events`
+    ``central_body`` -- the ephemeris callable :mod:`orbitopt.hifi.events`
     expects."""
     _ensure_spice_loaded()
 
@@ -762,7 +762,7 @@ def find_periapsides(
     """Every periapsis passage of ``prop_result`` w.r.t. ``body_name`` (None:
     the propagation's own central body, i.e. the frame origin), each located
     by root finding on the range rate. Returns a list of
-    :class:`orbitopt.verify.events.Event` with ``value`` = periapsis distance
+    :class:`orbitopt.hifi.events.Event` with ``value`` = periapsis distance
     in km and ``epoch`` in the history's convention."""
     body_fn = _events._zero_body_state if body_name is None else spice_body_state_fn(body_name, central_body)
     return _events.find_periapsides(
@@ -783,7 +783,7 @@ def find_soi_crossings(
 ):
     """SOI entry (``direction=-1``) / exit (``+1``) / both (0) crossings of a
     sphere of ``soi_radius_km`` around ``body_name`` (see
-    :func:`orbitopt.verify.events.soi_radius_km`), located by root finding on
+    :func:`orbitopt.hifi.events.soi_radius_km`), located by root finding on
     |r - r_b| - R_soi."""
     return _events.find_sphere_crossings(
         prop_result.epochs, prop_result.states, soi_radius_km,

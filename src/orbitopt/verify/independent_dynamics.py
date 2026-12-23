@@ -920,7 +920,7 @@ def verify_independent_dynamics(reference_root: Path | None = None, *,
     """
     from concurrent.futures import ProcessPoolExecutor
     from orbitopt.verify.full_chain import verify_reference_digests
-    from orbitopt.verify.report import (
+    from orbitopt.hifi.report import (
         CHECK_MODEL, CHECK_NUMERICAL, EVIDENCE_ANALYTICAL, EVIDENCE_DESIGN_INPUT,
         EVIDENCE_INDEPENDENT_MODEL, provenance, report_digest, status_from_checks,
         to_jsonable)

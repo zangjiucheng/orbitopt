@@ -401,7 +401,7 @@ def _refly_evidence_block(refly_report):
     reader can tell whether the file on disk is still the file consumed."""
     if refly_report is None:
         return None
-    from orbitopt.verify.report import report_digest
+    from orbitopt.hifi.report import report_digest
 
     doc = (refly_report if isinstance(refly_report, Mapping)
            else json.loads(Path(str(refly_report)).read_text(encoding="utf-8")))

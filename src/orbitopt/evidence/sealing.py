@@ -41,7 +41,7 @@ SEAL_FILENAME = "evidence-seal.json"
 SCHEMA_FILE = "evidence-seal-1.0.json"
 
 VERDICTS = ("passed", "failed", "inconclusive")
-"""Verdict vocabulary, shared with :mod:`orbitopt.verify.report` rollups."""
+"""Verdict vocabulary, shared with :mod:`orbitopt.hifi.report` rollups."""
 
 INPUT_KINDS = ("input", "artifact", "reference")
 """What an :class:`InputBinding` names: a run input, a produced artifact,

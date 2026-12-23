@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("PySide6")
 
-from orbitopt.verify import report as vr  # noqa: E402
+from orbitopt.hifi import report as vr  # noqa: E402
 from orbitopt.viz.state import MissionState  # noqa: E402
 from orbitopt.viz.theme import DANGER, INK_MUTED, SUCCESS, WARNING  # noqa: E402
 from orbitopt.viz.verification_panel import (  # noqa: E402

@@ -10,7 +10,7 @@ E2-03 has to answer for the epic's Full Mission Closure:
   propagation succeed, did the first stage touch down? Each phase gets its own
   tri-state verdict (:data:`VERDICT_PASSED` / :data:`VERDICT_FAILED` /
   :data:`VERDICT_NOT_CHECKED`, the same tri-state as
-  ``orbitopt.verify.report.RESULT_*``) and its own failure reason codes.
+  ``orbitopt.hifi.report.RESULT_*``) and its own failure reason codes.
 * **overall** -- is the *full mission* a success? A partial success is never
   an overall pass: an injected upper stage with a lost booster is an overall
   failure with a green ``orbit_injection`` phase -- the local success is
@@ -147,7 +147,7 @@ PHASE_LABELS = {
 }
 
 #: Tri-state phase verdicts -- the same strings (and the same semantics) as
-#: ``orbitopt.verify.report.RESULT_PASSED/RESULT_FAILED/RESULT_NOT_CHECKED``;
+#: ``orbitopt.hifi.report.RESULT_PASSED/RESULT_FAILED/RESULT_NOT_CHECKED``;
 #: restated here so this module stays stdlib-only, like mission.contract
 #: restates the frame vocabulary. A test asserts the two vocabularies agree.
 VERDICT_PASSED = "passed"

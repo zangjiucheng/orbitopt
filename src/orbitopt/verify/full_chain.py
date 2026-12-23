@@ -3,7 +3,7 @@
 This module grades the *recorded* E5-05 full mission -- ascent, staging,
 fairing jettison, SECO/insertion, coast, booster boostback/entry/landing --
 against independent references committed alongside it, and writes one
-:class:`orbitopt.verify.report`-shaped ``VerificationReport`` (kind
+:class:`orbitopt.hifi.report`-shaped ``VerificationReport`` (kind
 ``full-chain-reference``). It runs no simulation: every number compared is a
 committed artifact under the E5-05 reference root, whose digests are bound by
 ``PROVENANCE.json`` (the same tamper check
@@ -327,7 +327,7 @@ def build_full_chain_report(reference_root: Path | None = None, *,
     from orbitopt.flightlab.checks import orbital_elements
     from orbitopt.flightlab.frames import to_gcrs
     from orbitopt.verify.benchmarks import MU_EARTH_M3_S2, propagate_kepler_analytic
-    from orbitopt.verify.report import (
+    from orbitopt.hifi.report import (
         CHECK_MODEL, CHECK_NUMERICAL, EVIDENCE_ANALYTICAL, EVIDENCE_DESIGN_INPUT,
         EVIDENCE_INDEPENDENT_MODEL, EVIDENCE_NUMERICAL, provenance, report_digest,
         status_from_checks, to_jsonable)

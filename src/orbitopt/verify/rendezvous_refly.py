@@ -8,7 +8,7 @@ re-flies Target (chief) and Chaser (deputy) in **TudatPy** -- an independently
 formulated propagator (C++ core, SPICE astrodynamics stack, adaptive integration,
 spherical-harmonic gravity) -- with the plan applied as a pulse sequence
 (coast / impulsive delta-v / coast, the arcs
-:class:`orbitopt.verify.tudat_propagate.ReusableCoastPropagator` speaks). The
+:class:`orbitopt.hifi.tudat_propagate.ReusableCoastPropagator` speaks). The
 pair is re-flown in **ECLIPJ2000** -- the SPICE kernel pool tudatpy loads
 defines no GCRS/ICRS frame at all, and a rejected frame makes tudat abort the
 propagation at t=0 *without raising*; guarded). Because a zonal field is
@@ -268,7 +268,7 @@ def physics_verdict_from_refly_report(report, cfg, plan) -> bool | None:
     from orbitopt.rendezvous.canonical import (canonical_config_sha256,
                                                initial_states_sha256,
                                                rendezvous_plan_digest)
-    from orbitopt.verify.report import report_digest
+    from orbitopt.hifi.report import report_digest
 
     if report is None:
         return None
@@ -365,7 +365,7 @@ def run_refly_in_current_environment(cfg, config_path=None, plan=None) -> dict:
     from orbitopt.rendezvous.canonical import canonical_config_sha256, rendezvous_plan_digest
     from orbitopt.rendezvous.planner import initial_states, plan_rendezvous
     from orbitopt.rendezvous.verify import verify_plan
-    from orbitopt.verify.tudat_propagate import (
+    from orbitopt.hifi.tudat_propagate import (
         DEFAULT_INTEGRATOR,
         VERIFY_ATOL,
         VERIFY_RTOL,
@@ -673,7 +673,7 @@ def run_sample_reflight_in_current_environment(cfg, spec: Mapping) -> dict:
         raise ReflyBackendError(
             f"{REFLY_BACKEND_MISSING}: tudatpy is not importable in {sys.executable!r}") from exc
 
-    from orbitopt.verify.tudat_propagate import (
+    from orbitopt.hifi.tudat_propagate import (
         VERIFY_ATOL,
         VERIFY_RTOL,
         ReusableCoastPropagator,
@@ -1255,7 +1255,7 @@ def build_refly_report(cfg, main_q: Mapping, cw_q: Mapping | None, refly_doc: Ma
     ``inputs["error_sources"]``; the report's own ``status.categories`` and
     ``status.evidence`` rollups keep the three classes separate too -- nothing
     here is a single blended ``passed``."""
-    from orbitopt.verify.report import build_report, validate_report
+    from orbitopt.hifi.report import build_report, validate_report
 
     residuals = refly_residuals(cfg, main_q, cw_q, refly_doc, kepler)
     by_name = {r["name"]: r for r in residuals if "within_tolerance" in r}
@@ -1429,7 +1429,7 @@ def verify_rendezvous_refly(*, config_path=None, out_dir: str | Path = "runs/e12
     from orbitopt.rendezvous.canonical import canonical_plan, write_sealed_plan
     from orbitopt.rendezvous.config import load_rendezvous_config
     from orbitopt.rendezvous.planner import plan_rendezvous
-    from orbitopt.verify.report import write_report
+    from orbitopt.hifi.report import write_report
 
     if config_path is None:
         config_path = Path(str(resources.files("orbitopt").joinpath("data", "leo_rdv_001.yaml")))
@@ -1531,7 +1531,7 @@ def refly_stage_impl(cfg, config_path, exchange_dir: Path) -> tuple[list, dict]:
     (set by :func:`refly_via_crossenv`), this side re-reads it under its own
     config -- digests recomputed, mismatch is a hard stage failure -- and
     flies exactly that plan."""
-    from orbitopt.verify.report import to_jsonable
+    from orbitopt.hifi.report import to_jsonable
 
     sealed_path = os.environ.get("ORBITOPT_RENDZVOUS_SEALED_PLAN")
     plan = None
@@ -1556,7 +1556,7 @@ def sample_reflight_stage_impl(cfg, config_path, exchange_dir: Path) -> tuple[li
     own config (the worker re-checks mission, config sha and spec digest before
     flying -- a hard stage failure on any mismatch), and write the evidence
     artifact. Sealing stays in the crossenv stage runner."""
-    from orbitopt.verify.report import to_jsonable
+    from orbitopt.hifi.report import to_jsonable
 
     spec_path = os.environ.get(SAMPLE_REFLY_SPEC_ENV)
     if not spec_path:
@@ -1689,7 +1689,7 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     res = verify_rendezvous_refly(config_path=args.config, out_dir=args.out,
                                   stationarity=not args.no_stationarity)
-    from orbitopt.verify.report import format_status
+    from orbitopt.hifi.report import format_status
     report = res["report"]
     st = report["status"]
     print(f"{res['report_path']}: {format_status(st)}")

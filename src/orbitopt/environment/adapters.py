@@ -3,7 +3,7 @@
 The contract layer (E20-01) says *how* a perturbation is registered,
 disclosed and composed; this module answers "what about the physics paths
 that already exist?" -- the SPICE-backed body states of
-:mod:`orbitopt.bodies` / :mod:`orbitopt.verify.tudat_propagate` and the
+:mod:`orbitopt.bodies` / :mod:`orbitopt.hifi.tudat_propagate` and the
 seeded point-mass (two-body) Moon/Sun states of
 :mod:`orbitopt.dynamics.nbody_gpu`. Those paths speak kilometres, sometimes
 the ecliptic frame, and they fail *late* (a missing kernel surfaces as an

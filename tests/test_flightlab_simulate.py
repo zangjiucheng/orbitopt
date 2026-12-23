@@ -366,9 +366,9 @@ def test_orbit_refly_rotates_position_and_velocity_separately(monkeypatch):
             model={"central_gravitational_parameter": 398600441800.0},
         )
 
-    prop_mod = types.ModuleType("orbitopt.verify.tudat_propagate")
+    prop_mod = types.ModuleType("orbitopt.hifi.tudat_propagate")
     prop_mod.propagate_two_body_leg = fake_propagate
-    monkeypatch.setitem(sys.modules, "orbitopt.verify.tudat_propagate", prop_mod)
+    monkeypatch.setitem(sys.modules, "orbitopt.hifi.tudat_propagate", prop_mod)
 
     physics, checks, note = orbit_refly(_clean_orbit_run(400000.0))
     assert physics is True

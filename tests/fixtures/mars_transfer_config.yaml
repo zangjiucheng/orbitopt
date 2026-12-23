@@ -1,6 +1,6 @@
 # A mars-transfer mission config for tests / manual `orbitopt validate` and
 # `orbitopt run` smoke checks. Unlike geo_raising_config.yaml, there's no way
-# to make this genuinely fast: the TCM/MOI targeting (verify.mars_insertion)
+# to make this genuinely fast: the TCM/MOI targeting (hifi.mars_insertion)
 # is real tudatpy N-body propagation over a multi-hundred-day cruise, not an
 # optional high-fidelity pass on top of a cheap screening result -- it's
 # always part of building this mission. The optimizer population/generations

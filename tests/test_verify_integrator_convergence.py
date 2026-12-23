@@ -30,7 +30,7 @@ from orbitopt.verify.integrator_convergence import (
     run_convergence_study,
     run_scenario,
 )
-from orbitopt.verify.report import CHECK_NUMERICAL, RESULT_FAILED, RESULT_PASSED, validate_report
+from orbitopt.hifi.report import CHECK_NUMERICAL, RESULT_FAILED, RESULT_PASSED, validate_report
 
 MU = 3.986004418e14
 

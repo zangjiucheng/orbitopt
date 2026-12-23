@@ -46,7 +46,7 @@ from orbitopt.rendezvous import (
     write_sealed_plan,
 )
 from orbitopt.rendezvous import robustness as rb
-from orbitopt.verify.report import provenance, to_jsonable
+from orbitopt.hifi.report import provenance, to_jsonable
 
 ARTIFACT_KIND = "orbitopt.bench.e12-07-rendezvous-robustness"
 

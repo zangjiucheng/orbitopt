@@ -33,6 +33,7 @@ GROUPS = {
     "digital_twin": "Integrated spacecraft digital twin",
     "flightlab": "Flight Lab",
     "gnc": "GNC closed-loop simulation",
+    "hifi": "High-fidelity propagation, targeting and verification reports",
     "lambert": "Lambert solvers",
     "launch": "Launch sites, windows and injection",
     "mission": "Mission integration",
@@ -48,7 +49,7 @@ GROUPS = {
     "ssa": "Space situational awareness",
     "subsystems": "Spacecraft subsystem budgets",
     "uncertainty": "Random variables, distributions and uncertainty sets",
-    "verify": "Verification",
+    "verify": "Independent re-flight and cross-model verification",
     "viz": "Visualization and Mission Control",
 }
 

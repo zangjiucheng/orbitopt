@@ -20,15 +20,15 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from orbitopt.verify.b_plane import (
+from orbitopt.hifi.b_plane import (
     b_plane_angle_deg,
     b_plane_magnitude_for_periapsis,
     b_plane_state,
     perpendicular_basis,
     periapsis_distance_m,
 )
-from orbitopt.verify import report as _report
-from orbitopt.verify.tudat_propagate import (
+from orbitopt.hifi import report as _report
+from orbitopt.hifi.tudat_propagate import (
     body_gravitational_parameter,
     body_position_at_absolute_epoch,
     body_velocity_at_absolute_epoch,
@@ -50,7 +50,7 @@ class TargetingResult:
     final_miss_km: np.ndarray  # (3,) achieved (spacecraft - Moon) vector at coast_duration
     final_distance_km: float
     residual_history_km: list = field(default_factory=list)
-    report: dict | None = None  # machine-readable verification report (orbitopt.verify.report)
+    report: dict | None = None  # machine-readable verification report (orbitopt.hifi.report)
 
 
 @dataclass
@@ -64,7 +64,7 @@ class BPlaneTargetingResult:
     final_b_plane_angle_deg: float
     final_v_inf_m_s: float
     residual_history_km: list = field(default_factory=list)
-    report: dict | None = None  # machine-readable verification report (orbitopt.verify.report)
+    report: dict | None = None  # machine-readable verification report (orbitopt.hifi.report)
 
 
 def _miss_vector_m(

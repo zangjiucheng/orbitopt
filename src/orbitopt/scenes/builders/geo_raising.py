@@ -8,7 +8,7 @@ mission_timeline.py, and a new mission in the Mission Control app.
 The screening optimizer produces an impulsive burn *schedule* (target
 perigee/inclination after each burn), not a propagated state history, so
 this module turns that schedule into an actual trajectory by real
-numerical integration (tudatpy, via verify.tudat_propagate.ReusableCoastPropagator,
+numerical integration (tudatpy, via hifi.tudat_propagate.ReusableCoastPropagator,
 Earth point-mass gravity only -- matching the optimizer's own idealized
 two-body physics, so the flown (a, e, i) at each burn matches the schedule
 exactly) rather than hand-assembling idealized Keplerian arcs and hoping
@@ -76,9 +76,9 @@ from orbitopt.numerics.geo_raising import (
     MU_EARTH_KM3_S2,
     single_impulse_geo_insertion_ms,
 )
-from orbitopt.verify import report as verification_report
-from orbitopt.verify.geo_insertion import verify_geo_raising
-from orbitopt.verify.tudat_propagate import ReusableCoastPropagator
+from orbitopt.hifi import report as verification_report
+from orbitopt.hifi.geo_insertion import verify_geo_raising
+from orbitopt.hifi.tudat_propagate import ReusableCoastPropagator
 from orbitopt.viz.scene import (
     COLOR,
     RADIUS_DISPLAY,
@@ -104,7 +104,7 @@ APOGEE_DWELL_S = 41 * 60
 LAUNCH_SITE_LATITUDE_DEG = 28.5721
 LAUNCH_SITE_LONGITUDE_DEG = -80.5853
 # Illustrative liftoff date -- matches mission_timeline.py's Artemis II and
-# verify.geo_insertion.verify_geo_raising's own default, so every mission in
+# hifi.geo_insertion.verify_geo_raising's own default, so every mission in
 # the app nominally happens around the same near-future date, not because
 # any of these dates are individually meaningful.
 DEFAULT_LAUNCH_EPOCH_MJD2000 = mjd2000_from_date(2026, 8, 1)
@@ -252,7 +252,7 @@ def _search_feasible_schedule(
     cap, returning (problem, decision_vector, decoded_schedule) for the
     first feasible one. Factored out of _build_geo_mission so
     build_from_config (below) can also get at the raw problem/decision
-    vector, which orbitopt.verify.geo_insertion.verify_geo_raising needs
+    vector, which orbitopt.hifi.geo_insertion.verify_geo_raising needs
     and a plain scene dict doesn't carry.
 
     wet_mass_kg/dry_mass_kg/isp_s/thrust_n/target_longitude_deg/
@@ -723,7 +723,7 @@ def build_from_config(config: dict, recorder=None) -> dict:
     """orbitopt.pipeline.mission_config adapter for mission.kind == "geo-raising":
     unpack a validated config dict into _build_geo_mission's parameters, run
     it, and -- unless verification.enabled is explicitly False -- re-fly the
-    winning schedule through orbitopt.verify.geo_insertion.verify_geo_raising's
+    winning schedule through orbitopt.hifi.geo_insertion.verify_geo_raising's
     high-fidelity (tudatpy, J2+J22+Sun/Moon) re-fly + final-burn targeter,
     appending a one-line pass/fail summary to the scene's subtitle. That's
     the "give the user a way to verify the result, not just the config"

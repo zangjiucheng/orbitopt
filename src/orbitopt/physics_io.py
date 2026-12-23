@@ -56,7 +56,7 @@ physics validation: they accept an unphysical but mathematically valid Lambert
 endpoint 2400 km from the Earth's centre, and they cannot tell an ``ECEF``
 track labelled ``GCRS`` from a real one (only the frame label and the frame
 bridge :mod:`orbitopt.flightlab.frames` can). Mission-level physics checks
-belong to :mod:`orbitopt.flightlab.checks` and :mod:`orbitopt.verify.report`;
+belong to :mod:`orbitopt.flightlab.checks` and :mod:`orbitopt.hifi.report`;
 this layer only guarantees that what reaches them is expressed in the units,
 frames and epochs the caller intended.
 

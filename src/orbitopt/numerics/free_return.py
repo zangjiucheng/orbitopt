@@ -8,15 +8,15 @@ the framework's design: a population of candidate burns is batch-evaluated
 in one GPU call per generation (same wiring as
 orbitopt.numerics.transfer_2body, via batch_fitness/numerics.runner), and
 the best candidate found here is meant to seed
-orbitopt.verify.differential_correction.target_lunar_flyby for precise,
+orbitopt.hifi.differential_correction.target_lunar_flyby for precise,
 high-fidelity refinement -- NOT to be trusted as a final answer on its own,
 since it inherits nbody_gpu's two-body-osculating-ephemeris approximation
 (known to be off by ~thousands of km over a several-day coast, see
 orbitopt.dynamics.nbody_gpu's module docs).
 
 Units note: orbitopt.dynamics.nbody_gpu works in km/km-s (matching its own
-validation/docstrings), while orbitopt.verify.tudat_propagate and
-orbitopt.verify.differential_correction work in SI meters/m-s (matching
+validation/docstrings), while orbitopt.hifi.tudat_propagate and
+orbitopt.hifi.differential_correction work in SI meters/m-s (matching
 tudatpy's convention) -- this module's decision vector and objective are in
 km/km-s to match nbody_gpu, and the ``as_meters`` helper below is the
 explicit conversion point when handing a result to the refinement stage.

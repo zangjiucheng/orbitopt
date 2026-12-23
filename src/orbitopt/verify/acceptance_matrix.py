@@ -77,7 +77,7 @@ from orbitopt.verify.cross_model import (
     parse_thresholds,
     run_cross_model,
 )
-from orbitopt.verify.report import (
+from orbitopt.hifi.report import (
     REPORT_DIR_ENV,
     RESULT_FAILED,
     RESULT_NOT_CHECKED,

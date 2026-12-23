@@ -57,7 +57,7 @@ from orbitopt.flightlab.recovery.pipeline import (
     separation_state_ecef,
 )
 from orbitopt.flightlab.recovery.propagator import BoosterModel, BoosterState
-from orbitopt.verify.report import (
+from orbitopt.hifi.report import (
     CHECK_MODEL,
     EVIDENCE_INDEPENDENT_MODEL,
     provenance,

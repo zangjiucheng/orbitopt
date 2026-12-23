@@ -41,7 +41,7 @@ def degraded(tmp_path_factory):
 
 
 def _load_written(report_path) -> dict:
-    from orbitopt.verify.report import read_report, validate_report
+    from orbitopt.hifi.report import read_report, validate_report
 
     doc = read_report(report_path)
     validate_report(doc)  # schema + digest round trip, fail-closed

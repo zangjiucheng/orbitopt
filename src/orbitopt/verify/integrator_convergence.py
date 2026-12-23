@@ -14,7 +14,7 @@ tightest run of the same grid:
 * **step axis** -- the same model re-run by an explicit fixed-step RK4 with
   the step halved down a grid (the classical step-halving convergence study,
   and the audit of the *legacy fixed-step* integrator path,
-  ``orbitopt.verify.tudat_propagate`` ``integrator="rk4"``, whose ``step_size``
+  ``orbitopt.hifi.tudat_propagate`` ``integrator="rk4"``, whose ``step_size``
   defaults to the same value the adaptive integrator uses as its *maximum*
   step). Error metric: final state at the window end (every step grid lands
   on the window end exactly; interpolating a coarse RK4 history onto a fine
@@ -108,7 +108,7 @@ from orbitopt.entry import (
     fly_entry,
 )
 from orbitopt.flightlab.frames import EARTH_ROTATION_RATE
-from orbitopt.verify.report import (
+from orbitopt.hifi.report import (
     CHECK_NUMERICAL,
     REPORT_DIR_ENV,
     build_report,

@@ -80,7 +80,7 @@ def _independent_rollup(checks: Sequence[Mapping[str, Any]]) -> str | None:
     if not ids:
         return None
     from orbitopt.mission.two_stage_leo import _check_category, _check_evidence
-    from orbitopt.verify.report import status_from_checks
+    from orbitopt.hifi.report import status_from_checks
 
     status = status_from_checks(ids, {k: _check_category(k) for k in ids},
                                 {k: _check_evidence(k) for k in ids})

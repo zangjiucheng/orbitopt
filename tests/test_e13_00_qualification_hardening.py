@@ -125,7 +125,7 @@ def _bound_refly_report(cfg, plan, result="passed", env_digest="e13-00-stub-env"
     from orbitopt.rendezvous import (canonical_config_sha256, initial_states_sha256,
                                      maneuvers_sha256, rendezvous_plan_digest)
     from orbitopt.verify.rendezvous_refly import REPORT_KIND
-    from orbitopt.verify.report import report_digest
+    from orbitopt.hifi.report import report_digest
 
     identity = {
         "config_sha256": canonical_config_sha256(cfg),
@@ -178,7 +178,7 @@ def test_report_for_other_initial_state_is_not_assessed(reference_sealed):
     from orbitopt.rendezvous import (initial_states_sha256, load_reference_config,
                                      rendezvous_plan_digest)
     from orbitopt.verify.rendezvous_refly import physics_verdict_from_refly_report
-    from orbitopt.verify.report import report_digest
+    from orbitopt.hifi.report import report_digest
     cfg = load_reference_config()
     doc, identity = _bound_refly_report(cfg, reference_sealed.plan)
     other = _other_config()
@@ -205,7 +205,7 @@ def test_modified_report_artifact_is_not_assessed(reference_sealed):
 def test_report_without_environment_binding_is_not_assessed(reference_sealed):
     from orbitopt.rendezvous import load_reference_config
     from orbitopt.verify.rendezvous_refly import physics_verdict_from_refly_report
-    from orbitopt.verify.report import report_digest
+    from orbitopt.hifi.report import report_digest
     cfg = load_reference_config()
     doc, _ = _bound_refly_report(cfg, reference_sealed.plan, env_digest="")
     doc["digest"] = report_digest(doc)  # re-digest so ONLY the env binding is missing

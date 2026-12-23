@@ -88,7 +88,7 @@ import numpy as np
 from orbitopt.entry import J2_EARTH, MU_EARTH_M3_S2, R_EARTH_M
 from orbitopt.flightlab.adapters.opentsiolkovsky import AttitudePoint
 from orbitopt.flightlab.frames import EARTH_ROTATION_RATE, WGS84_A, WGS84_F
-from orbitopt.verify.report import (
+from orbitopt.hifi.report import (
     CHECK_MODEL,
     CHECK_NUMERICAL,
     EVIDENCE_ANALYTICAL,
@@ -780,7 +780,7 @@ def compare_tracks(a: ModelTrack, b: ModelTrack, samples: int = 64) -> dict:
     plus the classical-element difference at the shared end epoch. Raw
     numbers only; thresholds and gating are applied by the report builder."""
     from orbitopt.flightlab.checks import orbital_elements
-    from orbitopt.verify.events import HermiteDenseOutput
+    from orbitopt.hifi.events import HermiteDenseOutput
 
     lo, hi = max(a.t_start, b.t_start), min(a.t_end, b.t_end)
     if hi <= lo:

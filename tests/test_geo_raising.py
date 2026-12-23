@@ -109,7 +109,7 @@ def test_tudatpy_verification_reaches_geo():
     burn: it should land on circular GEO (a, e) with only a small correction and
     a small residual plane error."""
     from orbitopt.numerics.runner import run_optimization
-    from orbitopt.verify.geo_insertion import verify_geo_raising
+    from orbitopt.hifi.geo_insertion import verify_geo_raising
 
     problem = GeoRaisingProblem(n_burns=5, max_dv_per_burn_ms=217.0, **GEO_RAISING_KWARGS)
     x, _, _ = run_optimization(problem, pop_size=120, generations=150, seed=1, verbose=False)

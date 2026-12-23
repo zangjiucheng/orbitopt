@@ -104,7 +104,7 @@ from orbitopt.verify.cross_model import (
     six_dof_ascent,
     three_dof_ascent,
 )
-from orbitopt.verify.report import (
+from orbitopt.hifi.report import (
     REPORT_DIR_ENV,
     build_report,
     default_report_path,

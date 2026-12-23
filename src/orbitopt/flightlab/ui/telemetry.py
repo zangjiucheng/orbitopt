@@ -433,7 +433,7 @@ def load_run_scene(run_dir: Path | str, *, earth_texture: bool = True) -> tuple[
 
     def compute() -> dict:
         from orbitopt.flightlab.segment import flight_run_report
-        from orbitopt.verify.report import publish_to_scene
+        from orbitopt.hifi.report import publish_to_scene
 
         rendezvous = None
         side = path / "rendezvous.json"

@@ -52,7 +52,7 @@ from orbitopt.rendezvous import (
 )
 from orbitopt.rendezvous import robustness as rb
 from orbitopt.verify.rendezvous_refly import verify_sample_reflight
-from orbitopt.verify.report import provenance, to_jsonable
+from orbitopt.hifi.report import provenance, to_jsonable
 
 ARTIFACT_KIND = "orbitopt.bench.e12-10-independent-reflight"
 BASELINE_ARTIFACT = REPO / "docs" / "benchmarks" / "e12_07_rendezvous_robustness.json"

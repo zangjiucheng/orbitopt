@@ -31,7 +31,7 @@ same constants as :mod:`orbitopt.flightlab.coast` and
 :mod:`orbitopt.launch.injection` -- so the analytic reference and the numerical
 propagation integrate the *same* two-body problem and the report's
 conservation re-run uses the same mu (see
-``orbitopt.verify.tudat_propagate._override_central_gravity``).
+``orbitopt.hifi.tudat_propagate._override_central_gravity``).
 
     from orbitopt.mission.ascent import ascent_handoff_state
     from orbitopt.mission.propagation import (
@@ -60,7 +60,7 @@ from orbitopt.flightlab.coast import coast_arc
 from orbitopt.flightlab.checks import orbital_elements
 from orbitopt.mission.contract import Epoch, HandoffState, SegmentResult, validate_state
 from orbitopt.timescales import SECONDS_PER_DAY, mjd2000_to_utc_datetime
-from orbitopt.verify import report as _report
+from orbitopt.hifi import report as _report
 
 __all__ = [
     "DragConfig",
@@ -265,7 +265,7 @@ def handoff_to_tudat_initial_state(state: HandoffState) -> tuple[np.ndarray, flo
     Imports tudatpy (needs the compute stack installed)."""
     from tudatpy.interface import spice
 
-    from orbitopt.verify.tudat_propagate import _ensure_spice_loaded
+    from orbitopt.hifi.tudat_propagate import _ensure_spice_loaded
 
     validate_state(state)
     gcrs = _to_gcrs(state)
@@ -343,7 +343,7 @@ class InjectedOrbitPropagation:
         """Report ``propagations[0]`` model metadata -- the keys the
         verify-report propagation section reads off ``PropagationResult.model``
         (see ``tudat_propagate.propagation_report_section``)."""
-        from orbitopt.verify.tudat_propagate import integrator_description
+        from orbitopt.hifi.tudat_propagate import integrator_description
 
         return {
             "function": "propagate_injected_orbit",
@@ -366,7 +366,7 @@ def _to_propagation_result(prop: InjectedOrbitPropagation):
     verify-report machinery (step statistics, convergence re-run, two-body
     conservation) processes it unchanged. ``epochs`` stay history-relative;
     the absolute start is recorded as ``epoch_offset``."""
-    from orbitopt.verify.tudat_propagate import PropagationResult
+    from orbitopt.hifi.tudat_propagate import PropagationResult
 
     return PropagationResult(
         epochs=prop.epochs_s, states=prop.states_ecliptic,
@@ -522,7 +522,7 @@ def propagate_injected_orbit(
     ``earth_spherical_harmonic``) so the step-convergence and two-body
     conservation checks run on the identical model.
     """
-    from orbitopt.verify.tudat_propagate import _ensure_spice_loaded, _override_central_gravity
+    from orbitopt.hifi.tudat_propagate import _ensure_spice_loaded, _override_central_gravity
     from tudatpy.numerical_simulation import environment_setup, propagation_setup
 
     validate_state(state)
@@ -568,7 +568,7 @@ def propagate_injected_orbit(
     acceleration_models = propagation_setup.create_acceleration_models(
         bodies, {"Spacecraft": spacecraft_accelerations}, ["Spacecraft"], [CENTRAL_BODY])
 
-    from orbitopt.verify.tudat_propagate import _propagate_single_coast
+    from orbitopt.hifi.tudat_propagate import _propagate_single_coast
 
     epochs, states = _propagate_single_coast(
         bodies, acceleration_models, CENTRAL_BODY, state6_ecl, et0, duration,
@@ -616,7 +616,7 @@ def propagation_from_arrays(
     if rotate_to_gcrs:
         from tudatpy.interface import spice
 
-        from orbitopt.verify.tudat_propagate import _ensure_spice_loaded
+        from orbitopt.hifi.tudat_propagate import _ensure_spice_loaded
 
         _ensure_spice_loaded()
         gcrs = np.empty_like(states_ecliptic)
@@ -696,7 +696,7 @@ def orbit_propagation_report(
     series, the GCRS state history and the analytic discrepancy summary.
     Written to ``write_path`` (or ``$ORBITOPT_VERIFICATION_REPORT_DIR``) via
     the shared reporter."""
-    from orbitopt.verify.tudat_propagate import propagation_report_section
+    from orbitopt.hifi.tudat_propagate import propagation_report_section
 
     fm = prop.force_model
     section = propagation_report_section(

@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
         rep = independent_recovery_reflight(asc, scenario_yaml=SCENARIO,
                                             vehicle_yaml=DC8)
     rep["runtime_s"] = round(time.time() - t0, 1)
-    from orbitopt.verify.report import report_digest
+    from orbitopt.hifi.report import report_digest
     rep["digest"] = report_digest(rep)
 
     st = rep["status"]

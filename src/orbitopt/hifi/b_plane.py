@@ -16,7 +16,7 @@ along the arc the sample was taken, which keeps them well-conditioned
 targets regardless of how close the flyby is.
 
 This module is pure geometry -- it has no opinion on *how* a targeter uses
-these quantities (see orbitopt.verify.differential_correction.target_lunar_flyby
+these quantities (see orbitopt.hifi.differential_correction.target_lunar_flyby
 for the existing Cartesian-miss-vector corrector, and
 orbitopt.scenes.builders.mission_timeline's free-return search for a B-plane-informed
 outer search layered on top of it, not a replacement for it).

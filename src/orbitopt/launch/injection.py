@@ -30,17 +30,17 @@ Chain
    pure numpy/scipy) or tudatpy (``backend="tudat"``, optionally with Sun /
    Moon third bodies). The analytic burn is then refined by a fixed-time
    Newton differential corrector on the 3-D burn vector -- the same square
-   3x3 shooting structure as :mod:`orbitopt.verify.differential_correction`
+   3x3 shooting structure as :mod:`orbitopt.hifi.differential_correction`
    -- so the propagated outgoing asymptote (measured with
-   :func:`orbitopt.verify.b_plane.b_plane_state`) or osculating apoapsis vector matches
-   the target, and a machine-readable :mod:`orbitopt.verify.report` is
+   :func:`orbitopt.hifi.b_plane.b_plane_state`) or osculating apoapsis vector matches
+   the target, and a machine-readable :mod:`orbitopt.hifi.report` is
    produced (integrator step convergence, two-body conservation, parking-coast
    residual against the analytic orbit, launch-geometry checks, optional
    vehicle C3 check).
 5. **Hand-off to the lunar B-plane targeter**: :meth:`InjectionPlan.
    lunar_b_plane_targeter_inputs` returns the pre-burn state / epoch / burn
    guess in the frame and time convention
-   :func:`orbitopt.verify.differential_correction.target_lunar_b_plane`
+   :func:`orbitopt.hifi.differential_correction.target_lunar_b_plane`
    expects (Earth-centred ECLIPJ2000, tudat ephemeris seconds).
 
 Frames and time: everything here is Earth-centred J2000 *equatorial*
@@ -557,7 +557,7 @@ class InjectionPlan:
 
     def arcs(self) -> list[dict]:
         """Arc list (insertion -> coast -> burn -> post-burn coast) in the
-        :func:`orbitopt.verify.tudat_propagate.propagate_multi_arc` format."""
+        :func:`orbitopt.hifi.tudat_propagate.propagate_multi_arc` format."""
         return [
             {"type": "coast", "duration": float(self.burn.coast_s)},
             {"type": "impulsive_burn", "delta_v": np.asarray(self.burn.delta_v_m_s, dtype=float)},
@@ -566,7 +566,7 @@ class InjectionPlan:
 
     def lunar_b_plane_targeter_inputs(self, coast_duration_guess_s: Optional[float] = None,
                                       pre_burn_state=None, delta_v_m_s=None) -> dict:
-        """Keyword arguments for :func:`orbitopt.verify.differential_correction.
+        """Keyword arguments for :func:`orbitopt.hifi.differential_correction.
         target_lunar_b_plane` / ``target_lunar_flyby``: Earth-centred
         ECLIPJ2000 pre-burn state, tudat ephemeris epochs, burn guess. Pass
         the corrected ``pre_burn_state`` / ``delta_v_m_s`` from
@@ -632,8 +632,8 @@ def plan_departure(
 
 @dataclass
 class ArcPropagation:
-    """Duck-typed :class:`orbitopt.verify.tudat_propagate.PropagationResult`
-    (what :func:`orbitopt.verify.report.propagation_section` consumes);
+    """Duck-typed :class:`orbitopt.hifi.tudat_propagate.PropagationResult`
+    (what :func:`orbitopt.hifi.report.propagation_section` consumes);
     states in the Earth equatorial J2000 frame."""
     epochs: np.ndarray
     states: np.ndarray
@@ -670,7 +670,7 @@ def _scipy_integrator_description(rtol, atol, max_step) -> dict:
 class NumpyEarthPropagator:
     """Earth point mass (+ J2) propagator on scipy's DOP853 -- the
     dependency-light verification backend. ``coast`` has the
-    :class:`orbitopt.verify.tudat_propagate.ReusableCoastPropagator` shape."""
+    :class:`orbitopt.hifi.tudat_propagate.ReusableCoastPropagator` shape."""
 
     name = "numpy"
 
@@ -712,7 +712,7 @@ class NumpyEarthPropagator:
 
 class TudatEarthPropagator:
     """tudatpy backend: Earth-centred, Earth J2 (spherical harmonic (2,0)) and
-    optional third bodies, via :class:`orbitopt.verify.tudat_propagate.
+    optional third bodies, via :class:`orbitopt.hifi.tudat_propagate.
     ReusableCoastPropagator`. Takes / returns equatorial states; tudat runs in
     ECLIPJ2000 and epochs are tudat ephemeris seconds."""
 
@@ -720,7 +720,7 @@ class TudatEarthPropagator:
 
     def __init__(self, perturbing_bodies: Sequence[str] = ("Earth",), j2: bool = True,
                  rtol: float = DEFAULT_RTOL, atol: float = DEFAULT_ATOL, max_step_s: float = DEFAULT_MAX_STEP_S):
-        from orbitopt.verify.tudat_propagate import ReusableCoastPropagator
+        from orbitopt.hifi.tudat_propagate import ReusableCoastPropagator
 
         self.perturbing_bodies = tuple(perturbing_bodies)
         if "Earth" not in self.perturbing_bodies:
@@ -851,7 +851,7 @@ def _achieved(target: InjectionTarget, final_state, mu):
     angle from the achieved orbit plane is returned separately."""
     final_state = np.asarray(final_state, dtype=float)
     if target.kind == "hyperbolic":
-        from orbitopt.verify.b_plane import b_plane_state
+        from orbitopt.hifi.b_plane import b_plane_state
 
         _b, v_inf = b_plane_state(final_state[:3], final_state[3:], mu)
         if v_inf is None:
@@ -924,7 +924,7 @@ def verify_injection(
     elliptic targets: C3 from the energy of the corrected post-burn state,
     so a TLI with C3 ~ -2 km^2/s^2 is checked against the curve too) and,
     for a hyperbolic target, the site DLA limit."""
-    from orbitopt.verify import report as _report
+    from orbitopt.hifi import report as _report
 
     prop = propagator if propagator is not None else make_propagator(backend)
     target, burn, orbit = plan.target, plan.burn, plan.orbit

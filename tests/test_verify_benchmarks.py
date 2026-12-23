@@ -16,7 +16,7 @@ import pytest
 
 from orbitopt.entry import J2_EARTH, MU_EARTH_M3_S2, R_EARTH_M
 from orbitopt.verify import benchmarks as bm
-from orbitopt.verify.report import validate_report
+from orbitopt.hifi.report import validate_report
 
 EXPECTED_BENCHMARKS = ["kepler_two_body", "j2_secular_drift", "starship_booster_catch"]
 
@@ -108,7 +108,7 @@ def test_every_benchmark_check_is_categorised():
     written against the pre-V-04 report and failed to build after the merge.
     Each scenario declares what kind of evidence it is, and the roll-up shows
     all three kinds backed by a passing check."""
-    from orbitopt.verify.report import CHECK_HISTORICAL, CHECK_MODEL, CHECK_NUMERICAL
+    from orbitopt.hifi.report import CHECK_HISTORICAL, CHECK_MODEL, CHECK_NUMERICAL
 
     assert set(bm.BENCHMARK_CATEGORIES) == set(bm.BENCHMARKS)
     status = bm.benchmark_report()["status"]
@@ -129,7 +129,7 @@ def test_every_benchmark_check_carries_an_evidence_type():
     """Task #263 (E4-03): every benchmark scenario declares what its reference
     is made of, and each type's qualification + scope + phases is on every
     metric so a pass is read with its limits attached."""
-    from orbitopt.verify.report import (
+    from orbitopt.hifi.report import (
         EVIDENCE_ANALYTICAL,
         EVIDENCE_DESIGN_INPUT,
         EVIDENCE_HISTORICAL,

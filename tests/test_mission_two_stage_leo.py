@@ -39,7 +39,7 @@ from orbitopt.mission.two_stage_leo import (
     reference_scenario_path, resolve_expected, run_two_stage_leo, scenario_from_config,
     scenario_warnings, staging_handoffs)
 from orbitopt.pipeline.mission_config import known_kinds, load_mission_config
-from orbitopt.verify.report import read_report, validate_report
+from orbitopt.hifi.report import read_report, validate_report
 
 REPO = Path(__file__).resolve().parents[1]
 GATEB = REPO / "tests" / "data" / "flightlab" / "reference" / "gateb-leo-two-stage"
@@ -99,7 +99,7 @@ def fake_tudat(monkeypatch):
     for name, module in modules.items():
         monkeypatch.setitem(sys.modules, name, module)
 
-    import orbitopt.verify.tudat_propagate as tp
+    import orbitopt.hifi.tudat_propagate as tp
 
     def fake_propagate(bodies, accel, central, state6, et0, duration, step,
                        integrator="dop853", rtol=1e-11, atol=1e-6):
@@ -367,7 +367,7 @@ def _config(scenario: TwoStageLeoScenario, out_dir: Path) -> dict:
 
 def test_pipeline_builder_exports_the_scene_with_the_unified_report(tmp_path, fake_tudat):
     from orbitopt.pipeline.pipeline import run_pipeline
-    from orbitopt.verify.report import SCENE_REPORTS_KEY
+    from orbitopt.hifi.report import SCENE_REPORTS_KEY
 
     config = _config(_replay(tmp_path), tmp_path / "m07")
     result = run_pipeline(config)

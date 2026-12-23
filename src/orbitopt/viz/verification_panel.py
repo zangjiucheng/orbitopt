@@ -25,7 +25,7 @@ import math
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
-from orbitopt.verify.report import CATEGORY_LABELS, CHECK_CATEGORIES  # pure JSON helpers, no compute code
+from orbitopt.hifi.report import CATEGORY_LABELS, CHECK_CATEGORIES  # pure JSON helpers, no compute code
 from orbitopt.viz.candidate_panel import FLOWN_FIDELITY_LABEL, SCREENING_FIDELITY_LABEL, exported_candidate
 from orbitopt.viz.state import MissionState
 from orbitopt.viz.theme import DANGER, INK_MUTED, SUCCESS, WARNING

@@ -16,7 +16,7 @@ from orbitopt.gnc import (ClockSpec, ControllerSpec, EstimatorSpec, Proportional
                           SensorSpec, simulate)
 from orbitopt.mission.contract import Epoch
 from orbitopt.mission.multispacecraft import MultiSpacecraftMission, SpacecraftSpec
-from orbitopt.verify.report import read_report
+from orbitopt.hifi.report import read_report
 
 T0 = Epoch(9300.0, "TDB")
 HAS_TUDATPY = importlib.util.find_spec("tudatpy") is not None

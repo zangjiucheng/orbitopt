@@ -126,7 +126,7 @@ def _cmd_validate(args):
 
 def _cmd_run(args):
     from orbitopt.pipeline.pipeline import run_pipeline
-    from orbitopt.verify.report import RESULT_PASSED, format_status, status_result
+    from orbitopt.hifi.report import RESULT_PASSED, format_status, status_result
 
     config = _load_and_validate_config(args.config)
     if args.skip_verify:

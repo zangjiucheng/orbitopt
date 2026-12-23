@@ -15,7 +15,7 @@ only (target_lunar_flyby), in whatever direction the Lambert-seeded initial
 guess happens to miss by, so its return leg is uncontrolled -- expect it
 to NOT re-enter Earth's atmosphere on its own. The genuine free return
 (lunar B-plane aim point + Earth-return entry flight-path angle solved
-jointly, verify.differential_correction.target_free_return_entry_corridor)
+jointly, hifi.differential_correction.target_free_return_entry_corridor)
 is what the `artemis2` mission runs:
     orbitopt run examples/artemis2_free_return.yaml
 This script is kept to show the GPU-screening -> high-fidelity-refinement
@@ -34,8 +34,8 @@ import pykep as pk
 from orbitopt.bodies import mjd2000_from_date, mjd2000_to_ephemeris_seconds, moon_state
 from orbitopt.lambert.cpu import solve_lambert_single
 from orbitopt.numerics.free_return import FreeReturnScreeningProblem
-from orbitopt.verify.differential_correction import target_lunar_flyby
-from orbitopt.verify.tudat_propagate import (
+from orbitopt.hifi.differential_correction import target_lunar_flyby
+from orbitopt.hifi.tudat_propagate import (
     find_altitude_crossing,
     find_closest_approach,
     propagate_multi_arc,
