@@ -8,15 +8,16 @@ from __future__ import annotations
 import json
 import os
 
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-
 import pytest
 
 pytest.importorskip("PySide6")
 
 
 @pytest.fixture
-def app():
+def app(monkeypatch):
+    # Not at import: collection would switch the whole session to offscreen, and
+    # the locked pyvistaqt 0.12 crashes there in test_app.py's real window.
+    monkeypatch.setenv("QT_QPA_PLATFORM", os.environ.get("QT_QPA_PLATFORM", "offscreen"))
     from PySide6.QtWidgets import QApplication
 
     return QApplication.instance() or QApplication([])
