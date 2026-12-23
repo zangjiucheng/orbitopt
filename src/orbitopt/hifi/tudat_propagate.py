@@ -599,7 +599,11 @@ def propagate_multi_arc(
     def rerun(**overrides):
         kw = dict(central_body=central_body, perturbing_bodies=perturbing_bodies, step_size=step_size,
                   earth_spherical_harmonic=earth_spherical_harmonic, integrator=integrator,
-                  rtol=rtol, atol=atol, central_gravity=central_gravity, frame=frame)
+                  rtol=rtol, atol=atol, central_gravity=central_gravity, frame=frame, drag=drag)
+        # The report's two-body reference: the central point mass and nothing else.
+        if (tuple(overrides.get("perturbing_bodies") or ()) == (central_body,)
+                and overrides.get("earth_spherical_harmonic", "kept") is None):
+            kw["drag"] = None
         kw.update(overrides)
         return propagate_multi_arc(r0, v0, initial_epoch, arcs, **kw)
 
