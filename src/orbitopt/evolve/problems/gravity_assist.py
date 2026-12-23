@@ -44,7 +44,8 @@ _LAST_STEP = 1e-10
 # Mercury and Mars are Table 13 of Melbourne et al., "Constants and Related Information for Astrodynamic Calculations,
 # 1968", JPL Technical Report 32-1306, https://ntrs.nasa.gov/citations/19690001472, whose errata do not touch the rows
 # used here. They are kept in the degrees, arcminutes and arcseconds printed there. The table gives the longitude of
-# perihelion, so the node is subtracted. Its Venus and Earth rows are the same theory as the ones below.
+# perihelion, so the node is subtracted. The other planets have ESA's Cassini1 coefficients; for Venus and Earth they
+# are the same theory as the table.
 _ELEMENTS: dict[str, tuple[tuple[float, ...], ...]] = {
     "mercury": (
         (0.3870986,),
@@ -273,8 +274,13 @@ def planet_state(planet: str, mjd2000: float) -> tuple[Vector, Vector]:
 
 
 def _decreasing_root(function: Callable[[float], tuple[float, float]], guess: float, low: float, high: float) -> float:
-    """Root of a decreasing ``function`` returning value and slope: Newton, bisecting when a step leaves the bracket."""
-    for _ in range(200):
+    """Root of a decreasing ``function`` returning value and slope: Newton, bisecting when a step leaves the bracket.
+
+    Newton can also cycle between two points inside the bracket, at a flyby with one v-infinity far below the other.
+    After 200 steps every other step bisects, which ends any cycle. Starting earlier would change the last digits of
+    scores that Newton alone reaches slowly.
+    """
+    for i in range(400):
         value, slope = function(guess)
         step = -value / slope
         if abs(step) < _LAST_STEP:
@@ -284,7 +290,7 @@ def _decreasing_root(function: Callable[[float], tuple[float, float]], guess: fl
         else:
             high = guess
         guess += step
-        if not low < guess < high:
+        if not low < guess < high or (i >= 200 and i % 2):
             guess = 0.5 * (low + high)
     raise ArithmeticError("root search did not converge")
 

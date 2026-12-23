@@ -101,6 +101,19 @@ def test_every_corner_of_the_box_gets_a_finite_score():
         assert 4000.0 < cassini1.evaluate(x).gtop_objective_m_s < float("inf")
 
 
+# Newton's method cycled on a flyby of these. In the first two, Venus to Venus takes one Venus year, so the
+# spacecraft leaves Venus far slower than it arrived.
+NEWTON_CYCLED = [
+    (-79.48835832207067, 393.62430464426114, 224.62293786874767, 146.41999570883922, 1440.520213720697,
+     1211.2919203110032),
+    (-933.86630804824, 202.87904312922947, 224.5937447260534, 276.72290785885536, 732.2672770174456,
+     5146.040703125013),
+    # Found by a search, with a Venus to Venus leg of half a Venus year.
+    (-496.19302190595454, 299.21553040575037, 113.11790216829147, 266.3127679895369, 968.2540778814318,
+     5792.2735563854385),
+]
+
+
 @pytest.fixture
 def check():
     pytest.importorskip("scipy")
@@ -108,7 +121,8 @@ def check():
     return check
 
 
-@pytest.mark.parametrize("x", [STICKEL_2006, PINNA_IZZO_2005, ADDIS_2005, LOW_AT_JUPITER, *random_vectors(20, seed=3)])
+@pytest.mark.parametrize("x", [STICKEL_2006, PINNA_IZZO_2005, ADDIS_2005, LOW_AT_JUPITER, *NEWTON_CYCLED,
+                               *random_vectors(20, seed=3)])
 def test_independent_check_agrees_with_the_scorer(check, x):
     assert check(x, cassini1.evaluate(x)).failures == ()
 
