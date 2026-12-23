@@ -4,7 +4,7 @@ file opened via File > Open, each with a load-status marker; the Flight Lab
 page lists the flight runs on disk (set_flightlab_panel)."""
 from __future__ import annotations
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QModelIndex, QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
     QHBoxLayout,
@@ -19,6 +19,19 @@ from PySide6.QtWidgets import (
 
 from orbitopt.viz import icons
 from orbitopt.viz.theme import INK_MUTED
+
+
+class _MissionList(QListWidget):
+    """A list whose current row is what loads, so focus alone must not pick one.
+
+    A Qt item view that gets focus before anyone set a current row makes the
+    first row current. On macOS the focus leaving the Landing Page lands here,
+    so opening Vehicles or Optimize from Home also loaded the first mission."""
+
+    def focusInEvent(self, event) -> None:  # noqa: N802 (Qt)
+        if not self.currentIndex().isValid():
+            self.setCurrentIndex(QModelIndex())  # an explicit "no row", which Qt then keeps
+        super().focusInEvent(event)
 
 
 class MissionSidebar(QWidget):
@@ -104,7 +117,7 @@ class MissionSidebar(QWidget):
         header.setObjectName("sectionHeader")
         mlayout.addWidget(header)
 
-        self.mission_list = QListWidget()
+        self.mission_list = _MissionList()
         # Unlike the info panel's QScrollArea, this never had its horizontal
         # scrollbar explicitly turned off -- Qt's native, unthemed scrollbar
         # showed up as a stray gray line under the mission rows whenever an

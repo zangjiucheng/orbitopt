@@ -117,13 +117,20 @@ def test_landing_page_routes_non_3d_workspaces_without_vtk(qapp, tmp_path, monke
 
 
 def test_landing_page_renders_all_hover_modes_offscreen(qapp):
+    from PySide6.QtWidgets import QWidget
+
     from orbitopt.viz.landing import LandingPage
 
-    page = LandingPage(animated=False)
+    # The page is a child widget, as in the app. The window system may shrink
+    # a top-level window to the screen (macOS does, and its CI screen is only
+    # 1024 px wide) but leaves a child at the size it was given.
+    host = QWidget()
+    host.resize(1024, 656)
+    page = LandingPage(host, animated=False)
     page.set_missions([("solar-system", "Solar System"), ("artemis2", "Artemis II — Free Return")])
     page.set_counts(missions=2, runs=3, vehicles=4)
     page.resize(1360, 820)
-    page.show()
+    host.show()
     qapp.processEvents()
     try:
         for mode in ("overview", "missions", "flightlab", "optimize"):
@@ -134,4 +141,28 @@ def test_landing_page_renders_all_hover_modes_offscreen(qapp):
         page.set_engine_ready(True)
         assert "READY" in page.engine_badge.text()
     finally:
-        page.close()
+        host.close()
+
+
+def test_focusing_the_mission_list_does_not_open_a_mission(qapp):
+    """On macOS the focus leaving the Landing Page lands on the mission list.
+    Only a choice (here the Down key) may load a mission."""
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QFocusEvent
+    from PySide6.QtTest import QTest
+
+    from orbitopt.viz.sidebar import MissionSidebar
+
+    sidebar = MissionSidebar()
+    opened = []
+    sidebar.mission_activated.connect(lambda key, _label: opened.append(key))
+    sidebar.add_mission("first", "First", "")
+    sidebar.add_mission("second", "Second", "")
+    sidebar.show()
+    try:
+        qapp.sendEvent(sidebar.mission_list, QFocusEvent(QEvent.FocusIn, Qt.TabFocusReason))
+        assert opened == []
+        QTest.keyClick(sidebar.mission_list, Qt.Key_Down)
+        assert opened == ["first"]
+    finally:
+        sidebar.close()
