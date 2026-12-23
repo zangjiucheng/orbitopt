@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "bea1c53c0aa9c583b7fe9381e970a001894d75eb",
+    "head_sha": "e2169480569c85931ab94a9e99870817d9bdb2a2",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4042,11 +4042,6 @@
       "bytes": 3545
     },
     {
-      "path": "docs/_site/gpu-regression/README.md",
-      "sha256": "12ef5d9017ae8ee49523c47a04a6caf2fc778b33fa32cc199582bb7504a615cb",
-      "bytes": 5496
-    },
-    {
       "path": "docs/acceptance-e1-e4.md",
       "sha256": "afa21f2e2d9b1f14b393b8e896e953f83560523e792a83fc3a2af60bc1fdd42e",
       "bytes": 5527
@@ -4728,288 +4723,8 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "07b32e78addb5636943b2749205247889fb107948a22cee0a3bcee04589003a2",
+      "sha256": "8f4cfef9358b21d12cf43148af2512cbeb1f2382c763468dccf8e34199096bc5",
       "bytes": 146131
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/addressable-2.9.2/CHANGELOG.md",
-      "sha256": "ffc9d27abc2165f02f0aaee340b8266eb287fa9ae684545181c26a21d32890e0",
-      "bytes": 20116
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/addressable-2.9.2/README.md",
-      "sha256": "5e9f54a8965933598867f7847ee4a3edcb02ec4be9161f53cc6e8303738ac047",
-      "bytes": 3260
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/base64-0.3.0/README.md",
-      "sha256": "fcce40cf4b8979ba6be8f28297b1b7215aec9ba2ce608a69dfda86c9340f398a",
-      "bytes": 1429
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/concurrent-ruby-1.3.8/CHANGELOG.md",
-      "sha256": "23e05f5707cb74548c439f28508928f553d8b440f69499f7f989e9eb3bb199d0",
-      "bytes": 27993
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/concurrent-ruby-1.3.8/README.md",
-      "sha256": "f5d021527cda7870d1cf6ebcd2cb31d7d823cdaf5e33792ddd864e8ddf5158de",
-      "bytes": 22148
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/csv-3.3.7/NEWS.md",
-      "sha256": "ebdd9985481f871ddbd7471160ef5474fd8ab1e4b1fa7facbbdb2bc104ef642f",
-      "bytes": 20895
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/csv-3.3.7/README.md",
-      "sha256": "cc1416d035727c99f1162fdb19d062e656c5fae35d92190723f7281bd2890937",
-      "bytes": 1637
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/em-websocket-0.5.3/README.md",
-      "sha256": "f828ed52305b0408f89da756621f8b2c78e37f177df153652f552469f9aa5f68",
-      "bytes": 7547
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/eventmachine-1.2.7/CHANGELOG.md",
-      "sha256": "4edfa3d43ed393c0727cd0bdaf6aa5c469ead3e6fa65b4b1453fb1080f2dee12",
-      "bytes": 9127
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/eventmachine-1.2.7/README.md",
-      "sha256": "dabc52088495a9916f1d066bdac6a2625eabccb1eeceb2b35feb64e7b5ae98fd",
-      "bytes": 4104
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/eventmachine-1.2.7/docs/DocumentationGuidesIndex.md",
-      "sha256": "f20df5a9c400313ed202e4903d518af7ff802b9d81f195d8115716a44342407f",
-      "bytes": 1516
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/eventmachine-1.2.7/docs/GettingStarted.md",
-      "sha256": "069d2130418536183bbfde1089c11b8140338d272f43fb73720406e2a7c580c7",
-      "bytes": 20974
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/ffi-1.17.4-arm64-darwin/CHANGELOG.md",
-      "sha256": "8dd3fb317bb3be55e01babd31b11db7c2614bd97a6d180acce4dcaa755e0d30c",
-      "bytes": 16317
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/ffi-1.17.4-arm64-darwin/README.md",
-      "sha256": "c8e5d0a1997820aef7c8402cfc6cb9a29c2637d22e83e8096d3a65ba97301097",
-      "bytes": 5137
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/http_parser.rb-0.8.1/README.md",
-      "sha256": "72143f11635f8da47e841a7cfbccd55b905f998fcbcace9d779b487bf797a4f2",
-      "bytes": 1598
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/http_parser.rb-0.8.1/ext/ruby_http_parser/vendor/http-parser-java/README.md",
-      "sha256": "113de7ae4c4d099537e56855b338970d2225f31f88d095da873318185ef808e9",
-      "bytes": 7375
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/http_parser.rb-0.8.1/ext/ruby_http_parser/vendor/http-parser/README.md",
-      "sha256": "ced31a1d4f05a548195205f35330c1915953b5f9c91d9b78eb27432ba6906a83",
-      "bytes": 9343
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/i18n-1.15.2/README.md",
-      "sha256": "53c47c28bc6e5685a5823967784e00ad5fa67215df69f308bb1ae6cbc2f7309c",
-      "bytes": 3924
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-4.4.1/lib/blank_template/index.md",
-      "sha256": "74fbaba3400f87231a5c8b81eed791a661c13e91c90beb5f959f84c164df3006",
-      "bytes": 113
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-4.4.1/lib/theme_template/example/_post.md",
-      "sha256": "a9237e40741eb44e652ecfe3177e9169af452f064e7284d6c247072099441078",
-      "bytes": 787
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-seo-tag-2.9.1/docs/README.md",
-      "sha256": "5522e4b97fbe420cc92d28cc759cc237975ab3595598b570a82d7e4a813fe27c",
-      "bytes": 1787
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-seo-tag-2.9.1/docs/advanced-usage.md",
-      "sha256": "348d1ab4d428a347221ee971a021caed3af2e49720ce42ca0e8c42e0e2e8fc5c",
-      "bytes": 8609
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-seo-tag-2.9.1/docs/installation.md",
-      "sha256": "30bce08e44847f808c4cf2f533c1c3f7ab0fd314561dba662291453b93e73615",
-      "bytes": 456
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-seo-tag-2.9.1/docs/usage.md",
-      "sha256": "88ac7335f0949a6c295734e77e87afcbc8e63c25a077b6fca5001855768cf6c4",
-      "bytes": 3932
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-titles-from-headings-0.6.0/CHANGELOG.md",
-      "sha256": "bf1cf61e2bda479c12b6cf6280321f883e6a55e2140da22a1c78ffec28def031",
-      "bytes": 1826
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-titles-from-headings-0.6.0/LICENSE.md",
-      "sha256": "0e50b61c4a973213f2b1f7ab451109ed3e02b0efc4068207b0c1f191c0101e9b",
-      "bytes": 1088
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/jekyll-titles-from-headings-0.6.0/README.md",
-      "sha256": "e662680283ea9ab27fe64e79fab1ec7ba9a06223cb65002619ba413e63827dec",
-      "bytes": 2698
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/json-2.21.2/CHANGES.md",
-      "sha256": "39bd3d6dbe012e34e5fe26603f72c9e8a94be95a0536a1847f1d885231b378db",
-      "bytes": 35531
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/json-2.21.2/README.md",
-      "sha256": "dd3c84e1b028bdddc219807707bbe6a27fce7f19c11b1ba44666178de079339c",
-      "bytes": 8475
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/just-the-docs-0.12.0/CHANGELOG.md",
-      "sha256": "9898da1e11d8d45b828bd9a5137656bbb45580d4671d467cff62d5240a3256ef",
-      "bytes": 66083
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/just-the-docs-0.12.0/README.md",
-      "sha256": "b8251d8c6f79f0182b59a721a7eeea373c55cf49ecd8f50711f3378431e7122a",
-      "bytes": 5493
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/just-the-docs-0.12.0/_sass/vendor/accessible-pygments/README.md",
-      "sha256": "bbe54b6d479d7b3df14d8496dde4a0ef6277f4bf81cc6ccd61b9b7be61664077",
-      "bytes": 818
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/just-the-docs-0.12.0/_sass/vendor/normalize.scss/README.md",
-      "sha256": "d918bb781976d64ab2b32a09b51fb923e71ba7215d9cf7db044cfc5af7273b67",
-      "bytes": 510
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/kramdown-2.5.2/README.md",
-      "sha256": "d66f1e1026595dc0574ef7e93d4c5a5207aeb38a1e86aa51dd30d47a6aca32a1",
-      "bytes": 3048
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/liquid-4.0.4/History.md",
-      "sha256": "92e25be7d43bf293880076de50183104f88821d58b1556f0178024da69abcb02",
-      "bytes": 14475
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/liquid-4.0.4/README.md",
-      "sha256": "897823c9d4b12fa901a5e1027a79e4e51d306340a08c9d0c277308d8d8075864",
-      "bytes": 4987
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/listen-3.10.1/CHANGELOG.md",
-      "sha256": "a804706a5a19ea4c8db9d4467e653ed9f738bcf87da5ea020e750b1395420c69",
-      "bytes": 77
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/listen-3.10.1/CONTRIBUTING.md",
-      "sha256": "02a8919378d11145b441c7b221752c0d229e07a6d88998b3354b16f56249c72b",
-      "bytes": 1982
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/listen-3.10.1/README.md",
-      "sha256": "6cf88a502a65f8655455994ff445fc3d618b4427438c578b5587ed4bb2474f88",
-      "bytes": 21511
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/logger-1.7.0/README.md",
-      "sha256": "1060afb8313175d67bc2d765519b44fd3cf3586dba302f233720df68d39f7637",
-      "bytes": 1871
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/mercenary-0.4.0/README.md",
-      "sha256": "792c1cf1071f2889587371b5c60ce16143e58a719ff307656bb94a6ac6770843",
-      "bytes": 7216
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/public_suffix-7.0.5/CHANGELOG.md",
-      "sha256": "0b143ff0ee1aea8141408d5f5019a506955be3f77275a3cc633478b90b21a0bd",
-      "bytes": 10656
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/public_suffix-7.0.5/README.md",
-      "sha256": "8bd884a38f1894e5d67bc230db61bdd102080e4331b995483d8da02d3ae4c0f3",
-      "bytes": 8127
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/public_suffix-7.0.5/SECURITY.md",
-      "sha256": "c9cf05e2926a3cfd149a4eb1d19e0d49d6103f87e03a5af3fa86acdca45c786a",
-      "bytes": 1022
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/rb-fsevent-0.11.2/README.md",
-      "sha256": "226c102fefb4583e7b61747584a30855ec62ea28ab06e070af6083ad81c7370c",
-      "bytes": 12823
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/rb-inotify-0.11.1/LICENSE.md",
-      "sha256": "a25acbadab800fd49a418350ef31bbed47fbbde2d51c9fe6300838bf069ab220",
-      "bytes": 1185
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/rb-inotify-0.11.1/README.md",
-      "sha256": "c90a117869722d41210d5aaf1f80654eeefb91c036e2ad600c16812f1c2d4807",
-      "bytes": 4129
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/rexml-3.4.4/NEWS.md",
-      "sha256": "316cbff0b4c1a102e6bce565778f05ab79ed63c45ff5617bc0a4d1d1f04e7f6a",
-      "bytes": 16134
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/rexml-3.4.4/README.md",
-      "sha256": "9615db4c0a631194f7f234cc334d0e62343eba08b09d719ffdcd69a8bb10377e",
-      "bytes": 2458
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/safe_yaml-1.0.5/CHANGES.md",
-      "sha256": "eb2d637b11c6fa652feaae464f34536ca87025105e7346eb5b10d9f13cc83d7e",
-      "bytes": 2217
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/safe_yaml-1.0.5/README.md",
-      "sha256": "11adb74d870c21b338abd99a3f2efcf66179f10ab979d9b0b6955ef5a1b1ec6c",
-      "bytes": 10596
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/sass-embedded-1.108.2-arm64-darwin/README.md",
-      "sha256": "4ca2ebfb8de8f400c70b5f2f61d290cc6c5a58eea35788d047184a87aa9578c0",
-      "bytes": 1655
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/terminal-table-3.0.2/README.md",
-      "sha256": "77d9652fb9eab0e9cbdee268091afad28c1c2497d7b55a939102688c87cfe6d4",
-      "bytes": 11644
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/unicode-display_width-2.6.0/CHANGELOG.md",
-      "sha256": "ac7e630b514617881e3a5410ac83feef68ef33851a71d1447bf04596c40c4543",
-      "bytes": 4222
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/unicode-display_width-2.6.0/README.md",
-      "sha256": "0e5cb6b7df38f9c23dd0001fb68af26a7440ad64b2639ae3fb7e8b0bf9618425",
-      "bytes": 6922
-    },
-    {
-      "path": "docs/vendor/bundle/ruby/3.4.0/gems/webrick-1.9.2/README.md",
-      "sha256": "d2a48d3753e0117af6e563e96cf192419594a9b002a996aff36eb73d0049960e",
-      "bytes": 2380
     },
     {
       "path": "docs/verification.md",
@@ -5158,12 +4873,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "499817f63de746908b2e29c606c2a484c1b188ad3d364fe936443397d3e77b40",
+          "sha256": "57e5511ad2cf9dda31d5280704388ff54df63750b10aeb7b838d4f874195937d",
           "bytes": 461200
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "07b32e78addb5636943b2749205247889fb107948a22cee0a3bcee04589003a2",
+          "sha256": "8f4cfef9358b21d12cf43148af2512cbeb1f2382c763468dccf8e34199096bc5",
           "bytes": 146131
         }
       ]
