@@ -48,7 +48,7 @@ from orbitopt.environment.shadow import ShadowBody, cylindrical_shadow_fraction
 from orbitopt.subsystems.ports import (SubsystemContractError, SubsystemContext,
                                        SubsystemRegistry)
 from orbitopt.subsystems.reference import (REFERENCE_MODELS, ConsumerProfile,
-                                           get_consumer)
+                                           get_consumer, range_and_elevation)
 
 from .contracts import (NOT_MODELLED, CoupledArtifactManifest, CoupledWorkflow,
                         Coupling, SynchronizationPolicy, TwinContractError,
@@ -241,12 +241,8 @@ def orbit_payload(point: OrbitPoint, payload: str, ground_station_m) -> dict:
     if payload == "illumination":
         return {"t_s": point.t_s, "illumination_fraction": point.illumination_fraction}
     if payload == "ground_geometry":
-        los = tuple(point.position_m[i] - ground_station_m[i] for i in range(3))
-        range_m = math.sqrt(sum(c * c for c in los))
-        sin_el = sum(los[i] * ground_station_m[i] for i in range(3)) / (
-            range_m * math.sqrt(sum(c * c for c in ground_station_m)))
-        return {"t_s": point.t_s, "range_m": range_m,
-                "elevation_deg": math.degrees(math.asin(max(-1.0, min(1.0, sin_el))))}
+        range_m, elevation = range_and_elevation(point.position_m, ground_station_m, point.t_s)
+        return {"t_s": point.t_s, "range_m": range_m, "elevation_deg": elevation}
     raise TwinContractError(f"orbit stage cannot produce payload {payload!r}")
 
 

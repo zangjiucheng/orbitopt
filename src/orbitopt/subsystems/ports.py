@@ -114,7 +114,8 @@ class SubsystemContext:
     ``t_mjd2000`` (``t_s`` seconds after the history's first sample), the
     eclipse illumination fraction from E20, the sun direction, and the
     optional spacecraft / ground-station records. SI throughout; ``r`` and
-    ``v`` in metres and m/s."""
+    ``v`` in metres and m/s. ``ground_station_m`` is Earth-fixed: it is the
+    station's inertial position at ``t_s = 0``, and turns about +z after that."""
 
     frame: str = "GCRS"
     r_m: tuple[float, float, float] = (0.0, 0.0, 0.0)

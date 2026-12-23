@@ -20,7 +20,7 @@ from orbitopt.flightlab.coast import coast_arc
 from orbitopt.mission.contract import Epoch, HandoffState
 from orbitopt.mission.propagation import (
     DragConfig, InjectedOrbitPropagation, MU_EARTH, OrbitPropagationSegment,
-    PropagationForceModel, analytic_two_body_comparison, element_history,
+    PropagationForceModel, R_EARTH, analytic_two_body_comparison, element_history,
     handoff_to_tudat_initial_state, orbit_propagation_report,
     propagate_injected_orbit, propagation_from_arrays)
 
@@ -116,6 +116,8 @@ class TestForceModel:
             DragConfig(reference_area_m2=0.0)
         with pytest.raises(ValueError, match="finite"):
             DragConfig(scale_height_m=float("nan"))
+        with pytest.raises(ValueError, match="reference_altitude_m"):
+            DragConfig(reference_altitude_m=-1.0)
 
     def test_force_model_bodies_and_validation(self):
         fm = PropagationForceModel()
@@ -193,10 +195,6 @@ class TestPropagationFake:
         assert bodies == ["Earth", "Sun", "Moon"] and central == "Earth"
         assert frame == "ECLIPJ2000"
         assert fake_tudat["calls"]["overrides"][-1]["gravity"] == EARTH_GRAVITY
-        # drag demands a mass: the spacecraft body is created empty and given
-        # the handoff mass.
-        env.create_system_of_bodies.return_value.create_empty_body.assert_called_with("Spacecraft")
-        assert env.create_system_of_bodies.return_value.get.return_value.mass == 12_000.0
 
     def test_point_mass_run_matches_analytic_within_gate(self, fake_tudat):
         prop = propagate_injected_orbit(leo_state(), PropagationForceModel(j2=False))
@@ -398,6 +396,56 @@ def test_contract_package_does_not_drag_propagation_in():
 
 
 # ---------------------------------------------------------------- real tudatpy
+
+
+def polar_state(altitude_m):
+    """Circular polar orbit: the co-rotating air has no along-track component."""
+    r = R_EARTH + altitude_m
+    return HandoffState(
+        epoch=Epoch(mjd2000=9400.5, timescale="UTC"), frame="GCRS",
+        r_m=(r, 0.0, 0.0), v_m_s=(0.0, 0.0, math.sqrt(MU_EARTH / r)), mass_kg=12_000.0,
+        stage_config={"upper_stage": "FV-1"}, metadata={"task": "223"})
+
+
+def decay_per_rev_m(state, drag, revolutions=2.0):
+    """Semi-major-axis loss per revolution on real tudatpy, point-mass Earth."""
+    prop = propagate_injected_orbit(state, PropagationForceModel(j2=False, drag=drag),
+                                    revolutions=revolutions)
+    a0, a1 = (e["semi_major_axis_m"] for e in (prop.initial_elements(), prop.final_elements()))
+    return (a0 - a1) / revolutions
+
+
+def flown_density(altitude_m, drag):
+    """Air density the propagator flew, from the measured decay of a circular
+    orbit: da per revolution = -2 pi (Cd A / m) rho a^2."""
+    state = polar_state(altitude_m)
+    ballistic = drag.drag_coefficient * drag.reference_area_m2 / state.mass_kg
+    return (decay_per_rev_m(state, drag)
+            / (2.0 * math.pi * ballistic * (R_EARTH + altitude_m) ** 2))
+
+
+# US Standard Atmosphere 1976, total mass density at geometric altitude.
+@pytest.mark.parametrize("altitude_m, us76_kg_m3", [(400e3, 2.803e-12), (500e3, 5.215e-13)])
+def test_tudatpy_real_default_drag_density_matches_us76(altitude_m, us76_kg_m3):
+    pytest.importorskip("tudatpy")
+    assert flown_density(altitude_m, DragConfig()) == pytest.approx(
+        us76_kg_m3, rel=0.3, abs=0.0)  # the default abs=1e-12 would accept any density here
+
+
+def test_tudatpy_real_reference_density_applies_at_the_reference_altitude():
+    pytest.importorskip("tudatpy")
+    drag = DragConfig(reference_density_kg_m3=2.803e-12, scale_height_m=58_500.0,
+                      reference_altitude_m=400e3)
+    assert flown_density(400e3, drag) == pytest.approx(2.803e-12, rel=0.03, abs=0.0)
+
+
+def test_tudatpy_real_drag_run_loses_altitude():
+    pytest.importorskip("tudatpy")
+    state = polar_state(200e3)
+    low = decay_per_rev_m(state, DragConfig(reference_area_m2=20.0))
+    high = decay_per_rev_m(state, DragConfig(reference_area_m2=40.0))
+    assert low > 0.0
+    assert high == pytest.approx(2.0 * low, rel=0.05)
 
 
 @pytest.mark.slow

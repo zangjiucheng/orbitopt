@@ -13,7 +13,7 @@ history without knowing any physics:
   Stefan-Boltzmann radiation plus internal dissipation, integrated over
   the history.
 * :class:`FreeSpaceLinkBudget` -- Friis free-space loss, received power
-  and link margin against a fixed ground station.
+  and link margin against a ground station that turns with the Earth.
 
 Histories come from :func:`orbit_history`: a circular, equatorial,
 two-body orbit for a named :class:`ConsumerProfile` -- the "named consumer"
@@ -28,7 +28,8 @@ from dataclasses import dataclass, replace
 from typing import Mapping
 
 from orbitopt.data_provenance import DataSource
-from orbitopt.environment.constants import EARTH_EQUATORIAL_RADIUS_M, MU_EARTH_M3_S2
+from orbitopt.environment.constants import (EARTH_EQUATORIAL_RADIUS_M, EARTH_OMEGA_RAD_S,
+                                            MU_EARTH_M3_S2)
 from orbitopt.environment.shadow import ShadowBody, cylindrical_shadow_fraction
 from orbitopt.environment.spacecraft import SpacecraftProperties
 
@@ -79,10 +80,25 @@ def _dot(a, b) -> float:
     return sum(x * y for x, y in zip(a, b))
 
 
+def range_and_elevation(r_m, ground_station_m, t_s: float) -> tuple[float, float]:
+    """Range [m] and elevation [deg] of inertial position ``r_m`` seen at
+    ``t_s`` from an Earth-fixed station (see :class:`SubsystemContext`)."""
+    angle = EARTH_OMEGA_RAD_S * t_s
+    cos_a, sin_a = math.cos(angle), math.sin(angle)
+    x, y, z = ground_station_m
+    station = (cos_a * x - sin_a * y, sin_a * x + cos_a * y, z)
+    los = tuple(r_m[i] - station[i] for i in range(3))
+    up = _unit(station)
+    vertical = _dot(los, up)
+    # atan2, not asin: asin loses 1e-6 deg near the zenith, where a GEO bus sits.
+    horizontal = math.sqrt(sum((los[i] - vertical * up[i]) ** 2 for i in range(3)))
+    return (math.sqrt(sum(c * c for c in los)), math.degrees(math.atan2(vertical, horizontal)))
+
+
 @dataclass(frozen=True)
 class ConsumerProfile:
     """A named consumer of the budgets: orbit altitude and vehicle geometry
-    (mass, reference area) plus the fixed ground station the link model
+    (mass, reference area) plus the Earth-fixed ground station the link model
     talks to. Loads, efficiencies and battery size stay model parameters."""
 
     consumer_id: str
@@ -354,7 +370,7 @@ class LumpedNodeThermal:
 
 @dataclass(frozen=True)
 class FreeSpaceLinkBudget:
-    """Friis free-space link budget to a fixed ground station.
+    """Friis free-space link budget to an Earth-fixed ground station.
 
     Received power from transmit power, antenna gains and the
     ``(4*pi*range*f/c)^2`` loss; link margin against thermal noise in the
@@ -392,7 +408,9 @@ class FreeSpaceLinkBudget:
                         DataSource("tx_power_w / antenna gains / carrier_hz / bandwidth_hz / "
                                    "noise temperature / required SNR / min elevation",
                                    "illustrative", "E22-01 reference-model defaults", accuracy="authored")),
-            assumptions=("Fixed ground station, fixed carrier, fixed antenna gains (no pointing loss).",
+            assumptions=("Fixed carrier, fixed antenna gains (no pointing loss).",
+                         "The ground station turns about inertial +z at the mean Earth rate; Earth-fixed "
+                         "and inertial axes coincide at t_s = 0, not at the epoch's sidereal angle.",
                          "Free-space loss only: no atmosphere, rain, ionosphere or polarisation loss.",
                          "Visibility is a pure elevation cut; no pass scheduling or duty cycle."),
             required_inputs=("ground_station",),
@@ -405,16 +423,13 @@ class FreeSpaceLinkBudget:
     def evaluate(self, context: SubsystemContext) -> BudgetSample:
         if context.ground_station_m is None:
             raise SubsystemContractError(f"{self.model_id}: context carries no ground_station_m")
-        los = tuple(context.r_m[i] - context.ground_station_m[i] for i in range(3))
-        range_m = math.sqrt(sum(c * c for c in los))
+        range_m, elevation = range_and_elevation(context.r_m, context.ground_station_m, context.t_s)
         if range_m <= 0.0:
             raise SubsystemContractError(f"{self.model_id}: spacecraft is at the ground station")
         path_loss = 20.0 * math.log10(4.0 * math.pi * range_m * self.carrier_hz / SPEED_OF_LIGHT_M_S)
         tx_dbm = 10.0 * math.log10(self.tx_power_w * 1000.0)
         received = tx_dbm + self.tx_gain_dbi + self.rx_gain_dbi - path_loss
         noise = 10.0 * math.log10(BOLTZMANN_J_K * self.system_noise_temp_k * self.bandwidth_hz * 1000.0)
-        sin_elevation = _dot(_unit(los), _unit(context.ground_station_m))
-        elevation = math.degrees(math.asin(max(-1.0, min(1.0, sin_elevation))))
         return BudgetSample(t_s=context.t_s, t_mjd2000=context.t_mjd2000,
                             values={"range_m": range_m, "path_loss_db": path_loss,
                                     "received_power_dbm": received, "noise_power_dbm": noise,

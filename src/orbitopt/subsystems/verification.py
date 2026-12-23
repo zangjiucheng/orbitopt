@@ -18,7 +18,7 @@ Three families of checks:
 * **Steady-state fixtures.** A power model whose load is set to the
   independently computed generation holds its charge; a thermal model
   started at the analytic equilibrium temperature holds it; a link model
-  on a repeated context returns identical channels.
+  on a satellite that co-rotates with the Earth returns constant channels.
 * **Physical sanity.** Over the equatorial reference orbit with the Sun in
   the orbit plane, the zenith-face array's orbit-average generation must
   match the analytic ``P_peak / pi`` -- a check that does not share the
@@ -51,6 +51,7 @@ SOLAR_CONSTANT_W_M2 = 1361.0
 STEFAN_BOLTZMANN_W_M2_K4 = 5.670374419e-8
 BOLTZMANN_J_K = 1.380649e-23
 SPEED_OF_LIGHT_M_S = 299792458.0
+EARTH_RATE_RAD_S = 7.2921159e-5
 
 SCHEMA_VERSION = "subsystem-budget-closure-1.0"
 _RTOL = 1e-9
@@ -157,11 +158,20 @@ def _thermal_channels(params: Mapping, context: SubsystemContext, temperature_k:
     return absorbed, radiated, absorbed + params["internal_dissipation_w"] - radiated
 
 
+def _spin_z(vec, angle_rad: float) -> tuple[float, float, float]:
+    c, s = math.cos(angle_rad), math.sin(angle_rad)
+    return (c * vec[0] - s * vec[1], s * vec[0] + c * vec[1], vec[2])
+
+
 def _link_channels(params: Mapping, context: SubsystemContext) -> dict:
     """All link channels from the context geometry and declared parameters."""
     if context.ground_station_m is None:
         raise SubsystemContractError("link verification needs a ground_station_m in the context")
-    los = tuple(context.r_m[i] - context.ground_station_m[i] for i in range(3))
+    # The model turns the station into the inertial frame. Here the satellite
+    # goes into the Earth-fixed frame instead, so a missing or reversed
+    # rotation in the model does not repeat here.
+    r_fixed = _spin_z(context.r_m, -EARTH_RATE_RAD_S * context.t_s)
+    los = tuple(r_fixed[i] - context.ground_station_m[i] for i in range(3))
     range_m = math.sqrt(sum(c * c for c in los))
     if range_m <= 0.0:
         raise SubsystemContractError("spacecraft is at the ground station")
@@ -170,8 +180,9 @@ def _link_channels(params: Mapping, context: SubsystemContext) -> dict:
                 + params["tx_gain_dbi"] + params["rx_gain_dbi"] - path_loss)
     noise = 10.0 * math.log10(BOLTZMANN_J_K * params["system_noise_temp_k"]
                               * params["bandwidth_hz"] * 1000.0)
-    sin_elevation = _dot(_unit(los), _unit(context.ground_station_m))
-    elevation = math.degrees(math.asin(max(-1.0, min(1.0, sin_elevation))))
+    across = _cross(los, context.ground_station_m)
+    elevation = math.degrees(math.atan2(_dot(los, context.ground_station_m),
+                                        math.sqrt(_dot(across, across))))
     return {"range_m": range_m, "path_loss_db": path_loss,
             "received_power_dbm": received, "noise_power_dbm": noise,
             "link_margin_db": received - noise - params["required_snr_db"],
@@ -466,14 +477,16 @@ def verify_thermal_steady_state(model, context: SubsystemContext, *, steps: int 
 
 
 def verify_link_steady_state(model, context: SubsystemContext, *, steps: int = 4) -> ClosureReport:
-    series = model.simulate(_repeated(context, steps), consumer_id="steady-state")
-    sample = model.evaluate(context).values
-    ok = all(_values(series, name)[0] == value
-             and all(v == value for v in _values(series, name))
-             for name, value in sample.items())
+    """A satellite that turns with the Earth keeps its range and elevation."""
+    contexts = [replace(ctx, r_m=_spin_z(ctx.r_m, EARTH_RATE_RAD_S * ctx.t_s),
+                        v_m_s=_spin_z(ctx.v_m_s, EARTH_RATE_RAD_S * ctx.t_s))
+                for ctx in _repeated(context, steps)]
+    series = model.simulate(contexts, consumer_id="steady-state")
+    sample = model.evaluate(contexts[0]).values
+    ok = all(_within(v, value) for name, value in sample.items() for v in _values(series, name))
     return ClosureReport((BudgetCheck(
         f"{model.model_id}.steady-state-constant-context", ok,
-        "repeated context returns identical channels and evaluate() values"),),
+        "co-rotating satellite returns constant channels equal to evaluate()"),),
         consumer_id="steady-state")
 
 

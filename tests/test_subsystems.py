@@ -134,6 +134,29 @@ def test_link_budget_uses_free_space_loss_and_elevation_visibility():
     assert 0.0 < sum(series.channel("visible").values) < 36.0
 
 
+def test_geostationary_satellite_over_the_station_is_always_visible():
+    series = FreeSpaceLinkBudget().simulate(
+        orbit_history(get_consumer("geo-reference-bus"), samples=96), consumer_id="geo-reference-bus")
+    assert set(series.channel("visible").values) == {1.0}
+    assert min(series.channel("elevation_deg").values) > 89.9
+    assert series.channel("range_m").values == pytest.approx([35_786_000.0] * 96, rel=1e-6)
+
+
+def test_leo_pass_ends_when_the_orbit_has_outrun_the_turning_station():
+    # Equatorial 400 km orbit, 10 deg elevation cut: visible within
+    # acos(Re cos(el) / r) - el = 12.08 deg of the station. The satellite
+    # gains on the station at (orbital rate - Earth rate).
+    contexts = orbit_history(get_consumer("leo-reference-bus"), samples=3600)
+    series = FreeSpaceLinkBudget().simulate(contexts, consumer_id="leo-reference-bus")
+    half_angle = math.acos(6378137.0 * math.cos(math.radians(10.0)) / 6778137.0) - math.radians(10.0)
+    rate = math.sqrt(3.986004418e14 / 6778137.0 ** 3) - 2.0 * math.pi / 86164.0905
+    visible_times = [t for t, v in zip(series.t_s, series.channel("visible").values) if v]
+    step = series.t_s[1]
+    # One orbit is not enough to catch up with the station again.
+    assert max(visible_times) == pytest.approx(half_angle / rate, abs=step)
+    assert len(visible_times) == pytest.approx(half_angle / rate / step, abs=1.0)
+
+
 def test_with_parameters_revalidates_and_rejects_unknown():
     model = LumpedSolarPower()
     assert model.with_parameters({"bus_load_w": 100.0}).bus_load_w == 100.0

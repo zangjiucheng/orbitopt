@@ -130,15 +130,22 @@ _FRAME_ALIASES = {
 
 @dataclass(frozen=True)
 class DragConfig:
-    """Constant-drag-coefficient ball through an exponential atmosphere --
-    the classic low-Earth parking-orbit decay model (Cd 2.2, rho0 4.947e-13
-    kg/m^3 with a 51.65 km scale height, the pair the tudatpy perturbed-orbit
-    examples use)."""
+    """Constant-drag-coefficient ball through an exponential atmosphere,
+    ``rho(h) = reference_density * exp(-(h - reference_altitude) / scale_height)``
+    with ``h`` measured from the equatorial-radius sphere.
+
+    The three atmosphere numbers belong together: change one, check the others.
+    No published source was found for the default density and scale height. The
+    500 km anchor is the altitude at which the pair fits the US Standard
+    Atmosphere 1976 (5.215e-13 kg/m^3 there); the profile then stays within
+    30 % of that standard from 250 to 550 km (3.43e-12 against 2.80e-12 at
+    400 km) and drifts away from it outside that band."""
 
     drag_coefficient: float = 2.2
     reference_area_m2: float = 20.0
     reference_density_kg_m3: float = 4.947e-13
     scale_height_m: float = 51650.0
+    reference_altitude_m: float = 500_000.0
 
     def __post_init__(self):
         for name in ("drag_coefficient", "reference_area_m2", "reference_density_kg_m3",
@@ -147,6 +154,11 @@ class DragConfig:
             if not math.isfinite(value) or value <= 0.0:
                 raise ValueError(f"DragConfig.{name} must be finite and > 0, got {value}")
             object.__setattr__(self, name, value)
+        altitude = float(self.reference_altitude_m)
+        if not math.isfinite(altitude) or altitude < 0.0:
+            raise ValueError(
+                f"DragConfig.reference_altitude_m must be finite and >= 0, got {altitude}")
+        object.__setattr__(self, "reference_altitude_m", altitude)
 
     def to_dict(self) -> dict:
         return {
@@ -155,6 +167,7 @@ class DragConfig:
             "reference_area_m2": self.reference_area_m2,
             "reference_density_kg_m3": self.reference_density_kg_m3,
             "scale_height_m": self.scale_height_m,
+            "reference_altitude_m": self.reference_altitude_m,
         }
 
 
@@ -473,26 +486,18 @@ def _sample_indices(n_saved: int, n_rows: int) -> list[int]:
 # --------------------------------------------------------------------------
 
 
-def _aerodynamic_acceleration(environment_setup, propagation_setup, body_settings,
-                              drag: DragConfig):
-    """Constant-Cd aerodynamic acceleration through an exponential Earth
-    atmosphere, across the tudatpy API generations: modern (>= 1.0) declares
-    the coefficient interface on the body settings and the acceleration takes
-    no arguments; the legacy form took (Cd, reference area) positionally. The
-    atmosphere module name went singular/plural once, so both are probed."""
-    atmosphere_mod = getattr(environment_setup, "atmosphere", None) \
-        or getattr(environment_setup, "atmospheres", None)
-    if atmosphere_mod is None:
-        raise RuntimeError("this tudatpy has no environment_setup.atmosphere[s] module")
-    body_settings.get(CENTRAL_BODY).atmosphere_settings = \
-        atmosphere_mod.exponential_atmosphere(drag.reference_density_kg_m3, drag.scale_height_m)
-    coefficients = getattr(environment_setup, "aerodynamic_coefficients", None)
-    if coefficients is not None and hasattr(coefficients, "constant"):
-        body_settings.get("Spacecraft").aerodynamic_coefficient_settings = coefficients.constant(
-            drag.reference_area_m2, [drag.drag_coefficient, 0.0, 0.0])
-        return propagation_setup.acceleration.aerodynamic()
-    return propagation_setup.acceleration.aerodynamic(
-        drag.drag_coefficient, drag.reference_area_m2)
+def _tudat_drag(drag: DragConfig, mass_kg: float) -> dict:
+    """``drag`` in the input format of ``ReusableCoastPropagator``, which
+    anchors the same exponential profile at zero altitude."""
+    surface_density = drag.reference_density_kg_m3 * math.exp(
+        drag.reference_altitude_m / drag.scale_height_m)
+    return {
+        "atmosphere": {"surface_density_kg_m3": surface_density,
+                       "scale_height_m": drag.scale_height_m, "body_radius_m": R_EARTH},
+        "ballistic_coefficient_m2_per_kg":
+            drag.drag_coefficient * drag.reference_area_m2 / mass_kg,
+        "reference_area_m2": drag.reference_area_m2, "mass_kg": mass_kg,
+    }
 
 
 def propagate_injected_orbit(
@@ -522,7 +527,8 @@ def propagate_injected_orbit(
     ``earth_spherical_harmonic``) so the step-convergence and two-body
     conservation checks run on the identical model.
     """
-    from orbitopt.hifi.tudat_propagate import _ensure_spice_loaded, _override_central_gravity
+    from orbitopt.hifi.tudat_propagate import (
+        ReusableCoastPropagator, _ensure_spice_loaded, _override_central_gravity)
     from tudatpy.numerical_simulation import environment_setup, propagation_setup
 
     validate_state(state)
@@ -546,22 +552,18 @@ def propagate_injected_orbit(
         list(fm.bodies), CENTRAL_BODY, _TUDAT_FRAME)
     central_gravity = _override_central_gravity(body_settings, CENTRAL_BODY, EARTH_GRAVITY)
     if fm.drag is not None:
-        drag_acceleration = _aerodynamic_acceleration(
-            environment_setup, propagation_setup, body_settings, fm.drag)
+        # Creates the "Spacecraft" body settings too (mass and coefficients).
+        ReusableCoastPropagator._install_drag(
+            body_settings, CENTRAL_BODY, _tudat_drag(fm.drag, gcrs.mass_kg))
     bodies = environment_setup.create_system_of_bodies(body_settings)
-    bodies.create_empty_body("Spacecraft")
-    if fm.drag is not None:
-        try:
-            bodies.get("Spacecraft").mass = gcrs.mass_kg
-        except AttributeError as exc:
-            raise RuntimeError("this tudatpy cannot set the spacecraft mass; drag "
-                               "propagation would integrate an undefined-mass ball") from exc
+    if fm.drag is None:
+        bodies.create_empty_body("Spacecraft")
 
     earth_accelerations = [
         propagation_setup.acceleration.spherical_harmonic_gravity(2, 0) if fm.j2
         else propagation_setup.acceleration.point_mass_gravity()]
     if fm.drag is not None:
-        earth_accelerations.append(drag_acceleration)
+        earth_accelerations.append(propagation_setup.acceleration.aerodynamic())
     spacecraft_accelerations = {CENTRAL_BODY: earth_accelerations}
     for body in fm.third_bodies:
         spacecraft_accelerations[body] = [propagation_setup.acceleration.point_mass_gravity()]

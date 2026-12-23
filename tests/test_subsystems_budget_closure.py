@@ -190,9 +190,34 @@ def test_thermal_steady_state_lit_and_dark_equilibria():
     assert "lumped-node-thermal.steady-state-dark" in {c.name for c in report.checks}
 
 
-def test_link_steady_state_on_constant_context():
+def test_link_steady_state_on_a_co_rotating_satellite():
     report = verify_link_steady_state(FreeSpaceLinkBudget(), _lit_context())
     assert report.passed, [c.detail for c in report.failed]
+
+
+class _StationAtRest(FreeSpaceLinkBudget):
+    """The old defect: the station never leaves its t = 0 inertial position."""
+
+    def evaluate(self, context):
+        sample = super().evaluate(replace(context, t_s=0.0))
+        return replace(sample, t_s=context.t_s)
+
+
+class _StationTurnsWestward(FreeSpaceLinkBudget):
+    def evaluate(self, context):
+        sample = super().evaluate(replace(context, t_s=-context.t_s))
+        return replace(sample, t_s=context.t_s)
+
+
+@pytest.mark.parametrize("consumer_id", CONSUMER_IDS)
+@pytest.mark.parametrize("model", [_StationAtRest(), _StationTurnsWestward()],
+                         ids=["at-rest", "westward"])
+def test_verifier_rejects_a_wrongly_turning_station(model, consumer_id):
+    contexts = _history(consumer_id)
+    series = model.simulate(contexts, consumer_id=consumer_id)
+    report = verify_link_closure(model, contexts, series, consumer_id=consumer_id)
+    assert [c.name for c in report.failed] == ["free-space-link-budget.channel-identities"]
+    assert not verify_link_steady_state(model, _lit_context(consumer_id)).passed
 
 
 @pytest.mark.parametrize("model_id,channel", [
