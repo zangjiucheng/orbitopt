@@ -128,6 +128,7 @@ class WorkbenchPage(QWidget):
         self.missing = backend.missing_extras()
         self.session: StudioSession | None = None
         self.science_page = None
+        self.report_panel = None
         self._thread: QThread | None = None
         self._worker: JobWorker | None = None
         self._job = None
@@ -226,6 +227,7 @@ class WorkbenchPage(QWidget):
             self._node(sequence, f"stage:{step.kind}", STAGES[step.kind].title)
         self._runs_section = self._section("RUNS")
         library = self._section("LIBRARY")
+        self._node(library, "report", "Report")
         self._node(library, "science", "Science studies")
         self._node(library, "subsystems", "Subsystem budgets")
         self._node(library, "constellation", "Constellation coverage")
@@ -458,6 +460,9 @@ class WorkbenchPage(QWidget):
             if output in ("convergence", "verification"):
                 self.dock.show()
                 self.dock.setCurrentIndex(1 if output == "convergence" else 2)
+        elif key == "report":
+            page = "report"
+            self._ensure_report()
         elif key == "science":
             page = "science"
             self._ensure_science()
@@ -477,6 +482,19 @@ class WorkbenchPage(QWidget):
             page = key
         self.editors.setCurrentWidget(self._pages[page])
         self._render_breadcrumb()
+
+    def _ensure_report(self) -> None:
+        """Library > Report: the scientific report over the current session and runner."""
+        if "report" in self._pages:
+            return
+        from orbitopt.viz.workbench.report_panel import ReportPanel
+
+        self.report_panel = ReportPanel()
+        self.report_panel.replay_requested.connect(self.replay)
+        self.report_panel.refresh(self.session, self.runner, self.project, self.folder)
+        widget = self._scroll(self.report_panel)
+        self._pages["report"] = widget
+        self.editors.addWidget(widget)
 
     def _ensure_science(self) -> None:
         """Library > Science studies: the E15-09 record and its replay."""
@@ -827,6 +845,8 @@ class WorkbenchPage(QWidget):
         self._render_tree(states)
         self.chart.set_view(self.session.run_view())
         self.verification_label.setText(self._verification_html(status, guard))
+        if getattr(self, "report_panel", None) is not None:
+            self.report_panel.refresh(self.session, self.runner, self.project, self.folder)
         self.message_label.setText(self.session.error or self.message_label.text())
         idle = not self.busy and self.session.phase not in (Phase.COMPILING, Phase.RUNNING, Phase.REPLAYING)
         for widget in (self.settings_page, self.settings_button, self.open_button, self.reset_button,
@@ -913,6 +933,7 @@ class WorkbenchPage(QWidget):
         provider = s.provider.model if s.provider.real else "mock"
         marks = {"statement": statement, "problem": problem, "uncertainty": ("Robust page", INK_MUTED),
                   "solver": (f"agent · {s.planner}", INK_SECONDARY), "connection": (provider or "", INK_SECONDARY),
+                  "report": ("scientific report", INK_MUTED),
                   "science": ("read-only", INK_MUTED), "subsystems": ("reference models", INK_MUTED),
                   "od": ("registered", INK_MUTED), "ssa": ("registered", INK_MUTED)}
         for kind, view in states.items():
@@ -1029,6 +1050,8 @@ class WorkbenchPage(QWidget):
                 trail.append(dict(RUN_OUTPUTS)[output])
         elif key.startswith("stage:"):
             trail += ["SEQUENCE", STAGES[key.removeprefix("stage:")].title]
+        elif key == "report":
+            trail += ["LIBRARY", "REPORT"]
         elif key == "science":
             trail += ["LIBRARY", "SCIENCE STUDIES"]
         elif key == "od":
