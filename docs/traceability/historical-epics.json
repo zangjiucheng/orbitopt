@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "0a78ecbca850f8d42c4e3696a38e693bd6a3c904",
-    "commit_count": 1395,
+    "head_sha": "8fbf72a12de2f1912b995ac579cbd9aed760d1c6",
+    "commit_count": 1400,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
@@ -3901,8 +3901,8 @@
         },
         {
           "path": "benchmarks/bench_e10_07_full_recovery_reflight.py",
-          "last_touched_commit": "eaee86b7dc0ad73ad075c251083ef50a738ceb29",
-          "last_touched_date": "2026-11-22"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "docs/benchmarks/e10_02_hot_staging.json",
@@ -3976,8 +3976,8 @@
         },
         {
           "path": "tests/test_e10_07_full_recovery_reflight.py",
-          "last_touched_commit": "eaee86b7dc0ad73ad075c251083ef50a738ceb29",
-          "last_touched_date": "2026-11-22"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e10_09_starbase_dc7_ci.py",
@@ -4554,18 +4554,18 @@
         },
         {
           "path": "benchmarks/bench_e12_05_independent_refly.py",
-          "last_touched_commit": "7313e2329a5d749b66e57d5d4f42e9f28062f68e",
-          "last_touched_date": "2026-11-26"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "benchmarks/bench_e12_07_rendezvous_robustness.py",
-          "last_touched_commit": "7313e2329a5d749b66e57d5d4f42e9f28062f68e",
-          "last_touched_date": "2026-11-26"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "benchmarks/bench_e12_10_independent_reflight.py",
-          "last_touched_commit": "620e7927c2393b5d3f88c26be210ca22ff3239bb",
-          "last_touched_date": "2026-11-26"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "docs/benchmarks/e12-05-refly-run/plan.resolved.json",
@@ -4649,18 +4649,18 @@
         },
         {
           "path": "tests/test_e12_05_independent_verification.py",
-          "last_touched_commit": "8ad79ad706109c6f0fca3e9f98924f681c384eb9",
-          "last_touched_date": "2026-11-26"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e12_06_mission_studio.py",
-          "last_touched_commit": "03e37b2ffff712266bf6706dc7321de9fe84910a",
-          "last_touched_date": "2026-11-26"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e12_07_rendezvous_robustness.py",
-          "last_touched_commit": "05dd8ce4014887928966ba6b1aecb2c6860316aa",
-          "last_touched_date": "2026-11-25"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e12_08_canonical_plan.py",
@@ -4771,13 +4771,13 @@
         },
         {
           "path": "benchmarks/bench_e13_07_gnc_independent_reflight.py",
-          "last_touched_commit": "03c9e0b2eb46f786a678c376d4622053e418f8f9",
-          "last_touched_date": "2026-11-29"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "benchmarks/bench_e13_07b_navigation_consistency.py",
-          "last_touched_commit": "68a4143f68f815ea8c5c6a519ec234c7089f062b",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "benchmarks/bench_e13_07b_process_model_study.py",
@@ -4866,8 +4866,8 @@
         },
         {
           "path": "tests/test_e13_00_qualification_hardening.py",
-          "last_touched_commit": "03e37b2ffff712266bf6706dc7321de9fe84910a",
-          "last_touched_date": "2026-11-26"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e13_01_clock_contract.py",
@@ -4921,8 +4921,8 @@
         },
         {
           "path": "tests/test_e13_07_independent_closed_loop_verification.py",
-          "last_touched_commit": "bb8355d473426ad62295c6738acb6aad4ef5ac18",
-          "last_touched_date": "2026-11-28"
+          "last_touched_commit": "4edbea74dab8d4de64b14b9b14d6bbc52fcad394",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e13_07b_navigation_consistency.py",
@@ -10010,16 +10010,17 @@
     {
       "code": "e33",
       "openproject_epic_id": 551,
-      "commit_count": 6,
+      "commit_count": 7,
       "first_commit": "d9d98620fdff7e4c779a3319e9d7f5d11034fd18",
-      "last_commit": "c9cb60e3a06472e1686385d926773f7cbcebce53",
+      "last_commit": "648538575f422b6b1f0970dcbed895aa60b6fcc4",
       "commits": [
         "d9d98620fdff7e4c779a3319e9d7f5d11034fd18",
         "9933210c321ff8d0b78dc2a96ff47912d793dac9",
         "e03ac5e43d5b94e7ffd865d6b393c3c1ea15688b",
         "9a1a9369f1cd857c386839c77fc7ba07beb5fe8d",
         "c6d687a55eb0b91b10972d23e356e0dbac2f69fe",
-        "c9cb60e3a06472e1686385d926773f7cbcebce53"
+        "c9cb60e3a06472e1686385d926773f7cbcebce53",
+        "648538575f422b6b1f0970dcbed895aa60b6fcc4"
       ],
       "evidence_artifacts": [
         {
@@ -10029,7 +10030,7 @@
         },
         {
           "path": "tests/test_e33_02_release_acceptance.py",
-          "last_touched_commit": "ee6a2909e588ee396fe9862b692cba1513a13e24",
+          "last_touched_commit": "8fbf72a12de2f1912b995ac579cbd9aed760d1c6",
           "last_touched_date": "2026-12-22"
         }
       ],

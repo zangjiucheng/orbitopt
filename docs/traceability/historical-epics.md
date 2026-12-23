@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (0a78ecbca850f8d42c4e3696a38e693bd6a3c904), 1395 commits. Regenerate with:
+Generated from `HEAD` (8fbf72a12de2f1912b995ac579cbd9aed760d1c6), 1400 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -122,7 +122,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | e30 | 548 | 6 | 0a0c19c | 4904636 | 2 | none |
 | e31 | 549 | 5 | 3001886 | 7ffab94 | 2 | none |
 | e32 | 550 | 6 | 2bfeb95 | fd2c49c | 2 | none |
-| e33 | 551 | 6 | d9d9862 | c9cb60e | 2 | none |
+| e33 | 551 | 7 | d9d9862 | 6485385 | 2 | none |
 
 ## Evidence artifacts
 
@@ -344,7 +344,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `benchmarks/bench_e10_03_robust_rtls_closure.py` (last touched b61e0d4, 2026-11-22)
 - `benchmarks/bench_e10_05_recovery_planner_robust.py` (last touched c1f0cdf, 2026-11-22)
 - `benchmarks/bench_e10_06_chance_constraint_redesign.py` (last touched 6e48c57, 2026-11-22)
-- `benchmarks/bench_e10_07_full_recovery_reflight.py` (last touched eaee86b, 2026-11-22)
+- `benchmarks/bench_e10_07_full_recovery_reflight.py` (last touched 4edbea7, 2026-12-22)
 - `docs/benchmarks/e10_02_hot_staging.json` (last touched ada5374, 2026-11-22)
 - `docs/benchmarks/e10_03_robust_rtls_closure.json` (last touched b61e0d4, 2026-11-22)
 - `docs/benchmarks/e10_03_robust_rtls_closure.md` (last touched b61e0d4, 2026-11-22)
@@ -359,7 +359,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/data/mission/reference/e10-09-ci/tolerance-audit.json` (last touched e737f59, 2026-11-22)
 - `tests/test_e10_02_hot_staging.py` (last touched ada5374, 2026-11-22)
 - `tests/test_e10_03_robust_rtls_closure.py` (last touched b61e0d4, 2026-11-22)
-- `tests/test_e10_07_full_recovery_reflight.py` (last touched eaee86b, 2026-11-22)
+- `tests/test_e10_07_full_recovery_reflight.py` (last touched 4edbea7, 2026-12-22)
 - `tests/test_e10_09_starbase_dc7_ci.py` (last touched e737f59, 2026-11-22)
 
 ### e11 (epic 307)
@@ -462,9 +462,9 @@ python3 scripts/build_traceability.py --check  # fails when stale
 ### e12 (epic 389)
 
 - `benchmarks/bench_e12_02_cw_validity.py` (last touched fc8426d, 2026-11-24)
-- `benchmarks/bench_e12_05_independent_refly.py` (last touched 7313e23, 2026-11-26)
-- `benchmarks/bench_e12_07_rendezvous_robustness.py` (last touched 7313e23, 2026-11-26)
-- `benchmarks/bench_e12_10_independent_reflight.py` (last touched 620e792, 2026-11-26)
+- `benchmarks/bench_e12_05_independent_refly.py` (last touched 4edbea7, 2026-12-22)
+- `benchmarks/bench_e12_07_rendezvous_robustness.py` (last touched 4edbea7, 2026-12-22)
+- `benchmarks/bench_e12_10_independent_reflight.py` (last touched 4edbea7, 2026-12-22)
 - `docs/benchmarks/e12-05-refly-run/plan.resolved.json` (last touched f5e5f9c, 2026-11-26)
 - `docs/benchmarks/e12-05-refly-run/plan.sealed.json` (last touched f5e5f9c, 2026-11-26)
 - `docs/benchmarks/e12-05-refly-run/refly/exchange/exchange.json` (last touched f5e5f9c, 2026-11-26)
@@ -481,9 +481,9 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e12_03_lambert_earth_mu.py` (last touched d62b805, 2026-11-24)
 - `tests/test_e12_03_rendezvous_planner.py` (last touched d62b805, 2026-11-24)
 - `tests/test_e12_04_safety_constraints.py` (last touched 3541c19, 2026-11-25)
-- `tests/test_e12_05_independent_verification.py` (last touched 8ad79ad, 2026-11-26)
-- `tests/test_e12_06_mission_studio.py` (last touched 03e37b2, 2026-11-26)
-- `tests/test_e12_07_rendezvous_robustness.py` (last touched 05dd8ce, 2026-11-25)
+- `tests/test_e12_05_independent_verification.py` (last touched 4edbea7, 2026-12-22)
+- `tests/test_e12_06_mission_studio.py` (last touched 4edbea7, 2026-12-22)
+- `tests/test_e12_07_rendezvous_robustness.py` (last touched 4edbea7, 2026-12-22)
 - `tests/test_e12_08_canonical_plan.py` (last touched 620e792, 2026-11-26)
 - `tests/test_e12_10_independent_reflight.py` (last touched 8909927, 2026-11-26)
 
@@ -499,8 +499,8 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `benchmarks/bench_e13_05_constrained_control.py` (last touched e2137c7, 2026-11-27)
 - `benchmarks/bench_e13_06_safety_supervisor.py` (last touched f483747, 2026-11-27)
 - `benchmarks/bench_e13_06b_post_abort_safety.py` (last touched 05e16fe, 2026-11-29)
-- `benchmarks/bench_e13_07_gnc_independent_reflight.py` (last touched 03c9e0b, 2026-11-29)
-- `benchmarks/bench_e13_07b_navigation_consistency.py` (last touched 68a4143, 2026-12-21)
+- `benchmarks/bench_e13_07_gnc_independent_reflight.py` (last touched 4edbea7, 2026-12-22)
+- `benchmarks/bench_e13_07b_navigation_consistency.py` (last touched 4edbea7, 2026-12-22)
 - `benchmarks/bench_e13_07b_process_model_study.py` (last touched 1e99234, 2026-12-02)
 - `docs/benchmarks/e13_02_relative_nav_ekf.json` (last touched db2e77d, 2026-11-27)
 - `docs/benchmarks/e13_02_relative_nav_ekf.md` (last touched db2e77d, 2026-11-27)
@@ -518,7 +518,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `docs/benchmarks/e13_07b_navigation_consistency.json` (last touched 68a4143, 2026-12-21)
 - `docs/benchmarks/e13_07b_navigation_consistency.md` (last touched 68a4143, 2026-12-21)
 - `docs/benchmarks/e13_07b_process_model_study.json` (last touched 081a6af, 2026-12-02)
-- `tests/test_e13_00_qualification_hardening.py` (last touched 03e37b2, 2026-11-26)
+- `tests/test_e13_00_qualification_hardening.py` (last touched 4edbea7, 2026-12-22)
 - `tests/test_e13_01_clock_contract.py` (last touched 547465a, 2026-11-26)
 - `tests/test_e13_01_gnc_contracts.py` (last touched 547465a, 2026-11-26)
 - `tests/test_e13_01_replay.py` (last touched 547465a, 2026-11-26)
@@ -529,7 +529,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e13_04_closed_loop_guidance.py` (last touched 251c803, 2026-11-29)
 - `tests/test_e13_05_constrained_control.py` (last touched 6c17e97, 2026-11-27)
 - `tests/test_e13_06_safety_supervisor.py` (last touched 05e16fe, 2026-11-29)
-- `tests/test_e13_07_independent_closed_loop_verification.py` (last touched bb8355d, 2026-11-28)
+- `tests/test_e13_07_independent_closed_loop_verification.py` (last touched 4edbea7, 2026-12-22)
 - `tests/test_e13_07b_navigation_consistency.py` (last touched 68a4143, 2026-12-21)
 - `tests/test_e13_08_gnc_mission_studio.py` (last touched bb8355d, 2026-11-28)
 
@@ -1475,7 +1475,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 ### e33 (epic 551)
 
 - `docs/e33-02-release-acceptance.md` (last touched 9933210, 2026-12-22)
-- `tests/test_e33_02_release_acceptance.py` (last touched ee6a290, 2026-12-22)
+- `tests/test_e33_02_release_acceptance.py` (last touched 8fbf72a, 2026-12-22)
 
 ## Global gaps
 
