@@ -81,7 +81,7 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
             for i in range(page.tree.topLevelItemCount())}
     assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection"],
                     "SEQUENCE": ["Compile", "Confirm", "Solve (agent)", "Verify"], "RUNS": ["(none)"],
-                    "LIBRARY": ["Science studies", "Subsystem budgets", "Constellation coverage",
+                    "LIBRARY": ["Report", "Science studies", "Subsystem budgets", "Constellation coverage",
                                 "Orbit determination", "Conjunction screening"]}
     assert page._items["statement"].text(1) == "empty" and page._items["connection"].text(1) == "mock"
     assert page.editors.currentWidget() is page._pages["start"]
@@ -94,6 +94,43 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
     assert [page.dock.tabText(i) for i in range(page.dock.count())] == ["Log", "Convergence", "Verification"]
     assert page.verification_label.text().startswith("<b>NOT RUN</b>")
     assert not (tmp_path / "project").exists()         # an untitled project is written on its first run only
+
+
+def test_library_report_before_any_run_says_not_run(workbench):
+    """E33-01: the Report node is first in LIBRARY and empty sections read not run, never blank success."""
+    app, page = workbench
+    page.show_node("report")
+    app.processEvents()
+    assert page.editors.currentWidget() is page._pages["report"]
+    assert page.breadcrumb.text().endswith("LIBRARY  ›  REPORT")
+    panel = page._pages["report"].widget()
+    text = panel.text()
+    for heading in ("Inputs", "Assumptions", "Budgets", "Outputs", "Independent verdicts", "Limitations", "Replay"):
+        assert heading in text
+    assert "not run / none recorded" in text
+    assert "Independent verdict not run" in text
+    assert "no model is called" in text
+    assert panel.report.verdicts == () and panel.report.budgets == ()
+    assert not panel.replay_button.isEnabled()
+
+
+def test_library_report_after_a_verified_run_shows_inputs_budgets_and_verdicts(workbench):
+    """E33-01: after the halfplane run the report shows what was asked, cost and independent verdicts."""
+    app, page = workbench
+    _compile(app, page)
+    _solve(app, page)
+    page.show_node("report")
+    app.processEvents()
+    panel = page._pages["report"].widget()
+    text = panel.text()
+    assert "Minimize x squared" in text                      # Inputs: the statement
+    assert "Iterations" in text and "Tokens" in text         # Budgets: run-view meters
+    assert "Run status" in text                              # Outputs
+    assert panel.report.verdicts and all(v.source == "independent guard re-grade" for v in panel.report.verdicts)
+    assert "independent guard re-grade" in text              # Independent verdicts, sourced
+    assert "Limitations" in text
+    assert "Replay" in text and panel.replay_button.isEnabled()
+    assert page.breadcrumb.text().endswith("LIBRARY  ›  REPORT")
 
 
 def test_library_subsystem_budgets_opens_and_computes(workbench):
