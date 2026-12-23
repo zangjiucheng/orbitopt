@@ -39,6 +39,18 @@ def test_reproduces_esa_published_values_without_violation(x, published_km_s, to
     assert result.feasible and result.flyby_radius_violation_km == (0.0, 0.0, 0.0, 0.0)
 
 
+@pytest.mark.parametrize("x, objective", [
+    ((-377.098, 304.461, 394.222, 378.707, 1583.838, 5611.625), 598403.416036275),
+    ((-970.995, 202.28, 449.042, 270.121, 1841.441, 1566.03), 201363.99591899206),
+    ((-530.931, 121.232, 301.192, 242.358, 420.983, 2083.649), 114371.2608961899),
+    ((-720.518, 369.048, 383.318, 89.054, 1675.435, 1693.837), 222283.1560061983),
+    ((-382.547, 76.879, 100.657, 352.42, 735.13, 2077.406), 213973.1611243648),
+    ((-17.579, 352.791, 207.043, 385.747, 1262.758, 4389.152), 277453.7080528709),
+])
+def test_scores_are_those_of_the_scorer_before_it_covered_other_problems(x, objective):
+    assert cassini1.score(x).objective == pytest.approx(objective, rel=1e-8)
+
+
 def test_breakdown_adds_up():
     result = cassini1.evaluate(STICKEL_2006)
     assert result.total_dv_m_s == pytest.approx(

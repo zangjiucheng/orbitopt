@@ -1,43 +1,35 @@
-"""Scorer for Cassini1 of ESA's Global Trajectory Optimisation Problems (GTOP) database.
+"""Cassini1 of ESA's Global Trajectory Optimisation Problems (GTOP) database.
 
 Earth, Venus, Venus, Earth, Jupiter, Saturn with impulses only at the planets. The decision vector is
 ``[t0, T1, T2, T3, T4, T5]``: launch in MJD2000 days, then the five leg durations in days.
 
 Written from the published definition (https://act.esa.int/projects/gtop/cassini1/) and the constants in ESA's
-reference files. Those files are for research use only, so no code was copied from them. Four choices differ from
-pykep's Cassini1, which scores the same vectors differently:
+reference files. Those files are for research use only, so no code was copied from them. ``gravity_assist.py`` lists
+the choices that make pykep's Cassini1 score the same vectors differently.
 
-* Planets follow the mean-element polynomials in ``_ELEMENTS``, not JPL's approximate elements. The polynomials
-  count centuries from JD 2415020.0 but the definition feeds them ``mjd2000 + 36525``, half a day more than the true
-  difference of 36524.5, so every planet is where the polynomials put it 12 hours later. ESA's values depend on it.
-* The whole launch v-infinity is paid for.
-* A flyby burns once, along the track, at the pericentre shared by the incoming and outgoing hyperbolas. The burn
-  and the pericentre radius both follow from the two v-infinity vectors.
-* A pericentre below the limit does not change the burn. It is reported as a violation in kilometres.
-
-No third-party package is needed for a score.
+ESA publishes the best solution, so a language model may know it. Use this problem to calibrate, and ``suite.py`` to
+compare search algorithms.
 """
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass
-from typing import Callable, Sequence
-
-from orbitopt.evolve.problem import Problem, Score
-
-Vector = tuple[float, float, float]
-
-BOUNDS: tuple[tuple[float, ...], tuple[float, ...]] = (
-    (-1000.0, 30.0, 100.0, 30.0, 400.0, 1000.0),
-    (0.0, 400.0, 470.0, 400.0, 2000.0, 6000.0),
+from orbitopt.evolve.problems.gravity_assist import (
+    AU_KM,
+    DAY_S,
+    MU_PLANET,
+    MU_SUN,
+    GravityAssist,
+    Leg,
+    Trajectory as Cassini1Result,
+    planet_state,
 )
-SEQUENCE = ("earth", "venus", "venus", "earth", "jupiter", "saturn")
 
-# Kilometres and seconds inside this module, as in the definition; results are in m/s and km.
-AU_KM = 149597870.66
-DAY_S = 86400.0
-MU_SUN = 1.32712428e11
-MU_PLANET = {"venus": 324860.0, "earth": 398601.19, "jupiter": 126.7e6, "saturn": 37.9e6}
+__all__ = [
+    "AU_KM", "BOUNDS", "CASSINI1", "DAY_S", "FLYBY_MIN_RADIUS_KM", "FLYBY_PENALTY_KM_S_PER_KM",
+    "INSERTION_ECCENTRICITY", "INSERTION_PERICENTRE_KM", "MU_PLANET", "MU_SUN", "SEQUENCE", "Cassini1Result", "Leg",
+    "evaluate", "planet_state", "problem", "score",
+]
+
+SEQUENCE = ("earth", "venus", "venus", "earth", "jupiter", "saturn")
 
 FLYBY_MIN_RADIUS_KM = (6351.8, 6351.8, 6778.1, 671492.0)
 """ESA's problem page and MATLAB problem file. The C++ toolbox has 600000 km for Jupiter."""
@@ -46,293 +38,18 @@ FLYBY_PENALTY_KM_S_PER_KM = (0.01, 0.01, 0.01, 0.001)
 INSERTION_PERICENTRE_KM = 108950.0
 INSERTION_ECCENTRICITY = 0.98
 
-_LAST_STEP = 1e-10
-"""Newton stops after a step this small. The error left is of the order of its square, below rounding."""
+CASSINI1 = GravityAssist(
+    id="gtop-cassini1",
+    sequence=SEQUENCE,
+    launch_window=(-1000.0, 0.0),
+    leg_days=((30.0, 400.0), (100.0, 470.0), (30.0, 400.0), (400.0, 2000.0), (1000.0, 6000.0)),
+    flyby_min_radius_km=FLYBY_MIN_RADIUS_KM,
+    flyby_penalty_km_s_per_km=FLYBY_PENALTY_KM_S_PER_KM,
+    arrival_pericentre_km=INSERTION_PERICENTRE_KM,
+    arrival_eccentricity=INSERTION_ECCENTRICITY,
+)
+BOUNDS = CASSINI1.bounds
 
-# Polynomials in centuries since 1900, lowest power first: semi-major axis (au), eccentricity, then inclination,
-# ascending node, argument of perihelion and mean anomaly (deg), on the mean ecliptic and equinox of date.
-_ELEMENTS: dict[str, tuple[tuple[float, ...], ...]] = {
-    "venus": (
-        (0.7233316,),
-        (0.00682069, -4.774e-5, 9.1e-8),
-        (3.39363055555555556, 1.00583333333333333e-3, -9.72222222222222222e-7),
-        (75.7796472222222222, 0.89985, 4.1e-4),
-        (54.3841861111111111, 0.508186111111111111, -1.38638888888888889e-3),
-        (212.603219444444444, 58517.803875, 1.28605555555555556e-3),
-    ),
-    "earth": (
-        (1.00000023,),
-        (0.01675104, -4.18e-5, -1.26e-7),
-        (0.0,),
-        (0.0,),
-        (101.220833333333333, 1.719175, 4.52777777777777778e-4, 3.33333333333333333e-6),
-        (358.475844444444444, 35999.04975, -1.50277777777777778e-4, -3.33333333333333333e-6),
-    ),
-    "jupiter": (
-        (5.202561,),
-        (0.04833475, 1.6418e-4, -4.676e-7, -1.7e-9),
-        (1.30873611111111111, -5.69611111111111111e-3, 3.88888888888888889e-6),
-        (99.4433861111111111, 1.01053, 3.52222222222222222e-4, -8.51111111111111111e-6),
-        (273.277541666666667, 0.599431666666666667, 7.0405e-4, 5.07777777777777778e-6),
-        (225.328327777777778, 3034.69202388888889, -7.21588888888888889e-4, 1.78444444444444444e-6),
-    ),
-    "saturn": (
-        (9.554747,),
-        (0.05589232, -3.455e-4, -7.28e-7, 7.4e-10),
-        (2.49251944444444444, -3.91888888888888889e-3, -1.54888888888888889e-5, 4.44444444444444444e-8),
-        (112.790388888888889, 0.873195138888888889, -1.52180555555555556e-4, -5.30555555555555556e-6),
-        (338.307772222222222, 1.08522069444444444, 9.78541666666666667e-4, 9.91666666666666667e-6),
-        (175.466216666666667, 1221.55146777777778, -5.01819444444444444e-4, -5.19444444444444444e-6),
-    ),
-}
-
-
-@dataclass(frozen=True)
-class Leg:
-    """A ballistic heliocentric arc between two planet centres; velocities in km/s."""
-
-    departure_velocity: Vector
-    arrival_velocity: Vector
-
-
-@dataclass(frozen=True)
-class Cassini1Result:
-    launch_dv_m_s: float
-    flyby_dv_m_s: tuple[float, float, float, float]
-    insertion_dv_m_s: float
-    flyby_radius_km: tuple[float, float, float, float]
-    legs: tuple[Leg, Leg, Leg, Leg, Leg]
-
-    @property
-    def total_dv_m_s(self) -> float:
-        """Launch, flyby and insertion burns. Says nothing about whether the flyby radii are allowed."""
-        return self.launch_dv_m_s + sum(self.flyby_dv_m_s) + self.insertion_dv_m_s
-
-    @property
-    def flyby_radius_violation_km(self) -> tuple[float, ...]:
-        """How far each flyby pericentre is below its limit; zero when it is allowed."""
-        return tuple(max(0.0, limit - radius) for limit, radius in zip(FLYBY_MIN_RADIUS_KM, self.flyby_radius_km))
-
-    @property
-    def feasible(self) -> bool:
-        return not any(self.flyby_radius_violation_km)
-
-    @property
-    def gtop_objective_m_s(self) -> float:
-        """The single number ESA publishes: total delta-v plus a linear penalty on the violations."""
-        return self.total_dv_m_s + 1000.0 * sum(
-            rate * violation for rate, violation in zip(FLYBY_PENALTY_KM_S_PER_KM, self.flyby_radius_violation_km))
-
-
-def _dot(a: Vector, b: Vector) -> float:
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-
-def _cross(a: Vector, b: Vector) -> Vector:
-    return a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]
-
-
-def _sub(a: Vector, b: Vector) -> Vector:
-    return a[0] - b[0], a[1] - b[1], a[2] - b[2]
-
-
-def _norm(a: Vector) -> float:
-    return math.sqrt(_dot(a, a))
-
-
-def _combine(p: float, a: Vector, q: float, b: Vector) -> Vector:
-    return p * a[0] + q * b[0], p * a[1] + q * b[1], p * a[2] + q * b[2]
-
-
-def _polynomial(coefficients: tuple[float, ...], t: float) -> float:
-    value = 0.0
-    for c in reversed(coefficients):
-        value = value * t + c
-    return value
-
-
-def planet_state(planet: str, mjd2000: float) -> tuple[Vector, Vector]:
-    """Heliocentric position (km) and velocity (km/s) of ``planet`` in the definition's ephemeris."""
-    century = (mjd2000 + 36525.0) / 36525.0
-    a, e, inclination, node, perihelion, anomaly = (_polynomial(poly, century) for poly in _ELEMENTS[planet])
-    a *= AU_KM
-    mean = math.radians(math.fmod(anomaly, 360.0))
-    eccentric = mean + e * math.sin(mean)
-    for _ in range(20):
-        step = (eccentric - e * math.sin(eccentric) - mean) / (1.0 - e * math.cos(eccentric))
-        eccentric -= step
-        if abs(step) < _LAST_STEP:
-            break
-
-    cos_i, sin_i = math.cos(math.radians(inclination)), math.sin(math.radians(inclination))
-    cos_n, sin_n = math.cos(math.radians(node)), math.sin(math.radians(node))
-    cos_w, sin_w = math.cos(math.radians(perihelion)), math.sin(math.radians(perihelion))
-    to_perihelion = (cos_n * cos_w - sin_n * sin_w * cos_i, sin_n * cos_w + cos_n * sin_w * cos_i, sin_w * sin_i)
-    along_motion = (-cos_n * sin_w - sin_n * cos_w * cos_i, -sin_n * sin_w + cos_n * cos_w * cos_i, cos_w * sin_i)
-
-    cos_e, sin_e = math.cos(eccentric), math.sin(eccentric)
-    minor = math.sqrt(1.0 - e * e)
-    speed = math.sqrt(MU_SUN / a) / (1.0 - e * cos_e)
-    return (_combine(a * (cos_e - e), to_perihelion, a * minor * sin_e, along_motion),
-            _combine(-speed * sin_e, to_perihelion, speed * minor * cos_e, along_motion))
-
-
-def _decreasing_root(function: Callable[[float], tuple[float, float]], guess: float, low: float, high: float) -> float:
-    """Root of a decreasing ``function`` returning value and slope: Newton, bisecting when a step leaves the bracket."""
-    for _ in range(200):
-        value, slope = function(guess)
-        step = -value / slope
-        if abs(step) < _LAST_STEP:
-            return guess + step
-        if value > 0.0:
-            low = guess
-        else:
-            high = guess
-        guess += step
-        if not low < guess < high:
-            guess = 0.5 * (low + high)
-    raise ArithmeticError("root search did not converge")
-
-
-def _time_of_flight(x: float, lam: float) -> tuple[float, float]:
-    """Lancaster-Blanchard time of flight for a transfer of under one revolution, and its derivative in ``x``.
-
-    ``x`` runs from -1 (longest ellipse) through 1 (parabola) to infinity. Both forms are from D. Izzo, "Revisiting
-    Lambert's problem" (2015); the closed form cancels near the parabola, where Battin's series takes over.
-    """
-    y = math.sqrt(1.0 - lam * lam * (1.0 - x * x))
-    if abs(x - 1.0) < 0.05:
-        eta = y - lam * x
-        s1 = 0.5 * (1.0 - lam - x * eta)
-        term = series = 1.0
-        n = 0
-        while abs(term) > 1e-17 * abs(series):
-            term *= (3.0 + n) / (2.5 + n) * s1
-            series += term
-            n += 1
-        time = 2.0 / 3.0 * eta**3 * series + 2.0 * lam * eta
-        if abs(x - 1.0) < 1e-5:
-            return time, 0.4 * (lam**5 - 1.0)  # limit of the last line, which is 0/0 at the parabola
-    else:
-        w = 1.0 - x * x
-        root = math.sqrt(abs(w))
-        if w > 0.0:
-            psi = math.atan2((y - x * lam) * root, x * y + lam * w)
-        else:
-            psi = math.asinh((y - x * lam) * root)
-        time = (psi / root - x + lam * y) / w
-    return time, (3.0 * time * x - 2.0 + 2.0 * lam**3 * x / y) / (1.0 - x * x)
-
-
-def _lambert(r1: Vector, r2: Vector, seconds: float) -> Leg:
-    """The counter-clockwise (seen from +z) arc from ``r1`` to ``r2`` that takes less than one revolution."""
-    d1, d2 = _norm(r1), _norm(r2)
-    chord = _norm(_sub(r2, r1))
-    s = 0.5 * (d1 + d2 + chord)
-    normal = _cross(r1, r2)
-    size = math.copysign(_norm(normal), normal[2])
-    normal = (normal[0] / size, normal[1] / size, normal[2] / size)
-    angle = math.atan2(size, _dot(r1, r2)) % (2.0 * math.pi)
-    # Equal to sqrt(1 - chord / s), which would lose half its digits when the planets are nearly opposite.
-    lam = math.sqrt(d1 * d2) * math.cos(0.5 * angle) / s
-
-    target = seconds * math.sqrt(2.0 * MU_SUN / s**3)
-
-    def log_time_excess(log_x1: float) -> tuple[float, float]:
-        x = math.expm1(log_x1)
-        time, slope = _time_of_flight(x, lam)
-        return math.log(time / target), slope * (1.0 + x) / time
-
-    # log(time) is nearly linear in log(1 + x), so this takes a few steps from anywhere.
-    x = math.expm1(_decreasing_root(log_time_excess, 0.0, -30.0, 30.0))
-    y = math.sqrt(1.0 - lam * lam * (1.0 - x * x))
-    gamma = math.sqrt(0.5 * MU_SUN * s)
-    rho = (d1 - d2) / chord
-    sigma = math.sqrt(max(0.0, 1.0 - rho * rho))
-    radial1 = gamma * ((lam * y - x) - rho * (lam * y + x)) / d1
-    radial2 = -gamma * ((lam * y - x) + rho * (lam * y + x)) / d2
-    transverse = gamma * sigma * (y + lam * x)
-    return Leg(_combine(radial1 / d1, r1, transverse / d1**2, _cross(normal, r1)),
-               _combine(radial2 / d2, r2, transverse / d2**2, _cross(normal, r2)))
-
-
-def _powered_flyby(v_in: Vector, v_out: Vector, mu: float) -> tuple[float, float]:
-    """Pericentre radius (km) that turns ``v_in`` into the direction of ``v_out``, and the burn there (km/s)."""
-    speed_in, speed_out = _norm(v_in), _norm(v_out)
-    cross, dot = _norm(_cross(v_in, v_out)), _dot(v_in, v_out)
-    turn = math.atan2(cross, dot)
-    if turn < 1e-12:
-        return math.inf, abs(speed_out - speed_in)
-    # A full reversal needs a pericentre at the planet's centre; the floor keeps its logarithm finite.
-    short_of_reversal = max(1e-12, math.atan2(cross, -dot))
-    # pi/2 times 0, 1 and 2, minus the turn, without subtracting nearly equal numbers.
-    offsets = (-turn, math.atan2(dot, cross), short_of_reversal)
-
-    def turn_excess(log_radius: float) -> tuple[float, float]:
-        excess = slope = 0.0
-        near_right_angle = 0
-        for speed in (speed_in, speed_out):
-            p = math.exp(log_radius) * speed**2 / mu
-            # Each half of the flyby turns by asin(1 / (1 + p)). Close to pi/2 only the complement keeps its digits.
-            if p > 1.0:
-                excess += math.asin(1.0 / (1.0 + p))
-            else:
-                excess -= 2.0 * math.asin(math.sqrt(0.5 * p / (1.0 + p)))
-                near_right_angle += 1
-            slope -= p / ((1.0 + p) * math.sqrt(p * (p + 2.0)))
-        return excess + offsets[near_right_angle], slope
-
-    equal_speeds = mu / (speed_in * speed_out) * 2.0 * math.sin(0.25 * short_of_reversal)**2 / math.sin(0.5 * turn)
-    radius = math.exp(_decreasing_root(turn_excess, math.log(equal_speeds), -100.0, 100.0))
-    escape = 2.0 * mu / radius
-    at_pericentre = math.sqrt(speed_out**2 + escape) + math.sqrt(speed_in**2 + escape)
-    return radius, abs(speed_out - speed_in) * (speed_out + speed_in) / at_pericentre
-
-
-def _insertion_burn(speed: float) -> float:
-    """Burn (km/s) at the target orbit's pericentre, from an arrival v-infinity of ``speed``."""
-    escape = 2.0 * MU_PLANET["saturn"] / INSERTION_PERICENTRE_KM
-    return abs(math.sqrt(speed * speed + escape) - math.sqrt(0.5 * escape * (1.0 + INSERTION_ECCENTRICITY)))
-
-
-def evaluate(x: Sequence[float]) -> Cassini1Result:
-    """Score one decision vector. Raises ``ValueError`` unless it is six finite numbers inside ``BOUNDS``."""
-    values = [float(value) for value in x]
-    if len(values) != len(SEQUENCE):
-        raise ValueError(f"expected {len(SEQUENCE)} values, got {len(values)}")
-    for i, (value, low, high) in enumerate(zip(values, *BOUNDS)):
-        if not low <= value <= high:  # also catches NaN
-            raise ValueError(f"x[{i}] = {value} is outside [{low}, {high}]")
-
-    epoch = 0.0
-    states = []
-    for planet, days in zip(SEQUENCE, values):
-        epoch += days
-        states.append(planet_state(planet, epoch))
-    legs = tuple(_lambert(start[0], end[0], days * DAY_S)
-                 for start, end, days in zip(states, states[1:], values[1:]))
-    flybys = [
-        _powered_flyby(_sub(before.arrival_velocity, planet_v), _sub(after.departure_velocity, planet_v),
-                       MU_PLANET[planet])
-        for planet, (_, planet_v), before, after in zip(SEQUENCE[1:], states[1:], legs, legs[1:])]
-    return Cassini1Result(
-        launch_dv_m_s=1000.0 * _norm(_sub(legs[0].departure_velocity, states[0][1])),
-        flyby_dv_m_s=tuple(1000.0 * burn for _, burn in flybys),
-        insertion_dv_m_s=1000.0 * _insertion_burn(_norm(_sub(legs[-1].arrival_velocity, states[-1][1]))),
-        flyby_radius_km=tuple(radius for radius, _ in flybys),
-        legs=legs,
-    )
-
-
-def score(x: Sequence[float]) -> Score:
-    """The objective a search minimises: ESA's penalised number, valid only without a flyby radius violation."""
-    result = evaluate(x)
-    violations = {f"flyby_{i}_{planet}_radius_m": 1000.0 * violation for i, (planet, violation)
-                  in enumerate(zip(SEQUENCE[1:], result.flyby_radius_violation_km), start=1)}
-    return Score(result.gtop_objective_m_s, valid=result.feasible, violations=violations,
-                 reason="" if result.feasible else "flyby below the minimum radius")
-
-
-def problem(budget: int) -> Problem:
-    """Cassini1 for ``run_candidate``, with ``budget`` objective evaluations per run."""
-    return Problem("gtop-cassini1", *BOUNDS, budget, score)
+evaluate = CASSINI1.evaluate
+score = CASSINI1.score
+problem = CASSINI1.problem
