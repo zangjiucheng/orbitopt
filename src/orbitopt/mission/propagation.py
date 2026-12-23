@@ -130,15 +130,22 @@ _FRAME_ALIASES = {
 
 @dataclass(frozen=True)
 class DragConfig:
-    """Constant-drag-coefficient ball through an exponential atmosphere --
-    the classic low-Earth parking-orbit decay model (Cd 2.2, rho0 4.947e-13
-    kg/m^3 with a 51.65 km scale height, the pair the tudatpy perturbed-orbit
-    examples use)."""
+    """Constant-drag-coefficient ball through an exponential atmosphere,
+    ``rho(h) = reference_density * exp(-(h - reference_altitude) / scale_height)``
+    with ``h`` measured from the equatorial-radius sphere.
+
+    The three atmosphere numbers belong together: change one, check the others.
+    No published source was found for the default density and scale height. The
+    500 km anchor is the altitude at which the pair fits the US Standard
+    Atmosphere 1976 (5.215e-13 kg/m^3 there); the profile then stays within
+    30 % of that standard from 250 to 550 km (3.43e-12 against 2.80e-12 at
+    400 km) and drifts away from it outside that band."""
 
     drag_coefficient: float = 2.2
     reference_area_m2: float = 20.0
     reference_density_kg_m3: float = 4.947e-13
     scale_height_m: float = 51650.0
+    reference_altitude_m: float = 500_000.0
 
     def __post_init__(self):
         for name in ("drag_coefficient", "reference_area_m2", "reference_density_kg_m3",
@@ -147,6 +154,11 @@ class DragConfig:
             if not math.isfinite(value) or value <= 0.0:
                 raise ValueError(f"DragConfig.{name} must be finite and > 0, got {value}")
             object.__setattr__(self, name, value)
+        altitude = float(self.reference_altitude_m)
+        if not math.isfinite(altitude) or altitude < 0.0:
+            raise ValueError(
+                f"DragConfig.reference_altitude_m must be finite and >= 0, got {altitude}")
+        object.__setattr__(self, "reference_altitude_m", altitude)
 
     def to_dict(self) -> dict:
         return {
@@ -155,6 +167,7 @@ class DragConfig:
             "reference_area_m2": self.reference_area_m2,
             "reference_density_kg_m3": self.reference_density_kg_m3,
             "scale_height_m": self.scale_height_m,
+            "reference_altitude_m": self.reference_altitude_m,
         }
 
 
@@ -474,9 +487,12 @@ def _sample_indices(n_saved: int, n_rows: int) -> list[int]:
 
 
 def _tudat_drag(drag: DragConfig, mass_kg: float) -> dict:
-    """``drag`` in the input format of ``ReusableCoastPropagator``."""
+    """``drag`` in the input format of ``ReusableCoastPropagator``, which
+    anchors the same exponential profile at zero altitude."""
+    surface_density = drag.reference_density_kg_m3 * math.exp(
+        drag.reference_altitude_m / drag.scale_height_m)
     return {
-        "atmosphere": {"surface_density_kg_m3": drag.reference_density_kg_m3,
+        "atmosphere": {"surface_density_kg_m3": surface_density,
                        "scale_height_m": drag.scale_height_m, "body_radius_m": R_EARTH},
         "ballistic_coefficient_m2_per_kg":
             drag.drag_coefficient * drag.reference_area_m2 / mass_kg,
