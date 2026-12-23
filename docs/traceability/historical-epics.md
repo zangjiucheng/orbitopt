@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (a5c9b4adac8b7812b11a344c6a6b4213e3f71ddd), 1405 commits. Regenerate with:
+Generated from `HEAD` (029dc5e222a89c485a4e30ac0173f2cf460a885f), 1420 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -1415,7 +1415,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 ### e23 (epic 541)
 
 - `tests/test_e23_01_event_sync_semantics.py` (last touched 5e22960, 2026-12-21)
-- `tests/test_e23_02_coupled_workflow.py` (last touched c8c91e6, 2026-12-21)
+- `tests/test_e23_02_coupled_workflow.py` (last touched 0c29737, 2026-12-23)
 
 ### e24 (epic 542)
 

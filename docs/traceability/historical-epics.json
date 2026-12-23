@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "a5c9b4adac8b7812b11a344c6a6b4213e3f71ddd",
-    "commit_count": 1405,
+    "head_sha": "029dc5e222a89c485a4e30ac0173f2cf460a885f",
+    "commit_count": 1420,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
@@ -9699,8 +9699,8 @@
         },
         {
           "path": "tests/test_e23_02_coupled_workflow.py",
-          "last_touched_commit": "c8c91e66b62d7628083fa0d3b11f521d1449e9dd",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "0c297370399fd3ed284de9a70b884869ca8eb419",
+          "last_touched_date": "2026-12-23"
         }
       ],
       "gaps": []

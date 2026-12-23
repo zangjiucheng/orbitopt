@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "a5c9b4adac8b7812b11a344c6a6b4213e3f71ddd",
+    "head_sha": "029dc5e222a89c485a4e30ac0173f2cf460a885f",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -328,8 +328,8 @@
     },
     {
       "path": "src/orbitopt/schemas/mission-two-stage-leo-1.0.json",
-      "sha256": "1f4c0d59cf0b85755b7f2dadc841732c59f6be111d351ef1eb6cf068514b9a2c",
-      "bytes": 13104,
+      "sha256": "14d89ec6ea0c425856f9b3deb9707482476ba452853033f2e8a1dd28d7e9349a",
+      "bytes": 13293,
       "version": "1.0",
       "id": "https://github.com/zangjiucheng/orbitopt/schemas/mission-two-stage-leo-1.0.json",
       "title": "orbitopt two-stage LEO reference mission config v1.0"
@@ -3949,6 +3949,11 @@
       "bytes": 45515
     },
     {
+      "path": "benchmarks/results/evolve-cassini1-baseline/runs.json",
+      "sha256": "eef5d49e0dd2f093fa08077c4ed0085c8fb1b42f84499a5c128d30bb1a075d57",
+      "bytes": 59760
+    },
+    {
       "path": "benchmarks/results/r02-03-jpl-reference/report.json",
       "sha256": "ac653d9be0e65c310982441c9bc876074c3b511ef8ad5af28cae8b0a16d201d9",
       "bytes": 10154
@@ -4728,7 +4733,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "dd635d9b807709bfee54ed8e709675ccee48a76bd5a1a54aa81c45ee143ec2fb",
+      "sha256": "607c16509aa61c8504424a39956fd425e204ca101922994255eb9c489c0493f8",
       "bytes": 146443
     },
     {
@@ -4878,12 +4883,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "70da24024c2cad5459a44fc5271cd7e735ac7e3d42d297b2c62eb48633980abb",
+          "sha256": "cad4a0241f7805fad45b26f96f6ad3e9ac66cb02a7415d09ee2215fb20db7c6e",
           "bytes": 463975
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "dd635d9b807709bfee54ed8e709675ccee48a76bd5a1a54aa81c45ee143ec2fb",
+          "sha256": "607c16509aa61c8504424a39956fd425e204ca101922994255eb9c489c0493f8",
           "bytes": 146443
         }
       ]
