@@ -15,13 +15,15 @@ pykep's Cassini1, which scores the same vectors differently:
   and the pericentre radius both follow from the two v-infinity vectors.
 * A pericentre below the limit does not change the burn. It is reported as a violation in kilometres.
 
-Standard library only, so a score needs no compiled dependency.
+No third-party package is needed for a score.
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
 from typing import Callable, Sequence
+
+from orbitopt.evolve.problem import Problem, Score
 
 Vector = tuple[float, float, float]
 
@@ -320,3 +322,17 @@ def evaluate(x: Sequence[float]) -> Cassini1Result:
         flyby_radius_km=tuple(radius for radius, _ in flybys),
         legs=legs,
     )
+
+
+def score(x: Sequence[float]) -> Score:
+    """The objective a search minimises: ESA's penalised number, valid only without a flyby radius violation."""
+    result = evaluate(x)
+    violations = {f"flyby_{i}_{planet}_radius_m": 1000.0 * violation for i, (planet, violation)
+                  in enumerate(zip(SEQUENCE[1:], result.flyby_radius_violation_km), start=1)}
+    return Score(result.gtop_objective_m_s, valid=result.feasible, violations=violations,
+                 reason="" if result.feasible else "flyby below the minimum radius")
+
+
+def problem(budget: int) -> Problem:
+    """Cassini1 for ``run_candidate``, with ``budget`` objective evaluations per run."""
+    return Problem("gtop-cassini1", *BOUNDS, budget, score)

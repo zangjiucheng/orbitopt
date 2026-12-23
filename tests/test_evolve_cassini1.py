@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import random
+import sys
 from dataclasses import replace
 
 import pytest
 
+from orbitopt.evolve.problem import Reason
 from orbitopt.evolve.problems import cassini1
+from orbitopt.evolve.sandbox import run_candidate
 
 # https://act.esa.int/projects/gtop/cassini1/: objective in km/s and decision vector, as printed there.
 STICKEL_2006 = (-789.8117, 158.302027105278, 449.385873819743, 54.7489684339665, 1024.36205846918, 4552.30796805542)
@@ -125,3 +128,39 @@ def test_check_catches_a_leg_flown_for_the_wrong_time(check):
 def test_check_catches_a_misstated_event(check, changes, blamed):
     report = check(STICKEL_2006, replace(cassini1.evaluate(STICKEL_2006), **changes))
     assert any(failure.startswith(blamed) for failure in report.failures)
+
+
+def test_score_grades_a_low_flyby_instead_of_hiding_it():
+    good, low = cassini1.score(STICKEL_2006), cassini1.score(LOW_AT_JUPITER)
+    assert good.valid and good.objective == pytest.approx(4930.7, abs=0.05)
+    assert not low.valid
+    result = cassini1.evaluate(LOW_AT_JUPITER)
+    assert low.objective == result.gtop_objective_m_s > result.total_dv_m_s
+    assert low.violations["flyby_4_jupiter_radius_m"] == pytest.approx(1000.0 * result.flyby_radius_violation_km[3])
+
+
+RANDOM_SEARCH = """
+import random
+
+def solve(problem):
+    rng = random.Random(1)
+    best, best_x = float("inf"), None
+    for _ in range(problem.budget):
+        x = [rng.uniform(lo, hi) for lo, hi in zip(problem.lower, problem.upper)]
+        objective = problem.evaluate(x)["objective"]
+        if objective < best:
+            best, best_x = objective, x
+    return best_x
+"""
+
+
+@pytest.mark.skipif(sys.platform not in ("darwin", "linux"), reason="no sandbox on this platform")
+def test_a_sandboxed_program_is_scored_on_cassini1():
+    result = run_candidate(RANDOM_SEARCH, cassini1.problem(budget=300))
+    assert result.reason is Reason.SCORED, result.detail
+    assert result.evaluations == 300
+    assert result.score == cassini1.score(result.x)
+    rng = random.Random(1)
+    lower, upper = cassini1.BOUNDS
+    scores = [cassini1.score([rng.uniform(lo, hi) for lo, hi in zip(lower, upper)]) for _ in range(300)]
+    assert result.score.objective == min(score.objective for score in scores)
