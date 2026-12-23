@@ -38,7 +38,7 @@ from orbitopt.mission.two_stage_leo import (
     RecoveryPlan, TwoStageLeoScenario, event_chain_checks, reference_scenario,
     reference_scenario_path, resolve_expected, run_two_stage_leo, scenario_from_config,
     scenario_warnings, staging_handoffs)
-from orbitopt.pipeline.mission_config import known_kinds, load_mission_config
+from orbitopt.pipeline.mission_config import known_kinds, load_mission_config, validate_mission_config
 from orbitopt.hifi.report import read_report, validate_report
 
 REPO = Path(__file__).resolve().parents[1]
@@ -381,6 +381,17 @@ def test_pipeline_builder_exports_the_scene_with_the_unified_report(tmp_path, fa
     assert result.scene["id"] == "m07-two-stage-leo"
     assert any(p["id"] == "Separation \u2014 stage1 \u2192 stage2" for p in
                result.scene.get("mission", {}).get("phases", [])) or "handoffs" in result.scene
+
+
+def test_a_mission_file_can_state_the_altitude_of_its_drag_density(tmp_path):
+    scenario = _replay(tmp_path)
+    plan = dataclasses.replace(scenario.propagation, drag={
+        "reference_density_kg_m3": 1.225, "scale_height_m": 8500.0, "reference_altitude_m": 0.0})
+    config = _config(dataclasses.replace(scenario, propagation=plan), tmp_path / "m07")
+
+    validate_mission_config(config)
+
+    assert scenario_from_config(config).propagation.force_model().drag.reference_altitude_m == 0.0
 
 
 def test_pipeline_config_validation_happens_before_anything_flies(tmp_path):

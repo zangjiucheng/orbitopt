@@ -130,7 +130,8 @@
                 "drag_coefficient": { "type": "number", "exclusiveMinimum": 0 },
                 "reference_area_m2": { "type": "number", "exclusiveMinimum": 0 },
                 "reference_density_kg_m3": { "type": "number", "exclusiveMinimum": 0 },
-                "scale_height_m": { "type": "number", "exclusiveMinimum": 0 }
+                "scale_height_m": { "type": "number", "exclusiveMinimum": 0 },
+                "reference_altitude_m": { "type": "number", "minimum": 0, "default": 500000.0, "description": "Altitude at which reference_density_kg_m3 holds; 0 for a surface density." }
               }
             },
             "revolutions": { "type": "number", "exclusiveMinimum": 0, "default": 1.0 },
