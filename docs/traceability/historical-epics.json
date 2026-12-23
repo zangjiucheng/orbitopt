@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "e2169480569c85931ab94a9e99870817d9bdb2a2",
-    "commit_count": 1384,
+    "head_sha": "0a78ecbca850f8d42c4e3696a38e693bd6a3c904",
+    "commit_count": 1395,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
@@ -2515,6 +2515,43 @@
         586
       ],
       "workstream_code": "e32",
+      "gaps": []
+    },
+    {
+      "openproject_epic_id": 551,
+      "slug": "e33-orbitopt-1-0-no-code-mission-engineering-pla",
+      "merge_commits": [
+        {
+          "sha": "d9d98620fdff7e4c779a3319e9d7f5d11034fd18",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/551-epic-e33-orbitopt-1-0-no-code-mission-engineering-pla-587-task-e33-01-ship-guided-workbench-flows-and-scientifi' into 551-epic-e33-orbitopt-1-0-no-code-mission-engineering-pla-main"
+        },
+        {
+          "sha": "e03ac5e43d5b94e7ffd865d6b393c3c1ea15688b",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/551-epic-e33-orbitopt-1-0-no-code-mission-engineering-pla-588-task-e33-02-run-orbitopt-1-0-release-acceptance' into 551-epic-e33-orbitopt-1-0-no-code-mission-engineering-pla-main"
+        },
+        {
+          "sha": "9a1a9369f1cd857c386839c77fc7ba07beb5fe8d",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/main' into 551-epic-e33-orbitopt-1-0-no-code-mission-engineering-pla-main"
+        },
+        {
+          "sha": "c6d687a55eb0b91b10972d23e356e0dbac2f69fe",
+          "date": "2026-12-22",
+          "subject": "Merge remote-tracking branch 'origin/main' into 551-epic-e33-orbitopt-1-0-no-code-mission-engineering-pla-main"
+        },
+        {
+          "sha": "c9cb60e3a06472e1686385d926773f7cbcebce53",
+          "date": "2026-12-23",
+          "subject": "Merge remote-tracking branch 'origin/551-epic-e33-orbitopt-1-0-no-code-mission-engineering-pla-main'"
+        }
+      ],
+      "task_ids_evidenced": [
+        587,
+        588
+      ],
+      "workstream_code": "e33",
       "gaps": []
     },
     {
@@ -6407,8 +6444,8 @@
         },
         {
           "path": "tests/test_e14_09_studio_widgets.py",
-          "last_touched_commit": "234337adc804a5984ce0fe8a5b62f939893618ae",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "638f0bc04b3bf4184628e775dbda25b428474e92",
+          "last_touched_date": "2026-12-22"
         },
         {
           "path": "tests/test_e14_10_benchmark_spec.py",
@@ -9966,6 +10003,34 @@
           "path": "tests/test_e32_02_replay_qualification.py",
           "last_touched_commit": "f9d4fc549f2ec2c34d698b4c8263716f10dc2aaa",
           "last_touched_date": "2026-12-21"
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "code": "e33",
+      "openproject_epic_id": 551,
+      "commit_count": 6,
+      "first_commit": "d9d98620fdff7e4c779a3319e9d7f5d11034fd18",
+      "last_commit": "c9cb60e3a06472e1686385d926773f7cbcebce53",
+      "commits": [
+        "d9d98620fdff7e4c779a3319e9d7f5d11034fd18",
+        "9933210c321ff8d0b78dc2a96ff47912d793dac9",
+        "e03ac5e43d5b94e7ffd865d6b393c3c1ea15688b",
+        "9a1a9369f1cd857c386839c77fc7ba07beb5fe8d",
+        "c6d687a55eb0b91b10972d23e356e0dbac2f69fe",
+        "c9cb60e3a06472e1686385d926773f7cbcebce53"
+      ],
+      "evidence_artifacts": [
+        {
+          "path": "docs/e33-02-release-acceptance.md",
+          "last_touched_commit": "9933210c321ff8d0b78dc2a96ff47912d793dac9",
+          "last_touched_date": "2026-12-22"
+        },
+        {
+          "path": "tests/test_e33_02_release_acceptance.py",
+          "last_touched_commit": "ee6a2909e588ee396fe9862b692cba1513a13e24",
+          "last_touched_date": "2026-12-22"
         }
       ],
       "gaps": []

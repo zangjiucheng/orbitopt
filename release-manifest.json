@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "e2169480569c85931ab94a9e99870817d9bdb2a2",
+    "head_sha": "0a78ecbca850f8d42c4e3696a38e693bd6a3c904",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4467,6 +4467,11 @@
       "bytes": 4649
     },
     {
+      "path": "docs/e33-02-release-acceptance.md",
+      "sha256": "4bf954484a6747c65f840edee1d239ff97b47c5276847b967d959113f36b0c0f",
+      "bytes": 1880
+    },
+    {
       "path": "docs/e5-08-new-vehicle-dc7-report.md",
       "sha256": "d7ce36ef1c15d65602d9ffc8024f96e8c621c0037ad07acfc6984a3af7da3f41",
       "bytes": 4481
@@ -4723,8 +4728,8 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "8f4cfef9358b21d12cf43148af2512cbeb1f2382c763468dccf8e34199096bc5",
-      "bytes": 146131
+      "sha256": "23863b4d20d067254f99c2ea823a86b690eebb6d6797a1047701d58efd425c93",
+      "bytes": 146443
     },
     {
       "path": "docs/verification.md",
@@ -4873,13 +4878,13 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "57e5511ad2cf9dda31d5280704388ff54df63750b10aeb7b838d4f874195937d",
-          "bytes": 461200
+          "sha256": "1264457336b3cdf052ed01ed9332a8fb0af867fb2f7165b14aaa5234645b6129",
+          "bytes": 463923
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "8f4cfef9358b21d12cf43148af2512cbeb1f2382c763468dccf8e34199096bc5",
-          "bytes": 146131
+          "sha256": "23863b4d20d067254f99c2ea823a86b690eebb6d6797a1047701d58efd425c93",
+          "bytes": 146443
         }
       ]
     }

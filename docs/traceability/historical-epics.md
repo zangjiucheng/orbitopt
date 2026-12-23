@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (e2169480569c85931ab94a9e99870817d9bdb2a2), 1384 commits. Regenerate with:
+Generated from `HEAD` (0a78ecbca850f8d42c4e3696a38e693bd6a3c904), 1395 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -77,6 +77,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | #548 | e30-agentic-scientific-investigation | e30 | 4 | #581, #582 | none |
 | #549 | e31-distributed-astrodynamics-computing-and-exec | e31 | 4 | #583, #584 | none |
 | #550 | e32-scientific-reproducibility-evidence-and-qual | e32 | 4 | #585, #586 | none |
+| #551 | e33-orbitopt-1-0-no-code-mission-engineering-pla | e33 | 5 | #587, #588 | none |
 | #615 | r02-review-remediation-round-2 | GAP | 14 | #616, #617, #618, #619, #620, #621, #622, #623, #624, #625, #626, #627 | no_workstream_code_evidenced_in_epic_slug |
 
 ## Workstreams
@@ -121,6 +122,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | e30 | 548 | 6 | 0a0c19c | 4904636 | 2 | none |
 | e31 | 549 | 5 | 3001886 | 7ffab94 | 2 | none |
 | e32 | 550 | 6 | 2bfeb95 | fd2c49c | 2 | none |
+| e33 | 551 | 6 | d9d9862 | c9cb60e | 2 | none |
 
 ## Evidence artifacts
 
@@ -816,7 +818,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e14_07_experiment_memory.py` (last touched 1e2a1b2, 2026-11-28)
 - `tests/test_e14_08_providers.py` (last touched 80097cf, 2026-12-22)
 - `tests/test_e14_09_studio.py` (last touched 734f259, 2026-12-01)
-- `tests/test_e14_09_studio_widgets.py` (last touched 234337a, 2026-12-21)
+- `tests/test_e14_09_studio_widgets.py` (last touched 638f0bc, 2026-12-22)
 - `tests/test_e14_10_benchmark_spec.py` (last touched 8e66cc2, 2026-11-26)
 - `tests/test_e14_10_campaign.py` (last touched 2c34539, 2026-11-28)
 - `tests/test_e14_cli.py` (last touched d5dfd68, 2026-11-27)
@@ -1469,6 +1471,11 @@ python3 scripts/build_traceability.py --check  # fails when stale
 
 - `tests/test_e32_01_evidence_sealing.py` (last touched f9d4fc5, 2026-12-21)
 - `tests/test_e32_02_replay_qualification.py` (last touched f9d4fc5, 2026-12-21)
+
+### e33 (epic 551)
+
+- `docs/e33-02-release-acceptance.md` (last touched 9933210, 2026-12-22)
+- `tests/test_e33_02_release_acceptance.py` (last touched ee6a290, 2026-12-22)
 
 ## Global gaps
 
