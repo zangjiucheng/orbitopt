@@ -90,6 +90,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tests/test_traceability_backfill.py walks git history (merge-base, merge commits)
 
       # Qt/VTK need a real (if virtual) X server plus the GL/xcb runtime libs
       # PySide6's xcb platform plugin loads -- confirmed empirically (see
@@ -409,6 +411,8 @@ jobs:
         shell: bash -l {0}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tests/test_traceability_backfill.py walks git history (merge-base, merge commits)
       - name: Create locked CPU env
         uses: mamba-org/setup-micromamba@v2
         with:
