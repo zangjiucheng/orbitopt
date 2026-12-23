@@ -26,6 +26,7 @@ import math
 import os
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from orbitopt.astro.cr3bp import CR3BPIntegrator, CR3BPModel, jacobi_constant
@@ -232,6 +233,27 @@ def test_monodromy_hyperbolicity(model):
     lam, xi = dirs[0]
     assert lam > 1.0
     assert math.isclose(math.sqrt(sum(c * c for c in xi)), 1.0, rel_tol=1e-12)
+
+
+def test_unstable_directions_ignore_the_split_identity_pair(model):
+    # Round-off splits the double multiplier 1 into 1 +/- ~1e-9, real or
+    # complex depending on the BLAS build. Relative noise of 1e-13 (the
+    # integrator's rtol) produces both cases on any build.
+    M = np.array(monodromy(model, LYAPUNOV_STATE, LYAPUNOV_PERIOD_TU))
+    rng = np.random.default_rng(0)
+    for _ in range(50):
+        noisy = M * (1.0 + 1.0e-13 * rng.standard_normal((6, 6)))
+        dirs = monodromy_unstable_directions(noisy)
+        assert [lam for lam, _xi in dirs] == [pytest.approx(1453.5495, rel=1e-6)]
+
+
+def test_unstable_directions_keep_every_real_expanding_pair():
+    # identity Jordan block + two reciprocal real pairs, the second one weak
+    M = np.diag([1.0, 1.0, 1.0 + 1.0e-4, 1.0 / (1.0 + 1.0e-4), -2.0, -0.5])
+    M[0, 1] = 30.0
+    dirs = monodromy_unstable_directions(M)
+    assert [lam for lam, _xi in dirs] == pytest.approx([-2.0, 1.0 + 1.0e-4], rel=1e-12)
+    assert [abs(xi[k]) for (_lam, xi), k in zip(dirs, (4, 2))] == pytest.approx([1.0, 1.0])
 
 
 def test_manifold_legs_cross(model):

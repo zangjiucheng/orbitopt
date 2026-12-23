@@ -678,8 +678,15 @@ def monodromy_unstable_directions(monodromy_matrix: Sequence[Sequence[float]]) -
     log-stretch (most unstable first), as ``(eigenvalue, unit_direction6)``
     pairs. A planar Lyapunov orbit of the collinear families has a real
     unstable pair (hyperbolic); complex multipliers (the vertical mode at
-    low amplitude) are skipped: they carry no manifold. Pure linear algebra
-    on the matrix -- numpy is imported lazily here and nowhere else."""
+    low amplitude) are skipped: they carry no manifold.
+
+    A periodic orbit of the autonomous CR3BP always has the multiplier 1
+    twice, in a Jordan block (the flow direction and the energy family). A
+    perturbation ``d`` of the matrix splits that pair by ``~sqrt(d)``, so
+    round-off alone moves it 1e-9..1e-8 off 1, onto the real axis or off it
+    depending on the BLAS build. The two eigenvalues nearest 1 are therefore
+    left out before the test for expansion. Pure linear algebra on the
+    matrix -- numpy is imported lazily here and nowhere else."""
     import numpy as np
 
     m = np.asarray(tuple(tuple(float(v) for v in row) for row in monodromy_matrix),
@@ -688,7 +695,7 @@ def monodromy_unstable_directions(monodromy_matrix: Sequence[Sequence[float]]) -
         raise PoincareSectionError(f"monodromy must be 6x6, got {m.shape}")
     eigvals, eigvecs = np.linalg.eig(m)
     out = []
-    for k in range(6):
+    for k in np.argsort(np.abs(eigvals - 1.0))[2:]:
         lam = complex(eigvals[k])
         if abs(lam.imag) > 1.0e-8 * max(1.0, abs(lam)):
             continue
