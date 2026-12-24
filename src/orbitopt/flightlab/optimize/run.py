@@ -227,10 +227,9 @@ class _PoolPenaltyUdp:
                 mp_context=multiprocessing.get_context("spawn"), initializer=_worker_init,
                 initargs=(self._udp, self._weights))
         size = max(1, -(-n // (2 * self._workers)))
-        out: list[float] = []
-        for start in range(0, n, size):
-            out.extend(self._pool.submit(
-                _worker_rows, rows[start:start + size]).result())
+        chunks = [self._pool.submit(_worker_rows, rows[start:start + size])
+                  for start in range(0, n, size)]
+        out = [value for chunk in chunks for value in chunk.result()]
         self._flights[0] += n
         return out
 
