@@ -76,6 +76,8 @@ def test_quit_while_idle_kills_worker(window):
     elapsed = _close(window)
     assert elapsed < QUIT_BUDGET_S
     assert all(not _pid_alive(p) for p in pids)
+    # The pool's own thread may reap the dead worker at this very moment, and Python then lists it until the next look.
+    _pump_until(window.app, lambda: not multiprocessing.active_children(), timeout=5.0)
     assert multiprocessing.active_children() == []
 
 
