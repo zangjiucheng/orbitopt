@@ -69,8 +69,8 @@ from orbitopt.viz.compute import BackendProbeWorker, ComputePool, SceneLoader
 from orbitopt.viz.source_watch import SourceWatch
 from orbitopt.viz.icon import app_icon, set_macos_dock_icon
 from orbitopt.viz.inspector import InspectorPanel
-from orbitopt.viz.landing import LandingPage
 from orbitopt.viz.preferences import PreferencesDialog, preferences_shortcuts
+from orbitopt.viz.research.page import ResearchPage
 from orbitopt.viz.sidebar import MissionSidebar
 from orbitopt.viz.workspace_nav import (
     COMPARE,
@@ -214,7 +214,7 @@ class MissionControlWindow(QMainWindow):
         self._closing = False
 
         # 3D viewport is constructed lazily on first 3D workspace entry so
-        # launching into the Landing Page (or pure-Qt Optimize/Robust/Vehicles)
+        # launching into Research (or pure-Qt Optimize/Robust/Vehicles)
         # never imports PyVista/VTK or initializes an OpenGL context.
         self._plotter = None
         self._renderer = None
@@ -255,7 +255,7 @@ class MissionControlWindow(QMainWindow):
         self._last_scrub_render_ms = float("-inf")
 
         # Started lazily once a 3D viewport is initialized and paused while on
-        # the Landing Page so idle Home uses zero 3D render ticks.
+        # the Research page so it uses zero 3D render ticks.
         self._rotation_timer = QTimer(self)
         self._rotation_timer.setInterval(33)
         self._rotation_timer.timeout.connect(self._on_rotation_tick)
@@ -340,9 +340,8 @@ class MissionControlWindow(QMainWindow):
             self._renderer.tiles.set_enabled(self.imagery_action.isChecked())
         self._viewport_host.layout().addWidget(self._plotter)
         self._install_viewport_picking()
-        self.landing_page.set_engine_ready(True)
         self._ensure_3d_services()
-        if self._root_stack.currentWidget() is not self.landing_page:
+        if self._root_stack.currentWidget() is not self.research_page:
             self._rotation_timer.start()
             self._tile_timer.start()
 
@@ -381,9 +380,8 @@ class MissionControlWindow(QMainWindow):
         root = QVBoxLayout(central)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(0)
-        # Layer 1 of the navigation: what kind of thing you are looking at.
-        # Layer 2 is the left list (only this workspace's), layer 3 the
-        # inspector on the right; Ctrl/Cmd+K jumps anywhere. See workspace_nav.
+        # Research or one of the Advanced workspaces; Ctrl/Cmd+K jumps anywhere.
+        # See workspace_nav.
         self.workspace_bar = WorkspaceBar()
         self.workspace_bar.home_requested.connect(self._show_home)
         self.workspace_bar.workspace_changed.connect(self._on_workspace)
@@ -393,13 +391,8 @@ class MissionControlWindow(QMainWindow):
         root.addWidget(self.workspace_bar)
         self.palette = CommandPalette(self)
 
-        # Pure-Qt Landing Page shown on startup before any 3D/VTK context loads.
-        self.landing_page = LandingPage()
-        self.landing_page.workspace_requested.connect(self._enter_workspace_from_home)
-        self.landing_page.mission_requested.connect(self._launch_mission_row)
-        self.landing_page.open_file_requested.connect(self._open_file)
-        self.landing_page.palette_requested.connect(self._open_palette)
-        self.landing_page.preferences_requested.connect(self._open_preferences)
+        # The home page: pure Qt, so nothing loads 3D/VTK before a workspace needs it.
+        self.research_page = ResearchPage()
 
         # A splitter (not a fixed HBox) makes both side panels drag-resizable.
         # Each side is a QStackedWidget that flips between the full panel and a
@@ -618,7 +611,7 @@ class MissionControlWindow(QMainWindow):
         self._right_w = 260
 
         self._root_stack = QStackedWidget()
-        self._root_stack.addWidget(self.landing_page)
+        self._root_stack.addWidget(self.research_page)
         self._root_stack.addWidget(self.splitter)
         root.addWidget(self._root_stack, 1)
         # The two panel toggles live in the top bar now; the in-panel chevrons
@@ -636,10 +629,6 @@ class MissionControlWindow(QMainWindow):
         QShortcut(QKeySequence("Ctrl+0"), self, activated=self._show_home)      # Cmd+0 on macOS
         QShortcut(QKeySequence("Ctrl+B"), self, activated=self._toggle_sidebar)
         QShortcut(QKeySequence("Ctrl+Shift+B"), self, activated=self._toggle_info_panel)
-        for n, key in enumerate((MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, ENVIRONMENTS,
-                                 MULTIBODY), start=1):
-            QShortcut(QKeySequence(f"Ctrl+{n}"), self,
-                      activated=lambda k=key: self.workspace_bar.buttons[k].click())
         self.statusBar().showMessage("Ready")
 
     def _build_rail(self, icon_fn, handler, tip: str) -> QWidget:
@@ -985,6 +974,7 @@ class MissionControlWindow(QMainWindow):
         focus_prev = view_menu.addAction("Focus previous (⇧Tab)", lambda: self._cycle_focus(-1))
         focus_prev.setShortcut(QKeySequence(Qt.SHIFT | Qt.Key_Backtab))
         focus_prev.setShortcutContext(Qt.ApplicationShortcut)
+        self._focus_actions = (focus_next, focus_prev)
         view_menu.addSeparator()
         view_menu.addAction("Toggle missions panel", self._toggle_sidebar)
         info_toggle_action = view_menu.addAction("Toggle body-info panel", self._toggle_info_panel)
@@ -1023,7 +1013,8 @@ class MissionControlWindow(QMainWindow):
         ("R", "Reset camera"),
         ("I", "Toggle inspector (body-info) panel"),
         ("F1", "Show this panel"),
-        ("Ctrl+0 / ⌘0", "Return to Home landing page"),
+        ("Ctrl+0 / ⌘0", "Research, the home page"),
+        ("Ctrl+1–8 / ⌘1–8", "The Advanced workspaces, in menu order"),
         ("Ctrl+K / ⌘K", "Open command palette"),
         ("Ctrl+R / ⌘R", "Reload the mission with edited code (new compute worker)"),
         ("Ctrl+, / ⌘,", "Preferences: model connection and solver planner"),
@@ -1350,17 +1341,8 @@ class MissionControlWindow(QMainWindow):
             self._loaders[mission.title] = mission.load
             self._mission_ids[mission.title] = mission.id
             self.sidebar.add_mission(mission.title, mission.title, mission.title)
-        self.landing_page.set_missions([(m.id, m.title) for m in missions])
-        self._refresh_landing_counts()
         if auto_select and self.sidebar.count():
             self.sidebar.select_row(0)
-
-    def _refresh_landing_counts(self) -> None:
-        self.landing_page.set_counts(
-            missions=self.sidebar.count(),
-            runs=len(self.flightlab_nav.entries),
-            vehicles=len(self.flightlab_nav.vehicle_names()),
-        )
 
     def _open_file(self):
         if self._loading:
@@ -1558,27 +1540,30 @@ class MissionControlWindow(QMainWindow):
 
     # ------------------------------------------------------- workspaces
     def _is_home(self) -> bool:
-        return self._root_stack.currentWidget() is self.landing_page
+        return self._root_stack.currentWidget() is self.research_page
 
     def _show_home(self) -> None:
-        """Show the pure-Qt Landing Page and pause background 3D timers."""
+        """Show the Research page and pause background 3D timers."""
         if self._loading:
             return
         self._set_playing(False)
         self._rotation_timer.stop()
         self._tile_timer.stop()
-        self._refresh_landing_counts()
-        self.landing_page.set_engine_ready(self._plotter is not None)
-        self._root_stack.setCurrentWidget(self.landing_page)
+        self._root_stack.setCurrentWidget(self.research_page)
+        # Not on screen, so its wide timeline bar must not set the least width of the window.
+        self.splitter.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
+        self._set_focus_keys(False)
         self.workspace_bar.set_workspace(HOME)
         self.workspace_bar.set_panel_enabled("left", False)
         self.workspace_bar.set_panel_enabled("right", False)
-        self.statusBar().showMessage("Home — select a workspace or mission")
+        self.statusBar().clearMessage()
 
     def _leave_home(self) -> None:
-        """Switch from the Landing Page back to the workspace splitter."""
+        """Switch from Research to the workspace splitter."""
         if not self._is_home():
             return
+        self._set_focus_keys(True)
+        self.splitter.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self._root_stack.setCurrentWidget(self.splitter)
         if self._plotter is not None:
             self._rotation_timer.start()
@@ -1588,11 +1573,13 @@ class MissionControlWindow(QMainWindow):
         self.workspace_bar.set_panel_enabled("left", not on_full_page)
         self.workspace_bar.set_panel_enabled("right", not self._compare_shown)
 
-    def _enter_workspace_from_home(self, ws: str) -> None:
-        self._on_workspace(ws)
+    def _set_focus_keys(self, on: bool) -> None:
+        """Tab cycles the 3D focus in a workspace and moves between the fields of a form on Research."""
+        for action in self._focus_actions:
+            action.setEnabled(on)
 
     def _launch_mission_row(self, row: int) -> None:
-        """Jump straight from the Landing Page (or palette) into mission ``row``."""
+        """Jump straight into mission ``row``."""
         if self._loading:
             return
         self._leave_home()
@@ -1694,8 +1681,8 @@ class MissionControlWindow(QMainWindow):
         self._sync_workspace()
 
     def _palette_items(self) -> list[PaletteItem]:
-        items = [PaletteItem("Workspace", "Home", "landing page & quick launch", self._show_home)]
-        items.extend(PaletteItem("Workspace", label, tip, lambda k=key: self.workspace_bar.buttons[k].click())
+        items = [PaletteItem("Workspace", "Research", "home: evolution runs, results, new run", self._show_home)]
+        items.extend(PaletteItem("Workspace", label, tip, lambda k=key: self._on_workspace(k))
                      for key, label, tip in (
                          (MISSIONS, "Missions", "mission scenes"), (RUNS, "Runs", "flight runs"),
                          (VEHICLES, "Vehicles", "vehicle catalog"), (COMPARE, "Compare", "two runs side by side"),
@@ -1705,7 +1692,7 @@ class MissionControlWindow(QMainWindow):
                          (MULTIBODY, "Multi-body", ("CR3BP trajectories, Hill regions, "
                                                      "orbit families, Poincare sections"))))
         items.append(PaletteItem("Workspace", "Open project workspace", "the Optimize project: tree, stages, one Run",
-                                 lambda: self.workspace_bar.buttons[OPTIMIZE].click()))
+                                 lambda: self._on_workspace(OPTIMIZE)))
         items.append(PaletteItem("Settings", "Preferences", "model connection, model ID, solver planner",
                                  self._open_preferences))
         sb = self.sidebar
@@ -1727,7 +1714,7 @@ class MissionControlWindow(QMainWindow):
         so the first open builds that workspace, which applies the saved connection as it starts."""
         self._ensure_optimize_workspace()
         if self.optimize_workspace.session is None:   # no agent extras: the Optimize page says what to install
-            self.workspace_bar.buttons[OPTIMIZE].click()
+            self._on_workspace(OPTIMIZE)
             return
         self.preferences.open_section()
 
@@ -1785,7 +1772,7 @@ class MissionControlWindow(QMainWindow):
 
             self.optimize_workspace = WorkbenchPage(settings=QSettings("orbitopt", "Mission Control"),
                                                     preferences=self.preferences)
-            self.optimize_workspace.robust_requested.connect(lambda: self.workspace_bar.buttons[ROBUST].click())
+            self.optimize_workspace.robust_requested.connect(lambda: self._on_workspace(ROBUST))
             self.optimize_host.layout().addWidget(self.optimize_workspace)
 
     def _leave_optimize(self) -> None:
@@ -2681,7 +2668,7 @@ class MissionControlWindow(QMainWindow):
         self._rotation_timer.stop()
         self._tile_timer.stop()
         self._source_timer.stop()
-        self.landing_page._anim_timer.stop()
+        self.research_page.shutdown()   # the runs it started go on
         if self._renderer is not None:
             self._renderer.tiles.shutdown()
         self._spinner.stop()  # the spinner has its own QTimer, independent of self._timer

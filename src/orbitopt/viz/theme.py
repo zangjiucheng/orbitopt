@@ -360,7 +360,6 @@ QFrame#workspaceHome {{
     min-height: 38px;
 }}
 QFrame#workspaceHome:hover {{ background: {SURFACE_HOVER}; }}
-QFrame#workspaceHome[active="true"] {{ border-bottom: 2px solid {INK_PRIMARY}; }}
 QPushButton#workspaceTab {{
     background: transparent; border: none; border-bottom: 2px solid transparent;
     color: {INK_MUTED}; padding: 0 16px; min-height: 38px;
@@ -368,6 +367,7 @@ QPushButton#workspaceTab {{
 }}
 QPushButton#workspaceTab:hover {{ color: {INK_PRIMARY}; }}
 QPushButton#workspaceTab:checked {{ color: {INK_PRIMARY}; border-bottom: 2px solid {INK_PRIMARY}; }}
+QPushButton#workspaceTab::menu-indicator {{ subcontrol-origin: padding; subcontrol-position: center right; right: 4px; }}
 QPushButton#panelToggle {{
     background: transparent; border: none; min-width: 30px; max-width: 30px;
     min-height: 30px; max-height: 30px; padding: 0;
