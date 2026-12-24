@@ -130,9 +130,6 @@ def show_scene(scene: dict, window_size=(1400, 900), off_screen: bool = False):
             )
         _on_time_change(timeline["min"])
 
-    plotter.camera_position = "iso"
-    plotter.reset_camera()
-
     if off_screen:
         plotter.render()
         return plotter

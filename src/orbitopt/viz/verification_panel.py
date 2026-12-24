@@ -60,6 +60,10 @@ def verification_badge_state(scene: dict | None) -> tuple[str, str, str] | None:
     state, text = RESULT_BADGE[result]
     candidates = (scene or {}).get("candidates") or []
     if not candidates:
+        scope = (scene.get("verification") or {}).get("scope")
+        if scope:  # weaker than a high-fidelity propagation, so it must not look like one
+            return state, "TWO-BODY OK" if result == "passed" else text, (
+                f"{scope}. Not a high-fidelity propagation -- click for the reports")
         return state, text, "High-fidelity verification of this trajectory -- click for the reports"
     exported = exported_candidate(candidates)
     name = exported["label"] if exported else "the mission trajectory"

@@ -110,7 +110,8 @@ def _default_view_direction(scene: dict) -> np.ndarray | None:
     if np.linalg.norm(position[:2]) == 0:
         return None  # burn sits exactly on the pole axis -- azimuth undefined
     azimuth = np.arctan2(position[1], position[0])
-    elevation = np.radians(35.0)  # close to a true isometric's 35.26 degrees
+    # 35 is close to a true isometric's 35.26 degrees. A flat scene, such as a tour of the planets, asks for more.
+    elevation = np.radians(scene.get("viewElevationDeg", 35.0))
     return np.array([
         np.cos(elevation) * np.cos(azimuth),
         np.cos(elevation) * np.sin(azimuth),
@@ -744,7 +745,7 @@ class SceneRenderer:
                 # points into its own PolyData and the label could not follow
                 # a frame change.
                 label_poly = pv.PolyData(pos.reshape(1, 3))
-                label_poly.point_data["label"] = np.array([body["name"]])
+                label_poly.point_data["label"] = np.array([body.get("label", body["name"])])
                 self.plotter.add_point_labels(
                     label_poly, "label", font_size=12, text_color=color,
                     shape=None, always_visible=True, show_points=False,

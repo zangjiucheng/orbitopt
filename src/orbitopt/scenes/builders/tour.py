@@ -51,9 +51,10 @@ def tour_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], res
     for i, (what, size) in enumerate(burns):
         number = f" {i}" if what == "Flyby" else ""
         name, date = f"{what}{number}: {planets[i].capitalize()}", _date(times[i])
-        label = f"{i} {planets[i].capitalize()}" if what == "Flyby" else what  # short, inner planets are close together
-        bodies.append(body_entry(f"event-{i}", label, "#ffffff", "event", 1.0, position=states[i][0].round(3).tolist(),
-                                 info=[{"label": "Date", "value": date}, {"label": "Burn", "value": f"{size:,.0f} m/s"}]))
+        bodies.append(body_entry(f"event-{i}", name, "#ffffff", "event", 1.0, position=states[i][0].round(3).tolist(),
+                                 info=[{"label": "Date", "value": date},
+                                       {"label": "Burn", "value": f"{size:,.0f} m/s"}]))
+        bodies[-1]["label"] = str(i) if what == "Flyby" else what  # in the view, where the inner planets are close
         note = f"{date}, {size:,.1f} m/s"
         if what == "Flyby" and math.isfinite(result.flyby_radius_km[i - 1]):
             note += f", closest approach {result.flyby_radius_km[i - 1]:,.0f} km from the centre"
@@ -63,12 +64,20 @@ def tour_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], res
             event["vector"] = {"position": states[i][0].round(3).tolist(), "deltaV": vector.tolist()}
         events.append(event)
     scene = scene_document(
-        scene_id, " to ".join(planet.capitalize() for planet in planets), bodies, "km", subtitle, "sun",
+        scene_id, _title(planets, times[0]), bodies, "km", subtitle, "sun",
         {"unitLabel": "days", "min": 0.0, "max": float(days[-1]), "referenceEpochEt": float(x[0]) * DAY_S,
          "phases": phases, "events": events})
+    scene["viewElevationDeg"] = 65.0
     if verification is not None:
         scene["verification"] = dict(verification)
     return scene
+
+
+def _title(planets: Sequence[str], launch: float) -> str:
+    """Short, because the app's header cannot shrink below it. The timeline names every planet."""
+    flybys = len(planets) - 2
+    return (f"{planets[0].capitalize()} to {planets[-1].capitalize()} {_date(launch)[:4]}, "
+            + (f"{flybys} flyby{'s' * (flybys > 1)}" if flybys else "direct"))
 
 
 def _date(time: float) -> str:

@@ -351,3 +351,11 @@ def test_hover_and_clicks_resolve_phase_lanes_and_the_event_row(layout):
         assert track.window.span < track.window.full_span
     finally:
         bar.close()
+
+
+def test_the_ruler_of_a_tour_of_many_years_keeps_its_labels_apart():
+    from orbitopt.viz.timeline_view import tick_step_s
+
+    for days in (3000, 6240, 60_000):
+        step = tick_step_s(days * 86400.0, 960.0)
+        assert 90.0 <= 960.0 * step / (days * 86400.0) < 300.0

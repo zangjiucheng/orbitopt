@@ -203,6 +203,16 @@ def test_badges_scope_verification_to_the_exported_trajectory():
     assert verification_badge_state({"bodies": []}) is None
 
 
+def test_a_weaker_check_never_looks_like_a_high_fidelity_one():
+    from orbitopt.viz.verification_panel import verification_badge_state
+
+    scene = {"timeline": {"min": 0}, "verification": {"result": "passed", "scope": "Two-body re-flight", "reports": [
+        {"kind": "k", "label": "l", "status": {"result": "passed"}, "targets": {"metrics": []}}]}}
+    _, text, tip = verification_badge_state(scene)
+    assert text == "TWO-BODY OK" and "Not a high-fidelity" in tip
+    assert verification_badge_state({"timeline": {"min": 0}})[1] == "NOT CHECKED"
+
+
 def test_scope_rows_name_both_trajectories_and_fidelities():
     scene = _candidates_scene()
     rows = {k: (v, c) for k, v, c in verification_scope(scene, scene["candidates"][0])}
