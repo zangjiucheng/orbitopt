@@ -234,7 +234,8 @@ def _ascent_text(found):
     verdict = ("NOT FLOWN: the launch keeps its simple arc" if not found["flown"] else
                "WORKS: the ascent was flown and checked, and the route follows from its orbit" if found["works"] else
                "FLOWN, BUT THE MISSION DOES NOT WORK WITH IT")
-    lines = [f"Ascent of {found['vehicle_name']} from {found['site_name']}, flown by the model {found['model']['name']}",
+    lines = [f"Ascent of {found['vehicle_name']} from {found['site_name']}, "
+             f"flown by the model {found['model']['name']}",
              f"  {verdict}", *(f"    - {problem}" for problem in found["problems"])]
     if found["flown"]:
         launch, books, edge = found["launch"], found["books"], found["edge"]
@@ -331,7 +332,8 @@ def register(sub):
     ascent.add_argument("--launch", default=None, metavar="NAME",
                         help="name of the launch in DIR/launches (default: the one planned last)")
     ascent.add_argument("--generations", type=int, default=None, metavar="N",
-                        help="search effort, 48 simulated ascents each (default 60). 15 are too few, more may leave more propellant")
+                        help="search effort, 48 simulated ascents each (default 60). 15 are too few, and more than 60 "
+                             "may leave more propellant for the escape burn")
     ascent.add_argument("--workers", type=int, default=None, metavar="N",
                         help="simulations at the same time (default: one less than the processors, at most 8)")
     ascent.add_argument("--json", action="store_true", help="print the result as JSON")

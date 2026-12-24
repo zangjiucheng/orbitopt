@@ -434,7 +434,7 @@ def stage_books(vehicle: Path, run: Any, mass_kg: float, payload_kg: float, esca
             f"propellant left in the parking orbit, and the burn of {escape_m_s:,.0f} m/s takes "
             f"{mass_kg - after:,.0f} kg. After this ascent about {max(0.0, most):,.0f} kg would work"
             + (f", and the public table says {table:,.0f} kg" if table is not None else "")
-            + ". A longer search may find an ascent that leaves more, see --generations")
+            + ". A longer search may find an ascent that leaves more")
     return {"mass_in_orbit_kg": mass_kg, "empty_stage_kg": empty, "payload_kg": payload_kg,
             "propellant_left_kg": propellant, "escape_propellant_kg": mass_kg - after, "isp_s": isp,
             "most_payload_kg": most, "table_payload_kg": table, "problems": problems}
