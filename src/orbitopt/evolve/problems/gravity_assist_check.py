@@ -47,8 +47,9 @@ class TrajectoryCheck:
         return not self.failures
 
 
-def _fly(position: np.ndarray, velocity: np.ndarray, seconds: float) -> tuple[np.ndarray, np.ndarray, float]:
-    """Integrate two-body motion about the Sun. Returns position, velocity and the angle swept (rad)."""
+def _integrate(position: np.ndarray, velocity: np.ndarray, seconds: float, samples: int | None = None) -> np.ndarray:
+    """Two-body motion about the Sun. Rows are position (km), velocity (km/s) and the angle swept (rad); columns are
+    the integrator's own steps, or ``samples`` equally spaced times."""
     time_unit = math.sqrt(AU_KM**3 / MU_SUN)
     velocity_unit = AU_KM / time_unit
 
@@ -59,11 +60,29 @@ def _fly(position: np.ndarray, velocity: np.ndarray, seconds: float) -> tuple[np
         return np.concatenate((v, -r / distance**3, [math.sqrt(momentum @ momentum) / distance**2]))
 
     start = np.concatenate((position / AU_KM, velocity / velocity_unit, [0.0]))
-    end = solve_ivp(rates, (0.0, seconds / time_unit), start, method="DOP853", rtol=1e-13, atol=1e-14)
+    duration = seconds / time_unit
+    times = None if samples is None else np.linspace(0.0, duration, samples)
+    end = solve_ivp(rates, (0.0, duration), start, method="DOP853", rtol=1e-13, atol=1e-14, t_eval=times)
     if not end.success:
         raise RuntimeError(f"leg integration stopped: {end.message}")
-    final = end.y[:, -1]
-    return final[:3] * AU_KM, final[3:6] * velocity_unit, float(final[6])
+    return end.y * np.array([AU_KM] * 3 + [velocity_unit] * 3 + [1.0])[:, None]
+
+
+def _fly(position: np.ndarray, velocity: np.ndarray, seconds: float) -> tuple[np.ndarray, np.ndarray, float]:
+    """Position, velocity and the angle swept (rad) after ``seconds``."""
+    final = _integrate(position, velocity, seconds)[:, -1]
+    return final[:3], final[3:6], float(final[6])
+
+
+def flown_legs(definition: GravityAssist, x: Sequence[float], result: Trajectory,
+               samples: int) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Each leg as this module flies it: ``samples`` positions (km) and velocities (km/s), equally spaced in time from
+    one planet to the next."""
+    epochs = np.cumsum(np.asarray(x, dtype=float))
+    paths = [_integrate(np.array(planet_state(planet, float(epoch))[0]), np.array(leg.departure_velocity),
+                        float(days) * DAY_S, samples)
+             for planet, epoch, days, leg in zip(definition.sequence, epochs, x[1:], result.legs)]
+    return [(path[:3].T, path[3:6].T) for path in paths]
 
 
 def _asymptote(radius: float, speed: float, mu: float, outgoing: bool) -> np.ndarray:
