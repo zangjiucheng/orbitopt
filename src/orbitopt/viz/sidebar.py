@@ -173,6 +173,17 @@ class MissionSidebar(QWidget):
     def select_row(self, row: int) -> None:
         self.mission_list.setCurrentRow(row)
 
+    def is_listed(self, key: str) -> bool:
+        return key in self._items
+
+    def select(self, key: str) -> None:
+        """Make ``key`` the current row and announce it, also when it already is the current row."""
+        item = self._items[key]
+        if self.mission_list.currentItem() is item:
+            self.mission_activated.emit(key, item.text())
+        else:
+            self.mission_list.setCurrentItem(item)
+
     def count(self) -> int:
         return self.mission_list.count()
 

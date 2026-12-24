@@ -1,8 +1,8 @@
-"""Evolution runs in a folder: what each one says, and the process that works on it. No Qt here.
+"""Evolution runs and answered questions in a folder: what each one says, and the process that works on it. No Qt here.
 
-A run started here is ``python -m orbitopt evolve run`` in a session of its own, so it goes on when the window closes.
-Two files in its directory belong to this module: ``launch.json`` with the process id and ``launch.log`` with what the
-process printed. Everything else is read through ``orbitopt.evolve`` and never written.
+Work started here is ``python -m orbitopt evolve run`` or ``orbitopt solve tour`` in a session of its own, so it goes on
+when the window closes. Two files in its directory belong to this module: ``launch.json`` with the process id and
+``launch.log`` with what the process printed. Everything else belongs to ``orbitopt.evolve`` and ``orbitopt.solve``.
 """
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ from pathlib import Path
 
 from orbitopt.evolve.commands import report as read_report
 from orbitopt.evolve.database import FORMAT, Database, RunError
+from orbitopt.solve import commands as solving
+from orbitopt.solve.tour import TourQuestion
 
 from .config import RunConfig
 
@@ -76,6 +78,39 @@ class Run:
 
 
 @dataclass(frozen=True)
+class Answer:
+    """One tour question. ``record`` is what ``orbitopt.solve.commands.read`` returns, and empty when it is damaged."""
+
+    directory: Path
+    state: State
+    started: float
+    active: float
+    record: dict = field(default_factory=dict)
+    error: str = ""
+    can_stop: bool = False
+
+    @property
+    def name(self) -> str:
+        """Short enough for the list, where the whole route is not. The 3D scene has the same title."""
+        if not self.record:
+            return self.directory.name
+        planets = [planet.capitalize() for planet in self.record["question"]["planets"]]
+        flybys = len(planets) - 2
+        launch = self.route["events"][0]["date"] if self.route else self.record["question"]["launch_from"]
+        return (f"{planets[0]} to {planets[-1]} {launch[:4]}, "
+                + (f"{flybys} flyby{'s' * (flybys > 1)}" if flybys else "direct"))
+
+    @property
+    def route(self) -> dict | None:
+        return (self.record.get("answer") or {}).get("route")
+
+    @property
+    def lowest(self) -> float | None:
+        """The lowest cost in m/s so far."""
+        return min((seed["objective_m_s"] for seed in self.record.get("seeds", ()) if seed["valid"]), default=None)
+
+
+@dataclass(frozen=True)
 class Detail:
     """What only the selected run needs, read from its programs."""
 
@@ -86,8 +121,8 @@ class Detail:
 @dataclass(frozen=True)
 class Snapshot:
     folder: Path
-    runs: tuple[Run, ...]
-    selected: Run | None
+    runs: tuple[Run | Answer, ...]
+    selected: Run | Answer | None
     detail: Detail
 
 
@@ -95,22 +130,25 @@ class Runs:
     """Reads runs and controls their processes. One thread at a time may use it."""
 
     def __init__(self) -> None:
-        self._finished: dict[Path, tuple[tuple, Run]] = {}
+        self._finished: dict[Path, tuple[tuple, Run | Answer]] = {}
         self._children: dict[Path, subprocess.Popen] = {}
 
     # ------------------------------------------------------------------------------------------------- reading
     def snapshot(self, folder: Path, selected: Path | None) -> Snapshot:
         runs = sorted(map(self.read, _run_directories(folder)), key=lambda run: run.started, reverse=True)
         chosen = next((run for run in runs if run.directory == selected), None)
-        return Snapshot(folder, tuple(runs), chosen, _detail(chosen) if chosen else Detail())
+        return Snapshot(folder, tuple(runs), chosen, _detail(chosen) if isinstance(chosen, Run) else Detail())
 
-    def read(self, directory: Path) -> Run:
+    def read(self, directory: Path) -> Run | Answer:
+        asked = (directory / solving.QUESTION).exists()
+        names = (solving.QUESTION, solving.ANSWER, solving.CHECK) if asked else (
+            "config.json", "programs.jsonl", "holdout.json")
         files = tuple((stat.st_mtime_ns, stat.st_size) if (stat := _stat(directory / name)) else None
-                      for name in ("config.json", "programs.jsonl", "holdout.json"))
+                      for name in names)
         known = self._finished.get(directory)
         if known and known[0] == files:
             return known[1]
-        run = self._read(directory)
+        run = self._read_answer(directory) if asked else self._read(directory)
         if run.state is State.FINISHED:  # a finished run is never written again
             self._finished[directory] = files, run
         return run
@@ -136,6 +174,22 @@ class Runs:
         return Run(directory, State.RUNNING if running else State.INTERRUPTED, **times, report=report,
                    error="" if running else _logged_error(directory))
 
+    def _read_answer(self, directory: Path) -> Answer:
+        pid = self._pid(directory)
+        begun = _stat(directory / solving.QUESTION)
+        written = _stat(directory / solving.ANSWER) or _stat(directory / solving.SEEDS) or begun
+        times = {"started": begun.st_mtime if begun else 0.0, "active": written.st_mtime if written else 0.0,
+                 "can_stop": pid is not None}
+        try:
+            record = solving.read(directory)
+        except Exception as error:  # noqa: BLE001 -- damaged files can fail anywhere in the reader
+            return Answer(directory, State.DAMAGED, **times, error=f"{type(error).__name__}: {error}")
+        if record["finished"]:
+            return Answer(directory, State.FINISHED, **times, record=record)
+        if pid is not None or _locked(directory):
+            return Answer(directory, State.RUNNING, **times, record=record)
+        return Answer(directory, State.INTERRUPTED, **times, record=record, error=_logged_error(directory))
+
     # ----------------------------------------------------------------------------------------------- processes
     def start(self, folder: Path, config: RunConfig) -> Path:
         directory = folder.resolve() / config.name
@@ -146,10 +200,20 @@ class Runs:
         self._launch(directory, config.arguments(directory))
         return directory
 
+    def solve(self, folder: Path, question: TourQuestion) -> Path:
+        """The directory that answers ``question``. Work starts only if it is not finished or under way."""
+        directory = folder.resolve() / solving.default_name(question)
+        solving.prepare(question, directory)
+        if self.read(directory).state is State.INTERRUPTED:
+            self._launch(directory, ["solve", "tour", str(directory)])
+        return directory
+
     def resume(self, directory: Path) -> None:
-        if self.read(directory).state is not State.INTERRUPTED:
-            raise RunError(f"{directory.name} is not an interrupted run")
-        self._launch(directory, ["evolve", "resume", str(directory)])
+        run = self.read(directory)
+        if run.state is not State.INTERRUPTED:
+            raise RunError(f"{directory.name} is not interrupted")
+        self._launch(directory, ["solve", "tour", str(directory)] if isinstance(run, Answer)
+                     else ["evolve", "resume", str(directory)])
 
     def _launch(self, directory: Path, arguments: list[str]) -> None:
         with (directory / LOG).open("wb") as log:
@@ -192,7 +256,8 @@ class Runs:
         # The number may belong to another program by now, so its command line must name this run.
         command = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)], capture_output=True, text=True,
                                  check=False).stdout
-        return pid if " evolve " in command and str(directory) in command else None
+        ours = " evolve " in command or " solve " in command
+        return pid if ours and str(directory) in command else None
 
 
 def _stat(path: Path) -> os.stat_result | None:
@@ -203,9 +268,11 @@ def _stat(path: Path) -> os.stat_result | None:
 
 
 def _run_directories(folder: Path) -> list[Path]:
-    """Directories in ``folder`` that hold an evolution run, damaged ones included, and no other kind of run."""
+    """Directories in ``folder`` that hold an evolution run or an answer, damaged ones included, and nothing else."""
     def holds_one(directory: Path) -> bool:
         if (directory / LAUNCH).exists() or (directory / "programs.jsonl").exists():
+            return True
+        if (directory / solving.QUESTION).exists() and (directory / solving.SOLVER).exists():
             return True
         try:
             return FORMAT.encode() in (directory / "config.json").read_bytes()

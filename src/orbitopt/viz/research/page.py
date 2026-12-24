@@ -1,4 +1,4 @@
-"""The Research page: the runs of one folder on the left, one of them or the new-run card on the right.
+"""The Research page: answers and runs of one folder on the left, one of them or a card for a new one on the right.
 
 All reading and all process control happen on one background thread, one job after the other, and every job ends with
 a fresh ``Snapshot``. The page asks again a moment after it has drawn the last one, and only while it is visible.
@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from orbitopt.evolve.database import RunError
+from orbitopt.solve.tour import TourQuestion
 from orbitopt.viz.theme import (
     ACCENT_DIM,
     BG_VOID,
@@ -41,10 +41,12 @@ from orbitopt.viz.theme import (
 )
 from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge
 
+from .answer_detail import AnswerDetail
 from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_label
 from .config import RunConfig
 from .detail import BADGES, RunDetail, age, score
-from .runs import Run, Runs, Snapshot, State
+from .runs import Answer, Run, Runs, Snapshot, State
+from .solve_card import SolveCard
 
 REFRESH_MS, IDLE_REFRESH_MS = 2000, 5000
 
@@ -54,6 +56,8 @@ QWidget#runColumn {{ background: {PANEL}; border-right: 1px solid {HAIRLINE}; }}
 QListWidget#runList::item {{ padding: 0; margin: 0; border-left: 2px solid transparent;
     border-bottom: 1px solid {HAIRLINE}; }}
 QListWidget#runList::item:selected {{ background: {ACCENT_DIM}; border-left: 2px solid {INK_PRIMARY}; }}
+QLabel#runKind {{ font-size: 10.5px; color: {INK_MUTED}; }}
+QLabel#runKind[answer="true"] {{ color: {INFO}; }}
 QLabel#runName {{ font-size: 12.5px; font-weight: 600; color: {INK_PRIMARY}; }}
 QLabel#runFacts {{ font-family: {FONT_MONO}; font-size: 11px; color: {INK_SECONDARY}; }}
 QLabel#runTitle {{ font-size: 18px; font-weight: 650; color: {INK_PRIMARY}; min-height: 24px; }}
@@ -82,7 +86,10 @@ class _RunRow(QWidget):
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
         column = QVBoxLayout(self)
         column.setContentsMargins(12, 9, 12, 10)
-        column.setSpacing(5)
+        column.setSpacing(4)
+        self.kind = QLabel()
+        self.kind.setObjectName("runKind")
+        column.addWidget(self.kind)
         self.name = ElidedLabel(mode=Qt.ElideMiddle)
         self.name.setObjectName("runName")
         column.addWidget(self.name)
@@ -95,11 +102,15 @@ class _RunRow(QWidget):
         row.addWidget(self.facts)
         column.addLayout(row)
 
-    def show_run(self, run: Run) -> None:
+    def show_run(self, run: Run | Answer) -> None:
+        answer = isinstance(run, Answer)
+        self.kind.setText("Tour" if answer else "Run to improve the method")
+        self.kind.setProperty("answer", answer)
         self.name.setText(run.name)
         self.badge.set_state(BADGES[run.state], run.state.value)
-        best = run.best.get("training")
-        self.facts.setText("  ".join(([] if best is None else [score(best)]) + [age(time.time() - run.started)]))
+        best = run.lowest if answer else run.best.get("training")
+        found = [] if best is None else [f"{best:,.0f} m/s" if answer else score(best)]
+        self.facts.setText("  ".join(found + [age(time.time() - run.started)]))
 
 
 class _Reply(QObject):
@@ -109,6 +120,9 @@ class _Reply(QObject):
 
 
 class ResearchPage(QWidget):
+    scene_requested = Signal(str, str)
+    """A scene file to open in the 3D view, and a name for it."""
+
     def __init__(self, folder: str | Path = "runs", parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("researchPage")
@@ -133,17 +147,23 @@ class ResearchPage(QWidget):
         row.addWidget(self._build_list())
         self.card = NewRunCard()
         self.card.start_requested.connect(self._start)
-        self.detail = RunDetail()
-        self.detail.stop_requested.connect(self._stop)
-        self.detail.resume_requested.connect(self._resume)
+        self.solve_card = SolveCard()
+        self.solve_card.solve_requested.connect(self._solve)
+        self.detail, self.answer = RunDetail(), AnswerDetail()
+        for detail in (self.detail, self.answer):
+            detail.stop_requested.connect(self._stop)
+            detail.resume_requested.connect(self._resume)
+        self.answer.scene_requested.connect(self.scene_requested)
+        self.answer.change_requested.connect(lambda data: self.open_question(TourQuestion.from_dict(data)))
         self.waiting = text_label("Reading runs…")
         self.waiting.setAlignment(Qt.AlignCenter)
         self.notice = text_label(name="cardWarning")
         self.notice.setContentsMargins(24, 14, 24, 0)
         self.notice.hide()
         self._card_page, self._detail_page = _scrolled(self.card), _scrolled(self.detail)
+        self._solve_page, self._answer_page = _scrolled(self.solve_card), _scrolled(self.answer)
         self.stack = QStackedWidget()
-        for page in (self.waiting, self._card_page, self._detail_page):
+        for page in (self.waiting, self._card_page, self._detail_page, self._solve_page, self._answer_page):
             self.stack.addWidget(page)
         right = QVBoxLayout()
         right.setSpacing(0)
@@ -161,20 +181,28 @@ class ResearchPage(QWidget):
         top = QVBoxLayout()
         top.setContentsMargins(14, 0, 14, 0)
         top.setSpacing(10)
+        self.solve_button = QPushButton("Solve a tour")
+        self.solve_button.setObjectName("primaryAction")
+        self.solve_button.clicked.connect(lambda: self.open_question())
         self.new_button = QPushButton("New run")
-        self.new_button.setObjectName("primaryAction")
         self.new_button.clicked.connect(lambda: self.open_card())
-        top.addWidget(self.new_button)
+        for button, note in ((self.solve_button, "Answers one question. Takes minutes and is free."),
+                             (self.new_button, "Improves the method itself. Takes hours and may use a model.")):
+            pair = QVBoxLayout()
+            pair.setSpacing(4)
+            pair.addWidget(button)
+            pair.addWidget(text_label(note))
+            top.addLayout(pair)
         folder_row = QHBoxLayout()
         self.folder_label = ElidedLabel(mode=Qt.ElideLeft)
         self.folder_label.setObjectName("note")
         choose = QPushButton("Folder…")
-        choose.setToolTip("Show the runs of another folder")
+        choose.setToolTip("Show the answers and runs of another folder")
         choose.clicked.connect(self._choose_folder)
         folder_row.addWidget(self.folder_label, 1)
         folder_row.addWidget(choose)
         top.addLayout(folder_row)
-        self.empty = text_label("No runs in this folder yet.")
+        self.empty = text_label("Nothing in this folder yet.")
         self.empty.hide()
         top.addWidget(self.empty)
         column.addLayout(top)
@@ -195,6 +223,13 @@ class ResearchPage(QWidget):
         self._select(None)
         self.stack.setCurrentWidget(self._card_page)
 
+    def open_question(self, question: TourQuestion | None = None) -> None:
+        """Offer a tour question. ``question`` fills the form; nothing starts before the person presses the button."""
+        self.notice.hide()
+        self.solve_card.open(self.folder, question)
+        self._select(None)
+        self.stack.setCurrentWidget(self._solve_page)
+
     def set_folder(self, folder: str | Path) -> None:
         self.folder = Path(folder).resolve()
         self._selected = self._snapshot = None
@@ -208,7 +243,7 @@ class ResearchPage(QWidget):
         self.folder_label.setToolTip(str(self.folder))
 
     def _choose_folder(self) -> None:
-        if folder := QFileDialog.getExistingDirectory(self, "Folder with runs", str(self.folder)):
+        if folder := QFileDialog.getExistingDirectory(self, "Folder with answers and runs", str(self.folder)):
             self.set_folder(folder)
 
     def _picked(self, item: QListWidgetItem | None, _previous=None) -> None:
@@ -224,7 +259,7 @@ class ResearchPage(QWidget):
                                       if self.list.item(row).data(Qt.UserRole) == directory), -1))
         self.list.blockSignals(False)
 
-    def _show_list(self, runs: tuple[Run, ...]) -> None:
+    def _show_list(self, runs: tuple[Run | Answer, ...]) -> None:
         directories = [run.directory for run in runs]
         shown = [self.list.item(row).data(Qt.UserRole) for row in range(self.list.count())]
         if directories != shown:
@@ -260,7 +295,7 @@ class ResearchPage(QWidget):
             if action:
                 try:
                     started = action(runs)
-                except (RunError, OSError) as problem:
+                except (ValueError, OSError) as problem:  # RunError and AnswerError are ValueErrors
                     error = str(problem)
             reply.ready.emit(runs.snapshot(folder, started or selected), error, started)
 
@@ -272,20 +307,25 @@ class ResearchPage(QWidget):
             self.notice.setText(error)
             self.notice.show()
             self.card.refresh()
+            self.solve_card.refresh()
         if snapshot.folder == self.folder:
             first, self._snapshot = self._snapshot is None, snapshot
             self._selected = started or self._selected
             self._show_list(snapshot.runs)
             if self._selected is not None and snapshot.selected and snapshot.selected.directory == self._selected:
                 self._select(self._selected)
-                self.detail.show_run(snapshot.selected, snapshot.detail)
-                self.stack.setCurrentWidget(self._detail_page)
+                if isinstance(snapshot.selected, Answer):
+                    self.answer.show_answer(snapshot.selected)
+                    self.stack.setCurrentWidget(self._answer_page)
+                else:
+                    self.detail.show_run(snapshot.selected, snapshot.detail)
+                    self.stack.setCurrentWidget(self._detail_page)
             elif first and snapshot.runs and self.stack.currentWidget() is self.waiting:
                 self._select(snapshot.runs[0].directory)
                 self._submit()
             elif self.stack.currentWidget() is self.waiting or (
                     self._selected and self._selected not in [run.directory for run in snapshot.runs]):
-                self.open_card()
+                self.open_question()
         if self.isVisible() and not self._jobs:
             running = any(run.state is State.RUNNING for run in snapshot.runs)
             self._timer.start(REFRESH_MS if running else IDLE_REFRESH_MS)
@@ -296,18 +336,28 @@ class ResearchPage(QWidget):
         folder = self.folder
         self._submit(lambda runs: runs.start(folder, config))
 
+    def _solve(self, question: TourQuestion) -> None:
+        self.notice.hide()
+        self.solve_card.solve_button.setEnabled(False)
+        folder = self.folder
+        self._submit(lambda runs: runs.solve(folder, question))
+
+    def _show_busy(self, text: str) -> None:
+        (self.answer if isinstance(self._snapshot.selected, Answer) else self.detail).show_busy(text)
+
     def _stop(self) -> None:
         directory = self._selected
         self.notice.hide()
-        self.detail.show_busy("stopping")
+        self._show_busy("stopping")
         self._submit(lambda runs: runs.stop(directory))
 
     def _resume(self) -> None:
         run = self._snapshot.selected
-        if run.model and not confirm_model_use(self, "Resume this run?", run.model, _left(run)):
+        if (isinstance(run, Run) and run.model
+                and not confirm_model_use(self, "Resume this run?", run.model, _left(run))):
             return
         self.notice.hide()
-        self.detail.show_busy("resuming")
+        self._show_busy("resuming")
         self._submit(lambda runs: runs.resume(run.directory))
 
     # ------------------------------------------------------------------------------------------------ lifecycle
@@ -345,7 +395,7 @@ def _scrolled(content: QWidget) -> QScrollArea:
     body.setObjectName("researchBody")
     body.setAttribute(Qt.WA_StyledBackground, True)
     row = QHBoxLayout(body)
-    if isinstance(content, NewRunCard):
+    if isinstance(content, (NewRunCard, SolveCard)):
         row.setContentsMargins(24, 20, 24, 24)
         row.addWidget(content, 1, Qt.AlignTop)
         row.addStretch(0)

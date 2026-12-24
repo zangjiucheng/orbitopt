@@ -121,8 +121,9 @@ def test_a_report_without_the_newer_or_older_keys_still_shows(open_page, tmp_pat
     assert detail.scores["training", "best"].text() == f"{whole['best']['training']:.4f}"
 
 
-def test_an_empty_folder_opens_the_new_run_card_without_a_model(open_page, tmp_path):
+def test_the_new_run_card_works_without_a_model(open_page, tmp_path):
     page = open_page(tmp_path / "none")
+    page.new_button.click()
     card = page.card
     assert page.stack.currentWidget().isAncestorOf(card)
     assert card.proposer.count() == 1 and "No model provider is configured" in card.proposer_note.text()
@@ -139,6 +140,7 @@ def test_a_model_run_starts_only_after_a_confirmation_with_its_caps(open_page, t
     for name, value in (("LLM_KIND", "deepseek"), ("LLM_MODEL", "fake-model"), ("LLM_API_KEY", "sk-secret")):
         monkeypatch.setenv(name, value)
     page = open_page(tmp_path)
+    page.open_card()
     card, started, asked = page.card, [], []
     card.start_requested.disconnect()
     card.start_requested.connect(started.append)
@@ -189,3 +191,121 @@ def test_start_stop_and_resume_from_the_page(open_page, tmp_path):
         page.pump(lambda: page._jobs == 0)
         if page._runs.read(tmp_path.resolve() / "mine").can_stop:
             page._runs.stop(tmp_path.resolve() / "mine")
+
+
+# --- answers ----------------------------------------------------------------------------------------------------
+
+MIDDLE = "def solve(problem):\n    return [(a + b) / 2 for a, b in zip(problem.lower, problem.upper)]\n"
+
+
+def answered(folder, solver=MIDDLE, **change):
+    from orbitopt.solve.commands import solve_tour
+    from orbitopt.solve.tour import TourQuestion
+
+    question = TourQuestion.from_dict({"planets": ["earth", "mars"], "launch_from": "2028-10-01",
+                                       "launch_to": "2029-03-01", "effort": "quick", **change})
+    return question, solve_tour(question, folder / "answer", solver=solver)
+
+
+def test_an_empty_folder_offers_a_question_and_the_way_to_the_other_card(open_page, tmp_path):
+    from orbitopt.viz.research.solve_card import example
+
+    page = open_page(tmp_path / "none")
+    assert page.stack.currentWidget().isAncestorOf(page.solve_card)
+    assert page.solve_card.question() == example() and page.solve_card.solve_button.isEnabled()
+    text = shown_text(page)
+    assert "Takes minutes and is free" in text and "Takes hours and may use a model" in text
+    assert not (tmp_path / "none").exists()
+
+
+def test_a_question_goes_through_the_card_unchanged(open_page, tmp_path):
+    from orbitopt.solve.tour import TourQuestion
+
+    question = TourQuestion(("earth", "venus", "venus", "earth", "jupiter", "saturn"), "1997-04-07", "1999-12-31",
+                            leg_days=((30, 400), (100, 470), (30, 400), (400, 2000), (1000, 6000)),
+                            max_total_days=7000, flyby_altitude_km=(300, 310, 420, 600_000),
+                            arrival_orbit_km=(48_000, 10_000_000), effort="thorough")
+    page = open_page(tmp_path)
+    page.open_question(question)
+    assert page.solve_card.question() == question
+
+
+def test_changing_a_planet_keeps_the_limits_of_the_legs_that_stay(open_page, tmp_path):
+    from orbitopt.solve.tour import TourQuestion, default_leg_days
+
+    page = open_page(tmp_path)
+    card = page.solve_card
+    page.open_question(TourQuestion(("earth", "venus", "earth", "jupiter"), "2030-01-01", "2031-01-01",
+                                    leg_days=((50, 200), (60, 300), (500, 900)), flyby_altitude_km=(350, 450)))
+    card.target.setCurrentIndex(card.target.findData("mars"))
+    asked = card.question()
+    assert asked.leg_days[:2] == ((50, 200), (60, 300)) and asked.flyby_altitude_km == (350, 450)
+    assert asked.leg_days[2] == tuple(map(round, default_leg_days("earth", "mars")))
+    assert asked.arrival_orbit_km == TourQuestion(("earth", "mars"), "2030-01-01", "2031-01-01").arrival_orbit_km
+
+
+def test_a_question_that_cannot_be_asked_says_why_and_cannot_be_started(open_page, tmp_path):
+    from PySide6.QtCore import QDate
+
+    card = open_page(tmp_path).solve_card
+    card.launch_to.setDate(QDate(1990, 1, 1))
+    assert "Last launch day" in card.warning.text() and not card.solve_button.isEnabled()
+    card.launch_to.setDate(card.launch_from.date().addDays(30))
+    assert not card.warning.isVisibleTo(card) and card.solve_button.isEnabled()
+    card._legs[0][1].setValue(5000)
+    assert "Leg times: leg 1 (earth to venus)" in card.warning.text() and card.limits.isVisibleTo(card)
+
+
+def test_answers_and_runs_share_the_list_and_a_finished_answer_opens_in_3d(open_page, tmp_path, finished):
+    _, record = answered(tmp_path)
+    shutil.copytree(finished, tmp_path / "run")
+    page = open_page(tmp_path)
+    rows = [page.list.itemWidget(page.list.item(i)) for i in range(page.list.count())]
+    assert sorted(row.kind.text() for row in rows) == ["Run to improve the method", "Tour"]
+    page._select(tmp_path.resolve() / "answer")
+    page.pump(lambda: page.stack.currentWidget().isAncestorOf(page.answer))
+    detail, route = page.answer, record["answer"]["route"]
+    assert detail.numbers["Total delta-v"].text() == f"{route['total_dv_m_s']:,.0f} m/s"
+    assert detail.events.rowCount() == 2 and "Passed" in detail.flight_verdict.text()
+    assert "Every burn is instant" in detail.not_modelled.text()
+    assert not detail.stop_button.isVisibleTo(detail) and not detail.resume_button.isVisibleTo(detail)
+    opened = []
+    page.scene_requested.connect(lambda path, label: opened.append((path, label)))
+    detail.scene_button.click()
+    assert opened == [(record["scene"], "Earth to Mars 2028, direct")]
+    detail.change_button.click()
+    assert page.stack.currentWidget().isAncestorOf(page.solve_card)
+    assert page.solve_card.question().to_dict() == record["question"]
+
+
+def test_without_a_route_there_is_no_3d_button_and_a_hint(open_page, tmp_path):
+    answered(tmp_path, planets=["earth", "venus", "mars"], launch_from="2030-01-01", launch_to="2030-01-01")
+    detail = open_page(tmp_path).answer
+    assert "None of the 8 searches" in detail.nothing.text() and "longer launch window" in detail.nothing.text()
+    assert not detail.body.isVisibleTo(detail) and not detail.scene_button.isVisibleTo(detail)
+
+
+def test_solve_stop_and_go_on_from_the_page(open_page, tmp_path):
+    from orbitopt.viz.research.runs import State
+
+    page = open_page(tmp_path)
+    card = page.solve_card
+    card.effort.setCurrentIndex(card.effort.findData("thorough"))
+    card.solve_button.click()
+
+    def selected():
+        return page._snapshot.selected
+
+    try:
+        page.pump(lambda: selected() and selected().state is State.RUNNING and selected().record["seeds"], 60)
+        assert "of 192 searches done" in page.answer.progress_text.text()
+        page.answer.stop_button.click()
+        page.pump(lambda: selected().state is State.INTERRUPTED)
+        kept = len(selected().record["seeds"])
+        page.answer.resume_button.click()
+        page.pump(lambda: selected().state is State.RUNNING and len(selected().record["seeds"]) > kept, 60)
+    finally:
+        page.pump(lambda: page._jobs == 0)
+        directory = selected().directory
+        if page._runs.read(directory).can_stop:
+            page._runs.stop(directory)

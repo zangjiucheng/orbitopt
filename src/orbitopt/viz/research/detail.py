@@ -106,7 +106,7 @@ class _Code(QPlainTextEdit):
             self.setPlainText(text)
 
 
-def _table(*columns: str, wide: int = 0) -> QTableWidget:
+def plain_table(*columns: str, wide: int = 0) -> QTableWidget:
     """Column ``wide`` takes the free width."""
     table = data_table(columns)
     table.setSelectionMode(QTableWidget.NoSelection)
@@ -117,14 +117,14 @@ def _table(*columns: str, wide: int = 0) -> QTableWidget:
     return table
 
 
-def _fill(table: QTableWidget, rows: list[list[str]]) -> None:
+def fill_whole(table: QTableWidget, rows: list[list[str]]) -> None:
     """Every row is on the page, which scrolls, so a table needs no scroll bar of its own."""
     fill_table(table, rows)
     height = table.horizontalHeader().sizeHint().height() + sum(map(table.rowHeight, range(len(rows))))
     table.setFixedHeight(height + 2 * table.frameWidth())
 
 
-def _card(title: str) -> tuple[QFrame, QVBoxLayout]:
+def titled_card(title: str) -> tuple[QFrame, QVBoxLayout]:
     frame = QFrame()
     frame.setObjectName("card")
     column = QVBoxLayout(frame)
@@ -159,12 +159,12 @@ class RunDetail(QWidget):
         grid.setColumnStretch(1, 1)
         grid.addWidget(self._build_result(), 0, 0)
         grid.addWidget(self._build_spend(), 0, 1)
-        frame, column = _card("Training score by program")
+        frame, column = titled_card("Training score by program")
         self.chart = ScoreChart()
         column.addWidget(self.chart)
         grid.addWidget(frame, 1, 0, 1, 2)
-        frame, column = _card("Score by problem")
-        self.problems = _table("Problem", "Baseline", "Best", "Gain")
+        frame, column = titled_card("Score by problem")
+        self.problems = plain_table("Problem", "Baseline", "Best", "Gain")
         column.addWidget(self.problems)
         self.problems_note = text_label()
         column.addWidget(self.problems_note)
@@ -200,7 +200,7 @@ class RunDetail(QWidget):
         return row
 
     def _build_result(self) -> QFrame:
-        frame, column = _card("Does the best program beat the baseline?")
+        frame, column = titled_card("Does the best program beat the baseline?")
         grid = QGridLayout()
         grid.setHorizontalSpacing(18)
         grid.setVerticalSpacing(6)
@@ -221,7 +221,7 @@ class RunDetail(QWidget):
         return frame
 
     def _build_spend(self) -> QFrame:
-        frame, column = _card("Spent, of the cap")
+        frame, column = titled_card("Spent, of the cap")
         grid = QGridLayout()
         grid.setHorizontalSpacing(14)
         grid.setVerticalSpacing(9)
@@ -245,12 +245,12 @@ class RunDetail(QWidget):
         return frame
 
     def _build_origin(self) -> QFrame:
-        frame, column = _card("How the best program came about")
-        self.lineage = _table("Program", "Training", "Made by", wide=2)
+        frame, column = titled_card("How the best program came about")
+        self.lineage = plain_table("Program", "Training", "Made by", wide=2)
         column.addWidget(self.lineage)
         column.addSpacing(6)
         column.addWidget(text_label("Programs that failed", "cardTitle"))
-        self.failures = _table("Reason", "Programs")
+        self.failures = plain_table("Reason", "Programs")
         column.addWidget(self.failures)
         self.outcomes = text_label()
         column.addWidget(self.outcomes)
@@ -258,7 +258,7 @@ class RunDetail(QWidget):
         return frame
 
     def _build_program(self) -> QFrame:
-        frame, column = _card("Best program")
+        frame, column = titled_card("Best program")
         self.code = QTabWidget()
         self.diff, self.source = _Code(), _Code()
         self._colours = _DiffColours(self.diff.document())
@@ -349,15 +349,15 @@ class RunDetail(QWidget):
                 for key in ("training_by_problem", "holdout_by_problem")
                 for problem, before in (baseline.get(key) or {}).items()
                 for after in [(best.get(key) or {}).get(problem)]]
-        _fill(self.problems, rows)
+        fill_whole(self.problems, rows)
         self.problems_note.setText("" if best.get("holdout_by_problem") else
                                    "The held-out problems are added when the search ends.")
         self.problems_note.setVisible(bool(self.problems_note.text()))
 
-        _fill(self.lineage, [[f"#{step.get('program')}", score(step.get("training")),
+        fill_whole(self.lineage, [[f"#{step.get('program')}", score(step.get("training")),
                               made_by(step.get("proposal") or {})] for step in report.get("lineage") or []])
         failures = report.get("failures") or {}
-        _fill(self.failures, [[name.replace("_", " "), str(count)] for name, count in failures.items()])
+        fill_whole(self.failures, [[name.replace("_", " "), str(count)] for name, count in failures.items()])
         self.failures.setVisible(bool(failures))
         outcomes = f"Of all programs: {counts(report.get('outcomes') or {}) or 'none yet'}."
         if single := report.get("rejected_runs_of_graded_programs"):

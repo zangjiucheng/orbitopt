@@ -160,3 +160,25 @@ def test_a_process_of_someone_else_is_never_stopped(tmp_path, finished):
     assert not Runs().read(directory).can_stop
     with pytest.raises(RunError):
         Runs().stop(directory)
+
+
+# --- answers ----------------------------------------------------------------------------------------------------
+
+def test_a_question_is_solved_by_its_own_process_and_asked_twice_it_is_only_read(tmp_path):
+    from orbitopt.solve.tour import TourQuestion
+
+    runs = Runs()
+    question = TourQuestion(("earth", "mars"), "2028-10-01", "2029-03-01", effort="quick")
+    directory = runs.solve(tmp_path, question)
+    assert runs.read(directory).name == "Earth to Mars 2028, direct"
+    wait_for(lambda: runs.read(directory).state is State.FINISHED, 90)
+    answer = runs.read(directory)
+    assert answer.route["total_dv_m_s"] == answer.lowest and answer.record["scene"]
+    launched = (directory / "launch.json").read_bytes()
+    assert runs.solve(tmp_path, question) == directory and (directory / "launch.json").read_bytes() == launched
+    with pytest.raises(RunError):
+        runs.resume(directory)
+    assert runs.snapshot(tmp_path, None).runs == (answer,)
+
+    (directory / "answer.json").write_text("{")
+    assert runs.read(directory).state is State.DAMAGED and runs.read(directory).name == directory.name

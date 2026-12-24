@@ -393,6 +393,7 @@ class MissionControlWindow(QMainWindow):
 
         # The home page: pure Qt, so nothing loads 3D/VTK before a workspace needs it.
         self.research_page = ResearchPage()
+        self.research_page.scene_requested.connect(self._open_scene_file)
 
         # A splitter (not a fixed HBox) makes both side panels drag-resizable.
         # Each side is a QStackedWidget that flips between the full panel and a
@@ -1350,6 +1351,12 @@ class MissionControlWindow(QMainWindow):
         path, _ = QFileDialog.getOpenFileName(self, "Open scene JSON", "", "Scene files (*.json)")
         if not path:
             return
+        self._open_scene_file(path, os.path.basename(path))
+
+    def _open_scene_file(self, path: str, label: str) -> None:
+        """Show a scene file in the 3D view and list it under ``label``, once."""
+        if self._loading:
+            return
         from orbitopt.scenes.scene_format import read_scene
 
         self._leave_home()
@@ -1367,8 +1374,9 @@ class MissionControlWindow(QMainWindow):
         # key is the full path.
         key = os.path.abspath(path)
         self._loaders[key] = (lambda p=path: read_scene(p))
-        self.sidebar.add_mission(key, os.path.basename(path), path)
-        self.sidebar.select_row(self.sidebar.count() - 1)
+        if not self.sidebar.is_listed(key):
+            self.sidebar.add_mission(key, label, path)
+        self.sidebar.select(key)
 
     def _on_mission_activated(self, key: str, label: str):
         if self._loading:
@@ -1681,7 +1689,7 @@ class MissionControlWindow(QMainWindow):
         self._sync_workspace()
 
     def _palette_items(self) -> list[PaletteItem]:
-        items = [PaletteItem("Workspace", "Research", "home: evolution runs, results, new run", self._show_home)]
+        items = [PaletteItem("Workspace", "Research", "home: solve a tour, improve the method", self._show_home)]
         items.extend(PaletteItem("Workspace", label, tip, lambda k=key: self._on_workspace(k))
                      for key, label, tip in (
                          (MISSIONS, "Missions", "mission scenes"), (RUNS, "Runs", "flight runs"),
