@@ -330,9 +330,13 @@ class _Search:
             return program(Outcome.SCREENED_OUT, screen=screen)
         rest, late_log = grade(source, train, {id_: values[settings.screen_runs:] for id_, values in seeds.items()},
                                settings.limits, self.workers.run_all)
+        full = screen + rest
+        for earlier in self.database.programs:
+            if earlier.full == full:
+                return program(Outcome.DUPLICATE, screen=screen, full=full, duplicate_of=earlier.index)
         ran = trace(source, train, {id_: values[:1] for id_, values in seeds.items()}, settings.limits,
                     self.workers.run_all)
-        return program(Outcome.GRADED, log or late_log, screen=screen, full=screen + rest, trace=ran)
+        return program(Outcome.GRADED, log or late_log, screen=screen, full=full, trace=ran)
 
     def _promising(self, screen: Grade) -> bool:
         """Whether earlier programs were mostly no better on the same seeds."""

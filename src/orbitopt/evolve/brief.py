@@ -140,7 +140,7 @@ def _attempts(parent: Program, attempts: Sequence[Program]) -> str:
     if len(tried) > len(shown):
         lines.append(f"- {len(tried) - len(shown)} more, none of them better than the best above")
     if copies:
-        lines.append(f"- returned unchanged, or the same as another graded program: {copies}")
+        lines.append(f"- without any effect on the results, or returned unchanged: {copies}")
     return "\n".join(lines)
 
 

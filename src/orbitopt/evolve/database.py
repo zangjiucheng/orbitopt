@@ -40,7 +40,8 @@ class RunError(ValueError):
 
 
 class Outcome(str, Enum):
-    """What became of one proposal. Only a ``GRADED`` program has a fitness and can be a parent."""
+    """What became of one proposal. Only a ``GRADED`` program has a fitness and can be a parent. A ``DUPLICATE`` has the
+    source of an earlier program, or gave the same result in every run of the full grade."""
 
     GRADED = "graded"
     SCREENED_OUT = "screened_out"
@@ -81,7 +82,7 @@ class Program:
 
     @property
     def fitness(self) -> float | None:
-        return self.pooled.fitness if self.full else None
+        return self.pooled.fitness if self.outcome is Outcome.GRADED else None
 
     @property
     def scorer_calls(self) -> int:

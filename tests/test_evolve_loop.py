@@ -118,7 +118,8 @@ def test_a_run_improves_on_its_baseline_and_records_every_program(finished):
             assert parent.fitness is not None and program.generation == parent.generation + 1
         assert (program.fitness is not None) == (program.outcome is Outcome.GRADED)
         if program.outcome is Outcome.DUPLICATE:
-            assert program.source == run.programs[program.duplicate_of].source and program.scorer_calls == 0
+            original = run.programs[program.duplicate_of]
+            assert program.source == original.source and program.scorer_calls == 0 or program.full == original.full
 
 
 def test_a_finished_run_is_not_touched_again(finished):
@@ -383,7 +384,7 @@ def test_bad_replies_are_recorded_and_do_not_stop_the_loop(tmp_path):
         "output_limit": fenced(crash.format("while True: print('x' * 9999)")),
     }
     more = [MockReply(text=fenced(WALK + "# \ud800\n")), fenced("(" * 30000 + "\ndef solve(problem): pass\n"),
-            MockReply(text=None), fenced(WALK)]
+            MockReply(text=None), fenced(WALK.replace("0.9", "0.8"))]
     replies = [*script.values(), *more]
     run = search(tmp_path, MockProvider(replies), settings(programs=len(replies), limits=Limits(cpu_s=1, wall_s=5.0)))
     assert [program.failure for program in run.programs[1:len(script) + 1]] == list(script)
@@ -442,7 +443,7 @@ def test_the_model_is_told_what_to_act_on(tmp_path):
     assert re.search(line, results, re.M)
     edits = results.partition("already tried")[2]
     assert re.search(r"^- 0\.\d+ \(-0\.\d+\): .*changed solve$", edits, re.M)  # the edit of the step size
-    assert "returned unchanged, or the same as another graded program: 1" in edits
+    assert "without any effect on the results, or returned unchanged: 1" in edits
 
 
 def test_a_request_for_a_new_approach_shows_no_program(tmp_path):
@@ -464,6 +465,14 @@ def test_a_program_behind_the_median_gets_no_more_than_the_screen(tmp_path):
     assert (better.outcome, len(better.full.runs)) == (Outcome.GRADED, 6)
     assert (worse.outcome, worse.fitness, len(worse.screen.runs)) == (Outcome.SCREENED_OUT, None, 2)
     assert {run.seed for run in worse.screen.runs} < {run.seed for run in better.full.runs}
+
+
+def test_an_edit_without_effect_is_a_duplicate(tmp_path):
+    renamed = WALK.replace("step", "width")
+    run = search(tmp_path, MockProvider([fenced(WALK), fenced(renamed)]), settings(programs=2, fresh_share=0.0))
+    copy = run.programs[2]
+    assert (copy.outcome, copy.duplicate_of, copy.fitness, copy.retest) == (Outcome.DUPLICATE, 1, None, None)
+    assert set(run.holdout_grades) == {0, 1}
 
 
 def test_a_lead_that_was_seed_luck_does_not_last(tmp_path):
