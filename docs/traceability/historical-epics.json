@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "6c9a0bbf08d1c5843c3a9cbdc1ff2f62c4335c8b",
-    "commit_count": 1482,
+    "head_sha": "4f1e92fb47cb88ad73f7be83cdf189a866c016ad",
+    "commit_count": 1485,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
@@ -9841,16 +9841,17 @@
     {
       "code": "e28",
       "openproject_epic_id": 546,
-      "commit_count": 6,
+      "commit_count": 7,
       "first_commit": "03355e328037eccc87b47e3cb2ddab67aa59dc11",
-      "last_commit": "bd9460f1803efb53a9a15954c12f5a2f79ece48a",
+      "last_commit": "4f1e92fb47cb88ad73f7be83cdf189a866c016ad",
       "commits": [
         "03355e328037eccc87b47e3cb2ddab67aa59dc11",
         "0c387c62dcc58fd5cfd61ca50b4db7c86239a18b",
         "334e26b6a33459c490ce4b23711e243dd3ff6ddc",
         "1bec4a31888258b9082deca2ad4fff0feaf32091",
         "791d8e68477a797875225f862c23a59d3e350e5c",
-        "bd9460f1803efb53a9a15954c12f5a2f79ece48a"
+        "bd9460f1803efb53a9a15954c12f5a2f79ece48a",
+        "4f1e92fb47cb88ad73f7be83cdf189a866c016ad"
       ],
       "evidence_artifacts": [
         {
@@ -9865,28 +9866,28 @@
         },
         {
           "path": "docs/benchmarks/e28_01_orbital_promotion.json",
-          "last_touched_commit": "03355e328037eccc87b47e3cb2ddab67aa59dc11",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "4f1e92fb47cb88ad73f7be83cdf189a866c016ad",
+          "last_touched_date": "2026-12-24"
         },
         {
           "path": "docs/benchmarks/e28_01_orbital_promotion.md",
-          "last_touched_commit": "03355e328037eccc87b47e3cb2ddab67aa59dc11",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "4f1e92fb47cb88ad73f7be83cdf189a866c016ad",
+          "last_touched_date": "2026-12-24"
         },
         {
           "path": "docs/benchmarks/e28_02_qualification.json",
-          "last_touched_commit": "334e26b6a33459c490ce4b23711e243dd3ff6ddc",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "4f1e92fb47cb88ad73f7be83cdf189a866c016ad",
+          "last_touched_date": "2026-12-24"
         },
         {
           "path": "docs/benchmarks/e28_02_qualification.md",
-          "last_touched_commit": "334e26b6a33459c490ce4b23711e243dd3ff6ddc",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "4f1e92fb47cb88ad73f7be83cdf189a866c016ad",
+          "last_touched_date": "2026-12-24"
         },
         {
           "path": "tests/test_e28_01_orbital_promotion.py",
-          "last_touched_commit": "03355e328037eccc87b47e3cb2ddab67aa59dc11",
-          "last_touched_date": "2026-12-21"
+          "last_touched_commit": "03732bba9200fad49f34192e73b954aafdc17418",
+          "last_touched_date": "2026-12-24"
         },
         {
           "path": "tests/test_e28_02_qualification.py",

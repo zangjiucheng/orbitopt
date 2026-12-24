@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (6c9a0bbf08d1c5843c3a9cbdc1ff2f62c4335c8b), 1482 commits. Regenerate with:
+Generated from `HEAD` (4f1e92fb47cb88ad73f7be83cdf189a866c016ad), 1485 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -117,7 +117,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | e25 | 543 | 6 | 0cdd017 | fe84966 | 4 | none |
 | e26 | 544 | 6 | d2336ca | d05dfe7 | 4 | none |
 | e27 | 545 | 7 | 5234297 | 09f4161 | 2 | none |
-| e28 | 546 | 6 | 03355e3 | bd9460f | 8 | none |
+| e28 | 546 | 7 | 03355e3 | 4f1e92f | 8 | none |
 | e29 | 547 | 6 | 4069918 | fcaf6ed | 2 | none |
 | e30 | 548 | 6 | 0a0c19c | 4904636 | 2 | none |
 | e31 | 549 | 5 | 3001886 | 7ffab94 | 2 | none |
@@ -1445,11 +1445,11 @@ python3 scripts/build_traceability.py --check  # fails when stale
 
 - `benchmarks/bench_e28_01_orbital_promotion.py` (last touched 03355e3, 2026-12-21)
 - `benchmarks/bench_e28_02_qualification.py` (last touched 334e26b, 2026-12-21)
-- `docs/benchmarks/e28_01_orbital_promotion.json` (last touched 03355e3, 2026-12-21)
-- `docs/benchmarks/e28_01_orbital_promotion.md` (last touched 03355e3, 2026-12-21)
-- `docs/benchmarks/e28_02_qualification.json` (last touched 334e26b, 2026-12-21)
-- `docs/benchmarks/e28_02_qualification.md` (last touched 334e26b, 2026-12-21)
-- `tests/test_e28_01_orbital_promotion.py` (last touched 03355e3, 2026-12-21)
+- `docs/benchmarks/e28_01_orbital_promotion.json` (last touched 4f1e92f, 2026-12-24)
+- `docs/benchmarks/e28_01_orbital_promotion.md` (last touched 4f1e92f, 2026-12-24)
+- `docs/benchmarks/e28_02_qualification.json` (last touched 4f1e92f, 2026-12-24)
+- `docs/benchmarks/e28_02_qualification.md` (last touched 4f1e92f, 2026-12-24)
+- `tests/test_e28_01_orbital_promotion.py` (last touched 03732bb, 2026-12-24)
 - `tests/test_e28_02_qualification.py` (last touched e223717, 2026-12-21)
 
 ### e29 (epic 547)
