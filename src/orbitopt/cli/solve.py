@@ -1,0 +1,142 @@
+"""``solve``: answer one trajectory question, check the answer and keep it."""
+from __future__ import annotations
+
+import json
+
+
+def _cmd_solve(args):
+    """`orbitopt solve tour`. Exit 0 a route was found and passed the re-flight, 1 not, 2 the request itself is wrong."""
+    import sys
+
+    from orbitopt.solve.commands import solve_tour
+    from orbitopt.solve.search import SolveError
+
+    def progress(done, total):
+        if sys.stderr.isatty():
+            print(f"\rsearching: {done} of {total} seeds done", end="\n" if done == total else "", file=sys.stderr,
+                  flush=True)
+
+    try:
+        question, solver, directory = _request(args)
+        found = solve_tour(question, directory, solver=solver, workers=args.workers, progress=progress)
+    except KeyboardInterrupt:
+        print("\ninterrupted; the same command goes on from here", file=sys.stderr)
+        raise SystemExit(130) from None
+    except (ValueError, OSError, SolveError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(2) from None
+    print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else _text(found))
+    raise SystemExit(0 if found["check"] and found["check"]["reflight"]["result"] == "passed" else 1)
+
+
+def _request(args):
+    """The question, the solver's source and the directory. Flags win over the same field of a JSON question."""
+    import sys
+    from pathlib import Path
+
+    from orbitopt.solve.commands import QUESTION, SOLVER, default_name
+    from orbitopt.solve.search import BUILT_IN_SOLVER
+    from orbitopt.solve.tour import TourQuestion
+
+    data, solver, directory = {}, BUILT_IN_SOLVER, args.output
+    given = args.question
+    if given is not None:
+        inline = given.lstrip().startswith("{")  # looked at first, because a long text is not even a legal path
+        if not inline and (Path(given) / QUESTION).is_file():
+            solver, directory = (Path(given) / SOLVER).read_text(encoding="utf-8"), directory or given
+            data = json.loads((Path(given) / QUESTION).read_text(encoding="utf-8"))["question"]
+        else:
+            data = json.loads(given if inline else sys.stdin.read() if given == "-"
+                              else Path(given).read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("a question is a JSON object")
+    flags = {
+        "planets": args.planets and [name for name in args.planets.replace("-", ",").split(",") if name],
+        "launch_from": args.launch_from, "launch_to": args.launch_to, "max_total_days": args.max_days,
+        "leg_days": args.leg_days and [None if leg == "auto" else _range(leg) for leg in args.leg_days],
+        "flyby_altitude_km": args.flyby_altitude and [None if value == "auto" else float(value)
+                                                      for value in args.flyby_altitude],
+        "arrival_orbit_km": args.arrival_orbit, "effort": args.effort}
+    question = TourQuestion.from_dict({**data, **{name: value for name, value in flags.items() if value is not None}})
+    if args.solver is not None:
+        solver = Path(args.solver).read_text(encoding="utf-8")
+    return question, solver, directory or Path("runs") / default_name(question, solver)
+
+
+def _range(text):
+    low, separator, high = text.partition(":")
+    if not separator:
+        raise ValueError(f"--leg-days: {text!r} is not SHORTEST:LONGEST in days or auto")
+    return [float(low), float(high)]
+
+
+def _text(found):
+    answer, check = found["answer"], found["check"]
+    lines = [found["title"]]
+    if not answer["found"]:
+        return "\n".join([*lines, f"  {answer['agreement']['text']}",
+                          "  Allow a longer launch window, more flight time or lower flybys, or try more effort.",
+                          f"  kept in      {found['directory']}"])
+    route = answer["route"]
+    days = route["flight_days"]
+    lines += [f"  total delta-v  {route['total_dv_m_s']:,.1f} m/s",
+              f"  flight time    {days:,.0f} days ({days / 365.25:.1f} years)", ""]
+    for event in route["events"]:
+        planet, detail = event["planet"].capitalize(), ""
+        if event["kind"] == "flyby":
+            detail = ("no turn" if event["altitude_km"] is None else
+                      f"altitude {event['altitude_km']:,.0f} km, at least {event['lowest_allowed_km']:,.0f}")
+        elif event["kind"] == "arrival":
+            detail = "into an orbit of {:,.0f} by {:,.0f} km altitude".format(*event["orbit_km"])
+        lines.append(f"  {event['date'][:10]}  {event['kind']:<8}{planet:<8}{event['burn_m_s']:>10,.1f} m/s  "
+                     f"{detail}".rstrip())
+    flight, planets = check["reflight"], check["planets"]
+    lines += ["", f"  searches   {answer['agreement']['text']}",
+              f"  re-flight  {flight['result'].upper()}: every leg and burn computed again by other means"]
+    lines += [f"               {row['name'].lower()}: off by at most {row['worst']:.2g} {row['unit']}, limit "
+              f"{row['limit']:g} {row['unit']}" for row in flight["measures"]]
+    lines += [f"               {failure}" for failure in flight["failures"]]
+    if planets["result"] == "not_checked":
+        lines.append(f"  planets    NOT CHECKED: {planets['reason']}")
+    else:
+        lines.append(f"  planets    {planets['result'].upper()}: positions compared with {planets['source']}")
+        lines += [f"               {entry['date'][:10]} {entry['planet'].capitalize():<8}"
+                  f"{entry['difference_km']:>12,.0f} km apart, limit {entry['limit_km']:,.0f} km"
+                  for entry in planets["encounters"]]
+    lines += ["  not modelled"] + [f"    - {text}" for text in answer["not_modelled"]]
+    lines += ["", "  Dates are TDB, about a minute ahead of UTC. The lowest cost found is not a proven minimum.",
+              f"  kept in    {found['directory']}", f"  3D view    orbitopt view {found['scene']}"]
+    return "\n".join(lines)
+
+
+def register(sub):
+    """Add the parsers of this group to ``sub``, each with the function that runs it."""
+    solve = sub.add_parser("solve", help="answer one trajectory question: solve it, check it, keep it. No LLM")
+    solve_sub = solve.add_subparsers(dest="solve_command", required=True)
+    tour = solve_sub.add_parser(
+        "tour", help="cheapest route past a list of planets, flown again numerically and written as a 3D scene")
+    tour.add_argument("question", nargs="?", default=None, metavar="QUESTION",
+                      help="JSON file, JSON text, - for stdin, or the directory of an earlier answer; "
+                           "the flags below replace its fields")
+    tour.add_argument("--planets", default=None, metavar="LIST",
+                      help="launch planet, flybys and target in order, e.g. earth,venus,venus,earth,jupiter")
+    tour.add_argument("--launch-from", default=None, metavar="DATE", help="first launch day, YYYY-MM-DD")
+    tour.add_argument("--launch-to", default=None, metavar="DATE", help="last launch day, YYYY-MM-DD")
+    tour.add_argument("--leg-days", nargs="+", default=None, metavar="LEG",
+                      help="SHORTEST:LONGEST in days for each leg, or auto (default: from the Hohmann transfer)")
+    tour.add_argument("--max-days", type=float, default=None, metavar="DAYS", help="longest flight time in total")
+    tour.add_argument("--flyby-altitude", nargs="+", default=None, metavar="KM",
+                      help="lowest altitude for each flyby, or auto")
+    tour.add_argument("--arrival-orbit", nargs=2, type=float, default=None, metavar=("LOW_KM", "HIGH_KM"),
+                      help="lowest and highest altitude of the orbit to enter (default: like a real mission's)")
+    tour.add_argument("--effort", default=None, choices=["quick", "normal", "thorough"],
+                      help="how many independent searches: 8, 32 or 192 (default normal)")
+    tour.add_argument("-o", "--output", default=None, metavar="DIR",
+                      help="directory of the answer (default: runs/ and a name made from the question). "
+                           "A finished answer is shown again and an interrupted one goes on")
+    tour.add_argument("--solver", default=None, metavar="FILE",
+                      help="Python source with solve(problem), run in a sandbox (default: differential evolution)")
+    tour.add_argument("--workers", type=int, default=None, metavar="N",
+                      help="searches at the same time (default: one less than the processors)")
+    tour.add_argument("--json", action="store_true", help="print the answer as JSON")
+    solve.set_defaults(handler=_cmd_solve)

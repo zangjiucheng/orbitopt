@@ -26,6 +26,8 @@ the single-scene 3D viewer directly, without going through examples/.
     orbitopt agent solve problem.json --max-iterations 20 --max-evaluations 4000 -o runs/exp-001
     orbitopt optimization verify runs/exp-001     # re-grade the sealed answer
     orbitopt agent replay runs/exp-001            # re-execute without any LLM call
+    orbitopt solve tour --planets earth,venus,earth,jupiter --launch-from 2031-01-01 --launch-to 2033-12-31
+                                        # cheapest route, checked, with a 3D scene
     orbitopt evolve run --suite demo -o runs/evo  # search for better search programs, no LLM by default
     orbitopt evolve report runs/evo               # baseline against best, lineage, failures, spend
 
@@ -45,7 +47,7 @@ from __future__ import annotations
 
 import argparse
 
-from orbitopt.cli import core, crossenv, evolve, flight, launch, optimization, studios, workflows
+from orbitopt.cli import core, crossenv, evolve, flight, launch, optimization, solve, studios, workflows
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -57,7 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="read KEY=VALUE lines (e.g. the LLM_* provider variables) into the environment "
                              "first; variables already set win and no value is printed")
     sub = parser.add_subparsers(dest="command")
-    for group in (core, launch, studios, flight, crossenv, optimization, evolve, workflows):  # the order of --help
+    for group in (core, launch, studios, flight, crossenv, optimization, solve, evolve, workflows):  # the order of --help
         group.register(sub)
     return parser
 
