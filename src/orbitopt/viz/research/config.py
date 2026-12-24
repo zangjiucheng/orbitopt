@@ -60,7 +60,7 @@ class RunConfig:
     programs: int = 50
     runs: int = 3
     seed: int = 0
-    max_evaluations: int = 20_000_000
+    max_evaluations: int = 40_000_000
     max_seconds: int = 14_400
 
     def __post_init__(self):

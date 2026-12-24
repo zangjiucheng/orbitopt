@@ -1,5 +1,7 @@
 """How the second set of gravity-assist problems was chosen. Written and committed before any of them was solved.
 
+One sentence came later and is marked with a star.
+
 The family. A tour starts at Earth, makes two to five flybys and enters an orbit at Mercury, Venus or Mars (inner), or
 at Jupiter or Saturn (outer). Its planets are drawn uniformly from all sequences whose legs are in ``LEG_DAYS`` and that
 do not visit one planet three times in a row. ``LEG_DAYS`` fixes the bounds of a leg by its two planets, with the values
@@ -21,7 +23,9 @@ The choice. A stratum takes its first candidate that passes both tests:
    too easy when the median run scores ``TOO_EASY`` or more, because a grade is a median and would have no room to rise.
    It is hopeless when the best run scores less than ``HOPELESS``.
 
-The first training problems are held to test 2 as well. Nothing else is looked at, and no evolved program takes part.
+The first training problems are held to test 2 as well. * One that fails leaves the training set, and the stratum with its
+number of legs and kind of target takes one candidate more. This was added when two of them had failed, before any
+candidate had been considered as a replacement. Nothing else is looked at, and no evolved program takes part.
 """
 from __future__ import annotations
 
@@ -125,16 +129,25 @@ def verdict(reference: Mapping | None, qualities: Sequence[float] | None) -> str
 
 def choose(references: Mapping[str, Mapping], qualities: Mapping[str, Sequence[float]]
            ) -> tuple[dict[str, list[GravityAssist]], dict[str, str]]:
-    """The accepted candidate of every stratum by group, and the verdict on every candidate that was considered."""
-    chosen: dict[str, list[GravityAssist]] = {group: [] for group in SEEDS}
-    verdicts: dict[str, str] = {}
-    for (group, _, _), candidates in draw().items():
+    """The accepted problems of each group, and the verdict on every problem that was considered."""
+    verdicts = {member.id: verdict(references.get(member.id), qualities.get(member.id))
+                for member in suite.FIRST_TRAINING}
+    kept = [member for member in suite.FIRST_TRAINING if verdicts[member.id] == "accepted"]
+    wanted = {stratum: 1 for stratum in draw()}
+    for member in suite.FIRST_TRAINING:
+        kind = next(kind for kind, targets in TARGETS.items() if member.sequence[-1] in targets)
+        wanted["training", len(member.sequence) - 1, kind] += member not in kept
+    chosen: dict[str, list[GravityAssist]] = {"training": kept, "held-out-2": []}
+    for stratum, candidates in draw().items():
         for candidate in candidates:
-            says = verdicts[candidate.id] = verdict(references.get(candidate.id), qualities.get(candidate.id))
-            if says == "accepted":
-                chosen[group].append(candidate)
-            if says in ("accepted", "unknown"):
+            if not wanted[stratum]:
                 break
+            says = verdicts[candidate.id] = verdict(references.get(candidate.id), qualities.get(candidate.id))
+            if says == "unknown":
+                break
+            if says == "accepted":
+                chosen[stratum[0]].append(candidate)
+                wanted[stratum] -= 1
     return chosen, verdicts
 
 

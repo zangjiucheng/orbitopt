@@ -9,6 +9,7 @@ import pytest
 from orbitopt.evolve import commands
 from orbitopt.evolve.database import RunError
 from orbitopt.evolve.loop import Caps, Settings
+from orbitopt.evolve.suites import SUITES
 from orbitopt.viz.research.config import ConfigError, ModelCaps, RunConfig, configured_provider, new_name
 from orbitopt.viz.research.runs import Runs, State
 
@@ -48,6 +49,21 @@ def test_the_room_a_run_needs_is_what_the_loop_asks_for(tmp_path, suite):
     evaluations, seconds = RunConfig("a", suite, runs=4).room_needed()
     with pytest.raises(ValueError, match=f"can take {evaluations} scorer calls and {seconds} s"):
         commands.run(tmp_path / "run", suite, Settings(Caps(5, 1, 1.0), runs=4))
+
+
+def test_a_run_with_the_defaults_has_room_for_all_its_programs():
+    from orbitopt.cli import build_parser
+
+    config = RunConfig("a")
+    train, _ = SUITES[config.suite]()
+    evaluations, seconds = config.room_needed()
+    # Each program and the baseline get a full grade and a trace. Ten retests go to leading programs.
+    programs = (config.programs + 1) * train.scorer_calls(config.runs + 1)
+    assert evaluations + programs + 10 * train.scorer_calls(config.runs) <= config.max_evaluations
+    assert seconds < config.max_seconds / 2
+    command = build_parser().parse_args(["evolve", "run", "-o", "a"])
+    assert (command.programs, command.runs, command.max_evaluations, command.max_seconds) == (
+        config.programs, config.runs, config.max_evaluations, config.max_seconds)
 
 
 def test_the_provider_is_described_without_its_key():
