@@ -57,7 +57,7 @@ def slow_when_crowded(x):
     return Score(1.0)
 
 
-def test_a_time_limit_met_beside_other_runs_is_checked_alone(monkeypatch):
+def test_a_time_limit_met_beside_other_runs_is_checked_alone_until_one_is_confirmed(monkeypatch):
     monkeypatch.setenv("ORBITOPT_TEST_MAIN_PID", str(os.getpid()))
     suite = Suite((Problem("slow", (0.0,), (1.0,), 1, slow_when_crowded),), {"slow": 1.0})
     source = "def solve(problem):\n    problem.evaluate([0.5])\n    return [0.5]\n"
@@ -67,8 +67,10 @@ def test_a_time_limit_met_beside_other_runs_is_checked_alone(monkeypatch):
         assert [run.reason for run in result.runs] == ["scored", "scored"]
         assert workers.repeated_scorer_calls > 0
         endless = "import time\ndef solve(problem):\n    time.sleep(60)\n"
-        result, _ = grade(endless, suite, {"slow": [1, 2]}, limits, workers.run_all)
-        assert [run.reason for run in result.runs] == ["wall_limit", "wall_limit"]
+        started = time.monotonic()
+        result, _ = grade(endless, suite, {"slow": range(8)}, limits, workers.run_all)
+        assert {run.reason for run in result.runs} == {"wall_limit"}
+        assert time.monotonic() - started < 8  # four rounds of two and one run alone, not eight runs alone
 
 
 def test_workers_do_not_outlive_a_killed_parent(tmp_path):

@@ -1,9 +1,13 @@
 """Grade runs in parallel processes, with the result that one process would give.
 
 Each worker is a trusted process that scores one sandboxed program at a time. Results come back in the order of the
-jobs. CPU time is counted per program and does not depend on its neighbours, but on a busy machine a run can be slow
-enough to meet its wall limit, or its CPU limit when two runs share a core. A run that ends on either limit beside
-others is therefore repeated alone, and only the second verdict counts.
+jobs. On a busy machine a run can be slow enough to meet its wall limit, or its CPU limit when two runs share a core. A
+run that ends on a limit beside others is therefore repeated alone, and only the second verdict counts.
+
+Once a run alone confirms the limit, the program is taken to hang, and its other runs in the same call that ended on
+that limit are not repeated: each would take the whole limit again. So the number of workers can matter for a program
+that hangs on one seed and is just within the limit on another. Honest runs are far from that: of 36,000 runs of the
+first model-written programs, 99% used less than 0.6 s of their 10 s.
 """
 from __future__ import annotations
 
@@ -52,11 +56,14 @@ class Workers:
         if self._pool is None:
             # Spawned on every platform: a fork would copy this process's threads and locks in an unknown state.
             self._pool = ProcessPoolExecutor(self.count, multiprocessing.get_context("spawn"), _start_worker)
-        results = list(self._pool.map(run_job, jobs))
+        results, hangs = list(self._pool.map(run_job, jobs)), set()
         for number, result in enumerate(results):
-            if result.run.reason in TIME_LIMITS:
+            reason = result.run.reason
+            if reason in TIME_LIMITS and reason not in hangs:
                 self.repeated_scorer_calls += result.run.scorer_calls
                 results[number] = run_job(jobs[number])
+                if results[number].run.reason == reason:
+                    hangs.add(reason)
         return results
 
 
