@@ -197,10 +197,10 @@ class Database:
         try:
             with (self.directory / ".lock").open() as lock:
                 fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
-        except FileNotFoundError:
-            return False
-        except OSError:
+        except BlockingIOError:
             return True
+        except OSError:  # no lock file yet, or one that cannot be read
+            return False
         return False
 
     def _put(self, value: Any) -> str | None:
