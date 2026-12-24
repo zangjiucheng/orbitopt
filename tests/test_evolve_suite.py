@@ -5,6 +5,7 @@ import itertools
 import json
 import math
 import random
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -159,3 +160,30 @@ def test_command_line_suite_starts_from_differential_evolution(tmp_path):
         result = run_candidate(source, problem, seed=5)
         assert result.reason.value == "scored", result.detail
         assert result.evaluations == budget
+
+
+def test_no_prompt_names_a_problem_a_planet_a_date_or_a_reference(tmp_path):
+    """The whole loop on the real suite, with a small budget and a model that answers from a list."""
+    from orbitopt.agent.providers import MockProvider
+    from orbitopt.evolve.loop import Caps, Settings, evolve
+    from orbitopt.evolve.proposer import LLMProposer
+    from orbitopt.evolve.suites import BASELINES, SUITES
+
+    train, holdout = (group.with_budget_share(0.01) for group in SUITES["gravity-assist"]())
+    source = BASELINES["gravity-assist"].read_text(encoding="utf-8")
+    lowest = "def solve(problem):\n    problem.evaluate(problem.lower)\n    return problem.lower\n"
+    provider = MockProvider([f"```python\n{program}```" for program in (source + "# 1\n", lowest, source + "# 2\n")])
+    evolve(tmp_path / "run", train, holdout, LLMProposer(provider), source,
+           Settings(Caps(3, 10**7, 10**5, 3, 10**6), runs=1, retests=0, fresh_share=0.5), workers=4)
+
+    prompts = "\n".join(message.content for request in provider.requests for message in request.messages)
+    assert len(provider.requests) == 3 and "from scratch" in prompts and "break a constraint" in prompts
+    assert f"Problem {len(train.problems)} (" in prompts
+    words = set(re.findall(r"[a-z]+", prompts.lower()))
+    assert not words & {"mercury", "venus", "earth", "mars", "jupiter", "saturn", "planet", "launch", "holdout", "held",
+                        *(member.id.rpartition("-")[2] for member in MEMBERS.values())}
+    numbers = set(re.findall(r"\d+(?:\.\d+)?", prompts))
+    for member in MEMBERS.values():
+        assert member.id not in prompts
+        secrets = (*member.launch_window, member.arrival_pericentre_km, round(BEST_KNOWN[member.id]))
+        assert not numbers & {text for value in secrets if value >= 1000 for text in (f"{value:.0f}", f"{value:.1f}")}
