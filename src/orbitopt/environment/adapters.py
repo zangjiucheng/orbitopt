@@ -585,9 +585,8 @@ class TudatSpiceBackend:
                 f"[{lo}, {hi}] -- refusing to extrapolate the kernel pool")
         from orbitopt.timescales import utc_mjd2000_to_tdb_seconds
         from tudatpy.interface import spice
-        if not getattr(spice, "_orbitopt_kernels_loaded", False):
-            spice.load_standard_kernels()
-            setattr(spice, "_orbitopt_kernels_loaded", True)
+        from orbitopt.spice_kernels import load_once
+        load_once(spice)
         state = spice.get_body_cartesian_state_at_epoch(
             str(body).capitalize(), "Earth", self._frame, "NONE",
             utc_mjd2000_to_tdb_seconds(t))

@@ -49,7 +49,9 @@ def _ensure_spice_loaded():
     if not _SPICE_LOADED:
         from tudatpy.interface import spice
 
-        spice.load_standard_kernels()
+        from orbitopt.spice_kernels import load_once
+
+        load_once(spice)
         _SPICE_LOADED = True
 
 

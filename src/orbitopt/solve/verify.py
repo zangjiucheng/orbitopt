@@ -74,7 +74,9 @@ def _reference_positions():
     """A function from planet and time (days since J2000) to kilometres from the Sun, ecliptic and equinox J2000."""
     from tudatpy.interface import spice
 
-    spice.load_standard_kernels()  # files that TudatPy installed; it downloads nothing
+    from orbitopt.spice_kernels import load_once
+
+    load_once(spice)  # files that TudatPy installed; it downloads nothing
 
     def position(planet: str, time: float) -> np.ndarray:
         # Planet centres are in short kernels only. A barycentre is within 300 km of its planet.

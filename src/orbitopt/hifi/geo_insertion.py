@@ -30,6 +30,7 @@ from tudatpy.interface import spice
 from orbitopt.bodies import mjd2000_from_date, mjd2000_to_ephemeris_seconds
 from orbitopt.hifi import report as _report
 from orbitopt.hifi.tudat_propagate import propagate_multi_arc, propagation_report_section
+from orbitopt.spice_kernels import load_once
 
 GEO_PERTURBATIONS = dict(
     perturbing_bodies=("Earth", "Moon", "Sun"),
@@ -38,7 +39,7 @@ GEO_PERTURBATIONS = dict(
 
 
 def _mu_earth() -> float:
-    spice.load_standard_kernels()
+    load_once(spice)
     return spice.get_body_gravitational_parameter("Earth")
 
 

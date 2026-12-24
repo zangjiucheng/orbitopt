@@ -10,6 +10,7 @@ import pykep as pk
 from tudatpy.interface import spice
 
 from orbitopt.timescales import utc_mjd2000_to_tdb_seconds
+from orbitopt.spice_kernels import load_once
 
 _JPL_LP_BODIES = (
     "mercury", "venus", "earth", "mars", "jupiter",
@@ -22,7 +23,7 @@ _SPICE_LOADED = False
 def _ensure_spice_loaded() -> None:
     global _SPICE_LOADED
     if not _SPICE_LOADED:
-        spice.load_standard_kernels()
+        load_once(spice)
         _SPICE_LOADED = True
 
 

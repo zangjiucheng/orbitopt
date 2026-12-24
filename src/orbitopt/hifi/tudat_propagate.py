@@ -37,6 +37,7 @@ from orbitopt.hifi import report as _report
 # pair lives in orbitopt.hifi.tolerances so a tolerance does not require
 # importing tudatpy; these names remain the propagator's defaults.
 from orbitopt.hifi.tolerances import VERIFY_ATOL, VERIFY_RTOL
+from orbitopt.spice_kernels import load_once
 
 DEFAULT_INTEGRATOR = "dop853"
 VERIFY_MIN_STEP = 1e-3  # s
@@ -47,7 +48,7 @@ _SPICE_LOADED = False
 def _ensure_spice_loaded():
     global _SPICE_LOADED
     if not _SPICE_LOADED:
-        spice.load_standard_kernels()
+        load_once(spice)
         _SPICE_LOADED = True
 
 
