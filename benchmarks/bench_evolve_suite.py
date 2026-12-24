@@ -5,6 +5,10 @@
 independent check passes it. ``baselines`` gives each method the budget a candidate program gets. ``summary`` prints
 the tables from its output. Copy new references into ``suite.py`` by hand.
 
+The second set of problems comes from ``evolve_suite_draw.py``, which draws candidates and says which ones to take.
+``difficulty`` measures what its second test needs. ``merge`` puts several reference files together: every candidate had
+16 runs per method of 1000000 calls, and those whose methods did not agree had 16 more of 4000000 (seeds from 100).
+
 Settings are the library defaults except where METHODS says otherwise. An optimizer that converges early restarts
 with a new population, so every run spends its whole budget. What counts is the best valid point a run evaluated.
 
@@ -16,11 +20,23 @@ Needs SciPy and pygmo. Without the two thread limits every worker takes two core
     python bench_evolve_suite.py references --seeds 24 --budget 1000000 --workers 32 --out $OUT/references.json
     python bench_evolve_suite.py baselines --seeds 30 --budget 20000 --workers 32 --out $OUT/baselines.json
     python bench_evolve_suite.py summary $OUT/baselines.json
+
+    M="de-tight de-boxes de1220 hopping"
+    python bench_evolve_suite.py references --seeds 16 --budget 1000000 --workers 32 --methods $M \\
+        --problems ID --out a.json
+    python bench_evolve_suite.py references --seeds 16 --budget 4000000 --first-seed 100 --workers 32 --methods $M \\
+        --problems ID --out b.json
+    python bench_evolve_suite.py merge a.json b.json --out $OUT/references-2.json
+    python bench_evolve_suite.py difficulty --references $OUT/references-2.json --workers 32 --out $OUT/difficulty.json
+    python bench_evolve_suite.py baselines --seeds 30 --budget 20000 --workers 32 --problems ID \\
+        --out $OUT/baselines-2.json
 """
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
+import math
 import platform
 import statistics
 from collections import defaultdict
@@ -31,16 +47,21 @@ from typing import Callable
 
 import numpy as np
 
+import evolve_suite_draw
+from evolve_suite_draw import REACHED
+from orbitopt.evolve.fitness import Suite, derive_seed, grade
 from orbitopt.evolve.problems import suite
 from orbitopt.evolve.problems.cassini1 import CASSINI1
 from orbitopt.evolve.problems.gravity_assist import GravityAssist
+from orbitopt.evolve.sandbox import Limits
+from orbitopt.evolve.suites import BASELINES, GRAVITY_ASSIST_BUDGET
+from orbitopt.evolve.workers import Workers
 
 ESA_CASSINI1_M_S = 4930.7
 """ESA's published value. The searches never see it; ``references`` shows whether they find it."""
-PROBLEMS = {member.id: member for member in (CASSINI1, *suite.TRAINING, *suite.HELD_OUT)}
-BEST_KNOWN = {CASSINI1.id: ESA_CASSINI1_M_S, **suite.TRAINING_BEST_KNOWN_M_S, **suite.HELD_OUT_BEST_KNOWN_M_S}
-REACHED = 1e-4
-"""A run reaches a value when it ends within this fraction of it."""
+FIRST = (CASSINI1, *suite.FIRST_TRAINING, *suite.FIRST_HELD_OUT)
+PROBLEMS = {member.id: member for member in (*FIRST, *itertools.chain(*evolve_suite_draw.draw().values()))}
+BEST_KNOWN = {CASSINI1.id: ESA_CASSINI1_M_S, **suite.BEST_KNOWN_M_S}
 
 
 class BudgetSpent(Exception):
@@ -124,6 +145,29 @@ def dual_annealing(score: Counter, rng: np.random.Generator) -> None:
         minimize(score, [(0.0, 1.0)] * score.dimension, seed=int(rng.integers(2**31)), maxiter=10**6, maxfun=10**9)
 
 
+def basin_hopping(score: Counter, rng: np.random.Generator) -> None:
+    """Nelder-Mead from a jump away from the best local minimum, and a new start after 40 jumps without progress.
+
+    It has no population, so it does not fail where the differential evolutions fail together.
+    """
+    from scipy.optimize import minimize
+
+    def descend(start: np.ndarray, calls: int):
+        found = minimize(score, start, method="Nelder-Mead", options={"xatol": 1e-9, "fatol": 1e-6, "maxfev": calls})
+        return found.fun, np.clip(found.x, 0.0, 1.0)
+
+    while True:
+        value, here = descend(min(rng.random((200, score.dimension)), key=score), 1000)
+        failures = 0
+        while failures < 40:
+            jump = 10.0 ** rng.uniform(-3.0, -0.3) * rng.standard_cauchy(score.dimension)
+            jump *= rng.random(score.dimension) < rng.choice([0.3, 1.0])
+            trial_value, trial = descend((here + jump) % 1.0, 400)
+            failures += 1
+            if trial_value < value - 1e-3:
+                value, here, failures = trial_value, trial, 0
+
+
 def pygmo_search(score: Counter, rng: np.random.Generator, algorithm: str, population: int, **settings) -> None:
     import pygmo
     problem = pygmo.problem(PygmoProblem(score))
@@ -146,6 +190,7 @@ REFERENCE_METHODS: dict[str, Callable[[Counter, np.random.Generator], None]] = {
     "de-boxes": boxed_de,
     "de1220": METHODS["de1220"],
     "annealing": dual_annealing,
+    "hopping": basin_hopping,
 }
 
 
@@ -181,8 +226,9 @@ def polish(definition: GravityAssist, unit: np.ndarray) -> list[float]:
 
 def references(args: argparse.Namespace) -> dict:
     from orbitopt.evolve.problems.gravity_assist_check import check
-    problems = args.problems or list(PROBLEMS)
-    jobs = [(p, m, seed, args.budget, ()) for seed in range(args.seeds) for p in problems for m in REFERENCE_METHODS]
+    problems = args.problems or [member.id for member in FIRST]
+    jobs = [(p, m, seed, args.budget, ()) for seed in range(args.first_seed, args.first_seed + args.seeds)
+            for p in problems for m in args.methods]
     runs: dict[str, list[tuple[str, Counter]]] = defaultdict(list)
     with ProcessPoolExecutor(args.workers) as pool:
         for job, score in zip(jobs, pool.map(run, jobs)):
@@ -201,29 +247,83 @@ def references(args: argparse.Namespace) -> dict:
             "launch_m_s": result.launch_dv_m_s, "flybys_m_s": result.flyby_dv_m_s,
             "insertion_m_s": result.insertion_dv_m_s, "flyby_radius_km": result.flyby_radius_km,
             "largest_leg_miss_km": max(report.leg_miss_km),
-            "runs_that_reach_it": {
-                method: sum(score.best < value * (1.0 + REACHED) for name, score in found if name == method)
-                for method in REFERENCE_METHODS}}
+            "searches": [{"calls_per_run": args.budget, "first_seed": args.first_seed}]}
+        by_run = {method: [reached(score.best) for name, score in found if name == method] for method in args.methods}
+        table[problem]["searches"][0] |= {"best_m_s_by_run": by_run, "status_by_run": statuses(by_run)}
+        count_agreement(table[problem])
         print(problem, f"{value:.3f}", table[problem]["runs_that_reach_it"], flush=True)
     return {"runs_per_method": args.seeds, "calls_per_run": args.budget, "problems": table}
 
 
+def count_agreement(entry: dict) -> None:
+    limit = entry["best_known_m_s"] * (1.0 + REACHED)
+    counts: dict[str, int] = defaultdict(int)
+    for search in entry["searches"]:
+        for method, values in search["best_m_s_by_run"].items():
+            counts[method] += sum(value is not None and value < limit for value in values)
+    entry["runs_that_reach_it"] = dict(counts)
+
+
+def merge(files: list[dict]) -> dict:
+    """All searches of each problem together, with the lowest value that any of them found."""
+    problems: dict[str, dict] = {}
+    for identifier, entry in itertools.chain(*(data["problems"].items() for data in files)):
+        known = problems.get(identifier, entry)
+        better = min(known, entry, key=lambda one: one["best_known_m_s"])
+        searches = [*known["searches"], *entry["searches"]] if identifier in problems else entry["searches"]
+        problems[identifier] = {**better, "searches": searches}
+        count_agreement(problems[identifier])
+    return {**{key: files[0][key] for key in ("python", "platform", "scipy", "pygmo")}, "problems": problems}
+
+
+def difficulty(args: argparse.Namespace) -> dict:
+    """The score of every baseline run at the suite's budget, graded in the sandbox as a search grades it."""
+    known = json.loads(args.references.read_text(encoding="utf-8"))["problems"]
+    problems = args.problems or list(known)
+    judged = Suite(tuple(PROBLEMS[p].problem(GRAVITY_ASSIST_BUDGET) for p in problems),
+                   {p: known[p]["best_known_m_s"] for p in problems})
+    seeds = {p: [derive_seed("suite-2-difficulty", p, k) for k in range(evolve_suite_draw.BASELINE_SEEDS)]
+             for p in problems}
+    with Workers(args.workers) as workers:
+        result, _ = grade(BASELINES["gravity-assist"].read_text(encoding="utf-8"), judged, seeds, Limits(),
+                          workers.run_all)
+    if result.rejection:
+        raise SystemExit(f"the baseline failed: {result.rejection}")
+    return {p: [round(one.quality, 5) for one in result.runs if one.problem == p] for p in problems}
+
+
 def baselines(args: argparse.Namespace) -> dict:
     checkpoints = tuple(args.budget // share for share in (4, 2, 1))
-    problems = args.problems or list(PROBLEMS)
+    problems = args.problems or [member.id for member in FIRST]
     jobs = [(p, m, seed, args.budget, checkpoints) for seed in range(args.seeds) for p in problems for m in METHODS]
     best: dict = {p: {m: [] for m in METHODS} for p in problems}
     with ProcessPoolExecutor(args.workers) as pool:
         for job, score in zip(jobs, pool.map(run, jobs)):
-            best[job[0]][job[1]].append([round(value, 2) for value in score.best_at])
-    return {"seeds": args.seeds, "calls": checkpoints, "best_valid_m_s_by_seed_then_calls": best}
+            best[job[0]][job[1]].append([reached(value) for value in score.best_at])
+    return {"seeds": args.seeds, "calls": checkpoints, "best_valid_m_s_by_seed_then_calls": best,
+            "status_by_seed_then_calls": statuses(best)}
+
+
+def reached(best: float) -> float | None:
+    """The best valid value for a result file, or None when the run had met no valid point by then."""
+    return round(best, 2) if math.isfinite(best) else None
+
+
+def statuses(values):
+    """``values`` with each number replaced by ``ok`` and each None by ``undefined``, as in ``science.artifact``."""
+    if isinstance(values, dict):
+        return {key: statuses(value) for key, value in values.items()}
+    if isinstance(values, list):
+        return [statuses(value) for value in values]
+    return "undefined" if values is None else "ok"
 
 
 def summarize(data: dict) -> str:
     """Per number of calls: how far each method's median run is above the best-known value, and its rank by group."""
-    groups = {"calibration": [CASSINI1.id], "training": [m.id for m in suite.TRAINING],
-              "held-out": [m.id for m in suite.HELD_OUT]}
     best = data["best_valid_m_s_by_seed_then_calls"]
+    groups = {"calibration": (CASSINI1,), "training": (*suite.FIRST_TRAINING, *suite.SECOND_TRAINING),
+              "held-out": (*suite.FIRST_HELD_OUT, *suite.HELD_OUT)}
+    groups = {group: [m.id for m in members if m.id in best] for group, members in groups.items()}
     lines = []
     for k, calls in enumerate(data["calls"]):
         lines += ["", f"{calls} calls, {data['seeds']} seeds: percent above the best-known value, median (quartiles), "
@@ -233,7 +333,8 @@ def summarize(data: dict) -> str:
         for group, members in groups.items():
             ranks[group] = {method: [] for method in METHODS}
             for problem in members:
-                gaps = {method: [100.0 * (values[k] / BEST_KNOWN[problem] - 1.0) for values in best[problem][method]]
+                gaps = {method: [100.0 * ((math.inf if values[k] is None else values[k]) / BEST_KNOWN[problem] - 1.0)
+                                 for values in best[problem][method]]
                         for method in METHODS}
                 median = {method: statistics.median(gaps[method]) for method in METHODS}
                 cells = []
@@ -252,23 +353,38 @@ def summarize(data: dict) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("references", "baselines"):
+    for name in ("references", "baselines", "difficulty"):
         command = commands.add_parser(name)
-        command.add_argument("--seeds", type=int, required=True)
-        command.add_argument("--budget", type=int, required=True, help="scorer calls per run")
+        if name == "difficulty":
+            command.add_argument("--references", type=Path, required=True)
+        else:
+            command.add_argument("--seeds", type=int, required=True)
+            command.add_argument("--budget", type=int, required=True, help="scorer calls per run")
         command.add_argument("--workers", type=int, default=1)
         command.add_argument("--problems", nargs="*", choices=list(PROBLEMS))
         command.add_argument("--out", type=Path, required=True)
+        if name == "references":
+            command.add_argument("--methods", nargs="*", choices=list(REFERENCE_METHODS),
+                                 default=list(REFERENCE_METHODS))
+            command.add_argument("--first-seed", type=int, default=0)
+    command = commands.add_parser("merge")
+    command.add_argument("results", type=Path, nargs="+")
+    command.add_argument("--out", type=Path, required=True)
     commands.add_parser("summary").add_argument("results", type=Path)
     args = parser.parse_args()
     if args.command == "summary":
         print(summarize(json.loads(args.results.read_text(encoding="utf-8"))))
         return
+    if args.command in ("merge", "difficulty"):
+        data = difficulty(args) if args.command == "difficulty" else merge(
+            [json.loads(path.read_text(encoding="utf-8")) for path in args.results])
+        args.out.write_text(json.dumps(data, allow_nan=False) + "\n", encoding="utf-8")
+        return
     import pygmo
     import scipy
     data = {"python": platform.python_version(), "platform": platform.platform(), "scipy": scipy.__version__,
             "pygmo": pygmo.__version__, **(references if args.command == "references" else baselines)(args)}
-    args.out.write_text(json.dumps(data) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(data, allow_nan=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

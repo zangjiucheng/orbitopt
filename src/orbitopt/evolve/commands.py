@@ -9,7 +9,7 @@ from .calls import CASSETTE, spent
 from .database import Database, Program, RunError, read_lines
 from .fitness import Suite
 from .islands import ranked
-from .loop import BASELINE, Settings, evolve, replay
+from .loop import BASELINE, Settings, evolve, replay, require_same_suites
 from .proposer import LLMProposer, MutationProposer, Proposer
 from .suites import BASELINES, SUITES
 from .workers import default_count
@@ -35,10 +35,12 @@ def run(directory: str | Path, suite: str, settings: Settings, *, baseline: str 
 
 def resume(directory: str | Path, workers: int | None = None) -> dict:
     """Finish an interrupted run with the settings and caps it was started with."""
-    Database(directory).require_current_format()
-    config = _config(directory)
+    config, database = _config(directory), Database(directory)
+    database.require_current_format()
     launched_with = config["launched_with"]
-    evolve(directory, *_suites(launched_with["suite"]), _proposer(launched_with["provider"], directory),
+    suites = _suites(launched_with["suite"])
+    require_same_suites(database, *suites)
+    evolve(directory, *suites, _proposer(launched_with["provider"], directory),
            config["baseline"], Settings.from_dict(config["settings"]), launched_with,
            _count(workers))
     return report(directory)

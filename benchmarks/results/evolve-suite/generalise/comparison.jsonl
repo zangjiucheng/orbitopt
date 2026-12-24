@@ -1,0 +1,11 @@
+{"programs": "all programs (49)", "runs": "all seeds", "resampled": "seeds", "first": [0.819, 0.718, 0.884], "present": [0.829, 0.702, 0.901], "difference": [0.007, -0.089, 0.102]}
+{"programs": "all programs (49)", "runs": "all seeds", "resampled": "problems", "first": [0.717, 0.026, 0.884], "present": [0.681, 0.066, 0.876], "difference": [-0.007, -0.51, 0.313]}
+{"programs": "all programs (49)", "runs": "equal cost", "resampled": "seeds", "first": [0.792, 0.643, 0.872], "present": [0.748, 0.545, 0.867], "difference": [-0.039, -0.265, 0.134]}
+{"programs": "all programs (49)", "runs": "equal cost", "resampled": "problems", "first": [0.67, -0.003, 0.848], "present": [0.569, -0.028, 0.825], "difference": [-0.051, -0.665, 0.383]}
+{"programs": "upper half (25)", "runs": "all seeds", "resampled": "seeds", "first": [0.439, 0.005, 0.742], "present": [0.435, -0.082, 0.787], "difference": [-0.008, -0.515, 0.482]}
+{"programs": "upper half (25)", "runs": "all seeds", "resampled": "problems", "first": [0.215, -0.447, 0.754], "present": [0.221, -0.604, 0.777], "difference": [-0.007, -0.85, 0.705]}
+{"programs": "upper half (25)", "runs": "equal cost", "resampled": "seeds", "first": [0.353, -0.206, 0.724], "present": [0.336, -0.266, 0.754], "difference": [-0.016, -0.693, 0.644]}
+{"programs": "upper half (25)", "runs": "equal cost", "resampled": "problems", "first": [0.189, -0.456, 0.731], "present": [0.159, -0.596, 0.733], "difference": [-0.035, -0.917, 0.809]}
+{"programs": "all programs (49)", "runs": "all seeds", "resampled": "nothing", "first": 0.881207079609871, "present": 0.8795506776846924}
+{"best by": "first", "program": "42", "training": 0.894, "held-out gain over the baseline": 0.023, "its held-out rank": 9}
+{"best by": "present", "program": "42", "training": 0.8018, "held-out gain over the baseline": 0.023, "its held-out rank": 9}

@@ -533,6 +533,21 @@ def test_the_command_line_runs_without_a_model_by_default_and_reports(tmp_path, 
     assert code == 0 and "reproduced every program" in text
 
 
+def test_a_run_from_before_its_suite_changed_is_reported_and_not_continued(tmp_path, capsys):
+    old, copy = tmp_path / "old", tmp_path / "copy"
+    orbitopt(capsys, "run", "--suite", "demo", "-o", old, "--programs", 1, "--runs", 1)
+    config = json.loads((old / "config.json").read_text())
+    config["train"].pop()  # the suite of that name has one problem more by now
+    (old / "config.json").write_text(json.dumps(config))
+    before = {path: path.read_bytes() for path in old.rglob("*") if path.is_file()}
+    code, out, _ = orbitopt(capsys, "report", old, "--json")
+    assert code == 0 and json.loads(out)["finished"] and json.loads(out)["suite"] == "demo"
+    for command in (["resume", old], ["run", "--replay", old, "-o", copy]):
+        code, _, error = orbitopt(capsys, *command)
+        assert code == 2 and "problems have changed since. It can be reported" in error
+    assert not copy.exists() and {path: path.read_bytes() for path in old.rglob("*") if path.is_file()} == before
+
+
 @pytest.mark.parametrize("arguments, message", [
     (["--suite", "demo", "--provider", "local", "--model", "m"], "--max-calls"),
     (["--suite", "no-such-suite"], "demo"),

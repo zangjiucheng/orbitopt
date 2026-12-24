@@ -5,6 +5,7 @@ import itertools
 import json
 import math
 import random
+import re
 from dataclasses import replace
 from pathlib import Path
 
@@ -16,10 +17,17 @@ from orbitopt.evolve.problems.gravity_assist import AU_KM, planet_state
 
 GROUPS = {"training": (suite.TRAINING, suite.training, suite.TRAINING_BEST_KNOWN_M_S),
           "held-out": (suite.HELD_OUT, suite.held_out, suite.HELD_OUT_BEST_KNOWN_M_S)}
-MEMBERS = {member.id: member for member in (*suite.TRAINING, *suite.HELD_OUT)}
-BEST_KNOWN = {**suite.TRAINING_BEST_KNOWN_M_S, **suite.HELD_OUT_BEST_KNOWN_M_S}
-SOLUTIONS = json.loads((Path(__file__).resolve().parents[1] / "benchmarks" / "results" / "evolve-suite" /
-                        "references.json").read_text(encoding="utf-8"))["problems"]
+MEMBERS = {member.id: member for member in (*suite.FIRST_TRAINING, *suite.SECOND_TRAINING, *suite.FIRST_HELD_OUT,
+                                            *suite.HELD_OUT)}
+BEST_KNOWN = suite.BEST_KNOWN_M_S
+
+
+def results(name: str) -> dict:
+    folder = Path(__file__).resolve().parents[1] / "benchmarks" / "results" / "evolve-suite"
+    return json.loads((folder / name).read_text(encoding="utf-8"))
+
+
+SOLUTIONS = {**results("references.json")["problems"], **results("references-2.json")["problems"]}
 
 
 def random_vectors(member, count: int, seed: int) -> list[list[float]]:
@@ -38,13 +46,29 @@ def test_a_group_gives_problems_and_a_best_known_value_for_each(group):
 
 
 def test_training_and_held_out_share_no_sequence_and_no_launch_date():
-    assert len(MEMBERS) == len(suite.TRAINING) + len(suite.HELD_OUT)
-    for ours, theirs in itertools.product(suite.TRAINING, (*suite.HELD_OUT, CASSINI1)):
-        assert ours.sequence != theirs.sequence
-        assert ours.launch_window[1] < theirs.launch_window[0] or theirs.launch_window[1] < ours.launch_window[0]
-    for theirs in suite.HELD_OUT:
-        assert theirs.sequence != CASSINI1.sequence
-        assert CASSINI1.launch_window[1] < theirs.launch_window[0]
+    assert len(suite.TRAINING) == 14 and len(suite.HELD_OUT) == 8
+    assert len({member.sequence for member in (*MEMBERS.values(), CASSINI1)}) == len(MEMBERS) + 1 == len(BEST_KNOWN) + 1
+    groups = (*suite.FIRST_TRAINING, *suite.SECOND_TRAINING), suite.FIRST_HELD_OUT, suite.HELD_OUT, (CASSINI1,)
+    for ours, theirs in itertools.combinations(groups, 2):
+        for one, other in itertools.product(ours, theirs):
+            assert one.launch_window[1] < other.launch_window[0] or other.launch_window[1] < one.launch_window[0]
+
+
+def test_the_problems_are_the_ones_the_written_rule_accepts():
+    from benchmarks import evolve_suite_draw
+
+    chosen, verdicts = evolve_suite_draw.choose(SOLUTIONS, results("difficulty.json"))
+    assert chosen == {"training": list(suite.TRAINING), "held-out-2": list(suite.HELD_OUT)}
+    assert "unknown" not in verdicts.values()
+
+
+def test_no_run_of_a_standard_optimizer_or_of_the_baseline_beats_a_reference():
+    for name in ("baselines.json", "baselines-2.json"):
+        for problem, by_method in results(name)["best_valid_m_s_by_seed_then_calls"].items():
+            known = BEST_KNOWN.get(problem, 4930.7)
+            values = [value for runs in by_method.values() for run in runs for value in run if value is not None]
+            assert min(values) > known - 0.01  # the values are rounded
+    assert max(quality for runs in results("difficulty.json").values() for quality in runs) <= 1.0
 
 
 @pytest.mark.parametrize("member", MEMBERS.values(), ids=MEMBERS)
@@ -159,3 +183,30 @@ def test_command_line_suite_starts_from_differential_evolution(tmp_path):
         result = run_candidate(source, problem, seed=5)
         assert result.reason.value == "scored", result.detail
         assert result.evaluations == budget
+
+
+def test_no_prompt_names_a_problem_a_planet_a_date_or_a_reference(tmp_path):
+    """The whole loop on the real suite, with a small budget and a model that answers from a list."""
+    from orbitopt.agent.providers import MockProvider
+    from orbitopt.evolve.loop import Caps, Settings, evolve
+    from orbitopt.evolve.proposer import LLMProposer
+    from orbitopt.evolve.suites import BASELINES, SUITES
+
+    train, holdout = (group.with_budget_share(0.01) for group in SUITES["gravity-assist"]())
+    source = BASELINES["gravity-assist"].read_text(encoding="utf-8")
+    lowest = "def solve(problem):\n    problem.evaluate(problem.lower)\n    return problem.lower\n"
+    provider = MockProvider([f"```python\n{program}```" for program in (source + "# 1\n", lowest, source + "# 2\n")])
+    evolve(tmp_path / "run", train, holdout, LLMProposer(provider), source,
+           Settings(Caps(3, 10**7, 10**5, 3, 10**6), runs=1, retests=0, fresh_share=0.5), workers=4)
+
+    prompts = "\n".join(message.content for request in provider.requests for message in request.messages)
+    assert len(provider.requests) == 3 and "from scratch" in prompts and "break a constraint" in prompts
+    assert f"Problem {len(train.problems)} (" in prompts
+    words = set(re.findall(r"[a-z]+", prompts.lower()))
+    assert not words & {"mercury", "venus", "earth", "mars", "jupiter", "saturn", "planet", "launch", "holdout", "held",
+                        *(member.id.rpartition("-")[2] for member in MEMBERS.values())}
+    numbers = set(re.findall(r"\d+(?:\.\d+)?", prompts))
+    for member in MEMBERS.values():
+        assert member.id not in prompts
+        secrets = (*member.launch_window, member.arrival_pericentre_km, round(BEST_KNOWN[member.id]))
+        assert not numbers & {text for value in secrets if value >= 1000 for text in (f"{value:.0f}", f"{value:.1f}")}

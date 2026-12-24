@@ -115,8 +115,8 @@ def register(sub):
                                  "random walk; differential evolution for gravity-assist)")
     evolve_run.add_argument("--programs", type=int, default=50, metavar="N",
                             help="new programs to try (default 50)")
-    evolve_run.add_argument("--max-evaluations", type=int, default=20_000_000, metavar="N",
-                            help="hard cap on objective evaluations, held-out grading included (default 20000000)")
+    evolve_run.add_argument("--max-evaluations", type=int, default=40_000_000, metavar="N",
+                            help="hard cap on objective evaluations, held-out grading included (default 40000000)")
     evolve_run.add_argument("--max-seconds", type=float, default=14_400.0, metavar="S",
                             help="hard cap on wall time, held-out grading included (default 14400)")
     evolve_run.add_argument("--cpu-seconds", type=int, default=10, metavar="S",
