@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "927aa4fb815003eb1a0bfba12acd45a5064b4829",
-    "commit_count": 1481,
+    "head_sha": "6c9a0bbf08d1c5843c3a9cbdc1ff2f62c4335c8b",
+    "commit_count": 1482,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
