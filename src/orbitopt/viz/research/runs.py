@@ -2,7 +2,8 @@
 
 Work started here is ``python -m orbitopt evolve run`` or ``orbitopt solve tour`` in a session of its own, so it goes on
 when the window closes. Two files in its directory belong to this module: ``launch.json`` with the process id and
-``launch.log`` with what the process printed. Everything else belongs to ``orbitopt.evolve`` and ``orbitopt.solve``.
+``launch.log`` with what the process printed. An ascent has its own pair in its own folder. Everything else belongs to
+``orbitopt.evolve`` and ``orbitopt.solve``.
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from orbitopt.evolve.commands import report as read_report
 from orbitopt.evolve.database import FORMAT, Database, RunError
+from orbitopt.solve import ascent, ascent_commands
 from orbitopt.solve import commands as solving
 from orbitopt.solve import launch_commands as launching
 from orbitopt.solve.launch import LaunchRequest
@@ -82,7 +84,8 @@ class Run:
 @dataclass(frozen=True)
 class Answer:
     """One tour question. ``record`` is what ``orbitopt.solve.commands.read`` returns, and empty when it is damaged.
-    ``launches`` is what ``orbitopt.solve.launch_commands.read_launches`` returns."""
+    ``launches`` is what ``orbitopt.solve.ascent_commands.read_flown_launches`` returns. The ``ascent`` of each launch
+    also has ``can_stop`` and ``error`` here."""
 
     directory: Path
     state: State
@@ -107,6 +110,10 @@ class Answer:
     @property
     def route(self) -> dict | None:
         return (self.record.get("answer") or {}).get("route")
+
+    @property
+    def flying(self) -> bool:
+        return any(launched["ascent"]["state"] == "flying" for launched in self.launches["launches"])
 
     @property
     def lowest(self) -> float | None:
@@ -147,13 +154,15 @@ class Runs:
         asked = (directory / solving.QUESTION).exists()
         names = (solving.QUESTION, solving.ANSWER, solving.CHECK, launching.FOLDER) if asked else (
             "config.json", "programs.jsonl", "holdout.json")
-        files = tuple((stat.st_mtime_ns, stat.st_size) if (stat := _stat(directory / name)) else None
-                      for name in names)
+        paths = [directory / name for name in names]
+        if asked:
+            paths += sorted((directory / launching.FOLDER).glob("*.ascent/**/*"))
+        files = tuple((path, stat.st_mtime_ns, stat.st_size) if (stat := _stat(path)) else None for path in paths)
         known = self._finished.get(directory)
         if known and known[0] == files:
             return known[1]
         run = self._read_answer(directory) if asked else self._read(directory)
-        if run.state is State.FINISHED:  # nothing is written to it again, except launches in their own folder
+        if run.state is State.FINISHED and not (asked and run.flying):  # only launches are still written to it
             self._finished[directory] = files, run
         return run
 
@@ -188,13 +197,24 @@ class Runs:
             return Answer(directory, State.DAMAGED, **times, error=f"{type(error).__name__}: {error}")
         if record["finished"]:
             try:
-                launches = launching.read_launches(directory)
+                launches = self._launches(directory)
             except solving.AnswerError as error:  # the answer itself is fine
                 return Answer(directory, State.FINISHED, **times, record=record, error=str(error))
             return Answer(directory, State.FINISHED, **times, record=record, launches=launches)
         if pid is not None or record["running"]:
             return Answer(directory, State.RUNNING, **times, record=record)
         return Answer(directory, State.INTERRUPTED, **times, record=record, error=_logged_error(directory))
+
+    def _launches(self, directory: Path) -> dict:
+        found = ascent_commands.read_flown_launches(directory)
+        for launched in found["launches"]:
+            state, folder = launched["ascent"], ascent_commands.ascent_folder(directory, launched["name"])
+            working = self._pid(folder) is not None
+            if working and state["state"] != "flying":  # it has just begun, and takes the lock in a moment
+                state |= {"state": "flying", "record": None}
+            state |= {"can_stop": working,
+                      "error": _logged_error(folder) if state["state"] in ("none", "stopped") else ""}
+        return found
 
     # ----------------------------------------------------------------------------------------------- processes
     def start(self, folder: Path, config: RunConfig) -> Path:
@@ -222,6 +242,31 @@ class Runs:
     @staticmethod
     def compare(directory: Path) -> None:
         launching.compare_tour(directory)
+
+    def fly(self, directory: Path, launch: str) -> None:
+        """Fly the ascent of the launch with this name. It takes minutes, so it has a process of its own."""
+        folder = ascent_commands.ascent_folder(directory, launch)
+        launched = next(found for found in launching.read_launches(directory)["launches"] if found["name"] == launch)
+        ascent.require_model(launched["request"]["vehicle"])
+        ascent.require_tools()
+        if self._pid(folder) is not None:
+            raise RunError("This ascent is being flown already")
+        folder.mkdir(exist_ok=True)
+        self._launch(folder, ["solve", "ascent", str(directory), "--launch", launch])
+
+    def stop_flying(self, directory: Path, launch: str) -> None:
+        """End the search and every simulation of it."""
+        folder = ascent_commands.ascent_folder(directory, launch)
+        pid = self._pid(folder)
+        try:
+            self.stop(folder)
+        except RunError:
+            if pid is None:
+                raise
+        try:
+            os.killpg(pid, signal.SIGKILL)  # its session is only its own processes; normally none is left
+        except (ProcessLookupError, PermissionError):
+            pass
 
     def resume(self, directory: Path) -> None:
         run = self.read(directory)
@@ -272,7 +317,8 @@ class Runs:
         command = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)], capture_output=True, text=True,
                                  check=False).stdout
         ours = " evolve " in command or " solve " in command
-        return pid if ours and str(directory) in command else None
+        named = (str(directory),) if directory.suffix != ".ascent" else (str(directory.parents[1]), directory.stem)
+        return pid if ours and all(name in command for name in named) else None
 
 
 def _stat(path: Path) -> os.stat_result | None:

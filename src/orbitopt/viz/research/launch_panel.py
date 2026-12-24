@@ -152,7 +152,7 @@ class LaunchPanel(QWidget):
 
     # -------------------------------------------------------------------------------------------------- showing
     def show_launches(self, record: Mapping, launches: Mapping) -> None:
-        """``launches`` is what ``orbitopt.solve.launch_commands.read_launches`` returns."""
+        """``launches`` is that of an ``Answer``."""
         here = starts_at_earth(record)
         self.elsewhere.setVisible(not here)
         self.elsewhere.setText(ONLY_EARTH.format(planet=record["question"]["planets"][0].capitalize()))

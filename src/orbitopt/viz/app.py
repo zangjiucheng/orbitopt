@@ -394,6 +394,8 @@ class MissionControlWindow(QMainWindow):
         # The home page: pure Qt, so nothing loads 3D/VTK before a workspace needs it.
         self.research_page = ResearchPage()
         self.research_page.scene_requested.connect(self._open_from_research)
+        self.research_page.flight_requested.connect(self._open_flight_from_research)
+        self._research_flights: set[str] = set()
         self._research_scenes: dict[str, int] = {}  # path -> modification time of the version on screen
 
         # A splitter (not a fixed HBox) makes both side panels drag-resizable.
@@ -1375,6 +1377,31 @@ class MissionControlWindow(QMainWindow):
         self._research_scenes[key] = written
         self._open_scene_file(path, label)
 
+    def _open_flight_from_research(self, run_dir: str, label: str) -> None:
+        """Show a flown ascent of the Research page in Runs, whether or not its folder is watched there."""
+        if self._loading:
+            return
+        self._leave_home()
+        self._leave_optimize()
+        self._leave_robust()
+        self._leave_environment()
+        self._leave_multibody()
+        key = FLIGHT_RUN_KEY_PREFIX + str(Path(run_dir).resolve())
+        self._research_flights.add(key)
+        # Shown without the signals that would first load the run that was open before.
+        self._flightlab_active = True
+        nav = self.flightlab_nav
+        for widget, show in ((nav, lambda: nav.show_page(nav.RUNS)),
+                             (self.sidebar, lambda: self.sidebar.set_mode(self.sidebar.FLIGHTLAB))):
+            widget.blockSignals(True)
+            show()
+            widget.blockSignals(False)
+        nav.refresh()
+        if not nav.select_path(run_dir, emit=False):
+            nav.run_list.setCurrentRow(-1)
+        self._on_flight_run_activated(run_dir, label)
+        self._sync_workspace()
+
     def _open_scene_file(self, path: str, label: str) -> None:
         """Show a scene file in the 3D view and list it under ``label``, once."""
         if self._loading:
@@ -1665,7 +1692,8 @@ class MissionControlWindow(QMainWindow):
         elif ws == VEHICLES:
             leaf = self.flightlab_nav.current_vehicle() or ""
         self.breadcrumb_label.setText(f"{trail}  ›  {leaf}".upper() if leaf else trail.upper())
-        from_research = ws == MISSIONS and self._mission_active[0] in self._research_scenes
+        from_research = (ws == MISSIONS and self._mission_active[0] in self._research_scenes
+                         or ws == RUNS and self._flight_active[0] in self._research_flights)
         self.back_button.setVisible(from_research)
         self.breadcrumb_label.setVisible(not from_research)
 

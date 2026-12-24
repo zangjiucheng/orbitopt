@@ -19,11 +19,12 @@ from PySide6.QtWidgets import (
 from orbitopt.viz.theme import DANGER, INK_MUTED, INK_SECONDARY, SUCCESS, WARNING
 from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge
 
+from .ascent_panel import AscentPanel
 from .card import text_label
 from .detail import BADGES, age, fill_whole, plain_table, titled_card
 from .launch_panel import LaunchPanel
-from .mission import ARRIVAL, ASCENT, LAUNCH, RELIABILITY, ROUTE, VIEW, mission_scene, mission_steps, site_label
-from .mission import starts_at_earth
+from .mission import ARRIVAL, ASCENT, LAUNCH, RELIABILITY, ROUTE, VIEW, mission_scene, mission_steps, short_name
+from .mission import site_label, starts_at_earth
 from .runs import Answer, State
 
 VERDICTS = {"passed": (SUCCESS, "Passed"), "failed": (DANGER, "Failed"), "not_checked": (WARNING, "Not checked")}
@@ -38,6 +39,11 @@ class AnswerDetail(QWidget):
     """The question of this answer, as a dict."""
     launch_requested = Signal(object)
     compare_requested = Signal()
+    fly_requested = Signal(str)
+    """The name of the launch."""
+    stop_flying_requested = Signal(str)
+    flight_requested = Signal(str, str)
+    """The directory of a Flight Lab run and a name for it."""
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
@@ -60,6 +66,12 @@ class AnswerDetail(QWidget):
         self.launch.compare_requested.connect(self.compare_requested)
         self.launch.scene_requested.connect(self._open_scene)
         page.addWidget(self.launch)
+        self.ascent = AscentPanel()
+        self.ascent.fly_requested.connect(self.fly_requested)
+        self.ascent.stop_requested.connect(self.stop_flying_requested)
+        self.ascent.scene_requested.connect(self._open_scene)
+        self.ascent.flight_requested.connect(self._open_flight)
+        page.addWidget(self.ascent)
         self.body = QWidget()
         page.addWidget(self.body)
         page.addStretch(1)
@@ -122,7 +134,7 @@ class AnswerDetail(QWidget):
         self.step_buttons, self.step_states = {}, {}
         group = QButtonGroup(self)
         for i, name in enumerate((ROUTE, LAUNCH, ASCENT, VIEW, RELIABILITY, ARRIVAL)):
-            if name in (ROUTE, LAUNCH, VIEW):
+            if name in (ROUTE, LAUNCH, ASCENT, VIEW):
                 title = self.step_buttons[name] = QPushButton(name)
                 title.setObjectName("missionStep")
                 title.setCheckable(name != VIEW)
@@ -195,6 +207,7 @@ class AnswerDetail(QWidget):
         self.steps.setVisible(route)
         self.body.setVisible(route and self.step == ROUTE)
         self.launch.setVisible(route and self.step == LAUNCH)
+        self.ascent.setVisible(route and self.step == ASCENT)
         if route:
             self.step_buttons[self.step].setChecked(True)
 
@@ -203,6 +216,11 @@ class AnswerDetail(QWidget):
         if launches and launches[0]["scene"]:
             name += f", from {site_label(launches[0]['request']['site'])}"
         self.scene_requested.emit(mission_scene(self._answer.record, launches), name)
+
+    def _open_flight(self, run: str) -> None:
+        request = self._answer.launches["launches"][0]["request"]
+        self.flight_requested.emit(run, f"{short_name(request['vehicle'])} class from {site_label(request['site'])}, "
+                                        f"{self._answer.name}")
 
     def show_answer(self, answer: Answer) -> None:
         if self._answer is None or self._answer.directory != answer.directory:
@@ -275,6 +293,7 @@ class AnswerDetail(QWidget):
             label.setText(step.state)
             label.setStyleSheet(f"color: {DANGER if step.problem else INK_SECONDARY if step.works else INK_MUTED};")
         self.launch.show_launches(answer.record, answer.launches)
+        self.ascent.show_ascent(answer.record, answer.launches)
         route, check, agreement = answer.route, answer.record["check"], answer.record["answer"]["agreement"]
         events = route["events"]
         for name, text in (("Total delta-v", f"{route['total_dv_m_s']:,.0f} m/s"),

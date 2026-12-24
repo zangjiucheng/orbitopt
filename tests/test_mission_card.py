@@ -69,11 +69,13 @@ def states(record, launches):
 
 def test_the_steps_say_what_is_done(folder):
     record = read(folder / "mars")
-    off = {"Ascent": "not connected yet", "Reliability": "not connected yet", "Arrival": "not connected yet"}
-    assert states(record, []) == {"Route": "4,046 m/s", "Launch": "not planned yet", "3D view": "route only", **off}
+    off = {"Reliability": "not connected yet", "Arrival": "not connected yet"}
+    assert states(record, []) == {"Route": "4,046 m/s", "Launch": "not planned yet", "Ascent": "needs a launch",
+                                  "3D view": "route only", **off}
     works = launch_tour(folder / "mars", WORKING)
     assert states(record, [works])["Launch"] == "Long March 5, Wenchang"
     assert states(record, [works])["3D view"] == "liftoff to arrival"
+    assert states(record, [works])["Ascent"] == "no model of Long March 5"
     assert mission_scene(record, [works]) == works["scene"]
     fails = launch_tour(folder / "mars", TOO_HEAVY)
     assert states(record, [fails, works])["Launch"] == "does not work"
@@ -89,7 +91,7 @@ def test_from_the_route_to_a_launch_and_its_scene(open_page, folder, qapp):
     card, launch, opened = page.answer, page.answer.launch, []
     page.scene_requested.connect(lambda path, label: opened.append((path, label)))
     titles = {button.text() for button in card.steps.findChildren(QPushButton)}
-    assert titles == {"Route", "Launch", "3D view"}  # the steps that do nothing yet are not buttons
+    assert titles == {"Route", "Launch", "Ascent", "3D view"}  # the steps that do nothing yet are not buttons
     assert card.body.isVisibleTo(card) and not launch.isVisibleTo(card)
 
     card.step_buttons["Launch"].click()

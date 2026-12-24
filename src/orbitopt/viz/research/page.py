@@ -46,7 +46,7 @@ from .answer_detail import AnswerDetail
 from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_label
 from .config import RunConfig
 from .detail import BADGES, RunDetail, age, score
-from .mission import LAUNCH
+from .mission import ASCENT, LAUNCH
 from .runs import Answer, Run, Runs, Snapshot, State
 from .solve_card import SolveCard
 
@@ -131,6 +131,8 @@ class _Reply(QObject):
 class ResearchPage(QWidget):
     scene_requested = Signal(str, str)
     """A scene file to open in the 3D view, and a name for it."""
+    flight_requested = Signal(str, str)
+    """The directory of a Flight Lab run to open in Runs, and a name for it."""
 
     def __init__(self, folder: str | Path = "runs", parent: QWidget | None = None):
         super().__init__(parent)
@@ -166,6 +168,9 @@ class ResearchPage(QWidget):
         self.answer.change_requested.connect(lambda data: self.open_question(TourQuestion.from_dict(data)))
         self.answer.launch_requested.connect(self._launch)
         self.answer.compare_requested.connect(self._compare)
+        self.answer.fly_requested.connect(self._fly)
+        self.answer.stop_flying_requested.connect(self._stop_flying)
+        self.answer.flight_requested.connect(self.flight_requested)
         self.waiting = text_label("Reading runs…")
         self.waiting.setAlignment(Qt.AlignCenter)
         self.notice = text_label(name="cardWarning")
@@ -254,6 +259,17 @@ class ResearchPage(QWidget):
 
         self.notice.hide()
         self._selected = directory
+        self._submit(then=show)
+
+    def open_ascent(self, directory: str | Path) -> None:
+        """Show the Ascent step of the answer in ``directory``. Nothing is flown before the person presses the
+        button."""
+        def show(snapshot: Snapshot) -> None:
+            if isinstance(snapshot.selected, Answer) and snapshot.selected.route:
+                self.answer.open_step(ASCENT)
+
+        self.notice.hide()
+        self._selected = Path(directory).resolve()
         self._submit(then=show)
 
     def set_folder(self, folder: str | Path) -> None:
@@ -358,7 +374,8 @@ class ResearchPage(QWidget):
             if then:
                 then(snapshot)
         if self.isVisible() and not self._jobs:
-            running = any(run.state is State.RUNNING for run in snapshot.runs)
+            running = any(run.state is State.RUNNING or isinstance(run, Answer) and run.flying
+                          for run in snapshot.runs)
             self._timer.start(REFRESH_MS if running else IDLE_REFRESH_MS)
 
     def _start(self, config: RunConfig) -> None:
@@ -382,6 +399,18 @@ class ResearchPage(QWidget):
     def _compare(self) -> None:
         directory = self._selected
         self._submit(lambda runs: runs.compare(directory))
+
+    def _fly(self, launch: str) -> None:
+        self.notice.hide()
+        self.answer.ascent.show_busy("Starting.")
+        directory = self._selected
+        self._submit(lambda runs: runs.fly(directory, launch))
+
+    def _stop_flying(self, launch: str) -> None:
+        self.notice.hide()
+        self.answer.ascent.show_busy("Stopping.")
+        directory = self._selected
+        self._submit(lambda runs: runs.stop_flying(directory, launch))
 
     def _show_busy(self, text: str) -> None:
         (self.answer if isinstance(self._snapshot.selected, Answer) else self.detail).show_busy(text)
