@@ -66,6 +66,13 @@ def show_scene(scene: dict, window_size=(1400, 900), off_screen: bool = False):
     plotter.set_background(BACKGROUND)
     plotter.enable_anti_aliasing()
 
+    # The 3D content (orbits, trails, textured-sphere or point-marker
+    # bodies) is SceneRenderer's job -- same renderer the Qt app uses, see
+    # this module's docstring -- this function only adds the VTK 2D-overlay
+    # chrome (title, legend, slider, info text) around it.
+    renderer = SceneRenderer(plotter)
+    renderer.load(scene)  # clears the plotter, so every text comes after it
+
     plotter.add_text(scene["title"], font_size=16, color=INK_PRIMARY, position=(20, window_size[1] - 36))
     if scene.get("subtitle"):
         n_subtitle_lines = scene["subtitle"].count("\n") + 1
@@ -73,13 +80,6 @@ def show_scene(scene: dict, window_size=(1400, 900), off_screen: bool = False):
             scene["subtitle"], font_size=8, color=INK_SECONDARY,
             position=(20, window_size[1] - 62 - 14 * (n_subtitle_lines - 1)),
         )
-
-    # The 3D content (orbits, trails, textured-sphere or point-marker
-    # bodies) is SceneRenderer's job -- same renderer the Qt app uses, see
-    # this module's docstring -- this function only adds the VTK 2D-overlay
-    # chrome (title, legend, slider, info text) around it.
-    renderer = SceneRenderer(plotter)
-    renderer.load(scene)
 
     legend_entries = [[body["name"], body["color"]] for body in scene["bodies"]]
     moving_body_ids = [body["id"] for body in scene["bodies"] if "trail" in body]
@@ -115,6 +115,7 @@ def show_scene(scene: dict, window_size=(1400, 900), off_screen: bool = False):
             [timeline["min"], timeline["max"]],
             value=timeline["min"],
             title=f"Mission time ({timeline['unitLabel']})",
+            fmt="%.5g",
             color=INK_PRIMARY,
             style="modern",
             pointa=(0.28, 0.08),
