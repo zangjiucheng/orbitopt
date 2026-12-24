@@ -33,10 +33,10 @@ def tour_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], res
              ("Arrival", result.insertion_dv_m_s)]
 
     bodies = [body_entry("sun", "Sun", COLOR["sun"], "sun", RADIUS_DISPLAY["sun"], position=[0.0, 0.0, 0.0])]
-    bodies += [_planet(planet, float(times[0]), days) for planet in dict.fromkeys(planets)]
+    bodies += [planet_body(planet, float(times[0]), days) for planet in dict.fromkeys(planets)]
     bodies.append(body_entry(
         "spacecraft", "Spacecraft", COLOR["spacecraft"], "spacecraft", RADIUS_DISPLAY["spacecraft"],
-        trail=_trail(np.concatenate([_leg_days(days, i) for i in range(len(paths))]),
+        trail=trail_of(np.concatenate([_leg_days(days, i) for i in range(len(paths))]),
                      np.concatenate([r for r, _ in paths]), np.concatenate([v for _, v in paths])),
         info=[{"label": "Total delta-v", "value": f"{result.total_dv_m_s:,.0f} m/s"},
               {"label": "Flight time", "value": f"{days[-1]:,.0f} days"}]))
@@ -45,7 +45,7 @@ def tour_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], res
     for i, (positions, velocities) in enumerate(paths):
         name = f"Leg {i + 1}: {planets[i].capitalize()} to {planets[i + 1].capitalize()}"
         bodies.append(body_entry(f"leg-{i + 1}", name, LEG_COLORS[i % len(LEG_COLORS)], "leg", 0.5,
-                                 trail=_trail(_leg_days(days, i), positions, velocities),
+                                 trail=trail_of(_leg_days(days, i), positions, velocities),
                                  info=[{"label": "Duration", "value": f"{x[i + 1]:,.0f} days"}]))
         phases.append({"label": name, "start": float(days[i]), "end": float(days[i + 1])})
     for i, (what, size) in enumerate(burns):
@@ -88,12 +88,12 @@ def _leg_days(days: np.ndarray, leg: int) -> np.ndarray:
     return np.linspace(days[leg], days[leg + 1], LEG_SAMPLES)
 
 
-def _trail(days: np.ndarray, positions: np.ndarray, velocities: np.ndarray) -> dict:
+def trail_of(days: np.ndarray, positions: np.ndarray, velocities: np.ndarray) -> dict:
     return {"times": days.tolist(), "positions": positions.round(3).tolist(),
             "velocities": (velocities * DAY_S).round(3).tolist()}
 
 
-def _planet(planet: str, launch: float, days: np.ndarray) -> dict:
+def planet_body(planet: str, launch: float, days: np.ndarray) -> dict:
     """One year of its orbit as a closed line, and its motion during the flight without a line of its own."""
     position, velocity = map(np.array, planet_state(planet, launch))
     axis = 1.0 / (2.0 / np.linalg.norm(position) - velocity @ velocity / MU_SUN)
@@ -104,7 +104,7 @@ def _planet(planet: str, launch: float, days: np.ndarray) -> dict:
     states = [planet_state(planet, launch + float(time)) for time in times]
     entry = body_entry(planet, planet.capitalize(), COLOR[planet], "planet", RADIUS_DISPLAY[planet],
                        orbit=np.round(orbit, 0).tolist(),
-                       trail=_trail(times, np.array([r for r, _ in states]), np.array([v for _, v in states])))
+                       trail=trail_of(times, np.array([r for r, _ in states]), np.array([v for _, v in states])))
     entry["hideTrail"] = True
     return entry
 
