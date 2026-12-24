@@ -3,7 +3,7 @@
 To add one, write a function without arguments that returns ``(train, holdout)`` and put it in ``SUITES``. Its problems
 must be picklable, because they are graded in other processes. A resumed or replayed run builds its suites again by
 name. It refuses to go on when a problem's bounds, budget or reference changed, but it cannot see that a scorer
-changed.
+changed. The report of a run needs no suite, so a suite may get other problems under its old name.
 """
 from __future__ import annotations
 

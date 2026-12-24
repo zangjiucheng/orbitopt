@@ -133,8 +133,7 @@ def replay(source: str | Path, directory: str | Path, train: Suite, holdout: Sui
     original.require_current_format()
     if original.holdout is None:
         raise RunError(f"{source} is not a finished run")
-    if [train.describe(), holdout.describe()] != [original.config["train"], original.config["holdout"]]:
-        raise RunError(f"{source} was made with other suites")
+    require_same_suites(original, train, holdout)
     made_by = original.config["proposer"]
     if made_by["by"] == "llm":
         proposer = LLMProposer(ReplayProvider(original.directory / CASSETTE), made_by["temperature"],
@@ -154,6 +153,13 @@ def replay(source: str | Path, directory: str | Path, train: Suite, holdout: Sui
     if repeated.holdout_grades != original.holdout_grades:
         differences.append("held-out grades")
     return differences
+
+
+def require_same_suites(database: Database, train: Suite, holdout: Suite) -> None:
+    """A suite keeps its name when its problems change, so an older run can carry the name with other problems."""
+    if [train.describe(), holdout.describe()] != [database.config["train"], database.config["holdout"]]:
+        raise RunError(f"{database.directory} was made with other suites: the problems have changed since. It can be "
+                       "reported, but not resumed or replayed")
 
 
 def _run(directory, train: Suite, holdout: Suite, proposer: Proposer, baseline: str, settings: Settings,

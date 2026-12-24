@@ -150,6 +150,22 @@ def test_a_run_that_cannot_begin_says_why(tmp_path):
     assert "no room for the baseline" in runs.read(directory).error
 
 
+def test_a_run_from_before_its_suite_changed_opens_and_says_why_it_cannot_go_on(tmp_path, finished):
+    whole, cut = tmp_path / "whole", tmp_path / "cut"
+    for directory in (whole, cut):
+        shutil.copytree(finished, directory)
+        config = json.loads((directory / "config.json").read_text())
+        config["train"].pop()
+        (directory / "config.json").write_text(json.dumps(config))
+    (cut / "holdout.json").unlink()
+    runs = Runs()
+    snapshot = runs.snapshot(tmp_path, whole)
+    assert snapshot.selected.state is State.FINISHED and snapshot.selected.best and snapshot.detail.attempts
+    runs.resume(cut)
+    wait_for(lambda: runs.read(cut).state is not State.RUNNING)
+    assert runs.read(cut).state is State.INTERRUPTED and "problems have changed since" in runs.read(cut).error
+
+
 def test_a_process_of_someone_else_is_never_stopped(tmp_path, finished):
     import os
 
