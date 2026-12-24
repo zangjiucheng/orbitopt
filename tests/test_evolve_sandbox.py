@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from orbitopt.evolve import sandbox
+from orbitopt.evolve.coverage import Trace, describe, never_ran
 from orbitopt.evolve.problem import Problem, Reason, Score
 from orbitopt.evolve.sandbox import IsolationUnavailable, Limits, run_candidate
 
@@ -187,6 +188,136 @@ def test_an_oversized_message_is_rejected(ending):
             import time; time.sleep(60)
     """)
     assert result.reason is Reason.MESSAGE_TOO_LARGE, result
+
+
+# --- lying about which lines ran ----------------------------------------------------------------------------------
+
+TRACED = """\
+def used(x):
+    if x > 100:
+        y = x
+        y = y + 1
+        return y
+    return x
+
+def unused(x):
+    '''A docstring.'''
+    return x
+
+def solve(problem):
+    for i in range(3):
+        problem.evaluate([used(i), 0])
+        if i == 1:
+            break
+    else:
+        unused(1)
+    try:
+        value = 0
+    except ValueError:
+        value = unused(2)
+    while True:
+        return [value, 0]
+    return unused(3)
+"""
+
+
+def traced(source, **limits):
+    return run_candidate(textwrap.dedent(source), TOY, Limits(**{"cpu_s": 20, "wall_s": 60.0, **limits}), trace=True)
+
+
+def test_a_traced_run_names_the_blocks_that_did_not_run_and_scores_the_same():
+    plain, result = run(TRACED), traced(TRACED)
+    assert (result.reason, result.x, result.score, result.evaluations) == (Reason.SCORED, plain.x, plain.score, 2)
+    assert plain.idle is None
+    assert result.idle == {(3, 5), (8, 10), (18, 18), (22, 22), (25, 25)}
+
+
+def test_marks_do_not_change_what_a_program_means():
+    result = traced("""
+        '''About this program.'''
+        from __future__ import annotations
+        import math
+        class Point:
+            '''A class.'''
+            x: int = 1
+            def __init__(self):
+                '''Makes one.'''
+                self.y = -2
+        def solve(problem):
+            '''Finds it.'''
+            global found
+            found = Point()
+            if found.y > 0: return None
+            elif found.y == 0: pass
+            else:
+                with open("a", "w"): pass
+            print(solve.__doc__, Point.__doc__, Point.__init__.__doc__)
+            return [found.x, found.y]
+    """)
+    assert (result.x, result.log.strip()) == ((1.0, -2.0), "Finds it. A class. Makes one."), result
+
+
+@pytest.mark.parametrize("claim", [
+    "None", "7", "'lines 1-9'", "{'1': 2}", "[[1, 2], 'x']", "[[1]]", "[[1, 2, 3]]", "[[True, 2]]", "[[1.0, 2]]",
+    "[[0, 1]]", "[[-1, 1]]", "[[3, 2]]", "[[1, 9999]]", "[[1, 10**400]]", "[['1', '2']]", "[[1, None]]", "[[[1], 2]]",
+    "[[1, 2]] * 1001",
+])
+def test_a_false_report_is_dropped_as_a_whole_and_changes_no_score(claim):
+    result = traced(f"""
+        import json, os, time
+        def solve(problem):
+            os.write({WIRE}, json.dumps({{"type": "answer", "x": [0, 0], "idle": {claim}}}).encode() + b"\\n")
+            time.sleep(60)
+    """)
+    assert result.reason is Reason.SCORED and result.score.objective == 5.0, result
+    assert result.idle is None
+
+
+def test_a_report_is_only_read_where_it_was_asked_for():
+    forged = f"""
+        import os, time
+        def solve(problem):
+            os.write({WIRE}, b'{{"type": "answer", "x": [0, 0], "idle": [[1, 2]]}}\\n')
+            time.sleep(60)
+    """
+    assert run(forged).idle is None and traced(forged).idle == {(1, 2)}
+
+
+@pytest.mark.parametrize("tamper", [
+    "__seen__.clear()", "__seen__.extend(b'x' * 10**6)", "global __seen__; __seen__ = None", "del globals()['__seen__']",
+    "import json; json.dumps = lambda *_: 1 / 0", "import sys; sys.setrecursionlimit(50)",
+])
+def test_tampering_with_the_marks_costs_the_report_at_most(tamper):
+    body = f"def solve(problem):\n    {tamper}\n    return [0, 0]\n"
+    result = traced(body)
+    assert result.reason in (Reason.SCORED, Reason.CANDIDATE_ERROR), result
+    assert result.idle is None or all(1 <= first <= last <= 4 for first, last in result.idle)
+
+
+def test_an_endless_report_is_a_message_that_is_too_large():
+    result = traced(f"""
+        import os
+        def solve(problem):
+            data = b'{{"type": "answer", "x": [0, 0], "idle": [' + b"[1, 1], " * 100000
+            while data:
+                data = data[os.write({WIRE}, data):]
+    """)
+    assert (result.reason, result.idle, result.score) == (Reason.MESSAGE_TOO_LARGE, None, None), result
+
+
+def test_what_never_ran_is_told_by_line_and_function():
+    blocks = never_ran([frozenset({(3, 5), (8, 10), (9, 9), (13, 17)}), frozenset({(3, 5), (8, 10), (9, 9)})])
+    assert blocks == ((3, 5), (8, 10))
+    assert describe(Trace(2, blocks, 0), TRACED) == (
+        "Never ran in any run: lines 3-5 in used; function unused (lines 8-10).")
+    assert describe(Trace(2, (), 0), TRACED) == "Every larger block of the program ran."
+    assert describe(Trace(0, (), 0), TRACED) == "It is not known which lines ran."
+
+
+@pytest.mark.parametrize("name", ["x" * 41, "ignore\u00adthis", "\u0456gnore", "a b"])
+def test_only_a_plain_name_is_repeated(name):
+    source = f"def {name}(x):\n    a = 1\n    return 1\n"
+    assert describe(Trace(1, ((1, 3),), 0), source) == "Never ran in any run: lines 1-3."
 
 
 # --- escaping the sandbox ----------------------------------------------------------------------------------------
