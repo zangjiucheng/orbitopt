@@ -143,11 +143,13 @@ class AscentProblem:
     the module docstring). ``payload_kg`` is a fixed payload for the reserve
     objectives (CLI ``--payload-kg``, default 0) and ignored for
     ``"payload"`` where payload is a decision variable. ``timeout_s`` bounds
-    each OpenTsiolkovsky subprocess; ``cache_size`` caps the result cache."""
+    each OpenTsiolkovsky subprocess; ``cache_size`` caps the result cache.
+    ``azimuth_deg`` replaces the launch-azimuth window of the search."""
 
     def __init__(self, target: FlightTarget, vehicle_path: Path,
                  objective: str, *, payload_kg: float = 0.0,
-                 timeout_s: float = 300.0, cache_size: int = 4096):
+                 timeout_s: float = 300.0, cache_size: int = 4096,
+                 azimuth_deg: tuple[float, float] | None = None):
         if objective not in ascent_param.OBJECTIVES:
             raise ValueError(f"unknown objective {objective!r}; expected one of "
                              f"{ascent_param.OBJECTIVES}")
@@ -163,7 +165,7 @@ class AscentProblem:
             raise ValueError(f"{self.vehicle_path}: vehicle file must be a YAML mapping")
         self._vehicle_sha = hashlib.sha256(self.vehicle_path.read_bytes()).hexdigest()
         self._target_sha = target_digest(target.to_dict())
-        self._lo, self._hi = ascent_param.bounds(self._vehicle_doc, target, objective)
+        self._lo, self._hi = ascent_param.bounds(self._vehicle_doc, target, objective, azimuth_deg)
         self._cache: dict[str, tuple[float, ...]] = {}
         #: FL-203: the RAAN eq residual joins the vector exactly when the
         #: target declares a RAAN -- never otherwise, never loosened.

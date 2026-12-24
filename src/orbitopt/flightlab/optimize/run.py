@@ -38,7 +38,7 @@ import multiprocessing
 import os
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 
@@ -146,18 +146,19 @@ class _PoolPenaltyUdp:
     generation in a ``ProcessPoolExecutor`` (one pool, lazily created,
     reused across generations; ``workers <= 1`` runs inline).
 
-    Pygmo deep-copies UDPs; the deep copy shares the parent's history log
-    and flight counter (same idiom as ``AscentProblem.__deepcopy__``) and
-    never owns a pool, so all parallelism stays on the parent thread.
+    Pygmo deep-copies UDPs; the deep copy shares the parent's history log,
+    flight counter (same idiom as ``AscentProblem.__deepcopy__``) and pool,
+    so ``shutdown`` of the parent ends every worker of the search.
     History: one snapshot per ``batch_fitness`` call -- one call per
     generation for the bfe-wired algorithms -- plus the seeding batch."""
 
     def __init__(self, udp: AscentProblem, weights: Mapping[str, float],
-                 workers: int):
+                 workers: int, progress: Callable[[int], None] | None = None):
         self._udp = udp
+        self._progress = progress or (lambda flights: None)
         self._weights = dict(weights)
         self._workers = max(1, int(workers))
-        self._pool: ProcessPoolExecutor | None = None
+        self._pool: list[ProcessPoolExecutor | None] = [None]  # shared across deep copies
         self._log: list[dict[str, Any]] = []   # shared across deep copies
         self._flights = [0]                    # ditto (cumulative dispatches)
 
@@ -210,9 +211,10 @@ class _PoolPenaltyUdp:
         return out
 
     def shutdown(self) -> None:
-        if self._pool is not None:
-            self._pool.shutdown(wait=True)
-            self._pool = None
+        if self._pool[0] is not None:
+            # Nothing is pending after a search; an interrupted one drops the rest.
+            self._pool[0].shutdown(wait=True, cancel_futures=True)
+            self._pool[0] = None
 
     # --- internals ----------------------------------------------------------
     def _dispatch(self, rows: list[list[float]]) -> list[float]:
@@ -220,23 +222,25 @@ class _PoolPenaltyUdp:
         if self._workers <= 1 or n <= 1:
             self._flights[0] += n
             udp, w = self._udp, self._weights
-            return [float(udp.penalty_fitness(r, w)) for r in rows]
-        if self._pool is None:
-            self._pool = ProcessPoolExecutor(
+            out = [float(udp.penalty_fitness(r, w)) for r in rows]
+            self._progress(self._flights[0])
+            return out
+        if self._pool[0] is None:
+            self._pool[0] = ProcessPoolExecutor(
                 max_workers=self._workers,
                 mp_context=multiprocessing.get_context("spawn"), initializer=_worker_init,
                 initargs=(self._udp, self._weights))
         size = max(1, -(-n // (2 * self._workers)))
-        chunks = [self._pool.submit(_worker_rows, rows[start:start + size])
+        chunks = [self._pool[0].submit(_worker_rows, rows[start:start + size])
                   for start in range(0, n, size)]
         out = [value for chunk in chunks for value in chunk.result()]
         self._flights[0] += n
+        self._progress(self._flights[0])
         return out
 
     def __deepcopy__(self, memo: dict) -> "_PoolPenaltyUdp":
         clone = _PoolPenaltyUdp.__new__(_PoolPenaltyUdp)
         clone.__dict__.update(self.__dict__)
-        clone._pool = None          # pools belong to the original only
         return clone
 
 
@@ -403,7 +407,9 @@ def optimize_ascent(target: FlightTarget, vehicle_path: str | Path,
                    run_recovery: bool = True,
                    derive_window: bool = True,
                    window_days: float = DEFAULT_WINDOW_DAYS,
-                   sensitivity_offsets_s: Sequence[float] | None = (-60.0, 60.0)
+                   sensitivity_offsets_s: Sequence[float] | None = (-60.0, 60.0),
+                   azimuth_deg: tuple[float, float] | None = None,
+                   progress: Callable[[int], None] | None = None
                    ) -> dict:
     """Solve, refine, re-fly and write. Returns the parsed ``optimization.json``
     plus the ``run`` object. Raises :class:`OptimizeAbort` (never writes a
@@ -428,7 +434,11 @@ def optimize_ascent(target: FlightTarget, vehicle_path: str | Path,
     the Gate-B GCRS check, signed error against ``checks.RAAN_TOLERANCE_DEG``,
     and the liftoff-window sensitivity from re-flying the winner at epochs
     offset by ``sensitivity_offsets_s`` seconds. A RAAN-unconstrained target
-    is untouched by every one of these keywords."""
+    is untouched by every one of these keywords.
+
+    ``azimuth_deg`` replaces the launch-azimuth window of the search (see
+    :func:`orbitopt.flightlab.guidance.ascent_param.bounds`). ``progress`` is
+    called with the flights of the global search flown so far."""
     pg = _import_pygmo()
     out = Path(out_dir)
     derivation = None
@@ -439,11 +449,11 @@ def optimize_ascent(target: FlightTarget, vehicle_path: str | Path,
             derivation, Path(vehicle_path), timeout_s=timeout_s)
         target = calibrated.target
     udp = AscentProblem(target, Path(vehicle_path), objective,
-                        payload_kg=payload_kg, timeout_s=timeout_s)
+                        payload_kg=payload_kg, timeout_s=timeout_s, azimuth_deg=azimuth_deg)
     weights = _scaled_weights(udp)
     if workers is None:
         workers = max(1, min(8, os.cpu_count() or 1))
-    wrapper = _PoolPenaltyUdp(udp, weights, workers)
+    wrapper = _PoolPenaltyUdp(udp, weights, workers, progress)
     try:
         try:
             uda = _make_uda(pg, algorithm, generations, seed, population)

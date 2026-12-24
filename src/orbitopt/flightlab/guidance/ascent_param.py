@@ -202,7 +202,8 @@ def nominal_azimuth_deg(inclination_deg: float, latitude_deg: float) -> float:
 # --------------------------------------------------------------------------
 
 def bounds(vehicle_doc: Mapping[str, Any], target: Any = None,
-           objective: str = "payload") -> tuple[list[float], list[float]]:
+           objective: str = "payload",
+           azimuth_deg: tuple[float, float] | None = None) -> tuple[list[float], list[float]]:
     """(lower, upper) per-component decision bounds from the vehicle document
     (timing windows, propellant-implied cutoff) and, when given, the target
     (:class:`~orbitopt.flightlab.contract.FlightTarget` -- its inclination and
@@ -210,7 +211,9 @@ def bounds(vehicle_doc: Mapping[str, Any], target: Any = None,
 
     ``objective="payload"`` appends the payload bound
     ``[0, PAYLOAD_MAX_PROP_FRACTION * upper-stage propellant]``; every other
-    objective leaves payload fixed (not a decision)."""
+    objective leaves payload fixed (not a decision). ``azimuth_deg`` replaces
+    the azimuth window. The default one is centred on the north-going branch,
+    so it cannot reach an inclination by launching to the south-east."""
     stages = vehicle_doc.get("stages") or []
     if not stages:
         raise GuidanceError("vehicle document needs at least one stage")
@@ -236,6 +239,10 @@ def bounds(vehicle_doc: Mapping[str, Any], target: Any = None,
     lo = [2.0, 1.0, 0.0, 0.0, az_nom - AZIMUTH_WINDOW_DEG, 0.0, cutoff_lo]
     hi = [tv_hi, 20.0, min(60.0, p1_hi), min(45.0, p2_hi),
           az_nom + AZIMUTH_WINDOW_DEG, coast_hi, cutoff_hi]
+    if azimuth_deg is not None:
+        lo[4], hi[4] = map(float, azimuth_deg)
+        if not lo[4] < hi[4]:
+            raise GuidanceError(f"azimuth_deg must be (lower, upper), got {azimuth_deg}")
     if objective == "payload":
         lo.append(0.0)
         hi.append(PAYLOAD_MAX_PROP_FRACTION * propellant_mass_kg(slast))
