@@ -43,7 +43,8 @@ def demo() -> tuple[Suite, Suite]:
 
 
 def gravity_assist() -> tuple[Suite, Suite]:
-    """Interplanetary tours. No sequence or launch date is shared between the two suites, or with a published one."""
+    """Interplanetary tours, 14 to train on and 8 held out. The two suites share no sequence and no launch date with
+    each other or with a published tour."""
     return (Suite(tours.training(GRAVITY_ASSIST_BUDGET), tours.TRAINING_BEST_KNOWN_M_S),
             Suite(tours.held_out(GRAVITY_ASSIST_BUDGET), tours.HELD_OUT_BEST_KNOWN_M_S))
 

@@ -1,30 +1,31 @@
 """How the second set of gravity-assist problems was chosen. Written and committed before any of them was solved.
 
-One sentence came later and is marked with a star.
+One part came later and is marked with a star.
 
 The family. A tour starts at Earth, makes two to five flybys and enters an orbit at Mercury, Venus or Mars (inner), or
-at Jupiter or Saturn (outer). Its planets are drawn uniformly from all sequences whose legs are in ``LEG_DAYS`` and that
-do not visit one planet three times in a row. ``LEG_DAYS`` fixes the bounds of a leg by its two planets, with the values
-that the first suite and Cassini1 use where they have that leg. The width of the launch window is one of ``WINDOWS``,
-and its start is uniform in the group's ``ERA``. The arrival orbit is uniform in ``ARRIVAL``.
+at Jupiter or Saturn (outer). Its planets are drawn uniformly from all sequences whose legs are in ``LEG_DAYS`` and
+that do not visit one planet three times in a row. ``LEG_DAYS`` fixes the bounds of a leg by its two planets, with the
+values that the first suite and Cassini1 use where they have that leg. The width of the launch window is one of
+``WINDOWS``, and its start is uniform in the group's ``ERA``. The arrival orbit is uniform in ``ARRIVAL``.
 
-The strata. Each group has one problem for each number of legs, 3 to 6, and each kind of target: eight per group. The six
-problems of the first training set stay in training besides the eight new ones.
+The strata. Each group has one problem for each number of legs, 3 to 6, and each kind of target: eight per group. The
+six problems of the first training set stay in training besides the eight new ones.
 
-The draw. Every stratum of every group has its own seeded stream of ``CANDIDATES_PER_STRATUM`` candidates. A sequence that
-the first suite, Cassini1 or an earlier candidate has is drawn again, so no two problems share one. Training is drawn first.
+The draw. Every stratum of every group has its own seeded stream of ``CANDIDATES_PER_STRATUM`` candidates. A sequence
+that the first suite, Cassini1 or an earlier candidate has is drawn again, so no two problems share one. Training is
+drawn first.
 
 The choice. A stratum takes its first candidate that passes both tests:
 
-1. The reference can be trusted. The best solution passes the independent check, and at least two methods have at least
-   two long runs each that end within ``REACHED`` of it. A candidate that fails is searched once more with four times
-   the calls per run. If it fails again it is dropped.
+1. The reference can be trusted. The best solution passes the independent check, and at least two methods have at
+   least two long runs each that end within ``REACHED`` of it. A candidate that fails is searched once more with four
+   times the calls per run. If it fails again it is dropped.
 2. It can teach something. At the suite's budget the baseline program gets ``BASELINE_SEEDS`` seeds. The candidate is
-   too easy when the median run scores ``TOO_EASY`` or more, because a grade is a median and would have no room to rise.
-   It is hopeless when the best run scores less than ``HOPELESS``.
+   too easy when the median run scores ``TOO_EASY`` or more, because a grade is a median and would have no room to
+   rise. It is hopeless when the best run scores less than ``HOPELESS``.
 
-The first training problems are held to test 2 as well. * One that fails leaves the training set, and the stratum with its
-number of legs and kind of target takes one candidate more. This was added when two of them had failed, before any
+The first training problems are held to test 2 as well. * One that fails leaves the training set, and the stratum with
+its number of legs and kind of target takes one candidate more. This was added when two of them had failed, before any
 candidate had been considered as a replacement. Nothing else is looked at, and no evolved program takes part.
 """
 from __future__ import annotations

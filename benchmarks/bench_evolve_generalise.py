@@ -37,7 +37,6 @@ from orbitopt.evolve.sandbox import Limits
 from orbitopt.evolve.suites import GRAVITY_ASSIST_BUDGET
 from orbitopt.evolve.workers import Workers
 
-BEST_KNOWN = {**suite.TRAINING_BEST_KNOWN_M_S, **suite.FIRST_HELD_OUT_BEST_KNOWN_M_S}
 GROUPS = {"first-training": suite.FIRST_TRAINING, "second-training": suite.SECOND_TRAINING,
           "first-held-out": suite.FIRST_HELD_OUT}
 RESAMPLES = 2000
@@ -50,7 +49,7 @@ def grade_all(run_dir: Path, group: str, seeds: int, workers: int) -> dict:
     distinct = {program.source: program for program in reversed(Database(run_dir).programs)
                 if program.source and program.outcome in (Outcome.GRADED, Outcome.SCREENED_OUT)}
     problems = Suite(tuple(member.problem(GRAVITY_ASSIST_BUDGET) for member in GROUPS[group]),
-                     {member.id: BEST_KNOWN[member.id] for member in GROUPS[group]})
+                     {member.id: suite.BEST_KNOWN_M_S[member.id] for member in GROUPS[group]})
     chosen = {problem.id: [derive_seed("generalise", problem.id, k) for k in range(seeds)]
               for problem in problems.problems}
     table: Grades = {}
@@ -146,7 +145,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "grade":
         data = grade_all(args.run_dir, args.group, args.seeds, args.workers)
-        args.out.write_text(json.dumps(data, allow_nan=False) + "\n", encoding="utf-8")
+        args.out.write_text(json.dumps(data, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf-8")
     else:
         files = [json.loads(path.read_text(encoding="utf-8")) for path in (args.held_out, args.first, args.second)]
         for row in compare(*files):

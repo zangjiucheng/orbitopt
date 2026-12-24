@@ -5,6 +5,10 @@
 independent check passes it. ``baselines`` gives each method the budget a candidate program gets. ``summary`` prints
 the tables from its output. Copy new references into ``suite.py`` by hand.
 
+The second set of problems comes from ``evolve_suite_draw.py``, which draws candidates and says which ones to take.
+``difficulty`` measures what its second test needs. ``merge`` puts several reference files together: every candidate had
+16 runs per method of 1000000 calls, and those whose methods did not agree had 16 more of 4000000 (seeds from 100).
+
 Settings are the library defaults except where METHODS says otherwise. An optimizer that converges early restarts
 with a new population, so every run spends its whole budget. What counts is the best valid point a run evaluated.
 
@@ -16,6 +20,16 @@ Needs SciPy and pygmo. Without the two thread limits every worker takes two core
     python bench_evolve_suite.py references --seeds 24 --budget 1000000 --workers 32 --out $OUT/references.json
     python bench_evolve_suite.py baselines --seeds 30 --budget 20000 --workers 32 --out $OUT/baselines.json
     python bench_evolve_suite.py summary $OUT/baselines.json
+
+    M="de-tight de-boxes de1220 hopping"
+    python bench_evolve_suite.py references --seeds 16 --budget 1000000 --workers 32 --methods $M \\
+        --problems ID --out a.json
+    python bench_evolve_suite.py references --seeds 16 --budget 4000000 --first-seed 100 --workers 32 --methods $M \\
+        --problems ID --out b.json
+    python bench_evolve_suite.py merge a.json b.json --out $OUT/references-2.json
+    python bench_evolve_suite.py difficulty --references $OUT/references-2.json --workers 32 --out $OUT/difficulty.json
+    python bench_evolve_suite.py baselines --seeds 30 --budget 20000 --workers 32 --problems ID \\
+        --out $OUT/baselines-2.json
 """
 from __future__ import annotations
 
@@ -47,7 +61,7 @@ ESA_CASSINI1_M_S = 4930.7
 """ESA's published value. The searches never see it; ``references`` shows whether they find it."""
 FIRST = (CASSINI1, *suite.FIRST_TRAINING, *suite.FIRST_HELD_OUT)
 PROBLEMS = {member.id: member for member in (*FIRST, *itertools.chain(*evolve_suite_draw.draw().values()))}
-BEST_KNOWN = {CASSINI1.id: ESA_CASSINI1_M_S, **suite.TRAINING_BEST_KNOWN_M_S, **suite.HELD_OUT_BEST_KNOWN_M_S}
+BEST_KNOWN = {CASSINI1.id: ESA_CASSINI1_M_S, **suite.BEST_KNOWN_M_S}
 
 
 class BudgetSpent(Exception):
@@ -306,9 +320,10 @@ def statuses(values):
 
 def summarize(data: dict) -> str:
     """Per number of calls: how far each method's median run is above the best-known value, and its rank by group."""
-    groups = {"calibration": [CASSINI1.id], "training": [m.id for m in suite.TRAINING],
-              "held-out": [m.id for m in suite.HELD_OUT]}
     best = data["best_valid_m_s_by_seed_then_calls"]
+    groups = {"calibration": (CASSINI1,), "training": (*suite.FIRST_TRAINING, *suite.SECOND_TRAINING),
+              "held-out": (*suite.FIRST_HELD_OUT, *suite.HELD_OUT)}
+    groups = {group: [m.id for m in members if m.id in best] for group, members in groups.items()}
     lines = []
     for k, calls in enumerate(data["calls"]):
         lines += ["", f"{calls} calls, {data['seeds']} seeds: percent above the best-known value, median (quartiles), "
