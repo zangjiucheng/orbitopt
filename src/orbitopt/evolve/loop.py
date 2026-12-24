@@ -1,8 +1,16 @@
-"""The search loop: propose a program, screen it cheaply, grade the promising ones, keep the best, repeat.
+"""The search loop: propose a program, grade it as far as it looks promising, test the leader again, repeat.
 
 ``evolve`` is safe to call again on the same directory. It continues an interrupted run from the last complete
 program and returns a finished one untouched. Everything random follows from ``Settings.seed`` and the program number,
 so the interrupted run ends with the same programs as an uninterrupted one.
+
+A program first gets ``Settings.screen_runs`` seeds per problem with the full evaluation budget. It is dropped there when
+that part of its score is behind most earlier programs, and otherwise gets the rest of its ``runs``. There is no
+screen with a smaller budget: on the programs of a real run its ranking had nothing to do with the final one, because
+programs plan their work by the budget they are given.
+
+The best program of a run is partly the luckiest one. So whoever leads is tested on fresh seeds until it has had
+``Settings.retests`` more grades or has lost the lead, and the pooled score counts from then on.
 
 Held-out problems stay out of the search by construction: ``_search`` and the proposer never receive them. They are
 graded once, after the search has stopped, on the baseline and the best few programs, and that closes the run.
@@ -13,19 +21,22 @@ import time
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
-from statistics import median_low
+from random import Random
+from typing import Callable, Iterable
 
 from orbitopt.agent.providers import BudgetExceededError, ReplayMismatchError, ReplayProvider
 
+from . import brief
 from .calls import CASSETTE
 from .database import Database, Outcome, Program, RunError
-from .fitness import Suite, derive_seed, grade
-from .islands import Islands, distinct
-from .proposer import LLMProposer, MutationProposer, Proposer, feedback
+from .fitness import Grade, Suite, derive_seed, grade, trace
+from .islands import Islands, kinds, ranked
+from .proposer import LLMProposer, MutationProposer, Proposer, Task
 from .sandbox import Limits
+from .workers import Workers
 
 BASELINE = Path(__file__).with_name("_baseline.py")
-SCREEN, FULL, HOLDOUT = "screen", "full", "holdout"
+FULL, RETEST, HOLDOUT = "full", "retest", "holdout"
 
 
 class Stop(str, Enum):
@@ -43,9 +54,10 @@ class Caps:
     """Hard limits for a whole run, held-out grading included.
 
     No work starts that could pass one: the worst case of the next program and of the held-out grading must still fit.
-    There are two gaps. One model call can overrun ``wall_s``, by at most the provider's own timeouts, because its
+    There are three gaps. One model call can overrun ``wall_s``, by at most the provider's own timeouts, because its
     length is not known beforehand. And a crash loses the count of time and scorer calls for the one program it
-    interrupted; model calls stay counted.
+    interrupted; model calls stay counted. A run that meets a time limit beside other runs is repeated alone, and the
+    scorer calls of its first attempt are only known afterwards.
     """
 
     programs: int
@@ -57,46 +69,58 @@ class Caps:
 
 @dataclass(frozen=True)
 class Settings:
-    """``runs`` seeds per problem for the full grade and for the held-out one. The screen is one run per problem with
-    ``screen_share`` of the evaluation budget."""
+    """``runs`` seeds per problem for the full grade, for each retest and for the held-out grade.
+
+    ``screen_runs`` of the full grade's seeds are run first, and the rest only for a program that is at least as good
+    on them as the ``screen_quantile`` of the earlier programs. ``fresh_share`` of the proposals start from scratch
+    instead of from a parent, if the proposer can do that.
+    """
 
     caps: Caps
     seed: int = 0
     runs: int = 3
-    screen_share: float = 0.1
+    screen_runs: int = 3
+    screen_quantile: float = 0.5
+    retests: int = 2
+    fresh_share: float = 0.25
     finalists: int = 3
     islands: Islands = field(default_factory=Islands)
     limits: Limits = field(default_factory=Limits)
 
     def __post_init__(self):
-        if self.runs < 1 or self.finalists < 1 or not 0 < self.screen_share <= 1:
-            raise ValueError("runs and finalists must be positive and screen_share in (0, 1]")
+        if min(self.runs, self.finalists, self.screen_runs) < 1 or self.retests < 0:
+            raise ValueError("runs, screen_runs and finalists must be positive and retests not negative")
+        if not (0 <= self.screen_quantile <= 1 and 0 <= self.fresh_share <= 1):
+            raise ValueError("screen_quantile and fresh_share must be in [0, 1]")
 
     @classmethod
     def from_dict(cls, data: dict) -> Settings:
         return cls(**{**data, "caps": Caps(**data["caps"]), "islands": Islands(**data["islands"]),
                       "limits": Limits(**data["limits"])})
 
-    def seeds(self, stage: str, suite: Suite) -> dict[str, list[int]]:
-        """The same for every program of the run, and different between stages."""
-        count = 1 if stage == SCREEN else self.runs
-        return {problem.id: [derive_seed(self.seed, stage, problem.id, k) for k in range(count)]
-                for problem in suite.problems}
+    def seeds(self, stage: str, suite: Suite, batch: int = 0) -> dict[str, list[int]]:
+        """``runs`` seeds per problem. The same for every program of the run, and different between stages and batches.
+        """
+        return {problem.id: [derive_seed(self.seed, stage, problem.id, k)
+                             for k in range(batch * self.runs, (batch + 1) * self.runs)] for problem in suite.problems}
 
 
 def evolve(directory: str | Path, train: Suite, holdout: Suite, proposer: Proposer, baseline: str,
-           settings: Settings, launched_with: dict | None = None) -> Database:
+           settings: Settings, launched_with: dict | None = None, workers: int = 1) -> Database:
     """Run the search in ``directory``, or continue it, and grade the final programs on ``holdout``.
 
     ``launched_with`` is the caller's own JSON record of how to build the arguments again; it is kept in the config.
+    ``workers`` is the number of runs graded at a time. It changes how long the search takes and nothing else, so it may
+    differ when a run is resumed. With more than one, the problems must be picklable.
     """
-    return _run(directory, train, holdout, proposer, baseline, settings, launched_with, None)
+    return _run(directory, train, holdout, proposer, baseline, settings, launched_with, None, workers)
 
 
-def replay(source: str | Path, directory: str | Path, train: Suite, holdout: Suite) -> list[str]:
+def replay(source: str | Path, directory: str | Path, train: Suite, holdout: Suite, workers: int = 1) -> list[str]:
     """Repeat the finished run ``source`` in the new ``directory`` without any model call: replies come from its
     cassette. Returns what differs, which is nothing when the run was reproduced."""
     original = Database(source)
+    original.require_current_format()
     if original.holdout is None:
         raise RunError(f"{source} is not a finished run")
     if [train.describe(), holdout.describe()] != [original.config["train"], original.config["holdout"]]:
@@ -111,7 +135,8 @@ def replay(source: str | Path, directory: str | Path, train: Suite, holdout: Sui
         raise RunError(f"{directory} already holds a run")
     try:
         repeated = _run(directory, train, holdout, proposer, original.programs[0].source,
-                        Settings.from_dict(original.config["settings"]), original.config["launched_with"], original)
+                        Settings.from_dict(original.config["settings"]), original.config["launched_with"], original,
+                        workers)
     except ReplayMismatchError:
         return [f"program {len(Database(directory).programs)}, whose prompt is not in the recording"]
     differences = [f"program {ours.index}" for ours, theirs in zip(repeated.programs, original.programs)
@@ -122,55 +147,68 @@ def replay(source: str | Path, directory: str | Path, train: Suite, holdout: Sui
 
 
 def _run(directory, train: Suite, holdout: Suite, proposer: Proposer, baseline: str, settings: Settings,
-         launched_with: dict | None, original: Database | None) -> Database:
+         launched_with: dict | None, original: Database | None, worker_count: int) -> Database:
     shared = {p.id for p in train.problems} & {p.id for p in holdout.problems}
     if shared:
         raise ValueError(f"held-out problems must not be training problems: {sorted(shared)}")
-    with Database(directory) as database:
+    with Workers(worker_count) as workers, Database(directory) as database:
         if original is None and database.config and database.config["replay_of"]:
             raise RunError(f"{directory} is a replay; start it again in a new directory")
         database.claim({"train": train.describe(), "holdout": holdout.describe(), "settings": asdict(settings),
                         "proposer": proposer.describe(), "baseline": baseline,
                         "launched_with": launched_with, "replay_of": original and str(original.directory)})
         if database.holdout is None:
-            search = _Search(database, train, proposer, settings,
+            search = _Search(database, train, proposer, settings, workers,
                              reserved_calls=holdout.scorer_calls(settings.runs) * (settings.finalists + 1),
                              reserved_runs=len(holdout.problems) * settings.runs * (settings.finalists + 1))
             if original is None:
                 stopped_by = search.run().value
             else:
-                search.repeat(len(original.programs))
+                search.repeat(len(original.programs), len(original.retests))
                 stopped_by = original.holdout["stopped_by"]
             started, seeds = time.monotonic(), settings.seeds(HOLDOUT, holdout)
-            others = [program for program in distinct(database.programs) if program.index]
+            others = [program for program in kinds(database.programs) if program.index]
             finalists = database.programs[0], *others[:settings.finalists]
-            grades = {program.index: grade(program.source, holdout, seeds, settings.limits)[0] for program in finalists}
+            grades = {program.index: grade(program.source, holdout, seeds, settings.limits, workers.run_all)[0]
+                      for program in finalists}
             database.close_run(stopped_by, grades, time.monotonic() - started)
     return database
 
 
 class _Search:
-    def __init__(self, database: Database, train: Suite, proposer: Proposer, settings: Settings,
+    def __init__(self, database: Database, train: Suite, proposer: Proposer, settings: Settings, workers: Workers,
                  reserved_calls: int, reserved_runs: int):
         self.database, self.train, self.proposer, self.settings = database, train, proposer, settings
-        self._cheap = train.with_budget_share(settings.screen_share)
-        self._calls_ahead = reserved_calls + self._cheap.scorer_calls(1) + train.scorer_calls(settings.runs)
-        runs_ahead = reserved_runs + len(train.problems) * (1 + settings.runs)
-        self._seconds_ahead = runs_ahead * settings.limits.wall_s
-        self._earlier_s = sum(program.observed["elapsed_s"] for program in database.programs)
+        self.workers = workers
+        most_runs = 2 * settings.runs + 1  # a full grade, a traced run and one retest
+        self._calls_ahead = reserved_calls + train.scorer_calls(most_runs)
+        self._seconds_ahead = (reserved_runs + len(train.problems) * most_runs) * settings.limits.wall_s
+        self._earlier_s = sum(record["elapsed_s"] for record in self._observed())
         self._started = time.monotonic()
+        self._retests_allowed: int | None = None
         caps = settings.caps
         proposer.start(database.directory, caps.llm_calls, caps.llm_tokens)
 
+    def _observed(self) -> list[dict]:
+        return [program.observed for program in self.database.programs] + [
+            line["observed"] for line in self.database.retests]
+
     def run(self) -> Stop:
-        programs, caps = self.database.programs, self.settings.caps
-        if not programs:
+        if not self.database.programs:
             if self._out_of_room():
                 raise ValueError(f"the caps leave no room for the baseline and the held-out grading, which can take "
                                  f"{self._calls_ahead} scorer calls and {self._seconds_ahead:g} s")
             self._baseline()
+        stop = self._search()
+        self._retest_finalists()
+        return stop
+
+    def _search(self) -> Stop:
+        programs = self.database.programs
         while True:
-            if len(programs) > caps.programs:
+            if stop := self._retest(lambda: ranked(programs)[:1]):
+                return stop
+            if len(programs) > self.settings.caps.programs:
                 return Stop.PROGRAMS
             if stop := self._out_of_room():
                 return stop
@@ -182,18 +220,59 @@ class _Search:
                 return program
             self.database.append(program)
 
-    def repeat(self, count: int) -> None:
-        """Make ``count`` programs, whatever the caps say: the original run already kept to them."""
+    def repeat(self, programs: int, retests: int) -> None:
+        """Make as many programs and retests, whatever the caps say: the original run already kept to them."""
+        self._retests_allowed = retests
         self._baseline()
-        while len(self.database.programs) < count:
+        while True:
+            self._retest(lambda: ranked(self.database.programs)[:1])
+            if len(self.database.programs) >= programs:
+                break
             self.database.append(self._next(check_room=False))
+        self._retest_finalists()
 
     def _out_of_room(self) -> Stop | None:
         caps = self.settings.caps
-        if sum(program.scorer_calls for program in self.database.programs) + self._calls_ahead > caps.scorer_calls:
+        calls = sum(program.scorer_calls for program in self.database.programs) + sum(
+            record.get("repeated_scorer_calls", 0) for record in self._observed())
+        if calls + self._calls_ahead > caps.scorer_calls:
             return Stop.SCORER_CALLS
         elapsed = self._earlier_s + time.monotonic() - self._started
         return Stop.WALL_TIME if elapsed + self._seconds_ahead > caps.wall_s else None
+
+    def _spent(self, started: float, repeated_before: int, **more) -> dict:
+        repeated = self.workers.repeated_scorer_calls - repeated_before
+        return {"elapsed_s": time.monotonic() - started, **more,
+                **({"repeated_scorer_calls": repeated} if repeated else {})}
+
+    def _retest(self, leaders: Callable[[], Iterable[Program]]) -> Stop | None:
+        """Give each of the ``leaders`` its retests. A retest can change who leads, so they are asked for each time."""
+        settings, one_retest = self.settings, self.settings.runs * len(self.train.problems)
+        while True:
+            for program in leaders():
+                done = len(program.retest.runs) // one_retest if program.retest else 0
+                if done < settings.retests:
+                    break
+            else:
+                return None
+            if self._retests_allowed is not None:
+                if len(self.database.retests) >= self._retests_allowed:
+                    return None
+            elif stop := self._out_of_room():
+                return stop
+            started, repeated = time.monotonic(), self.workers.repeated_scorer_calls
+            result, _ = grade(program.source, self.train, settings.seeds(RETEST, self.train, done), settings.limits,
+                              self.workers.run_all)
+            self.database.append_retest(program.index, result, self._spent(started, repeated))
+
+    def _retest_finalists(self) -> None:
+        """The held-out grading compares these with each other, so they all get their retests while there is room."""
+        def finalists() -> list[Program]:
+            programs = self.database.programs
+            others = [program for program in kinds(programs) if program.index]
+            return [*others[:self.settings.finalists], programs[0]]
+
+        self._retest(finalists)
 
     def _baseline(self) -> None:
         source = self.database.config["baseline"]
@@ -206,41 +285,56 @@ class _Search:
     def _next(self, check_room: bool = True) -> Program | Stop:
         started, programs, settings = time.monotonic(), self.database.programs, self.settings
         index = len(programs)
-        parent = settings.islands.parent(programs, derive_seed(settings.seed, "parent", index))
-        proposal = self.proposer.propose(parent.source, feedback(parent.full, self.train), settings.limits,
-                                         derive_seed(settings.seed, "propose", index))
+        dice = Random(derive_seed(settings.seed, "task", index))
+        if index > 1 and self.proposer.can_start_fresh and dice.random() < settings.fresh_share:
+            parent, task = None, Task(None, brief.fresh(programs, self.train))
+        else:
+            parent = settings.islands.parent(programs, derive_seed(settings.seed, "parent", index))
+            task = Task(parent.source, brief.edit(parent, programs, self.train))
+        proposal = self.proposer.propose(task, settings.limits, derive_seed(settings.seed, "propose", index))
         # A slow model call may have used the time. Its reply stays on the cassette, ungraded.
         if check_room and (stop := self._out_of_room()):
             return stop
-        place = {"index": index, "island": settings.islands.turn(index), "parents": (parent.index,),
-                 "generation": parent.generation + 1, "proposal": proposal.record}
+        place = {"index": index, "island": settings.islands.turn(index), "parents": (parent.index,) if parent else (),
+                 "generation": parent.generation + 1 if parent else 0,
+                 "proposal": {**proposal.record, "task": "edit" if parent else "fresh"}}
         if proposal.source is None:
             return Program(**place, outcome=Outcome.UNUSABLE, failure=proposal.failure,
                            observed={"elapsed_s": time.monotonic() - started, "log": ""})
         return self._judge(proposal.source, place, started)
 
     def _judge(self, source: str, place: dict, started: float) -> Program:
-        settings = self.settings
+        settings, train, repeated = self.settings, self.train, self.workers.repeated_scorer_calls
 
         def program(outcome: Outcome, log: str = "", **results) -> Program:
             return Program(**place, outcome=outcome, source=source, **results,
-                           observed={"elapsed_s": time.monotonic() - started, "log": log})
+                           observed=self._spent(started, repeated, log=log))
 
         for earlier in self.database.programs:
             if earlier.source == source:
                 return program(Outcome.DUPLICATE, duplicate_of=earlier.index)
-        screen, log = grade(source, self._cheap, settings.seeds(SCREEN, self.train), settings.limits,
-                            stop_at_rejection=True)
-        if screen.rejection:
-            return program(Outcome.REJECTED, log, screen=screen, failure=screen.rejection.reason,
-                           detail=screen.rejection.detail)
-        if not self._promising(screen.fitness):
+        seeds = settings.seeds(FULL, train)
+        # Most broken programs fail every run. One run on the first problem finds them out.
+        done = {id_: int(id_ == train.problems[0].id) for id_ in seeds}
+        first, log = grade(source, train, {id_: values[:done[id_]] for id_, values in seeds.items()}, settings.limits)
+        if first.rejection:
+            return program(Outcome.REJECTED, log, screen=first, failure=first.rejection.reason,
+                           detail=first.rejection.detail)
+        more, log = grade(source, train, {id_: values[done[id_]:settings.screen_runs] for id_, values in seeds.items()},
+                          settings.limits, self.workers.run_all)
+        screen = first + more
+        if place["index"] and not self._promising(screen):
+            if failed := screen.rejection:
+                return program(Outcome.REJECTED, log, screen=screen, failure=failed.reason, detail=failed.detail)
             return program(Outcome.SCREENED_OUT, screen=screen)
-        full, log = grade(source, self.train, settings.seeds(FULL, self.train), settings.limits)
-        return program(Outcome.GRADED, log, screen=screen, full=full)
+        rest, late_log = grade(source, train, {id_: values[settings.screen_runs:] for id_, values in seeds.items()},
+                               settings.limits, self.workers.run_all)
+        ran = trace(source, train, {id_: values[:1] for id_, values in seeds.items()}, settings.limits,
+                    self.workers.run_all)
+        return program(Outcome.GRADED, log or late_log, screen=screen, full=screen + rest, trace=ran)
 
-    def _promising(self, fitness: float) -> bool:
-        """At least as good on the screen as the median program that got through it."""
-        earlier = [program.screen.fitness for program in self.database.programs
-                   if program.screen and not program.screen.rejection]
-        return not earlier or fitness >= median_low(earlier)
+    def _promising(self, screen: Grade) -> bool:
+        """Whether earlier programs were mostly no better on the same seeds."""
+        earlier = sorted(program.screen.fitness for program in self.database.programs
+                         if program.outcome in (Outcome.GRADED, Outcome.SCREENED_OUT))
+        return not earlier or screen.fitness >= earlier[int(self.settings.screen_quantile * (len(earlier) - 1))]

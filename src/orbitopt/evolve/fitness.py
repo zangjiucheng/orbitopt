@@ -22,8 +22,9 @@ import hashlib
 import math
 from dataclasses import asdict, dataclass, replace
 from statistics import mean, median_low
-from typing import Iterable, Mapping
+from typing import Callable, Iterable, Mapping, Sequence
 
+from .coverage import Block, Trace, never_ran
 from .problem import Problem, Reason, Score
 from .sandbox import Limits, run_candidate
 
@@ -31,6 +32,10 @@ INVALID_CREDIT = 0.1
 SCORER_ERROR = "scorer_error"
 """The trusted scorer raised on the program's vector. The run counts 0, and the scorer needs a fix."""
 LOG_KEPT = 2000
+CURVE_SHARES = (0.05, 0.1, 0.25, 0.5, 0.75, 1.0)
+"""The shares of the evaluation budget at which ``Run.curve`` is read."""
+SETTLED = 0.005
+"""A run has settled once the quality of its best evaluation will not rise by more than this."""
 
 
 @dataclass(frozen=True)
@@ -68,7 +73,12 @@ class Suite:
 
 @dataclass(frozen=True)
 class Run:
-    """One graded run. ``detail`` never holds text the program wrote, so it may be shown to a model."""
+    """One graded run. ``detail`` never holds text the program wrote, so it may be shown to a model.
+
+    ``curve`` is the quality of the best evaluation so far at each of ``CURVE_SHARES`` of the budget, and ``settled_at``
+    the evaluation after which it gained nothing that matters. The scorer's side records both. They are empty for a
+    rejected run and in a run directory of the first format.
+    """
 
     problem: str
     seed: int
@@ -80,6 +90,8 @@ class Run:
     quality: float
     scorer_calls: int
     x: tuple[float, ...] | None
+    curve: tuple[float, ...] = ()
+    settled_at: int | None = None
 
     @property
     def rejected(self) -> bool:
@@ -90,12 +102,17 @@ class Run:
 
     @classmethod
     def from_dict(cls, data: dict) -> Run:
-        return cls(**{**data, "x": None if data["x"] is None else tuple(data["x"])})
+        return cls(**{**data, "x": None if data["x"] is None else tuple(data["x"]),
+                      "curve": tuple(data.get("curve", ()))})
 
 
 @dataclass(frozen=True)
 class Grade:
     runs: tuple[Run, ...]
+
+    def __add__(self, other: Grade) -> Grade:
+        """Both grades pooled: every run counts the same."""
+        return Grade(self.runs + other.runs)
 
     @property
     def by_problem(self) -> dict[str, float]:
@@ -135,47 +152,98 @@ def derive_seed(*parts: object) -> int:
     return int.from_bytes(hashlib.sha256("/".join(map(str, parts)).encode()).digest()[:6], "big")
 
 
+@dataclass(frozen=True)
+class Job:
+    """One run to be graded. It must be picklable to be graded in another process."""
+
+    source: str
+    problem: Problem
+    reference: float
+    seed: int
+    limits: Limits
+    trace: bool = False
+
+
+@dataclass(frozen=True)
+class Finished:
+    """``log`` is the program's output and ``idle`` its claim about blocks that did not run. Both are untrusted."""
+
+    run: Run
+    log: str = ""
+    idle: frozenset[Block] | None = None
+
+
+RunAll = Callable[[Sequence[Job]], "list[Finished]"]
+
+
+def one_by_one(jobs: Sequence[Job]) -> list[Finished]:
+    return [run_job(job) for job in jobs]
+
+
+def _jobs(source: str, suite: Suite, seeds: Mapping[str, Iterable[int]], limits: Limits, trace: bool) -> list[Job]:
+    return [Job(source, problem, suite.references[problem.id], seed, limits, trace)
+            for problem in suite.problems for seed in seeds[problem.id]]
+
+
 def grade(source: str, suite: Suite, seeds: Mapping[str, Iterable[int]], limits: Limits,
-          stop_at_rejection: bool = False) -> tuple[Grade, str]:
+          run_all: RunAll = one_by_one) -> tuple[Grade, str]:
     """Run ``source`` on every problem with that problem's ``seeds``. Also returns the end of the first rejected run's
-    output, which is untrusted text for a person to read."""
-    runs, log = [], ""
-    for problem in suite.problems:
-        for seed in seeds[problem.id]:
-            run, output = _run(source, problem, suite.references[problem.id], seed, limits)
-            if run.rejected and not log:
-                log = output[-LOG_KEPT:]
-            runs.append(run)
-            if run.rejected and stop_at_rejection:
-                return Grade(tuple(runs)), log
-    return Grade(tuple(runs)), log
+    output, which is untrusted text for a person to read. ``run_all`` may be ``Workers.run_all``."""
+    results = run_all(_jobs(source, suite, seeds, limits, trace=False))
+    log = next((result.log for result in results if result.run.rejected and result.log), "")
+    return Grade(tuple(result.run for result in results)), log[-LOG_KEPT:]
+
+
+def trace(source: str, suite: Suite, seeds: Mapping[str, Iterable[int]], limits: Limits,
+          run_all: RunAll = one_by_one) -> Trace:
+    """Run ``source`` again to learn which of its blocks never run. The scores of these runs are not used."""
+    results = run_all(_jobs(source, suite, seeds, limits, trace=True))
+    reports = [result.idle for result in results if result.idle is not None]
+    return Trace(len(reports), never_ran(reports), sum(result.run.scorer_calls for result in results))
 
 
 class _ScorerFailed(Exception):
     pass
 
 
-def _run(source: str, problem: Problem, reference: float, seed: int, limits: Limits) -> tuple[Run, str]:
+def run_job(job: Job) -> Finished:
+    """Grade one run in this process."""
+    problem, evaluated, best = job.problem, 0, -math.inf
+    improvements: list[tuple[int, float]] = []
+
     def score(x):
+        nonlocal evaluated, best
         try:
-            return problem.score(x)
+            result = problem.score(x)
+            value = quality(result, job.reference)
         except Exception as error:
             raise _ScorerFailed(f"{type(error).__name__}: {error}") from error
+        evaluated += 1
+        if value > best and evaluated <= problem.budget:
+            best = value
+            improvements.append((evaluated, value))
+        return result
 
     def rejected(reason: str, detail: str, calls: int) -> Run:
-        return Run(problem.id, seed, reason, detail, False, None, None, 0.0, calls, None)
+        return Run(problem.id, job.seed, reason, detail, False, None, None, 0.0, calls, None)
 
     try:
-        result = run_candidate(source, replace(problem, score=score), limits, seed)
+        result = run_candidate(job.source, replace(problem, score=score), job.limits, job.seed, job.trace)
     except _ScorerFailed as error:  # how many calls came before is not known, so the whole budget is charged
-        return rejected(SCORER_ERROR, "the scorer failed on a vector of this program", problem.budget + 1), str(error)
+        return Finished(rejected(SCORER_ERROR, "the scorer failed on a vector of this program", problem.budget + 1),
+                        str(error))
     if result.score is None:
         detail = where_it_failed(result.log) if result.reason is Reason.CANDIDATE_ERROR else result.detail
-        return rejected(result.reason.value, detail, result.evaluations), result.log
+        return Finished(rejected(result.reason.value, detail, result.evaluations), result.log)
     objective = result.score.objective
-    return Run(problem.id, seed, result.reason.value, result.score.reason, result.score.valid, objective,
-               None if objective is None else relative_gap(objective, reference), quality(result.score, reference),
-               result.evaluations + 1, result.x), result.log
+    progress = [(at, value) for at, value in improvements if at <= result.evaluations]
+    curve = tuple(max((value for at, value in progress if at <= share * problem.budget), default=0.0)
+                  for share in CURVE_SHARES)
+    settled_at = next((at for at, value in progress if value >= progress[-1][1] - SETTLED), None)
+    run = Run(problem.id, job.seed, result.reason.value, result.score.reason, result.score.valid, objective,
+              None if objective is None else relative_gap(objective, job.reference),
+              quality(result.score, job.reference), result.evaluations + 1, result.x, curve, settled_at)
+    return Finished(run, result.log, result.idle)
 
 
 def where_it_failed(log: str) -> str:
