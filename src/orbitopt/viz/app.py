@@ -393,7 +393,8 @@ class MissionControlWindow(QMainWindow):
 
         # The home page: pure Qt, so nothing loads 3D/VTK before a workspace needs it.
         self.research_page = ResearchPage()
-        self.research_page.scene_requested.connect(self._open_scene_file)
+        self.research_page.scene_requested.connect(self._open_from_research)
+        self._research_scenes: dict[str, int] = {}  # path -> modification time of the version on screen
 
         # A splitter (not a fixed HBox) makes both side panels drag-resizable.
         # Each side is a QStackedWidget that flips between the full panel and a
@@ -664,6 +665,12 @@ class MissionControlWindow(QMainWindow):
         self.breadcrumb_label = QLabel("")
         self.breadcrumb_label.setObjectName("breadcrumb")
         title_col.addWidget(self.breadcrumb_label)
+        # In place of the breadcrumb for a scene of the Research page, where it needs no width of its own.
+        self.back_button = QPushButton("‹  Back to the mission card")
+        self.back_button.setToolTip("Return to the answer on the Research page that opened this scene")
+        self.back_button.clicked.connect(self._show_home)
+        self.back_button.hide()
+        title_col.addWidget(self.back_button, alignment=Qt.AlignLeft)
         self.scene_title_label = QLabel("Select a mission")
         self.scene_title_label.setObjectName("sceneTitle")
         self.scene_subtitle_label = QLabel("")
@@ -1353,6 +1360,21 @@ class MissionControlWindow(QMainWindow):
             return
         self._open_scene_file(path, os.path.basename(path))
 
+    def _open_from_research(self, path: str, label: str) -> None:
+        """Show a scene of the Research page. Planning a launch again rewrites its file, so an old one is dropped."""
+        if self._loading:
+            return
+        key = os.path.abspath(path)
+        try:
+            written = os.stat(key).st_mtime_ns
+        except OSError as error:
+            self.statusBar().showMessage(f"The scene cannot be read: {error}")
+            return
+        if self._research_scenes.get(key) != written:
+            self._scene_cache.pop(key, None)
+        self._research_scenes[key] = written
+        self._open_scene_file(path, label)
+
     def _open_scene_file(self, path: str, label: str) -> None:
         """Show a scene file in the 3D view and list it under ``label``, once."""
         if self._loading:
@@ -1643,6 +1665,9 @@ class MissionControlWindow(QMainWindow):
         elif ws == VEHICLES:
             leaf = self.flightlab_nav.current_vehicle() or ""
         self.breadcrumb_label.setText(f"{trail}  ›  {leaf}".upper() if leaf else trail.upper())
+        from_research = ws == MISSIONS and self._mission_active[0] in self._research_scenes
+        self.back_button.setVisible(from_research)
+        self.breadcrumb_label.setVisible(not from_research)
 
     def _on_workspace(self, ws: str) -> None:
         """A workspace tab was clicked: drive the sidebar mode, the list page
@@ -2010,6 +2035,8 @@ class MissionControlWindow(QMainWindow):
             # (that body behind the focus); face lock itself stays off until
             # picked in the view controls.
             behind = view.get("faceLockBodyId")
+            # Lines near a moving planet are readable only from that planet. Any other body is ignored here.
+            self.state.set_frame(behind)
             self._focus_on(focus, frame_behind=behind if self.state.body(behind) is not None else None,
                            distance=view.get("distance"))
         else:

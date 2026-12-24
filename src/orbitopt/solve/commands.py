@@ -18,7 +18,7 @@ import math
 import subprocess
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Callable, Iterator
+from typing import Callable, Iterator, Sequence
 
 from orbitopt.evolve.problems.gravity_assist import Trajectory
 from orbitopt.runtime.execution import atomic_write_json, atomic_write_text
@@ -58,7 +58,7 @@ def solve_tour(question: TourQuestion, directory: str | Path, *, solver: str = B
 def prepare(question: TourQuestion, directory: Path, solver: str = BUILT_IN_SOLVER) -> None:
     """Write the question down, or confirm that ``directory`` already holds it."""
     request = _request(question, solver)
-    there = _read_json(directory / QUESTION)
+    there = read_json(directory / QUESTION)
     if there is not None:
         if there != json.loads(json.dumps(request)):
             raise AnswerError(f"{directory} holds the answer to another question; choose another directory")
@@ -75,17 +75,17 @@ def prepare(question: TourQuestion, directory: Path, solver: str = BUILT_IN_SOLV
 def read(directory: str | Path) -> dict:
     """Everything the directory says. ``answer`` and ``check`` are None until there is one."""
     directory = Path(directory)
-    request = _read_json(directory / QUESTION)
+    request = read_json(directory / QUESTION)
     if request is None or request.get("format") != FORMAT:
         raise AnswerError(f"{directory} holds no answer to a tour question")
     question = TourQuestion.from_dict(request["question"])
-    answer = _read_json(directory / ANSWER)
+    answer = read_json(directory / ANSWER)
     scene = directory / SCENE
     return {"directory": str(directory), "question": request["question"], "title": question.title,
             "solver": request["solver"], "seeds": [result.to_dict() for result in _finished_seeds(directory, None)],
             "seeds_wanted": question.seeds, "finished": answer is not None, "running": _is_locked(directory),
             "answer": answer,
-            "check": _read_json(directory / CHECK), "scene": str(scene) if answer and scene.exists() else None}
+            "check": read_json(directory / CHECK), "scene": str(scene) if answer and scene.exists() else None}
 
 
 # ---------------------------------------------------------------------------------------------------- the steps
@@ -104,7 +104,7 @@ def _finished_seeds(directory: Path, code: str | None) -> list[SeedResult]:
     """Results on disk; with ``code``, only those that this version of the source made."""
     results = []
     for path in sorted((directory / SEEDS).glob("*.json")):
-        record = _read_json(path)
+        record = read_json(path)
         made_by = record.pop("code")
         if code in (None, made_by):
             results.append(SeedResult.from_dict(record))
@@ -114,7 +114,7 @@ def _finished_seeds(directory: Path, code: str | None) -> list[SeedResult]:
 def _conclude(question: TourQuestion, directory: Path, results: list[SeedResult]) -> None:
     chosen = best(results)
     answer = {"found": chosen is not None, "agreement": agreement(results), "not_modelled": list(NOT_MODELLED),
-              "code": {"source": _source_fingerprint(), "git": _git_revision()}}
+              "code": code_version()}
     if chosen is not None:
         from orbitopt.scenes.builders.tour import tour_scene
 
@@ -122,19 +122,19 @@ def _conclude(question: TourQuestion, directory: Path, results: list[SeedResult]
         trajectory = definition.evaluate(chosen.x)
         check = {"reflight": refly(definition, chosen.x, trajectory),
                  "planets": compare_planets(definition, chosen.x)}
-        route = _route(question, chosen, trajectory)
+        route = {"seed": chosen.seed, **route_record(question, chosen.x, trajectory)}
         atomic_write_json(directory / CHECK, check, indent=1)
         atomic_write_json(directory / SCENE, tour_scene(
             directory.name, definition, chosen.x, trajectory, subtitle=_subtitle(route),
-            verification=_scene_verification(check)))
+            verification=scene_verification(check)))
         answer["route"] = route
     atomic_write_json(directory / ANSWER, answer, indent=1)
 
 
-def _route(question: TourQuestion, chosen: SeedResult, flown: Trajectory) -> dict:
+def route_record(question: TourQuestion, x: Sequence[float], flown: Trajectory) -> dict:
     burns = (flown.launch_dv_m_s, *flown.flyby_dv_m_s, flown.insertion_dv_m_s)
     events, time = [], 0.0
-    for i, (planet, step, burn) in enumerate(zip(question.planets, chosen.x, burns)):
+    for i, (planet, step, burn) in enumerate(zip(question.planets, x, burns)):
         time += step
         kind = "launch" if i == 0 else "arrival" if i == len(burns) - 1 else "flyby"
         event = {"kind": kind, "planet": planet, "date": moment(time).isoformat(timespec="seconds"), "burn_m_s": burn}
@@ -145,8 +145,7 @@ def _route(question: TourQuestion, chosen: SeedResult, flown: Trajectory) -> dic
         elif kind == "arrival":
             event["orbit_km"] = list(question.arrival_orbit_km)
         events.append(event)
-    return {"seed": chosen.seed, "x": list(chosen.x), "total_dv_m_s": flown.total_dv_m_s,
-            "flight_days": math.fsum(chosen.x[1:]), "events": events}
+    return {"x": list(x), "total_dv_m_s": flown.total_dv_m_s, "flight_days": math.fsum(x[1:]), "events": events}
 
 
 def _subtitle(route: dict) -> str:
@@ -155,7 +154,7 @@ def _subtitle(route: dict) -> str:
             "Patched conics with instant burns, flown again numerically. Planet sizes are not to scale.")
 
 
-def _scene_verification(check: dict) -> dict:
+def scene_verification(check: dict) -> dict:
     """The two checks as the reports that the app's Verification tab shows."""
     flight, planets = check["reflight"], check["planets"]
     outcomes = {flight["result"], planets["result"]}
@@ -204,13 +203,17 @@ def _is_locked(directory: Path) -> bool:
     return False
 
 
-def _read_json(path: Path) -> dict | None:
+def read_json(path: Path) -> dict | None:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None
     except ValueError as error:
         raise AnswerError(f"{path} is damaged: {error}") from None
+
+
+def code_version() -> dict:
+    return {"source": _source_fingerprint(), "git": _git_revision()}
 
 
 def _source_fingerprint() -> str:

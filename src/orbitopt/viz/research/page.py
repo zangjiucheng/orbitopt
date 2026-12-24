@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from orbitopt.solve.launch import LaunchRequest
 from orbitopt.solve.tour import TourQuestion
 from orbitopt.viz.theme import (
     ACCENT_DIM,
@@ -45,6 +46,7 @@ from .answer_detail import AnswerDetail
 from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_label
 from .config import RunConfig
 from .detail import BADGES, RunDetail, age, score
+from .mission import LAUNCH
 from .runs import Answer, Run, Runs, Snapshot, State
 from .solve_card import SolveCard
 
@@ -67,6 +69,12 @@ QLabel#note {{ font-size: 12px; color: {INK_SECONDARY}; }}
 QLabel#fieldLabel {{ font-size: 12px; color: {INK_SECONDARY}; }}
 QLabel#bigNumber {{ font-family: {FONT_MONO}; font-size: 19px; color: {INK_PRIMARY}; }}
 QLabel#spendValue {{ font-family: {FONT_MONO}; font-size: 11.5px; color: {INK_PRIMARY}; }}
+QPushButton#missionStep {{ border: none; border-bottom: 2px solid transparent; background: transparent;
+    text-align: left; padding: 4px 6px; font-size: 13px; font-weight: 650; color: {INK_PRIMARY}; }}
+QPushButton#missionStep:hover {{ background: {PANEL_RAISED}; }}
+QPushButton#missionStep:checked {{ border-bottom: 2px solid {INK_PRIMARY}; }}
+QLabel#missionStepOff {{ padding: 4px 3px; font-size: 13px; color: {INK_MUTED}; }}
+QLabel#missionState {{ padding: 3px; font-size: 11.5px; }}
 QLabel#verdict, QLabel#worstCase {{ font-size: 12.5px; }}
 QLabel#worstCase {{ color: {INK_PRIMARY}; }}
 QLabel#cardWarning {{ font-size: 12.5px; color: {WARNING}; }}
@@ -116,7 +124,8 @@ class _RunRow(QWidget):
 class _Reply(QObject):
     """Carries the result of a job to the window's thread. It outlives the page if the job does."""
 
-    ready = Signal(object, str, object)  # Snapshot, error, the directory of a run that the job started
+    ready = Signal(object, str, object, object)
+    """Snapshot, error, the directory of a run that the job started, and what to do once the snapshot is shown."""
 
 
 class ResearchPage(QWidget):
@@ -155,6 +164,8 @@ class ResearchPage(QWidget):
             detail.resume_requested.connect(self._resume)
         self.answer.scene_requested.connect(self.scene_requested)
         self.answer.change_requested.connect(lambda data: self.open_question(TourQuestion.from_dict(data)))
+        self.answer.launch_requested.connect(self._launch)
+        self.answer.compare_requested.connect(self._compare)
         self.waiting = text_label("Reading runs…")
         self.waiting.setAlignment(Qt.AlignCenter)
         self.notice = text_label(name="cardWarning")
@@ -230,6 +241,21 @@ class ResearchPage(QWidget):
         self._select(None)
         self.stack.setCurrentWidget(self._solve_page)
 
+    def open_launch(self, directory: str | Path, request: LaunchRequest | None = None) -> None:
+        """Show the Launch step of the answer in ``directory``. ``request`` fills the form; nothing is planned before
+        the person presses the button."""
+        directory = Path(directory).resolve()
+
+        def show(snapshot: Snapshot) -> None:
+            if isinstance(snapshot.selected, Answer) and snapshot.selected.route:
+                self.answer.open_step(LAUNCH)
+                if request:
+                    self.answer.launch.set_request(request)
+
+        self.notice.hide()
+        self._selected = directory
+        self._submit(then=show)
+
     def set_folder(self, folder: str | Path) -> None:
         self.folder = Path(folder).resolve()
         self._selected = self._snapshot = None
@@ -284,8 +310,10 @@ class ResearchPage(QWidget):
         if not self._jobs:
             self._submit()
 
-    def _submit(self, action: Callable[[Runs], Path | None] | None = None) -> None:
-        """Queue ``action``, then a snapshot. An action that starts a run returns its directory, to show it."""
+    def _submit(self, action: Callable[[Runs], Path | None] | None = None,
+                then: Callable[[Snapshot], None] | None = None) -> None:
+        """Queue ``action``, then a snapshot. An action that starts a run returns its directory, to show it. ``then``
+        runs in the window when the snapshot is on the page."""
         self._jobs += 1
         self._timer.stop()
         runs, reply, folder, selected = self._runs, self._reply, self.folder, self._selected
@@ -295,13 +323,14 @@ class ResearchPage(QWidget):
             if action:
                 try:
                     started = action(runs)
-                except (ValueError, OSError) as problem:  # RunError and AnswerError are ValueErrors
+                except (ValueError, OSError, RuntimeError) as problem:  # RunError and AnswerError are ValueErrors
                     error = str(problem)
-            reply.ready.emit(runs.snapshot(folder, started or selected), error, started)
+            reply.ready.emit(runs.snapshot(folder, started or selected), error, started, then)
 
         self._pool.start(work)
 
-    def _arrived(self, snapshot: Snapshot, error: str, started: Path | None) -> None:
+    def _arrived(self, snapshot: Snapshot, error: str, started: Path | None,
+                 then: Callable[[Snapshot], None] | None) -> None:
         self._jobs -= 1
         if error:
             self.notice.setText(error)
@@ -326,6 +355,8 @@ class ResearchPage(QWidget):
             elif self.stack.currentWidget() is self.waiting or (
                     self._selected and self._selected not in [run.directory for run in snapshot.runs]):
                 self.open_question()
+            if then:
+                then(snapshot)
         if self.isVisible() and not self._jobs:
             running = any(run.state is State.RUNNING for run in snapshot.runs)
             self._timer.start(REFRESH_MS if running else IDLE_REFRESH_MS)
@@ -341,6 +372,16 @@ class ResearchPage(QWidget):
         self.solve_card.solve_button.setEnabled(False)
         folder = self.folder
         self._submit(lambda runs: runs.solve(folder, question))
+
+    def _launch(self, request: LaunchRequest) -> None:
+        self.notice.hide()
+        self.answer.launch.show_busy()
+        directory = self._selected
+        self._submit(lambda runs: runs.launch(directory, request))
+
+    def _compare(self) -> None:
+        directory = self._selected
+        self._submit(lambda runs: runs.compare(directory))
 
     def _show_busy(self, text: str) -> None:
         (self.answer if isinstance(self._snapshot.selected, Answer) else self.detail).show_busy(text)

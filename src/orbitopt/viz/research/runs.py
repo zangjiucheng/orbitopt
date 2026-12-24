@@ -20,6 +20,8 @@ from pathlib import Path
 from orbitopt.evolve.commands import report as read_report
 from orbitopt.evolve.database import FORMAT, Database, RunError
 from orbitopt.solve import commands as solving
+from orbitopt.solve import launch_commands as launching
+from orbitopt.solve.launch import LaunchRequest
 from orbitopt.solve.tour import TourQuestion
 
 from .config import RunConfig
@@ -79,7 +81,8 @@ class Run:
 
 @dataclass(frozen=True)
 class Answer:
-    """One tour question. ``record`` is what ``orbitopt.solve.commands.read`` returns, and empty when it is damaged."""
+    """One tour question. ``record`` is what ``orbitopt.solve.commands.read`` returns, and empty when it is damaged.
+    ``launches`` is what ``orbitopt.solve.launch_commands.read_launches`` returns."""
 
     directory: Path
     state: State
@@ -88,6 +91,7 @@ class Answer:
     record: dict = field(default_factory=dict)
     error: str = ""
     can_stop: bool = False
+    launches: dict = field(default_factory=lambda: {"launches": [], "options": None})
 
     @property
     def name(self) -> str:
@@ -141,7 +145,7 @@ class Runs:
 
     def read(self, directory: Path) -> Run | Answer:
         asked = (directory / solving.QUESTION).exists()
-        names = (solving.QUESTION, solving.ANSWER, solving.CHECK) if asked else (
+        names = (solving.QUESTION, solving.ANSWER, solving.CHECK, launching.FOLDER) if asked else (
             "config.json", "programs.jsonl", "holdout.json")
         files = tuple((stat.st_mtime_ns, stat.st_size) if (stat := _stat(directory / name)) else None
                       for name in names)
@@ -149,7 +153,7 @@ class Runs:
         if known and known[0] == files:
             return known[1]
         run = self._read_answer(directory) if asked else self._read(directory)
-        if run.state is State.FINISHED:  # a finished run is never written again
+        if run.state is State.FINISHED:  # nothing is written to it again, except launches in their own folder
             self._finished[directory] = files, run
         return run
 
@@ -183,7 +187,11 @@ class Runs:
         except Exception as error:  # noqa: BLE001 -- damaged files can fail anywhere in the reader
             return Answer(directory, State.DAMAGED, **times, error=f"{type(error).__name__}: {error}")
         if record["finished"]:
-            return Answer(directory, State.FINISHED, **times, record=record)
+            try:
+                launches = launching.read_launches(directory)
+            except solving.AnswerError as error:  # the answer itself is fine
+                return Answer(directory, State.FINISHED, **times, record=record, error=str(error))
+            return Answer(directory, State.FINISHED, **times, record=record, launches=launches)
         if pid is not None or record["running"]:
             return Answer(directory, State.RUNNING, **times, record=record)
         return Answer(directory, State.INTERRUPTED, **times, record=record, error=_logged_error(directory))
@@ -205,6 +213,15 @@ class Runs:
         if self.read(directory).state is State.INTERRUPTED:
             self._launch(directory, ["solve", "tour", str(directory)])
         return directory
+
+    @staticmethod
+    def launch(directory: Path, request: LaunchRequest) -> None:
+        """Takes a second or two, so it runs here and not in a process of its own."""
+        launching.launch_tour(directory, request)
+
+    @staticmethod
+    def compare(directory: Path) -> None:
+        launching.compare_tour(directory)
 
     def resume(self, directory: Path) -> None:
         run = self.read(directory)

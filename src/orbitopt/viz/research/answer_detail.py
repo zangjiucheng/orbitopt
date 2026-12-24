@@ -4,13 +4,26 @@ from __future__ import annotations
 import time
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QButtonGroup,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QProgressBar,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
-from orbitopt.viz.theme import DANGER, SUCCESS, WARNING
+from orbitopt.viz.theme import DANGER, INK_MUTED, INK_SECONDARY, SUCCESS, WARNING
 from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge
 
 from .card import text_label
 from .detail import BADGES, age, fill_whole, plain_table, titled_card
+from .launch_panel import LaunchPanel
+from .mission import ARRIVAL, ASCENT, LAUNCH, RELIABILITY, ROUTE, VIEW, mission_scene, mission_steps, site_label
+from .mission import starts_at_earth
 from .runs import Answer, State
 
 VERDICTS = {"passed": (SUCCESS, "Passed"), "failed": (DANGER, "Failed"), "not_checked": (WARNING, "Not checked")}
@@ -23,10 +36,13 @@ class AnswerDetail(QWidget):
     """The scene file and a name for it."""
     change_requested = Signal(object)
     """The question of this answer, as a dict."""
+    launch_requested = Signal(object)
+    compare_requested = Signal()
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self._answer: Answer | None = None
+        self.step = ROUTE
         page = QVBoxLayout(self)
         page.setContentsMargins(24, 18, 24, 24)
         page.setSpacing(14)
@@ -37,6 +53,13 @@ class AnswerDetail(QWidget):
         page.addWidget(self.progress)
         self.nothing = text_label(name="cardWarning")
         page.addWidget(self.nothing)
+        self.steps = self._build_steps()
+        page.addWidget(self.steps)
+        self.launch = LaunchPanel()
+        self.launch.launch_requested.connect(self.launch_requested)
+        self.launch.compare_requested.connect(self.compare_requested)
+        self.launch.scene_requested.connect(self._open_scene)
+        page.addWidget(self.launch)
         self.body = QWidget()
         page.addWidget(self.body)
         page.addStretch(1)
@@ -83,11 +106,36 @@ class AnswerDetail(QWidget):
         self.change_button.clicked.connect(lambda: self.change_requested.emit(self._answer.record["question"]))
         self.scene_button = QPushButton("Open in 3D")
         self.scene_button.setObjectName("primaryAction")
-        self.scene_button.clicked.connect(lambda: self.scene_requested.emit(self._answer.record["scene"],
-                                                                            self._answer.name))
+        self.scene_button.clicked.connect(self._open_scene)
         for button in (self.stop_button, self.resume_button, self.change_button, self.scene_button):
             row.addWidget(button)
         return row
+
+    def _build_steps(self) -> QFrame:
+        """The mission from the route to the target. A step that the app cannot do yet is text, not a button."""
+        frame = QFrame()
+        frame.setObjectName("card")
+        grid = QGridLayout(frame)
+        grid.setContentsMargins(8, 6, 8, 8)
+        grid.setHorizontalSpacing(4)
+        grid.setVerticalSpacing(0)
+        self.step_buttons, self.step_states = {}, {}
+        group = QButtonGroup(self)
+        for i, name in enumerate((ROUTE, LAUNCH, ASCENT, VIEW, RELIABILITY, ARRIVAL)):
+            if name in (ROUTE, LAUNCH, VIEW):
+                title = self.step_buttons[name] = QPushButton(name)
+                title.setObjectName("missionStep")
+                title.setCheckable(name != VIEW)
+                title.clicked.connect(self._open_scene if name == VIEW else lambda _=False, n=name: self.open_step(n))
+                if name != VIEW:
+                    group.addButton(title)
+            else:
+                title = text_label(name, "missionStepOff")
+            self.step_states[name] = text_label(name="missionState")
+            grid.addWidget(title, 0, i)
+            grid.addWidget(self.step_states[name], 1, i, Qt.AlignTop)
+            grid.setColumnStretch(i, 1)
+        return frame
 
     def _build_progress(self) -> QFrame:
         frame, column = titled_card("Independent searches")
@@ -135,7 +183,30 @@ class AnswerDetail(QWidget):
         return frame
 
     # -------------------------------------------------------------------------------------------------- showing
+    def open_step(self, step: str) -> None:
+        self.step = step
+        self._show_step()
+        launches = self._answer.launches
+        if step == LAUNCH and starts_at_earth(self._answer.record) and launches["options"] is None:
+            self.compare_requested.emit()
+
+    def _show_step(self) -> None:
+        route = self._answer.route is not None
+        self.steps.setVisible(route)
+        self.body.setVisible(route and self.step == ROUTE)
+        self.launch.setVisible(route and self.step == LAUNCH)
+        if route:
+            self.step_buttons[self.step].setChecked(True)
+
+    def _open_scene(self) -> None:
+        launches, name = self._answer.launches["launches"], self._answer.name
+        if launches and launches[0]["scene"]:
+            name += f", from {site_label(launches[0]['request']['site'])}"
+        self.scene_requested.emit(mission_scene(self._answer.record, launches), name)
+
     def show_answer(self, answer: Answer) -> None:
+        if self._answer is None or self._answer.directory != answer.directory:
+            self.step = ROUTE
         self._answer, record = answer, answer.record
         closed, running = record.get("answer"), answer.state is State.RUNNING
         self.title.setText(record.get("title") or answer.name)
@@ -153,10 +224,11 @@ class AnswerDetail(QWidget):
         if answer.state is State.DAMAGED:
             self.error.setText(f"This directory cannot be read, so nothing is shown from it.\n{answer.error}")
         else:
-            self.error.setText(f"The last attempt ended with an error: {answer.error}" if answer.error else "")
+            what = "Its launches cannot be read" if closed else "The last attempt ended with an error"
+            self.error.setText(f"{what}: {answer.error}" if answer.error else "")
         self.error.setVisible(bool(self.error.text()))
         self.progress.setVisible(bool(record) and not closed)
-        self.body.setVisible(answer.route is not None)
+        self._show_step()
         self.nothing.setVisible(bool(closed) and answer.route is None)
         if closed and answer.route is None:
             self.nothing.setText(f"{closed['agreement']['text']}\nAllow a longer launch window, more flight time or "
@@ -198,6 +270,11 @@ class AnswerDetail(QWidget):
         self.progress_text.setText(text)
 
     def _show_route(self, answer: Answer) -> None:
+        for step in mission_steps(answer.record, answer.launches["launches"]):
+            label = self.step_states[step.name]
+            label.setText(step.state)
+            label.setStyleSheet(f"color: {DANGER if step.problem else INK_SECONDARY if step.works else INK_MUTED};")
+        self.launch.show_launches(answer.record, answer.launches)
         route, check, agreement = answer.route, answer.record["check"], answer.record["answer"]["agreement"]
         events = route["events"]
         for name, text in (("Total delta-v", f"{route['total_dv_m_s']:,.0f} m/s"),

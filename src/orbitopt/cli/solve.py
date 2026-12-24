@@ -29,6 +29,30 @@ def _cmd_solve(args):
     raise SystemExit(0 if found["check"] and found["check"]["reflight"]["result"] == "passed" else 1)
 
 
+def _cmd_launch(args):
+    """`orbitopt solve launch`. Exit 0: the launch works, or the table is printed. 1: it does not work. 2: the request
+    is wrong."""
+    import sys
+
+    from orbitopt.solve.launch import LaunchRequest
+    from orbitopt.solve.launch_commands import compare_tour, launch_tour
+
+    given = {name: value for name, value in (("site", args.site), ("vehicle", args.vehicle),
+                                             ("payload_kg", args.payload_kg), ("isp_s", args.isp)) if value is not None}
+    try:
+        if args.site is None and args.vehicle is None:
+            found, works = compare_tour(args.directory), True
+            text = _options_text(found, args.payload_kg)
+        else:
+            found = launch_tour(args.directory, LaunchRequest.from_dict(given))
+            text, works = _launch_text(found), found["works"]
+    except (ValueError, OSError, RuntimeError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(2) from None
+    print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else text)
+    raise SystemExit(0 if works else 1)
+
+
 def _request(args):
     """The question, the solver's source and the directory. Flags win over the same field of a JSON question."""
     import sys
@@ -110,6 +134,69 @@ def _text(found):
     return "\n".join(lines)
 
 
+def _launch_text(found):
+    request, launch, before = found["request"], found["launch"], found["before"]
+    lines = [f"{found['vehicle_name']} from {found['site_name']} with {request['payload_kg']:,.0f} kg",
+             "  " + ("WORKS: the launch and the route agree" if found["works"] else "DOES NOT WORK")]
+    lines += [f"    - {problem}" for problem in found["problems"]]
+    if launch is None:
+        return "\n".join(lines)
+    route, rocket, edge = found["route"], found["rocket"], found["edge"]
+    most = rocket["max_payload_kg"]
+    low, high = rocket["c3_range_km2_s2"]
+    lines += [
+        "", f"  liftoff        {launch['liftoff_utc'].replace('T', ' ')} UTC, heading {launch['azimuth_deg']:.1f} deg",
+        f"  parking orbit  {launch['parking_altitude_km']:.0f} km, {launch['coast_s'] / 60:.0f} min until the escape "
+        f"burn (the stage can wait {rocket['max_coast_s'] / 60:.0f})",
+        f"  escape burn    {launch['escape_burn_utc'].replace('T', ' ')} UTC, "
+        f"{launch['escape_burn_m_s']:,.1f} m/s from the parking orbit, by the rocket",
+        f"  speed left     {launch['excess_speed_m_s']:,.1f} m/s after escaping, C3 {launch['c3_km2_s2']:.2f} km2/s2",
+        f"  agreement      the route departs {abs(launch['mismatch_s']):.2f} s from the escape burn, limit "
+        f"{launch['tolerance_s']:g} s, after {launch['rounds']} rounds", "",
+        f"  route          {'before':>20}  {'with this launch':>20}",
+        f"    departure    {before['departure']:>20}  {launch['route_departure_tdb']:>20}  TDB",
+        f"    total        {before['total_dv_m_s']:>16,.1f} m/s  {route['total_dv_m_s']:>16,.1f} m/s",
+        "    The total counts the speed left after escaping, not the escape burn.", "",
+        f"  payload        at most {most:,.0f} kg to this C3, public estimate" if most is not None else
+        f"  payload        no figure: the table covers C3 {low:g} to {high:g}",
+        f"  mass           {request['payload_kg']:,.0f} kg after separation, engine with Isp {request['isp_s']:g} s "
+        "(your choice; 320 s is an assumption)"]
+    lines += [f"    {row['planet'].capitalize():<12}{row['burn_m_s']:>9,.1f} m/s  leaves "
+              f"{row['mass_after_kg']:>9,.0f} kg" for row in found["masses"]]
+    lines += [f"  checks         re-flight {found['check']['reflight']['result']}, planets "
+              f"{found['check']['planets']['result']}, escape {sum(launch['checks'].values())} of "
+              f"{len(launch['checks'])}",
+              f"  near Earth     {edge['days_after_burn']:.1f} days after the burn the spacecraft is "
+              f"{edge['from_route_km']:,.0f} km from the route,",
+              f"                 and {edge['correction_m_s']:.0f} m/s there would put it on course. No total has this.",
+              "  not modelled"] + [f"    - {text}" for text in found["not_modelled"]]
+    lines += ["  sources"] + [f"    - {item['item']}: {item['provenance'].replace('_', ' ')}, {item['source']}"
+                              for item in rocket["sources"]]
+    if found["scene"]:
+        lines += ["", f"  3D view        orbitopt view {found['scene']}"]
+    return "\n".join(lines)
+
+
+def _options_text(found, payload_kg):
+    """One line for each site and liftoff, because a rocket that cannot wait long takes another window."""
+    from orbitopt.solve.launch import option_mark
+
+    vehicles = list(dict.fromkeys(option["vehicle"] for site in found["sites"] for option in site["vehicles"]))
+    lines = ["Most payload in kg, by site and rocket (public estimates)",
+             f"  {'site':<16}{'liftoff, UTC':<18}" + "".join(f"{name:>14}" for name in vehicles)]
+    for site in found["sites"]:
+        if site["problem"]:
+            lines.append(f"  {site['site']:<16}{site['problem']}")
+        for liftoff in dict.fromkeys(option["liftoff"] for option in site["vehicles"]):
+            cells = {option["vehicle"]: option for option in site["vehicles"] if option["liftoff"] == liftoff}
+            texts = [option_mark(cells[name], payload_kg) if name in cells else "" for name in vehicles]
+            lines.append(f"  {site['site']:<16}{liftoff[:16].replace('T', ' '):<18}"
+                         + "".join(f"{text:>14}" for text in texts))
+    return "\n".join([*lines, "", "  no figure: C3 is outside the public table. *: does not work"
+                      + (", or cannot lift that much" if payload_kg else "") + "; --json says why.",
+                      "  The payload tables do not know the site, so they differ between sites only through C3."])
+
+
 def register(sub):
     """Add the parsers of this group to ``sub``, each with the function that runs it."""
     solve = sub.add_parser("solve", help="answer one trajectory question: solve it, check it, keep it. No LLM")
@@ -140,4 +227,15 @@ def register(sub):
     tour.add_argument("--workers", type=int, default=None, metavar="N",
                       help="searches at the same time (default: one less than the processors)")
     tour.add_argument("--json", action="store_true", help="print the answer as JSON")
-    solve.set_defaults(handler=_cmd_solve)
+    tour.set_defaults(handler=_cmd_solve)
+    launch = solve_sub.add_parser(
+        "launch", help="launch a finished tour from a real site, or compare every site and rocket for it")
+    launch.add_argument("directory", metavar="DIR", help="directory of a finished answer that starts at Earth")
+    launch.add_argument("--site", default=None, metavar="SITE",
+                        help="launch site, e.g. wenchang. Without a site and a vehicle, all are compared")
+    launch.add_argument("--vehicle", default=None, metavar="ROCKET", help="rocket, e.g. long-march-5")
+    launch.add_argument("--payload-kg", type=float, default=None, metavar="KG", help="spacecraft mass at separation")
+    launch.add_argument("--isp", type=float, default=None, metavar="S",
+                        help="specific impulse of the spacecraft's own engine (default 320, an assumption)")
+    launch.add_argument("--json", action="store_true", help="print the result as JSON")
+    launch.set_defaults(handler=_cmd_launch)
