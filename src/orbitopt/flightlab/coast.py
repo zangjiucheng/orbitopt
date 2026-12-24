@@ -22,7 +22,7 @@ from __future__ import annotations
 import math
 from typing import Sequence
 
-EARTH_MU = 3.986004418e14  # m^3/s^2, same constant as orbitopt.flightlab.checks
+EARTH_MU = 3.986004418e14  # m^3/s^2, WGS-84; orbitopt.flightlab.checks uses 3.986004415e14
 EARTH_J2 = 1.08262668e-3  # same constants as orbitopt.entry
 EARTH_R_EQ_M = 6378137.0
 

@@ -57,13 +57,12 @@ from typing import Mapping, Sequence
 
 import numpy as np
 
+from orbitopt.flightlab import frames
 from orbitopt.flightlab.adapters.opentsiolkovsky import AttitudePoint, Vehicle
 from orbitopt.flightlab.sixdof.jsbsim_driver import InitialConditions, SixDofSim
 
 #: Structural x of the spike nozzle in the XML (aft of the nose), meters.
 THRUSTER_X_M = 42.0
-WGS84_A = 6378137.0
-WGS84_F = 1.0 / 298.257223563
 G0_M_S2 = 9.80665
 
 #: Below this fraction of rated thrust the gain scheduler reports "no
@@ -92,21 +91,9 @@ def dcm_from_quat(q: tuple[float, float, float, float]) -> np.ndarray:
 
 
 def geodetic_from_ecef(x: float, y: float, z: float) -> tuple[float, float]:
-    """(geodetic latitude, longitude) [rad] of an ECEF point: Bowring's
-    closed form plus one fixed-point refinement (< 1e-12 rad anywhere)."""
-    lon = math.atan2(y, x)
-    p = math.hypot(x, y)
-    if p == 0.0:
-        return (math.copysign(math.pi / 2.0, z), lon)
-    e2 = WGS84_F * (2.0 - WGS84_F)
-    b = WGS84_A * (1.0 - WGS84_F)
-    theta = math.atan2(z * WGS84_A, p * b)
-    lat = math.atan2(z + (WGS84_A - b) * (math.sin(theta) ** 3),
-                     p - (WGS84_A - b) * (math.cos(theta) ** 3))
-    sin_lat = math.sin(lat)
-    n_phi = WGS84_A / math.sqrt(1.0 - e2 * sin_lat * sin_lat)
-    lat = math.atan2(z + e2 * n_phi * sin_lat, p)
-    return (lat, lon)
+    """(geodetic latitude, longitude) [rad] of an ECEF point [m]."""
+    lat_deg, lon_deg, _ = frames.ecef_to_geodetic((x, y, z))
+    return math.radians(float(lat_deg)), math.radians(float(lon_deg))
 
 
 def dcm_ecef_to_ned(lat: float, lon: float) -> np.ndarray:

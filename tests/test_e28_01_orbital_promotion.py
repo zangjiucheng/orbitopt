@@ -71,6 +71,22 @@ def test_every_rung_passes_its_own_reference_check(level):
     assert check_reference(experiment, dict(SI), outputs, level).passed
 
 
+@pytest.mark.parametrize("position", [(7000.0, 0.0, 0.0), (3000.0, 4000.0, 5000.0), (0.0, 100.0, -7000.0)])
+def test_the_acceleration_is_the_gradient_of_the_j2_potential(position):
+    def potential(r):
+        rn = math.dist(r, (0.0, 0.0, 0.0))
+        zonal = orbital_j2.J2 * (orbital_j2.EARTH_RADIUS_KM / rn) ** 2 * (1.5 * (r[2] / rn) ** 2 - 0.5)
+        return orbital_j2.MU_EARTH_KM3_S2 / rn * (1.0 - zonal)
+
+    def slope(axis):
+        ahead, behind = list(position), list(position)
+        ahead[axis] += 1.0
+        behind[axis] -= 1.0
+        return (potential(ahead) - potential(behind)) / 2.0
+
+    assert orbital_j2._accel(position) == pytest.approx([slope(axis) for axis in range(3)], abs=1e-9)
+
+
 def test_kepler_passes_only_by_the_loose_coarsest_rung_tolerance():
     experiment = sci.case(ORBIT)
     truth = orbital_j2.truth_position(SI)

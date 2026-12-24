@@ -41,6 +41,7 @@ import math
 from dataclasses import dataclass
 from typing import Mapping
 
+from orbitopt.flightlab import frames
 from orbitopt.flightlab.backends import BACKEND_JSBSIM
 from orbitopt.flightlab.contract import (
     BodyTrack, Check, Event, FlightRun, Verification,
@@ -79,16 +80,9 @@ def _meridional_radius(lat_rad: float) -> float:
 
 
 def _ecef_to_geodetic(x: float, y: float, z: float) -> tuple[float, float, float]:
-    """Bowring's closed form: (lat_rad, lon_rad, h_m) from ECEF [m]."""
-    lon = math.atan2(y, x)
-    p = math.hypot(x, y)
-    b = WGS84_A_M * math.sqrt(1.0 - WGS84_E2)
-    th = math.atan2(z, p * (1.0 - WGS84_E2))
-    lat = math.atan2(z + b * WGS84_E2 / (1 - WGS84_E2) ** 0.5 * math.sin(th) ** 3,
-                     p - WGS84_A_M * WGS84_E2 * math.cos(th) ** 3)
-    w = 1.0 - WGS84_E2 * math.sin(lat) ** 2
-    h = p / math.sqrt(w) - WGS84_A_M
-    return lat, lon, h
+    """(lat_rad, lon_rad, h_m) from ECEF [m]."""
+    lat_deg, lon_deg, h = frames.ecef_to_geodetic((x, y, z))
+    return math.radians(float(lat_deg)), math.radians(float(lon_deg)), float(h)
 
 
 def _ned_to_ecef(lat_rad: float, lon_rad: float) -> tuple[tuple, tuple, tuple]:

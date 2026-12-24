@@ -19,8 +19,8 @@ The ladder is model form first, mesh second:
 
 The reference is independent in integrator: DOP853 at ``rtol = atol = 1e-12``
 on the same equations, recomputed at the canonical inputs. Its tolerance
-(40 km per component) is sized to the coarsest rung, as in the heat cases:
-the Keplerian rung passes it by its J2 omission alone (31.8 km at the
+(80 km per component) is sized to the coarsest rung, as in the heat cases:
+the Keplerian rung passes it by its J2 omission alone (68.9 km at the
 canonical inputs, recorded in the agreement rows), and the RK4 rungs pass
 it by discretisation margins of orders of magnitude.
 """
@@ -89,9 +89,9 @@ def _accel(r: tuple[float, float, float]) -> tuple[float, float, float]:
     f = -MU_EARTH_KM3_S2 / rn ** 3
     q = 1.5 * J2 * (EARTH_RADIUS_KM / rn) ** 2
     s2 = (z / rn) ** 2
-    return (f * x * (1.0 - q * (5.0 * s2 - 3.0)),
-            f * y * (1.0 - q * (5.0 * s2 - 3.0)),
-            f * z * (1.0 - q * (5.0 * s2 - 1.0)))
+    return (f * x * (1.0 - q * (5.0 * s2 - 1.0)),
+            f * y * (1.0 - q * (5.0 * s2 - 1.0)),
+            f * z * (1.0 - q * (5.0 * s2 - 3.0)))
 
 
 def _rotate_inclined(x: float, y: float, z: float, i: float) -> tuple[float, float, float]:
@@ -201,10 +201,10 @@ def compute_reference() -> ReferenceSolution:
             ("a_m", "m", CANONICAL["a_m"]), ("e", "1", CANONICAL["e"]),
             ("i", "rad", CANONICAL["i"]), ("t_prop", "s", CANONICAL["t_prop"]))},
         values=values,
-        tolerance=Tolerance(absolute=40_000.0, relative=1e-9),
+        tolerance=Tolerance(absolute=80_000.0, relative=1e-9),
         reproduce="integrate the two-body + J2 equations from perigee (node and argument of perigee "
-                  "zero) with DOP853 at rtol = atol = 1e-12; tolerance 40 km carries the coarsest rung "
-                  "at the canonical inputs (kepler-2body, 31.8 km, its J2 omission), so every rung "
+                  "zero) with DOP853 at rtol = atol = 1e-12; tolerance 80 km carries the coarsest rung "
+                  "at the canonical inputs (kepler-2body, 68.9 km, its J2 omission), so every rung "
                   "passes and the agreement rows record the real per-rung errors.")
 
 
