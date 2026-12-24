@@ -27,7 +27,7 @@ from orbitopt.launch.launch_injection import LaunchInjection
 from orbitopt.launch.launch_sites import get_launch_site
 from orbitopt.scenes.scene_format import validate_scene
 from orbitopt.timescales import mjd2000_to_utc_datetime, utc_mjd2000_to_tdb_seconds
-from orbitopt.viz.scene import TEXTURE, body_entry
+from orbitopt.viz.scene import COLOR, RADIUS_DISPLAY, TEXTURE, body_entry
 
 from .tour import LEG_SAMPLES, planet_body, tour_scene, trail_of
 
@@ -35,7 +35,7 @@ ASCENT, PARKING, ESCAPE = "ascent", "parking", "escape"
 LAUNCH_COLORS = {ASCENT: "#ffb454", PARKING: "#9fb4c8", ESCAPE: "#ffe08a"}
 SITE_COLOR = "#ffb454"
 EARTH_ROTATION_RAD_S = 2.0 * math.pi / (GMST_SIDEREAL_PERIOD_HOURS * 3600.0)
-CAMERA_KM = 30_000.0
+CAMERA_KM = 20_000.0
 
 Path = tuple[np.ndarray, np.ndarray, np.ndarray]
 """Times (days), positions (km) and velocities (km/s)."""
@@ -68,31 +68,39 @@ def launch_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], r
     for i in range(1, len(x)):
         leg = bodies[f"leg-{i}"]
         if i == 1:
-            leg["trail"] = trail_of(*paths["leg-1"])
+            leg["trail"] = trail_of(*_after_waiting(liftoff, *paths["leg-1"]))
         else:
             leg["trail"]["times"] = [shift + time for time in leg["trail"]["times"]]
     names = {ASCENT: "Ascent, a simple arc", PARKING: "Parking orbit", ESCAPE: "Escape from Earth"}
-    lines = [body_entry(name, label, LAUNCH_COLORS[name], "leg", 0.5, trail=trail_of(*paths[name]))
+    lines = [body_entry(name, label, LAUNCH_COLORS[name], "leg", 0.5,
+                        trail=trail_of(*_with_earth(liftoff, *_waiting(*parts[name], edge))))
              for name, label in names.items()]
     lines[0]["info"] = [{"label": "Not flown", "value": "fixed length and duration"}]
+    for line in lines[:2]:  # around Earth, which moves on without them
+        line["tEnd"] = edge
     route = bodies["spacecraft"]["trail"]
-    joined = [*(line["trail"] for line in lines), bodies["leg-1"]["trail"],
+    joined = [*(trail_of(*path) for path in paths.values()),
               {"times": [shift + time for time in route["times"][LEG_SAMPLES:]],
                **{key: route[key][LEG_SAMPLES:] for key in ("positions", "velocities")}}]
     bodies["spacecraft"]["trail"] = {key: sum((trail[key] for trail in joined), [])
                                      for key in ("times", "positions", "velocities")}
-    pad = body_entry("launch-site", site.name, SITE_COLOR, "site", 2.6, trail=trail_of(*_site_path(
+    # An event and not a site, because the app would chart the distance to a site for the whole flight.
+    pad = body_entry("launch-site", site.name, SITE_COLOR, "event", 2.6, trail=trail_of(*_site_path(
         site, launch.liftoff_mjd2000, liftoff, edge)))
-    pad["hideTrail"] = True
-    scene["bodies"] = [*bodies.values(), *lines, pad]
+    # Among the planets a globe of true size is too small to see, so a dot takes over when the spacecraft has left.
+    dot = body_entry("earth-dot", "Earth, as a dot", COLOR["earth"], "event", RADIUS_DISPLAY["earth"],
+                     trail=bodies["earth"]["trail"])
+    pad |= {"hideTrail": True, "tEnd": edge}
+    dot |= {"hideTrail": True, "tStart": edge, "label": "Earth"}
+    scene["bodies"] = [*bodies.values(), *lines, pad, dot]
 
     burn_day, orbit_day = float(paths[ESCAPE][0][0]), float(paths[PARKING][0][0])
     when = mjd2000_to_utc_datetime(launch.liftoff_mjd2000)
     delta_v = 0.001 * equatorial_to_ecliptic(np.asarray(injection.verification.delta_v_m_s))
     events = [
-        {"label": f"Liftoff: {site.name}", "time": 0.0, "bodyId": "spacecraft",
-         "note": f"{when:%Y-%m-%d %H:%M} UTC, heading {launch.azimuth_deg:.0f} degrees. The ascent is a simple arc, "
-                 "not a flown one"},
+        {"label": "Liftoff", "time": 0.0, "bodyId": "spacecraft",
+         "note": f"{site.name}, {when:%Y-%m-%d %H:%M} UTC, heading {launch.azimuth_deg:.0f} degrees. "
+                 "The ascent is a simple arc, not a flown one"},
         {"label": "In the parking orbit", "time": orbit_day, "bodyId": "spacecraft",
          "note": f"{launch.orbit.altitude_km:.0f} km altitude, {burn.coast_s / 60:.0f} minutes until the escape burn"},
         {"label": "Escape burn", "time": burn_day, "bodyId": "spacecraft",
@@ -106,25 +114,28 @@ def launch_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], r
                                     "end": shift + phase["end"]} for i, phase in enumerate(timeline["phases"])]
     timeline |= {"max": float(days[-1]), "referenceEpochEt": liftoff * DAY_S}
     bodies["event-0"]["info"][1] = {"label": "Speed left after escape", "value": f"{result.launch_dv_m_s:,.0f} m/s"}
-    scene["initialView"] = {"focusBodyId": "earth", "distance": CAMERA_KM}
+    scene["initialView"] = {"focusBodyId": "spacecraft", "faceLockBodyId": "earth", "distance": CAMERA_KM}
     validate_scene(scene)
     return scene
 
 
 def joins(scene: Mapping) -> list[dict]:
-    """What jumps where one part of the flight becomes the next, measured on the finished document: time, position,
-    and velocity. A burn is a jump of velocity, and so is a flyby."""
+    """What jumps where one phase of the flight becomes the next, measured on the spacecraft of the finished document:
+    time, position, and velocity. A burn is a jump of velocity, and so is a flyby."""
     bodies = {body["id"]: body for body in scene["bodies"]}
-    legs = sorted((name for name in bodies if name.startswith("leg-")), key=lambda name: int(name[4:]))
-    order = ["launch-site", ASCENT, PARKING, ESCAPE, *legs]
-    rows = []
-    for before, after in zip(order, order[1:]):
-        end, start = bodies[before]["trail"], bodies[after]["trail"]
-        last = 0 if before == "launch-site" else -1  # the spacecraft leaves the site at once, and the site goes on
-        rows.append({"from": bodies[before]["name"], "to": bodies[after]["name"],
-                     "time_s": DAY_S * (start["times"][0] - end["times"][last]),
-                     "position_km": math.dist(start["positions"][0], end["positions"][last]),
-                     "velocity_m_s": 1000.0 / DAY_S * math.dist(start["velocities"][0], end["velocities"][last])})
+    path, pad, phases = bodies["spacecraft"]["trail"], bodies["launch-site"], scene["timeline"]["phases"]
+    times = np.array(path["times"])
+
+    def row(before: str, after: str, start: Mapping, i: int, end: Mapping, k: int) -> dict:
+        return {"from": before, "to": after, "time_s": DAY_S * (end["times"][k] - start["times"][i]),
+                "position_km": math.dist(start["positions"][i], end["positions"][k]),
+                "velocity_m_s": 1000.0 / DAY_S * math.dist(start["velocities"][i], end["velocities"][k])}
+
+    rows = [row(pad["name"], phases[0]["label"], pad["trail"], 0, path, 0)]
+    for before, after in zip(phases, phases[1:]):
+        # The two samples around the moment at which the phase changes. Where nothing jumps they are the same.
+        i = int(np.argmin(np.abs(times[:-1] - after["start"]) + np.abs(times[1:] - after["start"])))
+        rows.append(row(before["label"], after["label"], path, i, path, i + 1))
     return rows
 
 
@@ -154,6 +165,25 @@ def _ascent(site, launch, insertion: np.ndarray) -> Path:
     velocities = height(t, 1)[:, None] * outward + (height(t) * turn(t, 1))[:, None] * forward
     return t / DAY_S, *(0.001 * np.array([equatorial_to_ecliptic(v) for v in vectors])
                         for vectors in (positions, velocities))
+
+
+def _waiting(days: np.ndarray, positions: np.ndarray, velocities: np.ndarray, until: float) -> Path:
+    """The same path around Earth, at rest at its first point from liftoff on and at its last point up to ``until``.
+    The viewer holds a line's end still in space otherwise, and Earth would leave it behind."""
+    before, after = np.linspace(0.0, days[0], 2), np.linspace(days[-1], until, 12)
+    still = np.zeros((len(before), 3)), np.zeros((len(after), 3))
+    return (np.concatenate((before, days, after)),
+            np.concatenate((still[0] + positions[0], positions, still[1] + positions[-1])),
+            np.concatenate((still[0], velocities, still[1])))
+
+
+def _after_waiting(liftoff: float, days: np.ndarray, positions: np.ndarray, velocities: np.ndarray) -> Path:
+    """A path that leaves Earth, with its first point carried along by Earth from liftoff on, for the same reason."""
+    waiting = np.linspace(0.0, days[0], 12)
+    offset = positions[0] - planet_state("earth", liftoff + float(days[0]))[0]
+    return tuple(map(np.concatenate, zip(
+        _with_earth(liftoff, waiting, np.tile(offset, (len(waiting), 1)), np.zeros((len(waiting), 3))),
+        (days, positions, velocities))))
 
 
 def _site_path(site, liftoff_utc: float, liftoff: float, until: float) -> Path:

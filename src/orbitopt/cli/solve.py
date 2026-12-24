@@ -46,7 +46,7 @@ def _cmd_launch(args):
         else:
             found = launch_tour(args.directory, LaunchRequest.from_dict(given))
             text, works = _launch_text(found), found["works"]
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, RuntimeError) as error:
         print(f"error: {error}", file=sys.stderr)
         raise SystemExit(2) from None
     print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else text)

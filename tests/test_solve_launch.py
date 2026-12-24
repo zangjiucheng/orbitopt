@@ -227,22 +227,31 @@ def test_the_scene_is_continuous_from_the_pad_to_the_target(launched):
     assert times[-1] == pytest.approx(scene["timeline"]["max"])
     moved, seconds = np.linalg.norm(np.diff(places, axis=0), axis=1), 86400 * np.diff(times)
     assert np.all(moved <= 60.0 * seconds + 0.01)  # never faster than any speed of this flight
-    for planet in ("venus", "mars"):
-        end = np.array(bodies[planet]["trail"]["positions"][-1])
-        if planet == "mars":
-            assert np.linalg.norm(end - places[-1]) < 1.0
+    assert math.dist(bodies["mars"]["trail"]["positions"][-1], places[-1]) < 1.0
+
+
+def test_a_broken_join_would_be_measured(launched):
+    scene = read_scene(launched["scene"])
+    trail = next(body for body in scene["bodies"] if body["id"] == "spacecraft")["trail"]
+    first = next(i for i, time in enumerate(trail["times"]) if time > scene["timeline"]["phases"][2]["end"] - 1e-9)
+    for place in trail["positions"][first + 1:]:
+        place[0] += 500.0
+    assert joins(scene)[3]["position_km"] == pytest.approx(500.0)
 
 
 def test_the_ascent_is_between_the_ground_and_the_parking_orbit_and_called_simple(launched):
     scene = read_scene(launched["scene"])
     bodies = {body["id"]: body for body in scene["bodies"]}
-    earth, ascent = bodies["earth"]["trail"], bodies["ascent"]["trail"]
+    trail, end = bodies["spacecraft"]["trail"], scene["timeline"]["phases"][0]["end"]
+    count = trail["times"].index(end) + 1
+    earth, ascent = bodies["earth"]["trail"], {key: values[:count] for key, values in trail.items()}
     centre = np.array([np.interp(ascent["times"], earth["times"], np.array(earth["positions"])[:, i])
                        for i in range(3)]).T
     height = np.linalg.norm(np.array(ascent["positions"]) - centre, axis=1)
     assert 6350 < height[0] < 6385 and np.all(np.diff(height) > -5) and height[-1] == pytest.approx(6563.1, abs=5)
     assert "not a flown one" in scene["timeline"]["events"][0]["note"] and "not a flown one" in scene["subtitle"]
     assert bodies["earth"]["radius"] == pytest.approx(6378.137)
+    assert scene["initialView"]["faceLockBodyId"] == "earth"
     assert scene["timeline"]["referenceEpochEt"] == pytest.approx(
         (datetime.fromisoformat(launched["launch"]["liftoff_utc"]) - datetime(2000, 1, 1, 12)).total_seconds()
         + TDB_AHEAD_S, abs=1.5)

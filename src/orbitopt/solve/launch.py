@@ -55,6 +55,8 @@ MAX_ROUNDS = 8
 """A window moves by about four minutes a day, so each round leaves less than a hundredth of the last difference."""
 DEFAULT_ISP_S = 320.0
 """An assumption, typical of a storable two-propellant engine in vacuum."""
+MOST_MISS_KM = 10.0
+"""The limit that the re-flight of the route has for the same thing."""
 ISP_LIMITS_S = (150.0, 500.0)
 """Chemical engines. The route's burns are instant, which a weak electric engine cannot fly."""
 MOST_PAYLOAD_KG = 200_000.0
@@ -146,6 +148,8 @@ class Edge:
     correction_m_s: float
     """Change of velocity that sends it from here to the next planet on time, with the Sun and Earth pulling. The route
     leaves it out, so it is in no total."""
+    miss_km: float
+    """How far the corrected leg still ends from that planet. Far off means that none was found."""
     leg: tuple[np.ndarray, np.ndarray, np.ndarray]
     """The first leg from here: times, positions (km) and velocities (km/s)."""
 
@@ -409,7 +413,11 @@ def _assess(question: TourQuestion, before: float, request: LaunchRequest, openi
     problems += [f"The {what} failed" for key, what in (("reflight", "numerical re-flight of the route"),
                                                         ("planets", "check of the planet positions"))
                  if check[key]["result"] == "failed"]
-    return Launch(request, opening, injection, _edge(definition, x, flown, injection), rocket, check,
+    edge = _edge(definition, x, flown, injection)
+    if edge.miss_km > MOST_MISS_KM:
+        problems.append("No course from the edge of Earth's pull to the next planet was found. The best one misses it "
+                        f"by {edge.miss_km:,.0f} km")
+    return Launch(request, opening, injection, edge, rocket, check,
                   (*problems, *rocket["problems"]))
 
 
@@ -429,7 +437,7 @@ def _edge(definition: GravityAssist, x: Sequence[float], flown: Trajectory, inje
                  tol=1e-13).x
     path, velocities = _coast(position, aimed, time, seconds, 400, earth=True)
     return Edge(time, float(np.linalg.norm(position - route[-1])), 1000.0 * float(np.linalg.norm(aimed - velocity)),
-                (np.linspace(time, arrival, len(path)), path, velocities))
+                float(np.linalg.norm(path[-1] - target)), (np.linspace(time, arrival, len(path)), path, velocities))
 
 
 def _coast(position: np.ndarray, velocity: np.ndarray, start: float, seconds: float, samples: int = 2, *,
