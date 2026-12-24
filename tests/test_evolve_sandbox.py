@@ -284,7 +284,8 @@ def test_a_report_is_only_read_where_it_was_asked_for():
 
 
 @pytest.mark.parametrize("tamper", [
-    "__seen__.clear()", "__seen__.extend(b'x' * 10**6)", "global __seen__; __seen__ = None", "del globals()['__seen__']",
+    "__seen__.clear()", "__seen__.extend(b'x' * 10**6)", "global __seen__; __seen__ = None",
+    "del globals()['__seen__']",
     "import json; json.dumps = lambda *_: 1 / 0", "import sys; sys.setrecursionlimit(50)",
 ])
 def test_tampering_with_the_marks_costs_the_report_at_most(tamper):

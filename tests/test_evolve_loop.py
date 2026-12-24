@@ -438,7 +438,8 @@ def test_the_model_is_told_what_to_act_on(tmp_path):
     prompt = provider.requests[-1].messages[-1].content
     results = prompt.partition("best known objective")[2]
     assert "Never ran in any run: function polish (lines" in results
-    assert re.search(r"^Problem 1 \(2 variables, budget 40\): 0\.9\d+, \d runs .* places \d at .* progress 0\.\d", results, re.M)
+    line = r"^Problem 1 \(2 variables, budget 40\): 0\.9\d+, \d runs .* places \d at .* progress 0\.\d"
+    assert re.search(line, results, re.M)
     edits = results.partition("already tried")[2]
     assert re.search(r"^- 0\.\d+ \(-0\.\d+\): .*changed solve$", edits, re.M)  # the edit of the step size
     assert "returned unchanged, or the same as another graded program: 1" in edits

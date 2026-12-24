@@ -50,8 +50,8 @@ def fresh(programs: Sequence[Program], suite: Suite) -> str:
 SCALE = "A score of 0 is the worst, 1 matches the best known objective, more beats it."
 LEGEND = f"""\
 For each problem: the score of the median run, and the lowest and highest run. Places: how many runs ended close to \
-each other (within {SAME_PLACE:.0%} of the box in every variable) and their best score. Progress: the best score so far \
-after {"/".join(f"{share * 100:.0f}" for share in CURVE_SHARES)}% of the budget, and when it stopped rising, both for \
+each other (within {SAME_PLACE:.0%} of the box in every variable) and their best score. Progress: the best score so \
+far after {"/".join(f"{share * 100:.0f}" for share in CURVE_SHARES)}% of the budget, and when it stopped rising, both for \
 the median run."""
 
 
