@@ -184,7 +184,7 @@ class Runs:
             return Answer(directory, State.DAMAGED, **times, error=f"{type(error).__name__}: {error}")
         if record["finished"]:
             return Answer(directory, State.FINISHED, **times, record=record)
-        if pid is not None or _locked(directory):
+        if pid is not None or record["running"]:
             return Answer(directory, State.RUNNING, **times, record=record)
         return Answer(directory, State.INTERRUPTED, **times, record=record, error=_logged_error(directory))
 
