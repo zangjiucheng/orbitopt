@@ -89,14 +89,18 @@ def installed_stack(stack: str) -> str:
     return ", ".join(part.strip() for part in stack.split(",") if part.strip().strip('"') in have)
 
 
-def stylesheet() -> str:
-    """:data:`STYLESHEET` with its two font stacks cut to the installed families (call it
-    after ``load_bundled_fonts``, once a QApplication exists)."""
-    css = STYLESHEET
+def with_installed_fonts(css: str) -> str:
+    """``css`` with its two font stacks cut to the installed families (call it after
+    ``load_bundled_fonts``, once a QApplication exists)."""
     for stack in (FONT_SANS, FONT_MONO):
         family = installed_stack(stack)
         css = css.replace(f"font-family: {stack};", f"font-family: {family};" if family else "")
     return css
+
+
+def stylesheet() -> str:
+    """:data:`STYLESHEET` for the fonts of this machine."""
+    return with_installed_fonts(STYLESHEET)
 
 
 INK_DISABLED = "#4a4a4a"

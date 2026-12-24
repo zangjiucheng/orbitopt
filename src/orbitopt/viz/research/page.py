@@ -1,0 +1,356 @@
+"""The Research page: the runs of one folder on the left, one of them or the new-run card on the right.
+
+All reading and all process control happen on one background thread, one job after the other, and every job ends with
+a fresh ``Snapshot``. The page asks again a moment after it has drawn the last one, and only while it is visible.
+"""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+from typing import Callable
+
+from PySide6.QtCore import QObject, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtWidgets import (
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    QScrollArea,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from orbitopt.evolve.database import RunError
+from orbitopt.viz.theme import (
+    ACCENT_DIM,
+    BG_VOID,
+    FONT_MONO,
+    HAIRLINE,
+    INFO,
+    INK_MUTED,
+    INK_PRIMARY,
+    INK_SECONDARY,
+    PANEL,
+    PANEL_RAISED,
+    WARNING,
+    WORKSPACE_QSS,
+    with_installed_fonts,
+)
+from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge
+
+from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_label
+from .config import RunConfig
+from .detail import BADGES, RunDetail, age, score
+from .runs import Run, Runs, Snapshot, State
+
+REFRESH_MS, IDLE_REFRESH_MS = 2000, 5000
+
+QSS = WORKSPACE_QSS + f"""
+QWidget#researchPage, QWidget#researchBody {{ background: {BG_VOID}; }}
+QWidget#runColumn {{ background: {PANEL}; border-right: 1px solid {HAIRLINE}; }}
+QListWidget#runList::item {{ padding: 0; margin: 0; border-left: 2px solid transparent;
+    border-bottom: 1px solid {HAIRLINE}; }}
+QListWidget#runList::item:selected {{ background: {ACCENT_DIM}; border-left: 2px solid {INK_PRIMARY}; }}
+QLabel#runName {{ font-size: 12.5px; font-weight: 600; color: {INK_PRIMARY}; }}
+QLabel#runFacts {{ font-family: {FONT_MONO}; font-size: 11px; color: {INK_SECONDARY}; }}
+QLabel#runTitle {{ font-size: 18px; font-weight: 650; color: {INK_PRIMARY}; min-height: 24px; }}
+QFrame#card {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
+QLabel#cardTitle {{ font-size: 13px; font-weight: 650; color: {INK_PRIMARY}; }}
+QLabel#note {{ font-size: 12px; color: {INK_SECONDARY}; }}
+QLabel#fieldLabel {{ font-size: 12px; color: {INK_SECONDARY}; }}
+QLabel#bigNumber {{ font-family: {FONT_MONO}; font-size: 19px; color: {INK_PRIMARY}; }}
+QLabel#spendValue {{ font-family: {FONT_MONO}; font-size: 11.5px; color: {INK_PRIMARY}; }}
+QLabel#verdict, QLabel#worstCase {{ font-size: 12.5px; }}
+QLabel#worstCase {{ color: {INK_PRIMARY}; }}
+QLabel#cardWarning {{ font-size: 12.5px; color: {WARNING}; }}
+QProgressBar {{ background: {PANEL_RAISED}; border: none; }}
+QProgressBar::chunk {{ background: {INFO}; }}
+QPlainTextEdit#code {{ border: none; font-family: {FONT_MONO}; font-size: 12px; }}
+QHeaderView::section {{ color: {INK_SECONDARY}; }}
+QTableWidget::item {{ padding: 0 6px; }}
+QComboBox, QLineEdit, QAbstractSpinBox {{ min-height: 20px; padding: 3px 6px; color: {INK_PRIMARY}; }}
+QTabBar::tab:!selected {{ color: {INK_MUTED}; }}
+"""
+
+
+class _RunRow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        column = QVBoxLayout(self)
+        column.setContentsMargins(12, 9, 12, 10)
+        column.setSpacing(5)
+        self.name = ElidedLabel(mode=Qt.ElideMiddle)
+        self.name.setObjectName("runName")
+        column.addWidget(self.name)
+        row = QHBoxLayout()
+        self.badge = StatusBadge()
+        self.facts = QLabel()
+        self.facts.setObjectName("runFacts")
+        row.addWidget(self.badge)
+        row.addStretch(1)
+        row.addWidget(self.facts)
+        column.addLayout(row)
+
+    def show_run(self, run: Run) -> None:
+        self.name.setText(run.name)
+        self.badge.set_state(BADGES[run.state], run.state.value)
+        best = run.best.get("training")
+        self.facts.setText("  ".join(([] if best is None else [score(best)]) + [age(time.time() - run.started)]))
+
+
+class _Reply(QObject):
+    """Carries the result of a job to the window's thread. It outlives the page if the job does."""
+
+    ready = Signal(object, str, object)  # Snapshot, error, the directory of a run that the job started
+
+
+class ResearchPage(QWidget):
+    def __init__(self, folder: str | Path = "runs", parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setObjectName("researchPage")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self.setStyleSheet(with_installed_fonts(QSS))
+        self.folder = Path(folder).resolve()
+        self._selected: Path | None = None
+        self._snapshot: Snapshot | None = None
+        self._runs = Runs()
+        self._jobs = 0
+        self._pool = QThreadPool(self)
+        self._pool.setMaxThreadCount(1)
+        self._reply = _Reply()
+        self._reply.ready.connect(self._arrived)
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.timeout.connect(self._refresh)
+
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        row.addWidget(self._build_list())
+        self.card = NewRunCard()
+        self.card.start_requested.connect(self._start)
+        self.detail = RunDetail()
+        self.detail.stop_requested.connect(self._stop)
+        self.detail.resume_requested.connect(self._resume)
+        self.waiting = text_label("Reading runs…")
+        self.waiting.setAlignment(Qt.AlignCenter)
+        self.notice = text_label(name="cardWarning")
+        self.notice.setContentsMargins(24, 14, 24, 0)
+        self.notice.hide()
+        self._card_page, self._detail_page = _scrolled(self.card), _scrolled(self.detail)
+        self.stack = QStackedWidget()
+        for page in (self.waiting, self._card_page, self._detail_page):
+            self.stack.addWidget(page)
+        right = QVBoxLayout()
+        right.setSpacing(0)
+        right.addWidget(self.notice)
+        right.addWidget(self.stack, 1)
+        row.addLayout(right, 1)
+
+    def _build_list(self) -> QWidget:
+        side = QWidget()
+        side.setObjectName("runColumn")
+        side.setFixedWidth(290)
+        column = QVBoxLayout(side)
+        column.setContentsMargins(0, 16, 0, 0)
+        column.setSpacing(10)
+        top = QVBoxLayout()
+        top.setContentsMargins(14, 0, 14, 0)
+        top.setSpacing(10)
+        self.new_button = QPushButton("New run")
+        self.new_button.setObjectName("primaryAction")
+        self.new_button.clicked.connect(lambda: self.open_card())
+        top.addWidget(self.new_button)
+        folder_row = QHBoxLayout()
+        self.folder_label = ElidedLabel(mode=Qt.ElideLeft)
+        self.folder_label.setObjectName("note")
+        choose = QPushButton("Folder…")
+        choose.setToolTip("Show the runs of another folder")
+        choose.clicked.connect(self._choose_folder)
+        folder_row.addWidget(self.folder_label, 1)
+        folder_row.addWidget(choose)
+        top.addLayout(folder_row)
+        self.empty = text_label("No runs in this folder yet.")
+        self.empty.hide()
+        top.addWidget(self.empty)
+        column.addLayout(top)
+        self.list = QListWidget()
+        self.list.setObjectName("runList")
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.currentItemChanged.connect(self._picked)
+        self.list.itemClicked.connect(self._picked)
+        column.addWidget(self.list, 1)
+        self._show_folder()
+        return side
+
+    # ------------------------------------------------------------------------------------------------- the view
+    def open_card(self, config: RunConfig | None = None) -> None:
+        """Offer a new run. ``config`` fills the form; nothing starts before the person presses the button."""
+        self.notice.hide()
+        self.card.open(self.folder, config)
+        self._select(None)
+        self.stack.setCurrentWidget(self._card_page)
+
+    def set_folder(self, folder: str | Path) -> None:
+        self.folder = Path(folder).resolve()
+        self._selected = self._snapshot = None
+        self._show_folder()
+        self.notice.hide()
+        self.stack.setCurrentWidget(self.waiting)
+        self._refresh()
+
+    def _show_folder(self) -> None:
+        self.folder_label.setText(str(self.folder))
+        self.folder_label.setToolTip(str(self.folder))
+
+    def _choose_folder(self) -> None:
+        if folder := QFileDialog.getExistingDirectory(self, "Folder with runs", str(self.folder)):
+            self.set_folder(folder)
+
+    def _picked(self, item: QListWidgetItem | None, _previous=None) -> None:
+        if item is not None and item.data(Qt.UserRole) != self._selected:
+            self.notice.hide()
+            self._selected = item.data(Qt.UserRole)
+            self._submit()
+
+    def _select(self, directory: Path | None) -> None:
+        self._selected = directory
+        self.list.blockSignals(True)
+        self.list.setCurrentRow(next((row for row in range(self.list.count())
+                                      if self.list.item(row).data(Qt.UserRole) == directory), -1))
+        self.list.blockSignals(False)
+
+    def _show_list(self, runs: tuple[Run, ...]) -> None:
+        directories = [run.directory for run in runs]
+        shown = [self.list.item(row).data(Qt.UserRole) for row in range(self.list.count())]
+        if directories != shown:
+            self.list.blockSignals(True)
+            self.list.clear()
+            for run in runs:
+                item, row = QListWidgetItem(self.list), _RunRow()
+                item.setData(Qt.UserRole, run.directory)
+                item.setToolTip(str(run.directory))
+                row.show_run(run)
+                item.setSizeHint(row.sizeHint())
+                self.list.setItemWidget(item, row)
+            self.list.blockSignals(False)
+            self._select(self._selected)
+        else:
+            for row, run in enumerate(runs):
+                self.list.itemWidget(self.list.item(row)).show_run(run)
+        self.empty.setVisible(not runs)
+
+    # ------------------------------------------------------------------------------------------------ the jobs
+    def _refresh(self) -> None:
+        if not self._jobs:
+            self._submit()
+
+    def _submit(self, action: Callable[[Runs], Path | None] | None = None) -> None:
+        """Queue ``action``, then a snapshot. An action that starts a run returns its directory, to show it."""
+        self._jobs += 1
+        self._timer.stop()
+        runs, reply, folder, selected = self._runs, self._reply, self.folder, self._selected
+
+        def work() -> None:
+            started, error = None, ""
+            if action:
+                try:
+                    started = action(runs)
+                except (RunError, OSError) as problem:
+                    error = str(problem)
+            reply.ready.emit(runs.snapshot(folder, started or selected), error, started)
+
+        self._pool.start(work)
+
+    def _arrived(self, snapshot: Snapshot, error: str, started: Path | None) -> None:
+        self._jobs -= 1
+        if error:
+            self.notice.setText(error)
+            self.notice.show()
+            self.card.refresh()
+        if snapshot.folder == self.folder:
+            first, self._snapshot = self._snapshot is None, snapshot
+            self._selected = started or self._selected
+            self._show_list(snapshot.runs)
+            if self._selected is not None and snapshot.selected and snapshot.selected.directory == self._selected:
+                self._select(self._selected)
+                self.detail.show_run(snapshot.selected, snapshot.detail)
+                self.stack.setCurrentWidget(self._detail_page)
+            elif first and snapshot.runs and self.stack.currentWidget() is self.waiting:
+                self._select(snapshot.runs[0].directory)
+                self._submit()
+            elif self.stack.currentWidget() is self.waiting or (
+                    self._selected and self._selected not in [run.directory for run in snapshot.runs]):
+                self.open_card()
+        if self.isVisible() and not self._jobs:
+            running = any(run.state is State.RUNNING for run in snapshot.runs)
+            self._timer.start(REFRESH_MS if running else IDLE_REFRESH_MS)
+
+    def _start(self, config: RunConfig) -> None:
+        self.notice.hide()
+        self.card.start_button.setEnabled(False)
+        folder = self.folder
+        self._submit(lambda runs: runs.start(folder, config))
+
+    def _stop(self) -> None:
+        directory = self._selected
+        self.notice.hide()
+        self.detail.show_busy("stopping")
+        self._submit(lambda runs: runs.stop(directory))
+
+    def _resume(self) -> None:
+        run = self._snapshot.selected
+        if run.model and not confirm_model_use(self, "Resume this run?", run.model, _left(run)):
+            return
+        self.notice.hide()
+        self.detail.show_busy("resuming")
+        self._submit(lambda runs: runs.resume(run.directory))
+
+    # ------------------------------------------------------------------------------------------------ lifecycle
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt)
+        super().showEvent(event)
+        self._refresh()
+
+    def hideEvent(self, event) -> None:  # noqa: N802 (Qt)
+        self._timer.stop()
+        super().hideEvent(event)
+
+    def shutdown(self) -> None:
+        """Stop reading. The runs go on."""
+        self._timer.stop()
+        self._reply.ready.disconnect(self._arrived)
+        self._pool.clear()
+        self._pool.waitForDone()
+
+
+def _left(run: Run) -> str:
+    """What a resumed run may still use of the caps it was started with."""
+    spend = run.report.get("spend") or {}
+    calls, call_cap = spend.get("llm_calls") or (0, 0)
+    tokens, token_cap = spend.get("llm_tokens") or (0, 0)
+    return (f"At most {max(0, call_cap - calls):,} more model calls and {max(0, token_cap - tokens):,} more model "
+            f"tokens. The caps for the whole run are {call_cap:,} calls and {token_cap:,} tokens. "
+            f"{RETRY_NOTE}\n{NO_PRICE}")
+
+
+def _scrolled(content: QWidget) -> QScrollArea:
+    area = QScrollArea()
+    area.setWidgetResizable(True)
+    area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    body = QWidget()
+    body.setObjectName("researchBody")
+    body.setAttribute(Qt.WA_StyledBackground, True)
+    row = QHBoxLayout(body)
+    if isinstance(content, NewRunCard):
+        row.setContentsMargins(24, 20, 24, 24)
+        row.addWidget(content, 1, Qt.AlignTop)
+        row.addStretch(0)
+    else:
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(content)
+    area.setWidget(body)
+    return area
