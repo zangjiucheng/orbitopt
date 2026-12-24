@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (591d504f5500e2c2f0cef1bd35237bccf83e2dd0), 1432 commits. Regenerate with:
+Generated from `HEAD` (258f991a11ded9d08b6d8702846979d2783828ef), 1437 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -1398,7 +1398,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e20_07_space_weather_data.py` (last touched 16ccf9d, 2026-12-03)
 - `tests/test_e20_08_physical_model_error_budget.py` (last touched f42435a, 2026-12-03)
 - `tests/test_e20_09_environment_comparison.py` (last touched e917361, 2026-12-03)
-- `tests/test_e20_09_environment_comparison_workspace.py` (last touched e917361, 2026-12-03)
+- `tests/test_e20_09_environment_comparison_workspace.py` (last touched 0e482ff, 2026-12-24)
 - `tests/test_e20_11_initial_physical_models.py` (last touched 7671386, 2026-12-03)
 - `tests/test_e20_12_reference_adapter_qualification.py` (last touched d9e8581, 2026-12-03)
 - `tests/test_e20_13_foundation_model_selection.py` (last touched 6eab1e8, 2026-12-03)

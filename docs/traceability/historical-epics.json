@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "591d504f5500e2c2f0cef1bd35237bccf83e2dd0",
-    "commit_count": 1432,
+    "head_sha": "258f991a11ded9d08b6d8702846979d2783828ef",
+    "commit_count": 1437,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
@@ -9608,8 +9608,8 @@
         },
         {
           "path": "tests/test_e20_09_environment_comparison_workspace.py",
-          "last_touched_commit": "e91736181186006839eec0d17001bb52a53575a2",
-          "last_touched_date": "2026-12-03"
+          "last_touched_commit": "0e482ff25a247ca5bd51f62ff29a9117cc1aaa03",
+          "last_touched_date": "2026-12-24"
         },
         {
           "path": "tests/test_e20_11_initial_physical_models.py",
