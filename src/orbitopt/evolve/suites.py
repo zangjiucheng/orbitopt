@@ -7,17 +7,14 @@ changed, but it cannot see that a scorer changed.
 from __future__ import annotations
 
 import math
-from dataclasses import replace
+from pathlib import Path
 
 from .fitness import Suite
 from .problem import Problem, Score
-from .problems import cassini1
+from .problems import suite as tours
 
 DEMO_BUDGET = 120
-CASSINI1_BUDGET = 5000
-LATE_REFERENCE_M_S = 11290.95
-"""The best of 32 differential evolution runs of 500,000 scorer calls each. 25 of them found it. Not a proven
-optimum and not a published value."""
+GRAVITY_ASSIST_BUDGET = 10_000
 
 
 def _bowls(id_: str, centre: tuple[float, ...], stretch: float, ripple: float) -> Problem:
@@ -42,17 +39,12 @@ def demo() -> tuple[Suite, Suite]:
             Suite(holdout, {problem.id: 1.0 for problem in holdout}))
 
 
-def cassini1_windows() -> tuple[Suite, Suite]:
-    """Cassini1 with its launch window cut in two: launch before MJD2000 -500 for training, after it held out.
-
-    ESA's best solution, 4930.7 m/s, launches in the first half, so an answer copied from it is out of bounds in the
-    second. One held-out problem of the same kind is a weak test.
-    """
-    whole = cassini1.problem(CASSINI1_BUDGET)
-    split = -500.0
-    early = replace(whole, id="cassini1-early", upper=(split, *whole.upper[1:]))
-    late = replace(whole, id="cassini1-late", lower=(split, *whole.lower[1:]))
-    return Suite((early,), {early.id: 4930.7}), Suite((late,), {late.id: LATE_REFERENCE_M_S})
+def gravity_assist() -> tuple[Suite, Suite]:
+    """Interplanetary tours. No sequence or launch date is shared between the two suites, or with a published one."""
+    return (Suite(tours.training(GRAVITY_ASSIST_BUDGET), tours.TRAINING_BEST_KNOWN_M_S),
+            Suite(tours.held_out(GRAVITY_ASSIST_BUDGET), tours.HELD_OUT_BEST_KNOWN_M_S))
 
 
-SUITES = {"demo": demo, "cassini1": cassini1_windows}
+SUITES = {"demo": demo, "gravity-assist": gravity_assist}
+BASELINES = {"gravity-assist": Path(__file__).with_name("_baseline_de.py")}
+"""The first program of a run, where the plain random walk would be too easy to beat."""

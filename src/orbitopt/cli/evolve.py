@@ -107,9 +107,10 @@ def register(sub):
         "run", help="start a search in a new run directory; without --provider no model is asked")
     evolve_run.add_argument("-o", "--output", required=True, metavar="RUN_DIR", help="new run directory")
     evolve_run.add_argument("--suite", default=None, metavar="NAME",
-                            help="training and held-out problems: demo (toy functions) or cassini1")
+                            help="training and held-out problems: demo (toy functions) or gravity-assist")
     evolve_run.add_argument("--baseline", default=None, metavar="FILE",
-                            help="the first program, Python source with solve(problem) (default: a plain random walk)")
+                            help="the first program, Python source with solve(problem) (default: a plain "
+                                 "random walk; differential evolution for gravity-assist)")
     evolve_run.add_argument("--programs", type=int, default=50, metavar="N",
                             help="new programs to try (default 50)")
     evolve_run.add_argument("--max-evaluations", type=int, default=5_000_000, metavar="N",

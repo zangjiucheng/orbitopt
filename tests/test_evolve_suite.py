@@ -144,3 +144,18 @@ def test_mercury_and_mars_are_where_a_modern_ephemeris_puts_them(planet, mjd2000
 def test_a_definition_that_does_not_fit_together_is_refused(changes):
     with pytest.raises(ValueError):
         replace(CASSINI1, **changes)
+
+
+def test_command_line_suite_starts_from_differential_evolution(tmp_path):
+    from orbitopt.evolve.sandbox import run_candidate
+    from orbitopt.evolve.suites import BASELINES, SUITES
+
+    train, holdout = SUITES["gravity-assist"]()
+    assert [problem.id for problem in train.problems] == [tour.id for tour in suite.TRAINING]
+    assert [problem.id for problem in holdout.problems] == [tour.id for tour in suite.HELD_OUT]
+    source = BASELINES["gravity-assist"].read_text(encoding="utf-8")
+    for budget in (1, 50, 2000):  # less than a population, about one, many
+        problem = suite.training(budget)[0]
+        result = run_candidate(source, problem, seed=5)
+        assert result.reason.value == "scored", result.detail
+        assert result.evaluations == budget

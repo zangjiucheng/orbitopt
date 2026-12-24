@@ -11,7 +11,7 @@ from .fitness import Suite
 from .islands import ranked
 from .loop import BASELINE, Settings, evolve, replay
 from .proposer import LLMProposer, MutationProposer, Proposer
-from .suites import SUITES
+from .suites import BASELINES, SUITES
 
 
 def run(directory: str | Path, suite: str, settings: Settings, *, baseline: str | Path | None = None,
@@ -25,7 +25,7 @@ def run(directory: str | Path, suite: str, settings: Settings, *, baseline: str 
     if provider and provider["mock_replies"]:
         provider = {**provider, "mock_replies": str(Path(provider["mock_replies"]).resolve())}
     launched_with = {"suite": suite, "provider": provider}
-    source = Path(baseline or BASELINE).read_text(encoding="utf-8").rstrip() + "\n"
+    source = Path(baseline or BASELINES.get(suite, BASELINE)).read_text(encoding="utf-8").rstrip() + "\n"
     evolve(directory, *_suites(suite), _proposer(provider, directory), source, settings, launched_with)
     return report(directory)
 
