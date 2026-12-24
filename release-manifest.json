@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "308d32d020dda44a9ff23be37d6f4c2e357782c1",
+    "head_sha": "45f71e9b63e4526e8a79e9ac1ee5d0ba6d84dc39",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -3954,9 +3954,44 @@
       "bytes": 59760
     },
     {
+      "path": "benchmarks/results/evolve-suite/baselines-2.json",
+      "sha256": "34fc6daf1261161e9ea8503f179d711dcfb60ff99184839f4bd2760fac35016a",
+      "bytes": 173135
+    },
+    {
       "path": "benchmarks/results/evolve-suite/baselines.json",
-      "sha256": "86e136bde549ea451b8f70d5cd73b7fd61b0f3c194b7a29c53dd8bece5730430",
-      "bytes": 74265
+      "sha256": "205cabe603d7d04cfca26759319b23315856b586deddc455ea45f083f08a9aca",
+      "bytes": 122912
+    },
+    {
+      "path": "benchmarks/results/evolve-suite/difficulty.json",
+      "sha256": "22358cc604df5d92e882a54612b5452ad0deaefa884da9385e096b79af844f48",
+      "bytes": 9246
+    },
+    {
+      "path": "benchmarks/results/evolve-suite/generalise/comparison.jsonl",
+      "sha256": "84944251f31afb02fc6de4065f8d29fabad2a652294092f780c26b79737199a5",
+      "bytes": 1856
+    },
+    {
+      "path": "benchmarks/results/evolve-suite/generalise/first-held-out.json",
+      "sha256": "3852e66db3ac04c3c4ffc8609db23aa5332184edaf037b9189fa71c2754dd96c",
+      "bytes": 107337
+    },
+    {
+      "path": "benchmarks/results/evolve-suite/generalise/first-training.json",
+      "sha256": "a2c86a15fb08b5e393b859ee0dbc8978995c214e27df64d2c1252e35b3e59cef",
+      "bytes": 105229
+    },
+    {
+      "path": "benchmarks/results/evolve-suite/generalise/second-training.json",
+      "sha256": "9bc75f189ab0f6eaa25215a6c52c9877ebe22d6570e3facacc059f5ea453dd27",
+      "bytes": 179117
+    },
+    {
+      "path": "benchmarks/results/evolve-suite/references-2.json",
+      "sha256": "b108f6deb58e885cc60339462358f35c1499133326c2ccd98f799ab0362f635c",
+      "bytes": 58235
     },
     {
       "path": "benchmarks/results/evolve-suite/references.json",
@@ -4743,7 +4778,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "ab61b3ca5c75448cf533eed008740c19bc2003d9a81449c7c529d734dba7c077",
+      "sha256": "da9938c1f43b897743d561f9b9b7e3b924ac417cbe6908484ac94d8f567610d3",
       "bytes": 146443
     },
     {
@@ -4893,12 +4928,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "3857297d501a46b8dc3fdf2390c39577a4e99c115b8afb9f6afad5af4033c6ba",
+          "sha256": "a786f83b8bd26ddcdd5af3a2b1a6243d2c189d3010b28285ddfa3b6f8dc681f1",
           "bytes": 463975
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "ab61b3ca5c75448cf533eed008740c19bc2003d9a81449c7c529d734dba7c077",
+          "sha256": "da9938c1f43b897743d561f9b9b7e3b924ac417cbe6908484ac94d8f567610d3",
           "bytes": 146443
         }
       ]
