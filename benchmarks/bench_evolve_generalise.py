@@ -93,7 +93,8 @@ def spearman(a: Sequence[float], b: Sequence[float]) -> float:
 def compare(held: dict, first: dict, second: dict) -> list[dict]:
     held_table, first_table = held["qualities"], first["qualities"]
     programs = list(held_table)
-    present = {program: {**first_table[program], **second["qualities"][program]} for program in programs}
+    present = {program: {member.id: {**first_table[program], **second["qualities"][program]}[member.id]
+                         for member in suite.TRAINING} for program in programs}
     full = scores(held_table, programs)
     upper = [program for _, program in sorted(zip(full, programs), reverse=True)[:(len(programs) + 1) // 2]]
     count = held["seeds"]
@@ -107,12 +108,12 @@ def compare(held: dict, first: dict, second: dict) -> list[dict]:
                     picks = {id_: dice.choices(range(count), k=size) for table, size in (
                         (held_table, count), (first_table, few)) for id_ in table[some[0]]}
                     more = {id_: dice.choices(range(count), k=many) for id_ in present[some[0]]}
-                    chosen = [list(table[some[0]]) for table in (held_table, first_table, second["qualities"])]
+                    chosen = [list(table[some[0]]) for table in (held_table, first_table, present)]
                     if resampled == "problems":
                         chosen = [dice.choices(ids, k=len(ids)) for ids in chosen]
                     target = scores(held_table, some, picks, chosen[0])
                     old = spearman(target, scores(first_table, some, picks, chosen[1]))
-                    new = spearman(target, scores(present, some, more, [*chosen[1], *chosen[2]]))
+                    new = spearman(target, scores(present, some, more, chosen[2]))
                     draws.append((old, new, new - old))
                 summary = {}
                 for name, values in zip(("first", "present", "difference"), map(sorted, zip(*draws))):
@@ -145,7 +146,7 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "grade":
         data = grade_all(args.run_dir, args.group, args.seeds, args.workers)
-        args.out.write_text(json.dumps(data) + "\n", encoding="utf-8")
+        args.out.write_text(json.dumps(data, allow_nan=False) + "\n", encoding="utf-8")
     else:
         files = [json.loads(path.read_text(encoding="utf-8")) for path in (args.held_out, args.first, args.second)]
         for row in compare(*files):

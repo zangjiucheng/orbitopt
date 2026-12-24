@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import math
 import platform
 import statistics
 from collections import defaultdict
@@ -232,9 +233,9 @@ def references(args: argparse.Namespace) -> dict:
             "launch_m_s": result.launch_dv_m_s, "flybys_m_s": result.flyby_dv_m_s,
             "insertion_m_s": result.insertion_dv_m_s, "flyby_radius_km": result.flyby_radius_km,
             "largest_leg_miss_km": max(report.leg_miss_km),
-            "searches": [{"calls_per_run": args.budget, "first_seed": args.first_seed, "best_m_s_by_run": {
-                method: [round(score.best, 2) for name, score in found if name == method]
-                for method in args.methods}}]}
+            "searches": [{"calls_per_run": args.budget, "first_seed": args.first_seed}]}
+        by_run = {method: [reached(score.best) for name, score in found if name == method] for method in args.methods}
+        table[problem]["searches"][0] |= {"best_m_s_by_run": by_run, "status_by_run": statuses(by_run)}
         count_agreement(table[problem])
         print(problem, f"{value:.3f}", table[problem]["runs_that_reach_it"], flush=True)
     return {"runs_per_method": args.seeds, "calls_per_run": args.budget, "problems": table}
@@ -245,7 +246,7 @@ def count_agreement(entry: dict) -> None:
     counts: dict[str, int] = defaultdict(int)
     for search in entry["searches"]:
         for method, values in search["best_m_s_by_run"].items():
-            counts[method] += sum(value < limit for value in values)
+            counts[method] += sum(value is not None and value < limit for value in values)
     entry["runs_that_reach_it"] = dict(counts)
 
 
@@ -284,8 +285,23 @@ def baselines(args: argparse.Namespace) -> dict:
     best: dict = {p: {m: [] for m in METHODS} for p in problems}
     with ProcessPoolExecutor(args.workers) as pool:
         for job, score in zip(jobs, pool.map(run, jobs)):
-            best[job[0]][job[1]].append([round(value, 2) for value in score.best_at])
-    return {"seeds": args.seeds, "calls": checkpoints, "best_valid_m_s_by_seed_then_calls": best}
+            best[job[0]][job[1]].append([reached(value) for value in score.best_at])
+    return {"seeds": args.seeds, "calls": checkpoints, "best_valid_m_s_by_seed_then_calls": best,
+            "status_by_seed_then_calls": statuses(best)}
+
+
+def reached(best: float) -> float | None:
+    """The best valid value for a result file, or None when the run had met no valid point by then."""
+    return round(best, 2) if math.isfinite(best) else None
+
+
+def statuses(values):
+    """``values`` with each number replaced by ``ok`` and each None by ``undefined``, as in ``science.artifact``."""
+    if isinstance(values, dict):
+        return {key: statuses(value) for key, value in values.items()}
+    if isinstance(values, list):
+        return [statuses(value) for value in values]
+    return "undefined" if values is None else "ok"
 
 
 def summarize(data: dict) -> str:
@@ -302,7 +318,8 @@ def summarize(data: dict) -> str:
         for group, members in groups.items():
             ranks[group] = {method: [] for method in METHODS}
             for problem in members:
-                gaps = {method: [100.0 * (values[k] / BEST_KNOWN[problem] - 1.0) for values in best[problem][method]]
+                gaps = {method: [100.0 * ((math.inf if values[k] is None else values[k]) / BEST_KNOWN[problem] - 1.0)
+                                 for values in best[problem][method]]
                         for method in METHODS}
                 median = {method: statistics.median(gaps[method]) for method in METHODS}
                 cells = []
@@ -346,13 +363,13 @@ def main() -> None:
     if args.command in ("merge", "difficulty"):
         data = difficulty(args) if args.command == "difficulty" else merge(
             [json.loads(path.read_text(encoding="utf-8")) for path in args.results])
-        args.out.write_text(json.dumps(data) + "\n", encoding="utf-8")
+        args.out.write_text(json.dumps(data, allow_nan=False) + "\n", encoding="utf-8")
         return
     import pygmo
     import scipy
     data = {"python": platform.python_version(), "platform": platform.platform(), "scipy": scipy.__version__,
             "pygmo": pygmo.__version__, **(references if args.command == "references" else baselines)(args)}
-    args.out.write_text(json.dumps(data) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(data, allow_nan=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
