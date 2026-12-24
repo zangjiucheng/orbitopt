@@ -62,7 +62,8 @@ def report(directory: str | Path) -> dict:
         final = holdout.get(program.index)
         return {"program": program.index, "generation": program.generation, "training": program.fitness,
                 "training_by_problem": program.pooled.by_problem,
-                "training_runs_per_problem": len(program.pooled.runs) // len(program.pooled.by_problem), "holdout": final and final.fitness,
+                "training_runs_per_problem": len(program.pooled.runs) // len(program.pooled.by_problem),
+                "holdout": final and final.fitness,
                 "holdout_by_problem": final and final.by_problem}
 
     lineage = graded[:1]

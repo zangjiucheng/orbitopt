@@ -106,6 +106,15 @@ class Settings:
                              for k in range(batch * self.runs, (batch + 1) * self.runs)] for problem in suite.problems}
 
 
+def room_needed(train: Suite, holdout: Suite, settings: Settings) -> tuple[int, float]:
+    """Scorer calls and seconds that must be free under the caps before a program starts: the worst case of a full
+    grade, a traced run, one retest, and the held-out grading of the baseline and the finalists."""
+    most_runs, graded_at_the_end = 2 * settings.runs + 1, settings.finalists + 1
+    sandboxed_runs = len(train.problems) * most_runs + len(holdout.problems) * settings.runs * graded_at_the_end
+    return (train.scorer_calls(most_runs) + holdout.scorer_calls(settings.runs) * graded_at_the_end,
+            sandboxed_runs * settings.limits.wall_s)
+
+
 def evolve(directory: str | Path, train: Suite, holdout: Suite, proposer: Proposer, baseline: str,
            settings: Settings, launched_with: dict | None = None, workers: int = 1) -> Database:
     """Run the search in ``directory``, or continue it, and grade the final programs on ``holdout``.
@@ -159,9 +168,7 @@ def _run(directory, train: Suite, holdout: Suite, proposer: Proposer, baseline: 
                         "proposer": proposer.describe(), "baseline": baseline,
                         "launched_with": launched_with, "replay_of": original and str(original.directory)})
         if database.holdout is None:
-            search = _Search(database, train, proposer, settings, workers,
-                             reserved_calls=holdout.scorer_calls(settings.runs) * (settings.finalists + 1),
-                             reserved_runs=len(holdout.problems) * settings.runs * (settings.finalists + 1))
+            search = _Search(database, train, proposer, settings, workers, room_needed(train, holdout, settings))
             if original is None:
                 stopped_by = search.run().value
             else:
@@ -178,12 +185,10 @@ def _run(directory, train: Suite, holdout: Suite, proposer: Proposer, baseline: 
 
 class _Search:
     def __init__(self, database: Database, train: Suite, proposer: Proposer, settings: Settings, workers: Workers,
-                 reserved_calls: int, reserved_runs: int):
+                 room_needed: tuple[int, float]):
         self.database, self.train, self.proposer, self.settings = database, train, proposer, settings
         self.workers = workers
-        most_runs = 2 * settings.runs + 1  # a full grade, a traced run and one retest
-        self._calls_ahead = reserved_calls + train.scorer_calls(most_runs)
-        self._seconds_ahead = (reserved_runs + len(train.problems) * most_runs) * settings.limits.wall_s
+        self._calls_ahead, self._seconds_ahead = room_needed
         self._earlier_s = sum(record["elapsed_s"] for record in self._observed())
         self._started = time.monotonic()
         self._retests_allowed: int | None = None

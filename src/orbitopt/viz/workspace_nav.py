@@ -1,13 +1,9 @@
 """Mission Control's top navigation: the workspace bar and the command palette.
 
-The window used to stack every destination into one left column (a Missions |
-Flight Lab switch, then Runs | Vehicles inside it). It is now three layers:
-
-1. **Workspace bar** (top, always visible): *Missions · Runs · Vehicles ·
-   Compare · Optimize* -- what kind of thing you are looking at;
-2. **Context list** (left, collapsible): only the list of the current
-   workspace -- the missions, the runs, or the vehicles;
-3. **Inspector** (right): the tabs for the thing selected.
+The bar has two entries. *Research* is the home page (evolution runs) and
+opens at start. *Advanced* is a menu of the eight workspaces, and names the
+one that is open. Inside a workspace the left side is its list (the missions,
+the runs, or the vehicles) and the right side the inspector.
 
 A breadcrumb in the title bar says where you are (``Runs › e505 · recovery``)
 and the **command palette** (Ctrl/Cmd+K) jumps to any mission, run, vehicle or
@@ -22,8 +18,8 @@ from dataclasses import dataclass, field
 from typing import Callable, Iterable, Sequence
 
 from PySide6.QtCore import QEvent, QSize, Qt, Signal
+from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
-    QButtonGroup,
     QDialog,
     QFrame,
     QHBoxLayout,
@@ -31,6 +27,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QMenu,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -118,8 +115,24 @@ class _HomeButton(QFrame):
         super().keyPressEvent(event)
 
 
+class _Tab(QPushButton):
+    """An entry of the bar. A click asks for the page; only the window, through ``set_workspace``, marks it current."""
+
+    def __init__(self, text: str, tip: str):
+        super().__init__(text)
+        self.setObjectName("workspaceTab")
+        self.setCheckable(True)
+        self.setToolTip(tip)
+        self.setCursor(Qt.PointingHandCursor)
+
+    def nextCheckState(self) -> None:  # noqa: N802 (Qt)
+        pass
+
+
 class WorkspaceBar(QWidget):
-    """The top bar: the product mark (Home), the workspaces, the palette hint."""
+    """The top bar: Research (home), the Advanced menu of workspaces, the palette hint.
+
+    ``entries`` holds one menu action per workspace; its shortcut is Ctrl/Cmd and its number in the menu."""
 
     home_requested = Signal()
     workspace_changed = Signal(str)
@@ -140,11 +153,10 @@ class WorkspaceBar(QWidget):
         layout.addWidget(self.panel_toggles["left"])
         layout.addSpacing(6)
 
-        # Clicking the product mark returns to the Landing Page (Home).
+        # Clicking the product mark goes home too.
         self.home_button = _HomeButton()
         self.home_button.setObjectName("workspaceHome")
-        self.home_button.setProperty("active", False)
-        self.home_button.setToolTip("Return to Home landing page (Ctrl/Cmd+0)")
+        self.home_button.setToolTip("Go to Research (Ctrl/Cmd+0)")
         self.home_button.setCursor(Qt.PointingHandCursor)
         self.home_button.clicked.connect(self.home_requested)
         home_layout = QHBoxLayout(self.home_button)
@@ -165,19 +177,23 @@ class WorkspaceBar(QWidget):
         home_layout.addWidget(mark)
         layout.addWidget(self.home_button)
         layout.addSpacing(18)
-        self.buttons: dict[str, QPushButton] = {}
-        self._group = QButtonGroup(self)
-        self._group.setExclusive(True)
-        for key, text, tip in WORKSPACES:
-            btn = QPushButton(text.upper())
-            btn.setObjectName("workspaceTab")
-            btn.setCheckable(True)
-            btn.setToolTip(tip)
-            btn.setCursor(Qt.PointingHandCursor)
-            self._group.addButton(btn)
-            self.buttons[key] = btn
-            layout.addWidget(btn)
-            btn.toggled.connect(lambda on, k=key: on and self.workspace_changed.emit(k))
+        self.research_button = _Tab("RESEARCH", "Evolution runs: start, watch and compare (Ctrl/Cmd+0)")
+        self.research_button.clicked.connect(self.home_requested)
+        self.advanced_button = _Tab("ADVANCED", "Missions, flight runs, optimization and the other workspaces")
+        for tab in (self.research_button, self.advanced_button):
+            layout.addWidget(tab)
+        menu = QMenu(self.advanced_button)
+        menu.setToolTipsVisible(True)
+        self.entries: dict[str, QAction] = {}
+        for number, (key, text, tip) in enumerate(WORKSPACES, start=1):
+            action = menu.addAction(text)
+            action.setCheckable(True)
+            action.setToolTip(tip)
+            action.setShortcut(QKeySequence(f"Ctrl+{number}"))
+            action.triggered.connect(lambda _checked=False, k=key: self._choose(k))
+            self.entries[key] = action
+        self.addActions(menu.actions())   # so the shortcuts work while the menu is closed
+        self.advanced_button.setMenu(menu)
         layout.addStretch(1)
         self.search_button = QPushButton("Search   Ctrl K")
         self.search_button.setObjectName("workspaceSearch")
@@ -189,6 +205,7 @@ class WorkspaceBar(QWidget):
             "right", "Show / hide the inspector (Ctrl+Shift+B)", self.inspector_toggle_requested)
         layout.addWidget(self.panel_toggles["right"])
         self.setFixedHeight(40)
+        self.set_workspace(HOME)
 
     def _paint_logo(self) -> None:
         """Draw the logo for this screen's pixel ratio (never below 2x: the
@@ -221,6 +238,9 @@ class WorkspaceBar(QWidget):
         btn.setIconSize(QSize(18, 18))
         btn.setIcon(icons.panel_toggle_icon(side, True))
         btn.setProperty("side", side)
+        policy = btn.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)   # the product mark must not jump between pages
+        btn.setSizePolicy(policy)
         btn.clicked.connect(signal)
         return btn
 
@@ -236,40 +256,22 @@ class WorkspaceBar(QWidget):
 
     @property
     def workspace(self) -> str:
-        return next((k for k, b in self.buttons.items() if b.isChecked()), HOME)
+        return next((key for key, action in self.entries.items() if action.isChecked()), HOME)
 
-    def _set_home_active(self, active: bool) -> None:
-        if bool(self.home_button.property("active")) == active:
-            return
-        self.home_button.setProperty("active", active)
-        self.home_button.style().unpolish(self.home_button)
-        self.home_button.style().polish(self.home_button)
+    def _choose(self, key: str) -> None:
+        self.set_workspace(key)   # a click toggled the action; the window corrects this if it stays where it is
+        self.workspace_changed.emit(key)
 
-    def set_workspace(self, key: str, *, emit: bool = False) -> None:
-        """Show ``key`` as current (no signal unless ``emit``: the window
-        mirrors its own state here). ``HOME`` clears all workspace tabs."""
-        if key == HOME:
-            self._group.blockSignals(True)
-            self._group.setExclusive(False)
-            for b in self.buttons.values():
-                b.blockSignals(True)
-                b.setChecked(False)
-                b.blockSignals(False)
-            self._group.setExclusive(True)
-            self._group.blockSignals(False)
-            self._set_home_active(True)
-            if emit:
-                self.home_requested.emit()
-            return
-        self._set_home_active(False)
-        btn = self.buttons[key]
-        if btn.isChecked():
-            return
-        self._group.blockSignals(True)
-        btn.blockSignals(not emit)
-        btn.setChecked(True)
-        btn.blockSignals(False)
-        self._group.blockSignals(False)
+    def set_workspace(self, key: str) -> None:
+        """Show ``key`` as current. The window mirrors its own state here, so nothing is emitted."""
+        for name, action in self.entries.items():
+            action.setChecked(name == key)
+        self.research_button.setChecked(key == HOME)
+        self.advanced_button.setChecked(key != HOME)
+        for toggle in self.panel_toggles.values():
+            toggle.setVisible(key != HOME)   # Research has neither a list nor an inspector to collapse
+        label = next((label for name, label, _tip in WORKSPACES if name == key), "")
+        self.advanced_button.setText(f"ADVANCED · {label.upper()}" if label else "ADVANCED")
 
 
 class CommandPalette(QDialog):

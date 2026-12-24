@@ -161,15 +161,15 @@ def test_the_environment_tab_in_the_window(qapp):
 
     window = studio_app.MissionControlWindow()
     try:
-        window.workspace_bar.buttons[ENVIRONMENTS].click()
+        window.workspace_bar.entries[ENVIRONMENTS].trigger()
         qapp.processEvents()
         assert window._current_workspace() == ENVIRONMENTS
         assert window.center_stack.currentIndex() == window._environment_index
         assert window.environment_workspace is not None and window.environment_workspace.run_button.isEnabled()
         assert "ENVIRONMENT" in window.breadcrumb_label.text()
         assert window.scene_title_label.text() == "Environment Comparison"
-        assert window.left_stack.isHidden() and window.workspace_bar.buttons[ENVIRONMENTS].isChecked()
-        window.workspace_bar.buttons[MISSIONS].click()
+        assert window.left_stack.isHidden() and window.workspace_bar.entries[ENVIRONMENTS].isChecked()
+        window.workspace_bar.entries[MISSIONS].trigger()
         qapp.processEvents()
         assert window._current_workspace() == MISSIONS and not window.left_stack.isHidden()
         assert window.center_stack.currentWidget() is not window.environment_host
