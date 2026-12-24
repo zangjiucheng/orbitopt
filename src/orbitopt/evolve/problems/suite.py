@@ -24,7 +24,7 @@ _FLYBY = {"mercury": (2640.5, 0.01), "venus": (6351.8, 0.01), "earth": (6778.1, 
           "jupiter": (671492.0, 0.001)}
 
 
-def _tour(id: str, sequence: str, launch_window: tuple[float, float], leg_days: tuple[tuple[float, float], ...],
+def tour(id: str, sequence: str, launch_window: tuple[float, float], leg_days: tuple[tuple[float, float], ...],
           arrival_pericentre_km: float, arrival_eccentricity: float) -> GravityAssist:
     planets = tuple(sequence.split())
     limits, penalties = zip(*(_FLYBY[planet] for planet in planets[1:-1]))
@@ -32,37 +32,40 @@ def _tour(id: str, sequence: str, launch_window: tuple[float, float], leg_days: 
                          arrival_eccentricity)
 
 
-TRAINING = (
-    _tour("training-evej", "earth venus earth jupiter", (2790.0, 3590.0),
+FIRST_TRAINING = (
+    tour("training-evej", "earth venus earth jupiter", (2790.0, 3590.0),
           ((50.0, 400.0), (50.0, 450.0), (400.0, 2000.0)), 1100000.0, 0.98),
-    _tour("training-evmj", "earth venus mars jupiter", (1010.0, 2210.0),
+    tour("training-evmj", "earth venus mars jupiter", (1010.0, 2210.0),
           ((50.0, 400.0), (80.0, 600.0), (500.0, 2200.0)), 1100000.0, 0.98),
-    _tour("training-evvy", "earth venus venus mercury", (5770.0, 7270.0),
+    tour("training-evvy", "earth venus venus mercury", (5770.0, 7270.0),
           ((50.0, 400.0), (100.0, 500.0), (50.0, 300.0)), 3000.0, 0.75),
-    _tour("training-evemj", "earth venus earth mars jupiter", (450.0, 1950.0),
+    tour("training-evemj", "earth venus earth mars jupiter", (450.0, 1950.0),
           ((50.0, 400.0), (50.0, 450.0), (100.0, 700.0), (500.0, 2200.0)), 1100000.0, 0.98),
-    _tour("training-emeej", "earth mars earth earth jupiter", (2100.0, 3600.0),
+    tour("training-emeej", "earth mars earth earth jupiter", (2100.0, 3600.0),
           ((100.0, 700.0), (100.0, 700.0), (200.0, 800.0), (400.0, 2000.0)), 800000.0, 0.95),
-    _tour("training-evemej", "earth venus earth mars earth jupiter", (3700.0, 5200.0),
+    tour("training-evemej", "earth venus earth mars earth jupiter", (3700.0, 5200.0),
           ((50.0, 400.0), (50.0, 450.0), (100.0, 700.0), (100.0, 700.0), (400.0, 2000.0)), 450000.0, 0.97),
 )
 """Launches from 2001 to 2019. In the ids, y is Mercury."""
 
-HELD_OUT = (
-    _tour("held-out-emmj", "earth mars mars jupiter", (10990.0, 11790.0),
+FIRST_HELD_OUT = (
+    tour("held-out-emmj", "earth mars mars jupiter", (10990.0, 11790.0),
           ((100.0, 700.0), (300.0, 900.0), (500.0, 2200.0)), 1100000.0, 0.98),
-    _tour("held-out-emvy", "earth mars venus mercury", (9610.0, 10610.0),
+    tour("held-out-emvy", "earth mars venus mercury", (9610.0, 10610.0),
           ((100.0, 700.0), (80.0, 600.0), (50.0, 300.0)), 3000.0, 0.75),
-    _tour("held-out-emvej", "earth mars venus earth jupiter", (14720.0, 15520.0),
+    tour("held-out-emvej", "earth mars venus earth jupiter", (14720.0, 15520.0),
           ((100.0, 700.0), (80.0, 600.0), (50.0, 450.0), (400.0, 2000.0)), 800000.0, 0.95),
-    _tour("held-out-evems", "earth venus earth mars saturn", (12590.0, 13590.0),
+    tour("held-out-evems", "earth venus earth mars saturn", (12590.0, 13590.0),
           ((50.0, 400.0), (50.0, 450.0), (100.0, 700.0), (1000.0, 5000.0)), 250000.0, 0.97),
-    _tour("held-out-evmvy", "earth venus mars venus mercury", (15200.0, 16200.0),
+    tour("held-out-evmvy", "earth venus mars venus mercury", (15200.0, 16200.0),
           ((50.0, 400.0), (80.0, 600.0), (80.0, 600.0), (50.0, 300.0)), 3000.0, 0.75),
-    _tour("held-out-emevej", "earth mars earth venus earth jupiter", (16410.0, 17610.0),
+    tour("held-out-emevej", "earth mars earth venus earth jupiter", (16410.0, 17610.0),
           ((100.0, 700.0), (100.0, 700.0), (50.0, 400.0), (50.0, 450.0), (400.0, 2000.0)), 800000.0, 0.95),
 )
 """Launches from 2026 to 2048."""
+
+TRAINING = FIRST_TRAINING
+HELD_OUT = FIRST_HELD_OUT
 
 TRAINING_BEST_KNOWN_M_S: Mapping[str, float] = {
     "training-evej": 8852.452397,
