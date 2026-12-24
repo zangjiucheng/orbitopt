@@ -6,8 +6,9 @@ so the interrupted run ends with the same programs as an uninterrupted one.
 
 A program first gets ``Settings.screen_runs`` seeds per problem with the full evaluation budget. It is dropped there when
 that part of its score is behind most earlier programs, and otherwise gets the rest of its ``runs``. There is no
-screen with a smaller budget: on the programs of a real run its ranking had nothing to do with the final one, because
-programs plan their work by the budget they are given.
+screen with a smaller budget. On 51 programs of a real run, each graded on 120 seeds, the rank correlation with that
+grade was -0.1 to -0.3 for runs at 10% of the budget, however many seeds they had, and 0.7 for 3 full runs: a program
+that explores longer is behind early and ahead at the end.
 
 The best program of a run is partly the luckiest one. So whoever leads is tested on fresh seeds until it has had
 ``Settings.retests`` more grades or has lost the lead, and the pooled score counts from then on.
