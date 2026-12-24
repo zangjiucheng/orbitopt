@@ -1,0 +1,146 @@
+"""The gravity-assist suite: separate groups, scores that hold up, and best-known values that can be reproduced."""
+from __future__ import annotations
+
+import itertools
+import json
+import math
+import random
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+from orbitopt.evolve.problems import suite
+from orbitopt.evolve.problems.cassini1 import CASSINI1
+from orbitopt.evolve.problems.gravity_assist import AU_KM, planet_state
+
+GROUPS = {"training": (suite.TRAINING, suite.training, suite.TRAINING_BEST_KNOWN_M_S),
+          "held-out": (suite.HELD_OUT, suite.held_out, suite.HELD_OUT_BEST_KNOWN_M_S)}
+MEMBERS = {member.id: member for member in (*suite.TRAINING, *suite.HELD_OUT)}
+BEST_KNOWN = {**suite.TRAINING_BEST_KNOWN_M_S, **suite.HELD_OUT_BEST_KNOWN_M_S}
+SOLUTIONS = json.loads((Path(__file__).resolve().parents[1] / "benchmarks" / "results" / "evolve-suite" /
+                        "references.json").read_text(encoding="utf-8"))["problems"]
+
+
+def random_vectors(member, count: int, seed: int) -> list[list[float]]:
+    rng = random.Random(seed)
+    return [[rng.uniform(low, high) for low, high in zip(*member.bounds)] for _ in range(count)]
+
+
+@pytest.mark.parametrize("group", GROUPS)
+def test_a_group_gives_problems_and_a_best_known_value_for_each(group):
+    members, problems, best_known = GROUPS[group]
+    made = problems(budget=123)
+    assert [problem.id for problem in made] == [member.id for member in members] == list(best_known)
+    assert all(problem.budget == 123 for problem in made)
+    assert all((problem.lower, problem.upper) == member.bounds for problem, member in zip(made, members))
+    assert all(value > 0.0 for value in best_known.values())
+
+
+def test_training_and_held_out_share_no_sequence_and_no_launch_date():
+    assert len(MEMBERS) == len(suite.TRAINING) + len(suite.HELD_OUT)
+    for ours, theirs in itertools.product(suite.TRAINING, (*suite.HELD_OUT, CASSINI1)):
+        assert ours.sequence != theirs.sequence
+        assert ours.launch_window[1] < theirs.launch_window[0] or theirs.launch_window[1] < ours.launch_window[0]
+    for theirs in suite.HELD_OUT:
+        assert theirs.sequence != CASSINI1.sequence
+        assert CASSINI1.launch_window[1] < theirs.launch_window[0]
+
+
+@pytest.mark.parametrize("member", MEMBERS.values(), ids=MEMBERS)
+def test_every_vector_inside_the_bounds_gets_a_finite_score(member):
+    corners = itertools.product(*zip(*member.bounds))
+    for x in (*corners, *random_vectors(member, 500, seed=1)):
+        score = member.score(x)
+        assert 0.0 < score.objective < math.inf
+        assert score.valid == (not any(score.violations.values()))
+
+
+@pytest.mark.parametrize("member", MEMBERS.values(), ids=MEMBERS)
+def test_no_vector_is_scored_outside_the_bounds(member):
+    lower, upper = member.bounds
+    for x in ([*lower[:-1], upper[-1] + 1.0], [lower[0] - 1.0, *lower[1:]], [math.nan, *lower[1:]], lower[1:]):
+        with pytest.raises(ValueError):
+            member.evaluate(x)
+
+
+@pytest.fixture
+def check():
+    pytest.importorskip("scipy")
+    from orbitopt.evolve.problems.gravity_assist_check import check
+    return check
+
+
+@pytest.mark.parametrize("member", MEMBERS.values(), ids=MEMBERS)
+def test_independent_check_agrees_with_the_scorer(check, member):
+    for x in random_vectors(member, 5, seed=2):
+        assert check(member, x, member.evaluate(x)).failures == ()
+
+
+@pytest.mark.parametrize("identifier", BEST_KNOWN)
+def test_best_known_solution_reproduces_its_value_and_passes_the_check(check, identifier):
+    member, x = MEMBERS[identifier], SOLUTIONS[identifier]["x"]
+    score = member.score(x)
+    assert score.valid
+    # macOS and Linux agree to about 2e-10.
+    assert score.objective == pytest.approx(BEST_KNOWN[identifier], rel=1e-8)
+    assert check(member, x, member.evaluate(x)).failures == ()
+
+
+@pytest.mark.parametrize("identifier", BEST_KNOWN)
+def test_moving_away_from_a_best_known_solution_costs_more(identifier):
+    member, x = MEMBERS[identifier], SOLUTIONS[identifier]["x"]
+    rng = random.Random(0)
+    for days in (0.1, 5.0):
+        for _ in range(100):
+            nearby = [min(max(value + rng.gauss(0.0, days), low), high)
+                      for value, low, high in zip(x, *member.bounds)]
+            assert member.score(nearby).objective > BEST_KNOWN[identifier]
+
+
+@pytest.mark.parametrize("field", ["departure_velocity", "arrival_velocity"])
+@pytest.mark.parametrize("member", [suite.TRAINING[-1], suite.HELD_OUT[-1]], ids=lambda member: member.id)
+def test_check_catches_a_leg_off_by_one_metre_per_second(check, member, field):
+    x = SOLUTIONS[member.id]["x"]
+    result = member.evaluate(x)
+    for index, leg in enumerate(result.legs):
+        velocity = getattr(leg, field)
+        bad_leg = replace(leg, **{field: (velocity[0] + 1e-3, *velocity[1:])})
+        report = check(member, x, replace(result, legs=(*result.legs[:index], bad_leg, *result.legs[index + 1:])))
+        assert any(failure.startswith(f"leg {index + 1} ") for failure in report.failures)
+
+
+def test_check_uses_the_limits_and_arrival_orbit_it_is_given(check):
+    member = suite.HELD_OUT[0]
+    x = SOLUTIONS[member.id]["x"]
+    result = member.evaluate(x)
+    higher = replace(member, flyby_min_radius_km=tuple(radius + 1.0 for radius in result.flyby_radius_km))
+    assert any("too low" in failure for failure in check(higher, x, result).failures)
+    rounder = replace(member, arrival_eccentricity=0.5 * member.arrival_eccentricity)
+    assert any(failure.startswith("insertion") for failure in check(rounder, x, result).failures)
+
+
+@pytest.mark.parametrize("planet, mjd2000, position_au", [
+    # ERFA's plan94 (Simon et al. 1994) turned to the ecliptic of date with ecm06. The problem's ephemeris is 12
+    # hours late by definition, so these are for half a day after ``mjd2000``.
+    ("mercury", 1000.0, (0.34960252174282097, 0.019383424112550725, -0.0305225225166541)),
+    ("mercury", 12000.0, (0.3038156735124943, 0.13126286490492237, -0.017415010849501533)),
+    ("mars", 1000.0, (-1.5540176443844802, 0.5980701376552526, 0.0507309556408555)),
+    ("mars", 12000.0, (-1.59179775289564, 0.4855013731558395, 0.0493842593477348)),
+])
+def test_mercury_and_mars_are_where_a_modern_ephemeris_puts_them(planet, mjd2000, position_au):
+    position, _ = planet_state(planet, mjd2000)
+    miss_au = math.dist([value / AU_KM for value in position], position_au)
+    assert miss_au < 1e-3 * math.hypot(*position_au)
+
+
+@pytest.mark.parametrize("changes", [
+    {"sequence": ("earth", "pluto")},
+    {"sequence": CASSINI1.sequence[:-1]},
+    {"leg_days": ((0.0, 400.0), *CASSINI1.leg_days[1:])},
+    {"flyby_min_radius_km": CASSINI1.flyby_min_radius_km[:-1]},
+    {"arrival_eccentricity": 1.0},
+])
+def test_a_definition_that_does_not_fit_together_is_refused(changes):
+    with pytest.raises(ValueError):
+        replace(CASSINI1, **changes)
