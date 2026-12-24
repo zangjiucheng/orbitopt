@@ -101,17 +101,6 @@ def _text(summary):
     return "\n".join(lines)
 
 
-def _add_workers(parser):
-    parser.add_argument("--workers", type=_positive, default=None, metavar="N",
-                        help="runs graded at a time (default: half of the cores). It changes the speed, not the result")
-
-
-def _positive(text):
-    if int(text) < 1:
-        raise ValueError
-    return int(text)
-
-
 def register(sub):
     """Add the parsers of this group to ``sub``, each with the function that runs it."""
     evolve = sub.add_parser("evolve", help="search for better search programs with a sandbox and trusted scorers")
@@ -135,7 +124,9 @@ def register(sub):
     evolve_run.add_argument("--runs", type=int, default=3, metavar="N",
                             help="seeds per problem in the full grade, in each of the two retests of a leading program "
                                  "and in the held-out grade (default 3)")
-    _add_workers(evolve_run)
+    evolve_run.add_argument("--workers", type=int, default=None, metavar="N",
+                            help="runs graded at a time (default: half of the cores); it changes the speed and "
+                                 "not the result")
     evolve_run.add_argument("--seed", type=int, default=0, metavar="K", help="run seed (default 0)")
     evolve_run.add_argument("--provider", default=None, choices=["mock", "env", "openai-compatible", "local"],
                             help="ask this LLM provider for programs, needs --max-calls; env: the one the LLM_* "
@@ -159,7 +150,9 @@ def register(sub):
     evolve_resume = evolve_sub.add_parser(
         "resume", help="finish an interrupted run with the settings and caps it was started with")
     evolve_resume.add_argument("run_dir", metavar="RUN_DIR")
-    _add_workers(evolve_resume)
+    evolve_resume.add_argument("--workers", type=int, default=None, metavar="N",
+                               help="runs graded at a time (default: half of the cores); it changes the speed and "
+                                    "not the result")
     evolve_resume.add_argument("--json", action="store_true", help="print the report as JSON")
     evolve_report = evolve_sub.add_parser(
         "report", help="baseline against best, lineage, failures by reason, and spend")

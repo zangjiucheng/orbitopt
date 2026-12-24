@@ -527,6 +527,7 @@ def test_the_command_line_runs_without_a_model_by_default_and_reports(tmp_path, 
     (["--suite", "demo", "--provider", "local", "--model", "m"], "--max-calls"),
     (["--suite", "no-such-suite"], "demo"),
     ([], "--suite"),
+    (["--suite", "demo", "--workers", "0"], "workers must be positive"),
 ])
 def test_the_command_line_refuses_an_incomplete_request(tmp_path, capsys, arguments, message):
     code, _, error = orbitopt(capsys, "run", "-o", tmp_path / "run", *arguments)

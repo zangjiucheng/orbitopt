@@ -29,7 +29,7 @@ def run(directory: str | Path, suite: str, settings: Settings, *, baseline: str 
     launched_with = {"suite": suite, "provider": provider}
     source = Path(baseline or BASELINES.get(suite, BASELINE)).read_text(encoding="utf-8").rstrip() + "\n"
     evolve(directory, *_suites(suite), _proposer(provider, directory), source, settings, launched_with,
-           workers or default_count())
+           _count(workers))
     return report(directory)
 
 
@@ -40,14 +40,14 @@ def resume(directory: str | Path, workers: int | None = None) -> dict:
     launched_with = config["launched_with"]
     evolve(directory, *_suites(launched_with["suite"]), _proposer(launched_with["provider"], directory),
            config["baseline"], Settings.from_dict(config["settings"]), launched_with,
-           workers or default_count())
+           _count(workers))
     return report(directory)
 
 
 def replay_run(source: str | Path, directory: str | Path, workers: int | None = None) -> dict:
     """Repeat a finished run from its cassette and report the copy, with what differs under ``differences``."""
     differences = replay(source, directory, *_suites(_config(source)["launched_with"]["suite"]),
-                         workers=workers or default_count())
+                         workers=_count(workers))
     return {**report(directory), "differences": differences}
 
 
@@ -98,6 +98,10 @@ def report(directory: str | Path) -> dict:
             "llm_calls_without_a_reply": llm.lost,
         },
     }
+
+
+def _count(workers: int | None) -> int:
+    return default_count() if workers is None else workers
 
 
 def _config(directory: str | Path) -> dict:
