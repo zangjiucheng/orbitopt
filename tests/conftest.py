@@ -42,6 +42,15 @@ def _no_modal_dialog_left_open():
         pytest.fail(f"modal dialog(s) left open: {left_open}")
 
 
+@pytest.hookimpl(trylast=True)
+def pytest_runtest_logfinish(nodeid, location):
+    """Run the deletions that a test left to Qt's event loop. The next nested loop would run them otherwise, and a
+    broken one then crashes a test hundreds of tests away from the cause (CI run 51518174992)."""
+    core = sys.modules.get("PySide6.QtCore")
+    if core and core.QCoreApplication.instance():
+        core.QCoreApplication.sendPostedEvents(None, core.QEvent.Type.DeferredDelete.value)
+
+
 def _gpu_available() -> bool:
     from orbitopt.core.gpu import GPU_AVAILABLE
 

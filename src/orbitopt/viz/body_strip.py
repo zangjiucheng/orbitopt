@@ -62,8 +62,10 @@ class BodyStrip(QWidget):
     def set_scene(self, scene):
         while self.row.count():
             item = self.row.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+            widget = item.widget()
+            if widget is not None:
+                widget.setParent(None)  # Qt frees it twice if the strip dies before the deletion runs
+                widget.deleteLater()
         self.buttons = {}
         for body in (scene or {}).get("bodies", []):
             name = body.get("name", body["id"])
