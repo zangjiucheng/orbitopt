@@ -25,6 +25,7 @@ GROUPS = {
     "dynamics": "Dynamics",
     "environment": "Space environment contract",
     "evidence": "Sealed evidence and replay qualification",
+    "evolve": "Program search with trusted scorers",
     "agent": "LLM agent runtime",
     "cli": "Command line",
     "astro": "Multi-body astrodynamics",
