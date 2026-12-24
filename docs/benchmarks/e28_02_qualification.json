@@ -1,7 +1,7 @@
 {
  "accuracy_passed": true,
- "contract_digest": "sha256:4ba25a15cf723fa2f1a8c5f44af66fd13bb4ad3a9e76cc3ea6ebda668c706b61",
- "digest": "sha256:4eaa6a21d7295422edf2754388a0e030ae243dc3555f57d7a03677beb03724b8",
+ "contract_digest": "sha256:afb828cfee8a9073330e7c5fd8fecda67bc03f9641d54e4f248691b0e73aba19",
+ "digest": "sha256:9e4c15145527c83e92bfb4854756325039f6a056e894144b5a805e910cfb994c",
  "holdout_n": 16,
  "holdout_seed": 9001,
  "limits": [
@@ -68,10 +68,10 @@
   "comparisons": [
    {
     "fine_only_evaluations": 6,
-    "fine_only_miss_m": 274786.461860513,
+    "fine_only_miss_m": 269171.4910126484,
     "fine_only_spent": 109976.0,
     "promotion_evaluations": 66,
-    "promotion_miss_m": 457368.8570315104,
+    "promotion_miss_m": 468748.8840618398,
     "promotion_spent": 134608.0,
     "promotion_won": false,
     "seed": 100,
@@ -79,10 +79,10 @@
    },
    {
     "fine_only_evaluations": 6,
-    "fine_only_miss_m": 949315.78457475,
+    "fine_only_miss_m": 999071.8897832131,
     "fine_only_spent": 108296.0,
     "promotion_evaluations": 66,
-    "promotion_miss_m": 440241.06358224625,
+    "promotion_miss_m": 464877.6533474142,
     "promotion_spent": 135008.0,
     "promotion_won": true,
     "seed": 101,
@@ -90,10 +90,10 @@
    },
    {
     "fine_only_evaluations": 6,
-    "fine_only_miss_m": 2521524.4239123315,
+    "fine_only_miss_m": 2688764.779180052,
     "fine_only_spent": 109736.0,
     "promotion_evaluations": 66,
-    "promotion_miss_m": 683061.98811963,
+    "promotion_miss_m": 635678.5284068489,
     "promotion_spent": 132568.0,
     "promotion_won": true,
     "seed": 102,
@@ -101,10 +101,10 @@
    },
    {
     "fine_only_evaluations": 6,
-    "fine_only_miss_m": 1420588.6805384043,
+    "fine_only_miss_m": 1312416.5849682968,
     "fine_only_spent": 107136.0,
     "promotion_evaluations": 66,
-    "promotion_miss_m": 405483.2356344114,
+    "promotion_miss_m": 406521.6864906639,
     "promotion_spent": 133128.0,
     "promotion_won": true,
     "seed": 103,
@@ -112,13 +112,13 @@
    }
   ],
   "cost_passed": true,
-  "fine_only_median_miss_m": 1184952.232556577,
+  "fine_only_median_miss_m": 1155744.2373757549,
   "fine_only_median_spent": 109016.0,
   "negative_results": [
-   "seed 100: promotion lost, miss 457368.9 m versus fine-only 274786.5 m (spent 134608 versus 109976)"
+   "seed 100: promotion lost, miss 468748.9 m versus fine-only 269171.5 m (spent 134608 versus 109976)"
   ],
   "overall_passed": true,
-  "promotion_median_miss_m": 448804.9603068783,
+  "promotion_median_miss_m": 466813.268704627,
   "promotion_median_spent": 133868.0,
   "seeds": [
    100,
@@ -150,9 +150,9 @@
   },
   "holdout_n": 16,
   "holdout_seed": 9001,
-  "numpy": "2.5.5",
-  "python": "3.13.18",
-  "revision": "0c387c6",
+  "numpy": "2.5.4",
+  "python": "3.12.13",
+  "revision": "03732bb",
   "scipy": "1.18.1",
   "seeds": [
    100,
@@ -161,19 +161,19 @@
    103
   ],
   "target_m": [
-   6535169.811515668,
-   -1740599.1969343973,
-   -1500008.7076926723
+   6518616.396904396,
+   -1809857.2825042116,
+   -1490544.9602653016
   ],
-  "total_seconds": 4.9,
+  "total_seconds": 0.3,
   "window_fraction": 0.25
  },
  "rung_accuracy": [
   {
    "fidelity": "kepler-2body",
    "max_cost": 40.0,
-   "max_error_m": 124238.15152461361,
-   "median_error_m": 50122.85517536348,
+   "max_error_m": 82847.35175964714,
+   "median_error_m": 62963.298857304035,
    "n": 16,
    "passed": true,
    "threshold_m": 200000.0
@@ -181,8 +181,8 @@
   {
    "fidelity": "rk4-j2-coarse",
    "max_cost": 1576.0,
-   "max_error_m": 3581.967819381738,
-   "median_error_m": 2444.3637548949337,
+   "max_error_m": 3603.298596415436,
+   "median_error_m": 2442.436990376096,
    "n": 16,
    "passed": true,
    "threshold_m": 10000.0
@@ -190,8 +190,8 @@
   {
    "fidelity": "rk4-j2-mid",
    "max_cost": 6176.0,
-   "max_error_m": 8.794493209454231,
-   "median_error_m": 6.2640848874580115,
+   "max_error_m": 8.820441708317958,
+   "median_error_m": 6.263986179372296,
    "n": 16,
    "passed": true,
    "threshold_m": 100.0
@@ -199,8 +199,8 @@
   {
    "fidelity": "rk4-j2-fine",
    "max_cost": 24576.0,
-   "max_error_m": 0.03088300791569054,
-   "median_error_m": 0.022170033073052764,
+   "max_error_m": 0.031029391626361758,
+   "median_error_m": 0.0221413963008672,
    "n": 16,
    "passed": true,
    "threshold_m": 1.0
