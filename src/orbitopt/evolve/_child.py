@@ -177,6 +177,45 @@ class Problem:
         return self._ask({"type": "evaluate", "x": x})
 
 
+def compile_with_marks(source, seen):
+    """``source`` with a mark at the start of each block and after each statement that can leave the block it is in.
+    ``seen`` gets one zero per mark, which turns to 1 when the mark is reached. Also returns each mark's lines."""
+    import ast
+
+    blocks = []
+
+    def mark(first, last):
+        blocks.append((first, last))
+        seen.append(0)
+        return ast.parse(f"__seen__[{len(blocks) - 1}] = 1").body[0]
+
+    def visit(body, first=None):
+        """Marks go into ``body``. ``first`` is the line where its block starts, None for a block that always runs."""
+        marked, due, last = [], first is not None, body[-1].end_lineno
+        for position, statement in enumerate(body):
+            text = isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Constant)
+            if due and not (position == 0 and text):  # a docstring stays first
+                marked.append(mark(statement.lineno if first is None else first, last))
+                due, first = False, None
+            marked.append(statement)
+            if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                visit(statement.body, statement.lineno)
+            elif isinstance(statement, ast.ClassDef):
+                visit(statement.body)
+            else:
+                inner = [getattr(statement, name, None) for name in ("body", "orelse", "finalbody")]
+                inner += [part.body for part in (*getattr(statement, "handlers", ()), *getattr(statement, "cases", ()))]
+                for part in filter(None, inner):
+                    visit(part, part[0].lineno)
+                    due = True
+        body[:] = marked
+
+    tree = ast.parse(source, "candidate.py")
+    if tree.body:
+        visit(tree.body)
+    return compile(tree, "candidate.py", "exec"), blocks
+
+
 def main():
     config = json.loads(sys.stdin.buffer.readline())
     os.chdir(config["work"])
@@ -206,8 +245,15 @@ def main():
     import random
     random.seed(start["seed"])
     namespace = {"__name__": "candidate"}
-    exec(compile(start["source"], "candidate.py", "exec"), namespace)
-    send({"type": "answer", "x": namespace["solve"](Problem(start, ask))})
+    if not start["trace"]:
+        exec(compile(start["source"], "candidate.py", "exec"), namespace)
+        send({"type": "answer", "x": namespace["solve"](Problem(start, ask))})
+        return
+    seen = namespace["__seen__"] = bytearray()
+    code, blocks = compile_with_marks(start["source"], seen)
+    exec(code, namespace)
+    x = namespace["solve"](Problem(start, ask))
+    send({"type": "answer", "x": x, "idle": [block for block, hit in zip(blocks, seen) if not hit]})
 
 
 main()

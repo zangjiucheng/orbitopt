@@ -168,9 +168,7 @@ class Runs:
             return Run(directory, State.DAMAGED, **times, error=f"{type(error).__name__}: {error}")
         if report.get("finished"):
             return Run(directory, State.FINISHED, **times, report=report)
-        running = pid is not None or report.get("running")
-        if running is None:  # a report without that key
-            running = _locked(directory)
+        running = pid is not None or report.get("running", False)
         return Run(directory, State.RUNNING if running else State.INTERRUPTED, **times, report=report,
                    error="" if running else _logged_error(directory))
 
@@ -283,20 +281,6 @@ def _run_directories(folder: Path) -> list[Path]:
         return [entry for entry in folder.resolve().iterdir() if entry.is_dir() and holds_one(entry)]
     except OSError:
         return []
-
-
-def _locked(directory: Path) -> bool:
-    """Whether a process holds the run's lock. It is asked for a shared lock, which is dropped at once."""
-    import fcntl
-
-    try:
-        with (directory / ".lock").open("rb") as lock:
-            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
-    except BlockingIOError:
-        return True
-    except OSError:
-        return False
-    return False
 
 
 def _logged_error(directory: Path) -> str:

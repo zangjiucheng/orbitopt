@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Mapping
 
-from orbitopt.evolve.loop import Caps, Settings
+from orbitopt.evolve.loop import Caps, Settings, room_needed
 from orbitopt.evolve.suites import SUITES
 from orbitopt.llm_env import ProviderConfigError, key_missing, provider_spec
 
@@ -60,8 +60,8 @@ class RunConfig:
     programs: int = 50
     runs: int = 3
     seed: int = 0
-    max_evaluations: int = 5_000_000
-    max_seconds: int = 3600
+    max_evaluations: int = 20_000_000
+    max_seconds: int = 14_400
 
     def __post_init__(self):
         problems = _bad_numbers(self)
@@ -91,16 +91,10 @@ class RunConfig:
         return ["evolve", "run", *(str(part) for option in options.items() for part in option)]
 
     def room_needed(self) -> tuple[int, int]:
-        """Evaluations and seconds that must still fit under the caps before the loop starts its first program:
-        the worst case of the baseline and of the held-out grading. The same sum as ``evolve.loop._Search``."""
-        train, holdout = SUITES[self.suite]()
+        """Evaluations and seconds that must fit under the caps before the loop starts its first program."""
         settings = Settings(Caps(self.programs, self.max_evaluations, self.max_seconds), runs=self.runs)
-        graded_at_the_end = settings.finalists + 1
-        evaluations = (holdout.scorer_calls(self.runs) * graded_at_the_end + train.scorer_calls(self.runs)
-                       + train.with_budget_share(settings.screen_share).scorer_calls(1))
-        sandboxed_runs = (len(holdout.problems) * self.runs * graded_at_the_end
-                          + len(train.problems) * (1 + self.runs))
-        return evaluations, round(sandboxed_runs * settings.limits.wall_s)
+        evaluations, seconds = room_needed(*SUITES[self.suite](), settings)
+        return evaluations, round(seconds)
 
 
 def _known(cls, data: Mapping) -> dict:

@@ -17,9 +17,9 @@ def _cmd_evolve(args):
         if args.evolve_command == "report":
             summary = commands.report(args.run_dir)
         elif args.evolve_command == "resume":
-            summary = commands.resume(args.run_dir)
+            summary = commands.resume(args.run_dir, args.workers)
         elif args.replay is not None:
-            summary = commands.replay_run(args.replay, args.output)
+            summary = commands.replay_run(args.replay, args.output, args.workers)
         else:
             summary = _start(args, commands)
         if getattr(args, "best_source", None) and summary["best_source"]:
@@ -48,7 +48,8 @@ def _start(args, commands):
                 args.max_tokens if provider else 0)
     limits = Limits(cpu_s=args.cpu_seconds, wall_s=2.0 * args.cpu_seconds)
     settings = Settings(caps, seed=args.seed, runs=args.runs, limits=limits)
-    return commands.run(args.output, args.suite, settings, baseline=args.baseline, provider=provider)
+    return commands.run(args.output, args.suite, settings, baseline=args.baseline, provider=provider,
+                        workers=args.workers)
 
 
 def _text(summary):
@@ -59,7 +60,8 @@ def _text(summary):
         return ", ".join(f"{name} {count}" for name, count in values.items()) or "none"
 
     made_by = summary["proposer"]
-    state = f"finished, stopped by the cap on {summary['stopped_by']}" if summary["finished"] else "interrupted"
+    state = (f"finished, stopped by the cap on {summary['stopped_by']}" if summary["finished"]
+             else "running" if summary["running"] else "interrupted")
     lines = [f"{summary['run_dir']}: {state}",
              f"  suite        {summary['suite']}",
              f"  proposer     {made_by['by']}" + (f" ({made_by['provider']}, model {made_by['model']})"
@@ -113,14 +115,18 @@ def register(sub):
                                  "random walk; differential evolution for gravity-assist)")
     evolve_run.add_argument("--programs", type=int, default=50, metavar="N",
                             help="new programs to try (default 50)")
-    evolve_run.add_argument("--max-evaluations", type=int, default=5_000_000, metavar="N",
-                            help="hard cap on objective evaluations, held-out grading included (default 5000000)")
-    evolve_run.add_argument("--max-seconds", type=float, default=3600.0, metavar="S",
-                            help="hard cap on wall time, held-out grading included (default 3600)")
+    evolve_run.add_argument("--max-evaluations", type=int, default=20_000_000, metavar="N",
+                            help="hard cap on objective evaluations, held-out grading included (default 20000000)")
+    evolve_run.add_argument("--max-seconds", type=float, default=14_400.0, metavar="S",
+                            help="hard cap on wall time, held-out grading included (default 14400)")
     evolve_run.add_argument("--cpu-seconds", type=int, default=10, metavar="S",
                             help="CPU time of one sandboxed run; its wall time is twice that (default 10)")
     evolve_run.add_argument("--runs", type=int, default=3, metavar="N",
-                            help="seeds per problem in the full and the held-out grade (default 3)")
+                            help="seeds per problem in the full grade, in each of the two retests of a leading program "
+                                 "and in the held-out grade (default 3)")
+    evolve_run.add_argument("--workers", type=int, default=None, metavar="N",
+                            help="runs graded at a time (default: half of the cores); it changes the speed and "
+                                 "not the result")
     evolve_run.add_argument("--seed", type=int, default=0, metavar="K", help="run seed (default 0)")
     evolve_run.add_argument("--provider", default=None, choices=["mock", "env", "openai-compatible", "local"],
                             help="ask this LLM provider for programs, needs --max-calls; env: the one the LLM_* "
@@ -144,6 +150,9 @@ def register(sub):
     evolve_resume = evolve_sub.add_parser(
         "resume", help="finish an interrupted run with the settings and caps it was started with")
     evolve_resume.add_argument("run_dir", metavar="RUN_DIR")
+    evolve_resume.add_argument("--workers", type=int, default=None, metavar="N",
+                               help="runs graded at a time (default: half of the cores); it changes the speed and "
+                                    "not the result")
     evolve_resume.add_argument("--json", action="store_true", help="print the report as JSON")
     evolve_report = evolve_sub.add_parser(
         "report", help="baseline against best, lineage, failures by reason, and spend")

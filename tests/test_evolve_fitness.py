@@ -2,6 +2,7 @@
 import math
 import random
 import sys
+import time
 
 import pytest
 
@@ -9,7 +10,8 @@ from orbitopt.evolve.database import Outcome, Program
 from orbitopt.evolve.fitness import Grade, Run, Suite, grade, quality
 from orbitopt.evolve.islands import Islands
 from orbitopt.evolve.problem import Problem, Score
-from orbitopt.evolve.proposer import MutationProposer, Unusable, extract_program
+from orbitopt.evolve.outline import changes, similarity
+from orbitopt.evolve.proposer import MutationProposer, Task, Unusable, extract_program
 from orbitopt.evolve.sandbox import Limits
 
 needs_sandbox = pytest.mark.skipif(sys.platform not in ("darwin", "linux"), reason="no sandbox on this platform")
@@ -25,9 +27,11 @@ def graded(**qualities):
                        for problem, values in qualities.items() for seed, value in enumerate(values)))
 
 
-def program(index, island, **qualities):
-    parents = (0,) if index else ()
-    return Program(index, island, parents, 1, Outcome.GRADED, {}, f"# {index}\n", full=graded(**qualities))
+def program(index, island, source=None, parents=None, **qualities):
+    """Without ``source`` its code has nothing in common with any other program."""
+    parents = parents if parents is not None else (0,) if index else ()
+    source = source or "".join(f"step_{index}_{line}()\n" for line in range(20))
+    return Program(index, island, parents, 1, Outcome.GRADED, {}, source, full=graded(**qualities))
 
 
 # --- fitness -----------------------------------------------------------------------------------------------------
@@ -98,11 +102,31 @@ def test_a_crash_is_described_without_the_words_of_the_program(body, detail):
 
 # --- survival ----------------------------------------------------------------------------------------------------
 
-def test_an_island_keeps_its_best_and_drops_copies():
-    islands = Islands(count=1, size=2, migrate_every=100)
-    programs = [program(0, None, a=[0.1], b=[0.1]), program(1, 0, a=[0.8], b=[0.2]), program(2, 0, a=[0.8], b=[0.2]),
-                program(3, 0, a=[0.2], b=[0.7])]
-    assert [member.index for member in islands.populate(programs)[0]] == [1, 3]
+LINES = [f"line_{number}()\n" for number in range(20)]
+
+
+def rewritten(count):
+    """The program ``LINES`` with ``count`` of its 20 lines replaced."""
+    return "".join([f"new_{count}_{number}()\n" for number in range(count)] + LINES[count:])
+
+
+@pytest.mark.parametrize("lines, runs, copy", [
+    (0, [0.8, 0.2, 0.8, 0.2], True),   # an edit without effect
+    (1, [0.3, 0.7, 0.3, 0.7], True),   # an edit that only shifts the random numbers
+    (6, [0.8, 0.2, 0.1, 0.2], True),   # a larger edit after which most runs end where they did
+    (6, [0.7, 0.3, 0.7, 0.3], False),  # a larger edit that changes the runs
+    (20, [0.8, 0.2, 0.8, 0.2], False),  # another program that happens to score the same
+])
+def test_near_copies_share_one_place_over_all_islands(lines, runs, copy):
+    better = program(1, 0, rewritten(0), a=[0.8, 0.2, 0.8, 0.2], b=[0.5])
+    other = program(2, 1, rewritten(lines), a=runs, b=[0.4])
+    members = Islands(count=2, migrate_every=100).populate([program(0, None, a=[0.1] * 4, b=[0.1]), better, other])
+    assert [[member.index for member in island] for island in members] == [[1, 0], [0] if copy else [2, 0]]
+
+
+def test_an_island_keeps_only_its_best():
+    programs = [program(0, None, a=[0.1]), program(1, 0, a=[0.8]), program(2, 0, a=[0.2]), program(3, 0, a=[0.7])]
+    assert [member.index for member in Islands(count=1, size=2, migrate_every=100).populate(programs)[0]] == [1, 3]
 
 
 def test_the_best_program_reaches_the_other_islands_only_by_migration():
@@ -118,6 +142,9 @@ def test_parents_are_drawn_from_the_island_whose_turn_it_is_and_favour_the_bette
     programs = [program(0, None, a=[0.1]), program(1, 0, a=[0.9]), program(2, 1, a=[0.2])]
     chosen = [islands.parent(programs, seed).index for seed in range(200)]  # program 3 belongs to island 0
     assert set(chosen) == {0, 1} and chosen.count(1) > 120
+    worn_out = [*programs, *[program(index, 1, parents=(1,), a=[0.05]) for index in range(3, 23)]]
+    again = [islands.parent(worn_out, seed).index for seed in range(200)]
+    assert again.count(1) < 80
 
 
 # --- proposals ---------------------------------------------------------------------------------------------------
@@ -147,14 +174,32 @@ def test_any_other_reply_is_unusable(reply, reason):
     assert caught.value.reason == reason
 
 
+def test_an_edit_is_summed_up_by_functions_and_constants():
+    before = "STEP = 0.5\n\ndef polish(x):\n    return x\n\ndef solve(problem):\n    a = 1\n    return a\n"
+    after = "STEP = 0.7  # was 0.5\n\ndef restart(x):\n    return x\n\ndef solve(problem):\n    a = 2\n    return a\n"
+    assert changes(before, after) == ("3 lines new, 3 gone; added restart; removed polish; changed solve; "
+                                      "STEP 0.5 to 0.7")
+    assert changes(before, before + "# only a comment\n") == "0 lines new, 0 gone"
+
+
+@pytest.mark.parametrize("source", ["\n" * 65000, "a\n" * 32000, "(" * 65000, " " * 65000 + "def f(",
+                                    "".join(f"{n}\n" for n in range(11000)),
+                                    "".join(f"{' ' * (n % 90)}def f{n}():\n" for n in range(1000))])
+def test_a_hostile_source_does_not_stall_the_outline(source):
+    started = time.monotonic()
+    similarity(source, source[1:])
+    changes(source, source[1:])
+    assert time.monotonic() - started < 2
+
+
 def test_mutation_changes_numbers_and_nothing_else():
     source = 'STEP, N = 0.5, 10\ndef solve(problem):\n    return "7", problem.lower  # 3\n'
     proposer, seen = MutationProposer(), set()
     for seed in range(20):
-        proposal = proposer.propose(source, "", Limits(), seed)
-        assert proposal == proposer.propose(source, "", Limits(), seed)
+        proposal = proposer.propose(Task(source, ""), Limits(), seed)
+        assert proposal == proposer.propose(Task(source, ""), Limits(), seed)
         first, rest = proposal.source.split("\n", 1)
         assert rest == source.split("\n", 1)[1] and first.startswith("STEP, N = ") and first != "STEP, N = 0.5, 10"
         seen.add(first)
     assert len(seen) > 10
-    assert proposer.propose(PROGRAM, "", Limits(), random.randrange(9)).failure == "no_number_to_change"
+    assert proposer.propose(Task(PROGRAM, ""), Limits(), random.randrange(9)).failure == "no_number_to_change"

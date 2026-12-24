@@ -77,7 +77,8 @@ def made_by(proposal: dict) -> str:
     if changes := proposal.get("changes"):
         return ", ".join(f"line {line}: {old} → {new}" for line, old, new in reversed(changes))
     if proposal.get("by") == "llm":
-        return f"{proposal.get('model') or 'model'}, {proposal.get('tokens', 0):,} tokens"
+        start = "from scratch, " if proposal.get("task") == "fresh" else ""
+        return f"{proposal.get('model') or 'model'}, {start}{proposal.get('tokens', 0):,} tokens"
     return str(proposal.get("by", "unknown"))
 
 
@@ -365,4 +366,7 @@ class RunDetail(QWidget):
         self.outcomes.setText(outcomes if failures else f"None. {outcomes}")
 
         self.source.set_text(report.get("best_source") or "")
-        self.diff.set_text(detail.diff or "The best program is still the baseline, so there is no change to show.")
+        self.diff.set_text(detail.diff or (
+            "The best program is still the baseline, so there is no change to show."
+            if best.get("program") == baseline.get("program") else
+            "The best program was written from scratch, so it has no parent to compare with."))

@@ -7,7 +7,7 @@ locked-down interpreter that sees the standard library and one empty scratch dir
     if result.score is not None: ...
 
 The two processes exchange one JSON object per line. The child sends ``ready``, ``evaluate`` and ``answer``; only the
-``x`` of a message is read. This process gates every vector, counts evaluations, kills the child on the first broken
+``x`` of a message is read, and in a traced run the ``idle`` of the answer (see ``coverage.py``). This process gates every vector, counts evaluations, kills the child on the first broken
 rule, and computes the final score itself after the child is dead.
 
 The caller chooses ``problem.seed``. The same source, problem and seed give the same answer on one machine, because
@@ -40,6 +40,7 @@ import time
 from dataclasses import dataclass, fields
 from pathlib import Path
 
+from .coverage import Block, parse_report
 from .problem import Problem, Reason, Rejection, Score, gate
 
 POLL_S = 0.01
@@ -91,7 +92,8 @@ class Limits:
 
 @dataclass(frozen=True)
 class RunResult:
-    """``x`` and ``score`` are set exactly when ``reason`` is ``SCORED``. ``log`` is untrusted candidate output."""
+    """``x`` and ``score`` are set exactly when ``reason`` is ``SCORED``. ``log`` is untrusted candidate output.
+    ``idle`` is what a traced run claims about blocks that it did not reach, None without a well-formed claim."""
 
     reason: Reason
     detail: str
@@ -101,9 +103,13 @@ class RunResult:
     cpu_s: float
     wall_s: float
     log: str
+    idle: frozenset[Block] | None = None
 
 
-def run_candidate(source: str, problem: Problem, limits: Limits = Limits(), seed: int = 0) -> RunResult:
+def run_candidate(source: str, problem: Problem, limits: Limits = Limits(), seed: int = 0,
+                  trace: bool = False) -> RunResult:
+    """``trace`` also asks which blocks of the program ran. It slows the program down a little, so scores come from
+    runs without it."""
     root = Path(tempfile.mkdtemp(prefix="orbitopt-evolve-")).resolve()
     try:
         work, canary = root / "work", root / "canary"
@@ -112,13 +118,14 @@ def run_candidate(source: str, problem: Problem, limits: Limits = Limits(), seed
         config = {"work": str(work), "canary": str(canary), "cpu_s": limits.cpu_s, "disk_bytes": limits.disk_bytes,
                   "memory_bytes": limits.memory_bytes, **_interpreter()}
         with _Child(_command(config), work, limits) as child:
-            return _converse(child, config, source, problem, seed)
+            return _converse(child, config, source, problem, seed, trace)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
 
-def _converse(child: _Child, config: dict, source: str, problem: Problem, seed: int) -> RunResult:
-    x, score, evaluations = None, None, 0
+def _converse(child: _Child, config: dict, source: str, problem: Problem, seed: int,
+              trace: bool) -> RunResult:
+    x, score, evaluations, idle = None, None, 0, None
     try:
         child.send(config)
         try:
@@ -133,7 +140,7 @@ def _converse(child: _Child, config: dict, source: str, problem: Problem, seed: 
         if sys.platform == "darwin" and _macos_usage(child.pid) is None:
             raise IsolationUnavailable("cannot measure the candidate's memory and CPU time")
         child.send({"source": source, "lower": problem.lower, "upper": problem.upper, "budget": problem.budget,
-                    "seed": seed})
+                    "seed": seed, "trace": trace})
         while True:
             message = child.receive()
             kind = message.get("type") if type(message) is dict else None
@@ -151,10 +158,11 @@ def _converse(child: _Child, config: dict, source: str, problem: Problem, seed: 
         child.close(Reason.SCORED)
         if child.verdict[0] is Reason.SCORED:
             x, score = vector, problem.score(vector)
+            idle = parse_report(message.get("idle"), source) if trace else None
     except Rejection as rejection:
         child.close(rejection.reason, rejection.detail)
     reason, detail = child.verdict
-    return RunResult(reason, detail, x, score, evaluations, child.cpu_s, child.wall_s, child.log)
+    return RunResult(reason, detail, x, score, evaluations, child.cpu_s, child.wall_s, child.log, idle)
 
 
 class _Child:
