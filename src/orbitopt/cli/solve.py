@@ -53,6 +53,57 @@ def _cmd_launch(args):
     raise SystemExit(0 if works else 1)
 
 
+def _cmd_ascent(args):
+    """`orbitopt solve ascent`. Exit 0: flown, and the mission works with it. 1: the ascent failed, or the mission does
+    not work with it. 2: nothing could be flown."""
+    import os
+    import signal
+    import sys
+    import warnings
+
+    from orbitopt.solve.ascent import GENERATIONS, default_workers, expected_seconds
+    from orbitopt.solve.ascent_commands import fly_launch
+
+    workers = args.workers or default_workers()
+    generations = args.generations or GENERATIONS
+    shown = [""]
+
+    def progress(step, done, total):
+        text = f"{step}: {done:,} of {total:,} simulated ascents" if step == "searching" else step
+        if sys.stderr.isatty():
+            print(f"\r{text:<60}", end="", file=sys.stderr, flush=True)
+        elif step != shown[0]:
+            print(text, file=sys.stderr, flush=True)
+        shown[0] = step
+
+    def end(number, frame):
+        raise KeyboardInterrupt
+
+    # Whoever ends this process ends the simulations too: the search cleans up after an interrupt only.
+    signal.signal(signal.SIGTERM, end)
+    # Every simulation would say that the Earth's rotation is not known years ahead. The processes that fly them only
+    # listen to the environment.
+    expected = ("ERFA function", "Tried to get polar motions")
+    os.environ["PYTHONWARNINGS"] = ",".join(filter(None, (os.environ.get("PYTHONWARNINGS"),
+                                                          *(f"ignore:{text}" for text in expected))))
+    for text in expected:
+        warnings.filterwarnings("ignore", message=text)
+    print(f"flying with {workers} processes, about {expected_seconds(workers, generations) / 60:.0f} minutes",
+          file=sys.stderr, flush=True)
+    try:
+        found = fly_launch(args.directory, args.launch, generations=generations, workers=workers, progress=progress)
+    except KeyboardInterrupt:
+        print("\ninterrupted; nothing is kept of the ascent", file=sys.stderr)
+        raise SystemExit(130) from None
+    except (ValueError, OSError, RuntimeError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(2) from None
+    if sys.stderr.isatty():
+        print(file=sys.stderr)
+    print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else _ascent_text(found))
+    raise SystemExit(0 if found["works"] else 1)
+
+
 def _request(args):
     """The question, the solver's source and the directory. Flags win over the same field of a JSON question."""
     import sys
@@ -177,6 +228,41 @@ def _launch_text(found):
     return "\n".join(lines)
 
 
+def _ascent_text(found):
+    from orbitopt.solve.ascent_commands import change_text
+
+    verdict = ("NOT FLOWN: the launch keeps its simple arc" if not found["flown"] else
+               "WORKS: the ascent was flown and checked, and the route follows from its orbit" if found["works"] else
+               "FLOWN, BUT THE MISSION DOES NOT WORK WITH IT")
+    lines = [f"Ascent of {found['vehicle_name']} from {found['site_name']}, flown by the model {found['model']['name']}",
+             f"  {verdict}", *(f"    - {problem}" for problem in found["problems"])]
+    if found["flown"]:
+        launch, books, edge = found["launch"], found["books"], found["edge"]
+        table = books["table_payload_kg"]
+        lines += ["", f"  {'':<20}{'simple arc':>22}{'flown':>22}"]
+        lines += [f"  {row['what']:<20}{change_text(row, 'planned'):>22}{change_text(row, 'flown'):>22}"
+                  for row in found["changes"]]
+        lines += [
+            f"  agreement    the route departs {abs(launch['mismatch_s']):.2f} s from the escape burn, limit "
+            f"{launch['tolerance_s']:g} s", "", "  checks of the ascent"]
+        lines += [f"    {'passed' if gate['passed'] else 'FAILED'}  {gate['name']}: {gate['found']}, allowed "
+                  f"{gate['allowed']}" for gate in found["gates"]]
+        lines += [
+            "", f"  in the parking orbit {books['mass_in_orbit_kg']:,.0f} kg: stage {books['empty_stage_kg']:,.0f}, "
+            f"payload {books['payload_kg']:,.0f}, propellant {books['propellant_left_kg']:,.0f}",
+            f"  the escape burn takes {books['escape_propellant_kg']:,.0f} kg of propellant",
+            f"  most payload to this C3: about {max(0.0, books['most_payload_kg']):,.0f} kg by this model, "
+            + (f"{table:,.0f} kg by the public table" if table is not None else "no figure in the public table"),
+            f"  near Earth   {edge['days_after_burn']:.1f} days after the burn the spacecraft is "
+            f"{edge['from_route_km']:,.0f} km from the route"]
+        lines += ["  not modelled"] + [f"    - {text}" for text in found["not_modelled"]]
+    if found["run"]:
+        lines += ["", f"  flight       {found['run']}"]
+    if found["scene"]:
+        lines += [f"  3D view      orbitopt view {found['scene']}"]
+    return "\n".join(lines)
+
+
 def _options_text(found, payload_kg):
     """One line for each site and liftoff, because a rocket that cannot wait long takes another window."""
     from orbitopt.solve.launch import option_mark
@@ -239,3 +325,14 @@ def register(sub):
                         help="specific impulse of the spacecraft's own engine (default 320, an assumption)")
     launch.add_argument("--json", action="store_true", help="print the result as JSON")
     launch.set_defaults(handler=_cmd_launch)
+    ascent = solve_sub.add_parser(
+        "ascent", help="fly the ascent of a planned launch and start the route from the orbit it reached")
+    ascent.add_argument("directory", metavar="DIR", help="directory of an answer with a launch that works")
+    ascent.add_argument("--launch", default=None, metavar="NAME",
+                        help="name of the launch in DIR/launches (default: the one planned last)")
+    ascent.add_argument("--generations", type=int, default=None, metavar="N",
+                        help="search effort, 48 simulated ascents each (default 60). 15 are too few, more may leave more propellant")
+    ascent.add_argument("--workers", type=int, default=None, metavar="N",
+                        help="simulations at the same time (default: one less than the processors, at most 8)")
+    ascent.add_argument("--json", action="store_true", help="print the result as JSON")
+    ascent.set_defaults(handler=_cmd_ascent)

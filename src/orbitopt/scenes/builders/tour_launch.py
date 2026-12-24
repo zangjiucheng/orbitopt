@@ -3,8 +3,9 @@
 The timeline counts days from liftoff. Positions stay heliocentric, so near Earth the lines are only readable with
 the view centred on Earth. Earth has its true size, because the launch happens on it.
 
-The ascent is **not flown**. It is a smooth arc from the site to the place where the launch model enters the parking
-orbit, with the model's fixed duration. Everything after it is integrated numerically.
+The ascent is the one that Flight Lab flew, when there is one. Otherwise it is **not flown**: a smooth arc from the site
+to the place where the launch model enters the parking orbit, with the model's fixed duration. Everything after it is
+integrated numerically.
 """
 from __future__ import annotations
 
@@ -38,13 +39,14 @@ EARTH_ROTATION_RAD_S = 2.0 * math.pi / (GMST_SIDEREAL_PERIOD_HOURS * 3600.0)
 CAMERA_KM = 20_000.0
 
 Path = tuple[np.ndarray, np.ndarray, np.ndarray]
-"""Times (days), positions (km) and velocities (km/s)."""
+"""Unless said otherwise, times (days), positions (km) and velocities (km/s)."""
 
 
 def launch_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], result: Trajectory,
-                 injection: LaunchInjection, outbound: Path, *, subtitle: str = "",
+                 injection: LaunchInjection, outbound: Path, *, flown: Path | None = None, subtitle: str = "",
                  verification: Mapping | None = None) -> dict:
-    """A validated scene document. ``outbound`` is the first leg from the end of the escape, in the route's time."""
+    """A validated scene document. ``outbound`` is the first leg from the end of the escape, in the route's time.
+    ``flown`` is the ascent as ``orbitopt.solve.ascent.ascent_path`` gives it: seconds, metres and metres a second."""
     launch, burn = injection.plan.launch, injection.plan.burn
     site = get_launch_site(launch.site_id)
     liftoff = utc_mjd2000_to_tdb_seconds(launch.liftoff_mjd2000) / DAY_S
@@ -52,7 +54,13 @@ def launch_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], r
     clock = (launch.ascent_time_s + np.asarray(escaped.epochs)) / DAY_S
     states = 0.001 * np.array([equatorial_to_ecliptic(state) for state in escaped.states])
     (_, burn_index), _ = escaped.segments
-    parts = {ASCENT: _ascent(site, launch, escaped.states[0]),
+    ascent, how, info = (
+        (_ascent(site, launch, escaped.states[0]), "Ascent, a simple arc", ("Not flown", "fixed length and duration"))
+        if flown is None else
+        ((flown[0] / DAY_S, *(0.001 * equatorial_to_ecliptic(vectors) for vectors in flown[1:])), "Ascent, flown",
+         ("Flown", "by a simulated rocket")))
+    said = "a simple arc, not a flown one" if flown is None else "one that a simulated rocket flew"
+    parts = {ASCENT: ascent,
              PARKING: (clock[:burn_index], states[:burn_index, :3], states[:burn_index, 3:]),
              ESCAPE: (clock[burn_index:], states[burn_index:, :3], states[burn_index:, 3:])}
     paths = {name: _with_earth(liftoff, *path) for name, path in parts.items()}
@@ -71,11 +79,11 @@ def launch_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], r
             leg["trail"] = trail_of(*_after_waiting(liftoff, *paths["leg-1"]))
         else:
             leg["trail"]["times"] = [shift + time for time in leg["trail"]["times"]]
-    names = {ASCENT: "Ascent, a simple arc", PARKING: "Parking orbit", ESCAPE: "Escape from Earth"}
+    names = {ASCENT: how, PARKING: "Parking orbit", ESCAPE: "Escape from Earth"}
     lines = [body_entry(name, label, LAUNCH_COLORS[name], "leg", 0.5,
                         trail=trail_of(*_with_earth(liftoff, *_waiting(*parts[name], edge))))
              for name, label in names.items()]
-    lines[0]["info"] = [{"label": "Not flown", "value": "fixed length and duration"}]
+    lines[0]["info"] = [dict(zip(("label", "value"), info))]
     for line in lines[:2]:  # around Earth, which moves on without them
         line["tEnd"] = edge
     route = bodies["spacecraft"]["trail"]
@@ -86,7 +94,7 @@ def launch_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], r
                                      for key in ("times", "positions", "velocities")}
     # An event and not a site, because the app would chart the distance to a site for the whole flight.
     pad = body_entry("launch-site", site.name, SITE_COLOR, "event", 2.6, trail=trail_of(*_site_path(
-        site, launch.liftoff_mjd2000, liftoff, edge)))
+        site, 0.0 if flown is None else site.altitude_m, launch.liftoff_mjd2000, liftoff, edge)))
     # Among the planets a globe of true size is too small to see, so a dot takes over when the spacecraft has left.
     dot = body_entry("earth-dot", "Earth, as a dot", COLOR["earth"], "event", RADIUS_DISPLAY["earth"],
                      trail=bodies["earth"]["trail"])
@@ -100,7 +108,7 @@ def launch_scene(scene_id: str, definition: GravityAssist, x: Sequence[float], r
     events = [
         {"label": "Liftoff", "time": 0.0, "bodyId": "spacecraft",
          "note": f"{site.name}, {when:%Y-%m-%d %H:%M} UTC, heading {launch.azimuth_deg:.0f} degrees. "
-                 "The ascent is a simple arc, not a flown one"},
+                 f"The ascent is {said}"},
         {"label": "In the parking orbit", "time": orbit_day, "bodyId": "spacecraft",
          "note": f"{launch.orbit.altitude_km:.0f} km altitude, {burn.coast_s / 60:.0f} minutes until the escape burn"},
         {"label": "Escape burn", "time": burn_day, "bodyId": "spacecraft",
@@ -186,10 +194,10 @@ def _after_waiting(liftoff: float, days: np.ndarray, positions: np.ndarray, velo
         (days, positions, velocities))))
 
 
-def _site_path(site, liftoff_utc: float, liftoff: float, until: float) -> Path:
+def _site_path(site, height_m: float, liftoff_utc: float, liftoff: float, until: float) -> Path:
     days = np.linspace(0.0, until, math.ceil(until * 144) + 1)
-    positions = ecef_to_eci(np.tile(geodetic_to_ecef(site.latitude_deg, site.longitude_deg), (len(days), 1)),
-                            liftoff_utc + days)
+    pad = geodetic_to_ecef(site.latitude_deg, site.longitude_deg, height_m)
+    positions = ecef_to_eci(np.tile(pad, (len(days), 1)), liftoff_utc + days)
     velocities = np.cross([0.0, 0.0, EARTH_ROTATION_RAD_S], positions)
     return _with_earth(liftoff, days, *(0.001 * np.array([equatorial_to_ecliptic(v) for v in vectors])
                                         for vectors in (positions, velocities)))

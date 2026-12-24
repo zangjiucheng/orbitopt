@@ -50,7 +50,7 @@ def solve_tour(question: TourQuestion, directory: str | Path, *, solver: str = B
     directory = Path(directory)
     prepare(question, directory, solver)
     if not (directory / ANSWER).exists():
-        with _locked(directory):
+        with locked(directory):
             _conclude(question, directory, _run_seeds(question, directory, solver, workers, progress))
     return read(directory)
 
@@ -83,7 +83,7 @@ def read(directory: str | Path) -> dict:
     scene = directory / SCENE
     return {"directory": str(directory), "question": request["question"], "title": question.title,
             "solver": request["solver"], "seeds": [result.to_dict() for result in _finished_seeds(directory, None)],
-            "seeds_wanted": question.seeds, "finished": answer is not None, "running": _is_locked(directory),
+            "seeds_wanted": question.seeds, "finished": answer is not None, "running": is_locked(directory),
             "answer": answer,
             "check": read_json(directory / CHECK), "scene": str(scene) if answer and scene.exists() else None}
 
@@ -182,16 +182,16 @@ def _request(question: TourQuestion, solver: str) -> dict:
 
 
 @contextmanager
-def _locked(directory: Path) -> Iterator[None]:
+def locked(directory: Path, doing: str = "answered") -> Iterator[None]:
     with (directory / LOCK).open("w") as handle:
         try:
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
-            raise AnswerError(f"{directory} is being answered by another process") from None
+            raise AnswerError(f"{directory} is being {doing} by another process") from None
         yield
 
 
-def _is_locked(directory: Path) -> bool:
+def is_locked(directory: Path) -> bool:
     """Whether a process is answering now. It is asked for a shared lock, which is dropped at once."""
     try:
         with (directory / LOCK).open("rb") as handle:

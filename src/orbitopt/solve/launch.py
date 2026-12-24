@@ -20,8 +20,8 @@ from __future__ import annotations
 
 import math
 from dataclasses import asdict, dataclass, fields
-from functools import lru_cache
-from typing import Any, Mapping, Sequence
+from functools import lru_cache, partial
+from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -162,6 +162,8 @@ class Launch:
     edge: Edge
     rocket: dict
     check: dict
+    escape_checks: dict[str, bool]
+    """The numerical checks of the escape, by name."""
     problems: tuple[str, ...]
     """Why this launch does not work. Empty when it does."""
 
@@ -226,8 +228,9 @@ def openings(question: TourQuestion, x: Sequence[float], site: str, *, max_round
     found, closed = [], ""
     for window in windows:
         try:
-            opening = _settle(question, x, site, window.optimal_mjd2000, max_rounds, tolerance_s)
-        except _Closed as reason:
+            opening = settle(question, x, partial(plan_near, site), window.optimal_mjd2000, max_rounds=max_rounds,
+                             tolerance_s=tolerance_s)
+        except Closed as reason:
             closed = str(reason)
             continue
         # A window cut off by the search span ends up at its true optimum, where another may be already.
@@ -238,36 +241,38 @@ def openings(question: TourQuestion, x: Sequence[float], site: str, *, max_round
     return found
 
 
-class _Closed(Exception):
+class Closed(Exception):
     """This window cannot begin the route."""
 
 
-def _settle(question: TourQuestion, x: tuple[float, ...], site: str, liftoff: float, max_rounds: int,
-            tolerance_s: float) -> Opening:
+def settle(question: TourQuestion, x: tuple[float, ...], plan_for: Callable[[np.ndarray, float], InjectionPlan],
+           liftoff: float, *, max_rounds: int = MAX_ROUNDS, tolerance_s: float = TOLERANCE_S) -> Opening:
+    """The route near ``x`` that departs at the escape burn of its own launch. ``plan_for`` gives the launch for an
+    excess velocity (ecliptic, km/s) near a liftoff. Raises ``Closed``."""
     definition = question.definition
     first, last = definition.launch_window
     for number in range(1, max_rounds + 1):
         flown = definition.evaluate(x)
-        plan = _plan(site, excess_velocity(flown, x[0]), liftoff)
+        plan = plan_for(excess_velocity(flown, x[0]), liftoff)
         liftoff, burn = plan.launch.liftoff_mjd2000, burn_time(plan)
         mismatch = (burn - x[0]) * DAY_S
         if abs(mismatch) <= tolerance_s:
             return Opening(x, flown, plan, mismatch, number, True)
         if not first <= burn <= last:
-            raise _Closed("none begins inside the launch days of the question. Allow more launch days")
+            raise Closed("none begins inside the launch days of the question. Allow more launch days")
         if number < max_rounds:
             x = depart_at(question, burn, x[1:])
             if x is None:
-                raise _Closed("no route that departs then keeps the limits of the question")
+                raise Closed("no route that departs then keeps the limits of the question")
     return Opening(x, flown, plan, mismatch, max_rounds, False)
 
 
-def _plan(site: str, v_inf: np.ndarray, near: float) -> InjectionPlan:
+def plan_near(site: str, v_inf: np.ndarray, near: float) -> InjectionPlan:
     """The window whose best moment is closest to ``near``. ``launch_to_injection`` finds the same one."""
     rla, dla, c3 = asymptote_from_v_inf(v_inf)
     windows = asymptote_launch_windows(site, rla, dla, near - 0.75, 1.5)
     if not windows:
-        raise _Closed("the route that departs then has none")
+        raise Closed("the route that departs then has none")
     window = min(windows, key=lambda w: abs(w.optimal_mjd2000 - near))
     return plan_departure(site, InjectionTarget.from_c3_rla_dla(c3, rla, dla), liftoff=window.optimal_mjd2000,
                           altitude_km=DEFAULT_PARKING_ALTITUDE_KM, ascent_time_s=DEFAULT_ASCENT_TIME_S,
@@ -398,17 +403,23 @@ def _route_problems(opening: Opening, before: float) -> list[str]:
 
 
 def _assess(question: TourQuestion, before: float, request: LaunchRequest, opening: Opening) -> Launch:
-    definition, x, flown = question.definition, opening.x, opening.flown
     liftoff = opening.plan.launch.liftoff_mjd2000
     # Without the vehicle, whose limits are in ``rocket_limits``: the constraint refuses a payload that is lighter than
     # the last row of the table.
     injection = launch_to_injection(
         LaunchSpec(request.site, vehicle=None, payload_kg=request.payload_kg, preferred_liftoff_mjd2000=liftoff),
-        1000.0 * excess_velocity(flown, x[0]), liftoff)
+        1000.0 * excess_velocity(opening.flown, opening.x[0]), liftoff)
+    return assess(question, before, request, opening, injection, injection.report["status"]["checks"])
+
+
+def assess(question: TourQuestion, before: float, request: LaunchRequest, opening: Opening,
+           injection: LaunchInjection, escape_checks: Mapping[str, bool]) -> Launch:
+    """The launch with everything that is wrong with it. ``before`` is what the route cost without a launch."""
+    definition, x, flown = question.definition, opening.x, opening.flown
     rocket = rocket_limits(request.vehicle, _c3(opening), injection.plan.burn.coast_s, request.payload_kg)
     check = {"reflight": refly(definition, x, flown), "planets": compare_planets(definition, x)}
     problems = _route_problems(opening, before)
-    if failed := [name for name, passed in injection.report["status"]["checks"].items() if not passed]:
+    if failed := [name for name, passed in escape_checks.items() if not passed]:
         problems.append(f"The numerical check of the escape failed: {', '.join(failed)}")
     problems += [f"The {what} failed" for key, what in (("reflight", "numerical re-flight of the route"),
                                                         ("planets", "check of the planet positions"))
@@ -417,7 +428,7 @@ def _assess(question: TourQuestion, before: float, request: LaunchRequest, openi
     if edge.miss_km > MOST_MISS_KM:
         problems.append("No course from the edge of Earth's pull to the next planet was found. The best one misses it "
                         f"by {edge.miss_km:,.0f} km")
-    return Launch(request, opening, injection, edge, rocket, check,
+    return Launch(request, opening, injection, edge, rocket, check, dict(escape_checks),
                   (*problems, *rocket["problems"]))
 
 
