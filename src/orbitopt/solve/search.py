@@ -4,6 +4,7 @@ from __future__ import annotations
 import multiprocessing
 import os
 import signal
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from multiprocessing.connection import wait
 from typing import Iterable, Iterator, Sequence
@@ -55,9 +56,10 @@ def search(question: TourQuestion, solver: str, seeds: Iterable[int],
                 seed = waiting.pop(0)
                 here, there = context.Pipe(duplex=False)
                 process = context.Process(target=_work, args=(there, question, solver, seed), daemon=True)
-                process.start()
+                with _no_interrupt():
+                    process.start()
+                    running[here] = process, seed
                 there.close()
-                running[here] = process, seed
             for connection in wait(list(running)):
                 process, seed = running.pop(connection)
                 try:
@@ -76,8 +78,21 @@ def search(question: TourQuestion, solver: str, seeds: Iterable[int],
             process.join()
 
 
+@contextmanager
+def _no_interrupt() -> Iterator[None]:
+    """Hold Ctrl-C back until a process is started and noted. The process inherits this and never sees Ctrl-C."""
+    if not hasattr(signal, "pthread_sigmask"):
+        yield
+        return
+    before = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT})
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, before)
+
+
 def _work(connection, question: TourQuestion, solver: str, seed: int) -> None:
-    signal.signal(signal.SIGINT, signal.SIG_IGN)  # the parent decides, also for Ctrl-C in a terminal
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
     signal.signal(signal.SIGTERM, _leave)
     try:
         connection.send(run_seed(question, solver, seed))

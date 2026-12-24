@@ -252,7 +252,8 @@ class TourQuestion:
         low, high = (RADIUS_KM[target] + altitude for altitude in self.arrival_orbit_km)
         return GravityAssist(
             id="tour-" + "-".join(self.planets), sequence=self.planets,
-            launch_window=(epoch(date.fromisoformat(self.launch_from)), epoch(date.fromisoformat(self.launch_to)) + 1.0),
+            launch_window=(epoch(date.fromisoformat(self.launch_from)),
+                           epoch(date.fromisoformat(self.launch_to)) + 1.0),
             leg_days=legs,
             flyby_min_radius_km=tuple(RADIUS_KM[planet] + altitude
                                       for planet, altitude in zip(middle, self.flyby_altitude_km)),

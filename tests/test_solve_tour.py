@@ -30,7 +30,7 @@ MIDDLE = "def solve(problem):\n    return [(a + b) / 2 for a, b in zip(problem.l
 # --- the question -----------------------------------------------------------------------------------------------
 
 def test_a_short_question_is_completed_and_survives_json():
-    question = TourQuestion.from_dict({**CASSINI, "planets": [" Earth", "VENUS", "venus", "earth", "jupiter", "saturn"]})
+    question = TourQuestion.from_dict({**CASSINI, "planets": [" Earth", "VENUS", *CASSINI["planets"][2:]]})
     assert question.planets == CASSINI1.sequence and len(question.leg_days) == 5
     assert TourQuestion.from_dict(json.loads(json.dumps(question.to_dict()))) == question
 
@@ -89,7 +89,8 @@ def test_only_valid_seeds_count_and_disagreement_is_said():
                SeedResult(4, True, 9000.0, (0.0,), 1), SeedResult(5, True, 9100.0, (0.0,), 1)]
     assert best(results).seed == 0
     found = agreement(results)
-    assert (found["seeds"], found["valid"], found["close"]) == (6, 4, 2) and "A cheaper route may exist" in found["text"]
+    assert (found["seeds"], found["valid"], found["close"]) == (6, 4, 2)
+    assert "A cheaper route may exist" in found["text"]
     assert "Only 1 of 2" in agreement([results[0], results[4]])["text"]
     assert "not a proof" in agreement([results[0], results[2]])["text"]
     assert best(results[1:2]) is None and "None of the 1" in agreement(results[1:2])["text"]
@@ -152,7 +153,8 @@ def test_every_leg_in_the_scene_joins_its_two_planets(cassini):
     assert (scene["timeline"]["min"], scene["timeline"]["max"]) == (0.0, pytest.approx(times[-1]))
     for i, (start, end) in enumerate(zip(CASSINI["planets"], CASSINI["planets"][1:]), start=1):
         leg = bodies[f"leg-{i}"]["trail"]
-        for planet, time_, position in ((start, times[i - 1], leg["positions"][0]), (end, times[i], leg["positions"][-1])):
+        for planet, time_, position in ((start, times[i - 1], leg["positions"][0]),
+                                        (end, times[i], leg["positions"][-1])):
             trail = bodies[planet]["trail"]
             index = int(np.argmin(np.abs(np.array(trail["times"]) - time_)))
             assert abs(trail["times"][index] - time_) < 1e-9

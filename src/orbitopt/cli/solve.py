@@ -5,7 +5,7 @@ import json
 
 
 def _cmd_solve(args):
-    """`orbitopt solve tour`. Exit 0 a route was found and passed the re-flight, 1 not, 2 the request itself is wrong."""
+    """`orbitopt solve tour`. Exit 0: a route was found and passed the re-flight. 1: not. 2: the request is wrong."""
     import sys
 
     from orbitopt.solve.commands import solve_tour
@@ -64,10 +64,11 @@ def _request(args):
 
 
 def _range(text):
-    low, separator, high = text.partition(":")
-    if not separator:
-        raise ValueError(f"--leg-days: {text!r} is not SHORTEST:LONGEST in days or auto")
-    return [float(low), float(high)]
+    try:
+        low, high = map(float, text.split(":"))
+    except ValueError:
+        raise ValueError(f"--leg-days: {text!r} is not SHORTEST:LONGEST in days or auto") from None
+    return [low, high]
 
 
 def _text(found):
