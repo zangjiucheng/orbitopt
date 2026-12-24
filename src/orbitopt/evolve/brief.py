@@ -56,13 +56,12 @@ the median run."""
 
 
 def _strongest(programs: Sequence[Program], count: int, unlike: Sequence[Program] = ()) -> list[Program]:
-    """The best programs that share few lines with each other and with ``unlike``. The baseline is not one of them."""
+    """The best programs that share few lines with each other and with ``unlike``."""
     chosen: list[Program] = []
     for program in ranked(programs):
         if len(chosen) == count:
             break
-        if program.index and all(outline.similarity(program.source, other.source) < RELATED_LINES
-                                 for other in (*unlike, *chosen)):
+        if all(outline.similarity(program.source, other.source) < RELATED_LINES for other in (*unlike, *chosen)):
             chosen.append(program)
     return chosen
 
