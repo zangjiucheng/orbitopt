@@ -64,7 +64,8 @@ FIRST_HELD_OUT = (
 )
 """Launches from 2026 to 2048."""
 
-TRAINING = FIRST_TRAINING
+SECOND_TRAINING = ()
+TRAINING = (*FIRST_TRAINING, *SECOND_TRAINING)
 HELD_OUT = FIRST_HELD_OUT
 
 TRAINING_BEST_KNOWN_M_S: Mapping[str, float] = {
@@ -75,7 +76,7 @@ TRAINING_BEST_KNOWN_M_S: Mapping[str, float] = {
     "training-emeej": 7375.912904,
     "training-evemej": 5027.477758,
 }
-HELD_OUT_BEST_KNOWN_M_S: Mapping[str, float] = {
+FIRST_HELD_OUT_BEST_KNOWN_M_S: Mapping[str, float] = {
     "held-out-emmj": 9276.918801,
     "held-out-emvy": 14495.291648,
     "held-out-emvej": 13351.661152,
@@ -83,6 +84,7 @@ HELD_OUT_BEST_KNOWN_M_S: Mapping[str, float] = {
     "held-out-evmvy": 16429.796080,
     "held-out-emevej": 11216.648823,
 }
+HELD_OUT_BEST_KNOWN_M_S = FIRST_HELD_OUT_BEST_KNOWN_M_S
 
 
 def training(budget: int) -> tuple[Problem, ...]:
