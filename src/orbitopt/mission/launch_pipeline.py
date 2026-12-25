@@ -1,7 +1,7 @@
 """M-04: launch window -> ascent optimization -> injection verification, one call.
 
 ``run_launch_pipeline`` chains the three existing stages behind a single
-entry point (also exposed as ``orbitopt launch`` on the CLI), taking exactly
+entry point (``orbitopt solve orbit`` on the CLI), taking exactly
 the three mission inputs the task names -- launch site, rocket, target orbit
 -- plus a not-before launch date:
 
@@ -38,7 +38,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 __all__ = ["STATUS_OK", "STATUS_WINDOW_INFEASIBLE", "STATUS_OPTIMIZATION_NOT_CONVERGED",
            "STATUS_INJECTION_OUT_OF_TOLERANCE", "LaunchPipelineResult",
@@ -58,7 +58,7 @@ _REPORT_FILE = "launch.verification.json"
 @dataclass(frozen=True)
 class LaunchPipelineResult:
     """JSON-friendly summary of one unified launch-pipeline run. ``to_dict()``
-    is what the CLI prints and what a caller records; the written artifacts
+    is what a caller records; the written artifacts
     (target.yaml, the ascent run directory, launch.verification.json) carry
     the full detail."""
 
@@ -382,6 +382,7 @@ def run_launch_pipeline(*, site: str, orbit: str | Sequence[float], vehicle: str
                         refly: bool = True, timeout_s: float = 300.0,
                         run_recovery: bool = True,
                         sensitivity_offsets_s: Sequence[float] | None = None,
+                        progress: Callable[[int], None] | None = None,
                         ) -> LaunchPipelineResult:
     """Run launch window selection -> ascent optimization -> injection
     verification as one pipeline; see the module docstring for the chain and
@@ -394,8 +395,8 @@ def run_launch_pipeline(*, site: str, orbit: str | Sequence[float], vehicle: str
     ``out_dir`` receives ``target.yaml``, ``ascent/`` (the winner's
     FlightResult run + ``optimization.json``) and ``launch.verification.json``.
     ``sensitivity_offsets_s`` defaults to ``None`` (no extra epoch-offset
-    re-flights); the standalone ``flight optimize`` command keeps its own
-    default of +/-60 s. ``run_recovery=False`` keeps the winner's re-flight
+    re-flights). ``progress`` is called with the flights of the
+    search flown so far. ``run_recovery=False`` keeps the winner's re-flight
     ascent-only even when ``recovery`` is declared on the target: the
     mission chain (``orbitopt.mission.two_stage_leo``) then flies the
     recovery itself, once, over this ascent. Raises KeyError/FileNotFoundError/ValueError/RuntimeError
@@ -455,7 +456,8 @@ def run_launch_pipeline(*, site: str, orbit: str | Sequence[float], vehicle: str
                               run_recovery=run_recovery,
                               derive_window=raan_deg is not None,
                               window_days=window_days,
-                              sensitivity_offsets_s=sensitivity_offsets_s)
+                              sensitivity_offsets_s=sensitivity_offsets_s,
+                              progress=progress)
     except OptimizeAbort as exc:
         codes = tuple(getattr(exc, "reason_codes", ()) or ())
         ascent = {"status": "NO_VALID_FLIGHT", "optimizer_converged": False,

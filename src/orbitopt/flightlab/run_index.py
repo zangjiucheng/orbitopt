@@ -1,7 +1,7 @@
 """Run discovery and the launch summary for Mission Control's Flight Lab mode.
 
 Flight Lab renders runs; it does not make them. Runs come from code and the
-CLI (``orbitopt flight simulate -o DIR``, ``orbitopt launch -o DIR``, the
+CLI (``orbitopt flight simulate -o DIR``, ``orbitopt solve orbit -o DIR``, the
 reference scenarios), so Mission Control finds them on disk the way the
 Missions list finds missions:
 
@@ -108,7 +108,7 @@ def is_run_dir(path: Path | str) -> bool:
 
 def run_label(path: Path | str) -> str:
     """The list label: the folder name, or the parent's for a role-named
-    folder (``orbitopt launch -o iss-cape`` writes ``iss-cape/ascent``)."""
+    folder (``orbitopt solve orbit -o iss-cape`` writes ``iss-cape/ascent``)."""
     path = Path(path)
     if path.name.lower() in _ROLE_NAMES and path.parent.name:
         return path.parent.name
@@ -220,7 +220,7 @@ def default_run_roots() -> list[Path]:
 
 def find_target(run_dir: Path | str):
     """The FlightTarget the run flew, when it sits beside the run (``target.yaml``
-    in the run folder or its parent -- the ``orbitopt launch`` layout); None
+    in the run folder or its parent -- the ``orbitopt solve orbit`` layout); None
     otherwise. The run itself records only the target's digest."""
     from orbitopt.flightlab.contract import load_target
 

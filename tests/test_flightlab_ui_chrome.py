@@ -140,7 +140,7 @@ def test_nav_discovers_runs_with_their_verdict(qapp, tmp_path):
     from orbitopt.flightlab.ui.nav import FlightLabNav, run_verdict
 
     root = tmp_path / "runs"
-    _fake_run(root / "iss" / "ascent", True, "ot-1")        # orbitopt launch layout
+    _fake_run(root / "iss" / "ascent", True, "ot-1")        # orbitopt solve orbit layout
     _fake_run(root / "polar", False, "ot-2")
     _fake_run(root / "deep" / "x" / "unknown", None, "ot-3")
     (root / "not-a-run").mkdir()

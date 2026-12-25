@@ -89,7 +89,7 @@ rollup passed. See :mod:`orbitopt.mission.phases`.
 Two ascent sources, one grading rule
 ------------------------------------
 ``ascent.mode: optimize`` flies the ascent now (needs the pinned
-OpenTsiolkovsky binary and pygmo, like ``orbitopt launch``). ``ascent.mode:
+OpenTsiolkovsky binary and pygmo, like ``orbitopt solve orbit``). ``ascent.mode:
 run_dir`` replays a previously flown run directory -- what the fast test suite
 uses, and what any machine without the compute stack uses. The two differ in
 what can be *graded*, never in what is claimed: an unassessed stage is recorded

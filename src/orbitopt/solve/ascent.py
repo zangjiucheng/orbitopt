@@ -44,7 +44,7 @@ from .launch import (
 from .tour import TourQuestion
 
 GENERATIONS, POPULATION, SEED = 60, 48, 42
-"""The effort of ``orbitopt launch``. A quarter of the generations does not reach a 185 km circle."""
+"""The search effort. A quarter of the generations does not reach a 185 km circle."""
 FLIGHT_S, REFINE_S = 0.25, 60.0
 """One simulated ascent and the refinement of the best one, measured on one core of a server. Only for the estimate
 before a search starts; afterwards its own speed counts."""
@@ -370,8 +370,8 @@ GATES = {
 
 
 def grade(run: Any, target: Any) -> list[dict]:
-    """Flight Lab's own gates for ``run``, unchanged: every mission constraint, the injection check of ``orbitopt
-    launch`` and the independent re-flight. Without ``target``, for a search that failed, only the constraints."""
+    """Flight Lab's own gates for ``run``, unchanged: every mission constraint, the injection check of ``mission.
+    launch_pipeline`` and the independent re-flight. Without ``target``, for a search that failed, only the constraints."""
     from orbitopt.flightlab import checks
     from orbitopt.mission.launch_pipeline import injection_verification
 

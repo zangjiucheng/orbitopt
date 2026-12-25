@@ -2,7 +2,7 @@
 and beside them the packaged vehicles (read-only Vehicle view).
 
 Flight Lab renders runs, it does not make them: runs come from code and the
-CLI (``orbitopt flight simulate -o DIR``, ``orbitopt launch -o DIR``).
+CLI (``orbitopt flight simulate -o DIR``, ``orbitopt solve orbit -o DIR``).
 This page lists every run found under the watched folders
 (:func:`orbitopt.flightlab.run_index.default_run_roots` plus any folder added
 with *Add folder…*, remembered across sessions), the way the Missions page
@@ -113,7 +113,7 @@ class FlightLabNav(QWidget):
         runs.addWidget(self.run_list, stretch=1)
         self.empty_label = QLabel(
             "No runs found. Make one from code or the CLI (orbitopt flight simulate -o DIR, "
-            "orbitopt launch -o DIR), then Add folder… or Refresh.")
+            "orbitopt solve orbit -o DIR), then Add folder… or Refresh.")
         self.empty_label.setWordWrap(True)
         self.empty_label.setStyleSheet(f"color: {INK_MUTED}; padding: 6px 4px;")
         runs.addWidget(self.empty_label)

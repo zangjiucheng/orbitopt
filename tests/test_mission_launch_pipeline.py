@@ -1,5 +1,5 @@
 """M-04: the unified launch pipeline (window -> ascent optimization ->
-injection verification) and its ``orbitopt launch`` entry point.
+injection verification). ``test_solve_orbit`` covers its command.
 
 The window-infeasible and input-error paths need no compute stack and run
 anywhere. The stages that fly use the recorded FL-004 stub (same fixture as
@@ -16,7 +16,6 @@ from pathlib import Path
 
 import pytest
 
-from orbitopt.cli import main
 from orbitopt.mission import launch_pipeline as lp
 from orbitopt.hifi.report import read_report, validate_report
 
@@ -120,29 +119,3 @@ def test_stub_pipeline_is_honest_and_writes_the_full_record(tmp_path, stub):
                                            inj["error"]["delta_inclination_deg"]))
     assert report["status"]["checks"]["injection.semi_major_axis_within_tolerance"] \
         == inj["checks"]["semi_major_axis"]
-
-
-@pytest.mark.slow
-@pytest.mark.skipif(not HAS_PYGENO, reason="ascent optimization needs pygmo (conda-forge)")
-def test_cli_launch_reports_the_failure_reason(tmp_path, stub, capsys):
-    out = tmp_path / "o"
-    with pytest.raises(SystemExit) as exc:
-        main(["launch", "--site", "kourou", "--vehicle", "synthetic_two_stage",
-              "--orbit", "400x400@51.6", "--date", "2026-11-10",
-              "-o", str(out), "--generations", "4", "--population", "8",
-              "--no-local", "--no-refly"])
-    assert exc.value.code == 1
-    printed = capsys.readouterr().out
-    assert "FAILED [OPTIMIZATION_NOT_CONVERGED]" in printed or \
-        "FAILED [INJECTION_OUT_OF_TOLERANCE]" in printed
-    assert "reason codes:" in printed and str(out / "launch.verification.json") in printed
-
-
-def test_cli_launch_window_infeasible_exits_one_with_reason(tmp_path, capsys):
-    with pytest.raises(SystemExit) as exc:
-        main(["launch", "--site", "kourou", "--vehicle", "synthetic_two_stage",
-              "--orbit", "400x400@3.0", "--date", "2026-11-10", "-o", str(tmp_path)])
-    assert exc.value.code == 1
-    printed = capsys.readouterr().out
-    assert "FAILED [WINDOW_INFEASIBLE]" in printed
-    assert (tmp_path / "launch.verification.json").is_file()

@@ -1,13 +1,12 @@
-"""Vehicle-file resolution for the Flight Lab CLIs (FL-202).
+"""Vehicle-file resolution for Flight Lab targets (FL-202).
 
-One resolver, adopted first by ``orbitopt flight optimize`` and later by
-``flight simulate``: a mission file may declare its vehicle with a path
+A mission file may declare its vehicle with a path
 that is only correct relative to *where the fixture lives* (the shipped
 ``leo_two_stage.yaml`` says ``scenarios/vehicles/synthetic_two_stage.yaml``
 while the data package keeps the file under ``vehicles/``), so resolution
 walks a fixed, fully-reported order and never silently guesses:
 
-1. the explicit CLI path (``--vehicle``), used verbatim;
+1. the explicit path, used verbatim;
 2. ``target.vehicle.source``, resolved relative to the target file's
    directory;
 3. ``target.vehicle.source``, resolved relative to the installed package

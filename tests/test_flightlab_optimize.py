@@ -1,4 +1,4 @@
-"""FL-202: `orbitopt flight optimize` -- resolver, solve loop, honest verdict.
+"""FL-202: the ascent optimization -- resolver, solve loop, honest verdict.
 
 The recorded FL-004 stub (same fixture as the FL-001/FL-201 tests) makes the
 loop run without the real binary; because the recorded flight misses the
@@ -81,9 +81,9 @@ def test_resolver_miss_lists_every_path_tried(tmp_path):
     assert "  " in message                       # every candidate listed
 
 
-def test_flight_optimize_no_vehicle_resolves_for_shipped_scenario(target, tmp_path):
-    """Epic exit gate: `flight optimize leo_two_stage.yaml` works with no
-    --vehicle (the declared path only resolves via the package-data rule)."""
+def test_no_vehicle_resolves_for_shipped_scenario(target, tmp_path):
+    """The shipped leo_two_stage.yaml finds its vehicle without being given one: the declared path only resolves
+    via the package-data rule."""
     assert resolve_vehicle_path(None, target, TARGET) == VEHICLE
 
 
@@ -95,16 +95,6 @@ def test_missing_pygmo_raises_actionable(monkeypatch):
 
     with pytest.raises(RuntimeError, match="conda"):
         _import_pygmo()
-
-
-def test_cli_without_pygmo_exits_1_with_message(monkeypatch, stub, tmp_path, capsys):
-    monkeypatch.setitem(sys.modules, "pygmo", None)
-    from orbitopt import cli
-
-    with pytest.raises(SystemExit) as exc:
-        cli.main(["flight", "optimize", str(TARGET), "-o", str(tmp_path / "r")])
-    assert exc.value.code == 1
-    assert "ERROR:" in capsys.readouterr().out
 
 
 # --- the solve loop against the recorded stub ---------------------------------
@@ -160,20 +150,6 @@ def test_overheavy_reserve_objective_never_fakes_success(target, stub, tmp_path)
     assert result["reason_codes"]                  # an honest "why"
 
 
-@pytest.mark.skipif(not _has_pygmo_and_scipy(), reason="pygmo/scipy missing")
-def test_cli_optimize_stub_writes_run_and_report(stub, tmp_path, capsys):
-    from orbitopt import cli
-
-    out = tmp_path / "cli-run"
-    assert cli.main(["flight", "optimize", str(TARGET), "-o", str(out),
-                     "--seed", "3", "--generations", "1", "--population", "6",
-                     "--workers", "1", "--no-local", "--no-refly"]) is None
-    printed = capsys.readouterr().out
-    assert "optimizer_converged:        FAILED" in printed
-    assert "INFEASIBLE" in printed
-    assert (out / "optimization.json").is_file()
-
-
 # --- real binary, pygmo (epic acceptance criteria; slow) -----------------------
 
 def _real_binary():
@@ -190,7 +166,7 @@ def _real_binary():
                     reason="pygmo/scipy/OpenTsiolkovsky binary missing")
 def test_leo_two_stage_real_converges(tmp_path):
     # With the local SLSQP polish, as every production run (`orbitopt
-    # launch`, the M-07 chain) flies it: the global stage alone can stop a
+    # solve orbit`, the M-07 chain) flies it: the global stage alone can stop a
     # few hundred metres outside the 20 km band for an unlucky seed.
     result = _solve(load_target(TARGET), tmp_path / "real",
                     generations=40, population=40, workers=4, seed=11, local=True)

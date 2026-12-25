@@ -18,9 +18,6 @@ the single-scene 3D viewer directly, without going through examples/.
     orbitopt flight export-target --site kourou --orbit 400x400@51.6 \
         --date 2026-11-10 -o target.yaml  # build a FlightTarget from site/orbit/window
     orbitopt flight to-scene runs/run-1 -o scene.json  # run dir -> viewer scene
-    orbitopt launch --site kourou --vehicle synthetic_two_stage --orbit 400x400@51.6 \
-        --date 2026-11-10 -o runs/launch   # M-04: window -> ascent optimization ->
-                                        # injection verification, one command
     orbitopt agent compile --prompt-file p.txt -o problem.json --provider local --model qwen2.5:7b
     orbitopt optimization validate problem.json   # E14 IR check: digest, class, solvers
     orbitopt agent solve problem.json --max-iterations 20 --max-evaluations 4000 -o runs/exp-001
@@ -28,6 +25,8 @@ the single-scene 3D viewer directly, without going through examples/.
     orbitopt agent replay runs/exp-001            # re-execute without any LLM call
     orbitopt solve tour --planets earth,venus,earth,jupiter --launch-from 2031-01-01 --launch-to 2033-12-31
                                         # cheapest route, checked, with a 3D scene
+    orbitopt solve orbit --site cape-canaveral --vehicle falcon-9 --orbit 200x200@51.6 --date 2026-11-10
+                                        # launch into an orbit around Earth: searched, flown, checked, in 3D
     orbitopt evolve run --suite demo -o runs/evo  # search for better search programs, no LLM by default
     orbitopt evolve report runs/evo               # baseline against best, lineage, failures, spend
 

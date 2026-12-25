@@ -1,7 +1,6 @@
-"""FL-202: the ascent optimization solve loop (``orbitopt flight optimize``).
+"""FL-202: the ascent optimization solve loop.
 
-Global search with a pygmo single-objective algorithm (default ``cmaes``,
-also ``pso_gen``/``sade``) over the FL-201 scalar penalty interface
+Global search with pygmo's ``cmaes`` over the FL-201 scalar penalty interface
 (:meth:`AscentProblem.penalty_fitness`), evolved through a *process pool*
 batch fitness evaluator: every fitness evaluation flies OpenTsiolkovsky in
 its own process (and its own temp directory), a generation at a time, so a
@@ -76,7 +75,7 @@ INFEASIBLE_CODES = {
 }
 INFEASIBLE_SIMULATION = "INFEASIBLE_SIMULATION"
 
-ALGORITHMS = ("cmaes", "pso_gen", "sade")
+ALGORITHMS = ("cmaes",)
 
 # Process-pool worker state (module level so it survives pickling).
 _WORKER: dict[str, Any] = {}
@@ -311,11 +310,6 @@ def _make_uda(pg: Any, algorithm: str, generations: int, seed: int,
         except TypeError:
             uda = pg.cmaes(generations, -1.0, -1.0, -1.0, -1.0, 0.5, 1.0e-6,
                            1.0e-6, False, True, seed)
-    elif algorithm == "pso_gen":
-        # pso_gen(gen, seed, swarm_size, omega, ...)
-        uda = pg.pso_gen(generations, seed, population)
-    elif algorithm == "sade":
-        uda = pg.sade(generations, seed)
     else:
         raise ValueError(f"unknown algorithm {algorithm!r}; "
                          f"expected one of {ALGORITHMS}")

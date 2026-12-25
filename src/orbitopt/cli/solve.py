@@ -56,24 +56,40 @@ def _cmd_launch(args):
 def _cmd_ascent(args):
     """`orbitopt solve ascent`. Exit 0: flown, and the mission works with it. 1: the ascent failed, or the mission does
     not work with it. 2: nothing could be flown."""
+    from orbitopt.solve.ascent_commands import fly_launch
+
+    _fly(args, lambda **search: fly_launch(args.directory, args.launch, **search), _ascent_text)
+
+
+def _cmd_orbit(args):
+    """`orbitopt solve orbit`. Exit 0: flown, and every check passed. 1: it does not work. 2: nothing could be
+    flown."""
+    from orbitopt.solve.orbit import default_folder, launch_to_orbit
+
+    asked = args.site, args.vehicle, args.orbit, args.date
+    folder = args.output or default_folder(*asked, args.payload_kg)
+    _fly(args, lambda **search: launch_to_orbit(*asked, folder, payload_kg=args.payload_kg, **search), _orbit_text)
+
+
+def _fly(args, fly, text):
+    """Run ``fly(generations=, workers=, progress=)``, a search of simulated ascents, and print what it found."""
     import os
     import signal
     import sys
     import warnings
 
     from orbitopt.solve.ascent import GENERATIONS, default_workers, expected_seconds
-    from orbitopt.solve.ascent_commands import fly_launch
 
     workers = args.workers or default_workers()
     generations = args.generations or GENERATIONS
     shown = [""]
 
     def progress(step, done, total):
-        text = f"{step}: {done:,} of {total:,} simulated ascents" if step == "searching" else step
+        line = f"{step}: {done:,} of {total:,} simulated ascents" if step == "searching" else step
         if sys.stderr.isatty():
-            print(f"\r{text:<60}", end="", file=sys.stderr, flush=True)
+            print(f"\r{line:<60}", end="", file=sys.stderr, flush=True)
         elif step != shown[0]:
-            print(text, file=sys.stderr, flush=True)
+            print(line, file=sys.stderr, flush=True)
         shown[0] = step
 
     def end(number, frame):
@@ -85,13 +101,13 @@ def _cmd_ascent(args):
     # listen to the environment.
     expected = ("ERFA function", "Tried to get polar motions")
     os.environ["PYTHONWARNINGS"] = ",".join(filter(None, (os.environ.get("PYTHONWARNINGS"),
-                                                          *(f"ignore:{text}" for text in expected))))
-    for text in expected:
-        warnings.filterwarnings("ignore", message=text)
+                                                          *(f"ignore:{message}" for message in expected))))
+    for message in expected:
+        warnings.filterwarnings("ignore", message=message)
     print(f"flying with {workers} processes, about {expected_seconds(workers, generations) / 60:.0f} minutes",
           file=sys.stderr, flush=True)
     try:
-        found = fly_launch(args.directory, args.launch, generations=generations, workers=workers, progress=progress)
+        found = fly(generations=generations, workers=workers, progress=progress)
     except KeyboardInterrupt:
         print("\ninterrupted; nothing is kept of the ascent", file=sys.stderr)
         raise SystemExit(130) from None
@@ -100,7 +116,7 @@ def _cmd_ascent(args):
         raise SystemExit(2) from None
     if sys.stderr.isatty():
         print(file=sys.stderr)
-    print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else _ascent_text(found))
+    print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else text(found))
     raise SystemExit(0 if found["works"] else 1)
 
 
@@ -264,6 +280,27 @@ def _ascent_text(found):
     return "\n".join(lines)
 
 
+def _orbit_text(found):
+    payload, model = found["payload_kg"], found["model"]
+    lines = [f"{found['vehicle']} from {found['site']} into {found['orbit']}",
+             "  " + ("WORKS: the ascent was flown and checked" if found["works"] else "DOES NOT WORK"),
+             *(f"    - {problem}" for problem in found["problems"])]
+    if found["liftoff_utc"]:
+        lines += ["", f"  liftoff      {found['liftoff_utc']}"]
+    if found["gates"]:
+        lines += [f"  payload      {payload:,.0f} kg", "", "  checks of the ascent"]
+        lines += [f"    {'passed' if gate['passed'] else 'FAILED'}  {gate['name']}: {gate['found']}, allowed "
+                  f"{gate['allowed']}" for gate in found["gates"]]
+    if model:
+        lines += ["", f"  flown by the model {model['name']}", *(f"    - {text}" for text in model["notes"])]
+    lines += ["", f"  report       {found['report']}"]
+    if found["run"]:
+        lines += [f"  flight       {found['run']}"]
+    if found["scene"]:
+        lines += [f"  3D view      orbitopt view {found['scene']}"]
+    return "\n".join(lines)
+
+
 def _options_text(found, payload_kg):
     """One line for each site and liftoff, because a rocket that cannot wait long takes another window."""
     from orbitopt.solve.launch import option_mark
@@ -338,3 +375,22 @@ def register(sub):
                         help="simulations at the same time (default: one less than the processors, at most 8)")
     ascent.add_argument("--json", action="store_true", help="print the result as JSON")
     ascent.set_defaults(handler=_cmd_ascent)
+    orbit = solve_sub.add_parser(
+        "orbit", help="launch into an orbit around Earth: search the ascent, fly it, check it and show it in 3D")
+    orbit.add_argument("--site", required=True, metavar="SITE", help="launch site, e.g. cape-canaveral")
+    orbit.add_argument("--vehicle", required=True, metavar="ROCKET",
+                       help="falcon-9, a packaged vehicle such as synthetic_two_stage, or a vehicle file")
+    orbit.add_argument("--orbit", required=True, metavar="LOWxHIGH@INC",
+                       help="altitudes in km and inclination in degrees, e.g. 200x200@51.6. The upper stage burns "
+                            "once, so a high circle may be out of reach")
+    orbit.add_argument("--date", required=True, metavar="DATE", help="liftoff, UTC, e.g. 2026-11-10 or with a time")
+    orbit.add_argument("--payload-kg", type=float, default=None, metavar="KG",
+                       help="payload to lift with the most propellant left (default: search for the most payload)")
+    orbit.add_argument("-o", "--output", default=None, metavar="DIR",
+                       help="directory of the result (default: runs/ and a name made from the request)")
+    orbit.add_argument("--generations", type=int, default=None, metavar="N",
+                       help="search effort, 48 simulated ascents each (default 60). 15 are too few")
+    orbit.add_argument("--workers", type=int, default=None, metavar="N",
+                       help="simulations at the same time (default: one less than the processors, at most 8)")
+    orbit.add_argument("--json", action="store_true", help="print the result as JSON")
+    orbit.set_defaults(handler=_cmd_orbit)

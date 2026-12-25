@@ -63,7 +63,7 @@ would not flag. Build the problem with :meth:`AscentProblem.pygmo_problem`
     algo = pg.algorithm(pg.cstrs_self_adaptive(iters=200, algo=pg.de(gen=1)))
     pop = algo.evolve(pg.population(prob, size=40, seed=7))
 
-``orbitopt flight optimize`` (FL-202, :mod:`orbitopt.flightlab.optimize.run`)
+:func:`orbitopt.flightlab.optimize.run.optimize_ascent` (FL-202)
 does not use this constrained form; it searches the scalar
 :meth:`AscentProblem.penalty_fitness` instead and grades the winner on the
 raw residuals.

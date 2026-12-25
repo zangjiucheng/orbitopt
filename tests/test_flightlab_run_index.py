@@ -66,7 +66,7 @@ def test_launch_summary_reads_site_target_vehicle_and_result(tmp_path):
     run_dir = tmp_path / "launch" / "ascent"
     shutil.copytree(RUN_FIXTURE, run_dir)
     assert find_target(run_dir) is None
-    shutil.copy(TARGET, run_dir.parent / "target.yaml")   # the `orbitopt launch` layout
+    shutil.copy(TARGET, run_dir.parent / "target.yaml")   # the `orbitopt solve orbit` layout
     target = find_target(run_dir)
     assert target is not None
 
