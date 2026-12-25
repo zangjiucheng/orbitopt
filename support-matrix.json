@@ -49,7 +49,8 @@
       "os": "macOS",
       "arch": "x86_64",
       "status": "supported",
-      "stacks": ["locked-cpu", "pip"]
+      "stacks": ["locked-cpu", "pip"],
+      "ci": "full suite weekly (.github/workflows/macos-intel.yml), not on every push"
     },
     {
       "id": "win-64",

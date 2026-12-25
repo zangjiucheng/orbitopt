@@ -1,0 +1,38 @@
+name: Intel macOS
+
+# The full suite takes over four hours on the Intel runner, so it does not run
+# on every push. Start it by hand after a change to the osx-64 lockfile section.
+on:
+  schedule:
+    - cron: '23 5 * * 0'
+  workflow_dispatch:
+
+env:
+  MAMBA_REMOTE_MAX_RETRIES: '5'
+  MAMBA_REMOTE_BACKOFF_FACTOR: '3'
+  MAMBA_REMOTE_CONNECT_TIMEOUT_SECS: '30'
+  MAMBA_DOWNLOAD_THREADS: '3'
+
+jobs:
+  test-macos-intel:
+    name: test (CPU, osx-64, locked env)
+    runs-on: macos-15-intel
+    defaults:
+      run:
+        shell: bash -l {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tests/test_traceability_backfill.py walks git history (merge-base, merge commits)
+      - name: Create locked CPU env
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: envs/cpu.conda-lock.yml
+          environment-name: orbitopt
+          cache-downloads: true
+      - name: Check the env is native (osx-64)
+        run: test "$(python -c 'import platform; print(platform.machine())')" = x86_64
+      - name: Install orbitopt (editable, no-deps -- deps come from the lockfile)
+        run: python -m pip install -e . --no-deps
+      - name: Run test suite (no CUDA on macOS, so gpu-marked tests skip)
+        run: pytest tests/ -v

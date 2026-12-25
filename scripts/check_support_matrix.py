@@ -108,7 +108,8 @@ def check(root: Path) -> list[str]:
     # --- CI workflows ----------------------------------------------------
     workflows = {}
     for rel in (".github/workflows/ci.yml", ".github/workflows/gpu.yml",
-                ".github/workflows/pages.yml", ".github/workflows/translate.yml"):
+                ".github/workflows/pages.yml", ".github/workflows/translate.yml",
+                ".github/workflows/macos-intel.yml"):
         try:
             workflows[rel] = _read(root, rel)
         except OSError:
@@ -129,14 +130,18 @@ def check(root: Path) -> list[str]:
         drift_platforms = set(re.findall(r"(?:^|\s)-p\s+(\S+)", ci))
         if drift_platforms != locked_platforms:
             errors.append(f".github/workflows/ci.yml: lockfile-drift -p platforms {sorted(drift_platforms)} != locked platforms {sorted(locked_platforms)}")
-        if set(re.findall(r"(?m)^\s*subdir:\s*(\S+)", ci)) != {"osx-arm64", "osx-64"}:
-            errors.append(".github/workflows/ci.yml: test-macos matrix subdirs must be osx-arm64 and osx-64")
+        if not re.search(r"(?m)^\s*runs-on:\s*macos-15$", ci):
+            errors.append(".github/workflows/ci.yml: no osx-arm64 test job (runs-on: macos-15)")
         for stack_id, ver in (("flightlab-landing", stacks.get("flightlab-landing", {}).get("ci_python")),
                               ("ci-tooling", stacks.get("ci-tooling", {}).get("ci_python"))):
             if ver and f'python{ver} -m venv' not in ci and f'python-version: "{ver}"' not in ci:
                 errors.append(f".github/workflows/ci.yml: stack {stack_id} ci_python {ver} is not used")
         if "support-matrix.json" not in ci or "scripts/check_support_matrix.py" not in ci:
             errors.append(".github/workflows/ci.yml: no support-matrix drift-check job")
+    intel = workflows.get(".github/workflows/macos-intel.yml", "")
+    if intel and not (re.search(r"(?m)^\s*runs-on:\s*macos-15-intel$", intel) and re.search(r"(?m)^\s*- cron:", intel)
+                      and "pytest tests/" in intel):
+        errors.append(".github/workflows/macos-intel.yml: osx-64 must run the full suite on a schedule (runs-on: macos-15-intel)")
     gpu = workflows.get(".github/workflows/gpu.yml", "")
     if gpu and ("runs-on: [self-hosted, linux, x64, gpu]" not in gpu or "envs/gpu.conda-lock.yml" not in gpu):
         errors.append(".github/workflows/gpu.yml: GPU job must run on a self-hosted linux/x64 GPU runner with envs/gpu.conda-lock.yml")

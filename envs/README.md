@@ -46,8 +46,8 @@ sections:
   toolchain for no gain -- so it is meant for Intel hardware only.
 
 Both are locked because tudat-team publishes `tudatpy 1.0.0` py310 builds
-for both subdirs, and Intel Macs are still in use; CI tests both
-(`macos-15` = arm64, `macos-15-intel` = x86_64).
+for both subdirs, and Intel Macs are still in use. CI tests arm64
+(`macos-15`) on every push and x86_64 (`macos-15-intel`) once a week.
 
 ```bash
 # 1. micromamba (or use conda + conda-lock, below)

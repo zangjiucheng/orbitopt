@@ -391,21 +391,12 @@ jobs:
           python scripts/e1009_starbase_dc7.py tag-check --base "$BASE"
 
   test-macos:
-    # Same locked CPU env on macOS: micromamba picks the osx-arm64 or osx-64
-    # section of cpu.conda-lock.yml from the runner's native subdir. macOS
-    # runners have a real window server, so Qt/VTK need no xvfb.
-    name: test (CPU, ${{ matrix.subdir }}, locked env)
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-15        # Apple Silicon
-            subdir: osx-arm64
-            arch: arm64
-          - os: macos-15-intel  # Intel x86_64
-            subdir: osx-64
-            arch: x86_64
+    # Same locked CPU env on macOS: micromamba picks the osx-arm64 section of
+    # cpu.conda-lock.yml from the runner's native subdir. macOS runners have a
+    # real window server, so Qt/VTK need no xvfb. Intel macOS (osx-64) takes
+    # over four hours, so it runs weekly in macos-intel.yml.
+    name: test (CPU, osx-arm64, locked env)
+    runs-on: macos-15
     defaults:
       run:
         shell: bash -l {0}
@@ -419,8 +410,8 @@ jobs:
           environment-file: envs/cpu.conda-lock.yml
           environment-name: orbitopt
           cache-downloads: true
-      - name: Check the env is native (${{ matrix.subdir }})
-        run: test "$(python -c 'import platform; print(platform.machine())')" = "${{ matrix.arch }}"
+      - name: Check the env is native (osx-arm64)
+        run: test "$(python -c 'import platform; print(platform.machine())')" = arm64
       - name: Install orbitopt (editable, no-deps -- deps come from the lockfile)
         run: python -m pip install -e . --no-deps
       - name: Run test suite (no CUDA on macOS, so gpu-marked tests skip)
