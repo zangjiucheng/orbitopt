@@ -3,8 +3,9 @@
 The acceptance corpus is the E14-10 benchmark catalogue (``benchmarks/e14_spec``), translated here into the IR. The
 neutral expression grammar is IR 1.1 syntax once ``n`` and scalar data are inlined and each data vector ``s`` is
 declared as parameters ``s0, s1, ...``. Every compatible available solver runs every instance once (the
-``matrix`` fixture); the tests then check the results against the catalogue's verified references and tolerances,
-the budget, the seeds, and the honesty rules of ``orbitopt.optimization.solvers.base``.
+``matrix`` fixture; Bayesian optimization on a short budget unless ``ORBITOPT_FULL_MATRIX=1``); the tests then check
+the results against the catalogue's verified references and tolerances, the budget, the seeds, and the honesty rules
+of ``orbitopt.optimization.solvers.base``.
 """
 from __future__ import annotations
 
@@ -143,7 +144,14 @@ def correct(inst, result) -> bool:
             and M.optimality_gap(ref.value, achieved, inst.sense) <= allowed / max(1.0, abs(ref.value)))
 
 
-def budget_for(inst) -> Budget:
+#: Run to its own 200-evaluation cap, Bayesian optimization took 94 % of the matrix's time, and it never claims an
+#: optimum. A short budget checks the same rules on it; the weekly workflow ``solver-matrix.yml`` runs the full one.
+FULL_MATRIX = os.environ.get("ORBITOPT_FULL_MATRIX", "0") == "1"
+
+
+def budget_for(inst, sid: str = "") -> Budget:
+    if sid == "scipy.bayesian_optimization" and not FULL_MATRIX:
+        return Budget(max_evaluations=2 * inst.dimension + 8)  # its initial design of 2 d + 1 points, then a few steps
     return Budget(max_evaluations=A.BUDGET.evaluations(inst.dimension))
 
 
@@ -192,9 +200,10 @@ def matrix():
     for inst in CORPUS:
         problem = to_ir(inst)
         for solver in REGISTRY.compatible(problem):
+            sid = solver.capability.solver_id
             started = time.perf_counter()
-            result = solver.solve(problem, budget=budget_for(inst), seed=1, tools=tools_for(inst))
-            out[inst.id, solver.capability.solver_id] = (inst, result, time.perf_counter() - started)
+            result = solver.solve(problem, budget=budget_for(inst, sid), seed=1, tools=tools_for(inst))
+            out[inst.id, sid] = (inst, result, time.perf_counter() - started)
     return out
 
 
@@ -304,7 +313,8 @@ def test_every_result_is_schema_valid_and_reports_the_irs_own_evaluation(matrix)
         assert r.problem_digest == p.digest() and r.solver_id == sid
         assert not r.independently_verified and not r.optimality_certified
         refused = r.termination == Termination.MAX_EVALUATIONS and not r.x  # enumeration: the budget cannot cover it
-        assert 0 < r.evaluations <= budget_for(inst).max_evaluations or (refused and r.evaluations == 0), (iid, sid)
+        limit = budget_for(inst, sid).max_evaluations
+        assert 0 < r.evaluations <= limit or (refused and r.evaluations == 0), (iid, sid)
         assert r.solver_converged == (r.termination == Termination.CONVERGED)
         if not r.x:
             continue
@@ -358,7 +368,8 @@ def test_one_problem_solved_by_several_solvers_through_the_identical_call():
         inst = by_id(iid)
         p = to_ir(inst)
         ids = [s.capability.solver_id for s in REGISTRY.compatible(p)]
-        solved = [sid for sid in ids if correct(inst, REGISTRY.solve_with(p, sid, budget=budget_for(inst), seed=1))]
+        solved = [sid for sid in ids
+                  if correct(inst, REGISTRY.solve_with(p, sid, budget=budget_for(inst, sid), seed=1))]
         assert len(solved) >= 2, (iid, ids, solved)
 
 
