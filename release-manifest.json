@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "67042db54ea9427db05f4f59fe6916da25db53d9",
+    "head_sha": "4578396c8b4fdacdc5993ee48a07c5947cba2a6c",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4747,7 +4747,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "3fcbee9871ef3705286816a668ae749c84f8eb8117bab0949432a346a06d895f",
+      "sha256": "bc4cfaa2b3cdd63b494829c5eea449ac7f8c093399aa3931fcde99fbe9e23a70",
       "bytes": 145356
     },
     {
@@ -4897,12 +4897,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "5a0c4302ba5e37a29f52128a1bbea119b4ac2a991955d728394abace27559fc7",
+          "sha256": "c0eb8e4c7146751c0f4706da111f83f0b2b7e6ee3832986ff53252e976f5c98c",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "3fcbee9871ef3705286816a668ae749c84f8eb8117bab0949432a346a06d895f",
+          "sha256": "bc4cfaa2b3cdd63b494829c5eea449ac7f8c093399aa3931fcde99fbe9e23a70",
           "bytes": 145356
         }
       ]
