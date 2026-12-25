@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (6616457217e83b637bb2319234eb42178c3483c2), 1489 commits. Regenerate with:
+Generated from `HEAD` (67042db54ea9427db05f4f59fe6916da25db53d9), 1491 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -100,7 +100,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | e12c | 408 | 3 | 4cd09b7 | 9f93868 | 0 | no_evidence_artifact_in_head_tree |
 | e13 | 416 | 39 | 547465a | 081a6af | 39 | none |
 | e13c | 441 | 11 | 03c9e0b | bab7134 | 0 | no_evidence_artifact_in_head_tree |
-| e14 | GAP: not evidenced | 77 | 17345e5 | 42bfb57 | 286 | openproject_epic_id_not_evidenced_in_head_merge_subjects |
+| e14 | GAP: not evidenced | 78 | 17345e5 | 67042db | 286 | openproject_epic_id_not_evidenced_in_head_merge_subjects |
 | e14c | 440 | 39 | e4ec0c2 | bab7134 | 15 | none |
 | e15 | 442 | 35 | f0c7d56 | a1ebf18 | 69 | none |
 | e15c | 483 | 30 | d5ca8b1 | 181096e | 22 | none |
@@ -805,7 +805,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `docs/benchmarks/e14_qualification_report_v3.md` (last touched 1e2a1b2, 2026-11-28)
 - `tests/test_e14_01_problem_ir.py` (last touched 1456219, 2026-11-26)
 - `tests/test_e14_02_compiler.py` (last touched 22d0a55, 2026-11-28)
-- `tests/test_e14_03_solver_registry.py` (last touched b846175, 2026-12-01)
+- `tests/test_e14_03_solver_registry.py` (last touched 67042db, 2026-12-25)
 - `tests/test_e14_04_tool_registry.py` (last touched 1ad4980, 2026-11-28)
 - `tests/test_e14_05_budget_typing.py` (last touched c8520e8, 2026-12-02)
 - `tests/test_e14_05_candidate_selection.py` (last touched e46e2eb, 2026-11-28)

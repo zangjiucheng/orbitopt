@@ -16,7 +16,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 |---|---|
 | Schemas | 58 |
 | Experiment results (`benchmarks/results/`) | 701 |
-| CI workflows | 4 |
+| CI workflows | 5 |
 | CI runs | 0 (GAP: see below) |
 | Documentation | 140 |
 | R02 aggregations | 10 |
@@ -91,6 +91,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `.github/workflows/ci.yml` | CI | support-matrix, release-manifest, test, flightlab-landing, cross-env, test-macos, lockfile-drift, flightlab-gateb |
 | `.github/workflows/gpu.yml` | GPU CI | gpu-test |
 | `.github/workflows/pages.yml` | Deploy GitHub Pages | build, deploy |
+| `.github/workflows/solver-matrix.yml` | Full solver matrix | solver-matrix |
 | `.github/workflows/translate.yml` | Translate documentation | translate |
 
 ## R02-01..R02-10 aggregations

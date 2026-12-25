@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "6616457217e83b637bb2319234eb42178c3483c2",
-    "commit_count": 1489,
+    "head_sha": "67042db54ea9427db05f4f59fe6916da25db53d9",
+    "commit_count": 1491,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
@@ -4944,9 +4944,9 @@
     {
       "code": "e14",
       "openproject_epic_id": null,
-      "commit_count": 77,
+      "commit_count": 78,
       "first_commit": "17345e5f4918fc1676680089def37354f7c4c492",
-      "last_commit": "42bfb57c16496f1117c0b573f2bc2c63730aa4f1",
+      "last_commit": "67042db54ea9427db05f4f59fe6916da25db53d9",
       "commits": [
         "17345e5f4918fc1676680089def37354f7c4c492",
         "dd6523490bf7b938e7b062a608c1bc3c64c83b02",
@@ -5024,7 +5024,8 @@
         "fd9b2a83dfbbe5784673299fb19dbef5a4a00637",
         "bda72821b0a50be4ea3fcbcf354208300f4c6f12",
         "b84617558463b466a116cc8078e835b97849ef60",
-        "42bfb57c16496f1117c0b573f2bc2c63730aa4f1"
+        "42bfb57c16496f1117c0b573f2bc2c63730aa4f1",
+        "67042db54ea9427db05f4f59fe6916da25db53d9"
       ],
       "evidence_artifacts": [
         {
@@ -6379,8 +6380,8 @@
         },
         {
           "path": "tests/test_e14_03_solver_registry.py",
-          "last_touched_commit": "b84617558463b466a116cc8078e835b97849ef60",
-          "last_touched_date": "2026-12-01"
+          "last_touched_commit": "67042db54ea9427db05f4f59fe6916da25db53d9",
+          "last_touched_date": "2026-12-25"
         },
         {
           "path": "tests/test_e14_04_tool_registry.py",

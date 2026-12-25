@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "6616457217e83b637bb2319234eb42178c3483c2",
+    "head_sha": "67042db54ea9427db05f4f59fe6916da25db53d9",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4034,6 +4034,15 @@
         ]
       },
       {
+        "path": ".github/workflows/solver-matrix.yml",
+        "sha256": "19f727998081b9e40625c1f552f359cad8ac8c6e26365bb73b28239ac265d2b0",
+        "bytes": 1132,
+        "name": "Full solver matrix",
+        "jobs": [
+          "solver-matrix"
+        ]
+      },
+      {
         "path": ".github/workflows/translate.yml",
         "sha256": "54aa330133e16a73662416b2ab13796fd0d99f2cbb54a8f3f9b0e7dd2315a95c",
         "bytes": 3356,
@@ -4738,7 +4747,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "80ba75afd7eff24ab7975220e8a42b1faf808599f0a2ac018379cd3181e46c09",
+      "sha256": "3fcbee9871ef3705286816a668ae749c84f8eb8117bab0949432a346a06d895f",
       "bytes": 145356
     },
     {
@@ -4888,12 +4897,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "99d606a8cbee4e40ee41ad7c47bbb1ba237b86153b7e5109a303b75d3b130ed2",
-          "bytes": 460866
+          "sha256": "5a0c4302ba5e37a29f52128a1bbea119b4ac2a991955d728394abace27559fc7",
+          "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "80ba75afd7eff24ab7975220e8a42b1faf808599f0a2ac018379cd3181e46c09",
+          "sha256": "3fcbee9871ef3705286816a668ae749c84f8eb8117bab0949432a346a06d895f",
           "bytes": 145356
         }
       ]
