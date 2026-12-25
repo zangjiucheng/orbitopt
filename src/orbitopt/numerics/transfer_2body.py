@@ -12,8 +12,7 @@ fitness() and the batched (CPU/GPU) batch_fitness().
 
 This is deliberately the simplest possible interplanetary-transfer UDP: it
 exists to demonstrate the GPU batch_fitness() wiring end-to-end (see
-orbitopt.numerics.runner.run_optimization). orbitopt.numerics.mga builds a
-more realistic multi-leg problem on top of pykep.trajopt directly.
+orbitopt.numerics.runner.run_optimization).
 """
 from __future__ import annotations
 

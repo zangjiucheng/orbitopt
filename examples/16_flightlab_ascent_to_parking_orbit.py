@@ -1,30 +1,24 @@
-"""Flight Lab ascent -> verified parking orbit -> TMI plan (FL-203 handoff).
+"""Flight Lab ascent to a parking orbit in a chosen plane (FL-203).
 
 End-to-end: a RAAN-constrained flight target gets its in-plane liftoff epoch
 from the launch-window model, the pygmo ascent optimizer (FL-201/202, over
 OpenTsiolkovsky) flies to it, the achieved RAAN is graded in GCRS against
-``checks.RAAN_TOLERANCE_DEG`` with a liftoff-epoch sensitivity report, the
-verified insertion state is exported as the parking orbit the patched-conic
-injection flows consume, and a trans-Mars injection burn is planned from it.
+``checks.RAAN_TOLERANCE_DEG`` with a liftoff-epoch sensitivity report.
 
-Fidelity split (the two are deliberately not mixed):
-  * ascent (liftoff -> SECO, steps 1-4) is 3-DOF point-mass flight with drag
-    and the US76 atmosphere, integrated by OpenTsiolkovsky and graded by the
-    Flight Lab Gate A/B checks -- NOT patched conic;
-  * everything after insertion (step 5: parking-orbit J2 precession and the
-    TMI burn) is patched conic -- the regular ``orbitopt.launch.injection``
-    machinery, exactly as fed by a launch window in
-    ``examples/13_launch_to_injection.py``.
+The ascent is 3-DOF point-mass flight with drag and the US76 atmosphere,
+integrated by OpenTsiolkovsky and graded by the Flight Lab Gate A/B checks.
+For the burn that leaves a parking orbit, see
+``examples/13_launch_to_injection.py``.
 
 Run: python examples/16_flightlab_ascent_to_parking_orbit.py
         [--raan-deg 125.7425] [--window-days 14] [--sensitivity-s 60]
         [--generations 20 --population 32 --workers 4] [--objective payload]
 Needs the OpenTsiolkovsky binary (python scripts/fetch_opentsiolkovsky.py);
 pygmo + scipy for the optimizer (without them the vehicle's built-in program
-is graded instead and the handoff gate reports honestly). The packaged
+is graded instead). The packaged
 scenario's RTLS floor is a fixture the demonstrator booster cannot meet, so
 the demo flies the contract's expendable configuration (recovery.kind=none)
--- see step 4; no tolerance is relaxed for it.
+-- no tolerance is relaxed for it.
 """
 from __future__ import annotations
 
@@ -37,7 +31,6 @@ from pathlib import Path
 
 from orbitopt.flightlab import checks
 from orbitopt.flightlab.contract import load_target, read_run
-from orbitopt.flightlab.parking_export import parking_orbit_from_insertion
 from orbitopt.flightlab.vehicle_source import data_root
 from orbitopt.flightlab.window_targeting import (DEFAULT_WINDOW_DAYS,
                                                  calibrate_epoch,
@@ -83,10 +76,9 @@ def main() -> int:
     # The packaged scenario's 1000 kg RTLS floor is a design-assumption
     # fixture the demonstrator booster cannot meet (FL-102 measures ~0 kg
     # of first-stage propellant left at separation -- its burn profile
-    # depletes it), and stage recovery is outside the ascent->parking
-    # handoff: this demo flies the expendable configuration
+    # depletes it), and stage recovery is outside this demo: it flies the expendable configuration
     # (recovery.kind = none, exactly what target_export emits for a
-    # recovery-less mission). Every constraint the handoff gate depends on
+    # recovery-less mission). Every constraint the checks depend on
     # -- orbit band, loads, upper-stage reserve, and the RAAN band at
     # checks.RAAN_TOLERANCE_DEG, untouched -- stays declared and graded.
     target = dataclasses.replace(
@@ -94,9 +86,9 @@ def main() -> int:
                                                raan_deg=args.raan_deg),
         recovery=dataclasses.replace(base.recovery, kind="none"),
         assumptions=tuple(base.assumptions) + (
-            "FL-203 handoff demo: flown expendable (recovery.kind=none); the "
+            "FL-203 demo: flown expendable (recovery.kind=none); the "
             "scenario's RTLS propellant floor is a fixture assumption outside "
-            "the ascent->parking handoff gate",
+            "this ascent demo",
         ))
 
     print("== 1. launch window (epoch derivation; feeds the 3-DOF gates) ====")
@@ -179,37 +171,6 @@ def main() -> int:
               f"{'PASS' if row['passed_within_tolerance'] else 'FAIL'}")
     print("expected slope: one sidereal rotation -- RAAN moves "
           "~0.25 deg per minute of liftoff shift")
-
-    print("\n== 4. handoff: GCRS insertion state -> ParkingOrbit ============")
-    try:
-        handoff = parking_orbit_from_insertion(run)
-    except ValueError as exc:
-        print(f"GATE CLOSED: {exc}")
-        print("the ascent did not pass Gate B; a failed ascent is never "
-              "laundered into a parking orbit -- fix the flight, not the gate")
-        shutil.rmtree(work, ignore_errors=True)
-        return 1
-    o = handoff.orbit
-    path = handoff.save(work / "ascent_handoff.json")
-    t_ins = checks.insertion_state(run)["t_s"]
-    print(f"parking orbit    {o.altitude_km:.1f} km circular (mean of the "
-          f"achieved rp/ra; true ecc {handoff.elements['eccentricity']:.4f} "
-          f"kept in ascent_handoff.json), i={o.inclination_deg:.3f} deg, "
-          f"RAAN {o.raan_deg:.3f} deg")
-    print(f"epoch            {handoff.epoch_utc} (SECO at T+{t_ins:.0f} s)  "
-          f"-> {path}")
-
-    print("\n== 5. patched conic from here on: TMI from the exported orbit ==")
-    from orbitopt.launch.injection import InjectionTarget, plan_injection
-
-    mt = InjectionTarget.from_c3_rla_dla(9.0, 340.0, 20.0, name="TMI")
-    burn = plan_injection(o, mt, min_coast_s=600.0)
-    print(f"TMI burn         {burn.epoch_mjd2000:.6f} MJD2000, coast "
-          f"{burn.coast_s / 60:.1f} min, arg. latitude "
-          f"{burn.arg_latitude_deg:.2f} deg, dv {burn.delta_v_mag_m_s:.1f} m/s, "
-          f"C3 {burn.c3_km2_s2:.3f} km^2/s^2")
-    print("from this ParkingOrbit the full numeric verification chain of")
-    print("examples/13 (verify_injection / launch_injection) applies unchanged.")
 
     shutil.rmtree(work, ignore_errors=True)
     return 0

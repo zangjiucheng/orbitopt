@@ -6,9 +6,6 @@ assumptions in the review, and plan diffs in the editor.
 """
 
 import json
-import os
-
-import pytest
 
 from orbitopt.agent.providers import MockProvider
 from orbitopt.agent.tools import builtin_registry
@@ -157,23 +154,3 @@ def test_diff_reorder_is_not_a_change_and_draft_exposes_diff():
         PlanEdit("set", "resources", 0, "limit", 200.0))
     assert [(c.field, c.before, c.after) for c in draft.diff] == [("limit", 100.0, 200.0)]
     assert MissionPlan.from_dict(draft.doc).digest() == draft.digest
-
-
-@pytest.fixture
-def qapp():
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    pytest.importorskip("PySide6")
-    from PySide6.QtWidgets import QApplication
-    return QApplication.instance() or QApplication([])
-
-
-def test_panel_shows_assumptions_and_diff(qapp):
-    from orbitopt.viz.plan_review import PlanReviewPanel
-
-    panel = PlanReviewPanel(registry=REGISTRY)
-    panel.set_plan(plan_doc())
-    assert "ASSUMPTIONS" in panel.review_text.toPlainText()
-    assert panel.diff_text.toPlainText() == "(no changes from base)"
-    panel._tables["resources"].item(0, 2).setText("200")  # limit column
-    assert "resources[compute-budget].limit: 100.0 -> 200.0" in panel.diff_text.toPlainText()
-    assert panel.draft.diff

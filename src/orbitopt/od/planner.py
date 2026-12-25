@@ -74,8 +74,7 @@ class OdPlanner:
     """Declare and check estimation stages against the capability report.
 
     Planning a batch fit is :func:`orbitopt.od.estimation.estimate_batch`;
-    this class owns only the capability surface, like
-    :class:`orbitopt.attitude.planner.AttitudePlanner` owns its report.
+    this class owns only the capability surface.
     """
 
     def __init__(self, capability: OdCapability | None = None):

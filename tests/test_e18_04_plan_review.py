@@ -7,7 +7,6 @@ when ORBITOPT_LIVE_LLM is set, graphical (PlanEdit) editing, digest-bound
 approval, and the Qt panel offscreen.
 """
 
-import copy
 import json
 import os
 import subprocess
@@ -238,42 +237,6 @@ def test_approve_resolved_binds_to_the_resolved_digest():
     from orbitopt.mission.plan import approve
     edited = dataclasses.replace(approved, version="0.2.0")
     assert not is_approved(edited, supported_tools=IDS, now="2026-12-21T00:00:00Z")
-
-
-# ------------------------------------------------------------------ Qt panel
-@pytest.fixture
-def qapp():
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    pytest.importorskip("PySide6")
-    from PySide6.QtWidgets import QApplication
-    return QApplication.instance() or QApplication([])
-
-
-def test_panel_shows_review_and_edits_cells(qapp):
-    from orbitopt.viz.plan_review import PlanReviewPanel
-
-    panel = PlanReviewPanel(registry=REGISTRY)
-    panel.set_plan(plan_doc())
-    assert "numerics.gauss_legendre.v1" in panel.review_text.toPlainText()
-    assert panel.digest_label.text().startswith("Digest: ") and panel.approve_button.isEnabled()
-    before = panel.draft.digest
-    table = panel._tables["resources"]
-    table.item(0, 2).setText("200")  # limit column
-    assert panel.draft.doc["resources"][0]["limit"] == 200.0
-    assert panel.draft.digest != before
-
-
-def test_panel_approves_bound_to_shown_digest(qapp):
-    from orbitopt.viz.plan_review import PlanReviewPanel
-
-    panel = PlanReviewPanel(registry=REGISTRY)
-    panel.set_plan(plan_doc())
-    seen = []
-    panel.approved.connect(seen.append)
-    panel.approver.setText("ada")
-    panel.approved_at.setText("2026-12-20T12:00:00Z")
-    panel._approve()
-    assert seen and seen[0].approval.plan_digest == panel.draft.digest
 
 
 # ---------------------------------------------------------------- acceptance regressions

@@ -11,9 +11,7 @@ tests below hold that pipeline up:
 * the parity gate knows the production airframe and its reference geometry,
 * the mass properties, the CG/AERORP coupling and the TVC actuator behave on
   the *production* airframe, not just the zero-aero spike,
-* the packaged ``e104_aero_ascent`` scenario flies it end to end, and the
-  backend-to-backend comparison (``production_compare``) stays inside the
-  bands its ADR (docs/adr/flightlab-0007) discloses.
+* the packaged ``e104_aero_ascent`` scenario flies it end to end.
 
 Skipped without ``jsbsim`` for the runtime tests (opt-in pip dep:
 ``pip install -r envs/sixdof-requirements.txt``); the XML/parity tests run
@@ -44,9 +42,6 @@ PROMOTION_BAND = 0.005
 #: Sea-level held-vertical ascent: the production airframe must hold alpha to
 #: a tenth of a degree while thrusting through max-Q.
 HELD_ALPHA_DEG = 0.1
-#: Backend-to-backend comparison: alpha inside the aero-authority window.
-ALPHA_WINDOW_UNTIL_S = 60.0
-ALPHA_WINDOW_BAND_DEG = 3.0
 
 
 def test_packaged_artifact_is_what_the_generator_produces():
@@ -177,11 +172,3 @@ def test_e104_scenario_flys_on_the_production_path(tmp_path):
     assert ids, 'the F-03 mass-model checks must run on the production path too'
     assert all(c.passed for c in run.verification.checks)
     assert any('aerodynamic tables compiled' in a for a in run.assumptions)
-
-
-@pytest.mark.slow
-def test_backend_comparison_stays_inside_its_disclosed_bands():
-    from orbitopt.flightlab.sixdof.production_compare import compare_production_paths
-    comp = compare_production_paths()
-    assert all(c.passed for c in comp.checks), comp.summary()
-    assert comp.metrics['alpha_window_deg'] <= ALPHA_WINDOW_BAND_DEG

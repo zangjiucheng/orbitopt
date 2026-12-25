@@ -497,9 +497,8 @@ def target_lunar_b_plane(
     rescales whatever miss *direction* the initial guess happens to
     produce, so the resulting B-plane angle -- and so the return leg's
     entry altitude and entry angle -- is incidental, not controlled. This
-    function is the real fix free_return_search.py's module docstring and
-    DEFAULT_TRANSFER_THETA_DEG's docstring (orbitopt.scenes.builders.mission_timeline)
-    both flagged as still-needed follow-up work.
+    function is the real fix that DEFAULT_TRANSFER_THETA_DEG's docstring
+    (orbitopt.scenes.builders.mission_timeline) flagged as follow-up work.
 
     Each round is a square (3 equations, 3 unknowns) Newton-Raphson, same
     well-posed structure as target_lunar_flyby, holding time fixed at a
@@ -511,8 +510,7 @@ def target_lunar_b_plane(
     Cartesian position-miss difference: B_vec is an invariant of the
     *unperturbed* two-body arc (energy + angular-momentum conservation, see
     b_plane.b_plane_state), so it stays a well-conditioned target even
-    evaluated slightly off the true periapsis time, the same reason
-    free_return_search.py already uses it for *reporting*.
+    evaluated slightly off the true periapsis time.
 
     Why ``outer_rounds`` at all, when target_lunar_flyby gets away with a
     single fixed-time Newton solve: empirically confirmed (not assumed) that
@@ -524,9 +522,8 @@ def target_lunar_b_plane(
     land the corrector on a stale, no-longer-representative sample and
     stall (observed: residual plateauing across iterations, Newton unable
     to find any further improving direction). This wasn't a target_lunar_
-    flyby problem in practice because free_return_search.py's outer theta
-    search only ever asked it for *small* nearby corrections from an
-    already-close Lambert guess. A direct B-plane search naturally wants to
+    flyby problem in practice because its callers only ask it for *small*
+    nearby corrections from an already-close Lambert guess. A direct B-plane search naturally wants to
     make bigger, more deliberate periapsis/angle moves, so this needs to be
     robust to them: each outer round re-runs _refine_coast_duration on the
     previous round's own delta_v (even if that round didn't fully converge)

@@ -296,42 +296,6 @@ def test_window_sensitivity_slope_is_earth_rotation(raan_target, tmp_path):
     assert slope == pytest.approx(EARTH_ROTATION_DEG_S, rel=0.15)
 
 
-# --- handoff to the parking-orbit flows ----------------------------------------
-
-def test_parking_export_gates_on_verification(stub_run):
-    from orbitopt.flightlab.parking_export import parking_orbit_from_insertion
-
-    with pytest.raises(ValueError, match="did not pass its mission constraints"):
-        parking_orbit_from_insertion(stub_run)          # stub ra is 539 km
-
-
-def test_parking_export_maps_gcrs_insertion_state(stub_run):
-    from orbitopt.flightlab.parking_export import parking_orbit_from_insertion
-    from orbitopt.launch.injection import ParkingOrbit
-
-    hand = parking_orbit_from_insertion(stub_run, require_verified=False)
-    assert isinstance(hand.orbit, ParkingOrbit)
-    ins = checks.insertion_state(stub_run)
-    el = checks.orbital_elements(ins["position_m"], ins["velocity_m_s"])
-    mean_alt_km = 0.5 * (el["periapsis_altitude_m"]
-                         + el["apoapsis_altitude_m"]) / 1000.0
-    assert hand.orbit.altitude_km == pytest.approx(mean_alt_km, rel=1e-9)
-    assert hand.orbit.inclination_deg == pytest.approx(el["inclination_deg"])
-    assert hand.orbit.raan_deg == pytest.approx(el["raan_deg"])
-    # epoch = track epoch + SECO time, and it round-trips through injection's
-    # own state model to the same in-plane direction as the flown state
-    import numpy as np
-
-    r = np.asarray(hand.orbit.state_at(hand.epoch_mjd2000))[:3]
-    r_flown = np.asarray(ins["position_m"], dtype=float)
-    cos = float(np.dot(r, r_flown) / (np.linalg.norm(r) * np.linalg.norm(r_flown)))
-    assert cos > 1.0 - 1e-9
-    assert hand.verification["mission_constraints_passed"] is False
-    blob = hand.to_dict()
-    assert blob["kind"] == "orbitopt.flightlab.ascent-handoff"
-    assert blob["orbit"]["altitude_km"] == pytest.approx(hand.orbit.altitude_km)
-
-
 # --- the optimizer feed-through (stub solve, RAAN-constrained) ------------------
 
 def test_optimize_stub_derives_epoch_and_reports_raan(raan_target, stub, tmp_path):

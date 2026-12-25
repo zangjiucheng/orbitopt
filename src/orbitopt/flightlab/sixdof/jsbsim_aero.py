@@ -47,8 +47,7 @@ Rate damping and the reference point
     applies its forces at a fixed ``AERORP``, so a travelling CG shows up as a
     force-times-CG-shift couple. The generated correction cancels that extra
     couple at the live CG; the remaining interpolation and engine differences
-    are quantified in the E1-04 ADR and by
-    :mod:`orbitopt.flightlab.sixdof.production_compare`.
+    are quantified in the E1-04 ADR.
 """
 from __future__ import annotations
 

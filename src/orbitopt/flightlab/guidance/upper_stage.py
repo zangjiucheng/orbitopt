@@ -145,7 +145,7 @@ point (all default off):
   E1-03 3 deg/s, which was sized for a vanishing-Lambda command that can
   flip; the plan's command is smooth and the limiter still bounds a flip
   to 30 s (10 deg/s inserts too, but over-runs the JSBSim tracker's E6-05
-  attitude-arrest allowance; see ``guidance_matrix``).
+  attitude-arrest allowance).
   With the channel on, the command is also held **prograde until
   ignition** and the slew limiter is seeded there: the point-mass twin
   first consults the law at ignition, the rigid body and JSBSim from

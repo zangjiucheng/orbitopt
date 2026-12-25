@@ -356,7 +356,7 @@ _ENTRIES: tuple[ReasonEntry, ...] = (
        "Run the Monte Carlo with more samples.", "missing"),
 
     # ------------------------------------- E1-04 production JSBSim vs native plant
-    # (orbitopt.flightlab.sixdof.production_compare; bands in ADR flightlab-0007)
+    # (study archived at the tag before-cleanup-1, kept for old records; bands in ADR flightlab-0007)
     _e("E104_PROPELLANT_DRAIN_DIVERGED", "physics",
        "Backends drain different propellant",
        "The two backends drain measurably different propellant: the engine flow models drifted apart.",
@@ -398,7 +398,7 @@ _ENTRIES: tuple[ReasonEntry, ...] = (
        "A phase window of the E6-02 study recorded no samples for a metric "
        "its constraint table names: the phase boundary or the column set "
        "changed.",
-       "Regenerate the study; check the phase windows in guided_ascent.py."),
+       "Regenerate the study at the tag before-cleanup-1; check its phase windows."),
     _e("E602_PHASE_OUT_OF_BAND", "physics",
        "Guided-ascent phase metric outside its declared constraint",
        "One phase metric (attitude error, AoA, max-Q, q*alpha or TVC margin) "

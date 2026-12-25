@@ -33,9 +33,7 @@ MUTUAL_IMPORTS = {
 # importer -> imported units, for each import that runs at import time and lies on a cycle of such imports.
 MODULE_LEVEL_CYCLE = {
     "astro": {"mission"},
-    "attitude": {"flightlab", "mission"},
     "cislunar": {"astro", "mission"},
-    "digital_twin": {"attitude", "environment", "flightlab", "mission", "subsystems"},
     "environment": {"flightlab"},
     "flightlab": {"scenes", "viz"},
     "gnc": {"rendezvous"},
@@ -47,7 +45,7 @@ MODULE_LEVEL_CYCLE = {
     "ssa": {"flightlab", "mission", "od"},
     "subsystems": {"environment"},
     "verify": {"gnc", "rendezvous"},
-    "viz": {"astro", "attitude", "cislunar", "digital_twin", "environment", "mission", "od", "scenes", "ssa",
+    "viz": {"astro", "cislunar", "environment", "mission", "od", "scenes", "ssa",
             "subsystems"},
 }
 

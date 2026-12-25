@@ -1,7 +1,8 @@
 """E10-08 (task #305): the terminal-radius radial channel, the settle cutoff
 and the q-alpha limiter of the shared upper-stage law, unit by unit.  The
-matrix-level result (13/17 inserted, no unexpected verdict) is locked by
-``test_flightlab_e6_03_guidance_matrix.py`` against the committed study."""
+matrix-level result (13/17 inserted, no unexpected verdict) is in
+``docs/benchmarks/e6_03_guidance_matrix.json``; its code is archived at the
+tag ``before-cleanup-1``."""
 from __future__ import annotations
 
 import math
