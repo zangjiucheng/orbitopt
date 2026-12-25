@@ -57,7 +57,7 @@ from orbitopt.viz.ui_kit import MetricRow, StatusBadge
 __all__ = ["ConvergenceChart", "EDITOR_QSS", "JobWorker", "ProblemEditor", "RunEditor", "StatementEditor"]
 
 EDITOR_QSS = WORKSPACE_QSS + f"""
-#optimizeColumn, #optimizeSettings, #sciencePanel, #constellationPanel, #subsystemBudgetsPanel, #orbitDeterminationPanel, #conjunctionScreeningPanel {{ background: {BG_VOID}; }}
+#optimizeColumn, #optimizeSettings, #sciencePanel, #workbenchReportPanel {{ background: {BG_VOID}; }}
 #optimizeViewport {{ background: {BG_VOID}; }}
 QWidget#mathCard {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
 #optimizeBannerRow {{ border-bottom: 1px solid {HAIRLINE}; background: {PANEL}; }}
