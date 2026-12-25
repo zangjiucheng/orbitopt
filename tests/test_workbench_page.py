@@ -81,8 +81,7 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
             for i in range(page.tree.topLevelItemCount())}
     assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection"],
                     "SEQUENCE": ["Compile", "Confirm", "Solve (agent)", "Verify"], "RUNS": ["(none)"],
-                    "LIBRARY": ["Report", "Science studies", "Subsystem budgets", "Constellation coverage",
-                                "Orbit determination", "Conjunction screening"]}
+                    "LIBRARY": ["Report", "Science studies"]}
     assert page._items["statement"].text(1) == "empty" and page._items["connection"].text(1) == "mock"
     assert page.editors.currentWidget() is page._pages["start"]
     assert page.breadcrumb.text() == "OPTIMIZE  ›  UNTITLED PROJECT"
@@ -131,58 +130,6 @@ def test_library_report_after_a_verified_run_shows_inputs_budgets_and_verdicts(w
     assert "Limitations" in text
     assert "Replay" in text and panel.replay_button.isEnabled()
     assert page.breadcrumb.text().endswith("LIBRARY  ›  REPORT")
-
-
-def test_library_subsystem_budgets_opens_and_computes(workbench):
-    """E22-01: LIBRARY > Subsystem budgets renders the typed reference budgets."""
-    app, page = workbench
-    page.show_node("subsystems")
-    app.processEvents()
-    assert "subsystems" in page._pages
-    panel = page._pages["subsystems"].widget()
-    panel.compute_button.click()
-    assert panel.report["consumer"]["consumer_id"] == "leo-reference-bus"
-    assert panel.summary_table.rowCount() == 18
-
-
-def test_library_constellation_coverage_opens_and_computes(workbench):
-    app, page = workbench
-    page.show_node("constellation")
-    app.processEvents()
-    assert page.editors.currentWidget() is page._pages["constellation"]
-    panel = page._pages["constellation"].widget()
-    panel.kind_combo.setCurrentIndex(1)
-    panel.end_s.setValue(600.0)
-    panel.compute_button.click()
-    assert panel.report["kind"] == "coverage-artifact"
-    assert panel.summary_table.rowCount() == panel.report["metrics"]["cells_total"] > 0
-
-
-def test_library_orbit_determination_opens_and_computes(workbench):
-    """E24-01: LIBRARY > Orbit determination renders the registry and a batch fit."""
-    app, page = workbench
-    page.show_node("od")
-    app.processEvents()
-    assert "od" in page._pages
-    panel = page._pages["od"].widget()
-    assert panel.measurement_table.rowCount() == 8
-    panel.compute_button.click()
-    assert panel.artifact is not None and panel.artifact.converged
-    assert panel.residual_table.rowCount() == 16
-    assert "ORBIT DETERMINATION" in page.breadcrumb.text()
-
-
-def test_library_conjunction_screening_opens_and_computes(workbench):
-    """E25-01: LIBRARY > Conjunction screening renders catalog quality and encounter evidence."""
-    app, page = workbench
-    page.show_node("ssa")
-    app.processEvents()
-    assert "ssa" in page._pages
-    panel = page._pages["ssa"].widget()
-    assert panel.source_table.rowCount() == 2
-    panel.screen_button.click()
-    assert panel.report is not None and len(panel.report.encounters) == 2
-    assert "CONJUNCTION SCREENING" in page.breadcrumb.text()
 
 
 def test_four_clicks_reach_a_verified_chip_and_the_fifth_replays_it(workbench, tmp_path):

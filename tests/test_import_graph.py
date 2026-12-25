@@ -38,15 +38,11 @@ MODULE_LEVEL_CYCLE = {
     "flightlab": {"scenes", "viz"},
     "gnc": {"rendezvous"},
     "mission": {"flightlab"},
-    "od": {"flightlab", "mission"},
     "rendezvous": {"gnc", "verify"},
     # The scene builders, which were in viz. The scene format, cache and registry are not on a cycle.
     "scenes": {"viz"},
-    "ssa": {"flightlab", "mission", "od"},
-    "subsystems": {"environment"},
     "verify": {"gnc", "rendezvous"},
-    "viz": {"astro", "cislunar", "environment", "mission", "od", "scenes", "ssa",
-            "subsystems"},
+    "viz": {"astro", "cislunar", "environment", "mission", "scenes"},
 }
 
 
