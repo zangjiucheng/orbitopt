@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "d50ad9d8b9db766013177e641e0d01d3836e5c09",
+    "head_sha": "9a10dc0070c5724d341197731e5691340e5e412e",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4000,8 +4000,8 @@
     "workflows": [
       {
         "path": ".github/workflows/ci.yml",
-        "sha256": "aeb915bcc67444d6f720736af54889e51441c82ba46237318081561736d42458",
-        "bytes": 24092,
+        "sha256": "330bc7c44697181f050d4bbbfd08a5ab350852a9c4d6950fa7c44fb6e546bc94",
+        "bytes": 24093,
         "name": "CI",
         "jobs": [
           "support-matrix",
@@ -4025,8 +4025,8 @@
       },
       {
         "path": ".github/workflows/macos-intel.yml",
-        "sha256": "17e2658f2181d8f5c23ed1bf7b603c998221c3e4e77f5ca81b423f72164d8813",
-        "bytes": 1289,
+        "sha256": "3003ba9a956e124886869de90cda81b0e75d5890f3743ecdffcf342d8d2cf75b",
+        "bytes": 1290,
         "name": "Intel macOS",
         "jobs": [
           "test-macos-intel"
@@ -4756,7 +4756,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "626b7d5b0ce2cafebfa9f0c8c34468274fc18221ff74eea2a5cc8967855a358c",
+      "sha256": "ede41e565bec3710d3511241f3c001e5007862b20c788f64877e762db30f9671",
       "bytes": 145356
     },
     {
@@ -4906,12 +4906,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "88152c1c74d5164f79500492f9205db69bf37b411cf992e59bff4c56187c14fa",
+          "sha256": "9f529bb3eec951d60a4f9f5df6a749313bfecb59cbf84736391c441a3682c3d7",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "626b7d5b0ce2cafebfa9f0c8c34468274fc18221ff74eea2a5cc8967855a358c",
+          "sha256": "ede41e565bec3710d3511241f3c001e5007862b20c788f64877e762db30f9671",
           "bytes": 145356
         }
       ]
