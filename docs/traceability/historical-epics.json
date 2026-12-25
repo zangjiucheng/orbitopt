@@ -2,8 +2,8 @@
   "schema": "orbitopt.traceability/historical-epics-1.0",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "0437d88b8beefde453a1ab1d8cf6845cc0cc30b9",
-    "commit_count": 1487,
+    "head_sha": "6616457217e83b637bb2319234eb42178c3483c2",
+    "commit_count": 1489,
     "method": "git log HEAD (subjects and --name-only) plus git ls-tree HEAD; no remote branches, commit bodies, OpenProject API or CI data"
   },
   "scope": {
@@ -9681,19 +9681,10 @@
         "5817f56fe11c5d3dead95ae64b0b648959b68e1d",
         "22c37dd800afbc6e980371ac43e3efea87c64ea8"
       ],
-      "evidence_artifacts": [
-        {
-          "path": "tests/test_e24_01_od_registration.py",
-          "last_touched_commit": "1b43b9ceb73f324421434de6b435e645f5b05876",
-          "last_touched_date": "2026-12-21"
-        },
-        {
-          "path": "tests/test_e24_02_qualification.py",
-          "last_touched_commit": "1b43b9ceb73f324421434de6b435e645f5b05876",
-          "last_touched_date": "2026-12-21"
-        }
-      ],
-      "gaps": []
+      "evidence_artifacts": [],
+      "gaps": [
+        "no_evidence_artifact_in_head_tree"
+      ]
     },
     {
       "code": "e25",
@@ -9711,22 +9702,7 @@
       ],
       "evidence_artifacts": [
         {
-          "path": "benchmarks/bench_e25_02_conjunction_verification.py",
-          "last_touched_commit": "b6be719f25761f87736272a376d4eead1c484df1",
-          "last_touched_date": "2026-12-21"
-        },
-        {
           "path": "benchmarks/results/e25-02/verification.json",
-          "last_touched_commit": "b6be719f25761f87736272a376d4eead1c484df1",
-          "last_touched_date": "2026-12-21"
-        },
-        {
-          "path": "tests/test_e25_01_conjunction_screening.py",
-          "last_touched_commit": "b6be719f25761f87736272a376d4eead1c484df1",
-          "last_touched_date": "2026-12-21"
-        },
-        {
-          "path": "tests/test_e25_02_conjunction_verification.py",
           "last_touched_commit": "b6be719f25761f87736272a376d4eead1c484df1",
           "last_touched_date": "2026-12-21"
         }
@@ -9749,22 +9725,7 @@
       ],
       "evidence_artifacts": [
         {
-          "path": "benchmarks/bench_e26_02_constellation_verification.py",
-          "last_touched_commit": "4597b0ffdd0a0b0473d0cd4db84930a704ad8ec2",
-          "last_touched_date": "2026-12-21"
-        },
-        {
           "path": "benchmarks/results/e26-02/verification.json",
-          "last_touched_commit": "4597b0ffdd0a0b0473d0cd4db84930a704ad8ec2",
-          "last_touched_date": "2026-12-21"
-        },
-        {
-          "path": "tests/test_e26_01_constellation.py",
-          "last_touched_commit": "5eda3ab5f7405d0f225f69823ae4f4f051d8b830",
-          "last_touched_date": "2026-12-21"
-        },
-        {
-          "path": "tests/test_e26_02_constellation_verification.py",
           "last_touched_commit": "4597b0ffdd0a0b0473d0cd4db84930a704ad8ec2",
           "last_touched_date": "2026-12-21"
         }

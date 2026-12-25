@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (0437d88b8beefde453a1ab1d8cf6845cc0cc30b9), 1487 commits. Regenerate with:
+Generated from `HEAD` (6616457217e83b637bb2319234eb42178c3483c2), 1489 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -113,9 +113,9 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | e21 | 539 | 6 | bbc4955 | 2b2ff6e | 0 | no_evidence_artifact_in_head_tree |
 | e22 | 540 | 7 | 445bfc7 | f24a6a3 | 0 | no_evidence_artifact_in_head_tree |
 | e23 | 541 | 6 | 5e22960 | 9a673b2 | 0 | no_evidence_artifact_in_head_tree |
-| e24 | 542 | 6 | a73b51f | 22c37dd | 2 | none |
-| e25 | 543 | 6 | 0cdd017 | fe84966 | 4 | none |
-| e26 | 544 | 6 | d2336ca | d05dfe7 | 4 | none |
+| e24 | 542 | 6 | a73b51f | 22c37dd | 0 | no_evidence_artifact_in_head_tree |
+| e25 | 543 | 6 | 0cdd017 | fe84966 | 1 | none |
+| e26 | 544 | 6 | d2336ca | d05dfe7 | 1 | none |
 | e27 | 545 | 7 | 5234297 | 09f4161 | 2 | none |
 | e28 | 546 | 7 | 03355e3 | 4f1e92f | 8 | none |
 | e29 | 547 | 6 | 4069918 | fcaf6ed | 2 | none |
@@ -1413,22 +1413,15 @@ python3 scripts/build_traceability.py --check  # fails when stale
 
 ### e24 (epic 542)
 
-- `tests/test_e24_01_od_registration.py` (last touched 1b43b9c, 2026-12-21)
-- `tests/test_e24_02_qualification.py` (last touched 1b43b9c, 2026-12-21)
+- GAP: no evidence artifact in the HEAD tree.
 
 ### e25 (epic 543)
 
-- `benchmarks/bench_e25_02_conjunction_verification.py` (last touched b6be719, 2026-12-21)
 - `benchmarks/results/e25-02/verification.json` (last touched b6be719, 2026-12-21)
-- `tests/test_e25_01_conjunction_screening.py` (last touched b6be719, 2026-12-21)
-- `tests/test_e25_02_conjunction_verification.py` (last touched b6be719, 2026-12-21)
 
 ### e26 (epic 544)
 
-- `benchmarks/bench_e26_02_constellation_verification.py` (last touched 4597b0f, 2026-12-21)
 - `benchmarks/results/e26-02/verification.json` (last touched 4597b0f, 2026-12-21)
-- `tests/test_e26_01_constellation.py` (last touched 5eda3ab, 2026-12-21)
-- `tests/test_e26_02_constellation_verification.py` (last touched 4597b0f, 2026-12-21)
 
 ### e27 (epic 545)
 

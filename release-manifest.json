@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "0437d88b8beefde453a1ab1d8cf6845cc0cc30b9",
+    "head_sha": "6616457217e83b637bb2319234eb42178c3483c2",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -85,22 +85,6 @@
       "version": "1.0",
       "id": "https://github.com/zangjiucheng/orbitopt/schemas/cislunar-reference-1.0.json",
       "title": "orbitopt cislunar reference case v1.0 (E18-01)"
-    },
-    {
-      "path": "src/orbitopt/schemas/conjunction-screening-1.0.json",
-      "sha256": "b426a63c371b95be11f19d88841429f53b75dcf5c5ae6b05dc617f4dc0f2791f",
-      "bytes": 9467,
-      "version": "1.0",
-      "id": "https://github.com/zangjiucheng/orbitopt/schemas/conjunction-screening-1.0.json",
-      "title": "Typed civil conjunction-screening source, object, primary, config, request, encounter and report (E25-01)"
-    },
-    {
-      "path": "src/orbitopt/schemas/constellation-stage-1.0.json",
-      "sha256": "9a0076aa81421de1c9de14ae75d477f07d321c3b7888779a7dd46aab15cec336",
-      "bytes": 7159,
-      "version": "1.0",
-      "id": "https://github.com/zangjiucheng/orbitopt/schemas/constellation-stage-1.0.json",
-      "title": "Typed constellation access and coverage stage (E26-01)"
     },
     {
       "path": "src/orbitopt/schemas/crossenv-exchange-1.0.json",
@@ -341,14 +325,6 @@
       "version": "1.0",
       "id": "https://github.com/zangjiucheng/orbitopt/schemas/multispacecraft-replay-1.0.json",
       "title": "orbitopt multi-spacecraft unified replay document v1.0"
-    },
-    {
-      "path": "src/orbitopt/schemas/od-estimation-1.0.json",
-      "sha256": "371041fff34825f6376b5171e348b21b29c8ecac8d6fcbe2691ccb622adbb32d",
-      "bytes": 5654,
-      "version": "1.0",
-      "id": "https://github.com/zangjiucheng/orbitopt/schemas/od-estimation-1.0.json",
-      "title": "Typed orbit-determination estimation stage, observation, residual and artifact (E24-01)"
     },
     {
       "path": "src/orbitopt/schemas/optimization-problem-1.0.json",
@@ -4762,8 +4738,8 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "cf4096ae939d9afb4073a58b925c18882549b9dd656cb8c21a703dad3f599a53",
-      "bytes": 145943
+      "sha256": "80ba75afd7eff24ab7975220e8a42b1faf808599f0a2ac018379cd3181e46c09",
+      "bytes": 145356
     },
     {
       "path": "docs/verification.md",
@@ -4912,13 +4888,13 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "2bcba450c0ed47e13a7d5e85c545c94d0777be0000c1bd9f0ec8a5e351574ef1",
-          "bytes": 462475
+          "sha256": "99d606a8cbee4e40ee41ad7c47bbb1ba237b86153b7e5109a303b75d3b130ed2",
+          "bytes": 460866
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "cf4096ae939d9afb4073a58b925c18882549b9dd656cb8c21a703dad3f599a53",
-          "bytes": 145943
+          "sha256": "80ba75afd7eff24ab7975220e8a42b1faf808599f0a2ac018379cd3181e46c09",
+          "bytes": 145356
         }
       ]
     }
