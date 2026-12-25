@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "4578396c8b4fdacdc5993ee48a07c5947cba2a6c",
+    "head_sha": "d50ad9d8b9db766013177e641e0d01d3836e5c09",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4000,8 +4000,8 @@
     "workflows": [
       {
         "path": ".github/workflows/ci.yml",
-        "sha256": "1e6d30afd0dac660a09bdd12a89e62f90ca695ec0e81d2edc3866838e445f929",
-        "bytes": 24328,
+        "sha256": "aeb915bcc67444d6f720736af54889e51441c82ba46237318081561736d42458",
+        "bytes": 24092,
         "name": "CI",
         "jobs": [
           "support-matrix",
@@ -4021,6 +4021,15 @@
         "name": "GPU CI",
         "jobs": [
           "gpu-test"
+        ]
+      },
+      {
+        "path": ".github/workflows/macos-intel.yml",
+        "sha256": "17e2658f2181d8f5c23ed1bf7b603c998221c3e4e77f5ca81b423f72164d8813",
+        "bytes": 1289,
+        "name": "Intel macOS",
+        "jobs": [
+          "test-macos-intel"
         ]
       },
       {
@@ -4747,7 +4756,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "bc4cfaa2b3cdd63b494829c5eea449ac7f8c093399aa3931fcde99fbe9e23a70",
+      "sha256": "626b7d5b0ce2cafebfa9f0c8c34468274fc18221ff74eea2a5cc8967855a358c",
       "bytes": 145356
     },
     {
@@ -4885,8 +4894,8 @@
       "evidence": [
         {
           "path": "support-matrix.json",
-          "sha256": "181a5f85e54b98798aaa0fe5b03c41492049711c519cbaffe429820056cf0d93",
-          "bytes": 3134
+          "sha256": "45aa06c778a4facdba3d2ea5ef9a3dcc073b6cc10aa18606109afba412dea8c6",
+          "bytes": 3222
         }
       ]
     },
@@ -4897,12 +4906,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "c0eb8e4c7146751c0f4706da111f83f0b2b7e6ee3832986ff53252e976f5c98c",
+          "sha256": "88152c1c74d5164f79500492f9205db69bf37b411cf992e59bff4c56187c14fa",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "bc4cfaa2b3cdd63b494829c5eea449ac7f8c093399aa3931fcde99fbe9e23a70",
+          "sha256": "626b7d5b0ce2cafebfa9f0c8c34468274fc18221ff74eea2a5cc8967855a358c",
           "bytes": 145356
         }
       ]
