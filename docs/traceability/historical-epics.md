@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (4f1e92fb47cb88ad73f7be83cdf189a866c016ad), 1485 commits. Regenerate with:
+Generated from `HEAD` (0437d88b8beefde453a1ab1d8cf6845cc0cc30b9), 1487 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -89,12 +89,12 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | e3 | 248 | 22 | 271ab8a | e006685 | 4 | none |
 | e4 | 249 | 9 | 85833bd | e34bab7 | 0 | no_evidence_artifact_in_head_tree |
 | e5 | 264 | 51 | 2b79dd4 | e737f59 | 142 | none |
-| e6 | 265 | 24 | ab3d3b0 | f69cb80 | 7 | none |
+| e6 | 265 | 24 | ab3d3b0 | f69cb80 | 4 | none |
 | e7 | 266 | 13 | d1fb977 | f2ae2fb | 12 | none |
 | e8 | 267 | 17 | 1197fb5 | 4c3ca70 | 0 | no_evidence_artifact_in_head_tree |
 | e9 | 289 | 8 | 7475111 | 4fa64ac | 0 | no_evidence_artifact_in_head_tree |
 | e10 | 297 | 21 | e2662de | fbfeabd | 21 | none |
-| e11 | 307 | 26 | f2ae2fb | e54eb99 | 83 | none |
+| e11 | 307 | 26 | f2ae2fb | e54eb99 | 82 | none |
 | e11r | 409 | 11 | b9ea40e | dce4a3a | 8 | none |
 | e12 | 389 | 35 | 58ad31f | 1399581 | 25 | none |
 | e12c | 408 | 3 | 4cd09b7 | 9f93868 | 0 | no_evidence_artifact_in_head_tree |
@@ -110,9 +110,9 @@ python3 scripts/build_traceability.py --check  # fails when stale
 | e18 | 537 | 13 | caa8af4 | 3d3edcd | 8 | none |
 | e19 | 538 | 10 | 988848f | 451d63e | 7 | none |
 | e20 | 504 | 49 | e991d3c | c32f21e | 17 | none |
-| e21 | 539 | 6 | bbc4955 | 2b2ff6e | 2 | none |
+| e21 | 539 | 6 | bbc4955 | 2b2ff6e | 0 | no_evidence_artifact_in_head_tree |
 | e22 | 540 | 7 | 445bfc7 | f24a6a3 | 0 | no_evidence_artifact_in_head_tree |
-| e23 | 541 | 6 | 5e22960 | 9a673b2 | 2 | none |
+| e23 | 541 | 6 | 5e22960 | 9a673b2 | 0 | no_evidence_artifact_in_head_tree |
 | e24 | 542 | 6 | a73b51f | 22c37dd | 2 | none |
 | e25 | 543 | 6 | 0cdd017 | fe84966 | 4 | none |
 | e26 | 544 | 6 | d2336ca | d05dfe7 | 4 | none |
@@ -307,10 +307,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 
 ### e6 (epic 265)
 
-- `benchmarks/bench_e6_02_guided_ascent.py` (last touched 51605ce, 2026-11-15)
-- `benchmarks/bench_e6_03_guidance_matrix.py` (last touched aaa6da6, 2026-11-19)
 - `benchmarks/bench_e6_04_step_convergence.py` (last touched 2b0f580, 2026-11-15)
-- `benchmarks/bench_e6_05_jsbsim_matrix.py` (last touched ddbcfd6, 2026-11-19)
 - `docs/benchmarks/e6_02_guided_ascent.json` (last touched c7603ce, 2026-11-19)
 - `docs/benchmarks/e6_03_guidance_matrix.json` (last touched 9882dbb, 2026-11-22)
 - `docs/benchmarks/e6_05_jsbsim_matrix.json` (last touched 9882dbb, 2026-11-22)
@@ -368,7 +365,6 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `benchmarks/bench_e11_02_recovery_feasibility_envelope.py` (last touched 3da71ce, 2026-11-22)
 - `benchmarks/bench_e11_03_robust_recovery_co_design.py` (last touched 23c2518, 2026-11-23)
 - `benchmarks/bench_e11_04_counterfactual_admission.py` (last touched f2ae2fb, 2026-11-22)
-- `benchmarks/bench_e11_05_starbase_aero_qualification.py` (last touched fbfeabd, 2026-11-22)
 - `benchmarks/bench_e11_06_starbase_grid_fin_scaling.py` (last touched 31edace, 2026-11-23)
 - `docs/benchmarks/e11_01_grid_fin_authority.json` (last touched f10adf6, 2026-11-22)
 - `docs/benchmarks/e11_01_grid_fin_authority.md` (last touched f10adf6, 2026-11-22)
@@ -1369,7 +1365,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e18_01_cislunar_reference.py` (last touched 2bf02e3, 2026-12-20)
 - `tests/test_e18_02_mission_plan.py` (last touched 2bf02e3, 2026-12-20)
 - `tests/test_e18_03_execution.py` (last touched ec2a505, 2026-12-20)
-- `tests/test_e18_04_plan_review.py` (last touched 4069918, 2026-12-21)
+- `tests/test_e18_04_plan_review.py` (last touched 0437d88, 2026-12-24)
 - `tests/test_e18_05_verification.py` (last touched 2c8444f, 2026-12-21)
 - `tests/test_e18_06_comparison.py` (last touched 2bf02e3, 2026-12-20)
 
@@ -1405,8 +1401,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 
 ### e21 (epic 539)
 
-- `tests/test_e21_01_attitude_stages.py` (last touched c91c038, 2026-12-20)
-- `tests/test_e21_02_attitude_qualification.py` (last touched a304646, 2026-12-20)
+- GAP: no evidence artifact in the HEAD tree.
 
 ### e22 (epic 540)
 
@@ -1414,8 +1409,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 
 ### e23 (epic 541)
 
-- `tests/test_e23_01_event_sync_semantics.py` (last touched 5e22960, 2026-12-21)
-- `tests/test_e23_02_coupled_workflow.py` (last touched 0c29737, 2026-12-23)
+- GAP: no evidence artifact in the HEAD tree.
 
 ### e24 (epic 542)
 
@@ -1454,7 +1448,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 
 ### e29 (epic 547)
 
-- `tests/test_e29_01_applicability.py` (last touched 4069918, 2026-12-21)
+- `tests/test_e29_01_applicability.py` (last touched 0437d88, 2026-12-24)
 - `tests/test_e29_02_replanning.py` (last touched 8131d71, 2026-12-21)
 
 ### e30 (epic 548)

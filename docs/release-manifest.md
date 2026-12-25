@@ -14,7 +14,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 
 | Section | Entries |
 |---|---|
-| Schemas | 63 |
+| Schemas | 61 |
 | Experiment results (`benchmarks/results/`) | 701 |
 | CI workflows | 4 |
 | CI runs | 0 (GAP: see below) |
@@ -32,13 +32,11 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/agent-trace-1.2.json` | 1.2 | https://zangjiucheng.github.io/orbitopt/schemas/agent-trace-1.2.json |
 | `src/orbitopt/schemas/agent-trace-1.3.json` | 1.3 | https://zangjiucheng.github.io/orbitopt/schemas/agent-trace-1.3.json |
 | `src/orbitopt/schemas/agent-trace-1.4.json` | 1.4 | https://zangjiucheng.github.io/orbitopt/schemas/agent-trace-1.4.json |
-| `src/orbitopt/schemas/attitude-stage-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/attitude-stage-1.0.json |
 | `src/orbitopt/schemas/cislunar-reference-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/cislunar-reference-1.0.json |
 | `src/orbitopt/schemas/conjunction-screening-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/conjunction-screening-1.0.json |
 | `src/orbitopt/schemas/constellation-stage-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/constellation-stage-1.0.json |
 | `src/orbitopt/schemas/crossenv-exchange-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/crossenv-exchange-1.0.json |
 | `src/orbitopt/schemas/crossenv-plan-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/crossenv-plan-1.0.json |
-| `src/orbitopt/schemas/digital-twin-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/digital-twin-1.0.json |
 | `src/orbitopt/schemas/e16-10-qualification-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/e16-10-qualification-1.0.json |
 | `src/orbitopt/schemas/e16c-07-calibration-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/e16c-07-calibration-1.0.json |
 | `src/orbitopt/schemas/e17-10-qualification-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/e17-10-qualification-1.0.json |

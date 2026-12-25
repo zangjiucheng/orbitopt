@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "4f1e92fb47cb88ad73f7be83cdf189a866c016ad",
+    "head_sha": "0437d88b8beefde453a1ab1d8cf6845cc0cc30b9",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -79,14 +79,6 @@
       "title": "orbitopt agent iteration trace"
     },
     {
-      "path": "src/orbitopt/schemas/attitude-stage-1.0.json",
-      "sha256": "6251b14c98434c1d4d2601c5d0de161bce2a7bb92cf296b3f13997f2e8758f26",
-      "bytes": 5116,
-      "version": "1.0",
-      "id": "https://github.com/zangjiucheng/orbitopt/schemas/attitude-stage-1.0.json",
-      "title": "Typed attitude and pointing stage (E21-01)"
-    },
-    {
       "path": "src/orbitopt/schemas/cislunar-reference-1.0.json",
       "sha256": "c8d7bc1393c4d9638b6220d5d8585273aeb035dfec120a476edaf173838c6a9d",
       "bytes": 5093,
@@ -125,14 +117,6 @@
       "version": "1.0",
       "id": "https://github.com/zangjiucheng/orbitopt/schemas/crossenv-plan-1.0.json",
       "title": "orbitopt cross-environment mission plan (CrossEnvPlan v1)"
-    },
-    {
-      "path": "src/orbitopt/schemas/digital-twin-1.0.json",
-      "sha256": "ff8b35d83eb4930726ac3b28a1aa0a4b85cb6bbcd3ddf260b532fb21a573352b",
-      "bytes": 4049,
-      "version": "1.0",
-      "id": "https://github.com/zangjiucheng/orbitopt/schemas/digital-twin-1.0.json",
-      "title": "Digital twin coupled workflow and artifact manifest (E23-01)"
     },
     {
       "path": "src/orbitopt/schemas/e16-10-qualification-1.0.json",
@@ -4778,8 +4762,8 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "93ce1469e63a065e510b785bbf92f4681b8fc4d7461e5e4ce17238b89785e825",
-      "bytes": 146443
+      "sha256": "cf4096ae939d9afb4073a58b925c18882549b9dd656cb8c21a703dad3f599a53",
+      "bytes": 145943
     },
     {
       "path": "docs/verification.md",
@@ -4928,13 +4912,13 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "126036a786984333c132c79f7c8641029c62e9223fa389617ea64da21c2eab0f",
-          "bytes": 464027
+          "sha256": "2bcba450c0ed47e13a7d5e85c545c94d0777be0000c1bd9f0ec8a5e351574ef1",
+          "bytes": 462475
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "93ce1469e63a065e510b785bbf92f4681b8fc4d7461e5e4ce17238b89785e825",
-          "bytes": 146443
+          "sha256": "cf4096ae939d9afb4073a58b925c18882549b9dd656cb8c21a703dad3f599a53",
+          "bytes": 145943
         }
       ]
     }
