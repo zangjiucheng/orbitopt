@@ -66,8 +66,8 @@ class LaunchPanel(QWidget):
         for key in known_vehicles():
             self.vehicle.addItem(short_name(key), key)
             self.vehicle.setItemData(self.vehicle.count() - 1, get_launch_vehicle(key).name, Qt.ToolTipRole)
-        self.payload = _number(" kg", 1.0, MOST_PAYLOAD_KG, 100.0)
-        self.isp = _number(" s", *ISP_LIMITS_S, 5.0)
+        self.payload = number_field(" kg", 1.0, MOST_PAYLOAD_KG, 100.0)
+        self.isp = number_field(" s", *ISP_LIMITS_S, 5.0)
         self.isp.setToolTip("Specific impulse of the spacecraft's own engine. It flies every burn after the escape.")
         grid = QGridLayout()
         grid.setHorizontalSpacing(16)
@@ -231,7 +231,7 @@ def _why(site: Mapping, option: Mapping | None, payload: float) -> str:
     return "\n".join(lines)
 
 
-def _number(suffix: str, low: float, high: float, step: float) -> QDoubleSpinBox:
+def number_field(suffix: str, low: float, high: float, step: float) -> QDoubleSpinBox:
     box = QDoubleSpinBox()
     box.setDecimals(0)
     box.setRange(low, high)

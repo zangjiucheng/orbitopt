@@ -25,6 +25,7 @@ from .detail import BADGES, age, fill_whole, plain_table, titled_card
 from .launch_panel import LaunchPanel
 from .mission import ARRIVAL, ASCENT, LAUNCH, RELIABILITY, ROUTE, VIEW, mission_scene, mission_steps, short_name
 from .mission import site_label, starts_at_earth
+from .reliability_panel import ReliabilityPanel
 from .runs import Answer, State
 
 VERDICTS = {"passed": (SUCCESS, "Passed"), "failed": (DANGER, "Failed"), "not_checked": (WARNING, "Not checked")}
@@ -42,6 +43,8 @@ class AnswerDetail(QWidget):
     fly_requested = Signal(str)
     """The name of the launch."""
     stop_flying_requested = Signal(str)
+    assess_requested = Signal(object)
+    """A ``ReliabilityRequest``."""
     flight_requested = Signal(str, str)
     """The directory of a Flight Lab run and a name for it."""
 
@@ -72,6 +75,9 @@ class AnswerDetail(QWidget):
         self.ascent.scene_requested.connect(self._open_scene)
         self.ascent.flight_requested.connect(self._open_flight)
         page.addWidget(self.ascent)
+        self.reliability = ReliabilityPanel()
+        self.reliability.assess_requested.connect(self.assess_requested)
+        page.addWidget(self.reliability)
         self.body = QWidget()
         page.addWidget(self.body)
         page.addStretch(1)
@@ -134,7 +140,7 @@ class AnswerDetail(QWidget):
         self.step_buttons, self.step_states = {}, {}
         group = QButtonGroup(self)
         for i, name in enumerate((ROUTE, LAUNCH, ASCENT, VIEW, RELIABILITY, ARRIVAL)):
-            if name in (ROUTE, LAUNCH, ASCENT, VIEW):
+            if name != ARRIVAL:
                 title = self.step_buttons[name] = QPushButton(name)
                 title.setObjectName("missionStep")
                 title.setCheckable(name != VIEW)
@@ -208,6 +214,7 @@ class AnswerDetail(QWidget):
         self.body.setVisible(route and self.step == ROUTE)
         self.launch.setVisible(route and self.step == LAUNCH)
         self.ascent.setVisible(route and self.step == ASCENT)
+        self.reliability.setVisible(route and self.step == RELIABILITY)
         if route:
             self.step_buttons[self.step].setChecked(True)
 
@@ -288,12 +295,13 @@ class AnswerDetail(QWidget):
         self.progress_text.setText(text)
 
     def _show_route(self, answer: Answer) -> None:
-        for step in mission_steps(answer.record, answer.launches["launches"]):
+        for step in mission_steps(answer.record, answer.launches["launches"], answer.reliability):
             label = self.step_states[step.name]
             label.setText(step.state)
             label.setStyleSheet(f"color: {DANGER if step.problem else INK_SECONDARY if step.works else INK_MUTED};")
         self.launch.show_launches(answer.record, answer.launches)
         self.ascent.show_ascent(answer.record, answer.launches)
+        self.reliability.show_reliability(answer.reliability)
         route, check, agreement = answer.route, answer.record["check"], answer.record["answer"]["agreement"]
         events = route["events"]
         for name, text in (("Total delta-v", f"{route['total_dv_m_s']:,.0f} m/s"),

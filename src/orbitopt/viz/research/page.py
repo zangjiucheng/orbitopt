@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from orbitopt.solve.launch import LaunchRequest
+from orbitopt.solve.reliability import ReliabilityRequest
 from orbitopt.solve.tour import TourQuestion
 from orbitopt.viz.theme import (
     ACCENT_DIM,
@@ -170,6 +171,7 @@ class ResearchPage(QWidget):
         self.answer.compare_requested.connect(self._compare)
         self.answer.fly_requested.connect(self._fly)
         self.answer.stop_flying_requested.connect(self._stop_flying)
+        self.answer.assess_requested.connect(self._assess)
         self.answer.flight_requested.connect(self.flight_requested)
         self.waiting = text_label("Reading runs…")
         self.waiting.setAlignment(Qt.AlignCenter)
@@ -411,6 +413,12 @@ class ResearchPage(QWidget):
         self.answer.ascent.show_busy("Stopping.")
         directory = self._selected
         self._submit(lambda runs: runs.stop_flying(directory, launch))
+
+    def _assess(self, request: ReliabilityRequest) -> None:
+        self.notice.hide()
+        self.answer.reliability.show_busy()
+        directory = self._selected
+        self._submit(lambda runs: runs.assess(directory, request))
 
     def _show_busy(self, text: str) -> None:
         (self.answer if isinstance(self._snapshot.selected, Answer) else self.detail).show_busy(text)

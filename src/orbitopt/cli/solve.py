@@ -71,6 +71,31 @@ def _cmd_orbit(args):
     _fly(args, lambda **search: launch_to_orbit(*asked, folder, payload_kg=args.payload_kg, **search), _orbit_text)
 
 
+def _cmd_reliability(args):
+    """`orbitopt solve reliability`. Exit 0: assessed, whatever the rate is. 2: the request is wrong."""
+    import sys
+
+    from orbitopt.solve.reliability import ReliabilityRequest
+    from orbitopt.solve.reliability_commands import assess_tour
+
+    given = {name: value for name, value in (("reserve_m_s", args.reserve), ("samples", args.samples),
+                                             ("seed", args.seed)) if value is not None}
+
+    def progress(done, total):
+        if sys.stderr.isatty():
+            print(f"\rflying: {done:,} of {total:,}", end="\n" if done == total else "", file=sys.stderr, flush=True)
+
+    try:
+        found = assess_tour(args.directory, ReliabilityRequest.from_dict(given), progress=progress)
+    except KeyboardInterrupt:
+        print("\ninterrupted; nothing is kept", file=sys.stderr)
+        raise SystemExit(130) from None
+    except (ValueError, OSError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(2) from None
+    print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else _reliability_text(found))
+
+
 def _fly(args, fly, text):
     """Run ``fly(generations=, workers=, progress=)``, a search of simulated ascents, and print what it found."""
     import os
@@ -301,6 +326,30 @@ def _orbit_text(found):
     return "\n".join(lines)
 
 
+def _reliability_text(found):
+    from orbitopt.solve.reliability import ERROR_NAMES, FLOWN, limits_text, reserve_text, success_text
+
+    result = found["result"]
+    lines = [success_text(found), f"  flown          {FLOWN[found['mission']['from']]}", "",
+             "  reserve that is enough for"]
+    lines += [f"    {row['part']:>4.0%} of flights  {reserve_text(row)}" for row in result["needed_m_s"]]
+    lines += ["", f"  {'corrections, m/s':<26}{'half need less':>16}{'99% need less':>16}"]
+    lines += [f"    {row['what']:<24}{row['median_m_s']:>16,.1f}{row['p99_m_s']:>16,.1f}" for row in result["steps"]]
+    lines += ["", "  one kind of error alone, reserve for 99% of flights"]
+    lines += [f"    {ERROR_NAMES[row['error']]:<24}{reserve_text(row)}" for row in result["alone"]]
+    lines += ["", f"  {'lowest altitude, km':<26}{'planned':>12}{'99% of flights':>24}{'atmosphere':>12}"]
+    lines += [f"    {row['planet'].capitalize():<24}{row['planned_km']:>12,.0f}"
+              f"{row['low_km']:>14,.0f} to{row['high_km']:>7,.0f}{row['atmosphere_km']:>12,.0f}"
+              for row in result["passes"]]
+    if text := limits_text(found):
+        lines += [f"    {text}"]
+    if mass := found["propellant"]:
+        lines += ["", f"  mass at the target {mass['mass_at_target_kg']:,.0f} kg, or "
+                  f"{mass['with_reserve_spent_kg']:,.0f} kg when the whole reserve is spent"]
+    lines += ["  errors, one sigma"] + [f"    - {text}" for text in found["sources"]]
+    return "\n".join([*lines, "  not modelled", *(f"    - {text}" for text in found["not_modelled"])])
+
+
 def _options_text(found, payload_kg):
     """One line for each site and liftoff, because a rocket that cannot wait long takes another window."""
     from orbitopt.solve.launch import option_mark
@@ -375,6 +424,18 @@ def register(sub):
                         help="simulations at the same time (default: one less than the processors, at most 8)")
     ascent.add_argument("--json", action="store_true", help="print the result as JSON")
     ascent.set_defaults(handler=_cmd_ascent)
+    reliability = solve_sub.add_parser(
+        "reliability", help="fly a finished tour many times with launch, burn and navigation errors: how often it "
+                            "works and how much propellant the corrections need")
+    reliability.add_argument("directory", metavar="DIR", help="directory of a finished answer. Its newest launch and "
+                                                              "ascent count if they work")
+    reliability.add_argument("--reserve", type=float, default=None, metavar="M/S",
+                             help="delta-v that the spacecraft keeps for corrections (default 100, an assumption)")
+    reliability.add_argument("--samples", type=int, default=None, metavar="N", help="flights (default 1000)")
+    reliability.add_argument("--seed", type=int, default=None, metavar="N",
+                             help="another number draws other errors (default 1)")
+    reliability.add_argument("--json", action="store_true", help="print the result as JSON")
+    reliability.set_defaults(handler=_cmd_reliability)
     orbit = solve_sub.add_parser(
         "orbit", help="launch into an orbit around Earth: search the ascent, fly it, check it and show it in 3D")
     orbit.add_argument("--site", required=True, metavar="SITE", help="launch site, e.g. cape-canaveral")

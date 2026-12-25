@@ -24,9 +24,11 @@ class Step:
     problem: bool = False
 
 
-def mission_steps(record: Mapping, launches: Sequence[Mapping]) -> tuple[Step, ...]:
+def mission_steps(record: Mapping, launches: Sequence[Mapping],
+                  reliability: Mapping | None = None) -> tuple[Step, ...]:
     """The steps of a mission with what is done. ``record`` is a finished answer with a route, ``launches`` are its
-    launches with the newest first, as ``read_flown_launches`` gives them. The newest one is the mission's launch."""
+    launches with the newest first, as ``read_flown_launches`` gives them. The newest one is the mission's launch.
+    ``reliability`` is what ``read_reliability`` gives."""
     now = launches[0] if launches else None
     if not starts_at_earth(record):
         launch = Step(LAUNCH, "only from Earth")
@@ -39,7 +41,15 @@ def mission_steps(record: Mapping, launches: Sequence[Mapping]) -> tuple[Step, .
     flown = now is not None and now["scene"]
     return (Step(ROUTE, f"{record['answer']['route']['total_dv_m_s']:,.0f} m/s"), launch,
             _ascent_step(record, now), Step(VIEW, "liftoff to arrival" if flown else "route only"),
-            Step(RELIABILITY, NOT_CONNECTED, works=False), Step(ARRIVAL, NOT_CONNECTED, works=False))
+            _reliability_step(reliability), Step(ARRIVAL, NOT_CONNECTED, works=False))
+
+
+def _reliability_step(found: Mapping | None) -> Step:
+    if not found or found["record"] is None:
+        outdated = found and found["state"] == "outdated"
+        return Step(RELIABILITY, "mission changed since" if outdated else "not assessed yet")
+    success = found["record"]["result"]["success"]
+    return Step(RELIABILITY, f"{success['rate']:.1%} on course")
 
 
 def _ascent_step(record: Mapping, now: Mapping | None) -> Step:

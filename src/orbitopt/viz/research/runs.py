@@ -23,7 +23,9 @@ from orbitopt.evolve.database import FORMAT, Database, RunError
 from orbitopt.solve import ascent, ascent_commands
 from orbitopt.solve import commands as solving
 from orbitopt.solve import launch_commands as launching
+from orbitopt.solve import reliability_commands
 from orbitopt.solve.launch import LaunchRequest
+from orbitopt.solve.reliability import ReliabilityRequest
 from orbitopt.solve.tour import TourQuestion
 
 from .config import RunConfig
@@ -85,7 +87,7 @@ class Run:
 class Answer:
     """One tour question. ``record`` is what ``orbitopt.solve.commands.read`` returns, and empty when it is damaged.
     ``launches`` is what ``orbitopt.solve.ascent_commands.read_flown_launches`` returns. The ``ascent`` of each launch
-    also has ``can_stop`` and ``error`` here."""
+    also has ``can_stop`` and ``error`` here. ``reliability`` is what ``read_reliability`` returns."""
 
     directory: Path
     state: State
@@ -95,6 +97,7 @@ class Answer:
     error: str = ""
     can_stop: bool = False
     launches: dict = field(default_factory=lambda: {"launches": [], "options": None})
+    reliability: dict = field(default_factory=lambda: {"state": "none", "record": None})
 
     @property
     def name(self) -> str:
@@ -152,7 +155,8 @@ class Runs:
 
     def read(self, directory: Path) -> Run | Answer:
         asked = (directory / solving.QUESTION).exists()
-        names = (solving.QUESTION, solving.ANSWER, solving.CHECK, launching.FOLDER) if asked else (
+        names = (solving.QUESTION, solving.ANSWER, solving.CHECK, launching.FOLDER,
+                 reliability_commands.RELIABILITY) if asked else (
             "config.json", "programs.jsonl", "holdout.json")
         paths = [directory / name for name in names]
         if asked:
@@ -162,7 +166,7 @@ class Runs:
         if known and known[0] == files:
             return known[1]
         run = self._read_answer(directory) if asked else self._read(directory)
-        if run.state is State.FINISHED and not (asked and run.flying):  # only launches are still written to it
+        if run.state is State.FINISHED and not (asked and run.flying):  # an answer's launches still change
             self._finished[directory] = files, run
         return run
 
@@ -198,9 +202,11 @@ class Runs:
         if record["finished"]:
             try:
                 launches = self._launches(directory)
+                reliability = reliability_commands.read_reliability(record, launches["launches"])
             except solving.AnswerError as error:  # the answer itself is fine
                 return Answer(directory, State.FINISHED, **times, record=record, error=str(error))
-            return Answer(directory, State.FINISHED, **times, record=record, launches=launches)
+            return Answer(directory, State.FINISHED, **times, record=record, launches=launches,
+                          reliability=reliability)
         if pid is not None or record["running"]:
             return Answer(directory, State.RUNNING, **times, record=record)
         return Answer(directory, State.INTERRUPTED, **times, record=record, error=_logged_error(directory))
@@ -242,6 +248,16 @@ class Runs:
     @staticmethod
     def compare(directory: Path) -> None:
         launching.compare_tour(directory)
+
+    @staticmethod
+    def assess(directory: Path, request: ReliabilityRequest) -> None:
+        """Takes some seconds of arithmetic, which would hold up the window from a thread of this process."""
+        done = subprocess.run(
+            [sys.executable, "-m", "orbitopt", "solve", "reliability", str(directory), "--reserve",
+             repr(request.reserve_m_s), "--samples", str(request.samples), "--seed", str(request.seed)],
+            stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
+        if done.returncode:
+            raise RunError((done.stderr.strip() or "It ended without a message").splitlines()[-1])
 
     def fly(self, directory: Path, launch: str) -> None:
         """Fly the ascent of the launch with this name. It takes minutes, so it has a process of its own."""
