@@ -394,7 +394,7 @@ jobs:
     # Same locked CPU env on macOS: micromamba picks the osx-arm64 section of
     # cpu.conda-lock.yml from the runner's native subdir. macOS runners have a
     # real window server, so Qt/VTK need no xvfb. Intel macOS (osx-64) takes
-    # over four hours, so it runs weekly in macos-intel.yml.
+    # about four hours, so it runs weekly in macos-intel.yml.
     name: test (CPU, osx-arm64, locked env)
     runs-on: macos-15
     defaults:

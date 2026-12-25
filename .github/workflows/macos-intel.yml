@@ -1,6 +1,6 @@
 name: Intel macOS
 
-# The full suite takes over four hours on the Intel runner, so it does not run
+# The full suite takes about four hours on the Intel runner, so it does not run
 # on every push. Start it by hand after a change to the osx-64 lockfile section.
 on:
   schedule:
