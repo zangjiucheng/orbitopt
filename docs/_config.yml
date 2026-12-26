@@ -96,6 +96,61 @@ defaults:
   - scope: { path: "" }
     values: { layout: default }
 
+  # Dated reports and decisions belong to a section, so that the top of the sidebar has the guides only. A longer
+  # path below, or front matter, gives a page another section.
+  - scope: { path: "benchmarks" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "adr" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "design" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "gpu-regression" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "traceability" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "attitude.md" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "constellation.md" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "mission-plan-ir.md" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "release-manifest.md" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "e33-02-release-acceptance.md" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "r02-01-ci-qualification.md" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "r02-08-cross-distribution-calibration.md" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "r02-12-deployment-consistency.md" }
+    values: { parent: "Engineering", nav_order: 50 }
+  - scope: { path: "e10-07-full-recovery-reflight.md" }
+    values: { parent: "Flight Lab", nav_order: 50 }
+  - scope: { path: "e5-08-new-vehicle-dc7-report.md" }
+    values: { parent: "Flight Lab", nav_order: 50 }
+  - scope: { path: "e5-08-new-vehicle-starbase-report.md" }
+    values: { parent: "Flight Lab", nav_order: 50 }
+  - scope: { path: "gnc-contract.md" }
+    values: { parent: "Rendezvous", nav_order: 50 }
+  - scope: { path: "adr/gnc-0001-five-record-gnc-contracts-and-a-uniform-clock.md" }
+    values: { parent: "Rendezvous", nav_order: 50 }
+  - scope: { path: "adr/gnc-0002-relative-state-ekf-on-the-contract-seam.md" }
+    values: { parent: "Rendezvous", nav_order: 50 }
+  - scope: { path: "adr/gnc-0003-constrained-feedback-lqr-vs-mpc-on-the-rendezvous-approach.md" }
+    values: { parent: "Rendezvous", nav_order: 50 }
+  - scope: { path: "adr/rendezvous-0006-independent-robustness-reflight.md" }
+    values: { parent: "Rendezvous", nav_order: 50 }
+  - scope: { path: "optimization/uncertainty.md" }
+    values: { parent: "Optimization", nav_order: 50 }
+  - scope: { path: "adr/optimization-0002-uncertainty-aware-ir.md" }
+    values: { parent: "Optimization", nav_order: 50 }
+  - scope: { path: "science/bounded-investigation.md" }
+    values: { parent: "Scientific experimentation", nav_order: 50 }
+  - scope: { path: "science/experiment-artifact-standard.md" }
+    values: { parent: "Scientific experimentation", nav_order: 50 }
+  - scope: { path: "science/qualification.md" }
+    values: { parent: "Scientific experimentation", nav_order: 50 }
+
   # Flight Lab: its user guide is the section page.
   - scope: { path: "flightlab.md" }
     values: { title: "Flight Lab", nav_order: 4, has_children: true, has_toc: false }

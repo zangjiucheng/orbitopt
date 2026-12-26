@@ -1,6 +1,6 @@
 ---
 title: Multi-body astrodynamics
-nav_order: 15
+nav_order: 4.8
 ---
 
 # Multi-body astrodynamics

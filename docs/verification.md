@@ -10,7 +10,7 @@ For the reviewed E1–E4 integration and its fixes, see the
 
 The `verification-report-1.0` document contains residuals, omitted effects,
 integrator settings, provenance and a canonical SHA-256 digest. Reports are
-written beside mission scenes and by Flight Lab, `orbitopt launch` and the
+written beside mission scenes and by Flight Lab, `orbitopt solve orbit` and the
 reference-scenario chain. Inspect both the overall result and its evidence.
 
 ## Three kinds of evidence

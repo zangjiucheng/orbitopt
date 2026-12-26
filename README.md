@@ -14,9 +14,9 @@
 
 </div>
 
-**orbitopt** is an open-source framework for orbital mechanics, trajectory optimization, and mission design. **Mission Control** visualizes trajectories, telemetry, and verification results. **Flight Lab** simulates launch, booster recovery, and orbital rendezvous with closed-loop GNC. **Optimization Studio** translates natural-language problems into mathematical formulations for numerical optimization. Built on PyKEP, PyGMO, TudatPy, and CuPy, orbitopt integrates GPU-accelerated computation with independent physical verification.
+**orbitopt** plans space missions on your computer. You ask for a route, such as Earth to Mars in 2028. It finds a cheap one, checks it with a second calculation, chooses a launch, flies the ascent and the arrival, and shows the mission in 3D. When its search method is too weak for your questions, it can evolve a better one. It is built on PyKEP, PyGMO, TudatPy and CuPy.
 
-![Mission Control's Home page: three cards for Mission Control, Flight Lab and the Optimization Studio over an animated orbit diagram](docs/assets/mission-control-landing.png)
+![The Research page with a finished mission from Earth to Mars: route, launch, ascent, reliability and arrival](docs/assets/research-answer.png)
 
 ## Quick start
 
@@ -29,23 +29,35 @@ pip install -e . --no-deps
 orbitopt
 ```
 
-See [installation](docs/quickstart.md#installation) for GPU, macOS, Windows
-and viewer-only options. Use `orbitopt --help` for commands.
+The app opens on the Research page. Click **Solve a tour** to ask a first question. The
+[quickstart](docs/quickstart.md#installation) has the options for GPU, Windows and a
+viewer without solvers.
 
-## Explore
+## One project, step by step
 
-- [Quickstart](docs/quickstart.md): run YAML mission configs and inspect outputs.
-- [Mission Control](docs/guide.md): 3D view, timeline, telemetry and verification.
-- [Multi-body studies](docs/multibody.md) and [space environment](docs/space-environment.md): CR3BP orbit families and force-model comparisons.
-- [Flight Lab](docs/flightlab.md): ascent, recovery and run comparisons;
-  [Vehicle view](docs/flightlab.md#vehicle-view) shows the catalog and flight overlays.
-- [Orbital rendezvous](docs/rendezvous-quickstart.md): open the precomputed target and chaser replay, or build one from a sealed plan.
-- [Closed-loop rendezvous](docs/rendezvous.md#closed-loop-guidance-e13): see navigation, feedback and safety-supervisor results.
-- [Optimization Studio](docs/agent/studio.md): build and solve problems, [replay science cases](docs/agent/studio.md#replay-a-science-case), or [compare robust designs](docs/optimization/uncertainty.md#the-robust-optimization-studio).
-- [Computed mission](docs/computed-mission.md): replay ascent and recovery,
-  then propagate across TudatPy and G-FOLD environments;
-  [Kourou/Starbase designs](docs/e5-08-new-vehicle-report.md) report remaining qualification gaps.
-- [API reference](docs/api.md): Python interfaces, CLI commands and schemas.
+```bash
+orbitopt solve tour --planets earth,mars \
+  --launch-from 2028-10-01 --launch-to 2029-03-01 -o runs/mars-2028
+orbitopt solve launch runs/mars-2028 --site cape-canaveral --vehicle falcon-9 --payload-kg 1500
+orbitopt solve ascent runs/mars-2028
+orbitopt solve reliability runs/mars-2028
+orbitopt solve arrival runs/mars-2028
+orbitopt view runs/mars-2028/arrival.scene.json
+```
+
+The ascent needs a simulator that `python scripts/fetch_opentsiolkovsky.py` downloads.
+[A project from start to finish](docs/project.md) explains each step and its result.
+
+## Guides
+
+- [A project from start to finish](docs/project.md): the whole process on one mission.
+- [Improve the search method](docs/improve-method.md): evolve a search program and write a suite.
+- [Other ways to run a mission](docs/mission-configs.md): Earth orbits and YAML configs.
+- [Using Mission Control](docs/guide.md): pages, controls and shortcuts of the app.
+- [Flight Lab](docs/flightlab.md): ascent and booster recovery in detail.
+- [Rendezvous](docs/rendezvous.md), [multi-body orbits](docs/multibody.md) and [space environment](docs/space-environment.md).
+- [Optimization problems in plain language](docs/agent/index.md).
+- [All documentation](docs/docs.md) and the [API reference](docs/api.md).
 
 Verification applies to declared models and tolerances. See
 [verification](docs/verification.md) and

@@ -6,7 +6,7 @@ its values are task acceptance numbers, fixed before any optimisation
 runs — not tunables discovered at runtime.
 
 ```bash
-orbitopt rendezvous studio --config PATH   # any file this schema
+orbitopt rendezvous studio --config PATH -o runs/my-rendezvous   # any file this schema
 ```
 
 ## Mission and dynamics

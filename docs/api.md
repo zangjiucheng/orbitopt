@@ -20,7 +20,7 @@ that an internal implementation is a stable compatibility promise. Private
 names and inherited third-party methods are omitted. Where source docstrings
 are absent, the reference says so and links to the implementation.
 
-The [quickstart](quickstart.md) introduces common workflows. The
+[A project from start to finish](project.md) shows the common commands in order. The
 [engineering notes](engineering-notes.md) explain numerical assumptions.
 
 ## Mission and qualification interfaces

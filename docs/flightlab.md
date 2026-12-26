@@ -24,7 +24,7 @@ orbitopt flight simulate src/orbitopt/data/flightlab/scenarios/leo_two_stage.yam
 orbitopt
 ```
 
-Select **Runs** to open the run. To export a standalone scene, use
+Select the run on the **Research** page to open it. To export a standalone scene, use
 `orbitopt flight to-scene runs/leo/ -o scene.json`. The
 [command reference](https://zangjiucheng.github.io/orbitopt/api/cli/flight/)
 lists all options.
@@ -33,7 +33,7 @@ lists all options.
 
 - **Run list:** scans `./runs`, `ORBITOPT_FLIGHT_RUNS` (platform path separator)
   and remembered **Add folder…** locations. **Refresh** finds new runs;
-  `orbitopt launch -o DIR` produces the listed `DIR/ascent` run.
+  `orbitopt solve orbit -o DIR` produces the listed `DIR/ascent` run.
 - **Shared view:** selecting a run loads the 3D scene, timeline, Flight and
   Verification tab. Returning to **Missions** restores the previous mission.
 - **Flight tab:** launch inputs, target and achieved orbit, and seekable events.
@@ -100,7 +100,7 @@ the desktop mode renders runs rather than configuring or flying them.
 
 ## Vehicle view
 
-Open **Vehicles** in the top workspace bar and select a catalog vehicle. This read-only
+Open **Vehicles** in the **Advanced** menu and select a catalog vehicle. This read-only
 page shows its stage profile, masses, thrust, ideal Δv, recovery reserves
 and declared thrust/staging schedule. Profiles use declared geometry when
 available; otherwise they are labelled **schematic, not to scale**. Hover

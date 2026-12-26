@@ -2,73 +2,90 @@
 title: Mission Control
 nav_order: 3
 permalink: /guide.html
-description: Use the 3D view, timeline and verification reports in Mission Control.
+description: The pages, controls and shortcuts of the desktop app.
 ---
 
 # Using Mission Control
 
-Mission Control links a 3D view, timeline, charts and verification reports.
-[Install orbitopt](quickstart.md#installation), then run `orbitopt`.
+Mission Control is the desktop app. This page describes its pages and controls. To
+learn the process on a real mission, read
+[A project from start to finish](project.md).
 
-## Home
+[Install orbitopt](quickstart.md#installation), then run `orbitopt` in the directory
+where you want your results.
 
-Mission Control opens on **Home**, a page with three cards:
+## Research, the home page
 
-- **Mission Control:** open any built-in mission directly, or enter the
-  **Missions** workspace.
-- **Flight Lab:** open **Runs**, **Vehicles** or **Compare**.
-- **Optimization Studio:** open **Optimize**, **Robust** or Preferences.
-
-Home loads no 3D engine, so the window is ready in about a second. PyVista and
-VTK load the first time you open a mission or a flight run; the badge at the
-bottom right changes from **3D ENGINE · STANDBY** to **READY**. Optimize,
-Robust, Vehicles and Compare never load them. Click the **ORBITOPT** mark in
-the top bar, or press **Command/Ctrl+0**, to return to Home.
+The app opens on **Research**. The left side lists all work on this computer, the
+newest first. The right side shows the entry that you select.
 
 <figure>
-<img src="assets/mission-control-landing.png" alt="Mission Control's Home page with cards for Mission Control, Flight Lab and the Optimization Studio" />
+<img src="assets/research-answer.png" alt="The Research page with a list of work on the left and the Earth to Mars mission on the right" />
 </figure>
+
+| Control | What it does |
+|---|---|
+| **Solve a tour** | Opens a form for a new question. It takes minutes and asks no model. |
+| **New run** | Opens a form for a run that [improves the search method](improve-method.md). |
+| **Folder…** | Shows the work in another folder only. |
+| **Everything** | Switches the list between all work, and tours and method runs. |
+
+A tour shows six steps: **Route**, **Launch**, **Ascent**, **3D view**,
+**Reliability** and **Arrival**. Select a step to see its result or to compute it.
+**Change the question** copies the question into the form. **Open in 3D** plays the
+mission, and **Back to the mission card** returns from there.
+
+A method run shows the score of the best program against the first one, the cost so
+far, and the program itself.
+
+For any other entry, such as a flight or a robust pair, the page shows its own check
+and a button that opens it on the page that made it.
+
+The list covers `./runs`, `~/orbitopt` and the folders that you chose on other pages.
+`orbitopt runs` prints it in a terminal.
+
+## Advanced pages
+
+The **Advanced** menu has the pages for special subjects:
+
+| Page | Use it to |
+|---|---|
+| **Missions** | Play the built-in missions and your own scenes in 3D. |
+| **Runs** | Replay a [Flight Lab](flightlab.md) flight with its telemetry. |
+| **Vehicles** | Look at the [vehicle catalog](flightlab.md#vehicle-view). |
+| **Compare** | Put two flights side by side. |
+| **Optimize** | Solve a [mathematical problem](agent/studio.md) from a description. |
+| **Robust** | Compare a design with and without [uncertainty](optimization/uncertainty.md#the-robust-optimization-studio). |
+| **Environment** | Compare two [force models](space-environment.md) on one orbit. |
+| **Multi-body** | Study [three-body orbits](multibody.md). |
+
+**Command/Ctrl+1** to **Command/Ctrl+8** open these pages in menu order.
+**Command/Ctrl+0** returns to Research. **Command/Ctrl+K** searches missions, runs,
+vehicles and pages.
+
+## The 3D window
+
+**Missions** and **Runs** share this window.
 
 <figure>
 <img src="assets/mission-control-starship-landing.png" alt="Mission Control showing a Starship landing scene and its timeline" />
 <figcaption>Sentinel-2 cloudless 2024 by EOX IT Services GmbH, containing modified Copernicus Sentinel data 2024 (CC BY-NC-SA 4.0).</figcaption>
 </figure>
 
-## Install and open
+- **List on the left:** select a mission or a flight. **Command/Ctrl+B** hides it.
+- **3D view:** click a body to select it. **CENTER** changes the body that stays in
+  the middle.
+- **Inspector on the right:** bodies, maneuvers and the selected candidate. In Runs,
+  **Flight** has the flight data. **Verification** lists the checks and their limits.
+  `I` or **Command/Ctrl+Shift+B** hides the inspector.
+- **Bodies strip:** follow a body without changing the inspector.
+- **Charts:** click or drag to change the time. In Runs, double-click a plot to
+  enlarge it.
+- **Timeline:** play the mission and move through it.
 
-Built-in scenes open from packaged data. The title bar offers to recompute a
-scene if it was made with older code; computed scenes are cached. Open a JSON
-scene with *File › Open scene file…*, or use `orbitopt view <mission>` for the
-single-scene viewer.
-
-## The window
-
-- **Workspace bar:** switch between **Missions**, **Runs**, **Vehicles**,
-  **Compare**, **Optimize**, **Robust**, **Environment** and **Multi-body**. Runs, Vehicles and Compare are the
-  [Flight Lab](flightlab.md) views; Optimize is the
-  [Optimization Studio](agent/studio.md). The **ORBITOPT** mark returns to Home.
-- **Context list:** select a mission, saved run or catalog vehicle.
-- **3D view:** select a body; use **CENTER** to change the reference body.
-- **Charts:** click or drag the distance chart to change time; the launch-window
-  chart shows screened candidates when available.
-- **Inspector:** in Missions, inspect bodies, maneuvers and the selected
-  candidate. Runs uses **Flight** for flight data. **Verification** shows
-  checks and tolerances in both workspaces.
-- **Timeline:** play, scrub and zoom through the mission.
-- **Bodies strip above the plots:** focus and follow a body or site without
-  changing Inspector tabs. In Runs, double-click a telemetry plot to expand it;
-  scroll to zoom, right-drag to pan and hover for exact values.
-
-Panels share the selected body and mission time. The breadcrumb shows the
-current workspace and selection. Use the top-bar panel buttons to show or
-hide the context list and inspector; `I` also toggles the inspector.
-
-Press **Command/Ctrl+K** to search missions, runs, vehicles and workspaces.
-**Command/Ctrl+1–8** selects the eight workspaces in order and
-**Command/Ctrl+0** returns to Home;
-**Command/Ctrl+B** toggles the context list and **Command/Ctrl+Shift+B** the
-inspector. Vehicles and Compare hide the scene controls and inspector.
-See [Vehicle view](flightlab.md#vehicle-view) for profiles and flight overlays.
+All parts show the same body at the same time. To open a scene file, use
+*File › Open scene file…* or `orbitopt view`. If a scene was made with older code, the
+title bar offers to compute it again.
 
 ## Environment and multi-body studies
 
@@ -210,7 +227,7 @@ orbitopt run my_mission.yaml
 orbitopt view my_mission.yaml
 ```
 
-See [mission configs](quickstart.md#mission-configs). After editing code, use
+See [mission configs](mission-configs.md#mission-configs). After editing code, use
 the title-bar **Reload** button or Command/Ctrl+R to restart the compute worker
 and recompute the current mission.
 
