@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "d964a37723311aebcbabb4f4e056b6fcc304f08c",
+    "head_sha": "457ca928ac3eb2095b129d38a3f901d2c427bb9d",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4053,8 +4053,8 @@
       },
       {
         "path": ".github/workflows/translate.yml",
-        "sha256": "54aa330133e16a73662416b2ab13796fd0d99f2cbb54a8f3f9b0e7dd2315a95c",
-        "bytes": 3356,
+        "sha256": "4c07595aaa42d11f75acbfd8e8d39561f0d3cb12f5595c7fc34e65abcbd38ccd",
+        "bytes": 3460,
         "name": "Translate documentation",
         "jobs": [
           "translate"
@@ -4066,8 +4066,8 @@
   "documentation": [
     {
       "path": "README.md",
-      "sha256": "bbf3933847821e67fa9077dbfdc261fea18393bde3fb4c15e78d4c5a84583447",
-      "bytes": 3419
+      "sha256": "5cc9a2e0543058dca60e60b65668e07fbce98c5f99f33e63409cbee3734caf4d",
+      "bytes": 3427
     },
     {
       "path": "docs/acceptance-e1-e4.md",
@@ -4221,7 +4221,7 @@
     },
     {
       "path": "docs/agent/studio.md",
-      "sha256": "ba90d2cb66787a12610c35c03165011f3580008cc6438ed2ae9af9293a159997",
+      "sha256": "bbfaf0a111117de47b9a7532c5e25f7fbf6cbc46a4dfc5780887214ee59a9623",
       "bytes": 14555
     },
     {
@@ -4471,8 +4471,8 @@
     },
     {
       "path": "docs/computed-mission.md",
-      "sha256": "790033707d66aa09fe1acf6d5452cee3d548935b381575ff6bad062f4d5f4b3c",
-      "bytes": 14571
+      "sha256": "808cabd93ea496bc7a268c1c0430382011a7db21e6e4fdaccb6c99436354a6bd",
+      "bytes": 14686
     },
     {
       "path": "docs/constellation.md",
@@ -4481,8 +4481,8 @@
     },
     {
       "path": "docs/design/ui-modular-workspace.md",
-      "sha256": "91c45e6996ce3fa74ccec03d2e5fa221ba5b11ee8fe90b9ddceb0342820355a0",
-      "bytes": 37617
+      "sha256": "cf5decc81e9979b446893a84c565bd07613aa10062e852229971b34024885c58",
+      "bytes": 37775
     },
     {
       "path": "docs/docs.md",
@@ -4541,8 +4541,8 @@
     },
     {
       "path": "docs/flightlab.md",
-      "sha256": "e2468ff9d72d0b6e23f5dc0aaea402424539042be9113a1c8b9e5022f847a8f0",
-      "bytes": 24875
+      "sha256": "4318d3daf59a566f9eca6e2b3ae1f843b89d58b94e16a0bf5b8ddd5086e5583e",
+      "bytes": 25017
     },
     {
       "path": "docs/gnc-contract.md",
@@ -4566,13 +4566,13 @@
     },
     {
       "path": "docs/guide.md",
-      "sha256": "dfcdfaa3a6fafd8c82284fbb8c85371f3de289289a3dec226b26b834944926c4",
-      "bytes": 10909
+      "sha256": "57904f21a15afb8c8829420261ec71a1aa508273662af38c496989e07a1f0294",
+      "bytes": 11659
     },
     {
       "path": "docs/improve-method.md",
-      "sha256": "3404989b0150934eed9fdd3cf53ed3de7436e5b2e221ff4f00906d218564211c",
-      "bytes": 5649
+      "sha256": "2fea134943b2f7012d9ea886ee3a87f4003babc9e87db6b39f12366e14fe4c0b",
+      "bytes": 5668
     },
     {
       "path": "docs/launch-data-sources.md",
@@ -4586,8 +4586,8 @@
     },
     {
       "path": "docs/mission-configs.md",
-      "sha256": "50ad28346f976fa8c4745913b11f60c1c7c8cbd2493f2d31b578700538fd8d11",
-      "bytes": 4406
+      "sha256": "27db29b3e924deb4e0a7dc9fa765d7f8099f958c9476e6f9e52071a9743991ff",
+      "bytes": 4414
     },
     {
       "path": "docs/mission-control-worker-lifecycle.md",
@@ -4631,8 +4631,8 @@
     },
     {
       "path": "docs/optimization/uncertainty.md",
-      "sha256": "0d2076c4bad2277a7e648b2ec700b6861eca8f487db16a4d8de89fb6af982fa4",
-      "bytes": 31958
+      "sha256": "b600ba869f05ded005984d74db9a6d4ae4c3825a6f7cc73b87fc6b5b57205968",
+      "bytes": 32042
     },
     {
       "path": "docs/optimization/verification.md",
@@ -4641,13 +4641,13 @@
     },
     {
       "path": "docs/project.md",
-      "sha256": "bdfec76e85b5d4cd87a3fa710cc9f9769e68ae90337ce634222cab66b468c38c",
-      "bytes": 10338
+      "sha256": "87c65c624dcc99fe171a3c46c29bb2787b913ae46c0a560f21ab8a0d13ff93f7",
+      "bytes": 10365
     },
     {
       "path": "docs/quickstart.md",
-      "sha256": "6c91008681a6bd3a605b3750565a2cbc4f80221745727c8bae8455b1e3aeb1c4",
-      "bytes": 3199
+      "sha256": "5fd03a20923ddd48f8ebd02c10216616e3bedb9f316ad912a88e6ebcff3c2bed",
+      "bytes": 3207
     },
     {
       "path": "docs/r02-01-ci-qualification.md",
@@ -4681,8 +4681,8 @@
     },
     {
       "path": "docs/rendezvous-quickstart.md",
-      "sha256": "b8dd8dc68acf0206271189b8d2faebe24b6051234286d315f709de3d77315b34",
-      "bytes": 3120
+      "sha256": "abdb15baf9e24d8191783440f4f40daba34255eb7622ed5aeace0267c9d16ba5",
+      "bytes": 3193
     },
     {
       "path": "docs/rendezvous-theory.md",
@@ -4771,7 +4771,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "3bae6155730003d7ed4e4984f7670509615749e546eb5cc83079100d03af9507",
+      "sha256": "25a0b465e306e085c03444e56fc2e8b7e8221cfbd7f11e02d0a2c3c049317fbb",
       "bytes": 145356
     },
     {
@@ -4921,12 +4921,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "8a874931e4c6b5badc10a54dcfd2cb3d121f9ea5a40cfdd25670707e398bbb40",
+          "sha256": "30a6ff90cdcbaf146465f1391d0653305658f517b4c28d643d59a1d8ae5f248a",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "3bae6155730003d7ed4e4984f7670509615749e546eb5cc83079100d03af9507",
+          "sha256": "25a0b465e306e085c03444e56fc2e8b7e8221cfbd7f11e02d0a2c3c049317fbb",
           "bytes": 145356
         }
       ]
