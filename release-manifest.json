@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "1efb25d31d3f1cc57868404a86609608b8c161b4",
+    "head_sha": "f02780613c0e06ae777e92f074f0faa4063d4880",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4221,8 +4221,8 @@
     },
     {
       "path": "docs/agent/studio.md",
-      "sha256": "cd94114b2baf8150f7f5a5b4325262fafbc6f88e44498da4344240566e8077a7",
-      "bytes": 14724
+      "sha256": "891ada944f65d795c96e5571a6c079a80498b1d1a8bfa1a6d24e3e847ec0aee6",
+      "bytes": 17201
     },
     {
       "path": "docs/agent/tools.md",
@@ -4481,8 +4481,8 @@
     },
     {
       "path": "docs/design/ui-modular-workspace.md",
-      "sha256": "c1ac1283df61c42f214633d0f5f2a1c3c9c34122563d7e926e63797ddb9b1b89",
-      "bytes": 37943
+      "sha256": "883923546e7787c605bd187159b42c81792bd97f4be3e5f5b94d03319247b7de",
+      "bytes": 38176
     },
     {
       "path": "docs/docs.md",
@@ -4771,7 +4771,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "38607eb284c19f76cd7d0675c56a3920a65a6989d2fdc78191d87c24f018c6a5",
+      "sha256": "f47d7b493e699049d5a821d8da6d721689f923d80722018364bd31a04ca55307",
       "bytes": 145356
     },
     {
@@ -4921,12 +4921,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "fb41f05acddd29b240cbd6d75a65db8b9385ea7d53745daf36ece8d2c60c91e7",
+          "sha256": "6fcd311569402d35b237965938deb966f82868a5ed902aba247641bc4110aa15",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "38607eb284c19f76cd7d0675c56a3920a65a6989d2fdc78191d87c24f018c6a5",
+          "sha256": "f47d7b493e699049d5a821d8da6d721689f923d80722018364bd31a04ca55307",
           "bytes": 145356
         }
       ]
