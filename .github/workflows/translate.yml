@@ -54,7 +54,8 @@ jobs:
           key: argos-en-zh-1.9-${{ runner.os }}-${{ hashFiles('requirements-translation.txt', 'scripts/install_argos_model.py') }}
       - name: Install CPU translation engine and English-to-Chinese model
         run: |
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          # From 2.16 torch refuses the old file format of the sentence model that Argos ships.
+          python -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -r requirements-translation.txt
           python scripts/install_argos_model.py
       - name: Translate changed English documents and validate structure
