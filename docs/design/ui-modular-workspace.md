@@ -1,8 +1,9 @@
 # Modular optimization workspace (design)
 
-- **Status:** M0 to M3 are built. Since then the whole app follows the same model: the Research page has the
-  tree of resources, missions and output, and Runs, Vehicles, Compare and Robust left the workspace bar. The
-  text below is the original proposal.
+- **Status:** M0 to M4 are built, and the statistical audit of M6. The Robust page is gone: an uncertainty turns
+  the sequence of a project into the robust pair, and the palette entry *Robust* opens its editor. Since M3 the
+  whole app follows the same model: the Research page has the tree of resources, missions and output, and Runs,
+  Vehicles and Compare left the workspace bar. The text below is the original proposal.
 - **Base:** `e16-robust-false-pass` at `da2f4a5`.
 - **Scope:** the Optimize and Robust workspaces of Mission Control and the optimization stack behind them
   (`orbitopt.optimization`, `orbitopt.agent`, `orbitopt.science`). Missions, Runs, Vehicles and Compare keep

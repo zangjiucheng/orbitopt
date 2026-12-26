@@ -190,6 +190,9 @@ outside the run directory, so whoever edits the run cannot also edit its pin.
 A run that the Optimize tabs of earlier versions made keeps the digest they
 stored in Mission Control's settings.
 
+A problem with an [uncertainty](../optimization/uncertainty.md#solve-with-uncertainty-in-optimize)
+saves a robust pair instead. The steps below are for the other runs.
+
 **Replay** (this run) and **Open run…** (any experiment or bare run directory,
 including one from `./runs/optimization`) replay without a model:
 

@@ -80,7 +80,7 @@ The **Advanced** menu has the pages for special subjects:
 | Page | Use it to |
 |---|---|
 | **Missions** | Play the built-in missions and your own scenes in 3D. |
-| **Optimize** | Solve a [mathematical problem](agent/studio.md) from a description. Its **Uncertainty** node leads to the [robust pair](optimization/uncertainty.md#the-robust-optimization-studio). |
+| **Optimize** | Solve a [mathematical problem](agent/studio.md) from a description. Its **Uncertainty** node adds [uncertain parameters](optimization/uncertainty.md#solve-with-uncertainty-in-optimize). |
 | **Environment** | Compare two [force models](space-environment.md) on one orbit. |
 | **Multi-body** | Study [three-body orbits](multibody.md). |
 

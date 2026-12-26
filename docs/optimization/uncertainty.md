@@ -488,24 +488,42 @@ validation sample at `report_alpha`, signed into the declared sense.
 Refusals are results with the operator named: `worst_case`,
 `dro_expectation`, a `cvar` on an equality, and a deterministic problem.
 
-## The Robust Optimization Studio
+## Solve with uncertainty in Optimize
 
-In Mission Control, open **Advanced › Optimize**, select the **Uncertainty** node and
-click **Open the Robust page**. Click **Load example**, leave the criterion
-on **Expectation**, and click **Run the pair**. The bundled two-supplier
-example compares a nominal purchase of 6 t spot and 4 t on contract with
-a robust purchase of 2 t spot and 8 t on contract. Both **Expectation** and
-**Worst case** give the robust plan a lower mean cost and 95% CVaR on the
-shared validation samples.
+In Mission Control, open **Advanced › Optimize** and click **Example: Two suppliers,
+uncertain prices**. The **Uncertainty** node opens with the two prices, their ranges and the
+criterion **Expectation**. Click **Confirm and solve**.
 
-[![Robust Studio comparing the cost distributions and tail metrics of the two supplier plans](../assets/robust-studio-sourcing.png)](../assets/robust-studio-sourcing.png)
+The workbench solves the problem twice. The deterministic plan uses the quoted prices and
+buys 6 t spot and 4 t on contract. The robust plan reckons with the whole range and buys
+2 t spot and 8 t on contract. Both plans are then priced on the same samples, where the
+robust one has the lower mean cost and the lower 95% CVaR.
 
-Use **Load problem (.json)…** for your own problem and review the uncertain
-parameters, laws, bounds and criterion before running. **Show advanced**
-opens the sample count, solver budget, seed and experiment folder. The
-results show distributions, a nominal-versus-CVaR Pareto plot, worst-case
-samples, sensitivity and verification. The sourcing example supports
-**Expectation** and **Worst case**.
+[![The Optimize workbench with the cost distributions and tail metrics of the two supplier plans](../assets/robust-studio-sourcing.png)](../assets/robust-studio-sourcing.png)
+
+For a problem of your own:
+
+1. Describe it, write it by hand, or open a file with **Load problem…**. A file may hold
+   the problem alone or an uncertain IR 1.0 document.
+2. Select **+ Add uncertainty** in the tree and click **Add uncertainty**. The problem needs
+   at least one parameter.
+3. Tick the uncertain parameters. Give each a law and its numbers, for example `lower` and
+   `upper` for a uniform law, or `mean` and `sd` for a normal one.
+4. Pick the criterion. **Level (alpha)** shows for CVaR and chance constraints, **Risk
+   aversion** for Mean-variance.
+5. Click **Confirm and solve**. While the form cannot run, the button is off and the form
+   says why.
+
+With an uncertainty the sequence has the stage **Solve (robust pair)** in place of the agent
+solve, and a **Statistical audit** after **Verify**. The audit draws new samples and checks
+the robust plan against its own uncertainty model. Its mark is what it found. For
+Expectation, Mean-variance and CVaR it reads **not assessed**, because those solvers state no
+claim that it could check. **Remove uncertainty** brings the ordinary sequence back.
+
+The run appears under **RUNS** with its distributions, a nominal-versus-CVaR Pareto plot,
+worst cases, sensitivity, verification, audit and replay. Each run has a folder of its own
+in the project. **Export…** copies that folder. **Open run…** opens one again, with its
+problem and its uncertainty ready to change, and grades it from its bytes.
 
 Everything the UI offers is the same Python: `config.wrapped_document` folds a
 UI spec into the IR 1.0 wrapper (and refuses what the IR would refuse),
@@ -529,20 +547,13 @@ before anything is written. A chance criterion bounds every constraint that
 reads an uncertain parameter at reliability alpha (`epsilon = 1 - alpha`), and
 refuses a problem with no such constraint.
 
-To try it, click **Load example** in the page's Problem section, then **Run the
-pair**. The example (`src/orbitopt/data/robust/two-supplier-sourcing.json`, a
-wrapped IR 1.0 document) buys at least 10 t from a spot supplier quoted at 3.0
-per t whose price runs from 2.5 to 4.5, and a contract supplier quoted at 3.2
-whose price runs from 2.8 to 3.6. On the quotes the deterministic plan buys 6 t
-spot and 4 t on contract. Under **Expectation**, **Worst case**,
-**Mean-variance**, **CVaR** or **Distributionally robust** the robust plan buys
-2 t spot and 8 t on contract, with a lower mean cost and a lower 95% CVaR on the
-shared validation samples. **Chance constraints** refuse it: its one constraint
-reads no price. Each run takes about a second. **Level (alpha)** is enabled for
-CVaR and chance constraints, and **Risk aversion** shows for Mean-variance only.
-Validation samples, solver budget (200000 model evaluations; a sampling solver
-spends one per sample), seed and the experiment folder sit under **Show
-advanced**.
+The example is `src/orbitopt/data/robust/two-supplier-sourcing.json`, a wrapped IR 1.0
+document. It buys at least 10 t from a spot supplier quoted at 3.0 per t whose price runs
+from 2.5 to 4.5, and a contract supplier quoted at 3.2 whose price runs from 2.8 to 3.6.
+**Expectation**, **Worst case**, **Mean-variance**, **CVaR** and **Distributionally robust**
+all give the robust plan above. **Chance constraints** cannot run on it: its one constraint
+reads no price. A run takes about a second. The solver budget is 200000 model evaluations,
+and a sampling solver spends one per sample.
 
 The [E16 qualification report](../benchmarks/e16_10_robust_qualification.md)
 compares solver outcomes under nominal and shifted distributions using the
