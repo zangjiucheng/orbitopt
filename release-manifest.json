@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "f552080007ba137dc0e34573b0c4fe7e42c5565d",
+    "head_sha": "d964a37723311aebcbabb4f4e056b6fcc304f08c",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4566,8 +4566,8 @@
     },
     {
       "path": "docs/guide.md",
-      "sha256": "9bd7143a383e26a69246ed6cd0f2c77c23e374768329d28ca2e96a1616a839d8",
-      "bytes": 10585
+      "sha256": "dfcdfaa3a6fafd8c82284fbb8c85371f3de289289a3dec226b26b834944926c4",
+      "bytes": 10909
     },
     {
       "path": "docs/improve-method.md",
@@ -4586,8 +4586,8 @@
     },
     {
       "path": "docs/mission-configs.md",
-      "sha256": "a5936c98b63cd16df9af181b5107305360332789706180bd8e5046928eb8ec56",
-      "bytes": 3405
+      "sha256": "50ad28346f976fa8c4745913b11f60c1c7c8cbd2493f2d31b578700538fd8d11",
+      "bytes": 4406
     },
     {
       "path": "docs/mission-control-worker-lifecycle.md",
@@ -4771,7 +4771,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "d611217a078535e90227ef2dabc9d25480e60ffed86ab2e661958b70c5cc920e",
+      "sha256": "3bae6155730003d7ed4e4984f7670509615749e546eb5cc83079100d03af9507",
       "bytes": 145356
     },
     {
@@ -4921,12 +4921,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "eecb5858b65fb03d7fadcd27de76fdb4dd76604c4f18b576c8bdfe588ded85eb",
+          "sha256": "8a874931e4c6b5badc10a54dcfd2cb3d121f9ea5a40cfdd25670707e398bbb40",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "d611217a078535e90227ef2dabc9d25480e60ffed86ab2e661958b70c5cc920e",
+          "sha256": "3bae6155730003d7ed4e4984f7670509615749e546eb5cc83079100d03af9507",
           "bytes": 145356
         }
       ]
