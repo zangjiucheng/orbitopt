@@ -79,7 +79,8 @@ def test_wireframe_a_an_empty_project_offers_the_examples(workbench, tmp_path):
     tree = {page.tree.topLevelItem(i).text(0): [page.tree.topLevelItem(i).child(j).text(0)
                                                 for j in range(page.tree.topLevelItem(i).childCount())]
             for i in range(page.tree.topLevelItemCount())}
-    assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection"],
+    assert tree == {"RESOURCES": ["Statement", "Problem", "+ Add uncertainty", "Solver setup", "Connection",
+                                  "Script"],
                     "SEQUENCE": ["Compile", "Confirm", "Solve (agent)", "Verify"], "RUNS": ["(none)"],
                     "LIBRARY": ["Report", "Science studies"]}
     assert page._items["statement"].text(1) == "empty" and page._items["connection"].text(1) == "mock"

@@ -341,6 +341,18 @@ class StudioSession:
         self.draft = self.draft.apply(edit)
         self._changed()
 
+    def apply_all(self, edits: Sequence[Edit]) -> None:
+        """Open the problem for editing and apply ``edits`` as one change."""
+        self._go_edit()
+        for edit in edits:
+            self.draft = self.draft.apply(edit)
+        self._changed()
+
+    def set_seed(self, seed: int) -> None:
+        self._idle_input()
+        self.seed = seed
+        self._changed()
+
     def set_cell(self, section: str, index: int, field_name: str, text: str) -> None:
         self.apply(Edit("set", section, index, field_name, coerce(field_name, text)))
 

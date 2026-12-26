@@ -53,7 +53,7 @@ class _LawCell(QWidget):
         row.setContentsMargins(4, 0, 4, 0)
         for field in LAW_FIELDS.get(self._given["kind"], ()):
             value = self._given.get(field)
-            edit = QLineEdit("" if value is None else f"{float(value):.6g}")
+            edit = QLineEdit("" if value is None else repr(float(value)).removesuffix(".0"))
             edit.setMaximumWidth(90)
             edit.textChanged.connect(self.changed)
             self.edits[field] = edit
@@ -217,7 +217,7 @@ class UncertaintyEditor(QWidget):
         self.parameters.setRowCount(len(self._parameters))
         for row, (name, value) in enumerate(self._parameters):
             ticked, law = rows.get(name, (True, None))
-            law = law or default_distribution(value)
+            law = law or _neat(default_distribution(value))
             check = QCheckBox(name)
             check.setChecked(ticked)
             check.toggled.connect(self._edited)
@@ -247,7 +247,7 @@ class UncertaintyEditor(QWidget):
         half = (span["upper"] - span["lower"]) / 2
         start = {"lower": span["lower"], "upper": span["upper"], "mean": value, "sd": half / 2,
                  "median": value if value > 0 else None, "sigma_log": 0.1, "rate": 1 / value if value > 0 else None}
-        self._set_law(row, {"kind": kind, **{f: start[f] for f in LAW_FIELDS.get(kind, ())}})
+        self._set_law(row, _neat({"kind": kind, **{f: start[f] for f in LAW_FIELDS.get(kind, ())}}))
         self._edited()
 
     def _on_criterion(self, _index: int) -> None:
@@ -274,6 +274,16 @@ class UncertaintyEditor(QWidget):
             raise ValueError("Tick at least one uncertain parameter." if self._parameters else _NO_PARAMETERS)
         return {**self._extra, "criterion": self.criterion.currentData(), "uncertain": uncertain,
                 "alpha": self.alpha.value(), "risk_aversion": self.risk_aversion.value()}
+
+    def beyond(self, values: Mapping[str, float]) -> str:
+        """Why one of ``values`` (a level or a run size by name) does not fit its field, or an empty text."""
+        for key, value in values.items():
+            box = getattr(self, key)
+            if not box.minimum() <= value <= box.maximum():
+                return f"{key} must be from {box.minimum():g} to {box.maximum():.10g}"
+            if isinstance(box, QDoubleSpinBox) and round(value, box.decimals()) != value:
+                return f"{key} takes {box.decimals()} decimals"
+        return ""
 
     def setup(self, problem: Mapping[str, Any]):
         """The ``RobustSetup`` of the form over ``problem``; ``ValueError`` says what is wrong with it."""
@@ -308,6 +318,11 @@ def _header(text: str) -> QLabel:
     label = QLabel(text)
     label.setObjectName("sectionHeader")
     return label
+
+
+def _neat(law: Mapping[str, Any]) -> dict[str, Any]:
+    """A law the form proposes, without the last digits of its arithmetic."""
+    return {k: float(f"{v:.6g}") if isinstance(v, float) else v for k, v in law.items()}
 
 
 def _number(value: Any) -> float:

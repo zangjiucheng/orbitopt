@@ -34,6 +34,14 @@ FIELDS = {
     "objectives": ("name", "expression", "sense", "unit"),
     "constraints": ("name", "expression", "sense", "rhs", "unit"),
 }
+EDITABLE = {
+    "variables": (*FIELDS["variables"], "choices", "description"),
+    "parameters": (*FIELDS["parameters"], "description"),
+    "objectives": (*FIELDS["objectives"], "origin", "description"),
+    "constraints": (*FIELDS["constraints"], "origin", "locked", "description"),
+    "problem": ("schemaVersion", "id", "title", "description", "budget", "verification", "metadata"),
+}
+"""Every field an edit may set: the tables' columns, the rest of each item, and the problem's own fields."""
 NUMERIC = frozenset({"lower", "upper", "initial", "value", "rhs"})
 OWNED = frozenset({"objectives", "constraints"})
 """Sections whose items record an ``origin``; an edit there makes the item the user's."""
@@ -41,7 +49,8 @@ OWNED = frozenset({"objectives", "constraints"})
 
 @dataclass(frozen=True)
 class Edit:
-    """One structured change: ``set`` a field of item ``index``, ``add`` an item, or ``remove`` item ``index``."""
+    """One structured change: ``set`` a field of item ``index``, ``add`` an item, or ``remove`` item ``index``.
+    The section ``problem`` is the document itself: its fields can only be ``set``."""
 
     op: Literal["set", "add", "remove"]
     section: str
@@ -50,9 +59,9 @@ class Edit:
     value: Any = None
 
     def __post_init__(self):
-        if self.section not in SECTIONS:
+        if self.section not in EDITABLE or (self.section == "problem" and self.op != "set"):
             raise ValueError(f"unknown section {self.section!r}")
-        if self.op == "set" and self.field not in FIELDS[self.section]:
+        if self.op == "set" and self.field not in EDITABLE[self.section]:
             raise ValueError(f"{self.section} has no editable field {self.field!r}")
         if self.op not in ("set", "add", "remove"):
             raise ValueError(f"unknown edit op {self.op!r}")
@@ -123,6 +132,9 @@ def _own(item: dict, section: str) -> None:
 def apply_edit(doc: Mapping[str, Any], edit: Edit) -> dict:
     """The document after ``edit`` (a new dict; ``doc`` is unchanged). ``IndexError`` for a missing item."""
     out = copy.deepcopy(dict(doc))
+    if edit.section == "problem":
+        out[edit.field] = copy.deepcopy(edit.value)
+        return out
     items = out.setdefault(edit.section, [])
     if edit.op == "add":
         item = copy.deepcopy(edit.value) if isinstance(edit.value, Mapping) else new_item(edit.section, out)
@@ -136,7 +148,8 @@ def apply_edit(doc: Mapping[str, Any], edit: Edit) -> dict:
         return out
     item = items[edit.index]
     item[edit.field] = edit.value
-    _own(item, edit.section)
+    if edit.field not in ("origin", "locked"):
+        _own(item, edit.section)
     return out
 
 

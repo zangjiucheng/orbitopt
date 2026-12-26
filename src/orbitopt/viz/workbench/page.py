@@ -27,6 +27,10 @@ checks against.
 An uncertainty changes the sequence: the pair of a deterministic and a robust solve takes
 the place of the agent solve, and a statistical audit follows the guard. Its outputs are
 the panels of :class:`~orbitopt.viz.robust.run_view.RobustRunView`.
+
+The Script node shows the resources as one text (:mod:`.script`). While that text says
+something the project does not, the primary action is **Apply script** and the other editors
+are locked, so there is one place to change a project at a time.
 """
 
 from __future__ import annotations
@@ -72,6 +76,8 @@ from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge, mark_next_step
 from orbitopt.viz.workbench import project as projects
 from orbitopt.viz.workbench.editors import (EDITOR_QSS, ConvergenceChart, JobWorker, ProblemEditor, RunEditor,
                                             StatementEditor, button, esc, header, muted)
+from orbitopt.viz.workbench.script import SIZES, Script, ScriptError, edits_between, parse, render
+from orbitopt.viz.workbench.script_view import ScriptView
 from orbitopt.viz.workbench.sequence import (CLAIMS, DEFAULT_SEQUENCE, PROBLEM, REPORT, RUN, STAGES, STATISTICAL, Gate,
                                              GlobalStatus, GuardView, RobustSetup, RunHandle, SequenceRunner,
                                              StageUnavailable, State, robust_variant)
@@ -168,6 +174,7 @@ class WorkbenchPage(QWidget):
         self.uncertainty = UncertaintyEditor()
         self._uncertainty_error = ""      # why the robust pair cannot run as the form stands
         self.robust = RobustRunView()
+        self.script = ScriptView(self._check_script)
         self._legacy_pins = _legacy_pins(settings)
         self.statement.blank_button.clicked.connect(self.write_by_hand)
         self.run.replay_button.clicked.connect(self.replay)
@@ -175,6 +182,9 @@ class WorkbenchPage(QWidget):
         self.uncertainty.changed.connect(self.refresh)
         self.robust.replay_button.clicked.connect(self.replay)
         self.robust.export_button.clicked.connect(self._export_run)
+        self.script.changed.connect(self.refresh)
+        self.script.open_button.clicked.connect(self._load_problem_dialog)
+        self.script.save_button.clicked.connect(self._save_script_dialog)
         splitter = QSplitter(Qt.Horizontal)
         splitter.setObjectName("workbenchSplitter")
         splitter.setChildrenCollapsible(False)
@@ -239,7 +249,7 @@ class WorkbenchPage(QWidget):
         self.tree.currentItemChanged.connect(self._on_tree_item)
         resources = self._section("RESOURCES")
         for key, label in (("statement", "Statement"), ("problem", "Problem"), ("uncertainty", "+ Add uncertainty"),
-                           ("solver", "Solver setup"), ("connection", "Connection")):
+                           ("solver", "Solver setup"), ("connection", "Connection"), ("script", "Script")):
             self._node(resources, key, label)
         self._sequence_section = self._section("SEQUENCE")
         self._runs_section = self._section("RUNS")
@@ -307,6 +317,7 @@ class WorkbenchPage(QWidget):
                             ("problem", self._scroll(self.problem)), ("run", self._scroll(self.run)),
                             ("solver", self._note_page("solver")), ("connection", self._note_page("connection")),
                             ("uncertainty", self._scroll(self.uncertainty)), ("robust", self.robust),
+                            ("script", self.script),
                             ("other-run", self._note_page("run"))):
             self._pages[key] = widget
             self.editors.addWidget(widget)
@@ -414,7 +425,7 @@ class WorkbenchPage(QWidget):
         by_hand.clicked.connect(self.write_by_hand)
         open_run = button("Open run…", "Replay a saved experiment or run directory, with no model call")
         open_run.clicked.connect(self._open_run_dialog)
-        self.load_button = button("Load problem…", "Open a problem document (.json), with or without uncertainty")
+        self.load_button = button("Load problem…", "Open a problem document (.json) or a script (.yaml)")
         self.load_button.clicked.connect(self._load_problem_dialog)
         for b in (describe, by_hand, self.load_button, open_run):
             others.addWidget(b)
@@ -524,6 +535,8 @@ class WorkbenchPage(QWidget):
         else:
             page = key
         self.editors.setCurrentWidget(self._pages[page])
+        if page == "script":
+            self._show_script()
         self._render_breadcrumb()
 
     def _ensure_report(self) -> None:
@@ -613,7 +626,114 @@ class WorkbenchPage(QWidget):
         self.uncertainty.clear()
         self.robust.show_view(None)
 
+    # ---------------------------------------------------------------------------------------------- script
+    def _script_text(self) -> str:
+        """The project as a script; ``ValueError`` when the Uncertainty form holds something no script can."""
+        s, form = self.session, self.uncertainty
+        spec, solver = None, {"planner": s.planner, "seed": s.seed}
+        if form.on:
+            spec, solver = form.spec(), {key: getattr(form, key).value() for key in SIZES}
+        return render(Script(None if s.draft is None else s.draft.doc, s.prompt, spec, solver),
+                      stages=[STAGES[step.kind].title for step in self.runner.sequence], compiled_from=s.prompt)
+
+    def _show_script(self) -> None:
+        try:
+            self.script.show_script(self._script_text())
+        except ValueError as exc:
+            self.script.show_script(None, f"The Uncertainty form has to be finished first. {exc}")
+
+    def _check_script(self, text: str) -> Script:
+        """:func:`parse`, and the limits of the Uncertainty form, which would otherwise change a number silently."""
+        script = parse(text)
+        if script.spec is not None:
+            levels = {key: script.spec[key] for key in ("alpha", "risk_aversion") if key in script.spec}
+            why = self.uncertainty.beyond({**levels, **script.solver})
+            if why:
+                raise ScriptError([(None, why)])
+        return script
+
+    def apply_script(self) -> bool:
+        """Make the project say what the text on screen says. Only what differs changes, so a run stays current when
+        its inputs do."""
+        script, text = self.script.script, self.script.edit.toPlainText()
+        if script is None or self.busy:
+            return False
+        draft = self.session.draft
+        if script.problem is None or draft is None:
+            return self.open_script(text)
+        edits = edits_between(draft.doc, script.problem)
+        if edits and not self._safely(self.session.apply_all, edits):
+            return False
+        self._set_solver(script)
+        self.script.adopt(text)             # last: every step above renders the project half changed
+        self._show_error("")
+        self._log("script: applied" + (f", {len(edits)} change(s) to the problem" if edits else ""))
+        self.refresh()
+        return True
+
+    def open_script(self, text: str) -> bool:
+        """Start over from a script: its problem, or the statement to compile, replaces what is on screen."""
+        try:
+            script = self._check_script(text)
+        except ScriptError as exc:
+            self._show_error(f"The script does not read. {exc}")
+            return False
+        s = self.session
+        if not (self._safely(s.reset) and self._safely(s.select_example, None)
+                and self._safely(s.set_prompt, script.statement)):
+            return False
+        if script.problem is not None and not self._safely(s.start_from, script.problem):
+            return False
+        self._fresh_runner()
+        self.refresh()                      # the form's table takes the problem's parameters
+        self._set_solver(script)
+        self.script.adopt(text)
+        self._show_error("")
+        self._log("script: opened")
+        self.refresh()
+        self.show_node("script")
+        return True
+
+    def _set_solver(self, script: Script) -> None:
+        """Take over the script's uncertainty and solver setup, each only where it differs."""
+        form = self.uncertainty
+        if script.spec is None:
+            form.on = False
+            if script.solver["seed"] != self.session.seed:
+                self.session.set_seed(script.solver["seed"])
+            planner = script.solver["planner"]
+            if planner != self.session.planner:
+                self.session.set_planner(planner)
+                self.settings_page.planner_combo.setCurrentIndex(self.settings_page.planner_combo.findData(planner))
+                self._log(f"script: the solver planner is now {planner}")
+            return
+        try:
+            now = self._check_script(self._script_text())
+        except ValueError:                  # ScriptError is one: the form is off or not finished
+            now = None
+        if now is None or (now.spec, now.solver) != (script.spec, script.solver):
+            form.load(script.spec, **script.solver)
+
+    def _blocked_by_script(self) -> bool:
+        """Refuse to replace a project while its script holds changes that are not applied."""
+        if self.script.pending:
+            self._show_error("The script has changes that are not applied. Apply or discard them first.")
+        return self.script.pending
+
+    def _save_script_dialog(self) -> None:
+        name = re.sub(r"[^\w-]+", "-", self._project_name()).strip("-").lower() or "script"
+        path, _filter = QFileDialog.getSaveFileName(self, "Save the script", str(self.folder.parent / f"{name}.yaml"),
+                                                    "Script (*.yaml)")
+        if path:
+            try:
+                Path(path).write_text(self.script.edit.toPlainText(), encoding="utf-8")
+                self._log(f"script: saved as {path}")
+            except OSError as exc:
+                self._show_error(f"Not saved: {exc}")
+
     def load_example(self, key: str) -> None:
+        if self._blocked_by_script():
+            return
         if self._safely(self.session.select_example, key):
             self.show_node("statement")
 
@@ -648,6 +768,8 @@ class WorkbenchPage(QWidget):
         pair recorded). It replaces the problem on screen."""
         from orbitopt.viz.robust.config import spec_of
 
+        if self._blocked_by_script():
+            return False
         wrapped = isinstance(document, dict) and "problem" in document
         problem = document["problem"] if wrapped else document
         if not isinstance(problem, dict) or "variables" not in problem:
@@ -682,11 +804,17 @@ class WorkbenchPage(QWidget):
         self.load_problem(json.loads(text))
 
     def _load_problem_dialog(self) -> None:
-        path, _filter = QFileDialog.getOpenFileName(self, "Open a problem document", str(self.folder.parent),
-                                                    "Problem JSON (*.json);;All files (*)")
+        path, _filter = QFileDialog.getOpenFileName(self, "Open a problem document or a script",
+                                                    str(self.folder.parent),
+                                                    "Problem or script (*.json *.yaml *.yml);;All files (*)")
         if path:
             try:
-                document = json.loads(Path(path).read_text(encoding="utf-8"))
+                text = Path(path).read_text(encoding="utf-8")
+                if Path(path).suffix.lower() in (".yaml", ".yml"):
+                    if not self._blocked_by_script():
+                        self.open_script(text)
+                    return
+                document = json.loads(text)
             except (OSError, ValueError) as exc:
                 self._show_error(f"Cannot read {Path(path).name}: {exc}")
                 return
@@ -697,13 +825,14 @@ class WorkbenchPage(QWidget):
         self.statement.prompt_edit.setFocus()
 
     def write_by_hand(self) -> None:
-        if self._safely(self.session.start_blank):
+        if not self._blocked_by_script() and self._safely(self.session.start_blank):
             self._fresh_runner()
             self.refresh()
             self.show_node("problem")
 
     def new(self) -> None:
         if self._safely(self.session.reset):
+            self.script.discard()
             self._fresh_runner()
             self.refresh()
             self.show_node("start")
@@ -716,6 +845,9 @@ class WorkbenchPage(QWidget):
         """Run the sequence to its next human gate, or replay a finished one (the single primary button)."""
         _label, enabled = self._primary()
         if not enabled or self.busy:
+            return
+        if self.script.pending:
+            self.apply_script()
             return
         step = self.runner.next()
         if step.kind is None:
@@ -746,7 +878,7 @@ class WorkbenchPage(QWidget):
 
     def replay(self) -> None:
         """Replay the run just made, with no model call: the fifth click of the first run."""
-        if self.busy:
+        if self.busy or self._blocked_by_script():
             return
         if self._robust_run() is not None:
             self._log("replay: solving both sides again")
@@ -768,7 +900,7 @@ class WorkbenchPage(QWidget):
     def open_run(self, path: Path) -> None:
         """Replay ``path``, checked against the manifest digest the project's run record pins (or, for a run the
         old Optimize tabs made, the digest they kept in the app settings). With neither it reads UNVERIFIED."""
-        if self.busy:
+        if self.busy or self._blocked_by_script():
             return
         path = Path(path)
         if (path / "robust.json").is_file():
@@ -1022,6 +1154,8 @@ class WorkbenchPage(QWidget):
         s = self.session
         if s.phase is Phase.REPLAYING:
             return "Replaying…", False
+        if self.script.pending:
+            return "Apply script", self.script.script is not None and not self.busy
         step = self.runner.next()
         if step.action == "running":
             return RUNNING.get(step.kind, f"{STAGES[step.kind].title}…"), False
@@ -1059,14 +1193,19 @@ class WorkbenchPage(QWidget):
             self.report_panel.refresh(self.session, self.runner, self.project, self.folder)
         self.message_label.setText(self.session.error or self.message_label.text())
         idle = not self.busy and self.session.phase not in (Phase.COMPILING, Phase.RUNNING, Phase.REPLAYING)
-        for widget in (self.settings_page, self.settings_button, self.open_button, self.reset_button,
+        self.script.setEnabled(idle)
+        self.reset_button.setEnabled(idle)
+        idle = idle and not self.script.pending     # one place to change the project at a time
+        for widget in (self.settings_page, self.settings_button, self.open_button, self.script.open_button,
                        self.robust_example_button, self.load_button, *self.example_buttons.values()):
             widget.setEnabled(idle)
         self.uncertainty.setEnabled(idle)
         self.robust.set_idle(idle)
         solving_pair = self.runner.job is not None and self.runner.job.kind == "solve.robust-pair"
         for editor in (self.statement, self.problem):       # the session is not in a running phase for a pair
-            editor.setEnabled(not solving_pair)
+            editor.setEnabled(not solving_pair and not self.script.pending)
+        if self.editors.currentWidget() is self.script:
+            self._show_script()
         self._render_breadcrumb()
 
     def _render_connection(self) -> None:
@@ -1096,7 +1235,10 @@ class WorkbenchPage(QWidget):
         self.primary_button.setEnabled(enabled)
         tip = {"blocked": "Waiting for an input: ", "unavailable": "Not runnable yet: "}.get(step.action, "")
         missing = states[step.kind].missing if step.kind else ()
-        if self._uncertainty_error and step.kind in ("confirm", "solve.robust-pair"):
+        if self.script.pending:
+            self.primary_button.setToolTip("Make the project say what the script says (Ctrl+Return)" if enabled else
+                                           "The script has errors; they are listed under its text")
+        elif self._uncertainty_error and step.kind in ("confirm", "solve.robust-pair"):
             self.primary_button.setToolTip(self._uncertainty_error)
         else:
             self.primary_button.setToolTip(f"{tip}{', '.join(missing)}" if tip and missing else
@@ -1162,6 +1304,8 @@ class WorkbenchPage(QWidget):
         mode = "robust pair" if form.on else f"agent · {s.planner}"
         marks = {"statement": statement, "problem": problem, "uncertainty": uncertainty,
                   "solver": (mode, INK_SECONDARY), "connection": (provider or "", INK_SECONDARY),
+                  "script": ("in sync", INK_MUTED) if not self.script.pending else
+                  ("has errors", DANGER) if self.script.script is None else ("not applied", WARNING),
                   "report": ("scientific report", INK_MUTED),
                   "science": ("read-only", INK_MUTED)}
         for kind, view in states.items():
