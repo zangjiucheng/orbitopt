@@ -146,7 +146,9 @@ We leave three ideas:
   the loop, and the planner proposes inside limits the user sets. The sequence is a short, linear list of
   stages.
 - **No second script language.** GMAT syncs a script and the GUI both ways. Here `project.json` and the
-  artifacts it names are the script. Editors write them directly.
+  artifacts it names are the script. Editors write them directly. (Since then the Script node shows the
+  resources as one YAML text and applies changes to it. Its fields are those of the two IRs, so there is still no
+  second language; see [the guide](../agent/studio.md#the-project-as-a-script).)
 - **No floating windows.** Outputs open in the centre or in the bottom dock.
 
 ### Resources

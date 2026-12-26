@@ -149,6 +149,69 @@ shown as unverified.
 
 [![A cancelled run: two iterations recorded, the best point unverified](../assets/optimization-studio-cancelled.png)](../assets/optimization-studio-cancelled.png)
 
+## The project as a script
+
+The **Script** node shows the whole project as one text: the problem, its uncertainty and
+the solver setup. It follows the other editors. You can also change the text itself.
+
+[![The Script editor with a change that is not applied yet](../assets/optimize-script.png)](../assets/optimize-script.png)
+
+1. Select **Script** in the tree and change the text.
+2. The main button becomes **Apply script**. The other editors are locked until you apply
+   the text or click **Discard changes**.
+3. When the text has an error, the button is off, the line is marked and the reason is
+   under the text. Nothing is applied until the whole script is valid.
+
+A script is YAML:
+
+```yaml
+script: orbitopt.optimize/1
+
+problem:
+  id: suppliers
+  title: Two suppliers
+  variables:
+  - {name: x1, lower: 0, upper: 6}
+  - {name: x2, lower: 0, upper: 8}
+  parameters:
+  - {name: p1, value: 3.0}
+  - {name: p2, value: 3.2}
+  objectives:
+  - {name: cost, expression: p1*x1 + p2*x2}
+  constraints:
+  - {name: need, expression: x1 + x2, sense: '>=', rhs: 10}
+
+uncertainty:
+  criterion: cvar
+  alpha: 0.9
+  parameters:
+  - name: p1
+    distribution: {kind: uniform, lower: 2.5, upper: 4.5}
+
+solver:
+  samples: 384
+  budget: 200000
+  seed: 0
+```
+
+| Section | Content |
+|---|---|
+| `script` | The format. Every script needs this line. |
+| `problem` | The fields of the [optimization IR](../optimization/ir.md). A field at its default may be left out. |
+| `statement` | A description to compile, in place of `problem`. A script holds one of the two. |
+| `uncertainty` | Optional. `criterion` is `expectation`, `worst-case`, `mean-variance`, `cvar`, `chance` or `dro`. `alpha` belongs to `cvar` and `chance`, `risk_aversion` to `mean-variance`. The distributions are those of the [uncertainty IR](../optimization/uncertainty.md). |
+| `solver` | With an uncertainty: `samples`, `budget` and `seed`. Without one: `planner` (`rule` or `llm`) and `seed`. |
+
+The model connection and its key are app settings and never part of a script. Write
+`'>='` with quotes, because YAML reads a bare `>` as the start of a text block.
+
+Your comments stay in the text until another editor changes the project. **Save as…**
+writes the text to a file with them. **Open…**, or **Load problem…** on the start page,
+starts a new project from such a file.
+
+A script change to a compiled problem is recorded as edits, as a change in the tables is, so
+the run still replays from its compile record.
+
 ## The verification report
 
 Under **Verification report**, each of the four statuses has its own row,
