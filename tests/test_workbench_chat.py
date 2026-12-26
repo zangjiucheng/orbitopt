@@ -169,3 +169,27 @@ def test_an_agent_run_reaches_the_model_with_its_best_point(page, model):  # noq
     model.answers = [reply("x is 1.")]
     say(page, "What is x?")
     assert "Best point: {" in asked(model.seen[0]) and '"x"' in asked(model.seen[0]), asked(model.seen[0])
+
+
+def test_a_plan_shows_no_negative_zero():
+    from orbitopt.viz.robust.run_view import _fmt
+
+    assert _fmt(-0.0) == "0" and _fmt(-2.5) == "-2.5"
+
+
+def test_numbers_the_user_did_not_give_are_listed(page, model):  # noqa: F811
+    from orbitopt.viz.workbench.chat import own_numbers
+
+    assert own_numbers("rhs: 12.0\nx1**2 + 7*x2\nsamples: 384\nlower: 1e-3", "买12吨", "0.001") == ["7"]
+    page.load_robust_example()
+    page.show_node("script")
+    law = "      kind: uniform\n      lower: 2.5\n      upper: 4.5\n"
+    assert law in shown(page)
+    model.answers = [reply("Normal now.", shown(page).replace(law, "      kind: normal\n      mean: 3.0\n"
+                                                                   "      sd: 0.55\n"))] * 2
+    say(page, "p1 改成正态分布")
+    assert "chose or worked out itself: 0.55." in page.chat.view.toPlainText()
+    page.script.discard()
+    page.chat.clear()
+    say(page, "p1 改成正态分布，标准差0.55")
+    assert "worked out itself" not in page.chat.view.toPlainText()

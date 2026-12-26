@@ -729,6 +729,8 @@ class WorkbenchPage(QWidget):
             note = "Its script had errors and was not taken over: " + "; ".join(answer.errors[:3])
         elif proposed:
             note = "The changed script is on the left. Check the marked lines, then click Apply script."
+            if answer.own_numbers:
+                note += f" Numbers the model chose or worked out itself: {', '.join(answer.own_numbers)}."
         elif answer.script is not None:
             note = "Its script says what the project already says."
         self.chat.add("model", answer.reply, note)
@@ -751,7 +753,8 @@ class WorkbenchPage(QWidget):
         elif view is not None:
             lines.append(f"Run status: {view.status}")
             if view.best:
-                lines.append(f"Best point: {json.dumps(view.best, default=str)}")
+                best = {key: view.best.get(key) for key in ("x", "objective_values", "constraint_residuals")}
+                lines.append(f"Best point: {json.dumps(best, default=str)}")
         return "\n".join(lines)
 
     def _set_solver(self, script: Script) -> None:

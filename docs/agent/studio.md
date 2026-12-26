@@ -218,7 +218,8 @@ offline mock it is off. On the start page, **Set up by chat** opens it for an em
 
 The model cannot apply a script or start a run. A script with errors goes back to it once.
 If it still has errors, it is dropped and the chat says why. When a number is missing, the
-model is told to ask for it, but check its numbers all the same.
+model is told to ask for it. It does not always do so. The chat therefore lists the numbers
+that neither you nor the earlier script named, so you can check them.
 
 Each message sends the script, the result of the last run and the conversation to the model
 you connected, and spends its tokens. The log shows how many. **New** clears the chat.

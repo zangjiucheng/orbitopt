@@ -333,4 +333,4 @@ def _plans(view: Mapping[str, Any]) -> str:
 def _fmt(value: Any, signed: bool = False) -> str:
     if value is None:
         return ""
-    return f"{value:+.6g}" if signed else f"{value:.6g}"
+    return f"{value:+.6g}" if signed else f"{value + 0.0:.6g}"      # + 0.0 turns -0 into 0
