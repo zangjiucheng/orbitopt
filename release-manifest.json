@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "0f0a1880d13b2ada314c2e34bd8ef064706c4d92",
+    "head_sha": "f552080007ba137dc0e34573b0c4fe7e42c5565d",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4066,8 +4066,8 @@
   "documentation": [
     {
       "path": "README.md",
-      "sha256": "d10d7485c66bc054674c99baac25b23ca5eef8f4c121b273891d546a1afa2fe5",
-      "bytes": 3545
+      "sha256": "bbf3933847821e67fa9077dbfdc261fea18393bde3fb4c15e78d4c5a84583447",
+      "bytes": 3419
     },
     {
       "path": "docs/acceptance-e1-e4.md",
@@ -4221,8 +4221,8 @@
     },
     {
       "path": "docs/agent/studio.md",
-      "sha256": "3859b8c8d424623ace8bf8f6ed7408b1edc49486b01898fc35e863aab0a86b5c",
-      "bytes": 14551
+      "sha256": "ba90d2cb66787a12610c35c03165011f3580008cc6438ed2ae9af9293a159997",
+      "bytes": 14555
     },
     {
       "path": "docs/agent/tools.md",
@@ -4231,8 +4231,8 @@
     },
     {
       "path": "docs/api.md",
-      "sha256": "f662c6d07b9335bb715f6bee76c02efa9c1c6f0cee12e69d694eabe90311f3fd",
-      "bytes": 4038
+      "sha256": "0a1399cf18e842221f933aa85e991d81a39f4ea93f69e45e48ac64dbb437e8d7",
+      "bytes": 4058
     },
     {
       "path": "docs/attitude.md",
@@ -4486,8 +4486,8 @@
     },
     {
       "path": "docs/docs.md",
-      "sha256": "646d88c768a183dcb157dacd2069bab03bc9d4ec4cac8f18be7e88cc2e5fb8da",
-      "bytes": 1782
+      "sha256": "df81d948c30fd6292b3843d99f71683e12158834ad14dd9333321f539c8c5247",
+      "bytes": 2693
     },
     {
       "path": "docs/e10-07-full-recovery-reflight.md",
@@ -4526,8 +4526,8 @@
     },
     {
       "path": "docs/examples.md",
-      "sha256": "281b0deeb3fa5f4074c5f430ae77a41147082674ce3478b6e1ba635325e9eb48",
-      "bytes": 3383
+      "sha256": "4386cf4e7a2a93499e753b771b7d0b8166a97ca7c7cc9eaac22282f7d500d304",
+      "bytes": 3395
     },
     {
       "path": "docs/flightlab-jsbsim-spike-findings.md",
@@ -4541,8 +4541,8 @@
     },
     {
       "path": "docs/flightlab.md",
-      "sha256": "954ecccef6cbb456fa8f8e2fd4995898e388afb8d4e0d83b2409b1584c2e7c4b",
-      "bytes": 24851
+      "sha256": "e2468ff9d72d0b6e23f5dc0aaea402424539042be9113a1c8b9e5022f847a8f0",
+      "bytes": 24875
     },
     {
       "path": "docs/gnc-contract.md",
@@ -4566,8 +4566,13 @@
     },
     {
       "path": "docs/guide.md",
-      "sha256": "79923255211441b9113d7a6f0d125166ca860256b52b015d0d53067f9eabfcb2",
-      "bytes": 10090
+      "sha256": "9bd7143a383e26a69246ed6cd0f2c77c23e374768329d28ca2e96a1616a839d8",
+      "bytes": 10585
+    },
+    {
+      "path": "docs/improve-method.md",
+      "sha256": "3404989b0150934eed9fdd3cf53ed3de7436e5b2e221ff4f00906d218564211c",
+      "bytes": 5649
     },
     {
       "path": "docs/launch-data-sources.md",
@@ -4578,6 +4583,11 @@
       "path": "docs/mars_mission_plan.md",
       "sha256": "f677326e7bd3189a3f3b7cdda1c2b1dbe7ea31ee164a024374a957ca67cc1956",
       "bytes": 3385
+    },
+    {
+      "path": "docs/mission-configs.md",
+      "sha256": "a5936c98b63cd16df9af181b5107305360332789706180bd8e5046928eb8ec56",
+      "bytes": 3405
     },
     {
       "path": "docs/mission-control-worker-lifecycle.md",
@@ -4596,8 +4606,8 @@
     },
     {
       "path": "docs/multibody.md",
-      "sha256": "50a71a2ded53614eb280be67f635efc8bda524fba297e76d5f8d6041625d228c",
-      "bytes": 3599
+      "sha256": "52ef430471b85456ecb480830649899c4cf2cb0f7cd4495971af53dc881bf8cc",
+      "bytes": 3600
     },
     {
       "path": "docs/optimization/index.md",
@@ -4630,9 +4640,14 @@
       "bytes": 18767
     },
     {
+      "path": "docs/project.md",
+      "sha256": "bdfec76e85b5d4cd87a3fa710cc9f9769e68ae90337ce634222cab66b468c38c",
+      "bytes": 10338
+    },
+    {
       "path": "docs/quickstart.md",
-      "sha256": "39882d0993322f954c5bf46cfa2dcd9542fd96490b3270dcd95c46d914815cd3",
-      "bytes": 6445
+      "sha256": "6c91008681a6bd3a605b3750565a2cbc4f80221745727c8bae8455b1e3aeb1c4",
+      "bytes": 3199
     },
     {
       "path": "docs/r02-01-ci-qualification.md",
@@ -4661,8 +4676,8 @@
     },
     {
       "path": "docs/rendezvous-mission-config.md",
-      "sha256": "12700316b4e525358e44d05e6e7f70b53407fb67bc23cc40afaecde7a658b4c1",
-      "bytes": 3028
+      "sha256": "ac50f11c287fe19246db1237c6a2e57ed230e45de083ae75df7a6c42e25e5ff7",
+      "bytes": 3050
     },
     {
       "path": "docs/rendezvous-quickstart.md",
@@ -4751,18 +4766,18 @@
     },
     {
       "path": "docs/space-environment.md",
-      "sha256": "8c14c521049b588af86715a3fe13eaba60ea4d76930d82598b51bba619d7383e",
-      "bytes": 3545
+      "sha256": "6732b470f313a756e62bb492924686fd472622261ac3a45794e5890b92569ba3",
+      "bytes": 3546
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "1d2398eb57561898fee0dcc5cb370d7c60d465a0a717a32ed92d608c9c32e904",
+      "sha256": "d611217a078535e90227ef2dabc9d25480e60ffed86ab2e661958b70c5cc920e",
       "bytes": 145356
     },
     {
       "path": "docs/verification.md",
-      "sha256": "0ddf9adb5ab76eceef0012f3cf2e1aaea76d88f55c426af60776a690d1cd8698",
-      "bytes": 22831
+      "sha256": "b24f941661e014aedc03877fd288e1d8104a9187e05666657e9f364cbae8b773",
+      "bytes": 22836
     }
   ],
   "r02_aggregations": [
@@ -4906,12 +4921,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "9bde6c1cffca0b864ec1ca56bea639b97df16b7517f6b8565f8b056aef53edb6",
+          "sha256": "eecb5858b65fb03d7fadcd27de76fdb4dd76604c4f18b576c8bdfe588ded85eb",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "1d2398eb57561898fee0dcc5cb370d7c60d465a0a717a32ed92d608c9c32e904",
+          "sha256": "d611217a078535e90227ef2dabc9d25480e60ffed86ab2e661958b70c5cc920e",
           "bytes": 145356
         }
       ]

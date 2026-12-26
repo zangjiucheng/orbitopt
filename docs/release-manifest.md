@@ -18,7 +18,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | Experiment results (`benchmarks/results/`) | 701 |
 | CI workflows | 6 |
 | CI runs | 0 (GAP: see below) |
-| Documentation | 140 |
+| Documentation | 143 |
 | R02 aggregations | 10 |
 
 ## Schemas
