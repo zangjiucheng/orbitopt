@@ -147,6 +147,25 @@ def wrapped_document(problem_doc: Mapping[str, Any], spec: Mapping[str, Any]) ->
     return doc
 
 
+def spec_of(document: Mapping[str, Any]) -> dict[str, Any]:
+    """The run spec a wrapper document reads as: its laws, and the criterion of its first scored item.
+
+    A spec names one criterion, so a document that scores its items under several does not survive the round
+    trip; compare the digests of both wrappers to find out.
+    """
+    section = document["uncertainty"]
+    spec: dict[str, Any] = {"uncertain": [{"name": p["name"], "distribution": p.get("distribution")}
+                                          for p in section.get("parameters") or []]}
+    chance = [op for op in section.get("constraint_operators") or [] if op["operator"] == "chance"]
+    scored = next(iter(chance or section.get("objective_operators") or section.get("constraint_operators") or []), {})
+    spec["criterion"] = next((key for key, c in RISK_CRITERIA.items() if c["operator"] == scored.get("operator")),
+                             "expectation")
+    if scored.get("epsilon") is not None:
+        spec["alpha"] = 1.0 - float(scored["epsilon"])
+    spec.update({key: float(scored[key]) for key in ("alpha", "risk_aversion") if scored.get(key) is not None})
+    return spec
+
+
 def validate_wrapped(document: Mapping[str, Any]) -> tuple[Any, list[str]]:
     """``parse_uncertain_problem`` as a boundary check: the problem or the error list, never both."""
     try:

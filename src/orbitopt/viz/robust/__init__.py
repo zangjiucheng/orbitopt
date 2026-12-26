@@ -1,4 +1,4 @@
-"""Mission Control's Robust workspace (E16-09): uncertainty in, a verified and replayable pair out.
+"""The robust pair of the Optimize workbench (E16-09): uncertainty in, a verified and replayable pair out.
 
 Two layers, so the logic is testable without a window:
 
@@ -12,8 +12,8 @@ Two layers, so the logic is testable without a window:
 * ``analysis`` -- Qt-free read models: histograms, CDFs, VaR/CVaR, the
   nominal-vs-robust Pareto pair, worst-case scenario rows, sensitivity
   attribution and verification badges, all derived from stored bytes.
-* ``workspace`` -- the PySide6 page that renders a stored view and runs the
-  jobs on a background thread.
+* ``uncertainty_editor``, ``run_view`` -- the PySide6 form and the panels of a
+  stored pair. ``viz.workbench.page`` holds both and runs the jobs.
 
 Importing this package imports nothing heavy; the optimization and
 uncertainty kernels load only when a job or a load runs.

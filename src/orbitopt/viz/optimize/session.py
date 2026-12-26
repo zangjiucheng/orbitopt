@@ -317,6 +317,13 @@ class StudioSession:
         self.rounds, self.compile_view = [], None
         self._changed()
 
+    def start_from(self, doc: Mapping[str, Any]) -> None:
+        """Open a problem document from a file: it has no statement and no compile."""
+        self._go_edit()
+        self.draft = IrDraft.start(doc)
+        self.prompt, self.example, self.rounds, self.compile_view = "", None, [], None
+        self._changed()
+
     def _go_edit(self) -> None:
         self._go(Action.EDIT)
         self.confirmed = None

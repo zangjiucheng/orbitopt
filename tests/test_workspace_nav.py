@@ -61,7 +61,7 @@ def test_workspace_bar_emits_and_mirrors(qapp):
     bar.set_workspace("vehicles")                               # mirroring never emits
     assert seen == ["missions", "optimize"] and bar.workspace == "vehicles"
     assert bar.research_button.isChecked() and not bar.advanced_button.isChecked()   # Research leads there
-    bar.set_workspace("robust")
+    bar.set_workspace("optimize")
     assert bar.entries["optimize"].isChecked() and bar.advanced_button.text() == "ADVANCED · OPTIMIZE"
 
 

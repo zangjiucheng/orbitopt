@@ -1,6 +1,6 @@
-"""The Robust page's criteria each reach the solver that scores them, or say why not (E16-09 routing).
+"""The criteria of the Uncertainty editor each reach the solver that scores them, or say why not (E16-09 routing).
 
-``config.solver_choice`` asks the registry, so every criterion the page lists
+``config.solver_choice`` asks the registry, so every criterion the editor lists
 runs end to end on the bundled two-supplier example through the Qt-free core,
 except chance constraints, whose one constraint reads no price: that refusal
 names the constraint. Every verdict obeys the false-pass rule: a run that did

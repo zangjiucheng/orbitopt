@@ -177,11 +177,9 @@ def test_a_workspace_shows_the_study_it_is_led_to(tmp_path):
 
     from orbitopt.viz.envcompare.workspace import EnvironmentWorkspace
     from orbitopt.viz.multibody.workspace import MultiBodyWorkspace
-    from orbitopt.viz.robust.workspace import RobustWorkspace
 
     app = QApplication.instance() or QApplication([])
     for number, (workspace, name, document) in enumerate((
-            (RobustWorkspace, "robust.json", {"format": "orbitopt.studio.robust/1"}),
             (MultiBodyWorkspace, "study.json", {"format": "orbitopt.studio.multibody/1"}),
             (EnvironmentWorkspace, "comparison.json", {}))):
         directory = tmp_path / str(number) / "wanted"

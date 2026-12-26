@@ -2,7 +2,7 @@
 
 Mission Control opens on the pure-Qt Research page without importing PyVista /
 VTK / pyvistaqt and without a compute worker. The Advanced menu leads to every
-workspace, and those without a 3D view (Optimize, Robust, Vehicles, Compare)
+workspace, and those without a 3D view (Optimize, Vehicles, Compare)
 stay VTK-free.
 """
 from __future__ import annotations
@@ -76,7 +76,7 @@ def window(qapp, tmp_path, monkeypatch):
 
 
 def test_advanced_leads_to_every_workspace_and_research_is_home(qapp, window):
-    from orbitopt.viz.workspace_nav import COMPARE, HOME, OPTIMIZE, PARENT, ROBUST, VEHICLES, WORKSPACES
+    from orbitopt.viz.workspace_nav import COMPARE, HOME, OPTIMIZE, PARENT, VEHICLES, WORKSPACES
 
     bar = window.workspace_bar
     assert bar.workspace == HOME and bar.research_button.isChecked() and not bar.advanced_button.isChecked()
@@ -88,7 +88,7 @@ def test_advanced_leads_to_every_workspace_and_research_is_home(qapp, window):
     assert {("Workspace", label) for label in ("Research", *menu)} <= palette
 
     pages = {VEHICLES: window.vehicle_page, COMPARE: window.flightlab_compare,
-             OPTIMIZE: window.optimize_host, ROBUST: window.robust_host}
+             OPTIMIZE: window.optimize_host}
     for key, page in pages.items():
         window._on_workspace(key)
         qapp.processEvents()
@@ -104,6 +104,15 @@ def test_advanced_leads_to_every_workspace_and_research_is_home(qapp, window):
         bar.research_button.click()
         qapp.processEvents()
         assert bar.workspace == HOME and window._root_stack.currentWidget() is window.research_page
+
+
+def test_robust_in_the_palette_opens_the_uncertainty_of_the_problem(window):
+    from orbitopt.viz.workspace_nav import OPTIMIZE
+
+    next(item for item in window._palette_items() if item.label == "Robust").action()
+    assert window.workspace_bar.workspace == OPTIMIZE
+    page = window.optimize_workspace
+    assert page.editors.currentWidget() is page._pages["uncertainty"]
 
 
 def test_the_number_keys_still_open_the_workspaces(window):

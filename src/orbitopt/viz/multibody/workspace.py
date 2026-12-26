@@ -1,7 +1,6 @@
 """The Multi-body Science Workspace page: a study per workflow, every panel from disk.
 
-Mirrors :class:`orbitopt.viz.robust.workspace.RobustWorkspace`: config on
-the left, history and panels on the right, one worker thread per job. The
+Config on the left, history and panels on the right, one worker thread per job. The
 physics lives entirely in :mod:`orbitopt.viz.multibody`; this page builds
 the spec mapping, runs the study off-thread, and renders the sealed view.
 

@@ -12,7 +12,7 @@ from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge
 from .card import text_label
 from .detail import titled_card
 
-OPEN = {FLIGHT: "Open in 3D", OPTIMIZATION: "Replay in Optimize", ROBUST: "Open in Robust",
+OPEN = {FLIGHT: "Open in 3D", OPTIMIZATION: "Replay in Optimize", ROBUST: "Open in Optimize",
         MULTIBODY: "Open in Multi-body", ENVIRONMENT: "Open in Environment"}
 
 

@@ -3,8 +3,7 @@
 The bar has two entries. *Research* is the home page (evolution runs) and
 opens at start. *Advanced* is a menu of the four workspaces, and names the
 one that is open. The other pages belong to one of these (``PARENT``) and are
-opened from it: a flight, a comparison or a vehicle from Research, and the
-robust pair from Optimize.
+opened from it: a flight, a comparison or a vehicle.
 
 A breadcrumb in the title bar says where you are (``Runs › e505 · recovery``)
 and the **command palette** (Ctrl/Cmd+K) jumps to any mission, run, vehicle or
@@ -37,8 +36,8 @@ from PySide6.QtWidgets import (
 __all__ = ["CommandPalette", "HOME", "PARENT", "PaletteItem", "WORKSPACES", "WorkspaceBar", "filter_items"]
 
 HOME = "home"
-MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, ENVIRONMENTS, MULTIBODY = (
-    "missions", "runs", "vehicles", "compare", "optimize", "robust", "environment", "multibody")
+MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ENVIRONMENTS, MULTIBODY = (
+    "missions", "runs", "vehicles", "compare", "optimize", "environment", "multibody")
 #: (id, label, tooltip), in display order
 WORKSPACES = (
     (MISSIONS, "Missions", "Mission scenes in the 3D view"),
@@ -46,7 +45,7 @@ WORKSPACES = (
     (ENVIRONMENTS, "Environment", "Two force-model stacks on one orbit: budgets, divergence, eclipse, replay"),
     (MULTIBODY, "Multi-body", "CR3BP propagation, Hill regions, orbit families, Poincare sections"),
 )
-PARENT = {RUNS: HOME, VEHICLES: HOME, COMPARE: HOME, ROBUST: OPTIMIZE}
+PARENT = {RUNS: HOME, VEHICLES: HOME, COMPARE: HOME}
 """The pages that are not in the menu, and the page that leads to each."""
 
 

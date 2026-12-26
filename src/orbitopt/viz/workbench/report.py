@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .sequence import CLAIMS, REPORT, STAGES
+from .sequence import CLAIMS, REPLAY, REPORT, RUN, STAGES, STATISTICAL
 
 __all__ = ["BudgetRow", "ReplayInfo", "ScientificReport", "VerdictRow", "build_report", "report_html",
            "write_report"]
@@ -238,7 +238,21 @@ def _guard(runner: Any) -> Any | None:
     return None
 
 
-def _replay_info(session: Any) -> ReplayInfo:
+def _robust_run(runner: Any) -> Any | None:
+    """The runner's last run when it is a robust pair (a ``sequence.RunHandle``)."""
+    outputs = _get(runner, "outputs")
+    run = outputs.get(RUN) if isinstance(outputs, Mapping) else None
+    return run if _get(run, "kind") == "robust" else None
+
+
+def _replay_info(session: Any, runner: Any = None) -> ReplayInfo:
+    robust = _robust_run(runner)
+    if robust is not None:
+        replayed = runner.outputs.get(REPLAY)
+        if replayed is None:
+            return ReplayInfo(True, "not run", False, "Replay available: solve both sides again from the record.")
+        status = replayed.outputs[REPLAY].upper()
+        return ReplayInfo(True, status, False, f"{robust.path.name}: {status}; both sides solved again from the record")
     result = _get(session, "replay_result")
     if result is None:
         if _get(session, "result") is not None:
@@ -345,6 +359,11 @@ def build_report(session: Any, runner: Any, project: Any = None, *, folder: Any 
             outputs.append(f"Run view verdict: {view_verdict}")
         for event in _get(view, "budget") or ():
             outputs.append(f"Budget event: {json.dumps(event, sort_keys=True, default=str)}")
+    elif _robust_run(runner) is not None:
+        outputs.append(f"Robust pair recorded: {_robust_run(runner).path}")
+        audit = runner.outputs.get(STATISTICAL)
+        if audit is not None:
+            outputs.append(f"Statistical audit: {audit['status'].replace('_', ' ')}")
     elif _get(session, "result") is not None:
         outputs.append(f"Run recorded: {_text(getattr(_get(session, 'result'), 'experiment_dir', ''))}")
     for kind, stage in _states(runner).items():
@@ -377,8 +396,14 @@ def build_report(session: Any, runner: Any, project: Any = None, *, folder: Any 
         limitations.append(f"Global optimality not certified: optimality_certified is {outcome}.")
     if runner is not None and _get(runner, "uncertainty") is None:
         limitations.append("No robust pair or statistical audit in this sequence: no uncertainty resource is set.")
+    replay = _replay_info(session, runner)
     replay_result = _get(session, "replay_result")
-    if replay_result is None:
+    if _robust_run(runner) is not None:
+        if replay.status != "EQUAL":
+            limitations.append("Replay diverged: solving both sides again found another answer."
+                               if replay.status == "DIVERGED" else
+                               "Replay not yet checked: no replay result is recorded.")
+    elif replay_result is None:
         limitations.append("Replay not yet checked: no replay result is recorded.")
     else:
         replay_status = _text(_get(replay_result, "status"), "")
@@ -390,7 +415,7 @@ def build_report(session: Any, runner: Any, project: Any = None, *, folder: Any 
     limitations.extend(f"Unsupported compile entry: {entry}" for entry in unsupported)
     if _project_limits(project) is None:
         limitations.append("Project sets no limits: runtime defaults apply.")
-    if view is None and _get(session, "result") is None:
+    if view is None and _get(session, "result") is None and _robust_run(runner) is None:
         limitations.append("No run recorded: no run outputs until a run finishes.")
     if view is not None and _get(view, "budget"):
         limitations.append("A budget limit cut the run short: see the budget events under Outputs.")
@@ -399,7 +424,7 @@ def build_report(session: Any, runner: Any, project: Any = None, *, folder: Any 
         limitations.append("Draft problem is not valid: it cannot be confirmed or run.")
     status = _global_status(runner)
     if status is not None and _get(status, "stale"):
-        limitations.append("Global status is stale: the problem changed since this run.")
+        limitations.append("Global status is stale: the problem or its uncertainty changed since this run.")
 
     meta: list[tuple[str, str]] = []
     meta.append(("Next step", _next_step(runner)))
@@ -409,7 +434,6 @@ def build_report(session: Any, runner: Any, project: Any = None, *, folder: Any 
     if sequence:
         meta.append(("Sequence", ", ".join(_text(_get(step, "kind"), str(step)) for step in sequence)))
     meta.append(("Runner uncertainty", "set" if runner is not None and _get(runner, "uncertainty") is not None else "none"))
-    replay = _replay_info(session)
     meta.append(("Replay available", "yes" if replay.available else "no"))
 
     return ScientificReport(project=project_name, inputs=tuple(inputs), assumptions=tuple(assumptions),

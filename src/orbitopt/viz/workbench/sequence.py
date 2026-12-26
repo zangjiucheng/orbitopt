@@ -27,7 +27,9 @@ import hashlib
 import json
 import threading
 from dataclasses import asdict, dataclass, field, replace
+from datetime import datetime, timezone
 from enum import Enum
+from itertools import count
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional, Protocol, Sequence
 
@@ -330,7 +332,7 @@ class GlobalStatus:
     total: int
     unmet: tuple[str, ...]                # each claim that did not pass, with its outcome
     claim: str | None                     # the strongest claim word the statuses support
-    stale: bool = False                   # the run solved a problem that is no longer the project's
+    stale: bool = False                   # the run solved a problem or uncertainty that is no longer the project's
 
     @property
     def text(self) -> str:
@@ -470,6 +472,13 @@ def _solve_direct_job(_runner: "SequenceRunner") -> StageJob:
     raise StageUnavailable("solve.direct is not yet runnable: it lands with the solver setup form (M5)")
 
 
+def _free_name(root: Path, name: str) -> str:
+    """``<name>-<UTC stamp>``, a folder ``root`` does not hold yet: a pair never overwrites an earlier one."""
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    names = (f"{name}{f'-{n}' if n > 1 else ''}-{stamp}" for n in count(1))
+    return next(n for n in names if not (root / n).exists())
+
+
 def _solve_robust_job(runner: "SequenceRunner") -> StageJob:
     setup = runner.uncertainty
     if setup is None or runner.session.confirmed is None:
@@ -479,8 +488,8 @@ def _solve_robust_job(runner: "SequenceRunner") -> StageJob:
     def work(report: Report, _cancelled: Cancelled) -> dict:
         from orbitopt.viz.robust import studio
 
-        return studio.run_experiment(runner.root, setup.name, problem_doc, setup.spec, samples=setup.samples,
-                                     saltelli=setup.saltelli, seed=setup.seed, budget=setup.budget, progress=report)
+        return studio.run_experiment(runner.root, _free_name(runner.root, setup.name), problem_doc, setup.spec,
+                                     samples=setup.samples, saltelli=setup.saltelli, seed=setup.seed, budget=setup.budget, progress=report)
 
     def finish(view: dict) -> StageOutcome:
         digest = view["robust"]["manifest_digest"]
@@ -689,9 +698,39 @@ class SequenceRunner:
         self._record(job.kind, self._started, outcome)
         return outcome
 
+    def replay_job(self) -> StageJob:
+        """Replay the last run outside the sequence. ``replayed`` takes the result; no stage's state moves."""
+        return _replay_job(self)
+
+    def replayed(self, job: StageJob, result: Any) -> StageOutcome:
+        outcome = job.finish(result)
+        self.outputs[REPLAY] = outcome
+        return outcome
+
+    def adopt(self, run: RunHandle) -> None:
+        """Take over a robust pair from disk: the session holds its problem confirmed and ``uncertainty`` is its
+        setup, so the stages up to the guard, which grades the bytes here, read as done. A stored statistical
+        audit counts too; one that does not read raises ``ValueError`` and its stage stays open."""
+        resources, digest = self.resources(), run.manifest_digest
+        report = _guard_robust(run)
+        self.records = {
+            "confirm": StageRecord({PROBLEM: run.problem_digest}, {CONFIRMED: run.problem_digest}),
+            "solve.robust-pair": StageRecord({CONFIRMED: run.problem_digest, UNCERTAINTY: resources[UNCERTAINTY]},
+                                             {RUN: digest, ROBUST_RUN: digest}),
+            "verify.guard": StageRecord({RUN: digest}, {REPORT: _digest(asdict(report))})}
+        self.outputs = {RUN: run, ROBUST_RUN: run, REPORT: report}
+        if (run.path / STATISTICAL_FILE).is_file():
+            from orbitopt.optimization.statistical_verification import read_verification_artifact
+
+            document = read_verification_artifact(run.path / STATISTICAL_FILE)
+            self.records["verify.statistical"] = StageRecord({ROBUST_RUN: digest}, {STATISTICAL: _digest(document)})
+            self.outputs[STATISTICAL] = document
+
     def _record(self, kind: str, inputs: Mapping[str, str], outcome: StageOutcome) -> None:
         self.records[kind] = StageRecord(dict(inputs), dict(outcome.outputs), outcome.ok, outcome.note)
         if outcome.ok:
+            if RUN in outcome.outputs:
+                self.outputs.pop(REPLAY, None)       # it replayed the run before this one
             for slot in outcome.outputs:
                 self.outputs[slot] = outcome.value
         self.job = None
@@ -724,4 +763,7 @@ class SequenceRunner:
         run: RunHandle | None = self.outputs.get(RUN)
         problem = self.resources().get(PROBLEM)
         stale = guard is not None and run is not None and problem != run.problem_digest
+        if run is not None and run.kind == "robust":
+            solve = self.records["solve.robust-pair"]        # a failed one ran after the pair on screen
+            stale = stale or not solve.ok or solve.inputs[UNCERTAINTY] != self.resources().get(UNCERTAINTY)
         return global_status(guard, stale=stale)

@@ -1,4 +1,4 @@
-"""E16C-08: Robust Studio end to end — the page, the sealed bytes, the verdict.
+"""E16C-08: The robust pair end to end — the workbench page, the sealed bytes, the verdict.
 
 One suite walks the full user workflow under every criterion the page offers —
 configure, run, badges and panels, reopen the artifact from disk in a fresh
@@ -14,8 +14,6 @@ from __future__ import annotations
 
 import dataclasses
 import json
-import os
-import time
 from pathlib import Path
 
 import pytest
@@ -28,58 +26,27 @@ from test_e16_09_robust_studio import COVER_DOC, LOSS_DOC  # noqa: E402
 
 from orbitopt.viz.robust import analysis, studio  # noqa: E402
 
+pytest.importorskip("PySide6")
+
+from test_e16_09_robust_studio_workspace import badges, cell, choose, page, pair_on_screen, run  # noqa: E402, F401
+
 COVER_PRICES = [{"name": n, "distribution": {"kind": "uniform", "lower": 1.0, "upper": 5.0}} for n in ("d1", "d2")]
 
 
-@pytest.fixture
-def qapp(monkeypatch):
-    pytest.importorskip("PySide6")
-    monkeypatch.setenv("QT_QPA_PLATFORM", os.environ.get("QT_QPA_PLATFORM", "offscreen"))
-    from PySide6.QtWidgets import QApplication
-
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def page(qapp, tmp_path):
-    from orbitopt.viz.robust.workspace import RobustWorkspace
-
-    ws = RobustWorkspace(root=tmp_path)
-    yield ws
-    ws.shutdown()
+def _start(page, document, *, criterion: str = "expectation", **sizes) -> None:
+    """The document in the workbench with every parameter uncertain, one click before the run."""
+    page.load_problem(document)
+    page.set_uncertainty(True)
+    choose(page, criterion)
+    for name, value in sizes.items():
+        getattr(page.uncertainty, name).setValue(value)
 
 
-def _settle(qapp, ws, predicate, seconds=180.0):
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
-        qapp.processEvents()
-        if predicate():
-            return True
-        time.sleep(0.02)
-    return False
-
-
-def _click_run(qapp, ws, seconds=180.0):
-    ws.run_button.click()
-    assert _settle(qapp, ws, lambda: ws._thread is None), ws.status.text()
-    assert _settle(qapp, ws, lambda: ws.run_button.isEnabled()), "the page stayed busy after the run"
-
-
-def _badges(ws):
-    return {ws.table_badges.item(r, 0).text(): ws.table_badges.item(r, 1).text()
-            for r in range(ws.table_badges.rowCount())}
-
-
-def _notes(ws):
-    return {ws.table_badges.item(r, 0).text(): ws.table_badges.item(r, 3).text()
-            for r in range(ws.table_badges.rowCount())}
-
-
-def _set_cover_bounds(ws):
+def _set_cover_bounds(page):
     """The uniform(1, 5) quotes the routing tests use, typed into the parameter table."""
-    for row in range(ws.parameters.rowCount()):
-        ws.parameters.cellWidget(row, 2).setText("1")
-        ws.parameters.cellWidget(row, 3).setText("5")
+    for row in range(page.uncertainty.parameters.rowCount()):
+        cell(page, row, "lower").setText("1")
+        cell(page, row, "upper").setText("5")
 
 
 def _reject_constant(token):
@@ -106,62 +73,46 @@ def _reseal_robust(directory: Path, **changes) -> None:
 # ------------------------------------------------------------------- happy paths, page-driven
 
 @pytest.mark.parametrize("criterion", sorted(ROUTES))
-def test_a_page_visit_configures_runs_badges_reopens_and_replays_under_every_criterion(page, qapp, criterion):
-    """The whole visit under one criterion: run from the widgets, both badges pass, every panel fills,
-    a fresh page on the same folder reopens the experiment from disk, and replay reproduces it."""
-    ws = page
-    ws.load_example()
-    ws.criterion.setCurrentIndex(ws.criterion.findData(criterion))
-    ws.samples.setValue(64)
-    ws.seed.setValue(1)
-    _click_run(qapp, ws)
-    assert "sealed" in ws.status.text()
-
-    badges = _badges(ws)
-    assert badges["deterministic"] == badges["robust"] == "PASSED", badges
-    assert not {"FAILED", "TAMPERED"} & set(badges.values()), badges
-    view = ws._view
+def test_a_page_visit_configures_runs_badges_reopens_and_replays_under_every_criterion(page, criterion):  # noqa: F811
+    """The whole visit under one criterion: run from the widgets, both badges pass, every panel fills, the
+    experiment reopens from disk with the badge its bytes carry, and replay reproduces it."""
+    page.load_robust_example()
+    choose(page, criterion)
+    page.uncertainty.samples.setValue(64)
+    page.uncertainty.seed.setValue(1)
+    run(page)
+    found = badges(page)
+    assert found["deterministic"] == found["robust"] == "PASSED", found
+    assert not {"FAILED", "TAMPERED"} & set(found.values()), found
+    view, robust = page.robust.view, page.robust
     assert view["robust_solver"] == ROUTES[criterion]
     assert view["robust"]["x"] == pytest.approx({"x1": 2.0, "x2": 8.0}, abs=1e-3)   # the routing tests' answer
 
     # every panel renders from the sealed bytes: five tail rows, the Pareto pair, two sensitivity axes
-    assert ws.table_tails.rowCount() == 5
-    assert len(ws.pareto._points) == 2
-    assert ws.table_sensitivity.rowCount() == 2
+    assert robust.table_tails.rowCount() == 5
+    assert len(robust.pareto._points) == 2
+    assert robust.table_sensitivity.rowCount() == 2
     if criterion == "worst-case":   # the counterpart records the scenario it paid its worst case at
-        assert ws.table_worst.rowCount() >= 1
+        assert robust.table_worst.rowCount() >= 1
 
-    from orbitopt.viz.robust.workspace import RobustWorkspace
-
-    reopened = RobustWorkspace(root=ws._root)
-    try:
-        reopened._refresh_history(select=str(Path(view["directory"])))
-        assert reopened._view is not None and reopened._view["directory"] == view["directory"]
-        assert _badges(reopened)["robust"] == "PASSED"          # the badge is in the bytes, not the session
-        reopened._replay()
-        assert _settle(qapp, reopened,
-                       lambda: "reproduced" in reopened.status.text()
-                               or "differs" in reopened.status.text()), reopened.status.text()
-        assert "reproduced" in reopened.status.text()
-    finally:
-        reopened.shutdown()
+    page.new()
+    page.open_run(Path(view["directory"]))
+    assert robust.view["directory"] == view["directory"] and badges(page)["robust"] == "PASSED"
+    run(page)
+    assert robust.replay_note.text().startswith("EQUAL"), robust.replay_note.text()
 
 
-def test_chance_bounds_the_covering_constraint_and_its_certificate_survives_the_bytes(page, qapp):
+def test_chance_bounds_the_covering_constraint_and_its_certificate_survives_the_bytes(page):  # noqa: F811
     """A chance run on the covering problem passes, and the Clopper-Pearson certificate the solver
     sealed — empirical rate between ordered bounds at 95% confidence, the certified upper bound inside
     the requested epsilon — is the same dict the page shows and the strict-JSON file stores."""
-    ws = page
-    ws.set_problem(COVER_DOC)
-    _set_cover_bounds(ws)
-    ws.criterion.setCurrentIndex(ws.criterion.findData("chance"))
-    ws.alpha.setValue(0.9)
-    ws.samples.setValue(32)
-    ws.seed.setValue(1)
-    _click_run(qapp, ws)
-    assert _badges(ws)["robust"] == "PASSED" and ws._view["robust_solver"] == "orbitopt.risk"
+    _start(page, COVER_DOC, criterion="chance", samples=32, seed=1)
+    _set_cover_bounds(page)
+    run(page)
+    view = page.robust.view
+    assert badges(page)["robust"] == "PASSED" and view["robust_solver"] == "orbitopt.risk"
 
-    solver_evidence = next(item for item in ws._view["robust"]["evidence"] if item["kind"] == "solver")
+    solver_evidence = next(item for item in view["robust"]["evidence"] if item["kind"] == "solver")
     certificates = solver_evidence["data"]["violation_certificates"]
     (bound,) = certificates.values()
     assert {"certified_violation_lower_bound", "certified_violation_upper_bound",
@@ -171,131 +122,123 @@ def test_chance_bounds_the_covering_constraint_and_its_certificate_survives_the_
     assert bound["confidence_level"] == pytest.approx(0.95) and bound["sample_size"] > 0
     assert bound["certified_violation_upper_bound"] <= 0.1 + 1e-9   # 1 - alpha, the requested risk
 
-    sealed = json.loads((Path(ws._view["directory"]) / "robust" / "result.json").read_text())
+    sealed = json.loads((Path(view["directory"]) / "robust" / "result.json").read_text())
     stored = next(item for item in sealed["evidence"] if item["kind"] == "solver")
     assert stored["data"]["violation_certificates"] == certificates   # the panel's numbers are the file's
 
 
-def test_chance_on_the_bundled_example_refuses_at_the_page_without_writing_history(page, qapp):
-    """The example's one constraint reads no price: the page keeps the solver's refusal, seals nothing,
-    and hands Run back — the failure is a status line, never a half-written experiment."""
-    ws = page
-    ws.load_example()
-    ws.criterion.setCurrentIndex(ws.criterion.findData("chance"))
-    ws.run_button.click()
-    assert _settle(qapp, ws, lambda: ws._thread is None and "no constraint" in ws.status.text())
-    assert "need" in ws.status.text() and "reads an uncertain parameter" in ws.status.text()
-    assert ws.history.count() == 0 and not list(Path(ws._root).iterdir())
-    assert ws.run_button.isEnabled() and ws.results.currentWidget() is ws.empty_state
+def test_chance_on_the_bundled_example_refuses_before_a_run_and_writes_nothing(page):  # noqa: F811
+    """The example's one constraint reads no price: the form says so, and there is no run to start."""
+    page.load_robust_example()
+    choose(page, "chance")
+    why = page.uncertainty.error_label.text()
+    assert "no constraint (need)" in why and "reads an uncertain parameter" in why
+    page.primary_button.click()
+    assert not page.busy and not page.folder.exists()
 
 
-def test_claims_no_solver_made_render_not_assessed_and_never_passed(page, qapp):
+def test_a_solver_s_refusal_shows_on_the_form_and_writes_no_run(page):  # noqa: F811
+    """What only the solver can refuse is found in the run: its message shows, and nothing is recorded."""
+    document = json.loads(json.dumps(COVER_DOC))
+    document["constraints"][0]["sense"] = "=="
+    _start(page, document, criterion="dro", samples=32)
+    run(page)
+    assert "split into two inequalities" in page.message_label.text(), page.log.toPlainText()
+    assert page.editors.currentWidget() is page._pages["uncertainty"] and page.project.runs == ()
+    assert page.stage_chips["solve.robust-pair"].text().endswith("failed")
+
+
+def test_claims_no_solver_made_render_not_assessed_and_never_passed(page):  # noqa: F811
     """An expectation run passes on what SAA did claim; the two claims it never made — independent
     verification and an optimality certificate — read NOT_ASSESSED with a reason, not PASSED."""
-    ws = page
-    ws.load_example()
-    ws.samples.setValue(64)
-    _click_run(qapp, ws)
-    badges, notes = _badges(ws), _notes(ws)
-    assert badges["robust"] == "PASSED"
+    page.load_robust_example()
+    page.uncertainty.samples.setValue(64)
+    run(page)
+    found, notes = badges(page), badges(page, 3)
+    assert found["robust"] == "PASSED"
     for claim in ("independently_verified", "optimality_certified"):
-        assert badges[f"robust: {claim}"] == "NOT_ASSESSED"
+        assert found[f"robust: {claim}"] == "NOT_ASSESSED"
         assert "does not claim" in notes[f"robust: {claim}"]
-    assert not {"FAILED", "TAMPERED"} & set(badges.values())
+    assert not {"FAILED", "TAMPERED"} & set(found.values())
 
 
 # ------------------------------------------------------------------- fail-closed rendering
 
-def test_a_starved_chance_run_renders_failed_and_names_the_budget(page, qapp):
+def test_a_starved_chance_run_renders_failed_and_names_the_budget(page):  # noqa: F811
     """Out of solver budget the run seals and reads FAILED: the robust badge fails, the deterministic
-    badge still passes, and the note says what to raise. A fresh page reopens the same FAILED badge."""
-    ws = page
-    ws.set_problem(COVER_DOC)
-    _set_cover_bounds(ws)
-    ws.criterion.setCurrentIndex(ws.criterion.findData("chance"))
-    ws.samples.setValue(32)
-    ws.budget.setValue(20000)
-    ws.seed.setValue(1)
-    _click_run(qapp, ws)
-
-    badges, notes = _badges(ws), _notes(ws)
-    assert badges["robust"] == "FAILED" and badges["robust: solver_converged"] == "FAILED"
-    assert badges["deterministic"] == "PASSED" and "FAILED" not in badges["deterministic: solver_converged"]
+    badge still passes, and the note says what to raise. The reopened run keeps the FAILED badge."""
+    _start(page, COVER_DOC, criterion="chance", samples=32, budget=20000, seed=1)
+    _set_cover_bounds(page)
+    run(page)
+    found, notes, view = badges(page), badges(page, 3), page.robust.view
+    assert found["robust"] == "FAILED" and found["robust: solver_converged"] == "FAILED"
+    assert found["deterministic"] == "PASSED" and "FAILED" not in found["deterministic: solver_converged"]
     assert "raise the solver budget" in notes["robust"]
-    assert ws._view["robust"]["termination"] == "max_evaluations"
+    assert view["robust"]["termination"] == "max_evaluations"
+    assert page.runner.global_status().label == "FAILED"
 
-    from orbitopt.viz.robust.workspace import RobustWorkspace
-
-    reopened = RobustWorkspace(root=ws._root)
-    try:
-        reopened._refresh_history(select=str(Path(ws._view["directory"])))
-        assert _badges(reopened)["robust"] == "FAILED"          # fail-closed lives in the bytes
-    finally:
-        reopened.shutdown()
+    page.new()
+    page.open_run(Path(view["directory"]))
+    assert badges(page)["robust"] == "FAILED"          # fail-closed lives in the bytes
+    assert page.runner.global_status().label == "FAILED"
 
 
-def test_a_falsified_or_tampered_copy_reopens_as_failed_never_passed(page, qapp):
-    """Bring back, through the importer, first a robust run that records a worst-case cost its design
-    does not attain and then a byte-tampered one: the Verification tab reads FAILED and TAMPERED, the
-    notes name the mismatch and the digest, and neither side ever reads PASSED."""
-    ws = page
-    view = studio.run_experiment(ws._root, "loss worst", LOSS_DOC,
+def test_a_falsified_or_tampered_copy_reopens_as_failed_never_passed(page, tmp_path):  # noqa: F811
+    """Open first a robust run that records a worst-case cost its design does not attain and then a
+    byte-tampered one: the Verification tab reads FAILED and TAMPERED, the notes name the mismatch and
+    the digest, and neither the robust side nor the title-bar chip ever reads passed."""
+    view = studio.run_experiment(tmp_path, "loss worst", LOSS_DOC,
                                  {"criterion": "worst-case", "uncertain": [{"name": "d1"}, {"name": "d2"}]},
                                  samples=16, saltelli=4, seed=0)
-    directory = Path(view["directory"])
-
-    lie = ws._root / "lie"
-    studio.export_experiment(directory, lie)
+    lie = tmp_path / "lie"
+    studio.export_experiment(Path(view["directory"]), lie)
     stored = json.loads((lie / "robust" / "result.json").read_text())
     _reseal_robust(lie, objective_values={"cost": float(stored["objective_values"]["cost"]) - 100.0})
-    imported = studio.import_experiment(lie, ws._root)["directory"]
 
-    ws._refresh_history(select=imported)
-    badges, notes = _badges(ws), _notes(ws)
-    assert badges["robust"] == "FAILED" and badges["deterministic"] == "PASSED"
-    assert "cost" in notes["robust"]
+    page.open_run(lie)
+    assert badges(page)["robust"] == "FAILED" and badges(page)["deterministic"] == "PASSED"
+    assert "cost" in badges(page, 3)["robust"] and page.runner.global_status().label == "FAILED"
 
-    tampered = Path(imported) / "robust" / "result.json"
+    tampered = lie / "robust" / "result.json"
     tampered.write_text(tampered.read_text().replace('"objective_values"', '"objective_valuesX"', 1))
-    ws._show_selected()
-    badges, notes = _badges(ws), _notes(ws)
-    assert badges["robust"] == "TAMPERED"
-    assert "digest" in notes["robust"] and "PASSED" not in {badges["robust"]}
+    page.open_run(lie)
+    assert badges(page)["robust"] == "TAMPERED" and "digest" in badges(page, 3)["robust"]
+    assert page.runner.global_status().label == "TAMPERED"
 
 
 # ------------------------------------------------------------------- export / import / replay
 
-def test_export_writes_strict_bytes_the_importer_regrades_into_the_history(page, qapp, monkeypatch):
-    """Export through the button, byte for byte, every artifact strict JSON (no NaN or Infinity), then
-    import the copy through the button: the status line carries the graded verdict, the copy lands in
-    the history and its badges reopen PASSED — the page's import contract, end to end."""
-    ws = page
-    ws.load_example()
-    ws.samples.setValue(128)
-    _click_run(qapp, ws)
-
-    export_to = str(Path(ws._root) / "export")
-    answers = iter((export_to, export_to))
+def test_export_writes_strict_bytes_that_open_again(page, tmp_path, monkeypatch):  # noqa: F811
+    """Export through the button, byte for byte, every artifact strict JSON (no NaN or Infinity); the copy
+    opens in a new project with its badges PASSED."""
     from PySide6.QtWidgets import QFileDialog
 
-    monkeypatch.setattr(QFileDialog, "getExistingDirectory", staticmethod(lambda *a, **k: next(answers)))
-    ws.export_button.click()
-    assert _settle(qapp, ws, lambda: "exported to" in ws.status.text()), ws.status.text()
-    exported = Path(export_to)
-    assert _files(exported) == _files(Path(ws._view["directory"]))          # byte-identical, every file
+    page.load_robust_example()
+    page.uncertainty.samples.setValue(128)
+    run(page)
+    source = Path(page.robust.view["directory"])
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", staticmethod(lambda *a, **k: str(tmp_path / "out")))
+    page.robust.export_button.click()
+    exported = tmp_path / "out" / source.name
+    assert _files(exported) == _files(source)          # byte-identical, every file
     for name, blob in _files(exported).items():
         if name.endswith(".json"):
             json.loads(blob.decode("utf-8"), parse_constant=_reject_constant)   # strict JSON, per file
+    page.robust.export_button.click()
+    assert "already exists" in page.message_label.text()
 
-    ws.import_button.click()
-    assert _settle(qapp, ws, lambda: ws._thread is None and "imported" in ws.status.text()), ws.status.text()
-    assert "(verdict passed)" in ws.status.text()
-    assert any(item.text().endswith("-imported") for item in
-               (ws.history.item(r) for r in range(ws.history.count())))
-    assert _badges(ws)["robust"] == "PASSED"
+    page.new()
+    page.open_run(exported)
+    assert pair_on_screen(page) and badges(page)["robust"] == "PASSED"
 
-    with pytest.raises(FileExistsError):   # exporting over a folder that exists refuses
-        studio.export_experiment(ws._view["directory"], exported)
+
+def test_a_bare_sealed_run_opens_to_look_at_only(page, tmp_path):  # noqa: F811
+    view = studio.run_experiment(tmp_path, "pair", LOSS_DOC,
+                                 {"criterion": "expectation", "uncertain": [{"name": "d1"}, {"name": "d2"}]},
+                                 samples=16, saltelli=4, seed=0)
+    page.open_run(Path(view["directory"]) / "deterministic")
+    assert pair_on_screen(page) and badges(page)["deterministic"] == "PASSED"
+    assert not page.robust.replay_button.isEnabled() and page.session.draft is None
 
 
 def test_export_import_replay_refuse_a_lie_and_a_failed_pair(tmp_path):
