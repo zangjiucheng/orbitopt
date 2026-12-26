@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "f02780613c0e06ae777e92f074f0faa4063d4880",
+    "head_sha": "4b5b8e30549caf07f7f5f10868fc46ccbba54506",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4053,8 +4053,8 @@
       },
       {
         "path": ".github/workflows/translate.yml",
-        "sha256": "4c07595aaa42d11f75acbfd8e8d39561f0d3cb12f5595c7fc34e65abcbd38ccd",
-        "bytes": 3460,
+        "sha256": "7bb0e76495e1e3e3ae66f1ad48595036d1755e7f0d4c8f4d2c70294c19b86c54",
+        "bytes": 3515,
         "name": "Translate documentation",
         "jobs": [
           "translate"
@@ -4771,7 +4771,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "f47d7b493e699049d5a821d8da6d721689f923d80722018364bd31a04ca55307",
+      "sha256": "1e31e5fdc8c44f1309acfbb6461e10d565b5de3ebe3238b3f9c85d33f6759f1f",
       "bytes": 145356
     },
     {
@@ -4921,12 +4921,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "6fcd311569402d35b237965938deb966f82868a5ed902aba247641bc4110aa15",
+          "sha256": "87d47c4bbfe844e31df98f78fcc2a929209568332e8ba2b43488418b2c7da7a0",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "f47d7b493e699049d5a821d8da6d721689f923d80722018364bd31a04ca55307",
+          "sha256": "1e31e5fdc8c44f1309acfbb6461e10d565b5de3ebe3238b3f9c85d33f6759f1f",
           "bytes": 145356
         }
       ]
