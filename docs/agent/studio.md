@@ -154,7 +154,7 @@ shown as unverified.
 The **Script** node shows the whole project as one text: the problem, its uncertainty and
 the solver setup. It follows the other editors. You can also change the text itself.
 
-[![The Script editor with a change that is not applied yet](../assets/optimize-script.png)](../assets/optimize-script.png)
+[![The Script editor with a change from the chat that is not applied yet](../assets/optimize-script.png)](../assets/optimize-script.png)
 
 1. Select **Script** in the tree and change the text.
 2. The main button becomes **Apply script**. The other editors are locked until you apply
@@ -204,6 +204,26 @@ solver:
 
 The model connection and its key are app settings and never part of a script. Write
 `'>='` with quotes, because YAML reads a bare `>` as the start of a text block.
+
+### Change it by chat
+
+The chat is on the right of the script. It needs a [connected model](#install-and-providers); with the
+offline mock it is off. On the start page, **Set up by chat** opens it for an empty project.
+
+1. Type what you want, for example "Buy at least 12 tonnes, and protect against the worst
+   10% of the prices". Press Enter.
+2. The model answers, and its changed script appears on the left. The changed lines are
+   marked.
+3. Check them. Click **Apply script** to take them over, or **Discard changes**.
+
+The model cannot apply a script or start a run. A script with errors goes back to it once.
+If it still has errors, it is dropped and the chat says why. When a number is missing, the
+model is told to ask for it, but check its numbers all the same.
+
+Each message sends the script, the result of the last run and the conversation to the model
+you connected, and spends its tokens. The log shows how many. **New** clears the chat.
+
+### Files and records
 
 Your comments stay in the text until another editor changes the project. **Save as…**
 writes the text to a file with them. **Open…**, or **Load problem…** on the start page,
