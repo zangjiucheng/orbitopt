@@ -164,6 +164,27 @@ def test_nav_discovers_runs_with_their_verdict(qapp, tmp_path):
     assert str(other / "gto") in again.run_paths()
 
 
+def test_the_focus_alone_opens_no_run(qapp, tmp_path):
+    from PySide6.QtCore import QEvent, QSettings, Qt
+    from PySide6.QtGui import QFocusEvent
+
+    from orbitopt.flightlab.ui.nav import FlightLabNav
+
+    _fake_run(tmp_path / "leo", True, "leo")
+    nav = FlightLabNav(settings=QSettings(str(tmp_path / "s.ini"), QSettings.IniFormat), default_roots=[tmp_path])
+    opened = []
+    nav.run_activated.connect(lambda path, label: opened.append(path))
+    nav.vehicle_activated.connect(opened.append)
+    for rows in (nav.run_list, nav.vehicle_list):
+        assert rows.count()
+        qapp.sendEvent(rows, QFocusEvent(QEvent.FocusIn, Qt.TabFocusReason))
+        assert rows.currentRow() == -1
+    assert opened == []
+    nav.run_list.setCurrentRow(0)
+    assert opened == [str(tmp_path / "leo")]
+    nav.close()
+
+
 def test_compare_page_fits_a_laptop_width(qapp):
     """Compare (two picker combos sized to their longest run label) asked
     for ~1,000 px and ran past a laptop screen's edge; it fits in 760."""

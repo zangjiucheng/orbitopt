@@ -59,6 +59,18 @@ def _verdict_word(verdict: bool | None) -> str:
     return "not assessed" if verdict is None else ("mission passed" if verdict else "mission failed")
 
 
+class _ChoiceList(QListWidget):
+    """A list whose rows are chosen by the user or the code only. Qt makes the first row
+    current when a list without one gets the focus, and that would open the first run."""
+
+    def focusInEvent(self, event) -> None:
+        row = self.currentRow()
+        self.blockSignals(True)
+        super().focusInEvent(event)
+        self.setCurrentRow(row)
+        self.blockSignals(False)
+
+
 class FlightLabNav(QWidget):
     """Signals: ``run_activated(run_dir, label)`` (a run row was picked),
     ``compare_clicked()``, ``vehicle_activated(name)`` (a catalog vehicle was
@@ -107,7 +119,7 @@ class FlightLabNav(QWidget):
         header = QLabel("FLIGHT RUNS")
         header.setObjectName("sectionHeader")
         runs.addWidget(header)
-        self.run_list = QListWidget()
+        self.run_list = _ChoiceList()
         self.run_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.run_list.currentRowChanged.connect(self._row_changed)
         runs.addWidget(self.run_list, stretch=1)
@@ -142,7 +154,7 @@ class FlightLabNav(QWidget):
         vheader = QLabel("VEHICLES")
         vheader.setObjectName("sectionHeader")
         vehicles.addWidget(vheader)
-        self.vehicle_list = QListWidget()
+        self.vehicle_list = _ChoiceList()
         self.vehicle_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.vehicle_list.currentRowChanged.connect(self._vehicle_row_changed)
         vehicles.addWidget(self.vehicle_list, stretch=1)
