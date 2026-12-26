@@ -439,6 +439,12 @@ class MultiBodyWorkspace(QWidget):
         layout.addWidget(button)
         return row
 
+    def show_directory(self, directory: str | Path) -> None:
+        """Show the saved result in ``directory``, among those beside it."""
+        self._root = Path(directory).parent
+        self._show_folder()
+        self._refresh_history(select=str(directory))
+
     def _show_folder(self) -> None:
         self.folder_label.setText(str(self._root))
         self.folder_label.setToolTip(str(self._root))

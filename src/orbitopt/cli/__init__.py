@@ -46,7 +46,7 @@ from __future__ import annotations
 
 import argparse
 
-from orbitopt.cli import core, crossenv, evolve, flight, launch, optimization, solve, studios, workflows
+from orbitopt.cli import core, crossenv, evolve, flight, launch, optimization, runs, solve, studios, workflows
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -58,7 +58,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="read KEY=VALUE lines (e.g. the LLM_* provider variables) into the environment "
                              "first; variables already set win and no value is printed")
     sub = parser.add_subparsers(dest="command")
-    for group in (core, launch, studios, flight, crossenv, optimization, solve, evolve, workflows):  # --help order
+    # In the order of --help.
+    for group in (core, launch, studios, flight, crossenv, optimization, solve, evolve, runs, workflows):
         group.register(sub)
     return parser
 

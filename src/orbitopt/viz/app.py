@@ -60,6 +60,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from orbitopt import records
 from orbitopt.scenes.missions import high_fidelity_loader, list_missions, verification_off_note
 from orbitopt.viz import icons
 from orbitopt.viz.candidate_panel import CandidatePanel
@@ -392,7 +393,8 @@ class MissionControlWindow(QMainWindow):
         self.palette = CommandPalette(self)
 
         # The home page: pure Qt, so nothing loads 3D/VTK before a workspace needs it.
-        self.research_page = ResearchPage()
+        self.research_page = ResearchPage(others=self._folders_with_work)
+        self.research_page.record_requested.connect(self._open_record_from_research)
         self.research_page.scene_requested.connect(self._open_from_research)
         self.research_page.flight_requested.connect(self._open_flight_from_research)
         self._research_flights: set[str] = set()
@@ -1401,6 +1403,28 @@ class MissionControlWindow(QMainWindow):
             nav.run_list.setCurrentRow(-1)
         self._on_flight_run_activated(run_dir, label)
         self._sync_workspace()
+
+    def _folders_with_work(self) -> list[Path]:
+        """Every folder where one of the workspaces saves or looks, for the list of the Research page."""
+        from PySide6.QtCore import QSettings
+
+        settings = QSettings("orbitopt", "Mission Control")
+        chosen = [settings.value(f"{workspace}/root") for workspace in ("robust", "multibody", "environment")]
+        return [*records.other_folders(), *self.flightlab_nav.added_roots(), *map(Path, filter(None, chosen))]
+
+    def _open_record_from_research(self, kind: str, directory: str) -> None:
+        """Show work of the Research page's list on the page that made it."""
+        if self._loading:
+            return
+        workspace = {records.OPTIMIZATION: OPTIMIZE, records.ROBUST: ROBUST, records.MULTIBODY: MULTIBODY,
+                     records.ENVIRONMENT: ENVIRONMENTS}[kind]
+        self._on_workspace(workspace)
+        if workspace == OPTIMIZE:
+            self.optimize_workspace.open_run(Path(directory))
+        else:
+            page = {ROBUST: self.robust_workspace, MULTIBODY: self.multibody_workspace,
+                    ENVIRONMENTS: self.environment_workspace}[workspace]
+            page.show_directory(directory)
 
     def _open_scene_file(self, path: str, label: str) -> None:
         """Show a scene file in the 3D view and list it under ``label``, once."""

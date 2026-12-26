@@ -1,4 +1,5 @@
-"""Evolution runs and answered questions in a folder: what each one says, and the process that works on it. No Qt here.
+"""Evolution runs, answered questions and other work on disk: what each one says, and the process that works on it.
+No Qt here.
 
 Work started here is ``python -m orbitopt evolve run`` or ``orbitopt solve tour`` in a session of its own, so it goes on
 when the window closes. Two files in its directory belong to this module: ``launch.json`` with the process id and
@@ -17,9 +18,11 @@ import time
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+from typing import Sequence
 
 from orbitopt.evolve.commands import report as read_report
-from orbitopt.evolve.database import FORMAT, Database, RunError
+from orbitopt.evolve.database import Database, RunError
+from orbitopt.records import EVOLVE, TOUR, Index, Record
 from orbitopt.solve import ascent, ascent_commands
 from orbitopt.solve import commands as solving
 from orbitopt.solve import launch_commands as launching
@@ -137,10 +140,14 @@ class Detail:
 
 @dataclass(frozen=True)
 class Snapshot:
+    """``runs`` also has the work of other parts of OrbitOpt, which this page shows but does not control."""
+
     folder: Path
-    runs: tuple[Run | Answer, ...]
-    selected: Run | Answer | None
+    runs: tuple[Run | Answer | Record, ...]
+    selected: Run | Answer | Record | None
     detail: Detail
+    complete: bool = True
+    """False when the folder is too large to search."""
 
 
 class Runs:
@@ -149,12 +156,17 @@ class Runs:
     def __init__(self) -> None:
         self._finished: dict[Path, tuple[tuple, Run | Answer]] = {}
         self._children: dict[Path, subprocess.Popen] = {}
+        self._index = Index()
 
     # ------------------------------------------------------------------------------------------------- reading
-    def snapshot(self, folder: Path, selected: Path | None) -> Snapshot:
-        runs = sorted(map(self.read, _run_directories(folder)), key=lambda run: run.started, reverse=True)
+    def snapshot(self, folder: Path, selected: Path | None, others: Sequence[Path] = ()) -> Snapshot:
+        """What is in ``folder`` and in ``others``."""
+        found = self._index.find([folder, *others])
+        runs = sorted((self.read(record.directory) if record.kind in (TOUR, EVOLVE) else record
+                       for record in found.records), key=lambda run: run.started, reverse=True)
         chosen = next((run for run in runs if run.directory == selected), None)
-        return Snapshot(folder, tuple(runs), chosen, _detail(chosen) if isinstance(chosen, Run) else Detail())
+        return Snapshot(folder, tuple(runs), chosen, _detail(chosen) if isinstance(chosen, Run) else Detail(),
+                        found.complete)
 
     def read(self, directory: Path) -> Run | Answer:
         asked = (directory / solving.QUESTION).exists()
@@ -354,24 +366,6 @@ def _stat(path: Path) -> os.stat_result | None:
         return path.stat()
     except OSError:
         return None
-
-
-def _run_directories(folder: Path) -> list[Path]:
-    """Directories in ``folder`` that hold an evolution run or an answer, damaged ones included, and nothing else."""
-    def holds_one(directory: Path) -> bool:
-        if (directory / LAUNCH).exists() or (directory / "programs.jsonl").exists():
-            return True
-        if (directory / solving.QUESTION).exists() and (directory / solving.SOLVER).exists():
-            return True
-        try:
-            return FORMAT.encode() in (directory / "config.json").read_bytes()
-        except OSError:
-            return False
-
-    try:
-        return [entry for entry in folder.resolve().iterdir() if entry.is_dir() and holds_one(entry)]
-    except OSError:
-        return []
 
 
 def _logged_error(directory: Path) -> str:

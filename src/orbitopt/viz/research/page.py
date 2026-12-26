@@ -1,4 +1,4 @@
-"""The Research page: answers and runs of one folder on the left, one of them or a card for a new one on the right.
+"""The Research page: everything that is on disk on the left, one entry or a card for new work on the right.
 
 All reading and all process control happen on one background thread, one job after the other, and every job ends with
 a fresh ``Snapshot``. The page asks again a moment after it has drawn the last one, and only while it is visible.
@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Sequence
 
 from PySide6.QtCore import QObject, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtWidgets import (
+    QComboBox,
     QFileDialog,
     QHBoxLayout,
     QLabel,
@@ -23,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from orbitopt.records import EVOLVE, FLIGHT, LABELS, MOST_FOLDERS, TOUR, Record
 from orbitopt.solve.arrival import ArrivalRequest
 from orbitopt.solve.launch import LaunchRequest
 from orbitopt.solve.reliability import ReliabilityRequest
@@ -49,6 +51,7 @@ from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_labe
 from .config import RunConfig
 from .detail import BADGES, RunDetail, age, score
 from .mission import ASCENT, LAUNCH
+from .record_detail import RecordDetail, outcome_badge
 from .runs import Answer, Run, Runs, Snapshot, State
 from .solve_card import SolveCard
 
@@ -111,9 +114,15 @@ class _RunRow(QWidget):
         row.addWidget(self.facts)
         column.addLayout(row)
 
-    def show_run(self, run: Run | Answer) -> None:
+    def show_run(self, run: Run | Answer | Record) -> None:
+        if isinstance(run, Record):
+            self.kind.setText(LABELS[run.kind])
+            self.name.setText(run.name)
+            self.badge.set_state(*outcome_badge(run))
+            self.facts.setText(age(time.time() - run.started))
+            return
         answer = isinstance(run, Answer)
-        self.kind.setText("Tour" if answer else "Run to improve the method")
+        self.kind.setText(LABELS[TOUR if answer else EVOLVE])
         self.kind.setProperty("answer", answer)
         self.name.setText(run.name)
         self.badge.set_state(BADGES[run.state], run.state.value)
@@ -134,13 +143,18 @@ class ResearchPage(QWidget):
     """A scene file to open in the 3D view, and a name for it."""
     flight_requested = Signal(str, str)
     """The directory of a Flight Lab run to open in Runs, and a name for it."""
+    record_requested = Signal(str, str)
+    """The kind and the directory of other work, to open on the page that made it."""
 
-    def __init__(self, folder: str | Path = "runs", parent: QWidget | None = None):
+    def __init__(self, folder: str | Path = "runs", parent: QWidget | None = None,
+                 others: Callable[[], Sequence[Path]] = tuple):
+        """``others`` names more folders to show. They do not count once the person chooses a folder."""
         super().__init__(parent)
         self.setObjectName("researchPage")
         self.setAttribute(Qt.WA_StyledBackground, True)
         self.setStyleSheet(with_installed_fonts(QSS))
         self.folder = Path(folder).resolve()
+        self._others = others
         self._selected: Path | None = None
         self._snapshot: Snapshot | None = None
         self._runs = Runs()
@@ -174,6 +188,8 @@ class ResearchPage(QWidget):
         self.answer.assess_requested.connect(self._assess)
         self.answer.arrive_requested.connect(self._arrive)
         self.answer.flight_requested.connect(self.flight_requested)
+        self.record = RecordDetail()
+        self.record.open_requested.connect(self._open_record)
         self.waiting = text_label("Reading runs…")
         self.waiting.setAlignment(Qt.AlignCenter)
         self.notice = text_label(name="cardWarning")
@@ -181,8 +197,10 @@ class ResearchPage(QWidget):
         self.notice.hide()
         self._card_page, self._detail_page = _scrolled(self.card), _scrolled(self.detail)
         self._solve_page, self._answer_page = _scrolled(self.solve_card), _scrolled(self.answer)
+        self._record_page = _scrolled(self.record)
         self.stack = QStackedWidget()
-        for page in (self.waiting, self._card_page, self._detail_page, self._solve_page, self._answer_page):
+        for page in (self.waiting, self._card_page, self._detail_page, self._solve_page, self._answer_page,
+                     self._record_page):
             self.stack.addWidget(page)
         right = QVBoxLayout()
         right.setSpacing(0)
@@ -221,6 +239,14 @@ class ResearchPage(QWidget):
         folder_row.addWidget(self.folder_label, 1)
         folder_row.addWidget(choose)
         top.addLayout(folder_row)
+        self.shown = QComboBox()
+        self.shown.addItem("Everything", False)
+        self.shown.addItem("Tours and method runs", True)
+        self.shown.currentIndexChanged.connect(lambda: self._snapshot and self._show_list(self._snapshot.runs))
+        top.addWidget(self.shown)
+        self.partly = text_label(f"Only the nearest {MOST_FOLDERS:,} folders in this large one were searched.")
+        self.partly.hide()
+        top.addWidget(self.partly)
         self.empty = text_label("Nothing in this folder yet.")
         self.empty.hide()
         top.addWidget(self.empty)
@@ -276,7 +302,7 @@ class ResearchPage(QWidget):
         self._submit(then=show)
 
     def set_folder(self, folder: str | Path) -> None:
-        self.folder = Path(folder).resolve()
+        self.folder, self._others = Path(folder).resolve(), tuple
         self._selected = self._snapshot = None
         self._show_folder()
         self.notice.hide()
@@ -304,7 +330,9 @@ class ResearchPage(QWidget):
                                       if self.list.item(row).data(Qt.UserRole) == directory), -1))
         self.list.blockSignals(False)
 
-    def _show_list(self, runs: tuple[Run | Answer, ...]) -> None:
+    def _show_list(self, runs: Sequence[Run | Answer | Record]) -> None:
+        if self.shown.currentData():
+            runs = [run for run in runs if not isinstance(run, Record)]
         directories = [run.directory for run in runs]
         shown = [self.list.item(row).data(Qt.UserRole) for row in range(self.list.count())]
         if directories != shown:
@@ -336,6 +364,7 @@ class ResearchPage(QWidget):
         self._jobs += 1
         self._timer.stop()
         runs, reply, folder, selected = self._runs, self._reply, self.folder, self._selected
+        others = tuple(self._others())
 
         def work() -> None:
             started, error = None, ""
@@ -344,7 +373,7 @@ class ResearchPage(QWidget):
                     started = action(runs)
                 except (ValueError, OSError, RuntimeError) as problem:  # RunError and AnswerError are ValueErrors
                     error = str(problem)
-            reply.ready.emit(runs.snapshot(folder, started or selected), error, started, then)
+            reply.ready.emit(runs.snapshot(folder, started or selected, others), error, started, then)
 
         self._pool.start(work)
 
@@ -360,26 +389,37 @@ class ResearchPage(QWidget):
             first, self._snapshot = self._snapshot is None, snapshot
             self._selected = started or self._selected
             self._show_list(snapshot.runs)
+            self.partly.setVisible(not snapshot.complete)
             if self._selected is not None and snapshot.selected and snapshot.selected.directory == self._selected:
                 self._select(self._selected)
                 if isinstance(snapshot.selected, Answer):
                     self.answer.show_answer(snapshot.selected)
                     self.stack.setCurrentWidget(self._answer_page)
+                elif isinstance(snapshot.selected, Record):
+                    self.record.show_record(snapshot.selected)
+                    self.stack.setCurrentWidget(self._record_page)
                 else:
                     self.detail.show_run(snapshot.selected, snapshot.detail)
                     self.stack.setCurrentWidget(self._detail_page)
             elif first and snapshot.runs and self.stack.currentWidget() is self.waiting:
                 self._select(snapshot.runs[0].directory)
                 self._submit()
-            elif self.stack.currentWidget() is self.waiting or (
-                    self._selected and self._selected not in [run.directory for run in snapshot.runs]):
+            elif self._selected not in [run.directory for run in snapshot.runs] and (
+                    self._selected or self.stack.currentWidget() is self.waiting):
                 self.open_question()
             if then:
                 then(snapshot)
         if self.isVisible() and not self._jobs:
-            running = any(run.state is State.RUNNING or isinstance(run, Answer) and run.flying
-                          for run in snapshot.runs)
+            running = any(isinstance(run, Answer) and run.flying or not isinstance(run, Record)
+                          and run.state is State.RUNNING for run in snapshot.runs)
             self._timer.start(REFRESH_MS if running else IDLE_REFRESH_MS)
+
+    def _open_record(self) -> None:
+        record = self._snapshot.selected
+        if record.kind == FLIGHT:
+            self.flight_requested.emit(str(record.directory), record.name)
+        else:
+            self.record_requested.emit(record.kind, str(record.directory))
 
     def _start(self, config: RunConfig) -> None:
         self.notice.hide()
