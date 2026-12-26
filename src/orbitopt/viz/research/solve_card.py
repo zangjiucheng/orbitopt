@@ -119,9 +119,9 @@ class SolveCard(QFrame):
         form.setHorizontalSpacing(20)
         form.setVerticalSpacing(8)
         for text, field in (("Launch from", self.start), ("Fly past, in order", flybys), ("Go to", self.target),
-                            ("Launch between", _row(self.launch_from, "and", self.launch_to)),
+                            ("Launch between", form_row(self.launch_from, "and", self.launch_to)),
                             ("Longest flight", self.longest),
-                            ("Arrival orbit", _row(self.arrival[0], "to", self.arrival[1], "altitude")),
+                            ("Arrival orbit", form_row(self.arrival[0], "to", self.arrival[1], "altitude")),
                             ("Effort", self.effort)):
             label = text_label(text, "fieldLabel")
             label.setWordWrap(False)
@@ -283,7 +283,7 @@ class SolveCard(QFrame):
         self.solve_button.setEnabled(not problem)
 
 
-def _row(*parts: QWidget | str) -> QHBoxLayout:
+def form_row(*parts: QWidget | str) -> QHBoxLayout:
     row = QHBoxLayout()
     row.setContentsMargins(0, 0, 0, 0)
     row.setSpacing(8)

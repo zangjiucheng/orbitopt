@@ -26,14 +26,18 @@ newest first. The right side shows the entry that you select.
 | Control | What it does |
 |---|---|
 | **Solve a tour** | Opens a form for a new question. It takes minutes and asks no model. |
+| **Launch to orbit** | Opens a form for a [launch into an Earth orbit](mission-configs.md#launch-into-an-earth-orbit). It takes minutes and asks no model. |
 | **New run** | Opens a form for a run that [improves the search method](improve-method.md). |
 | **Folder…** | Shows the work in another folder only. |
-| **Everything** | Switches the list between all work, and tours and method runs. |
+| **Everything** | Switches the list between all work, and tours, launches and method runs. |
 
 A tour shows six steps: **Route**, **Launch**, **Ascent**, **3D view**,
 **Reliability** and **Arrival**. Select a step to see its result or to compute it.
 **Change the question** copies the question into the form. **Open in 3D** plays the
 mission, and **Back to the mission card** returns from there.
+
+A launch to orbit shows how far the search is, then the checks of the flight. **Watch
+in 3D** plays it, and **Change it** copies the launch into the form.
 
 A method run shows the score of the best program against the first one, the cost so
 far, and the program itself.

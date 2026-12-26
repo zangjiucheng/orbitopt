@@ -1,8 +1,8 @@
 """Every finished or running piece of work on disk, whichever part of OrbitOpt made it, as one kind of entry.
 
 There is no index file. The directories are the only truth, so ``Index.find`` looks at them each time, only reads, and
-remembers what has not changed. A tour with its launches is one entry, and so is a flight with its trajectories: the
-search does not go into a directory that is an entry itself.
+remembers what has not changed. A tour with its launches is one entry, and so is a launch to orbit with
+its flight, or a flight with its trajectories: the search does not go into a directory that is an entry itself.
 """
 from __future__ import annotations
 
@@ -13,10 +13,11 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Iterable
 
-TOUR, EVOLVE, FLIGHT, OPTIMIZATION, ROBUST, MULTIBODY, ENVIRONMENT = (
-    "tour", "evolve", "flight", "optimization", "robust", "multibody", "environment")
-LABELS = {TOUR: "Tour", EVOLVE: "Run to improve the method", FLIGHT: "Flight", OPTIMIZATION: "Optimization",
-          ROBUST: "Robust pair", MULTIBODY: "Multi-body study", ENVIRONMENT: "Environment comparison"}
+TOUR, ORBIT, EVOLVE, FLIGHT, OPTIMIZATION, ROBUST, MULTIBODY, ENVIRONMENT = (
+    "tour", "orbit", "evolve", "flight", "optimization", "robust", "multibody", "environment")
+LABELS = {TOUR: "Tour", ORBIT: "Launch to orbit", EVOLVE: "Run to improve the method", FLIGHT: "Flight",
+          OPTIMIZATION: "Optimization", ROBUST: "Robust pair", MULTIBODY: "Multi-body study",
+          ENVIRONMENT: "Environment comparison"}
 
 DEPTH = 4
 MOST_FOLDERS = 1000
@@ -26,13 +27,15 @@ SKIPPED = {"__pycache__", "node_modules", "venv", "trajectories"}
 FLIGHT_FOLDERS, OPTIMIZATION_FOLDER = "ORBITOPT_FLIGHT_RUNS", "ORBITOPT_OPTIMIZATION_RUNS"
 
 _AGENT_RUN, _SEALED_RUN = "orbitopt.agent.run/1", "orbitopt.optimization.run/2"
-_OWN_FILE = {"studio.json": (OPTIMIZATION, "format", "orbitopt.studio.experiment/1"),
+_OWN_FILE = {"orbit.json": (ORBIT, "format", "orbitopt.launch-to-orbit/1"),
+             "studio.json": (OPTIMIZATION, "format", "orbitopt.studio.experiment/1"),
              "robust.json": (ROBUST, "format", "orbitopt.studio.robust/1"),
              "study.json": (MULTIBODY, "format", "orbitopt.studio.multibody/1"),
              "comparison.json": (ENVIRONMENT, "kind", "environment-comparison")}
 """The file that only this kind has, and what it must say."""
 _FILES = {
     TOUR: ("question.json", "answer.json"),
+    ORBIT: ("orbit.json", "result.json"),
     EVOLVE: ("config.json", "programs.jsonl", "holdout.json", "launch.json"),
     FLIGHT: ("manifest.json", "verification.json"),
     OPTIMIZATION: ("studio.json", "manifest.json", "problem.json", "trace.json", "result.json", "run/problem.json",
@@ -178,6 +181,16 @@ def _tour(directory: Path) -> dict:
     return {**found, "passed": bool(route), "outcome": f"{route['total_dv_m_s']:,.0f} m/s" if route else "no route"}
 
 
+def _orbit(directory: Path) -> dict:
+    from orbitopt.solve.orbit import OrbitRequest
+
+    found = {"name": OrbitRequest(**_json(directory / "orbit.json")["request"]).title}
+    if not (directory / "result.json").exists():
+        return {**found, "outcome": "not finished"}
+    works = _json(directory / "result.json")["works"]
+    return {**found, "passed": works, "outcome": "works" if works else "does not work"}
+
+
 def _evolve(directory: Path) -> dict:
     if not (directory / "config.json").exists():
         return {"outcome": "not finished"}
@@ -251,7 +264,7 @@ def _environment(directory: Path) -> dict:
                       ("Duration", f"{record['propagation']['duration_s'] / 3600.0:,.1f} hours"))}
 
 
-_READERS = {TOUR: _tour, EVOLVE: _evolve, FLIGHT: _flight, OPTIMIZATION: _optimization, ROBUST: _robust,
+_READERS = {TOUR: _tour, ORBIT: _orbit, EVOLVE: _evolve, FLIGHT: _flight, OPTIMIZATION: _optimization, ROBUST: _robust,
             MULTIBODY: _multibody, ENVIRONMENT: _environment}
 
 

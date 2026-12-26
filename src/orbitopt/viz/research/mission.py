@@ -178,10 +178,11 @@ def ascent_offer(record: Mapping, launches: Sequence[Mapping]) -> tuple[str, boo
         f"{name} from {site} with {now['request']['payload_kg']:,.0f} kg. {FLY}", *model.match])), True
 
 
-def time_note() -> str:
+def time_note(searches: int = 1) -> str:
     workers = default_workers()
-    return (f"About {max(1, round(expected_seconds(workers) / 60))} minutes with {workers} processes. That is an "
-            "estimate from another computer. You can go on working.")
+    minutes = max(1, round(searches * expected_seconds(workers) / 60))
+    return (f"About {minutes} minutes with {workers} processes. That is an estimate from another computer. You can go "
+            "on working.")
 
 
 def ascent_progress(progress: Mapping | None, now: float) -> tuple[int, int, str]:

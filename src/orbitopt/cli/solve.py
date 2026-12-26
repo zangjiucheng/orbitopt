@@ -64,11 +64,12 @@ def _cmd_ascent(args):
 def _cmd_orbit(args):
     """`orbitopt solve orbit`. Exit 0: flown, and every check passed. 1: it does not work. 2: nothing could be
     flown."""
-    from orbitopt.solve.orbit import default_folder, launch_to_orbit
+    from orbitopt.solve.orbit import default_folder, launch_to_orbit, searches
 
     asked = args.site, args.vehicle, args.orbit, args.date
     folder = args.output or default_folder(*asked, args.payload_kg)
-    _fly(args, lambda **search: launch_to_orbit(*asked, folder, payload_kg=args.payload_kg, **search), _orbit_text)
+    _fly(args, lambda **search: launch_to_orbit(*asked, folder, payload_kg=args.payload_kg, **search), _orbit_text,
+         searches(args.payload_kg))
 
 
 def _cmd_reliability(args):
@@ -113,7 +114,7 @@ def _cmd_arrival(args):
     raise SystemExit(0 if found["works"] else 1)
 
 
-def _fly(args, fly, text):
+def _fly(args, fly, text, searches=1):
     """Run ``fly(generations=, workers=, progress=)``, a search of simulated ascents, and print what it found."""
     import os
     import signal
@@ -146,8 +147,8 @@ def _fly(args, fly, text):
                                                           *(f"ignore:{message}" for message in expected))))
     for message in expected:
         warnings.filterwarnings("ignore", message=message)
-    print(f"flying with {workers} processes, about {expected_seconds(workers, generations) / 60:.0f} minutes",
-          file=sys.stderr, flush=True)
+    minutes = searches * expected_seconds(workers, generations) / 60
+    print(f"flying with {workers} processes, about {minutes:.0f} minutes", file=sys.stderr, flush=True)
     try:
         found = fly(generations=generations, workers=workers, progress=progress)
     except KeyboardInterrupt:
@@ -488,13 +489,14 @@ def register(sub):
         "orbit", help="launch into an orbit around Earth: search the ascent, fly it, check it and show it in 3D")
     orbit.add_argument("--site", required=True, metavar="SITE", help="launch site, e.g. cape-canaveral")
     orbit.add_argument("--vehicle", required=True, metavar="ROCKET",
-                       help="falcon-9, a packaged vehicle such as synthetic_two_stage, or a vehicle file")
+                       help="falcon-9, starship, a packaged vehicle such as synthetic_two_stage, or a vehicle file")
     orbit.add_argument("--orbit", required=True, metavar="LOWxHIGH@INC",
                        help="altitudes in km and inclination in degrees, e.g. 200x200@51.6. The upper stage burns "
                             "once, so a high circle may be out of reach")
     orbit.add_argument("--date", required=True, metavar="DATE", help="liftoff, UTC, e.g. 2026-11-10 or with a time")
     orbit.add_argument("--payload-kg", type=float, default=None, metavar="KG",
-                       help="payload to lift with the most propellant left (default: search for the most payload)")
+                       help="payload to lift with the most propellant left (default: three searches for the most "
+                            "payload)")
     orbit.add_argument("-o", "--output", default=None, metavar="DIR",
                        help="directory of the result (default: runs/ and a name made from the request)")
     orbit.add_argument("--generations", type=int, default=None, metavar="N",

@@ -24,9 +24,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from orbitopt.records import EVOLVE, FLIGHT, LABELS, MOST_FOLDERS, TOUR, Record
+from orbitopt.records import EVOLVE, FLIGHT, LABELS, MOST_FOLDERS, ORBIT, TOUR, Record
 from orbitopt.solve.arrival import ArrivalRequest
 from orbitopt.solve.launch import LaunchRequest
+from orbitopt.solve.orbit import OrbitRequest
 from orbitopt.solve.reliability import ReliabilityRequest
 from orbitopt.solve.tour import TourQuestion
 from orbitopt.viz.theme import (
@@ -51,8 +52,10 @@ from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_labe
 from .config import RunConfig
 from .detail import BADGES, RunDetail, age, score
 from .mission import ASCENT, LAUNCH
+from .orbit_card import OrbitCard
+from .orbit_detail import OrbitDetail, orbit_badge
 from .record_detail import RecordDetail, outcome_badge
-from .runs import Answer, Run, Runs, Snapshot, State
+from .runs import Answer, Entry, OrbitLaunch, Run, Runs, Snapshot, State
 from .solve_card import SolveCard
 
 REFRESH_MS, IDLE_REFRESH_MS = 2000, 5000
@@ -114,11 +117,18 @@ class _RunRow(QWidget):
         row.addWidget(self.facts)
         column.addLayout(row)
 
-    def show_run(self, run: Run | Answer | Record) -> None:
+    def show_run(self, run: Entry) -> None:
         if isinstance(run, Record):
             self.kind.setText(LABELS[run.kind])
             self.name.setText(run.name)
             self.badge.set_state(*outcome_badge(run))
+            self.facts.setText(age(time.time() - run.started))
+            return
+        if isinstance(run, OrbitLaunch):
+            self.kind.setText(LABELS[ORBIT])
+            self.kind.setProperty("answer", True)
+            self.name.setText(run.name)
+            self.badge.set_state(*orbit_badge(run))
             self.facts.setText(age(time.time() - run.started))
             return
         answer = isinstance(run, Answer)
@@ -188,6 +198,14 @@ class ResearchPage(QWidget):
         self.answer.assess_requested.connect(self._assess)
         self.answer.arrive_requested.connect(self._arrive)
         self.answer.flight_requested.connect(self.flight_requested)
+        self.orbit_card = OrbitCard()
+        self.orbit_card.launch_requested.connect(self._launch_to_orbit)
+        self.orbit = OrbitDetail()
+        self.orbit.stop_requested.connect(self._stop)
+        self.orbit.resume_requested.connect(self._resume)
+        self.orbit.change_requested.connect(self.open_orbit)
+        self.orbit.scene_requested.connect(self.scene_requested)
+        self.orbit.flight_requested.connect(self.flight_requested)
         self.record = RecordDetail()
         self.record.open_requested.connect(self._open_record)
         self.waiting = text_label("Reading runs…")
@@ -198,9 +216,10 @@ class ResearchPage(QWidget):
         self._card_page, self._detail_page = _scrolled(self.card), _scrolled(self.detail)
         self._solve_page, self._answer_page = _scrolled(self.solve_card), _scrolled(self.answer)
         self._record_page = _scrolled(self.record)
+        self._orbit_card_page, self._orbit_page = _scrolled(self.orbit_card), _scrolled(self.orbit)
         self.stack = QStackedWidget()
         for page in (self.waiting, self._card_page, self._detail_page, self._solve_page, self._answer_page,
-                     self._record_page):
+                     self._record_page, self._orbit_card_page, self._orbit_page):
             self.stack.addWidget(page)
         right = QVBoxLayout()
         right.setSpacing(0)
@@ -221,9 +240,12 @@ class ResearchPage(QWidget):
         self.solve_button = QPushButton("Solve a tour")
         self.solve_button.setObjectName("primaryAction")
         self.solve_button.clicked.connect(lambda: self.open_question())
+        self.orbit_button = QPushButton("Launch to orbit")
+        self.orbit_button.clicked.connect(lambda: self.open_orbit())
         self.new_button = QPushButton("New run")
         self.new_button.clicked.connect(lambda: self.open_card())
         for button, note in ((self.solve_button, "Answers one question. Takes minutes and is free."),
+                             (self.orbit_button, "Flies a rocket into orbit. Takes minutes and is free."),
                              (self.new_button, "Improves the method itself. Takes hours and may use a model.")):
             pair = QVBoxLayout()
             pair.setSpacing(4)
@@ -241,7 +263,7 @@ class ResearchPage(QWidget):
         top.addLayout(folder_row)
         self.shown = QComboBox()
         self.shown.addItem("Everything", False)
-        self.shown.addItem("Tours and method runs", True)
+        self.shown.addItem("Tours, launches and method runs", True)
         self.shown.currentIndexChanged.connect(lambda: self._snapshot and self._show_list(self._snapshot.runs))
         top.addWidget(self.shown)
         self.partly = text_label(f"Only the nearest {MOST_FOLDERS:,} folders in this large one were searched.")
@@ -274,6 +296,13 @@ class ResearchPage(QWidget):
         self.solve_card.open(self.folder, question)
         self._select(None)
         self.stack.setCurrentWidget(self._solve_page)
+
+    def open_orbit(self, request: OrbitRequest | None = None) -> None:
+        """Offer a launch into orbit. ``request`` fills the form; nothing flies before the person presses the button."""
+        self.notice.hide()
+        self.orbit_card.open(self.folder, request)
+        self._select(None)
+        self.stack.setCurrentWidget(self._orbit_card_page)
 
     def open_launch(self, directory: str | Path, request: LaunchRequest | None = None) -> None:
         """Show the Launch step of the answer in ``directory``. ``request`` fills the form; nothing is planned before
@@ -330,7 +359,7 @@ class ResearchPage(QWidget):
                                       if self.list.item(row).data(Qt.UserRole) == directory), -1))
         self.list.blockSignals(False)
 
-    def _show_list(self, runs: Sequence[Run | Answer | Record]) -> None:
+    def _show_list(self, runs: Sequence[Entry]) -> None:
         if self.shown.currentData():
             runs = [run for run in runs if not isinstance(run, Record)]
         directories = [run.directory for run in runs]
@@ -385,6 +414,7 @@ class ResearchPage(QWidget):
             self.notice.show()
             self.card.refresh()
             self.solve_card.refresh()
+            self.orbit_card.refresh()
         if snapshot.folder == self.folder:
             first, self._snapshot = self._snapshot is None, snapshot
             self._selected = started or self._selected
@@ -395,6 +425,9 @@ class ResearchPage(QWidget):
                 if isinstance(snapshot.selected, Answer):
                     self.answer.show_answer(snapshot.selected)
                     self.stack.setCurrentWidget(self._answer_page)
+                elif isinstance(snapshot.selected, OrbitLaunch):
+                    self.orbit.show_launch(snapshot.selected)
+                    self.stack.setCurrentWidget(self._orbit_page)
                 elif isinstance(snapshot.selected, Record):
                     self.record.show_record(snapshot.selected)
                     self.stack.setCurrentWidget(self._record_page)
@@ -433,6 +466,12 @@ class ResearchPage(QWidget):
         folder = self.folder
         self._submit(lambda runs: runs.solve(folder, question))
 
+    def _launch_to_orbit(self, request: OrbitRequest) -> None:
+        self.notice.hide()
+        self.orbit_card.launch_button.setEnabled(False)
+        folder = self.folder
+        self._submit(lambda runs: runs.launch_to_orbit(folder, request))
+
     def _launch(self, request: LaunchRequest) -> None:
         self.notice.hide()
         self.answer.launch.show_busy()
@@ -468,7 +507,9 @@ class ResearchPage(QWidget):
         self._submit(lambda runs: runs.arrive(directory, request))
 
     def _show_busy(self, text: str) -> None:
-        (self.answer if isinstance(self._snapshot.selected, Answer) else self.detail).show_busy(text)
+        selected = self._snapshot.selected
+        (self.answer if isinstance(selected, Answer) else self.orbit if isinstance(selected, OrbitLaunch)
+         else self.detail).show_busy(text)
 
     def _stop(self) -> None:
         directory = self._selected
@@ -520,7 +561,7 @@ def _scrolled(content: QWidget) -> QScrollArea:
     body.setObjectName("researchBody")
     body.setAttribute(Qt.WA_StyledBackground, True)
     row = QHBoxLayout(body)
-    if isinstance(content, (NewRunCard, SolveCard)):
+    if isinstance(content, (NewRunCard, SolveCard, OrbitCard)):
         row.setContentsMargins(24, 20, 24, 24)
         row.addWidget(content, 1, Qt.AlignTop)
         row.addStretch(0)

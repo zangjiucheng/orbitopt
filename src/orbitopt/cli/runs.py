@@ -31,7 +31,7 @@ def register(sub):
     runs = sub.add_parser("runs", help="list every tour, run, flight and study on disk, the newest first")
     runs.add_argument("folders", nargs="*", metavar="FOLDER",
                       help="where to look (default: ./runs, ~/orbitopt and the folders in the environment)")
-    runs.add_argument("--kind", default=None, choices=("tour", "evolve", "flight", "optimization", "robust",
-                                                       "multibody", "environment"), help="only this kind")
+    runs.add_argument("--kind", default=None, choices=("tour", "orbit", "evolve", "flight", "optimization",
+                                                       "robust", "multibody", "environment"), help="only this kind")
     runs.add_argument("--json", action="store_true", help="print the list as JSON")
     runs.set_defaults(handler=_cmd_runs)

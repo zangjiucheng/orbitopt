@@ -8,7 +8,7 @@ import pytest
 
 from orbitopt import records
 from orbitopt.cli import main
-from orbitopt.records import ENVIRONMENT, EVOLVE, FLIGHT, MULTIBODY, OPTIMIZATION, ROBUST, TOUR, Index
+from orbitopt.records import ENVIRONMENT, EVOLVE, FLIGHT, MULTIBODY, OPTIMIZATION, ORBIT, ROBUST, TOUR, Index
 
 
 def write(path, document):
@@ -30,6 +30,10 @@ def folder(tmp_path):
     write(root / "tour" / "solver.py", "")
     write(root / "tour" / "answer.json", {"found": True, "route": {"total_dv_m_s": 4045.6}})
     flight(root / "tour" / "launches" / "a.ascent" / "run", "inside-the-tour")
+    write(root / "leo" / "orbit.json", {"format": "orbitopt.launch-to-orbit/1", "request": {
+        "site": "starbase", "vehicle": "starship", "orbit": "200x200@26.5", "date": "2028-11-14"}})
+    write(root / "leo" / "result.json", {"works": True})
+    flight(root / "leo" / "ascent", "inside-the-launch")
     write(root / "evolved" / "config.json", {"format": "orbitopt.evolve-run/2", "launched_with": {"suite": "demo"}})
     write(root / "evolved" / "holdout.json", {})
     flight(root / "deep" / "iss" / "run", "ot-1", written=2000)
@@ -60,6 +64,7 @@ def test_every_kind_is_one_entry_with_its_own_verdict(folder):
     assert {record.kind: (record.name, record.passed, record.outcome) for record in found.records
             if record.directory.name != "failed"} == {
         TOUR: ("Earth → Mars", True, "4,046 m/s"),
+        ORBIT: ("Starship from Starbase into 200x200 km, 26.5°", True, "works"),
         EVOLVE: ("evolved", None, "finished"),
         FLIGHT: ("iss", True, "mission passed"),
         OPTIMIZATION: ("The least x", False, "budget exhausted"),
@@ -115,7 +120,7 @@ def test_the_command(folder, capsys, monkeypatch, tmp_path):
     assert "mission failed" in text and "Earth → Mars" not in text
     main(["runs", str(folder), "--json"])
     listed = json.loads(capsys.readouterr().out)
-    assert listed["complete"] and len(listed["runs"]) == 8
+    assert listed["complete"] and len(listed["runs"]) == 9
     monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
     monkeypatch.chdir(tmp_path)
     for name in (records.FLIGHT_FOLDERS, records.OPTIMIZATION_FOLDER):
@@ -148,7 +153,7 @@ def test_the_page_lists_it_and_leads_to_its_page(folder, tmp_path):
             pump(app, lambda: page.stack.currentWidget() is page._record_page and page._snapshot.selected
                  and page._snapshot.selected.directory == directory)
 
-        pump(app, lambda: page.list.count() == 8)
+        pump(app, lambda: page.list.count() == 9)
         pick(folder / "study")
         assert page.record.title.text() == "CR3BP study, earth-moon" and page.record.open_button.isVisibleTo(page)
         page.record.open_button.click()
@@ -158,7 +163,7 @@ def test_the_page_lists_it_and_leads_to_its_page(folder, tmp_path):
         assert flights == [(str(folder / "failed"), "failed")]
 
         page.shown.setCurrentIndex(1)
-        assert page.list.count() == 2  # the tour and the run that improves the method
+        assert page.list.count() == 3  # the tour, the launch and the run that improves the method
         page.set_folder(folder / "pair")  # a chosen folder is shown alone
         page.shown.setCurrentIndex(0)
         pump(app, lambda: page.list.count() == 1 and page.list.item(0).toolTip() == str(folder / "pair"))

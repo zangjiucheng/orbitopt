@@ -1,10 +1,10 @@
 """Evolution runs, answered questions and other work on disk: what each one says, and the process that works on it.
 No Qt here.
 
-Work started here is ``python -m orbitopt evolve run`` or ``orbitopt solve tour`` in a session of its own, so it goes on
-when the window closes. Two files in its directory belong to this module: ``launch.json`` with the process id and
-``launch.log`` with what the process printed. An ascent has its own pair in its own folder. Everything else belongs to
-``orbitopt.evolve`` and ``orbitopt.solve``.
+Work started here is ``python -m orbitopt evolve run``, ``solve tour`` or ``solve orbit`` in a session of its own, so
+it goes on when the window closes. Two files in its directory belong to this module: ``launch.json`` with the process
+id and ``launch.log`` with what the process printed. An ascent has its own pair in its own folder. Everything else
+belongs to ``orbitopt.evolve`` and ``orbitopt.solve``.
 """
 from __future__ import annotations
 
@@ -22,8 +22,8 @@ from typing import Sequence
 
 from orbitopt.evolve.commands import report as read_report
 from orbitopt.evolve.database import Database, RunError
-from orbitopt.records import EVOLVE, TOUR, Index, Record
-from orbitopt.solve import ascent, ascent_commands
+from orbitopt.records import EVOLVE, ORBIT, TOUR, Index, Record
+from orbitopt.solve import ascent, ascent_commands, orbit
 from orbitopt.solve import commands as solving
 from orbitopt.solve import launch_commands as launching
 from orbitopt.solve import arrival_commands, reliability_commands
@@ -131,6 +131,29 @@ class Answer:
 
 
 @dataclass(frozen=True)
+class OrbitLaunch:
+    """One launch into an orbit around Earth. ``request`` is None when it is damaged. ``result`` is what
+    ``orbitopt.solve.orbit.launch_to_orbit`` returns."""
+
+    directory: Path
+    state: State
+    started: float
+    active: float
+    request: orbit.OrbitRequest | None = None
+    result: dict | None = None
+    progress: dict | None = None
+    error: str = ""
+    can_stop: bool = False
+
+    @property
+    def name(self) -> str:
+        return self.request.title if self.request else self.directory.name
+
+
+Entry = Run | Answer | OrbitLaunch | Record
+
+
+@dataclass(frozen=True)
 class Detail:
     """What only the selected run needs, read from its programs."""
 
@@ -143,8 +166,8 @@ class Snapshot:
     """``runs`` also has the work of other parts of OrbitOpt, which this page shows but does not control."""
 
     folder: Path
-    runs: tuple[Run | Answer | Record, ...]
-    selected: Run | Answer | Record | None
+    runs: tuple[Entry, ...]
+    selected: Entry | None
     detail: Detail
     complete: bool = True
     """False when the folder is too large to search."""
@@ -154,7 +177,7 @@ class Runs:
     """Reads runs and controls their processes. One thread at a time may use it."""
 
     def __init__(self) -> None:
-        self._finished: dict[Path, tuple[tuple, Run | Answer]] = {}
+        self._finished: dict[Path, tuple[tuple, Run | Answer | OrbitLaunch]] = {}
         self._children: dict[Path, subprocess.Popen] = {}
         self._index = Index()
 
@@ -162,13 +185,15 @@ class Runs:
     def snapshot(self, folder: Path, selected: Path | None, others: Sequence[Path] = ()) -> Snapshot:
         """What is in ``folder`` and in ``others``."""
         found = self._index.find([folder, *others])
-        runs = sorted((self.read(record.directory) if record.kind in (TOUR, EVOLVE) else record
+        runs = sorted((self.read(record.directory) if record.kind in (TOUR, ORBIT, EVOLVE) else record
                        for record in found.records), key=lambda run: run.started, reverse=True)
         chosen = next((run for run in runs if run.directory == selected), None)
         return Snapshot(folder, tuple(runs), chosen, _detail(chosen) if isinstance(chosen, Run) else Detail(),
                         found.complete)
 
-    def read(self, directory: Path) -> Run | Answer:
+    def read(self, directory: Path) -> Run | Answer | OrbitLaunch:
+        if (directory / orbit.REQUEST).exists():
+            return self._read_orbit(directory)
         asked = (directory / solving.QUESTION).exists()
         names = (solving.QUESTION, solving.ANSWER, solving.CHECK, launching.FOLDER,
                  reliability_commands.RELIABILITY, arrival_commands.ARRIVAL) if asked else (
@@ -227,6 +252,23 @@ class Runs:
             return Answer(directory, State.RUNNING, **times, record=record)
         return Answer(directory, State.INTERRUPTED, **times, record=record, error=_logged_error(directory))
 
+    def _read_orbit(self, directory: Path) -> OrbitLaunch:
+        pid = self._pid(directory)
+        begun = _stat(directory / orbit.REQUEST)
+        written = _stat(directory / orbit.RESULT) or _stat(directory / orbit.PROGRESS) or begun
+        times = {"started": begun.st_mtime if begun else 0.0, "active": written.st_mtime if written else 0.0,
+                 "can_stop": pid is not None}
+        try:
+            found = orbit.read_orbit(directory)
+        except (ValueError, OSError) as error:
+            return OrbitLaunch(directory, State.DAMAGED, **times, error=str(error))
+        # A process that has just begun takes the lock in a moment.
+        flying = pid is not None and found["state"] == "stopped" or found["state"] == "flying"
+        state = State.RUNNING if flying else State.FINISHED if found["result"] else State.INTERRUPTED
+        return OrbitLaunch(directory, state, **times, request=found["request"], result=found["result"],
+                           progress=found["progress"],
+                           error=_logged_error(directory) if state is State.INTERRUPTED else "")
+
     def _launches(self, directory: Path) -> dict:
         found = ascent_commands.read_flown_launches(directory)
         for launched in found["launches"]:
@@ -254,6 +296,16 @@ class Runs:
         solving.prepare(question, directory)
         if self.read(directory).state is State.INTERRUPTED:
             self._launch(directory, ["solve", "tour", str(directory)])
+        return directory
+
+    def launch_to_orbit(self, folder: Path, request: orbit.OrbitRequest) -> Path:
+        """The directory of this launch. It is flown only if it was not flown yet and is not being flown."""
+        request.check()
+        ascent.require_tools()
+        directory = folder.resolve() / request.folder_name
+        orbit.prepare(request, directory)
+        if self.read(directory).state is State.INTERRUPTED:
+            self._launch(directory, _orbit_arguments(request, directory))
         return directory
 
     @staticmethod
@@ -295,11 +347,13 @@ class Runs:
         self._launch(folder, ["solve", "ascent", str(directory), "--launch", launch])
 
     def stop_flying(self, directory: Path, launch: str) -> None:
-        """End the search and every simulation of it."""
-        folder = ascent_commands.ascent_folder(directory, launch)
+        self._stop_all(ascent_commands.ascent_folder(directory, launch))
+
+    def _stop_all(self, folder: Path) -> None:
+        """End the search that works on ``folder`` and every simulation of it."""
         pid = self._pid(folder)
         try:
-            self.stop(folder)
+            self._stop(folder)
         except RunError:
             if pid is None:
                 raise
@@ -313,6 +367,7 @@ class Runs:
         if run.state is not State.INTERRUPTED:
             raise RunError(f"{directory.name} is not interrupted")
         self._launch(directory, ["solve", "tour", str(directory)] if isinstance(run, Answer)
+                     else _orbit_arguments(run.request, directory) if isinstance(run, OrbitLaunch)
                      else ["evolve", "resume", str(directory)])
 
     def _launch(self, directory: Path, arguments: list[str]) -> None:
@@ -323,6 +378,12 @@ class Runs:
         (directory / LAUNCH).write_text(json.dumps({"pid": child.pid}), encoding="utf-8")
 
     def stop(self, directory: Path) -> None:
+        if (directory / orbit.REQUEST).exists():
+            self._stop_all(directory)
+        else:
+            self._stop(directory)
+
+    def _stop(self, directory: Path) -> None:
         """End the process that works on ``directory``. What it finished stays, so the run can be resumed."""
         pid = self._pid(directory)
         if pid is None:
@@ -359,6 +420,12 @@ class Runs:
         ours = " evolve " in command or " solve " in command
         named = (str(directory),) if directory.suffix != ".ascent" else (str(directory.parents[1]), directory.stem)
         return pid if ours and all(name in command for name in named) else None
+
+
+def _orbit_arguments(request: orbit.OrbitRequest, directory: Path) -> list[str]:
+    payload = [] if request.payload_kg is None else ["--payload-kg", repr(request.payload_kg)]
+    return ["solve", "orbit", "--site", request.site, "--vehicle", request.vehicle, "--orbit", request.orbit,
+            "--date", request.date, *payload, "-o", str(directory)]
 
 
 def _stat(path: Path) -> os.stat_result | None:

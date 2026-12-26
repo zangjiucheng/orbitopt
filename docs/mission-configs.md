@@ -11,8 +11,15 @@ do not start with such a route.
 
 ## Launch into an Earth orbit
 
-`solve orbit` searches for an ascent, flies it, checks it and writes a 3D scene. It
-needs the rocket simulator from `python scripts/fetch_opentsiolkovsky.py`.
+You choose a rocket, a launch site, an orbit and a payload. OrbitOpt searches for the
+steering, flies it, checks it and shows it in 3D. This needs the rocket simulator from
+`python scripts/fetch_opentsiolkovsky.py`.
+
+In the app, click **Launch to orbit** on the Research page, fill in the form and click
+**Launch**. The page shows how far the search is, and you can stop it. The result has
+the checks and a button that opens the flight in 3D.
+
+`solve orbit` does the same in a terminal:
 
 ```bash
 orbitopt solve orbit --site cape-canaveral --vehicle falcon-9 \
@@ -21,8 +28,25 @@ orbitopt view runs/leo/scene.json
 ```
 
 `--orbit` takes the lowest and highest altitude in km and the inclination in degrees.
-Without `--payload-kg` the command searches for the heaviest payload. The result says
-**WORKS** or **DOES NOT WORK**, with the checks that failed.
+Without `--payload-kg` it runs three searches for the heaviest payload, which takes
+about three times as long. The result says **WORKS** or **DOES NOT WORK**, with the
+checks that failed.
+
+Two rockets have a short name:
+
+| `--vehicle` | What is flown |
+|---|---|
+| `falcon-9` | A rocket like Falcon 9. |
+| `starship` | A rocket like the first Starship. The booster keeps propellant for its way back, but the way back is not flown. |
+
+Both are built from public estimates and are not SpaceX data. Their payloads show what
+the model can do, not what the real rocket can do. `--vehicle` also takes the name of
+a packaged [Flight Lab](flightlab.md) vehicle or a vehicle file.
+
+```bash
+orbitopt solve orbit --site starbase --vehicle starship \
+  --orbit 200x200@26.5 --date 2028-11-14 --payload-kg 20000 -o runs/starship
+```
 
 The upper stage burns once, so a high circular orbit can be out of reach. The same
 rocket does not reach 400 by 400 km with this payload.
