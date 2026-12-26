@@ -10,7 +10,6 @@ from orbitopt.solve.ascent import REFINE_S, ascent_model, default_workers, expec
 from orbitopt.solve.ascent_commands import change_text
 
 ROUTE, LAUNCH, ASCENT, VIEW, RELIABILITY, ARRIVAL = "Route", "Launch", "Ascent", "3D view", "Reliability", "Arrival"
-NOT_CONNECTED = "not connected yet"
 ONLY_EARTH = ("The launch sites and rockets are on Earth, and this route starts at {planet}. It has no launch step. "
               "Its route and 3D view work as before.")
 
@@ -25,10 +24,10 @@ class Step:
 
 
 def mission_steps(record: Mapping, launches: Sequence[Mapping],
-                  reliability: Mapping | None = None) -> tuple[Step, ...]:
+                  reliability: Mapping | None = None, arrival: Mapping | None = None) -> tuple[Step, ...]:
     """The steps of a mission with what is done. ``record`` is a finished answer with a route, ``launches`` are its
     launches with the newest first, as ``read_flown_launches`` gives them. The newest one is the mission's launch.
-    ``reliability`` is what ``read_reliability`` gives."""
+    ``reliability`` and ``arrival`` are what ``read_reliability`` and ``read_arrival`` give."""
     now = launches[0] if launches else None
     if not starts_at_earth(record):
         launch = Step(LAUNCH, "only from Earth")
@@ -39,9 +38,12 @@ def mission_steps(record: Mapping, launches: Sequence[Mapping],
     else:
         launch = Step(LAUNCH, "does not work", problem=True)
     flown = now is not None and now["scene"]
+    view = "liftoff to arrival" if flown else "route only"
+    if arrival_scene_of(arrival):
+        view = "liftoff to orbit" if flown else "route and orbit"
     return (Step(ROUTE, f"{record['answer']['route']['total_dv_m_s']:,.0f} m/s"), launch,
-            _ascent_step(record, now), Step(VIEW, "liftoff to arrival" if flown else "route only"),
-            _reliability_step(reliability), Step(ARRIVAL, NOT_CONNECTED, works=False))
+            _ascent_step(record, now), Step(VIEW, view),
+            _reliability_step(reliability), _arrival_step(arrival))
 
 
 def _reliability_step(found: Mapping | None) -> Step:
@@ -50,6 +52,20 @@ def _reliability_step(found: Mapping | None) -> Step:
         return Step(RELIABILITY, "mission changed since" if outdated else "not assessed yet")
     success = found["record"]["result"]["success"]
     return Step(RELIABILITY, f"{success['rate']:.1%} on course")
+
+
+def _arrival_step(found: Mapping | None) -> Step:
+    if not found or found["record"] is None:
+        outdated = found and found["state"] == "outdated"
+        return Step(ARRIVAL, "mission changed since" if outdated else "not flown yet")
+    record = found["record"]
+    if not record["works"]:
+        return Step(ARRIVAL, "does not work", problem=True)
+    return Step(ARRIVAL, "in orbit, {low_km:,.0f} × {high_km:,.0f} km".format(**record["arrival"]["orbit"]))
+
+
+def arrival_scene_of(found: Mapping | None) -> str | None:
+    return found["record"]["scene"] if found and found["record"] else None
 
 
 def _ascent_step(record: Mapping, now: Mapping | None) -> Step:
@@ -77,8 +93,10 @@ def ascent_of(launched: Mapping) -> Mapping:
     return launched.get("ascent") or {"state": "none", "record": None, "progress": None}
 
 
-def mission_scene(record: Mapping, launches: Sequence[Mapping]) -> str | None:
-    """The scene file that shows most of the mission, with the flown ascent if there is one."""
+def mission_scene(record: Mapping, launches: Sequence[Mapping], arrival: Mapping | None = None) -> str | None:
+    """The scene file that shows most of the mission, with the flown ascent and arrival if there are any."""
+    if scene := arrival_scene_of(arrival):
+        return scene
     if not launches:
         return record.get("scene")
     flight = ascent_of(launches[0])["record"]

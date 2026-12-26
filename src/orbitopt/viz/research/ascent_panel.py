@@ -33,7 +33,7 @@ class AscentPanel(QWidget):
         self.changes, changes = self._build_table("What the flight changed", "", "Simple arc", "Flown")
         self.gates, gates = self._build_table("Checks of the flight", "Check", "Found", "Allowed")
         self.books, books = titled_card("The upper stage in the parking orbit")
-        self.book_labels = _pairs(books, 4)
+        self.book_labels = label_pairs(books, 4)
         books.addWidget(text_label("The most payload keeps the whole mass of this flight in the parking orbit. It is "
                                    "an estimate, and a longer search may find a flight that leaves more."))
         self.changes_table, self.gates_table = changes, gates
@@ -154,7 +154,7 @@ class AscentPanel(QWidget):
             self.not_modelled.setText("\n".join(text for text in flight["not_modelled"] if text != first))
 
 
-def _pairs(column: QVBoxLayout, count: int) -> list[tuple[QLabel, QLabel]]:
+def label_pairs(column: QVBoxLayout, count: int) -> list[tuple[QLabel, QLabel]]:
     grid = QGridLayout()
     grid.setHorizontalSpacing(24)
     grid.setVerticalSpacing(4)

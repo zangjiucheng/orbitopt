@@ -96,6 +96,23 @@ def _cmd_reliability(args):
     print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else _reliability_text(found))
 
 
+def _cmd_arrival(args):
+    """`orbitopt solve arrival`. Exit 0: the spacecraft reaches the orbit. 1: it does not. 2: the request is wrong."""
+    import sys
+
+    from orbitopt.solve.arrival_commands import arrive_tour
+
+    given = {name: value for name, value in (("mass_kg", args.mass_kg), ("thrust_n", args.thrust), ("isp_s", args.isp),
+                                             ("inclination_deg", args.inclination)) if value is not None}
+    try:
+        found = arrive_tour(args.directory, given)
+    except (ValueError, OSError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        raise SystemExit(2) from None
+    print(json.dumps(found, indent=2, ensure_ascii=False) if args.json else _arrival_text(found))
+    raise SystemExit(0 if found["works"] else 1)
+
+
 def _fly(args, fly, text):
     """Run ``fly(generations=, workers=, progress=)``, a search of simulated ascents, and print what it found."""
     import os
@@ -350,6 +367,23 @@ def _reliability_text(found):
     return "\n".join([*lines, "  not modelled", *(f"    - {text}" for text in found["not_modelled"])])
 
 
+def _arrival_text(found):
+    from orbitopt.solve.arrival_commands import facts, verdict_text
+
+    request = found["request"]
+    lines = [verdict_text(found), f"  spacecraft     {request['mass_kg']:,.0f} kg, engine of "
+                                  f"{request['thrust_n']:,.0f} N with Isp {request['isp_s']:g} s", ""]
+    lines += [f"  {name:<32}{value}" for name, value in facts(found)]
+    if found["checks"]:
+        lines += ["", "  checks"]
+    lines += [f"    {'passed' if check['passed'] else 'FAILED'}  {check['name']}: {check['found']}, allowed "
+              f"{check['allowed']}" for check in found["checks"]]
+    lines += ["  not modelled"] + [f"    - {text}" for text in found["not_modelled"]]
+    if found["scene"]:
+        lines += ["", f"  3D view        orbitopt view {found['scene']}"]
+    return "\n".join(lines)
+
+
 def _options_text(found, payload_kg):
     """One line for each site and liftoff, because a rocket that cannot wait long takes another window."""
     from orbitopt.solve.launch import option_mark
@@ -436,6 +470,20 @@ def register(sub):
                              help="another number draws other errors (default 1)")
     reliability.add_argument("--json", action="store_true", help="print the result as JSON")
     reliability.set_defaults(handler=_cmd_reliability)
+    arrival = solve_sub.add_parser(
+        "arrival", help="fly the arrival of a finished tour: approach, a burn that takes time, and the orbit")
+    arrival.add_argument("directory", metavar="DIR", help="directory of a finished answer. Its newest launch and "
+                                                          "ascent count if they work")
+    arrival.add_argument("--mass-kg", type=float, default=None, metavar="KG",
+                         help="mass before the arrival (default: what the planned launch leaves)")
+    arrival.add_argument("--thrust", type=float, default=None, metavar="N",
+                         help="thrust of the engine in newtons (default 1000, an assumption)")
+    arrival.add_argument("--isp", type=float, default=None, metavar="S",
+                         help="its specific impulse (default: that of the launch, or 320)")
+    arrival.add_argument("--inclination", type=float, default=None, metavar="DEG",
+                         help="of the orbit against the planet's equator (default: the smallest that can be reached)")
+    arrival.add_argument("--json", action="store_true", help="print the result as JSON")
+    arrival.set_defaults(handler=_cmd_arrival)
     orbit = solve_sub.add_parser(
         "orbit", help="launch into an orbit around Earth: search the ascent, fly it, check it and show it in 3D")
     orbit.add_argument("--site", required=True, metavar="SITE", help="launch site, e.g. cape-canaveral")

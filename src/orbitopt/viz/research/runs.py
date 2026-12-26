@@ -23,7 +23,8 @@ from orbitopt.evolve.database import FORMAT, Database, RunError
 from orbitopt.solve import ascent, ascent_commands
 from orbitopt.solve import commands as solving
 from orbitopt.solve import launch_commands as launching
-from orbitopt.solve import reliability_commands
+from orbitopt.solve import arrival_commands, reliability_commands
+from orbitopt.solve.arrival import ArrivalRequest
 from orbitopt.solve.launch import LaunchRequest
 from orbitopt.solve.reliability import ReliabilityRequest
 from orbitopt.solve.tour import TourQuestion
@@ -87,7 +88,8 @@ class Run:
 class Answer:
     """One tour question. ``record`` is what ``orbitopt.solve.commands.read`` returns, and empty when it is damaged.
     ``launches`` is what ``orbitopt.solve.ascent_commands.read_flown_launches`` returns. The ``ascent`` of each launch
-    also has ``can_stop`` and ``error`` here. ``reliability`` is what ``read_reliability`` returns."""
+    also has ``can_stop`` and ``error`` here. ``reliability`` and ``arrival`` are what
+    ``read_reliability`` and ``read_arrival`` return."""
 
     directory: Path
     state: State
@@ -98,6 +100,7 @@ class Answer:
     can_stop: bool = False
     launches: dict = field(default_factory=lambda: {"launches": [], "options": None})
     reliability: dict = field(default_factory=lambda: {"state": "none", "record": None})
+    arrival: dict = field(default_factory=lambda: {"state": "none", "record": None, "spacecraft": {}})
 
     @property
     def name(self) -> str:
@@ -156,7 +159,7 @@ class Runs:
     def read(self, directory: Path) -> Run | Answer:
         asked = (directory / solving.QUESTION).exists()
         names = (solving.QUESTION, solving.ANSWER, solving.CHECK, launching.FOLDER,
-                 reliability_commands.RELIABILITY) if asked else (
+                 reliability_commands.RELIABILITY, arrival_commands.ARRIVAL) if asked else (
             "config.json", "programs.jsonl", "holdout.json")
         paths = [directory / name for name in names]
         if asked:
@@ -203,10 +206,11 @@ class Runs:
             try:
                 launches = self._launches(directory)
                 reliability = reliability_commands.read_reliability(record, launches["launches"])
+                arrival = arrival_commands.read_arrival(record, launches["launches"])
             except solving.AnswerError as error:  # the answer itself is fine
                 return Answer(directory, State.FINISHED, **times, record=record, error=str(error))
             return Answer(directory, State.FINISHED, **times, record=record, launches=launches,
-                          reliability=reliability)
+                          reliability=reliability, arrival=arrival)
         if pid is not None or record["running"]:
             return Answer(directory, State.RUNNING, **times, record=record)
         return Answer(directory, State.INTERRUPTED, **times, record=record, error=_logged_error(directory))
@@ -249,14 +253,22 @@ class Runs:
     def compare(directory: Path) -> None:
         launching.compare_tour(directory)
 
+    def assess(self, directory: Path, request: ReliabilityRequest) -> None:
+        self._compute("reliability", directory, "--reserve", request.reserve_m_s, "--samples", request.samples,
+                      "--seed", request.seed)
+
+    def arrive(self, directory: Path, request: ArrivalRequest) -> None:
+        tilt = () if request.inclination_deg is None else ("--inclination", request.inclination_deg)
+        self._compute("arrival", directory, "--mass-kg", request.mass_kg, "--thrust", request.thrust_n, "--isp",
+                      request.isp_s, *tilt)
+
     @staticmethod
-    def assess(directory: Path, request: ReliabilityRequest) -> None:
-        """Takes some seconds of arithmetic, which would hold up the window from a thread of this process."""
-        done = subprocess.run(
-            [sys.executable, "-m", "orbitopt", "solve", "reliability", str(directory), "--reserve",
-             repr(request.reserve_m_s), "--samples", str(request.samples), "--seed", str(request.seed)],
-            stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
-        if done.returncode:
+    def _compute(step: str, directory: Path, *arguments: object) -> None:
+        """Some seconds of arithmetic, which would hold up the window from a thread of this process. Exit code 1 is a
+        result: it does not work."""
+        done = subprocess.run([sys.executable, "-m", "orbitopt", "solve", step, str(directory), *map(str, arguments)],
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
+        if done.returncode not in (0, 1) or done.returncode and "Traceback" in done.stderr:
             raise RunError((done.stderr.strip() or "It ended without a message").splitlines()[-1])
 
     def fly(self, directory: Path, launch: str) -> None:

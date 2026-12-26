@@ -69,7 +69,7 @@ def states(record, launches):
 
 def test_the_steps_say_what_is_done(folder):
     record = read(folder / "mars")
-    off = {"Reliability": "not assessed yet", "Arrival": "not connected yet"}
+    off = {"Reliability": "not assessed yet", "Arrival": "not flown yet"}
     assert states(record, []) == {"Route": "4,046 m/s", "Launch": "not planned yet", "Ascent": "needs a launch",
                                   "3D view": "route only", **off}
     works = launch_tour(folder / "mars", WORKING)
@@ -91,7 +91,7 @@ def test_from_the_route_to_a_launch_and_its_scene(open_page, folder, qapp):
     card, launch, opened = page.answer, page.answer.launch, []
     page.scene_requested.connect(lambda path, label: opened.append((path, label)))
     titles = {button.text() for button in card.steps.findChildren(QPushButton)}
-    assert titles == {"Route", "Launch", "Ascent", "3D view", "Reliability"}  # Arrival does nothing yet
+    assert titles == {"Route", "Launch", "Ascent", "3D view", "Reliability", "Arrival"}
     assert card.body.isVisibleTo(card) and not launch.isVisibleTo(card)
 
     card.step_buttons["Launch"].click()

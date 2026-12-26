@@ -27,7 +27,7 @@ def assess_tour(directory: str | Path, request: ReliabilityRequest = Reliability
     if not (found["answer"] or {}).get("found"):
         raise AnswerError(f"{directory} has no finished route, so there is nothing to fly")
     question = TourQuestion.from_dict(found["question"])
-    mission = _mission(found, read_flown_launches(directory)["launches"])
+    mission = current_mission(found, read_flown_launches(directory)["launches"])
     result = assess(question.definition, mission["x"], request, progress=progress)
     record = {"format": FORMAT, "mission": mission, "request": request.to_dict(), "errors": asdict(Errors()),
               "result": result, "propellant": _propellant(mission, request.reserve_m_s), "sources": list(SOURCES),
@@ -43,13 +43,13 @@ def read_reliability(found: Mapping, launches: list[Mapping]) -> dict:
     record = read_json(Path(found["directory"]) / RELIABILITY)
     if record is None or record.get("format") != FORMAT:
         return {"state": "none", "record": None}
-    if record["mission"] != _mission(found, launches):
+    if record["mission"] != current_mission(found, launches):
         return {"state": "outdated", "record": None}
     return {"state": "done", "record": record}
 
 
 # ---------------------------------------------------------------------------------------------------------- parts
-def _mission(found: Mapping, launches: list[Mapping]) -> dict:
+def current_mission(found: Mapping, launches: list[Mapping]) -> dict:
     """The route that the mission flies now. A launch that does not work leaves the route as it was found."""
     launched = launches[0] if launches and launches[0]["works"] else None
     if launched is None:

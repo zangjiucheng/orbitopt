@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from orbitopt.solve.arrival import ArrivalRequest
 from orbitopt.solve.launch import LaunchRequest
 from orbitopt.solve.reliability import ReliabilityRequest
 from orbitopt.solve.tour import TourQuestion
@@ -74,7 +75,6 @@ QPushButton#missionStep {{ border: none; border-bottom: 2px solid transparent; b
     text-align: left; padding: 4px 6px; font-size: 13px; font-weight: 650; color: {INK_PRIMARY}; }}
 QPushButton#missionStep:hover {{ background: {PANEL_RAISED}; }}
 QPushButton#missionStep:checked {{ border-bottom: 2px solid {INK_PRIMARY}; }}
-QLabel#missionStepOff {{ padding: 4px 3px; font-size: 13px; color: {INK_MUTED}; }}
 QLabel#missionState {{ padding: 3px; font-size: 11.5px; }}
 QLabel#verdict, QLabel#worstCase {{ font-size: 12.5px; }}
 QLabel#worstCase {{ color: {INK_PRIMARY}; }}
@@ -172,6 +172,7 @@ class ResearchPage(QWidget):
         self.answer.fly_requested.connect(self._fly)
         self.answer.stop_flying_requested.connect(self._stop_flying)
         self.answer.assess_requested.connect(self._assess)
+        self.answer.arrive_requested.connect(self._arrive)
         self.answer.flight_requested.connect(self.flight_requested)
         self.waiting = text_label("Reading runs…")
         self.waiting.setAlignment(Qt.AlignCenter)
@@ -419,6 +420,12 @@ class ResearchPage(QWidget):
         self.answer.reliability.show_busy()
         directory = self._selected
         self._submit(lambda runs: runs.assess(directory, request))
+
+    def _arrive(self, request: ArrivalRequest) -> None:
+        self.notice.hide()
+        self.answer.arrival.show_busy()
+        directory = self._selected
+        self._submit(lambda runs: runs.arrive(directory, request))
 
     def _show_busy(self, text: str) -> None:
         (self.answer if isinstance(self._snapshot.selected, Answer) else self.detail).show_busy(text)

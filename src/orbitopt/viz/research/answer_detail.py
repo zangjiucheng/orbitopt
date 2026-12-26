@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 from orbitopt.viz.theme import DANGER, INK_MUTED, INK_SECONDARY, SUCCESS, WARNING
 from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge
 
+from .arrival_panel import ArrivalPanel
 from .ascent_panel import AscentPanel
 from .card import text_label
 from .detail import BADGES, age, fill_whole, plain_table, titled_card
@@ -45,6 +46,8 @@ class AnswerDetail(QWidget):
     stop_flying_requested = Signal(str)
     assess_requested = Signal(object)
     """A ``ReliabilityRequest``."""
+    arrive_requested = Signal(object)
+    """An ``ArrivalRequest``."""
     flight_requested = Signal(str, str)
     """The directory of a Flight Lab run and a name for it."""
 
@@ -78,6 +81,10 @@ class AnswerDetail(QWidget):
         self.reliability = ReliabilityPanel()
         self.reliability.assess_requested.connect(self.assess_requested)
         page.addWidget(self.reliability)
+        self.arrival = ArrivalPanel()
+        self.arrival.arrive_requested.connect(self.arrive_requested)
+        self.arrival.scene_requested.connect(self._open_scene)
+        page.addWidget(self.arrival)
         self.body = QWidget()
         page.addWidget(self.body)
         page.addStretch(1)
@@ -130,7 +137,7 @@ class AnswerDetail(QWidget):
         return row
 
     def _build_steps(self) -> QFrame:
-        """The mission from the route to the target. A step that the app cannot do yet is text, not a button."""
+        """The mission from the route to the target."""
         frame = QFrame()
         frame.setObjectName("card")
         grid = QGridLayout(frame)
@@ -140,15 +147,12 @@ class AnswerDetail(QWidget):
         self.step_buttons, self.step_states = {}, {}
         group = QButtonGroup(self)
         for i, name in enumerate((ROUTE, LAUNCH, ASCENT, VIEW, RELIABILITY, ARRIVAL)):
-            if name != ARRIVAL:
-                title = self.step_buttons[name] = QPushButton(name)
-                title.setObjectName("missionStep")
-                title.setCheckable(name != VIEW)
-                title.clicked.connect(self._open_scene if name == VIEW else lambda _=False, n=name: self.open_step(n))
-                if name != VIEW:
-                    group.addButton(title)
-            else:
-                title = text_label(name, "missionStepOff")
+            title = self.step_buttons[name] = QPushButton(name)
+            title.setObjectName("missionStep")
+            title.setCheckable(name != VIEW)
+            title.clicked.connect(self._open_scene if name == VIEW else lambda _=False, n=name: self.open_step(n))
+            if name != VIEW:
+                group.addButton(title)
             self.step_states[name] = text_label(name="missionState")
             grid.addWidget(title, 0, i)
             grid.addWidget(self.step_states[name], 1, i, Qt.AlignTop)
@@ -215,6 +219,7 @@ class AnswerDetail(QWidget):
         self.launch.setVisible(route and self.step == LAUNCH)
         self.ascent.setVisible(route and self.step == ASCENT)
         self.reliability.setVisible(route and self.step == RELIABILITY)
+        self.arrival.setVisible(route and self.step == ARRIVAL)
         if route:
             self.step_buttons[self.step].setChecked(True)
 
@@ -222,7 +227,7 @@ class AnswerDetail(QWidget):
         launches, name = self._answer.launches["launches"], self._answer.name
         if launches and launches[0]["scene"]:
             name += f", from {site_label(launches[0]['request']['site'])}"
-        self.scene_requested.emit(mission_scene(self._answer.record, launches), name)
+        self.scene_requested.emit(mission_scene(self._answer.record, launches, self._answer.arrival), name)
 
     def _open_flight(self, run: str) -> None:
         request = self._answer.launches["launches"][0]["request"]
@@ -295,13 +300,15 @@ class AnswerDetail(QWidget):
         self.progress_text.setText(text)
 
     def _show_route(self, answer: Answer) -> None:
-        for step in mission_steps(answer.record, answer.launches["launches"], answer.reliability):
+        for step in mission_steps(answer.record, answer.launches["launches"], answer.reliability,
+                                  answer.arrival):
             label = self.step_states[step.name]
             label.setText(step.state)
             label.setStyleSheet(f"color: {DANGER if step.problem else INK_SECONDARY if step.works else INK_MUTED};")
         self.launch.show_launches(answer.record, answer.launches)
         self.ascent.show_ascent(answer.record, answer.launches)
         self.reliability.show_reliability(answer.reliability)
+        self.arrival.show_arrival(answer.record["question"], answer.arrival)
         route, check, agreement = answer.route, answer.record["check"], answer.record["answer"]["agreement"]
         events = route["events"]
         for name, text in (("Total delta-v", f"{route['total_dv_m_s']:,.0f} m/s"),
