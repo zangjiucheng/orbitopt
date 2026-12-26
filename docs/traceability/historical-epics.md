@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (457ca928ac3eb2095b129d38a3f901d2c427bb9d), 1516 commits. Regenerate with:
+Generated from `HEAD` (1efb25d31d3f1cc57868404a86609608b8c161b4), 1519 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -1311,9 +1311,9 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e16_07_dro.py` (last touched bacf1ac, 2026-12-01)
 - `tests/test_e16_08_statistical_verification.py` (last touched 4e898ae, 2026-12-02)
 - `tests/test_e16_09_robust_false_pass.py` (last touched da2f4a5, 2026-12-01)
-- `tests/test_e16_09_robust_routing.py` (last touched c65b454, 2026-12-01)
+- `tests/test_e16_09_robust_routing.py` (last touched fd7b369, 2026-12-26)
 - `tests/test_e16_09_robust_studio.py` (last touched c2a61ea, 2026-12-02)
-- `tests/test_e16_09_robust_studio_workspace.py` (last touched c65b454, 2026-12-01)
+- `tests/test_e16_09_robust_studio_workspace.py` (last touched fd7b369, 2026-12-26)
 - `tests/test_e16_10_qualification.py` (last touched 28bb622, 2026-12-01)
 
 ### e16c (epic 502)
@@ -1325,7 +1325,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e16c_05_iid_qmc_separation.py` (last touched 15a6f89, 2026-12-02)
 - `tests/test_e16c_06_dro_certification_boundary.py` (last touched d953ec2, 2026-12-02)
 - `tests/test_e16c_07_distribution_shift.py` (last touched 87aae64, 2026-12-02)
-- `tests/test_e16c_08_robust_studio_e2e.py` (last touched c2a61ea, 2026-12-02)
+- `tests/test_e16c_08_robust_studio_e2e.py` (last touched fd7b369, 2026-12-26)
 
 ### e17 (epic 503)
 

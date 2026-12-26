@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "457ca928ac3eb2095b129d38a3f901d2c427bb9d",
+    "head_sha": "1efb25d31d3f1cc57868404a86609608b8c161b4",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -18,8 +18,8 @@
     "version": "0.1.0",
     "requires-python": ">=3.10,<3.13",
     "path": "pyproject.toml",
-    "sha256": "5a7c014aba1c8865e7c0eaaf7ce6db7719056d700ae8877b04e0e315e480f863",
-    "bytes": 6043
+    "sha256": "12ec41986f2a7037cf51f3a1797d0041c654b08c47bb3a7240363f975fca7350",
+    "bytes": 6044
   },
   "schemas": [
     {
@@ -4221,8 +4221,8 @@
     },
     {
       "path": "docs/agent/studio.md",
-      "sha256": "bbfaf0a111117de47b9a7532c5e25f7fbf6cbc46a4dfc5780887214ee59a9623",
-      "bytes": 14555
+      "sha256": "cd94114b2baf8150f7f5a5b4325262fafbc6f88e44498da4344240566e8077a7",
+      "bytes": 14724
     },
     {
       "path": "docs/agent/tools.md",
@@ -4481,8 +4481,8 @@
     },
     {
       "path": "docs/design/ui-modular-workspace.md",
-      "sha256": "cf5decc81e9979b446893a84c565bd07613aa10062e852229971b34024885c58",
-      "bytes": 37775
+      "sha256": "c1ac1283df61c42f214633d0f5f2a1c3c9c34122563d7e926e63797ddb9b1b89",
+      "bytes": 37943
     },
     {
       "path": "docs/docs.md",
@@ -4566,8 +4566,8 @@
     },
     {
       "path": "docs/guide.md",
-      "sha256": "57904f21a15afb8c8829420261ec71a1aa508273662af38c496989e07a1f0294",
-      "bytes": 11659
+      "sha256": "49f7c0369d9c352260d89b7dd2e6e534ec1d07dc92210d9ddf6cc93ae439eb14",
+      "bytes": 11664
     },
     {
       "path": "docs/improve-method.md",
@@ -4611,8 +4611,8 @@
     },
     {
       "path": "docs/optimization/index.md",
-      "sha256": "de193b6d313dff3a4cca3421ec812b7fe61ef3adca9f7883f5d250b5edc6a992",
-      "bytes": 3130
+      "sha256": "6b97113d440745bd4a852e760ae107a3a57bb69e33153a3b34cb76e498f6b387",
+      "bytes": 3143
     },
     {
       "path": "docs/optimization/ir.md",
@@ -4631,8 +4631,8 @@
     },
     {
       "path": "docs/optimization/uncertainty.md",
-      "sha256": "b600ba869f05ded005984d74db9a6d4ae4c3825a6f7cc73b87fc6b5b57205968",
-      "bytes": 32042
+      "sha256": "34c4525570e53dd2e9286bc2db0573b62f6a349edcef39c661da7c3c723b5d66",
+      "bytes": 32757
     },
     {
       "path": "docs/optimization/verification.md",
@@ -4771,7 +4771,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "25a0b465e306e085c03444e56fc2e8b7e8221cfbd7f11e02d0a2c3c049317fbb",
+      "sha256": "38607eb284c19f76cd7d0675c56a3920a65a6989d2fdc78191d87c24f018c6a5",
       "bytes": 145356
     },
     {
@@ -4921,12 +4921,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "30a6ff90cdcbaf146465f1391d0653305658f517b4c28d643d59a1d8ae5f248a",
+          "sha256": "fb41f05acddd29b240cbd6d75a65db8b9385ea7d53745daf36ece8d2c60c91e7",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "25a0b465e306e085c03444e56fc2e8b7e8221cfbd7f11e02d0a2c3c049317fbb",
+          "sha256": "38607eb284c19f76cd7d0675c56a3920a65a6989d2fdc78191d87c24f018c6a5",
           "bytes": 145356
         }
       ]

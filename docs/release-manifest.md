@@ -7,7 +7,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 ## Release
 
 - Package: `orbitopt 0.1.0` (requires Python >=3.10,<3.13)
-- `pyproject.toml`: sha256 `5a7c014aba1c8865e7c0eaaf7ce6db7719056d700ae8877b04e0e315e480f863` (6043 bytes)
+- `pyproject.toml`: sha256 `12ec41986f2a7037cf51f3a1797d0041c654b08c47bb3a7240363f975fca7350` (6044 bytes)
 - Qualified SHA: `45c687ab1973bea23f0fc3a2510edf6ad43475f9` (from `docs/r02-01-ci-qualification.md`)
 
 ## Counts
