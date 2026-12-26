@@ -57,7 +57,7 @@ def test_missing_vehicle_file_is_an_input_error(tmp_path):
 
 
 def test_vehicle_name_resolves_against_the_packaged_catalog():
-    assert lp._resolve_vehicle("synthetic_two_stage") == VEHICLE
+    assert lp.resolve_vehicle("synthetic_two_stage") == VEHICLE
 
 
 def test_inclination_below_site_latitude_is_window_infeasible(tmp_path):
@@ -119,3 +119,16 @@ def test_stub_pipeline_is_honest_and_writes_the_full_record(tmp_path, stub):
                                            inj["error"]["delta_inclination_deg"]))
     assert report["status"]["checks"]["injection.semi_major_axis_within_tolerance"] \
         == inj["checks"]["semi_major_axis"]
+
+
+@pytest.mark.parametrize("site, inclination, south", [
+    ("vandenberg", 97.6, True), ("wenchang", 42.0, True), ("cape-canaveral", 51.6, False), ("kourou", 98.0, False)])
+def test_a_site_that_launches_to_the_south_is_searched_there(site, inclination, south):
+    from orbitopt.flightlab.target_export import build_target
+    from orbitopt.launch.launch_sites import get_launch_site
+
+    window = lp._southward(site, build_target(site, 2e5, 2e5, inclination, date_utc="2028-11-14"))
+    assert (window is not None) == south
+    if south:
+        assert window[0] >= 90.0
+        assert get_launch_site(site).inclination_for_azimuth(sum(window) / 2) == pytest.approx(inclination, abs=5.0)

@@ -137,14 +137,13 @@ def _engine(stage: Mapping[str, Any]) -> Mapping[str, Any]:
     return eng
 
 
-def _thrust_range_n(thrust: Any) -> tuple[float, float]:
-    """(min, max) thrust [N] from a scalar or a ``[[t_s, N], ...]`` throttle curve."""
+def _thrust_curve(thrust: Any) -> list[tuple[float, float]]:
+    """``[(seconds after ignition, N), ...]`` from a scalar or a ``[[t_s, N], ...]`` throttle curve."""
     if isinstance(thrust, (int, float)):
-        return float(thrust), float(thrust)
+        return [(0.0, float(thrust))]
     if isinstance(thrust, Sequence) and thrust and all(
             isinstance(pt, Sequence) and len(pt) == 2 for pt in thrust):
-        values = [float(pt[1]) for pt in thrust]
-        return min(values), max(values)
+        return [(float(t), float(force)) for t, force in thrust]
     raise GuidanceError(f"cannot read thrust_vac_n {thrust!r}")
 
 
@@ -154,18 +153,26 @@ def propellant_mass_kg(stage: Mapping[str, Any]) -> float:
 
 
 def burnout_time_s(stage: Mapping[str, Any]) -> float:
-    """Burn duration [s] implied by the stage's propellant, thrust and Isp,
-    evaluated at the *peak* thrust -- the conservative (shortest) read for a
-    throttled engine, so a ``burn_end_s`` bounded by it can never ask for more
-    propellant than the stage carries."""
+    """Burn duration [s] until the stage's propellant is gone, along its throttle curve. The thrust is linear between
+    the points of the curve and stays at the last one, as OpenTsiolkovsky flies it."""
     eng = _engine(stage)
     prop = propellant_mass_kg(stage)
     if prop <= 0.0:
         raise GuidanceError("stage carries no propellant (mass_initial == mass_dry)")
-    _, t_max = _thrust_range_n(eng["thrust_vac_n"])
-    if t_max <= 0.0 or float(eng["isp_vac_s"]) <= 0.0:
+    curve = _thrust_curve(eng["thrust_vac_n"])
+    if min(force for _, force in curve) < 0.0 or curve[-1][1] <= 0.0 or float(eng["isp_vac_s"]) <= 0.0:
         raise GuidanceError("stage engine needs positive thrust and Isp")
-    return prop * float(eng["isp_vac_s"]) * G0 / t_max
+    left = prop * float(eng["isp_vac_s"]) * G0  # impulse in N s
+    now, force = 0.0, curve[0][1]
+    for t, following in curve:
+        if t > now:
+            impulse = 0.5 * (force + following) * (t - now)
+            if impulse >= left:
+                slope = (following - force) / (t - now)
+                return now + 2.0 * left / (force + math.sqrt(force * force + 2.0 * slope * left))
+            left, now = left - impulse, t
+        force = following
+    return now + left / force
 
 
 def separation_time_s(vehicle_doc: Mapping[str, Any]) -> float:

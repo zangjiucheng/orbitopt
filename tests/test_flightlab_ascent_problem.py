@@ -222,3 +222,11 @@ def test_pygmo_layout_with_raan_slot(target):
     prob = AscentProblem(raan, VEHICLE, "payload").pygmo_problem(pg)
     assert (prob.get_nec(), prob.get_nic(), prob.get_nf()) == (4, 3, 8)
     assert list(prob.c_tol)[3] == pytest.approx(checks.RAAN_TOLERANCE_DEG)
+
+
+def test_an_escape_scores_worse_than_an_orbit_far_too_low(target, monkeypatch):
+    udp = AscentProblem(target, VEHICLE, "reserve")
+    low = [0.0, -6.0e6, -2.0e5, 0.0, 0.0, 0.0, 0.0]
+    escape = [0.0, PENALTY_VIOLATION, PENALTY_VIOLATION, 0.0, 0.0, 0.0, 0.0]
+    monkeypatch.setattr(udp, "fitness", lambda x: x)
+    assert udp.penalty_fitness(escape) > udp.penalty_fitness(low)

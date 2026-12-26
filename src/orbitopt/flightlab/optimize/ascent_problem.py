@@ -90,9 +90,11 @@ __all__ = ["AscentProblem"]
 
 #: Fitness slots when the simulation produces no verdict at all (objective
 #: penalty -- positive, since fitness[0] is the *negated* objective -- and a
-#: huge violation per constraint slot).
+#: huge violation per constraint slot). The altitude slots are in metres, so it
+#: must be larger than any miss of a real orbit: a flight that escapes has no
+#: apoapsis and must not look better than one that is 200 km too low.
 PENALTY_OBJECTIVE = 1.0e6
-PENALTY_VIOLATION = 1.0e4
+PENALTY_VIOLATION = 1.0e8
 
 _EQ_CHECKS = ("insertion-periapsis-within-tolerance",
               "insertion-apoapsis-within-tolerance",

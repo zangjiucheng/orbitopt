@@ -118,12 +118,9 @@ def _scaled_weights(udp: AscentProblem) -> dict[str, float]:
     if udp.objective == "payload":
         span = max(float(hi[-1] - lo[-1]), 1.0)
     else:
-        propellant = max(
-            (float(s.get("propellant_mass_kg") or 0.0)
-             for s in yaml.safe_load(
-                 udp.vehicle_path.read_text(encoding="utf-8"))["stages"]),
-            default=0.0)
-        span = max(propellant, 1000.0)
+        stages = yaml.safe_load(udp.vehicle_path.read_text(encoding="utf-8"))["stages"]
+        stage = stages[0 if udp.objective == "booster_reserve" else -1]
+        span = max(ascent_param.propellant_mass_kg(stage), 1000.0)  # else leaving propellant would be worth a crash
     floor = c.min_propellant_reserve_kg
     reserve_scale = max(float(floor) if floor is not None else 0.0, 1.0e3)
     return {

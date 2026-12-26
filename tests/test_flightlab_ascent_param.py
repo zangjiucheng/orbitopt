@@ -107,6 +107,20 @@ def test_bounds_cutoff_respects_propellant(vehicle_doc, target):
                                   * ap.propellant_mass_kg(last))
 
 
+def test_burnout_follows_the_throttle_curve():
+    def stage(thrust):
+        return {"mass_initial_kg": 3000.0, "mass_dry_kg": 1000.0,
+                "engine": {"thrust_vac_n": thrust, "isp_vac_s": 1000.0 / ap.G0, "burn_end_s": 1.0}}
+
+    assert ap.burnout_time_s(stage(20_000.0)) == pytest.approx(100.0)            # an impulse of 2 MN s
+    throttled = [[0, 20_000.0], [50, 20_000.0], [50, 10_000.0], [60, 10_000.0]]
+    assert ap.burnout_time_s(stage(throttled)) == pytest.approx(150.0)
+    assert ap.burnout_time_s(stage([[0, 0.0], [200, 40_000.0]])) == pytest.approx(100 * 2 ** 0.5)
+    for thrust in (0.0, [[0, 20_000.0], [10, 0.0]], [[0, -1.0], [10, 5.0]]):
+        with pytest.raises(ap.GuidanceError):
+            ap.burnout_time_s(stage(thrust))
+
+
 def test_bounds_need_a_usable_vehicle(target):
     with pytest.raises(ap.GuidanceError):
         ap.bounds({"stages": []}, target, "payload")

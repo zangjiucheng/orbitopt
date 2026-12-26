@@ -103,7 +103,7 @@ def _drop_heavy(doc: dict | None) -> dict | None:
     return {k: v for k, v in doc.items() if k != "convergence_history"}
 
 
-def _resolve_vehicle(vehicle: str | Path) -> Path:
+def resolve_vehicle(vehicle: str | Path) -> Path:
     """Rocket input: an existing YAML path, or a name resolved against the
     packaged vehicle catalog (``data/flightlab/vehicles/<name>.yaml``)."""
     from orbitopt.flightlab.vehicle_source import data_root
@@ -122,6 +122,21 @@ def _resolve_vehicle(vehicle: str | Path) -> Path:
         f"vehicle {vehicle!r} not found; tried:\n"
         + "\n".join(f"  {p}" for p in tried)
         + f"\n(give a path, or a name from {data_root() / 'vehicles'})")
+
+
+def _southward(site: str, target: Any) -> tuple[float, float] | None:
+    """The launch directions to search when the site may only reach the inclination by launching to the south. The
+    search looks to the north by itself."""
+    from orbitopt.flightlab.guidance.ascent_param import AZIMUTH_WINDOW_DEG, nominal_azimuth_deg
+    from orbitopt.launch.launch_sites import get_launch_site
+    from orbitopt.launch.launch_windows import azimuth_allowed
+
+    corridors = get_launch_site(site).azimuth_corridors_deg
+    north = nominal_azimuth_deg(target.target_orbit.inclination_deg, target.launch_site.latitude_deg)
+    south = 180.0 - north
+    if azimuth_allowed(north, corridors) or not azimuth_allowed(south, corridors):
+        return None
+    return max(90.0, south - AZIMUTH_WINDOW_DEG), south + AZIMUTH_WINDOW_DEG
 
 
 def target_orbit_elements(target: Any) -> dict:
@@ -413,7 +428,7 @@ def run_launch_pipeline(*, site: str, orbit: str | Sequence[float], vehicle: str
     else:
         peri, apo, inc = (float(v) for v in orbit)
         orbit_spec = f"{peri / 1000.0:g}x{apo / 1000.0:g}@{inc:g}"
-    vehicle_path = _resolve_vehicle(vehicle)
+    vehicle_path = resolve_vehicle(vehicle)
 
     # ---- stage 1: launch window selection (fail before anything flies) ----
     try:
@@ -457,6 +472,7 @@ def run_launch_pipeline(*, site: str, orbit: str | Sequence[float], vehicle: str
                               derive_window=raan_deg is not None,
                               window_days=window_days,
                               sensitivity_offsets_s=sensitivity_offsets_s,
+                              azimuth_deg=_southward(site, target) if raan_deg is None else None,
                               progress=progress)
     except OptimizeAbort as exc:
         codes = tuple(getattr(exc, "reason_codes", ()) or ())
