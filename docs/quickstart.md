@@ -44,7 +44,7 @@ orbitopt view runs/first/scene.json
 The first command takes less than a minute. It prints the launch date, the burns and
 the checks, and it uses no language model. The second command opens the route in 3D.
 
-To do the same in the app, run `orbitopt` and click **Solve a tour**.
+To do the same in the app, run `orbitopt` and click **New › Solve a tour**.
 
 ## Where to go next
 

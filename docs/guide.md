@@ -16,25 +16,43 @@ where you want your results.
 
 ## Research, the home page
 
-The app opens on **Research**. The left side lists all work on this computer, the
-newest first. The right side shows the entry that you select.
+The app opens on **Research**. The tree on the left follows NASA's GMAT. It has
+what you build with, then your missions, then the output. The right side shows the node
+that you select.
 
 <figure>
-<img src="assets/research-answer.png" alt="The Research page with a list of work on the left and the Earth to Mars mission on the right" />
+<img src="assets/research-answer.png" alt="The Research page with the tree of resources, missions and output on the left and the Earth to Mars mission on the right" />
 </figure>
 
-| Control | What it does |
+| Part of the tree | What it holds |
 |---|---|
-| **Solve a tour** | Opens a form for a new question. It takes minutes and asks no model. |
-| **Launch to orbit** | Opens a form for a [launch into an Earth orbit](mission-configs.md#launch-into-an-earth-orbit). It takes minutes and asks no model. |
-| **New run** | Opens a form for a run that [improves the search method](improve-method.md). |
-| **Folder…** | Shows the work in another folder only. |
-| **Everything** | Switches the list between all work, and tours, launches and method runs. |
+| **Resources** | The rockets, the launch sites and the missions that come with OrbitOpt. |
+| **Missions** | Your tours and launches to orbit. A solved tour unfolds into its steps. |
+| **Method runs** | Runs that [improve the search method](improve-method.md). |
+| **Output** | Flights, optimizations, robust pairs and studies, one folder for each kind. |
 
-A tour shows six steps: **Route**, **Launch**, **Ascent**, **3D view**,
+The text beside a node is its result or its state.
+
+### Start something new
+
+Click **New** and choose one of these. Each opens a form, and nothing starts before you
+press its button.
+
+| Entry | What it does |
+|---|---|
+| **Solve a tour** | Finds a route between planets. It takes minutes and asks no model. |
+| **Launch to orbit** | Flies a rocket [into an Earth orbit](mission-configs.md#launch-into-an-earth-orbit). It takes minutes and asks no model. |
+| **Improve the method** | Runs the [search for a better method](improve-method.md). It takes hours and may use a model. |
+
+You can also start from a resource. Select a rocket or a launch site and click
+**Launch to orbit…**. The form opens with it filled in.
+
+### Work on a mission
+
+A solved tour has six steps in the tree: **Route**, **Launch**, **Ascent**, **3D view**,
 **Reliability** and **Arrival**. Select a step to see its result or to compute it.
-**Change the question** copies the question into the form. **Open in 3D** plays the
-mission, and **Back to the mission card** returns from there.
+**3D view** plays the mission, and **Back to the mission card** returns from there.
+**Change the question** copies the question into the form.
 
 A launch to orbit shows how far the search is, then the checks of the flight. **Watch
 in 3D** plays it, and **Change it** copies the launch into the form.
@@ -42,11 +60,18 @@ in 3D** plays it, and **Change it** copies the launch into the form.
 A method run shows the score of the best program against the first one, the cost so
 far, and the program itself.
 
-For any other entry, such as a flight or a robust pair, the page shows its own check
-and a button that opens it on the page that made it.
+### Look at output
 
-The list covers `./runs`, `~/orbitopt` and the folders that you chose on other pages.
-`orbitopt runs` prints it in a terminal.
+Select a flight and click **Open in 3D** to replay it with its telemetry, or
+**Compare…** to put it beside another one. Other output has a button that opens it on
+the page that made it.
+
+### Choose the folders
+
+The tree covers `./runs`, `~/orbitopt` and the folders that you chose on other pages.
+**Folders** has **Add a folder…**, which also keeps it for the next start, and **Show
+one folder only…**. New work is saved in the folder under the buttons. `orbitopt runs`
+prints the same list in a terminal.
 
 ## Advanced pages
 
@@ -55,21 +80,17 @@ The **Advanced** menu has the pages for special subjects:
 | Page | Use it to |
 |---|---|
 | **Missions** | Play the built-in missions and your own scenes in 3D. |
-| **Runs** | Replay a [Flight Lab](flightlab.md) flight with its telemetry. |
-| **Vehicles** | Look at the [vehicle catalog](flightlab.md#vehicle-view). |
-| **Compare** | Put two flights side by side. |
-| **Optimize** | Solve a [mathematical problem](agent/studio.md) from a description. |
-| **Robust** | Compare a design with and without [uncertainty](optimization/uncertainty.md#the-robust-optimization-studio). |
+| **Optimize** | Solve a [mathematical problem](agent/studio.md) from a description. Its **Uncertainty** node leads to the [robust pair](optimization/uncertainty.md#the-robust-optimization-studio). |
 | **Environment** | Compare two [force models](space-environment.md) on one orbit. |
 | **Multi-body** | Study [three-body orbits](multibody.md). |
 
-**Command/Ctrl+1** to **Command/Ctrl+8** open these pages in menu order.
-**Command/Ctrl+0** returns to Research. **Command/Ctrl+K** searches missions, runs,
+**Command/Ctrl+1** to **Command/Ctrl+4** open these pages in menu order.
+**Command/Ctrl+0** returns to Research. **Command/Ctrl+K** searches missions, flights,
 vehicles and pages.
 
 ## The 3D window
 
-**Missions** and **Runs** share this window.
+Missions and flights share this window.
 
 <figure>
 <img src="assets/mission-control-starship-landing.png" alt="Mission Control showing a Starship landing scene and its timeline" />
@@ -79,11 +100,11 @@ vehicles and pages.
 - **List on the left:** select a mission or a flight. **Command/Ctrl+B** hides it.
 - **3D view:** click a body to select it. **CENTER** changes the body that stays in
   the middle.
-- **Inspector on the right:** bodies, maneuvers and the selected candidate. In Runs,
+- **Inspector on the right:** bodies, maneuvers and the selected candidate. For a flight,
   **Flight** has the flight data. **Verification** lists the checks and their limits.
   `I` or **Command/Ctrl+Shift+B** hides the inspector.
 - **Bodies strip:** follow a body without changing the inspector.
-- **Charts:** click or drag to change the time. In Runs, double-click a plot to
+- **Charts:** click or drag to change the time. For a flight, double-click a plot to
   enlarge it.
 - **Timeline:** play the mission and move through it.
 

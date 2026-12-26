@@ -1,8 +1,8 @@
 # Flight Lab
 
 Flight Lab simulates ascent and booster recovery from code or the CLI.
-Mission Control's **Runs**, **Vehicles** and **Compare** workspaces display
-saved flights, vehicle definitions and run comparisons.
+Mission Control lists saved flights and vehicle definitions in the tree of its
+[Research page](guide.md#research-the-home-page), and puts two flights side by side.
 The [rendezvous workflow](rendezvous.md) generates
 saved target and chaser trajectories for the same viewer.
 
@@ -46,8 +46,8 @@ lists all options.
   and **Rendezvous** when the selected run contains that data.
 - **Verification:** shows the checks saved with the run, including orbit
   re-flight when present. A run without an assessed verdict shows **Not checked**.
-- **Telemetry:** click a chart to seek the timeline. **Compare** opens two
-  saved runs side by side.
+- **Telemetry:** click a chart to seek the timeline. **Compare…** beside a
+  flight on the Research page puts it next to another one.
 
 The **Bodies** strip stays above the plots: click Earth, a stage, the booster
 or a site to focus and follow it. Stage buttons
@@ -100,24 +100,24 @@ the desktop mode renders runs rather than configuring or flying them.
 
 ## Vehicle view
 
-Open **Vehicles** in the **Advanced** menu and select a catalog vehicle. This read-only
-page shows its stage profile, masses, thrust, ideal Δv, recovery reserves
+On the Research page, open **Rockets** under **Resources** and select a vehicle. This
+read-only page shows its stage profile, masses, thrust, ideal Δv, recovery reserves
 and declared thrust/staging schedule. Profiles use declared geometry when
 available; otherwise they are labelled **schematic, not to scale**. Hover
 source labels for provenance, dates and stated uncertainty.
 
 [![Vehicle view showing the illustrative RTLS stack, declared thrust schedule and recorded E5-05a flight comparison](assets/flightlab-vehicle.png)](assets/flightlab-vehicle.png)
 
-To compare a definition with a flight, select a saved run in **Runs**, then
-return to **Vehicles**. The schedule adds flown event markers; **Declared vs
+To compare a definition with a flight, click **Compare with a flight**. It takes the
+newest listed flight that used this vehicle file. The schedule adds flown event markers; **Declared vs
 flown** lists timing and mass differences. The header states whether the run
 used the exact vehicle file or its digest differs. Missing values appear as
 `—`; differences alone are not verification verdicts.
 
 The screenshot uses the illustrative `synthetic_two_stage_rtls` vehicle and
 the recorded [E5-05a ascent](computed-mission.md). Ideal Δv excludes gravity,
-drag and steering losses. Edit vehicle YAML to change the design; return to
-**Runs** for the 3D flight view and telemetry.
+drag and steering losses. Edit vehicle YAML to change the design. For the 3D
+view and telemetry, select a flight under **Output** and click **Open in 3D**.
 
 ## Mission pipeline
 

@@ -1,6 +1,8 @@
 # Modular optimization workspace (design)
 
-- **Status:** proposal, not implemented. Nothing in `src/` or `tests/` changes with this document.
+- **Status:** M0 to M3 are built. Since then the whole app follows the same model: the Research page has the
+  tree of resources, missions and output, and Runs, Vehicles, Compare and Robust left the workspace bar. The
+  text below is the original proposal.
 - **Base:** `e16-robust-false-pass` at `da2f4a5`.
 - **Scope:** the Optimize and Robust workspaces of Mission Control and the optimization stack behind them
   (`orbitopt.optimization`, `orbitopt.agent`, `orbitopt.science`). Missions, Runs, Vehicles and Compare keep

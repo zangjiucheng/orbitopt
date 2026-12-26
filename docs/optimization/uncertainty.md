@@ -490,7 +490,8 @@ Refusals are results with the operator named: `worst_case`,
 
 ## The Robust Optimization Studio
 
-Open **Robust** in Mission Control. Click **Load example**, leave the criterion
+In Mission Control, open **Advanced › Optimize**, select the **Uncertainty** node and
+click **Open the Robust page**. Click **Load example**, leave the criterion
 on **Expectation**, and click **Run the pair**. The bundled two-supplier
 example compares a nominal purchase of 6 t spot and 4 t on contract with
 a robust purchase of 2 t spot and 8 t on contract. Both **Expectation** and

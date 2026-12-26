@@ -29,7 +29,7 @@ pip install -e . --no-deps
 orbitopt
 ```
 
-The app opens on the Research page. Click **Solve a tour** to ask a first question. The
+The app opens on the Research page. Click **New › Solve a tour** to ask a first question. The
 [quickstart](docs/quickstart.md#installation) has the options for GPU, Windows and a
 viewer without solvers.
 

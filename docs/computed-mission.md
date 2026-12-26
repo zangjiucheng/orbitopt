@@ -34,10 +34,11 @@ The packaged **LEO-RDV-001** Mission Studio replay is precomputed under
 orbitopt view examples/runs/leo-rdv-001-scene.json
 ```
 
-or add the `examples/runs/leo-rdv-001` directory under **Runs** in Mission
-Control. Follow the target and chaser, inspect maneuvers and safety checks in
-**Flight → Rendezvous**, and select range, relative speed or the radial,
-along-track and cross-track components in **Telemetry → Plots**. The
+or use **Folders › Add a folder…** on Mission Control's Research page with
+`examples/runs/leo-rdv-001`, and open the flight in 3D. Follow the target and
+chaser, inspect maneuvers and safety checks in **Flight → Rendezvous**, and
+select range, relative speed or the radial, along-track and cross-track
+components in **Telemetry → Plots**. The
 [quickstart](rendezvous-quickstart.md#replay-it-in-flight-lab) shows how to
 rebuild the run from the sealed plan and attach the matching TudatPy report.
 
@@ -71,7 +72,7 @@ orbitopt view runs/e505/scene.json
 
 The last command needs the local viewer. Computation may run on another
 machine: copy the output directory back, then open its scene locally. For
-telemetry, add `runs/e505/recovery/run` in Mission Control's **Runs** workspace.
+telemetry, add `runs/e505/recovery/run` with **Folders › Add a folder…** on the Research page.
 The scene is the combined flight run; the unified mission report is
 `runs/e505/mission.verification.json`.
 
@@ -180,7 +181,7 @@ telemetry or independently validated landing is claimed. See
 | E11R-02 | The twin's 18.2% entry peak-q gap is the density-profile form, inside the main model's single 0–25 km table segment; the 12% band is unchanged. [Peak-q error budget](benchmarks/e11r_02_peak_q_error_budget.md). |
 
 Add the archived `tests/data/mission/reference/e11-06-starbase-continuous-burn/mission-hs/recovery/run`
-folder in **Runs** to inspect the hot-staging burn sequence and fin telemetry.
+folder with **Folders › Add a folder…** on the Research page to inspect the hot-staging burn sequence and fin telemetry.
 
 At hot staging, the mission chain can bridge the gap between sampled tracks
 using observed acceleration and mass flow while the parent is still firing.

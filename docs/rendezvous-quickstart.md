@@ -17,8 +17,9 @@ orbitopt view examples/runs/leo-rdv-001-scene.json
 The scene carries the Earth, target and chaser tracks, the keep-out centre
 and the hold point as markers, and the maneuver events on the timeline.
 
-To load the run inside Mission Control (`orbitopt-app`), add the directory
-`examples/runs/leo-rdv-001` under **Runs**. The Rendezvous panel appears
+To load the run inside Mission Control (`orbitopt-app`), use
+**Folders › Add a folder…** on the Research page with `examples/runs/leo-rdv-001`,
+select the flight and click **Open in 3D**. The Rendezvous panel appears
 because the run directory holds a `rendezvous.json` sidecar; it reads the
 same sealed plan the scene was exported from, and its `plan_digest` matches
 `leo-rdv-001-sealed-plan.json`.

@@ -15,7 +15,7 @@ You choose a rocket, a launch site, an orbit and a payload. OrbitOpt searches fo
 steering, flies it, checks it and shows it in 3D. This needs the rocket simulator from
 `python scripts/fetch_opentsiolkovsky.py`.
 
-In the app, click **Launch to orbit** on the Research page, fill in the form and click
+In the app, click **New › Launch to orbit** on the Research page, fill in the form and click
 **Launch**. The page shows how far the search is, and you can stop it. The result has
 the checks and a button that opens the flight in 3D.
 

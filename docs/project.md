@@ -40,7 +40,7 @@ in the directory where you want your results. It opens on the **Research** page.
 
 ## 1. Ask for the route
 
-In the app, click **Solve a tour**. Set **Launch from** to Earth, set every flyby to
+In the app, click **New › Solve a tour**. Set **Launch from** to Earth, set every flyby to
 **No flyby**, and set **Go to** to Mars. Set the launch dates to 2028-10-01 and
 2029-03-01, then click **Solve**.
 
@@ -77,8 +77,8 @@ To add flybys, list the planets in order, such as
 `--planets earth,venus,earth,earth,jupiter`.
 
 <figure>
-  <a href="assets/research-answer.png"><img src="assets/research-answer.png" alt="The Research page with the Earth to Mars answer. A row of steps reads Route, Launch, Ascent, 3D view, Reliability and Arrival, each with its result."></a>
-  <figcaption>The finished project on the Research page. The row at the top shows each step and its result.</figcaption>
+  <a href="assets/research-answer.png"><img src="assets/research-answer.png" alt="The Research page with the Earth to Mars answer. In the tree on the left, the mission unfolds into Route, Launch, Ascent, 3D view, Reliability and Arrival, each with its result."></a>
+  <figcaption>The finished project on the Research page. The tree shows each step and its result.</figcaption>
 </figure>
 
 ## 2. Choose a launch

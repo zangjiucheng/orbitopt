@@ -8,7 +8,7 @@ problem as math. You then confirm it and run the bounded
 curve and the [verification guard](../optimization/verification.md)'s four
 statuses one by one. A saved run replays without any model call.
 
-Open it from the **Advanced** menu (**Optimize**, or Ctrl/Cmd+5) or from the
+Open it from the **Advanced** menu (**Optimize**, or Ctrl/Cmd+2) or from the
 command palette (**Optimize** or **Open project workspace**). The page is a
 project workbench. The tree on the left lists the project's resources
 (**Statement**, **Problem**), its stages (**Compile**, **Confirm**,
