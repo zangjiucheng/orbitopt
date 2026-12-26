@@ -61,6 +61,8 @@ def arrive_tour(directory: str | Path, given: Mapping[str, Any]) -> dict:
 def read_arrival(found: Mapping, launches: list[Mapping]) -> dict:
     """``state`` is ``none``, ``done`` or ``outdated``, as in ``read_reliability``. ``record`` is None unless it is
     done, and ``spacecraft`` is what the launch knows of an ``ArrivalRequest``."""
+    if not found["answer"]["found"]:
+        return {"state": "none", "record": None, "spacecraft": {}}
     mission = current_mission(found, launches)
     known = spacecraft(TourQuestion.from_dict(found["question"]), mission)
     record = read_json(Path(found["directory"]) / ARRIVAL)

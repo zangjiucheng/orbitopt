@@ -150,6 +150,11 @@ def test_the_scene_goes_from_the_pad_into_the_orbit(flown):
     assert scene["verification"]["result"] == "passed"
 
 
+def test_an_answer_without_a_route_has_no_arrival():
+    found = {"answer": {"found": False, "route": None}, "question": MARS[0], "directory": "nowhere"}
+    assert read_arrival(found, []) == {"state": "none", "record": None, "spacecraft": {}}
+
+
 def test_the_mission_step(flown, open_page, qapp, capsys):  # noqa: F811
     folder = flown[0]
     page = open_page(folder.parent)
