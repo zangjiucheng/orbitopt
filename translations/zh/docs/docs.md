@@ -2,21 +2,52 @@
 title: Overview
 nav_order: 1
 permalink: /docs/
-description: Guides, mission examples and engineering references for orbitopt.
+description: What orbitopt does, how a project runs, and where each guide is.
 ---
 
-# 轨道选择文档
+# 轨道opt 文档
 
-搜索轨迹,模拟发射从垫到轨道,验证结果并在Mission Control进行探索.
+轨道摄影计划在你的电脑上执行太空任务 你问一个问题,比如最便宜的去木星的路线. 它搜索一个答案,用第二个计算来检查答案,并以3 D显示.
 
-| 从这里开始 | |
+## 项目如何运行
+
+1. **Ask.** Name the planets and the launch dates. orbitopt finds the cheapest route.
+2. **Launch.** Choose a rocket and a site that can start the route.
+3. **Fly the ascent.** A simulated rocket climbs to the parking orbit.
+4. **Add errors.** Many flights with small errors show how much propellant to keep.
+5. **Arrive.** The approach and a burn of real length end in the final orbit.
+6. **Look and keep.** Play the mission in 3D. The project stays in one directory.
+
+[A project from start to finish](project.md)为去火星出行六分. 如果搜索本身对您的问题太弱, 您也可以使用 [improve the method](improve-method.md) 。
+
+## 从这里开始
+
+| 指南 | 用它来 |
 |---|---|
-| [Quickstart](quickstart.md) | 安装轨道控制器并运行任务 。 |
-| [Mission Control](guide.md) | 导航浏览器,时间线和验证报告. |
-| [Flight Lab](flightlab.md) | 设计,模拟和比较发射;发射一次进入轨道. |
-| [Verification](verification.md) | 报告、各类证据、基准和趋同研究。 |
-| [Missions and examples](missions.md) | 探索建模任务,验证和源数据. |
-| [API reference](api.md) | 查找 Python 接口、 命令和计划 。 |
-| [Engineering](engineering.md) | 审查执行情况说明、基准和测试。 |
+| [Quickstart](quickstart.md) | 安装轨道选择并回答第一个问题。 |
+| [A project from start to finish](project.md) | 在一次任务中学习整个过程. |
+| [Improve the search method](improve-method.md) | 开发一个更好的搜索程序, 或者写自己的套房。 |
+| [Other ways to run a mission](mission-configs.md) | 发射入地轨道,或运行YAML配置. |
+| [Using Mission Control](guide.md) | 查看应用程序的页面、控制和快捷键。 |
 
-[repository](https://github.com/zangjiucheng/orbitopt)包含源,计和例.
+## 特别主题
+
+| 指南 | 议题 |
+|---|---|
+| [Flight Lab](flightlab.md) | 上升段和助推器详细恢复. |
+| [Rendezvous](rendezvous.md) | 两艘飞船在轨道上相遇 |
+| [Multi-body astrodynamics](multibody.md) | 轨道靠近地球和月球等两个大体. |
+| [Space environment](space-environment.md) | 重力以外的力量从一个点。 |
+| [Optimization](optimization/index.md) | 一般数学问题及其解决者. |
+| [LLM-assisted optimization](agent/index.md) | 简单语言的描述有这样的问题。 |
+| [Scientific experimentation](science/index.md) | 计划进行的实验和记录的案例。 |
+
+## 查查情况
+
+| 页次 | 内容 |
+|---|---|
+| [Verification](verification.md) | 检查和报告是什么意思? |
+| [Missions and examples](missions.md) | 内置任务及其数据来源. |
+| [Computed missions](computed-mission.md) | 记录的上升值为助推器。 |
+| [API reference](api.md) | Python 模块,命令和文件计划. |
+| [Engineering](engineering.md) | 数字方法、基准和测试。 |
