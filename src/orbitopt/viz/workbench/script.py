@@ -20,7 +20,7 @@ from typing import Any, Mapping, Sequence
 import yaml
 
 from orbitopt.viz.optimize.editing import NUMERIC, OWNED, SECTIONS, Edit, validate_doc
-from orbitopt.viz.robust.config import RISK_CRITERIA, validate_wrapped, wrapped_document
+from orbitopt.viz.robust.config import LIMITS, RISK_CRITERIA, validate_wrapped, wrapped_document
 
 FORMAT = "orbitopt.optimize/1"
 SIZES = {"samples": 384, "budget": 200000, "seed": 0}
@@ -212,7 +212,7 @@ def render(script: Script, *, stages: Sequence[str] = (), compiled_from: str = "
                                                if k in spec},
             "parameters": [dict(u) for u in spec["uncertain"]]}})
     parts.append({"solver": dict(script.solver)})
-    body = [yaml.dump(part, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=100) for part in parts]
+    body = [yaml.dump(part, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=76) for part in parts]
     return "\n".join(head) + "\n" + "\n".join(body)
 
 
@@ -276,7 +276,17 @@ def parse(text: str) -> Script:
     for key in solver:
         if key != "planner" and (type(solver[key]) is not int or solver[key] < 0):
             refuse(f"/solver/{key}", f"{key} must be a whole number, 0 or more")
+        if spec is not None:
+            _within(key, solver[key], f"/solver/{key}", refuse)
     return Script(problem, statement, spec, solver)
+
+
+def _within(key: str, value: float, path: str, refuse) -> None:
+    low, high, decimals = LIMITS[key]
+    if not low <= value <= high:
+        refuse(path, f"{key} must be from {low} to {high}")
+    if round(value, decimals) != value:
+        refuse(path, f"{key} takes {decimals} decimals")
 
 
 def _spec(section: dict[str, Any], problem: Mapping[str, Any], refuse, root) -> dict[str, Any]:
@@ -290,6 +300,8 @@ def _spec(section: dict[str, Any], problem: Mapping[str, Any], refuse, root) -> 
             refuse(f"/uncertainty/{key}", f"the criterion {criterion} reads no {key}")
         if key in section and type(section[key]) not in (int, float):
             refuse(f"/uncertainty/{key}", f"{key} must be a number")
+        if key in section:
+            _within(key, section[key], f"/uncertainty/{key}", refuse)
     entries, known = section.get("parameters"), [p["name"] for p in problem["parameters"]]
     if not isinstance(entries, list) or not entries:
         refuse("/uncertainty/parameters", "name at least one uncertain parameter")

@@ -1,15 +1,15 @@
 """The Script editor of the Optimize workbench: the text of :mod:`.script`, its errors and its file."""
 from __future__ import annotations
 
-from typing import Callable
+from difflib import SequenceMatcher
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QFontDatabase, QTextCursor, QTextFormat
 from PySide6.QtWidgets import QHBoxLayout, QPlainTextEdit, QTextEdit, QVBoxLayout, QWidget
 
-from orbitopt.viz.theme import DANGER, HAIRLINE, INK_PRIMARY, INK_SECONDARY, PANEL
+from orbitopt.viz.theme import DANGER, HAIRLINE, INFO, INK_PRIMARY, INK_SECONDARY, PANEL
 from orbitopt.viz.workbench.editors import button, header, muted
-from orbitopt.viz.workbench.script import Script, ScriptError
+from orbitopt.viz.workbench.script import Script, ScriptError, parse
 
 _SHOWN_ERRORS = 5
 
@@ -20,11 +20,11 @@ class ScriptView(QWidget):
 
     changed = Signal()
 
-    def __init__(self, check: Callable[[str], Script], parent: QWidget | None = None):
+    def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("optimizeColumn")
-        self._check = check
         self._rendered = ""                       # the text the project last rendered as
+        self._base = ""                           # the last text that said what the project holds
         self._current: Script | None = None       # what that text says; None while the project has no script
         self.script: Script | None = None         # what the text on screen says; None when it is not valid
         self.errors: tuple[tuple[int | None, str], ...] = ()
@@ -79,6 +79,17 @@ class ScriptView(QWidget):
         self._read()
         self._current = self.script
 
+    def propose(self, text: str) -> bool:
+        """Put ``text`` in as if the user had typed it, so it can be undone; whether it waits to be applied."""
+        cursor = self.edit.textCursor()
+        cursor.select(QTextCursor.Document)
+        cursor.insertText(text)
+        changed, _removed = _changes(self._base, text)
+        if self.pending and changed:
+            self.edit.setTextCursor(QTextCursor(self.edit.document().findBlockByNumber(changed[0] - 1)))
+            self.edit.centerCursor()
+        return self.pending
+
     def discard(self) -> None:
         self._set_text(self._rendered)
         self._read()
@@ -97,7 +108,7 @@ class ScriptView(QWidget):
 
     def _parsed(self, text: str) -> tuple[Script | None, tuple]:
         try:
-            return self._check(text), ()
+            return parse(text), ()
         except ScriptError as exc:
             return None, exc.errors
 
@@ -108,22 +119,36 @@ class ScriptView(QWidget):
     def _render(self, why: str = "") -> None:
         pending = self.pending
         self.discard_button.setEnabled(pending)
+        text = self.edit.toPlainText()
+        if not pending:
+            self._base = text
+        changed, removed = _changes(self._base, text)
+        count = f"{len(changed)} line(s) changed or new, {removed} removed. " if pending else ""
         lines = [f"Line {line}: {text}" if line else text for line, text in self.errors[:_SHOWN_ERRORS]]
         if len(self.errors) > _SHOWN_ERRORS:
             lines.append(f"and {len(self.errors) - _SHOWN_ERRORS} more")
         self.note.setText(why or "\n".join(lines) or (
-            "Not applied yet. The other editors are locked until you apply or discard this text." if pending else
+            f"Not applied yet: {count}The other editors are locked until you apply or discard it." if pending else
             "This is the project as it is. Your comments stay until another editor changes the project."))
         self.note.setStyleSheet(f"color: {DANGER if lines or why else INK_SECONDARY};")
-        marks = []
-        for line, _text in self.errors[:_SHOWN_ERRORS]:
-            block = self.edit.document().findBlockByNumber((line or 0) - 1)
-            if line and block.isValid():
-                mark = QTextEdit.ExtraSelection()
-                colour = QColor(DANGER)
-                colour.setAlpha(60)
-                mark.format.setBackground(colour)
-                mark.format.setProperty(QTextFormat.FullWidthSelection, True)
-                mark.cursor = QTextCursor(block)
-                marks.append(mark)
-        self.edit.setExtraSelections(marks)
+        wrong = [line for line, _text in self.errors[:_SHOWN_ERRORS] if line]
+        self.edit.setExtraSelections([*(self._mark(line, INFO, 45) for line in changed if line not in wrong),
+                                      *(self._mark(line, DANGER, 60) for line in wrong)])
+
+    def _mark(self, line: int, colour: str, strength: int) -> QTextEdit.ExtraSelection:
+        mark, shade = QTextEdit.ExtraSelection(), QColor(colour)
+        shade.setAlpha(strength)
+        mark.format.setBackground(shade)
+        mark.format.setProperty(QTextFormat.FullWidthSelection, True)
+        mark.cursor = QTextCursor(self.edit.document().findBlockByNumber(line - 1))
+        return mark
+
+
+def _changes(old: str, new: str) -> tuple[list[int], int]:
+    """The lines of ``new`` that ``old`` has not, and how many lines of ``old`` are gone without a replacement."""
+    changed, removed = [], 0
+    for op, a, b, c, d in SequenceMatcher(None, old.splitlines(), new.splitlines(), autojunk=False).get_opcodes():
+        if op != "equal":
+            changed += range(c + 1, d + 1)
+            removed += max(0, (b - a) - (d - c))
+    return changed, removed

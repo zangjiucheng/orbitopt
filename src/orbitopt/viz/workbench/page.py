@@ -30,7 +30,9 @@ the panels of :class:`~orbitopt.viz.robust.run_view.RobustRunView`.
 
 The Script node shows the resources as one text (:mod:`.script`). While that text says
 something the project does not, the primary action is **Apply script** and the other editors
-are locked, so there is one place to change a project at a time.
+are locked, so there is one place to change a project at a time. The chat beside it asks the
+connected model for a changed script. Its answer lands in that text and waits there like any
+other change, so a model never changes a project or starts a run.
 """
 
 from __future__ import annotations
@@ -64,7 +66,7 @@ from PySide6.QtWidgets import (
 )
 
 from orbitopt.viz.optimize import backend
-from orbitopt.viz.optimize.session import TRANSITIONS, Action, IllegalTransition, Phase, StudioSession
+from orbitopt.viz.optimize.session import TRANSITIONS, Action, IllegalTransition, Job, Phase, StudioSession
 from orbitopt.viz.optimize.settings import OptimizationSettings
 from orbitopt.viz.preferences import PreferencesDialog
 from orbitopt.viz.robust.run_view import OUTPUTS as ROBUST_OUTPUTS
@@ -74,6 +76,7 @@ from orbitopt.viz.theme import (BG_VOID, DANGER, HAIRLINE, INFO, INK_MUTED, INK_
                                 SUCCESS, WARNING)
 from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge, mark_next_step
 from orbitopt.viz.workbench import project as projects
+from orbitopt.viz.workbench.chat_view import ChatPanel
 from orbitopt.viz.workbench.editors import (EDITOR_QSS, ConvergenceChart, JobWorker, ProblemEditor, RunEditor,
                                             StatementEditor, button, esc, header, muted)
 from orbitopt.viz.workbench.script import SIZES, Script, ScriptError, edits_between, parse, render
@@ -174,7 +177,8 @@ class WorkbenchPage(QWidget):
         self.uncertainty = UncertaintyEditor()
         self._uncertainty_error = ""      # why the robust pair cannot run as the form stands
         self.robust = RobustRunView()
-        self.script = ScriptView(self._check_script)
+        self.script = ScriptView()
+        self.chat = ChatPanel()
         self._legacy_pins = _legacy_pins(settings)
         self.statement.blank_button.clicked.connect(self.write_by_hand)
         self.run.replay_button.clicked.connect(self.replay)
@@ -183,6 +187,8 @@ class WorkbenchPage(QWidget):
         self.robust.replay_button.clicked.connect(self.replay)
         self.robust.export_button.clicked.connect(self._export_run)
         self.script.changed.connect(self.refresh)
+        self.chat.sent.connect(self.send_chat)
+        self.chat.settings_button.clicked.connect(self.open_settings)
         self.script.open_button.clicked.connect(self._load_problem_dialog)
         self.script.save_button.clicked.connect(self._save_script_dialog)
         splitter = QSplitter(Qt.Horizontal)
@@ -312,12 +318,18 @@ class WorkbenchPage(QWidget):
         vertical.setObjectName("workbenchVertical")
         vertical.setChildrenCollapsible(False)
         self.editors = QStackedWidget()
+        script = QSplitter(Qt.Horizontal)
+        script.setChildrenCollapsible(False)
+        script.addWidget(self.script)
+        script.addWidget(self.chat)
+        script.setStretchFactor(0, 3)
+        script.setStretchFactor(1, 2)
         self._pages: dict[str, QWidget] = {}
         for key, widget in (("start", self._build_start()), ("statement", self._scroll(self.statement)),
                             ("problem", self._scroll(self.problem)), ("run", self._scroll(self.run)),
                             ("solver", self._note_page("solver")), ("connection", self._note_page("connection")),
                             ("uncertainty", self._scroll(self.uncertainty)), ("robust", self.robust),
-                            ("script", self.script),
+                            ("script", script),
                             ("other-run", self._note_page("run"))):
             self._pages[key] = widget
             self.editors.addWidget(widget)
@@ -421,13 +433,15 @@ class WorkbenchPage(QWidget):
         others.addWidget(muted("or", wrap=False, color=INK_MUTED))
         describe = button("Describe your problem", "Write the statement in your own words, then Compile")
         describe.clicked.connect(self._describe)
+        by_chat = button("Set up by chat", "Tell the connected model what you want; it writes the script")
+        by_chat.clicked.connect(self._start_chat)
         by_hand = button("Write by hand", "Skip the compiler: start from a blank problem")
         by_hand.clicked.connect(self.write_by_hand)
         open_run = button("Open run…", "Replay a saved experiment or run directory, with no model call")
         open_run.clicked.connect(self._open_run_dialog)
         self.load_button = button("Load problem…", "Open a problem document (.json) or a script (.yaml)")
         self.load_button.clicked.connect(self._load_problem_dialog)
-        for b in (describe, by_hand, self.load_button, open_run):
+        for b in (describe, by_chat, by_hand, self.load_button, open_run):
             others.addWidget(b)
         others.addStretch(1)
         col.addLayout(others)
@@ -642,16 +656,6 @@ class WorkbenchPage(QWidget):
         except ValueError as exc:
             self.script.show_script(None, f"The Uncertainty form has to be finished first. {exc}")
 
-    def _check_script(self, text: str) -> Script:
-        """:func:`parse`, and the limits of the Uncertainty form, which would otherwise change a number silently."""
-        script = parse(text)
-        if script.spec is not None:
-            levels = {key: script.spec[key] for key in ("alpha", "risk_aversion") if key in script.spec}
-            why = self.uncertainty.beyond({**levels, **script.solver})
-            if why:
-                raise ScriptError([(None, why)])
-        return script
-
     def apply_script(self) -> bool:
         """Make the project say what the text on screen says. Only what differs changes, so a run stays current when
         its inputs do."""
@@ -674,7 +678,7 @@ class WorkbenchPage(QWidget):
     def open_script(self, text: str) -> bool:
         """Start over from a script: its problem, or the statement to compile, replaces what is on screen."""
         try:
-            script = self._check_script(text)
+            script = parse(text)
         except ScriptError as exc:
             self._show_error(f"The script does not read. {exc}")
             return False
@@ -694,6 +698,62 @@ class WorkbenchPage(QWidget):
         self.show_node("script")
         return True
 
+    def _start_chat(self) -> None:
+        self.show_node("script")
+        self.chat.edit.setFocus()
+
+    def send_chat(self, text: str) -> None:
+        """Ask the connected model about the script on screen, also when it holds changes that are not applied."""
+        if self.busy or not self.session.provider.real:
+            return
+        self._show_script()
+        if self.script.edit.isReadOnly():
+            self._show_error(self.script.note.text())
+            return
+        choice, earlier = self.session.provider, self.chat.transcript()
+        script, results = self.script.edit.toPlainText(), self._results_text()
+
+        def work(_report, _cancelled):
+            from orbitopt.viz.workbench.chat import ask
+
+            return ask(backend.build_chat_provider(choice), text, script=script, earlier=earlier, results=results)
+
+        self.chat.add("you", text)
+        self._log(f"chat: asked {choice.model}")
+        self._launch(Job("chat", work, 0))
+
+    def _chat_answered(self, answer) -> None:
+        proposed = answer.script is not None and self.script.propose(answer.script)
+        note = ""
+        if answer.errors:
+            note = "Its script had errors and was not taken over: " + "; ".join(answer.errors[:3])
+        elif proposed:
+            note = "The changed script is on the left. Check the marked lines, then click Apply script."
+        elif answer.script is not None:
+            note = "Its script says what the project already says."
+        self.chat.add("model", answer.reply, note)
+        self._log(f"chat: answered, {answer.tokens} tokens"
+                  + (", a changed script waits for Apply" if proposed else ""))
+        self.refresh()
+
+    def _results_text(self) -> str:
+        """What the last run found, for the chat; empty before the first run."""
+        status = self.runner.global_status()
+        if status.label == "NOT RUN":
+            return ""
+        lines = [status.text + (" (the project changed since this run)" if status.stale else "")]
+        view = self.session.run_view()
+        if self._robust_run() is not None:
+            lines.append(self.robust.plans.text())
+            audit = self.runner.outputs.get(STATISTICAL)
+            if audit is not None:
+                lines.append(f"Statistical audit: {audit['status']}")
+        elif view is not None:
+            lines.append(f"Run status: {view.status}")
+            if view.best:
+                lines.append(f"Best point: {json.dumps(view.best, default=str)}")
+        return "\n".join(lines)
+
     def _set_solver(self, script: Script) -> None:
         """Take over the script's uncertainty and solver setup, each only where it differs."""
         form = self.uncertainty
@@ -708,7 +768,7 @@ class WorkbenchPage(QWidget):
                 self._log(f"script: the solver planner is now {planner}")
             return
         try:
-            now = self._check_script(self._script_text())
+            now = parse(self._script_text())
         except ValueError:                  # ScriptError is one: the form is off or not finished
             now = None
         if now is None or (now.spec, now.solver) != (script.spec, script.solver):
@@ -778,6 +838,7 @@ class WorkbenchPage(QWidget):
         if not self._safely(self.session.start_from, problem):
             return False
         self._show_error("")
+        self.chat.clear()
         self._fresh_runner()
         self.refresh()                      # the form's table takes the problem's parameters
         if wrapped:
@@ -811,8 +872,8 @@ class WorkbenchPage(QWidget):
             try:
                 text = Path(path).read_text(encoding="utf-8")
                 if Path(path).suffix.lower() in (".yaml", ".yml"):
-                    if not self._blocked_by_script():
-                        self.open_script(text)
+                    if not self._blocked_by_script() and self.open_script(text):
+                        self.chat.clear()
                     return
                 document = json.loads(text)
             except (OSError, ValueError) as exc:
@@ -832,6 +893,7 @@ class WorkbenchPage(QWidget):
 
     def new(self) -> None:
         if self._safely(self.session.reset):
+            self.chat.clear()
             self.script.discard()
             self._fresh_runner()
             self.refresh()
@@ -1020,6 +1082,8 @@ class WorkbenchPage(QWidget):
         if job is self.runner.job:
             outcome = self.runner.finished(job, result)
             self._stage_finished(job.kind, outcome.ok, outcome.note)
+        elif job.kind == "chat":
+            self._chat_answered(result)
         elif self.session.job is None:
             self._robust_replayed(self.runner.replayed(job, result).value)
         else:
@@ -1033,6 +1097,10 @@ class WorkbenchPage(QWidget):
         if job is self.runner.job:
             self.runner.failed(job, message)
             self._stage_finished(job.kind, False, message)
+        elif job.kind == "chat":
+            self.chat.add("model", "", f"No answer. {message}")
+            self._log(f"chat: {message}")
+            self.refresh()
         elif self.session.job is None:
             self._robust_replayed(None, message)
         else:
@@ -1194,6 +1262,8 @@ class WorkbenchPage(QWidget):
         self.message_label.setText(self.session.error or self.message_label.text())
         idle = not self.busy and self.session.phase not in (Phase.COMPILING, Phase.RUNNING, Phase.REPLAYING)
         self.script.setEnabled(idle)
+        self.chat.show_state(self.session.provider.model if self.session.provider.real else None, idle,
+                             thinking=self._job is not None and self._job.kind == "chat")
         self.reset_button.setEnabled(idle)
         idle = idle and not self.script.pending     # one place to change the project at a time
         for widget in (self.settings_page, self.settings_button, self.open_button, self.script.open_button,
@@ -1204,7 +1274,7 @@ class WorkbenchPage(QWidget):
         solving_pair = self.runner.job is not None and self.runner.job.kind == "solve.robust-pair"
         for editor in (self.statement, self.problem):       # the session is not in a running phase for a pair
             editor.setEnabled(not solving_pair and not self.script.pending)
-        if self.editors.currentWidget() is self.script:
+        if self.editors.currentWidget() is self._pages["script"]:
             self._show_script()
         self._render_breadcrumb()
 

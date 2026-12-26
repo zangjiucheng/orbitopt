@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from orbitopt.viz.robust.config import (LAWS, RISK_CRITERIA, default_distribution, validate_wrapped,
+from orbitopt.viz.robust.config import (LAWS, LIMITS, RISK_CRITERIA, default_distribution, validate_wrapped,
                                         wrapped_document)
 from orbitopt.viz.theme import DANGER, INK_SECONDARY
 
@@ -132,25 +132,25 @@ class UncertaintyEditor(QWidget):
             self.criterion.addItem(info["label"], key)
         form.addRow("Criterion", self.criterion)
         self.alpha = QDoubleSpinBox()
-        self.alpha.setRange(0.5, 0.999)
-        self.alpha.setDecimals(3)
+        self.alpha.setDecimals(LIMITS["alpha"][2])
+        self.alpha.setRange(*LIMITS["alpha"][:2])
         self.alpha.setSingleStep(0.05)
         self.alpha.setToolTip("CVaR: the tail level averaged over. Chance constraints: the probability each "
                               "constraint that reads an uncertain parameter must hold.")
         form.addRow("Level (alpha)", self.alpha)
         self.risk_aversion = QDoubleSpinBox()
-        self.risk_aversion.setDecimals(3)
-        self.risk_aversion.setRange(0.001, 1000.0)            # the IR needs it above 0
+        self.risk_aversion.setDecimals(LIMITS["risk_aversion"][2])
+        self.risk_aversion.setRange(*LIMITS["risk_aversion"][:2])      # the IR needs it above 0
         self.risk_aversion.setSingleStep(0.1)
         self.risk_aversion.setToolTip("Mean-variance: minimise mean + risk aversion x variance")
         form.addRow("Risk aversion", self.risk_aversion)
         form.addRow(_header("Run"))
         self.samples, self.budget, self.seed = QSpinBox(), QSpinBox(), QSpinBox()
-        for label, box, low, high, tip in (
-                ("Validation samples", self.samples, 32, 8192, "Samples both plans are compared on"),
-                ("Solver budget", self.budget, 200, 2000000, "Model evaluations each solve may spend"),
-                ("Seed", self.seed, 0, 999999, "The same seed gives the same samples")):
-            box.setRange(low, high)
+        for label, box, key, tip in (
+                ("Validation samples", self.samples, "samples", "Samples both plans are compared on"),
+                ("Solver budget", self.budget, "budget", "Model evaluations each solve may spend"),
+                ("Seed", self.seed, "seed", "The same seed gives the same samples")):
+            box.setRange(*LIMITS[key][:2])
             box.setToolTip(tip)
             form.addRow(label, box)
         self._form = form
@@ -274,16 +274,6 @@ class UncertaintyEditor(QWidget):
             raise ValueError("Tick at least one uncertain parameter." if self._parameters else _NO_PARAMETERS)
         return {**self._extra, "criterion": self.criterion.currentData(), "uncertain": uncertain,
                 "alpha": self.alpha.value(), "risk_aversion": self.risk_aversion.value()}
-
-    def beyond(self, values: Mapping[str, float]) -> str:
-        """Why one of ``values`` (a level or a run size by name) does not fit its field, or an empty text."""
-        for key, value in values.items():
-            box = getattr(self, key)
-            if not box.minimum() <= value <= box.maximum():
-                return f"{key} must be from {box.minimum():g} to {box.maximum():.10g}"
-            if isinstance(box, QDoubleSpinBox) and round(value, box.decimals()) != value:
-                return f"{key} takes {box.decimals()} decimals"
-        return ""
 
     def setup(self, problem: Mapping[str, Any]):
         """The ``RobustSetup`` of the form over ``problem``; ``ValueError`` says what is wrong with it."""

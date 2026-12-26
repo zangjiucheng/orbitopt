@@ -27,6 +27,10 @@ RISK_CRITERIA: dict[str, dict[str, str]] = {
 """The risk criteria the studio can state. Which solver scores one is not listed here: ``solver_choice``
 asks the registry's uncertainty solvers, so a problem one cannot take is refused with that solver's reason."""
 
+LIMITS = {"alpha": (0.5, 0.999, 3), "risk_aversion": (0.001, 1000.0, 3), "samples": (32, 8192, 0),
+          "budget": (200, 2000000, 0), "seed": (0, 999999, 0)}
+"""The lowest and highest value and the decimals of each level and run size, in the form and in a script."""
+
 DEFAULT_LEVEL = 0.9
 DEFAULT_RISK_AVERSION = 1.0
 
