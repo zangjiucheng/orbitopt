@@ -10,7 +10,7 @@ from scipy.integrate import solve_ivp
 
 pytest.importorskip("PySide6")
 
-from test_mission_card import open_page, pump, qapp  # noqa: E402,F401
+from test_mission_card import open_page, pick_step, pump, qapp, step_state  # noqa: E402,F401
 from test_solve_launch import JUPITER, MARS, VENUS_MARS, make, pytestmark  # noqa: E402,F401
 
 from orbitopt.cli import main  # noqa: E402
@@ -160,17 +160,17 @@ def test_the_mission_step(flown, open_page, qapp, capsys):  # noqa: F811
     page = open_page(folder.parent)
     card, panel, opened = page.answer, page.answer.arrival, []
     page.scene_requested.connect(lambda path, label: opened.append(path))
-    assert card.step_states["Arrival"].text() == "in orbit, 400 × 44,500 km"
-    assert card.step_states["3D view"].text() == "liftoff to orbit"
-    card.step_buttons["Arrival"].click()
+    assert step_state(page, "Arrival") == "in orbit, 400 × 44,500 km"
+    assert step_state(page, "3D view") == "liftoff to orbit"
+    pick_step(page, "Arrival")
     assert panel.isVisibleTo(card) and panel.mass.value() == pytest.approx(2500.0, abs=0.1)
     panel.scene_button.click()
-    card.step_buttons["3D view"].click()
+    pick_step(page, "3D view")
     assert opened == [str(folder / "arrival.scene.json")] * 2
 
     panel.thrust.setValue(1.0)
     panel.button.click()
-    pump(qapp, lambda: card.step_states["Arrival"].text() == "does not work", 120.0)
+    pump(qapp, lambda: step_state(page, "Arrival") == "does not work", 120.0)
     assert "too weak" in panel.verdict.text() and not panel.scene_button.isVisibleTo(card)
     assert panel.thrust.value() == 1.0 and not (folder / "arrival.scene.json").exists()
 

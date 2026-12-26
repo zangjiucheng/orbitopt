@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("PySide6")
 
-from test_mission_card import open_page, pump, qapp  # noqa: E402,F401
+from test_mission_card import open_page, pick_step, pump, qapp  # noqa: E402,F401
 from test_solve_ascent import CAPE, answer, copy, flown, launch_of, planned, pytestmark, solver  # noqa: E402,F401
 
 from orbitopt.solve.ascent_commands import ascent_folder, read_flown_launches  # noqa: E402
@@ -42,7 +42,7 @@ def test_the_result_is_shown_and_opens_in_runs(open_page, copy, flown, qapp):
     page.scene_requested.connect(lambda path, label: scenes.append(path))
     page.flight_requested.connect(lambda path, label: flights.append((path, label)))
     card = page.answer
-    card.step_buttons["Ascent"].click()
+    pick_step(page, "Ascent")
     panel = card.ascent
     assert panel.isVisibleTo(card) and not card.body.isVisibleTo(card) and not panel.offer.isVisibleTo(card)
     assert "passed every check" in panel.verdict.text() and panel.changes_table.rowCount() == 12
@@ -62,19 +62,20 @@ def test_an_ascent_is_started_watched_and_stopped(open_page, planned, solver, qa
     monkeypatch.setenv("ORBITOPT_OPENTSIOLKOVSKY", str(slow))
     page = open_page(planned.parent)
     panel = page.answer.ascent
-    page.answer.step_buttons["Ascent"].click()
+    pick_step(page, "Ascent")
     assert "not SpaceX data" in panel.about.text() and "minutes" in panel.time_note.text()
     panel.fly_button.click()
     assert not panel.fly_button.isEnabled()
     pump(qapp, lambda: panel.stop_button.isVisibleTo(page.answer) and "of 2,928" in panel.progress.text(), 90)
-    assert page.answer.step_states["Ascent"].text() == "flying now" and panel.bar.maximum() == 2928
+    assert page.tree.state("step", page._selected, "Ascent") == "flying now" and panel.bar.maximum() == 2928
     launched = ascent_folder(planned, launch_of(planned)["name"]) / "launch.json"
     group = str(json.loads(launched.read_text())["pid"])
     panel.stop_button.click()
     pump(qapp, lambda: panel.fly_button.isVisibleTo(page.answer), 60)
     listed = subprocess.run(["ps", "-A", "-o", "pgid=,stat="], capture_output=True, text=True, check=True).stdout
     assert [row for row in listed.splitlines() if row.split()[0] == group and "Z" not in row] == []
-    assert page.answer.step_states["Ascent"].text() == "not flown yet" and not panel.result.isVisibleTo(page.answer)
+    assert page.tree.state("step", page._selected, "Ascent") == "not flown yet"
+    assert not panel.result.isVisibleTo(page.answer)
 
 
 def test_what_cannot_be_flown_is_said(open_page, planned, qapp, monkeypatch, tmp_path):

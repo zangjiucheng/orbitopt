@@ -18,7 +18,7 @@ ASKED = OrbitRequest(*REACHED, 1500.0)
 
 def test_the_form_gives_back_the_request_and_says_what_is_wrong(open_page, tmp_path):
     page = open_page(tmp_path)
-    page.orbit_button.click()
+    page.orbit_action.trigger()
     card = page.orbit_card
     assert page.stack.currentWidget() is page._orbit_card_page and card.launch_button.isEnabled()
     page.open_orbit(ASKED)
@@ -41,7 +41,7 @@ def test_a_flown_launch_shows_its_checks_and_opens(open_page, solver, tmp_path):
     page.scene_requested.connect(lambda path, label: scenes.append(path))
     page.flight_requested.connect(lambda path, label: flights.append(path))
     page.record_requested.connect(lambda *record: records.append(record))
-    assert page.stack.currentWidget() is page._orbit_page and page.list.count() == 1  # not its ascent as well
+    assert page.stack.currentWidget() is page._orbit_page and len(page.tree.keys("entry")) == 1  # not its ascent
     detail = page.orbit
     assert "passed every check" in detail.verdict.text() and detail.table.rowCount() == len(found["gates"])
     detail.scene_button.click()

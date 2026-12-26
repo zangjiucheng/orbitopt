@@ -123,7 +123,7 @@ def test_a_report_without_the_newer_or_older_keys_still_shows(open_page, tmp_pat
 
 def test_the_new_run_card_works_without_a_model(open_page, tmp_path):
     page = open_page(tmp_path / "none")
-    page.new_button.click()
+    page.method_action.trigger()
     card = page.card
     assert page.stack.currentWidget().isAncestorOf(card)
     assert card.proposer.count() == 1 and "No model provider is configured" in card.proposer_note.text()
@@ -213,8 +213,9 @@ def test_an_empty_folder_offers_a_question_and_the_way_to_the_other_card(open_pa
     page = open_page(tmp_path / "none")
     assert page.stack.currentWidget().isAncestorOf(page.solve_card)
     assert page.solve_card.question() == example() and page.solve_card.solve_button.isEnabled()
-    text = shown_text(page)
-    assert "Takes minutes and is free" in text and "Takes hours and may use a model" in text
+    assert [action.text() for action in page.new_button.menu().actions()] == [
+        "Solve a tour\tminutes, free", "Launch to orbit\tminutes, free",
+        "Improve the method\thours, may use a model"]
     assert not (tmp_path / "none").exists()
 
 
@@ -260,9 +261,8 @@ def test_answers_and_runs_share_the_list_and_a_finished_answer_opens_in_3d(open_
     _, record = answered(tmp_path)
     shutil.copytree(finished, tmp_path / "run")
     page = open_page(tmp_path)
-    rows = [page.list.itemWidget(page.list.item(i)) for i in range(page.list.count())]
-    assert sorted(row.kind.text() for row in rows) == ["Run to improve the method", "Tour"]
-    page._select(tmp_path.resolve() / "answer")
+    assert {key[1].name for key in page.tree.keys("entry")} == {"answer", "run"}
+    page.tree.pick("entry", tmp_path.resolve() / "answer")
     page.pump(lambda: page.stack.currentWidget().isAncestorOf(page.answer))
     detail, route = page.answer, record["answer"]["route"]
     assert detail.numbers["Total delta-v"].text() == f"{route['total_dv_m_s']:,.0f} m/s"
@@ -309,3 +309,73 @@ def test_solve_stop_and_go_on_from_the_page(open_page, tmp_path):
         directory = selected().directory
         if page._runs.read(directory).can_stop:
             page._runs.stop(directory)
+
+
+# --- the tree -----------------------------------------------------------------------------------------------------
+
+def test_a_resource_shows_what_it_is_and_fills_the_launch_form(open_page, tmp_path):
+    page, opened, beside = open_page(tmp_path), [], []
+    page.mission_requested.connect(opened.append)
+    page.vehicle_requested.connect(beside.append)
+    page.tree.pick("rocket", "starship_class_public_estimate")
+    resource = page.resource
+    assert page.stack.currentWidget() is resource and resource.vehicle.view.name == "starship-class-public-estimate"
+    resource.flown_button.click()
+    assert beside == ["starship_class_public_estimate"]
+    resource.main_button.click()
+    assert page.stack.currentWidget() is page._orbit_card_page and page.tree.key is None
+    assert page.orbit_card.request().vehicle == "starship"
+
+    page.tree.pick("site", "vandenberg")
+    assert resource.site.isVisibleTo(resource) and not resource.vehicle.isVisibleTo(resource)
+    resource.main_button.click()
+    asked = page.orbit_card.request()
+    assert (asked.vehicle, asked.site) == ("starship", "vandenberg")  # the rest of the form stays
+
+    page.tree.pick("rocket", "synthetic_two_stage_rtls")
+    assert not resource.main_button.isVisibleTo(resource)  # the form does not offer it
+    title = page.tree.keys("scene")[0][1]
+    page.tree.pick("scene", title)
+    resource.main_button.click()
+    assert opened == [title]
+
+
+def test_a_refresh_keeps_the_node_and_the_folds(open_page, tmp_path):
+    answered(tmp_path)
+    page, entry = open_page(tmp_path), ("entry", tmp_path.resolve() / "answer")
+    tree = page.tree
+    assert tree.key == entry and tree._items[entry].isExpanded()
+    tree.pick("step", entry[1], "Arrival")
+    assert page.answer.step == "Arrival" and page.answer.arrival.isVisibleTo(page.answer)
+    tree._items[("Rockets",)].setExpanded(True)
+    answered(tmp_path / "more")
+    page._submit()
+    page.pump(lambda: len(tree.keys("entry")) == 2)
+    assert tree.key == ("step", entry[1], "Arrival") and page.answer.step == "Arrival"
+    assert tree._items[("Rockets",)].isExpanded()
+    tree.pick(*entry)
+    assert page.answer.step == "Route" and tree.key == entry
+
+
+def test_a_click_picks_a_node_once_and_again_after_a_form(open_page, tmp_path):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    answered(tmp_path)
+    page, entry, picked = open_page(tmp_path), ("entry", tmp_path.resolve() / "answer"), []
+    tree = page.tree
+    tree.picked.connect(picked.append)
+
+    def click(key):
+        tree.scrollToItem(tree._items[key])
+        QTest.mouseClick(tree.viewport(), Qt.LeftButton, pos=tree.visualItemRect(tree._items[key]).center())
+
+    step = ("step", entry[1], "Launch")
+    click(step)
+    assert picked == [step]
+    click(step)
+    assert picked == [step] * 2
+    page.solve_action.trigger()
+    click(step)
+    page.pump(lambda: page.stack.currentWidget() is page._answer_page)
+    assert picked == [step] * 3 and page.answer.step == "Launch"

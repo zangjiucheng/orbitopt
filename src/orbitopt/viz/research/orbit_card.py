@@ -119,6 +119,12 @@ class OrbitCard(QFrame):
         self._filling = False
         self.refresh()
 
+    def use(self, vehicle: str, site: str) -> None:
+        """Choose this rocket or launch site, if it is not empty, and keep the rest of the form."""
+        for box, key in ((self.vehicle, vehicle), (self.site, site)):
+            if key:
+                box.setCurrentIndex(box.findData(key))
+
     def request(self) -> OrbitRequest:
         return OrbitRequest(
             self.site.currentData(), self.vehicle.currentData(),

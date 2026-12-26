@@ -1,9 +1,10 @@
 """Mission Control's top navigation: the workspace bar and the command palette.
 
 The bar has two entries. *Research* is the home page (evolution runs) and
-opens at start. *Advanced* is a menu of the eight workspaces, and names the
-one that is open. Inside a workspace the left side is its list (the missions,
-the runs, or the vehicles) and the right side the inspector.
+opens at start. *Advanced* is a menu of the four workspaces, and names the
+one that is open. The other pages belong to one of these (``PARENT``) and are
+opened from it: a flight, a comparison or a vehicle from Research, and the
+robust pair from Optimize.
 
 A breadcrumb in the title bar says where you are (``Runs › e505 · recovery``)
 and the **command palette** (Ctrl/Cmd+K) jumps to any mission, run, vehicle or
@@ -33,7 +34,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-__all__ = ["CommandPalette", "HOME", "PaletteItem", "WORKSPACES", "WorkspaceBar", "filter_items"]
+__all__ = ["CommandPalette", "HOME", "PARENT", "PaletteItem", "WORKSPACES", "WorkspaceBar", "filter_items"]
 
 HOME = "home"
 MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, ENVIRONMENTS, MULTIBODY = (
@@ -41,14 +42,12 @@ MISSIONS, RUNS, VEHICLES, COMPARE, OPTIMIZE, ROBUST, ENVIRONMENTS, MULTIBODY = (
 #: (id, label, tooltip), in display order
 WORKSPACES = (
     (MISSIONS, "Missions", "Mission scenes in the 3D view"),
-    (RUNS, "Runs", "Flight runs: replay, telemetry, checks"),
-    (VEHICLES, "Vehicles", "The vehicle catalog, read-only"),
-    (COMPARE, "Compare", "Two runs side by side"),
     (OPTIMIZE, "Optimize", "Natural language to a verified, replayable optimization run"),
-    (ROBUST, "Robust", "Deterministic vs robust runs under uncertainty, with verification"),
     (ENVIRONMENTS, "Environment", "Two force-model stacks on one orbit: budgets, divergence, eclipse, replay"),
     (MULTIBODY, "Multi-body", "CR3BP propagation, Hill regions, orbit families, Poincare sections"),
 )
+PARENT = {RUNS: HOME, VEHICLES: HOME, COMPARE: HOME, ROBUST: OPTIMIZE}
+"""The pages that are not in the menu, and the page that leads to each."""
 
 
 @dataclass(frozen=True)
@@ -179,7 +178,7 @@ class WorkspaceBar(QWidget):
         layout.addSpacing(18)
         self.research_button = _Tab("RESEARCH", "Evolution runs: start, watch and compare (Ctrl/Cmd+0)")
         self.research_button.clicked.connect(self.home_requested)
-        self.advanced_button = _Tab("ADVANCED", "Missions, flight runs, optimization and the other workspaces")
+        self.advanced_button = _Tab("ADVANCED", "Missions in 3D, optimization, force models and three-body orbits")
         for tab in (self.research_button, self.advanced_button):
             layout.addWidget(tab)
         menu = QMenu(self.advanced_button)
@@ -256,7 +255,7 @@ class WorkspaceBar(QWidget):
 
     @property
     def workspace(self) -> str:
-        return next((key for key, action in self.entries.items() if action.isChecked()), HOME)
+        return self._workspace
 
     def _choose(self, key: str) -> None:
         self.set_workspace(key)   # a click toggled the action; the window corrects this if it stays where it is
@@ -264,13 +263,15 @@ class WorkspaceBar(QWidget):
 
     def set_workspace(self, key: str) -> None:
         """Show ``key`` as current. The window mirrors its own state here, so nothing is emitted."""
+        self._workspace = key
+        entry = PARENT.get(key, key)
         for name, action in self.entries.items():
-            action.setChecked(name == key)
-        self.research_button.setChecked(key == HOME)
-        self.advanced_button.setChecked(key != HOME)
+            action.setChecked(name == entry)
+        self.research_button.setChecked(entry == HOME)
+        self.advanced_button.setChecked(entry != HOME)
         for toggle in self.panel_toggles.values():
             toggle.setVisible(key != HOME)   # Research has neither a list nor an inspector to collapse
-        label = next((label for name, label, _tip in WORKSPACES if name == key), "")
+        label = next((label for name, label, _tip in WORKSPACES if name == entry), "")
         self.advanced_button.setText(f"ADVANCED · {label.upper()}" if label else "ADVANCED")
 
 

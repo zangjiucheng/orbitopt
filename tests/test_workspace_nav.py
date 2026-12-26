@@ -54,13 +54,15 @@ def test_workspace_bar_emits_and_mirrors(qapp):
     bar = WorkspaceBar()
     seen = []
     bar.workspace_changed.connect(seen.append)
-    assert [k for k, _l, _t in WORKSPACES] == ["missions", "runs", "vehicles", "compare", "optimize", "robust",
-                                               "environment", "multibody"]
+    assert [k for k, _l, _t in WORKSPACES] == ["missions", "optimize", "environment", "multibody"]
     bar.entries["missions"].trigger()
-    bar.entries["runs"].trigger()
-    assert seen == ["missions", "runs"] and bar.workspace == "runs"
+    bar.entries["optimize"].trigger()
+    assert seen == ["missions", "optimize"] and bar.workspace == "optimize"
     bar.set_workspace("vehicles")                               # mirroring never emits
-    assert seen == ["missions", "runs"] and bar.workspace == "vehicles"
+    assert seen == ["missions", "optimize"] and bar.workspace == "vehicles"
+    assert bar.research_button.isChecked() and not bar.advanced_button.isChecked()   # Research leads there
+    bar.set_workspace("robust")
+    assert bar.entries["optimize"].isChecked() and bar.advanced_button.text() == "ADVANCED · OPTIMIZE"
 
 
 def test_palette_runs_the_chosen_action(qapp):
@@ -129,22 +131,22 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         assert not any(b.isVisibleTo(window) for b in sidebar.mode_buttons.values())
         assert not nav.compare_button.isVisibleTo(window)
 
-        bar.entries["runs"].trigger()
+        window._on_workspace("runs")
         pump(lambda: not window._loading and window.flight_panel.bundle is not None)
         assert sidebar.mode == sidebar.FLIGHTLAB and nav.page == nav.RUNS
         assert window.center_stack.currentIndex() == 0
         assert window.breadcrumb_label.text() == "RUNS  ›  RTLS-ASCENT" or "RTLS" in window.breadcrumb_label.text()
 
-        bar.entries["vehicles"].trigger()
+        window._on_workspace("vehicles")
         qapp.processEvents()
         assert nav.page == nav.VEHICLES and window.center_stack.currentWidget() is window.vehicle_page
         assert bar.workspace == "vehicles" and window.breadcrumb_label.text().startswith("VEHICLES")
 
-        bar.entries["compare"].trigger()
+        window._on_workspace("compare")
         qapp.processEvents()
         assert window.center_stack.currentWidget() is window.flightlab_compare and bar.workspace == "compare"
 
-        bar.entries["runs"].trigger()                              # leaving Compare returns to the 3D view
+        window._on_workspace("runs")                              # leaving Compare returns to the 3D view
         qapp.processEvents()
         assert window.center_stack.currentIndex() == 0 and bar.workspace == "runs"
 
@@ -168,7 +170,7 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         session = window.optimize_workspace.session   # the saved connection applies as the page is built
         assert session.provider.model == "saved-model" and session.planner == "llm"
         assert window.breadcrumb_label.text().startswith("OPTIMIZE")
-        bar.entries["runs"].trigger()
+        window._on_workspace("runs")
         qapp.processEvents()
         assert window.center_stack.currentIndex() == 0 and not window.left_stack.isHidden()
         bar.entries["optimize"].trigger()
@@ -209,7 +211,7 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         from orbitopt.viz.workbench.page import WorkbenchPage
 
         assert isinstance(workspace, WorkbenchPage) and "workbench" not in bar.entries
-        bar.entries["runs"].trigger()
+        window._on_workspace("runs")
         qapp.processEvents()
         window._open_palette()
         window.palette.query.setText("open project workspace")

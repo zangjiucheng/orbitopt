@@ -74,7 +74,7 @@ class OrbitDetail(QWidget):
         self.scene_button.setObjectName("primaryAction")
         self.scene_button.clicked.connect(
             lambda: self.scene_requested.emit(self._launch.result["scene"], self._launch.name))
-        self.flight_button = QPushButton("Open the flight in Runs")
+        self.flight_button = QPushButton("Open the flight")
         self.flight_button.setToolTip("Replay the ascent and see its telemetry")
         self.flight_button.clicked.connect(
             lambda: self.flight_requested.emit(self._launch.result["run"], self._launch.name))

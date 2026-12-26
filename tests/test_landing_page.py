@@ -76,25 +76,31 @@ def window(qapp, tmp_path, monkeypatch):
 
 
 def test_advanced_leads_to_every_workspace_and_research_is_home(qapp, window):
-    from orbitopt.viz.workspace_nav import COMPARE, HOME, OPTIMIZE, ROBUST, VEHICLES, WORKSPACES
+    from orbitopt.viz.workspace_nav import COMPARE, HOME, OPTIMIZE, PARENT, ROBUST, VEHICLES, WORKSPACES
 
     bar = window.workspace_bar
     assert bar.workspace == HOME and bar.research_button.isChecked() and not bar.advanced_button.isChecked()
     assert window._root_stack.currentWidget() is window.research_page and not window.viewport_ready
     assert window.minimumSizeHint().width() <= 1280   # the hidden workspaces do not force a wider window
     menu = [action.text() for action in bar.advanced_button.menu().actions()]
-    assert menu == [label for _key, label, _tip in WORKSPACES] and len(menu) == 8
+    assert menu == [label for _key, label, _tip in WORKSPACES] and len(menu) == 4
     palette = {(item.kind, item.label) for item in window._palette_items()}
     assert {("Workspace", label) for label in ("Research", *menu)} <= palette
 
     pages = {VEHICLES: window.vehicle_page, COMPARE: window.flightlab_compare,
              OPTIMIZE: window.optimize_host, ROBUST: window.robust_host}
     for key, page in pages.items():
-        bar.entries[key].trigger()
+        window._on_workspace(key)
         qapp.processEvents()
         assert bar.workspace == key and window.center_stack.currentWidget() is page
-        assert bar.advanced_button.isChecked() and not bar.research_button.isChecked()
+        under_research = PARENT.get(key) == HOME
+        assert bar.research_button.isChecked() is under_research
+        assert bar.advanced_button.isChecked() is not under_research
         assert not window.viewport_ready
+        assert window.back_button.isVisibleTo(window) is (key in PARENT)
+        if key in PARENT:
+            window.back_button.click()
+            assert bar.workspace == PARENT[key]
         bar.research_button.click()
         qapp.processEvents()
         assert bar.workspace == HOME and window._root_stack.currentWidget() is window.research_page
@@ -104,13 +110,13 @@ def test_the_number_keys_still_open_the_workspaces(window):
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
 
-    from orbitopt.viz.workspace_nav import HOME, VEHICLES
+    from orbitopt.viz.workspace_nav import HOME, OPTIMIZE
 
     window.activateWindow()
     if not QTest.qWaitForWindowActive(window, 5000):
         pytest.skip("this window system does not activate the window, and shortcuts need that")
-    QTest.keyClick(window, Qt.Key_3, Qt.ControlModifier)
-    assert window.workspace_bar.workspace == VEHICLES
+    QTest.keyClick(window, Qt.Key_2, Qt.ControlModifier)
+    assert window.workspace_bar.workspace == OPTIMIZE
     QTest.keyClick(window, Qt.Key_0, Qt.ControlModifier)
     assert window.workspace_bar.workspace == HOME
 

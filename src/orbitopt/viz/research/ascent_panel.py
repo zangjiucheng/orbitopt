@@ -80,7 +80,7 @@ class AscentPanel(QWidget):
         self.scene_button = QPushButton("Watch from liftoff to arrival")
         self.scene_button.setObjectName("primaryAction")
         self.scene_button.clicked.connect(self.scene_requested)
-        self.flight_button = QPushButton("Open the flight in Runs")
+        self.flight_button = QPushButton("Open the flight")
         self.flight_button.setToolTip("Replay the ascent and see its telemetry")
         self.flight_button.clicked.connect(lambda: self.flight_requested.emit(self._flight["run"]))
         row = QHBoxLayout()

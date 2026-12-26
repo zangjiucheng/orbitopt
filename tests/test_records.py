@@ -148,12 +148,11 @@ def test_the_page_lists_it_and_leads_to_its_page(folder, tmp_path):
     page.show()
     try:
         def pick(directory):
-            row = next(row for row in range(page.list.count()) if page.list.item(row).toolTip() == str(directory))
-            page.list.setCurrentRow(row)
+            page.tree.pick("entry", directory)
             pump(app, lambda: page.stack.currentWidget() is page._record_page and page._snapshot.selected
                  and page._snapshot.selected.directory == directory)
 
-        pump(app, lambda: page.list.count() == 9)
+        pump(app, lambda: len(page.tree.keys("entry")) == 9)
         pick(folder / "study")
         assert page.record.title.text() == "CR3BP study, earth-moon" and page.record.open_button.isVisibleTo(page)
         page.record.open_button.click()
@@ -162,11 +161,11 @@ def test_the_page_lists_it_and_leads_to_its_page(folder, tmp_path):
         page.record.open_button.click()
         assert flights == [(str(folder / "failed"), "failed")]
 
-        page.shown.setCurrentIndex(1)
-        assert page.list.count() == 3  # the tour, the launch and the run that improves the method
         page.set_folder(folder / "pair")  # a chosen folder is shown alone
-        page.shown.setCurrentIndex(0)
-        pump(app, lambda: page.list.count() == 1 and page.list.item(0).toolTip() == str(folder / "pair"))
+        pump(app, lambda: page.tree.keys("entry") == [("entry", folder / "pair")])
+        page.all_action.trigger()
+        pump(app, lambda: page._snapshot is not None)
+        assert len(page.tree.keys("entry")) == 9  # at the first look, not at a later one
     finally:
         page.shutdown()
         page.close()

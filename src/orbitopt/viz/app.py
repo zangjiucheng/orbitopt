@@ -31,6 +31,7 @@ Run: orbitopt  (or orbitopt-app / python -m orbitopt); main() is the entry point
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
@@ -80,6 +81,7 @@ from orbitopt.viz.workspace_nav import (
     MISSIONS,
     MULTIBODY,
     OPTIMIZE,
+    PARENT,
     ROBUST,
     RUNS,
     VEHICLES,
@@ -158,6 +160,14 @@ ROTATION_SIM_HOURS_PER_REAL_SECOND = 1.0
 # wide enough to keep some orbit context. Falls back to zoom_to_body's default
 # relative zoom for a scene whose events carry no burn vectors.
 EVENT_ZOOM_ARROW_MULTIPLE = 3.0
+
+
+def _flown_vehicle(run_dir: Path) -> str | None:
+    """The digest of the vehicle file that a run flew."""
+    try:
+        return json.loads((run_dir / "manifest.json").read_text(encoding="utf-8")).get("vehicle_sha256")
+    except (OSError, ValueError):
+        return None
 
 
 def _norm3(v) -> float:
@@ -397,6 +407,10 @@ class MissionControlWindow(QMainWindow):
         self.research_page.record_requested.connect(self._open_record_from_research)
         self.research_page.scene_requested.connect(self._open_from_research)
         self.research_page.flight_requested.connect(self._open_flight_from_research)
+        self.research_page.compare_requested.connect(self._compare_from_research)
+        self.research_page.vehicle_requested.connect(self._vehicle_beside_flight)
+        self.research_page.mission_requested.connect(self._open_builtin_mission)
+        self.research_page.folder_added.connect(lambda folder: self.flightlab_nav.add_root(folder, select=False))
         self._research_flights: set[str] = set()
         self._research_scenes: dict[str, int] = {}  # path -> modification time of the version on screen
 
@@ -669,10 +683,9 @@ class MissionControlWindow(QMainWindow):
         self.breadcrumb_label = QLabel("")
         self.breadcrumb_label.setObjectName("breadcrumb")
         title_col.addWidget(self.breadcrumb_label)
-        # In place of the breadcrumb for a scene of the Research page, where it needs no width of its own.
-        self.back_button = QPushButton("‹  Back to the mission card")
-        self.back_button.setToolTip("Return to the answer on the Research page that opened this scene")
-        self.back_button.clicked.connect(self._show_home)
+        # In place of the breadcrumb on a page that another one leads to, where it needs no width of its own.
+        self.back_button = QPushButton()
+        self.back_button.clicked.connect(self._go_back)
         self.back_button.hide()
         title_col.addWidget(self.back_button, alignment=Qt.AlignLeft)
         self.scene_title_label = QLabel("Select a mission")
@@ -1026,7 +1039,7 @@ class MissionControlWindow(QMainWindow):
         ("I", "Toggle inspector (body-info) panel"),
         ("F1", "Show this panel"),
         ("Ctrl+0 / ⌘0", "Research, the home page"),
-        ("Ctrl+1–8 / ⌘1–8", "The Advanced workspaces, in menu order"),
+        ("Ctrl+1–4 / ⌘1–4", "The Advanced workspaces, in menu order"),
         ("Ctrl+K / ⌘K", "Open command palette"),
         ("Ctrl+R / ⌘R", "Reload the mission with edited code (new compute worker)"),
         ("Ctrl+, / ⌘,", "Preferences: model connection and solver planner"),
@@ -1404,6 +1417,45 @@ class MissionControlWindow(QMainWindow):
         self._on_flight_run_activated(run_dir, label)
         self._sync_workspace()
 
+    def _open_builtin_mission(self, title: str) -> None:
+        """A mission of the Research page's tree, by the title that is also its key in the list."""
+        rows = self.sidebar.mission_list
+        self._launch_mission_row(next(row for row in range(rows.count()) if rows.item(row).data(Qt.UserRole) == title))
+
+    def _vehicle_beside_flight(self, name: str) -> None:
+        """The Vehicle page of ``name`` with the newest listed flight that flew this very file, if there is one."""
+        from orbitopt.flightlab.vehicle_catalog import catalog_paths
+        from orbitopt.flightlab.vehicle_view import file_sha256
+
+        if self._loading:
+            return
+        nav, wanted = self.flightlab_nav, file_sha256(catalog_paths()[name])
+        flown = next((entry.path for entry in nav.entries if _flown_vehicle(entry.path) == wanted), None)
+        if flown is None:
+            nav.run_list.blockSignals(True)
+            nav.run_list.setCurrentRow(-1)
+            nav.run_list.blockSignals(False)
+        else:
+            nav.select_path(flown, emit=False)
+        nav.vehicle_list.blockSignals(True)
+        nav.vehicle_list.setCurrentRow(-1)   # so that the choice below counts as new, also a second time
+        nav.vehicle_list.blockSignals(False)
+        self._palette_vehicle(name)
+        if flown is None:
+            self.statusBar().showMessage(
+                "No flight of this vehicle file was found, so only its own values are shown", 8000)
+
+    def _compare_from_research(self, run_dir: str) -> None:
+        """Set a flight of the Research page beside another one."""
+        if self._loading:
+            return
+        self._leave_home()
+        self._flightlab_active = True
+        self.sidebar.blockSignals(True)   # its signal would load the last flight in 3D first
+        self.sidebar.set_mode(self.sidebar.FLIGHTLAB)
+        self.sidebar.blockSignals(False)
+        self._show_flight_compare(run_dir)
+
     def _folders_with_work(self) -> list[Path]:
         """Every folder where one of the workspaces saves or looks, for the list of the Research page."""
         from PySide6.QtCore import QSettings
@@ -1594,9 +1646,10 @@ class MissionControlWindow(QMainWindow):
         self._set_playing(False)
         self.state.set_time(t)
 
-    def _show_flight_compare(self):
+    def _show_flight_compare(self, chosen: str | None = None):
         """The run comparison page (the only Flight Lab view that is not the
-        3D scene): every listed run is offered on both sides."""
+        3D scene): every listed run is offered on both sides, and ``chosen``
+        is put on the first."""
         if self._loading:
             return
         self._set_playing(False)
@@ -1605,7 +1658,13 @@ class MissionControlWindow(QMainWindow):
             compare.add_run(entry.path)
         paths = [e.path for e in self.flightlab_nav.entries]
         current = self.flightlab_nav.current_path()
-        if compare.bundle_a is None and len(paths) >= 2:
+        if chosen is not None:
+            compare.add_run(chosen)
+            compare.set_run("a", chosen)
+            other = next((p for p in paths if p.resolve() != Path(chosen).resolve()), None)
+            if other is not None:
+                compare.set_run("b", other)
+        elif compare.bundle_a is None and len(paths) >= 2:
             first = current if current is not None else paths[0]
             other = next(p for p in paths if p != first)
             compare.set_runs(first, other)
@@ -1718,8 +1777,13 @@ class MissionControlWindow(QMainWindow):
         self.breadcrumb_label.setText(f"{trail}  ›  {leaf}".upper() if leaf else trail.upper())
         from_research = (ws == MISSIONS and self._mission_active[0] in self._research_scenes
                          or ws == RUNS and self._flight_active[0] in self._research_flights)
-        self.back_button.setVisible(from_research)
-        self.breadcrumb_label.setVisible(not from_research)
+        self.back_button.setText("‹  Back to the mission card" if from_research else
+                                 f"‹  Back to {'Optimize' if PARENT.get(ws) == OPTIMIZE else 'Research'}")
+        self.back_button.setVisible(from_research or ws in PARENT)
+        self.breadcrumb_label.setVisible(not (from_research or ws in PARENT))
+
+    def _go_back(self) -> None:
+        self._on_workspace(PARENT.get(self._current_workspace(), HOME))
 
     def _on_workspace(self, ws: str) -> None:
         """A workspace tab was clicked: drive the sidebar mode, the list page

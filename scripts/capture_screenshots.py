@@ -211,7 +211,7 @@ def shot_starship_landing(app, w):
 
 
 def _flight_workspace(app, w, key):
-    w.workspace_bar.buttons[key].click()
+    w._on_workspace(key)
     _settle(app, 0.3)
     _pump(app, lambda: not w._loading)
     _settle(app, 1.0)
@@ -235,7 +235,7 @@ def shot_flightlab_vehicle(app, w):
     _flight_workspace(app, w, "runs")
     w.flightlab_nav.select_path(_RTLS_RUN)
     _pump(app, lambda: not w._loading and w.flight_panel.bundle is not None)
-    w.workspace_bar.buttons["vehicles"].click()
+    w._on_workspace("vehicles")
     _settle(app, 0.3)
     w.flightlab_nav.select_vehicle("synthetic_two_stage_rtls")
     _settle(app, 1.5)

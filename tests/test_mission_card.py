@@ -63,6 +63,15 @@ def open_page(qapp):
         page.close()
 
 
+def pick_step(page, name):
+    """A click on a step of the selected mission in the tree."""
+    page.tree.pick("step", page._selected, name)
+
+
+def step_state(page, name):
+    return page.tree.state("step", page._selected, name)
+
+
 def states(record, launches):
     return {step.name: step.state for step in mission_steps(record, launches)}
 
@@ -85,16 +94,14 @@ def test_the_steps_say_what_is_done(folder):
 
 
 def test_from_the_route_to_a_launch_and_its_scene(open_page, folder, qapp):
-    from PySide6.QtWidgets import QPushButton
-
     page = open_page(folder)
     card, launch, opened = page.answer, page.answer.launch, []
     page.scene_requested.connect(lambda path, label: opened.append((path, label)))
-    titles = {button.text() for button in card.steps.findChildren(QPushButton)}
-    assert titles == {"Route", "Launch", "Ascent", "3D view", "Reliability", "Arrival"}
+    assert [key[2] for key in page.tree.keys("step")] == [
+        "Route", "Launch", "Ascent", "3D view", "Reliability", "Arrival"]
     assert card.body.isVisibleTo(card) and not launch.isVisibleTo(card)
 
-    card.step_buttons["Launch"].click()
+    pick_step(page, "Launch")
     pump(qapp, lambda: launch._options is not None)  # the comparison starts by itself
     assert not card.body.isVisibleTo(card) and launch.table.rowCount() == 7 and launch.table.columnCount() == 8
     launch._choose(5, 5)
@@ -108,10 +115,11 @@ def test_from_the_route_to_a_launch_and_its_scene(open_page, folder, qapp):
     assert facts["Route total, before and now"].startswith("4,045.6 and ")
     assert "public estimate" in facts["Most the rocket lifts to this C3"]
     assert facts["Speed left after escaping"] != facts["Escape burn, by the rocket"]
-    assert "not a flown one" in launch.notes.text() and card.step_states["3D view"].text() == "liftoff to arrival"
+    assert "not a flown one" in launch.notes.text() and step_state(page, "3D view") == "liftoff to arrival"
 
     launch.scene_button.click()
-    card.step_buttons["3D view"].click()
+    pick_step(page, "3D view")
+    assert page.tree.key == ("step", page._selected, "Launch")
     scene = read_launches(folder / "mars")["launches"][0]["scene"]
     assert opened == [(scene, "Earth to Mars 2028, direct, from Wenchang")] * 2
     assert card.step == "Launch"  # and the way back leads to where the person was
@@ -120,13 +128,13 @@ def test_from_the_route_to_a_launch_and_its_scene(open_page, folder, qapp):
     launch.launch_button.click()
     pump(qapp, lambda: "does not work" in launch.verdict.text())
     assert "too heavy" in launch.verdict.text() and not launch.scene_button.isVisibleTo(card)
-    assert card.step_states["Launch"].text() == "does not work"
+    assert step_state(page, "Launch") == "does not work"
 
 
 def test_an_answer_from_another_planet_explains_itself(open_page, tmp_path):
     solve_tour(TourQuestion.from_dict(AWAY), tmp_path / "away", solver=MIDDLE)
     page = open_page(tmp_path)
-    page.answer.step_buttons["Launch"].click()
+    pick_step(page, "Launch")
     launch = page.answer.launch
     assert "starts at Venus" in launch.elsewhere.text() and launch.elsewhere.isVisibleTo(page.answer)
     assert not launch.form.isVisibleTo(page.answer) and not launch.table_card.isVisibleTo(page.answer)

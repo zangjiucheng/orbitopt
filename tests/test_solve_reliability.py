@@ -8,7 +8,7 @@ from scipy.integrate import solve_ivp
 
 pytest.importorskip("PySide6")
 
-from test_mission_card import open_page, pump, qapp  # noqa: E402,F401
+from test_mission_card import open_page, pick_step, pump, qapp, step_state  # noqa: E402,F401
 from test_solve_launch import JUPITER, MARS, VENUS_MARS, make, pytestmark  # noqa: E402,F401
 
 from orbitopt.cli import main  # noqa: E402
@@ -139,8 +139,8 @@ def test_the_mission_step(tmp_path, open_page, qapp, capsys):  # noqa: F811
     folder = make((tmp_path / "runs").resolve() / "evm", VENUS_MARS)
     page = open_page(folder.parent)
     card, panel = page.answer, page.answer.reliability
-    assert card.step_states["Reliability"].text() == "not assessed yet"
-    card.step_buttons["Reliability"].click()
+    assert step_state(page, "Reliability") == "not assessed yet"
+    pick_step(page, "Reliability")
     assert panel.isVisibleTo(card) and not card.body.isVisibleTo(card) and not panel.result.isVisibleTo(card)
     panel.samples.setValue(100)
     panel.button.click()
@@ -150,11 +150,11 @@ def test_the_mission_step(tmp_path, open_page, qapp, capsys):  # noqa: F811
     assert kept == json.loads(json.dumps(assess_tour(folder, ReliabilityRequest(samples=100))))
     assert kept["mission"]["from"] == "route" and kept["propellant"] is None and limits_text(kept) == ""
     assert "of 100 flights stay on course with 100 m/s" in panel.verdict.text() and panel.steps.rowCount() == 3
-    assert card.step_states["Reliability"].text().endswith("on course")
+    assert step_state(page, "Reliability").endswith("on course")
 
     launched = launch_tour(folder, LaunchRequest("wenchang", "long-march-5", 3000))
     page._submit()
-    pump(qapp, lambda: card.step_states["Reliability"].text() == "mission changed since")
+    pump(qapp, lambda: step_state(page, "Reliability") == "mission changed since")
     assert not panel.result.isVisibleTo(card) and "not shown" in panel.note.text()
     with pytest.raises(SystemExit) as ended:
         main(["solve", "reliability", str(folder), "--samples", "100"])

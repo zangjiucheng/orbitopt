@@ -387,7 +387,7 @@ class WorkbenchPage(QWidget):
             open_prefs.clicked.connect(self.open_settings)
             col.addWidget(open_prefs, alignment=Qt.AlignLeft)
         elif kind == "uncertainty":
-            robust = button("Open the Robust page", "Uncertain parameters and the robust pair, as today")
+            robust = button("Open the Robust page", "Uncertain parameters, risk criteria and the robust pair")
             robust.clicked.connect(self.robust_requested.emit)
             col.addWidget(robust, alignment=Qt.AlignLeft)
         else:
@@ -814,8 +814,7 @@ class WorkbenchPage(QWidget):
                                   "The planner is set under Connections. The solver allow-list and the limits get "
                                   "their own form later (M5); the runtime's defaults apply now.")
         self._uncertainty_note.setText("Uncertain parameters, risk criteria and the deterministic-vs-robust pair "
-                                       "still live on the Robust page. They move here as this project's "
-                                       "Uncertainty resource in M4.")
+                                       "have a page of their own. It leads back here.")
 
     def _render_primary(self, step, states) -> None:
         label, enabled = self._primary()

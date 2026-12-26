@@ -5,18 +5,14 @@ a fresh ``Snapshot``. The page asks again a moment after it has drawn the last o
 """
 from __future__ import annotations
 
-import time
 from pathlib import Path
 from typing import Callable, Sequence
 
 from PySide6.QtCore import QObject, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtWidgets import (
-    QComboBox,
     QFileDialog,
     QHBoxLayout,
-    QLabel,
-    QListWidget,
-    QListWidgetItem,
+    QMenu,
     QPushButton,
     QScrollArea,
     QStackedWidget,
@@ -24,7 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from orbitopt.records import EVOLVE, FLIGHT, LABELS, MOST_FOLDERS, ORBIT, TOUR, Record
+from orbitopt.records import FLIGHT, MOST_FOLDERS, Record
 from orbitopt.solve.arrival import ArrivalRequest
 from orbitopt.solve.launch import LaunchRequest
 from orbitopt.solve.orbit import OrbitRequest
@@ -45,31 +41,30 @@ from orbitopt.viz.theme import (
     WORKSPACE_QSS,
     with_installed_fonts,
 )
-from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge
+from orbitopt.viz.ui_kit import ElidedLabel
 
 from .answer_detail import AnswerDetail
 from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_label
 from .config import RunConfig
-from .detail import BADGES, RunDetail, age, score
-from .mission import ASCENT, LAUNCH
+from .detail import RunDetail
+from .mission import ASCENT, LAUNCH, ROUTE
 from .orbit_card import OrbitCard
-from .orbit_detail import OrbitDetail, orbit_badge
-from .record_detail import RecordDetail, outcome_badge
-from .runs import Answer, Entry, OrbitLaunch, Run, Runs, Snapshot, State
+from .orbit_detail import OrbitDetail
+from .record_detail import RecordDetail
+from .resource_detail import ResourceDetail
+from .runs import Answer, OrbitLaunch, Run, Runs, Snapshot, State
 from .solve_card import SolveCard
+from .tree import ENTRY, STEP, MissionTree
 
 REFRESH_MS, IDLE_REFRESH_MS = 2000, 5000
 
 QSS = WORKSPACE_QSS + f"""
 QWidget#researchPage, QWidget#researchBody {{ background: {BG_VOID}; }}
 QWidget#runColumn {{ background: {PANEL}; border-right: 1px solid {HAIRLINE}; }}
-QListWidget#runList::item {{ padding: 0; margin: 0; border-left: 2px solid transparent;
-    border-bottom: 1px solid {HAIRLINE}; }}
-QListWidget#runList::item:selected {{ background: {ACCENT_DIM}; border-left: 2px solid {INK_PRIMARY}; }}
-QLabel#runKind {{ font-size: 10.5px; color: {INK_MUTED}; }}
-QLabel#runKind[answer="true"] {{ color: {INFO}; }}
-QLabel#runName {{ font-size: 12.5px; font-weight: 600; color: {INK_PRIMARY}; }}
-QLabel#runFacts {{ font-family: {FONT_MONO}; font-size: 11px; color: {INK_SECONDARY}; }}
+QTreeWidget#missionTree {{ background: {PANEL}; border: none; color: {INK_PRIMARY}; outline: 0;
+    show-decoration-selected: 1; selection-background-color: {ACCENT_DIM}; }}
+QTreeWidget#missionTree::item {{ padding: 4px 6px 4px 2px; }}
+QTreeWidget#missionTree::item:selected {{ background: {ACCENT_DIM}; }}
 QLabel#runTitle {{ font-size: 18px; font-weight: 650; color: {INK_PRIMARY}; min-height: 24px; }}
 QFrame#card {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
 QLabel#cardTitle {{ font-size: 13px; font-weight: 650; color: {INK_PRIMARY}; }}
@@ -77,14 +72,10 @@ QLabel#note {{ font-size: 12px; color: {INK_SECONDARY}; }}
 QLabel#fieldLabel {{ font-size: 12px; color: {INK_SECONDARY}; }}
 QLabel#bigNumber {{ font-family: {FONT_MONO}; font-size: 19px; color: {INK_PRIMARY}; }}
 QLabel#spendValue {{ font-family: {FONT_MONO}; font-size: 11.5px; color: {INK_PRIMARY}; }}
-QPushButton#missionStep {{ border: none; border-bottom: 2px solid transparent; background: transparent;
-    text-align: left; padding: 4px 6px; font-size: 13px; font-weight: 650; color: {INK_PRIMARY}; }}
-QPushButton#missionStep:hover {{ background: {PANEL_RAISED}; }}
-QPushButton#missionStep:checked {{ border-bottom: 2px solid {INK_PRIMARY}; }}
-QLabel#missionState {{ padding: 3px; font-size: 11.5px; }}
 QLabel#verdict, QLabel#worstCase {{ font-size: 12.5px; }}
 QLabel#worstCase {{ color: {INK_PRIMARY}; }}
 QLabel#cardWarning {{ font-size: 12.5px; color: {WARNING}; }}
+QPushButton::menu-indicator {{ subcontrol-origin: padding; subcontrol-position: right center; right: 10px; }}
 QProgressBar {{ background: {PANEL_RAISED}; border: none; }}
 QProgressBar::chunk {{ background: {INFO}; }}
 QPlainTextEdit#code {{ border: none; font-family: {FONT_MONO}; font-size: 12px; }}
@@ -93,52 +84,6 @@ QTableWidget::item {{ padding: 0 6px; }}
 QComboBox, QLineEdit, QAbstractSpinBox {{ min-height: 20px; padding: 3px 6px; color: {INK_PRIMARY}; }}
 QTabBar::tab:!selected {{ color: {INK_MUTED}; }}
 """
-
-
-class _RunRow(QWidget):
-    def __init__(self):
-        super().__init__()
-        self.setAttribute(Qt.WA_TransparentForMouseEvents)
-        column = QVBoxLayout(self)
-        column.setContentsMargins(12, 9, 12, 10)
-        column.setSpacing(4)
-        self.kind = QLabel()
-        self.kind.setObjectName("runKind")
-        column.addWidget(self.kind)
-        self.name = ElidedLabel(mode=Qt.ElideMiddle)
-        self.name.setObjectName("runName")
-        column.addWidget(self.name)
-        row = QHBoxLayout()
-        self.badge = StatusBadge()
-        self.facts = QLabel()
-        self.facts.setObjectName("runFacts")
-        row.addWidget(self.badge)
-        row.addStretch(1)
-        row.addWidget(self.facts)
-        column.addLayout(row)
-
-    def show_run(self, run: Entry) -> None:
-        if isinstance(run, Record):
-            self.kind.setText(LABELS[run.kind])
-            self.name.setText(run.name)
-            self.badge.set_state(*outcome_badge(run))
-            self.facts.setText(age(time.time() - run.started))
-            return
-        if isinstance(run, OrbitLaunch):
-            self.kind.setText(LABELS[ORBIT])
-            self.kind.setProperty("answer", True)
-            self.name.setText(run.name)
-            self.badge.set_state(*orbit_badge(run))
-            self.facts.setText(age(time.time() - run.started))
-            return
-        answer = isinstance(run, Answer)
-        self.kind.setText(LABELS[TOUR if answer else EVOLVE])
-        self.kind.setProperty("answer", answer)
-        self.name.setText(run.name)
-        self.badge.set_state(BADGES[run.state], run.state.value)
-        best = run.lowest if answer else run.best.get("training")
-        found = [] if best is None else [f"{best:,.0f} m/s" if answer else score(best)]
-        self.facts.setText("  ".join(found + [age(time.time() - run.started)]))
 
 
 class _Reply(QObject):
@@ -155,6 +100,14 @@ class ResearchPage(QWidget):
     """The directory of a Flight Lab run to open in Runs, and a name for it."""
     record_requested = Signal(str, str)
     """The kind and the directory of other work, to open on the page that made it."""
+    compare_requested = Signal(str)
+    """The directory of a flight to set beside another one."""
+    vehicle_requested = Signal(str)
+    """The catalog name of a rocket to set beside a flight."""
+    mission_requested = Signal(str)
+    """The title of a built-in mission to open in 3D."""
+    folder_added = Signal(str)
+    """A folder to show from now on, with the others."""
 
     def __init__(self, folder: str | Path = "runs", parent: QWidget | None = None,
                  others: Callable[[], Sequence[Path]] = tuple):
@@ -165,6 +118,7 @@ class ResearchPage(QWidget):
         self.setStyleSheet(with_installed_fonts(QSS))
         self.folder = Path(folder).resolve()
         self._others = others
+        self._everything = self.folder, others
         self._selected: Path | None = None
         self._snapshot: Snapshot | None = None
         self._runs = Runs()
@@ -208,6 +162,11 @@ class ResearchPage(QWidget):
         self.orbit.flight_requested.connect(self.flight_requested)
         self.record = RecordDetail()
         self.record.open_requested.connect(self._open_record)
+        self.record.compare_requested.connect(self.compare_requested)
+        self.resource = ResourceDetail()
+        self.resource.launch_requested.connect(self._launch_with)
+        self.resource.flown_requested.connect(self.vehicle_requested)
+        self.resource.mission_requested.connect(self.mission_requested)
         self.waiting = text_label("Reading runs…")
         self.waiting.setAlignment(Qt.AlignCenter)
         self.notice = text_label(name="cardWarning")
@@ -219,7 +178,7 @@ class ResearchPage(QWidget):
         self._orbit_card_page, self._orbit_page = _scrolled(self.orbit_card), _scrolled(self.orbit)
         self.stack = QStackedWidget()
         for page in (self.waiting, self._card_page, self._detail_page, self._solve_page, self._answer_page,
-                     self._record_page, self._orbit_card_page, self._orbit_page):
+                     self._record_page, self._orbit_card_page, self._orbit_page, self.resource):
             self.stack.addWidget(page)
         right = QVBoxLayout()
         right.setSpacing(0)
@@ -230,42 +189,34 @@ class ResearchPage(QWidget):
     def _build_list(self) -> QWidget:
         side = QWidget()
         side.setObjectName("runColumn")
-        side.setFixedWidth(290)
+        side.setFixedWidth(330)
         column = QVBoxLayout(side)
         column.setContentsMargins(0, 16, 0, 0)
         column.setSpacing(10)
         top = QVBoxLayout()
         top.setContentsMargins(14, 0, 14, 0)
         top.setSpacing(10)
-        self.solve_button = QPushButton("Solve a tour")
-        self.solve_button.setObjectName("primaryAction")
-        self.solve_button.clicked.connect(lambda: self.open_question())
-        self.orbit_button = QPushButton("Launch to orbit")
-        self.orbit_button.clicked.connect(lambda: self.open_orbit())
-        self.new_button = QPushButton("New run")
-        self.new_button.clicked.connect(lambda: self.open_card())
-        for button, note in ((self.solve_button, "Answers one question. Takes minutes and is free."),
-                             (self.orbit_button, "Flies a rocket into orbit. Takes minutes and is free."),
-                             (self.new_button, "Improves the method itself. Takes hours and may use a model.")):
-            pair = QVBoxLayout()
-            pair.setSpacing(4)
-            pair.addWidget(button)
-            pair.addWidget(text_label(note))
-            top.addLayout(pair)
-        folder_row = QHBoxLayout()
+        buttons = QHBoxLayout()
+        self.new_button = QPushButton("New")
+        self.new_button.setObjectName("primaryAction")
+        new = QMenu(self.new_button)
+        self.solve_action = new.addAction("Solve a tour\tminutes, free", lambda: self.open_question())
+        self.orbit_action = new.addAction("Launch to orbit\tminutes, free", lambda: self.open_orbit())
+        self.method_action = new.addAction("Improve the method\thours, may use a model", lambda: self.open_card())
+        self.new_button.setMenu(new)
+        self.folders_button = QPushButton("Folders")
+        folders = QMenu(self.folders_button)
+        folders.addAction("Add a folder…", self._add_folder)
+        folders.addAction("Show one folder only…", self._choose_folder)
+        self.all_action = folders.addAction("Show all folders again", self._show_everything)
+        self.all_action.setEnabled(False)
+        self.folders_button.setMenu(folders)
+        for button in (self.new_button, self.folders_button):
+            buttons.addWidget(button, 1)
+        top.addLayout(buttons)
         self.folder_label = ElidedLabel(mode=Qt.ElideLeft)
         self.folder_label.setObjectName("note")
-        choose = QPushButton("Folder…")
-        choose.setToolTip("Show the answers and runs of another folder")
-        choose.clicked.connect(self._choose_folder)
-        folder_row.addWidget(self.folder_label, 1)
-        folder_row.addWidget(choose)
-        top.addLayout(folder_row)
-        self.shown = QComboBox()
-        self.shown.addItem("Everything", False)
-        self.shown.addItem("Tours, launches and method runs", True)
-        self.shown.currentIndexChanged.connect(lambda: self._snapshot and self._show_list(self._snapshot.runs))
-        top.addWidget(self.shown)
+        top.addWidget(self.folder_label)
         self.partly = text_label(f"Only the nearest {MOST_FOLDERS:,} folders in this large one were searched.")
         self.partly.hide()
         top.addWidget(self.partly)
@@ -273,12 +224,9 @@ class ResearchPage(QWidget):
         self.empty.hide()
         top.addWidget(self.empty)
         column.addLayout(top)
-        self.list = QListWidget()
-        self.list.setObjectName("runList")
-        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.list.currentItemChanged.connect(self._picked)
-        self.list.itemClicked.connect(self._picked)
-        column.addWidget(self.list, 1)
+        self.tree = MissionTree()
+        self.tree.picked.connect(self._picked)
+        column.addWidget(self.tree, 1)
         self._show_folder()
         return side
 
@@ -287,21 +235,24 @@ class ResearchPage(QWidget):
         """Offer a new run. ``config`` fills the form; nothing starts before the person presses the button."""
         self.notice.hide()
         self.card.open(self.folder, config)
-        self._select(None)
+        self._selected = None
+        self.tree.choose(None)
         self.stack.setCurrentWidget(self._card_page)
 
     def open_question(self, question: TourQuestion | None = None) -> None:
         """Offer a tour question. ``question`` fills the form; nothing starts before the person presses the button."""
         self.notice.hide()
         self.solve_card.open(self.folder, question)
-        self._select(None)
+        self._selected = None
+        self.tree.choose(None)
         self.stack.setCurrentWidget(self._solve_page)
 
     def open_orbit(self, request: OrbitRequest | None = None) -> None:
         """Offer a launch into orbit. ``request`` fills the form; nothing flies before the person presses the button."""
         self.notice.hide()
         self.orbit_card.open(self.folder, request)
-        self._select(None)
+        self._selected = None
+        self.tree.choose(None)
         self.stack.setCurrentWidget(self._orbit_card_page)
 
     def open_launch(self, directory: str | Path, request: LaunchRequest | None = None) -> None:
@@ -312,6 +263,7 @@ class ResearchPage(QWidget):
         def show(snapshot: Snapshot) -> None:
             if isinstance(snapshot.selected, Answer) and snapshot.selected.route:
                 self.answer.open_step(LAUNCH)
+                self._mark()
                 if request:
                     self.answer.launch.set_request(request)
 
@@ -325,13 +277,23 @@ class ResearchPage(QWidget):
         def show(snapshot: Snapshot) -> None:
             if isinstance(snapshot.selected, Answer) and snapshot.selected.route:
                 self.answer.open_step(ASCENT)
+                self._mark()
 
         self.notice.hide()
         self._selected = Path(directory).resolve()
         self._submit(then=show)
 
     def set_folder(self, folder: str | Path) -> None:
-        self.folder, self._others = Path(folder).resolve(), tuple
+        """Show the work of this folder alone."""
+        self.all_action.setEnabled(True)
+        self._show_folders(Path(folder).resolve(), tuple)
+
+    def _show_everything(self) -> None:
+        self.all_action.setEnabled(False)
+        self._show_folders(*self._everything)
+
+    def _show_folders(self, folder: Path, others: Callable[[], Sequence[Path]]) -> None:
+        self.folder, self._others = folder, others
         self._selected = self._snapshot = None
         self._show_folder()
         self.notice.hide()
@@ -340,46 +302,52 @@ class ResearchPage(QWidget):
 
     def _show_folder(self) -> None:
         self.folder_label.setText(str(self.folder))
-        self.folder_label.setToolTip(str(self.folder))
+        self.folder_label.setToolTip(f"New work is saved in {self.folder}")
 
     def _choose_folder(self) -> None:
-        if folder := QFileDialog.getExistingDirectory(self, "Folder with answers and runs", str(self.folder)):
+        if folder := QFileDialog.getExistingDirectory(self, "Folder with missions and runs", str(self.folder)):
             self.set_folder(folder)
 
-    def _picked(self, item: QListWidgetItem | None, _previous=None) -> None:
-        if item is not None and item.data(Qt.UserRole) != self._selected:
-            self.notice.hide()
-            self._selected = item.data(Qt.UserRole)
-            self._submit()
+    def _add_folder(self) -> None:
+        if folder := QFileDialog.getExistingDirectory(self, "Show the work of this folder too", str(self.folder)):
+            self.folder_added.emit(folder)
+            self._show_everything()
 
-    def _select(self, directory: Path | None) -> None:
-        self._selected = directory
-        self.list.blockSignals(True)
-        self.list.setCurrentRow(next((row for row in range(self.list.count())
-                                      if self.list.item(row).data(Qt.UserRole) == directory), -1))
-        self.list.blockSignals(False)
+    def _picked(self, key: tuple) -> None:
+        self.notice.hide()
+        kind, what = key[0], key[1]
+        if kind not in (ENTRY, STEP):
+            self._selected = None
+            self.resource.show_resource(kind, what)
+            self.stack.setCurrentWidget(self.resource)
+            return
+        step = key[2] if kind == STEP else ROUTE
 
-    def _show_list(self, runs: Sequence[Entry]) -> None:
-        if self.shown.currentData():
-            runs = [run for run in runs if not isinstance(run, Record)]
-        directories = [run.directory for run in runs]
-        shown = [self.list.item(row).data(Qt.UserRole) for row in range(self.list.count())]
-        if directories != shown:
-            self.list.blockSignals(True)
-            self.list.clear()
-            for run in runs:
-                item, row = QListWidgetItem(self.list), _RunRow()
-                item.setData(Qt.UserRole, run.directory)
-                item.setToolTip(str(run.directory))
-                row.show_run(run)
-                item.setSizeHint(row.sizeHint())
-                self.list.setItemWidget(item, row)
-            self.list.blockSignals(False)
-            self._select(self._selected)
+        def show(snapshot: Snapshot) -> None:
+            chosen = snapshot.selected
+            if isinstance(chosen, Answer) and chosen.directory == what and chosen.route:
+                self.answer.open_step(step)
+                self._mark()
+
+        if what == self._selected:
+            show(self._snapshot)
         else:
-            for row, run in enumerate(runs):
-                self.list.itemWidget(self.list.item(row)).show_run(run)
-        self.empty.setVisible(not runs)
+            self._selected = what
+            self._submit(then=show)
+
+    def _mark(self) -> None:
+        """Make the tree show what is on the right."""
+        key = (ENTRY, self._selected)
+        if isinstance(self._snapshot.selected, Answer) and self._snapshot.selected.route:
+            step = (STEP, self._selected, self.answer.step)
+            if self.answer.step != ROUTE or self.tree.key == step:
+                key = step
+        self.tree.choose(key)
+
+    def _launch_with(self, vehicle: str, site: str) -> None:
+        """Open the form for a launch with one resource of the tree filled in."""
+        self.open_orbit()
+        self.orbit_card.use(vehicle, site)
 
     # ------------------------------------------------------------------------------------------------ the jobs
     def _refresh(self) -> None:
@@ -418,10 +386,10 @@ class ResearchPage(QWidget):
         if snapshot.folder == self.folder:
             first, self._snapshot = self._snapshot is None, snapshot
             self._selected = started or self._selected
-            self._show_list(snapshot.runs)
+            self.tree.show_work(snapshot.runs)
+            self.empty.setVisible(not snapshot.runs)
             self.partly.setVisible(not snapshot.complete)
             if self._selected is not None and snapshot.selected and snapshot.selected.directory == self._selected:
-                self._select(self._selected)
                 if isinstance(snapshot.selected, Answer):
                     self.answer.show_answer(snapshot.selected)
                     self.stack.setCurrentWidget(self._answer_page)
@@ -434,8 +402,9 @@ class ResearchPage(QWidget):
                 else:
                     self.detail.show_run(snapshot.selected, snapshot.detail)
                     self.stack.setCurrentWidget(self._detail_page)
+                self._mark()
             elif first and snapshot.runs and self.stack.currentWidget() is self.waiting:
-                self._select(snapshot.runs[0].directory)
+                self._selected = snapshot.runs[0].directory
                 self._submit()
             elif self._selected not in [run.directory for run in snapshot.runs] and (
                     self._selected or self.stack.currentWidget() is self.waiting):
