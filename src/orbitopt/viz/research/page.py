@@ -5,6 +5,7 @@ a fresh ``Snapshot``. The page asks again a moment after it has drawn the last o
 """
 from __future__ import annotations
 
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Callable, Sequence
 
@@ -45,7 +46,7 @@ from orbitopt.viz.ui_kit import ElidedLabel
 
 from .answer_detail import AnswerDetail
 from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_label
-from .config import RunConfig
+from .config import RunConfig, new_name
 from .detail import RunDetail
 from .mission import ASCENT, LAUNCH, ROUTE
 from .orbit_card import OrbitCard
@@ -53,6 +54,8 @@ from .orbit_detail import OrbitDetail
 from .record_detail import RecordDetail
 from .resource_detail import ResourceDetail
 from .runs import Answer, OrbitLaunch, Run, Runs, Snapshot, State
+from .script import Task, summary
+from .script_page import ScriptPage
 from .solve_card import SolveCard
 from .tree import ENTRY, STEP, MissionTree
 
@@ -64,7 +67,7 @@ QWidget#runColumn {{ background: {PANEL}; border-right: 1px solid {HAIRLINE}; }}
 QTreeWidget#missionTree {{ background: {PANEL}; border: none; color: {INK_PRIMARY}; outline: 0;
     show-decoration-selected: 1; selection-background-color: {ACCENT_DIM}; }}
 QTreeWidget#missionTree::item {{ padding: 4px 6px 4px 2px; }}
-QTreeWidget#missionTree::item:selected {{ background: {ACCENT_DIM}; }}
+QTreeWidget#missionTree::item:selected {{ background: {ACCENT_DIM}; color: {INK_PRIMARY}; }}
 QLabel#runTitle {{ font-size: 18px; font-weight: 650; color: {INK_PRIMARY}; min-height: 24px; }}
 QFrame#card {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
 QLabel#cardTitle {{ font-size: 13px; font-weight: 650; color: {INK_PRIMARY}; }}
@@ -143,6 +146,7 @@ class ResearchPage(QWidget):
         for detail in (self.detail, self.answer):
             detail.stop_requested.connect(self._stop)
             detail.resume_requested.connect(self._resume)
+        self.detail.change_requested.connect(self._run_again)
         self.answer.scene_requested.connect(self.scene_requested)
         self.answer.change_requested.connect(lambda data: self.open_question(TourQuestion.from_dict(data)))
         self.answer.launch_requested.connect(self._launch)
@@ -160,6 +164,11 @@ class ResearchPage(QWidget):
         self.orbit.change_requested.connect(self.open_orbit)
         self.orbit.scene_requested.connect(self.scene_requested)
         self.orbit.flight_requested.connect(self.flight_requested)
+        self.script_page = ScriptPage(self._known_work)
+        self.script_page.review_requested.connect(self._review)
+        for card, read in ((self.card, self.card.config), (self.solve_card, self.solve_card.question),
+                           (self.orbit_card, self.orbit_card.request)):
+            card.chat_button.clicked.connect(lambda _checked=False, read=read: self._change_by_chat(read))
         self.record = RecordDetail()
         self.record.open_requested.connect(self._open_record)
         self.record.compare_requested.connect(self.compare_requested)
@@ -178,7 +187,7 @@ class ResearchPage(QWidget):
         self._orbit_card_page, self._orbit_page = _scrolled(self.orbit_card), _scrolled(self.orbit)
         self.stack = QStackedWidget()
         for page in (self.waiting, self._card_page, self._detail_page, self._solve_page, self._answer_page,
-                     self._record_page, self._orbit_card_page, self._orbit_page, self.resource):
+                     self._record_page, self._orbit_card_page, self._orbit_page, self.resource, self.script_page):
             self.stack.addWidget(page)
         right = QVBoxLayout()
         right.setSpacing(0)
@@ -203,6 +212,8 @@ class ResearchPage(QWidget):
         self.solve_action = new.addAction("Solve a tour\tminutes, free", lambda: self.open_question())
         self.orbit_action = new.addAction("Launch to orbit\tminutes, free", lambda: self.open_orbit())
         self.method_action = new.addAction("Improve the method\thours, may use a model", lambda: self.open_card())
+        new.addSeparator()
+        self.chat_action = new.addAction("Set up by chat\tasks your model", lambda: self.open_script())
         self.new_button.setMenu(new)
         self.folders_button = QPushButton("Folders")
         folders = QMenu(self.folders_button)
@@ -254,6 +265,48 @@ class ResearchPage(QWidget):
         self._selected = None
         self.tree.choose(None)
         self.stack.setCurrentWidget(self._orbit_card_page)
+
+    def open_script(self, value: RunConfig | TourQuestion | OrbitRequest | None = None) -> None:
+        """Offer a task as a script with a chat beside it. Without ``value`` the last script is still there."""
+        self.notice.hide()
+        self._selected = None
+        self.tree.choose(None)
+        self.stack.setCurrentWidget(self.script_page)
+        self.script_page.open(value)
+
+    def _change_by_chat(self, read: Callable[[], RunConfig | TourQuestion | OrbitRequest]) -> None:
+        try:
+            self.open_script(read())
+        except ValueError as error:  # ConfigError and QuestionError
+            self._warn(f"Correct the form first. {error}")
+
+    def _review(self, task: Task) -> None:
+        """Put a script into the form of its task. A form can hold less than a script, so say what it changed."""
+        value = task.for_folder(self.folder)
+        show, read = {"method": (self.open_card, self.card.config), "tour": (self.open_question,
+                      self.solve_card.question), "orbit": (self.open_orbit, self.orbit_card.request)}[task.kind]
+        show(value)
+        try:
+            shown, asked = asdict(read()), asdict(value)
+        except ValueError:  # the form says what is wrong
+            return
+        if changed := [name for name in asked if asked[name] != shown[name]]:
+            self._warn(f"The form does not hold these as the script has them: {', '.join(changed)}. Check them before "
+                       "you start.")
+
+    def _run_again(self) -> None:
+        config = RunConfig.of_run(self._selected)
+        if config is None:
+            self._warn("The settings of this run cannot be used for a new one.")
+        else:
+            self.open_card(replace(config, name=new_name(config.suite, self.folder)))
+
+    def _known_work(self, task: Task | None) -> str:
+        return summary(self._snapshot.runs if self._snapshot else (), task)
+
+    def _warn(self, text: str) -> None:
+        self.notice.setText(text)
+        self.notice.show()
 
     def open_launch(self, directory: str | Path, request: LaunchRequest | None = None) -> None:
         """Show the Launch step of the answer in ``directory``. ``request`` fills the form; nothing is planned before
@@ -378,8 +431,7 @@ class ResearchPage(QWidget):
                  then: Callable[[Snapshot], None] | None) -> None:
         self._jobs -= 1
         if error:
-            self.notice.setText(error)
-            self.notice.show()
+            self._warn(error)
             self.card.refresh()
             self.solve_card.refresh()
             self.orbit_card.refresh()
@@ -507,6 +559,7 @@ class ResearchPage(QWidget):
     def shutdown(self) -> None:
         """Stop reading. The runs go on."""
         self._timer.stop()
+        self.script_page.shutdown()
         self._reply.ready.disconnect(self._arrived)
         self._pool.clear()
         self._pool.waitForDone()

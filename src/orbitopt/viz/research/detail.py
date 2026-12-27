@@ -138,6 +138,8 @@ def titled_card(title: str) -> tuple[QFrame, QVBoxLayout]:
 class RunDetail(QWidget):
     stop_requested = Signal()
     resume_requested = Signal()
+    change_requested = Signal()
+    """Offer a new run that starts from the settings of this one."""
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
@@ -196,6 +198,10 @@ class RunDetail(QWidget):
         self.resume_button = QPushButton("Resume")
         self.resume_button.setObjectName("primaryAction")
         self.resume_button.clicked.connect(self.resume_requested)
+        self.change_button = QPushButton("Run it again")
+        self.change_button.setToolTip("Open the form with the settings of this run, for a new one")
+        self.change_button.clicked.connect(self.change_requested)
+        row.addWidget(self.change_button)
         row.addWidget(self.stop_button)
         row.addWidget(self.resume_button)
         return row

@@ -215,7 +215,7 @@ def test_an_empty_folder_offers_a_question_and_the_way_to_the_other_card(open_pa
     assert page.solve_card.question() == example() and page.solve_card.solve_button.isEnabled()
     assert [action.text() for action in page.new_button.menu().actions()] == [
         "Solve a tour\tminutes, free", "Launch to orbit\tminutes, free",
-        "Improve the method\thours, may use a model"]
+        "Improve the method\thours, may use a model", "", "Set up by chat\tasks your model"]
     assert not (tmp_path / "none").exists()
 
 

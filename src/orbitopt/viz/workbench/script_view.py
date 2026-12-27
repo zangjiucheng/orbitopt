@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from difflib import SequenceMatcher
+from typing import Any, Callable
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QColor, QFontDatabase, QTextCursor, QTextFormat
@@ -9,7 +10,7 @@ from PySide6.QtWidgets import QHBoxLayout, QPlainTextEdit, QTextEdit, QVBoxLayou
 
 from orbitopt.viz.theme import DANGER, HAIRLINE, INFO, INK_PRIMARY, INK_SECONDARY, PANEL
 from orbitopt.viz.workbench.editors import button, header, muted
-from orbitopt.viz.workbench.script import Script, ScriptError, parse
+from orbitopt.viz.workbench.script import ScriptError, parse
 
 _SHOWN_ERRORS = 5
 
@@ -20,13 +21,19 @@ class ScriptView(QWidget):
 
     changed = Signal()
 
-    def __init__(self, parent: QWidget | None = None):
+    def __init__(self, parent: QWidget | None = None, *, read: Callable[[str], Any] = parse,
+                 settled: str = "This is the project as it is. Your comments stay until another editor changes the "
+                                "project.",
+                 waiting: str = "The other editors are locked until you apply or discard it."):
+        """``read`` gives what a text says or raises ``ScriptError``. ``settled`` is the note under a text that says
+        what the project holds, ``waiting`` the end of the note under one that does not."""
         super().__init__(parent)
+        self._parse, self._settled, self._waiting = read, settled, waiting
         self.setObjectName("optimizeColumn")
         self._rendered = ""                       # the text the project last rendered as
         self._base = ""                           # the last text that said what the project holds
-        self._current: Script | None = None       # what that text says; None while the project has no script
-        self.script: Script | None = None         # what the text on screen says; None when it is not valid
+        self._current: Any = None       # what that text says; None while the project has no script
+        self.script: Any = None         # what the text on screen says; None when it is not valid
         self.errors: tuple[tuple[int | None, str], ...] = ()
         col = QVBoxLayout(self)
         col.setContentsMargins(20, 14, 20, 10)
@@ -106,9 +113,9 @@ class ScriptView(QWidget):
         self._read()
         self.changed.emit()
 
-    def _parsed(self, text: str) -> tuple[Script | None, tuple]:
+    def _parsed(self, text: str) -> tuple[Any, tuple]:
         try:
-            return parse(text), ()
+            return self._parse(text), ()
         except ScriptError as exc:
             return None, exc.errors
 
@@ -128,8 +135,7 @@ class ScriptView(QWidget):
         if len(self.errors) > _SHOWN_ERRORS:
             lines.append(f"and {len(self.errors) - _SHOWN_ERRORS} more")
         self.note.setText(why or "\n".join(lines) or (
-            f"Not applied yet: {count}The other editors are locked until you apply or discard it." if pending else
-            "This is the project as it is. Your comments stay until another editor changes the project."))
+            f"Not applied yet: {count}{self._waiting}" if pending else self._settled))
         self.note.setStyleSheet(f"color: {DANGER if lines or why else INK_SECONDARY};")
         wrong = [line for line, _text in self.errors[:_SHOWN_ERRORS] if line]
         self.edit.setExtraSelections([*(self._mark(line, INFO, 45) for line in changed if line not in wrong),

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Callable, Sequence
 
 from orbitopt.agent.providers.base import LLMProvider, Message
 from orbitopt.optimization.expressions import FUNCTIONS
@@ -24,29 +24,41 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["reply",
           "properties": {"reply": {"type": "string"}, "script": {"type": ["string", "null"]}}}
 
 
+_DEFAULTS = " ".join(map(str, SIZES.values()))
+_DATE = re.compile(r"\b(\d{4})(-\d\d-\d\d)\b")
 _NUMBER = re.compile(r"(?<![A-Za-z0-9_.])(?<!\*\*)\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 """A number that stands alone: no digit of a name (``x1``) and no exponent (``x**2``)."""
 
 
 def own_numbers(script: str, *known: str) -> list[str]:
-    """The numbers of ``script`` that no ``known`` text names, so the model chose or derived them. Signs, 0, 1 and
-    the default run sizes do not count."""
-    named = {0.0, 1.0, *map(float, SIZES.values()), *(float(n) for text in known for n in _NUMBER.findall(text))}
-    return list(dict.fromkeys(n for n in _NUMBER.findall(script) if float(n) not in named))
+    """The numbers of ``script`` that no ``known`` text names, so the model chose or derived them. Signs, 0 and 1
+    do not count, and neither does the first or last day of a year that a text names."""
+    dates = {"".join(found) for text in known for found in _DATE.findall(text)}
+    named = {0.0, 1.0, *(float(n) for text in known for n in _numbers(text))}
+    own = ["".join(found) for found in _DATE.findall(script) if "".join(found) not in dates
+           and not (float(found[0]) in named and found[1] in ("-01-01", "-12-31"))]
+    return list(dict.fromkeys([*own, *(n for n in _numbers(script) if float(n) not in named)]))
+
+
+def _numbers(text: str) -> list[str]:
+    """Without those of dates. The ``x`` of ``200x300`` separates two numbers."""
+    return _NUMBER.findall(re.sub(r"(?<=\d)x(?=\d)", " ", _DATE.sub(" ", text)))
 
 
 def _limits(*keys: str) -> str:
     return ", ".join(f"{key} from {LIMITS[key][0]} to {LIMITS[key][1]}" for key in keys)
 
 
+ANSWER_FORM = """\
+Answer with a JSON object of two fields:
+- "reply": a short answer in the user's language. Name every change you made to the script.
+- "script": the complete new script as text, or null when the script does not change."""
 SYSTEM = f"""\
 You help a user set up an optimization project in OrbitOpt. The project is one YAML script. You read it and,
 when the user wants a change, you return the whole changed script. The user reviews it and applies it. You
 cannot apply it or start a run, so never say that you did.
 
-Answer with a JSON object of two fields:
-- "reply": a short answer in the user's language. Name every change you made to the script.
-- "script": the complete new script as text, or null when the script does not change.
+{ANSWER_FORM}
 
 Rules:
 - Change only what the user asks for. Keep every other line, its comments and its layout as it is.
@@ -104,13 +116,17 @@ class Answer:
 
 
 def ask(provider: LLMProvider, request: str, *, script: str, earlier: Sequence[tuple[str, str]] = (),
-        results: str = "") -> Answer:
-    """Send ``request`` with the script, the last results and the ``earlier`` ``(who, text)`` messages."""
-    parts = [f"The script now:\n```yaml\n{script}\n```", f"Results of the last run:\n{results or 'none yet'}"]
+        results: str = "", system: str = SYSTEM, check: Callable[[str], object] = parse,
+        known: str = _DEFAULTS) -> Answer:
+    """Send ``request`` with the script, the last results and the ``earlier`` ``(who, text)`` messages.
+
+    ``system`` describes the script's format and ``check`` raises :class:`ScriptError` for a text that breaks it.
+    ``known`` names the format's default numbers, which are not the model's own."""
+    parts = [f"The script now:\n```yaml\n{script}\n```", f"Results so far:\n{results or 'none yet'}"]
     if earlier:
         parts.append("The conversation so far:\n" + "\n".join(f"{who}: {text}" for who, text in earlier[-EARLIER:]))
     parts.append(f"The user's new message:\n{request}")
-    messages = [Message("system", SYSTEM), Message("user", "\n\n".join(parts))]
+    messages = [Message("system", system), Message("user", "\n\n".join(parts))]
     tokens = 0
     for left in reversed(range(REPAIRS + 1)):
         response = provider.generate_structured(messages, SCHEMA, max_tokens=MAX_TOKENS)
@@ -119,9 +135,10 @@ def ask(provider: LLMProvider, request: str, *, script: str, earlier: Sequence[t
         if proposed is None:
             return Answer(reply, tokens=tokens)
         try:
-            parse(proposed)
+            check(proposed)
             said = [text for who, text in earlier if who == "you"]
-            return Answer(reply, proposed, (), tokens, tuple(own_numbers(proposed, script, results, request, *said)))
+            own = own_numbers(proposed, known, script, results, request, *said)
+            return Answer(reply, proposed, (), tokens, tuple(own))
         except ScriptError as exc:
             errors = tuple(f"line {line}: {text}" if line else text for line, text in exc.errors)
         if left:

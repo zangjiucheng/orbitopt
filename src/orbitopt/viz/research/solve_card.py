@@ -165,6 +165,9 @@ class SolveCard(QFrame):
         self.solve_button.setObjectName("primaryAction")
         self.solve_button.clicked.connect(lambda: self.solve_requested.emit(self.question()))
         row.addWidget(self.solve_button)
+        self.chat_button = QPushButton("Change by chat")
+        self.chat_button.setToolTip("Show this form as a script, with a chat that can change it")
+        row.addWidget(self.chat_button)
         row.addStretch(1)
         column.addLayout(row)
 

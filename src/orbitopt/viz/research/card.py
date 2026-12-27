@@ -105,6 +105,9 @@ class NewRunCard(QFrame):
         self.start_button.setObjectName("primaryAction")
         self.start_button.clicked.connect(self._start)
         row.addWidget(self.start_button)
+        self.chat_button = QPushButton("Change by chat")
+        self.chat_button.setToolTip("Show this form as a script, with a chat that can change it")
+        row.addWidget(self.chat_button)
         row.addStretch(1)
         column.addLayout(row)
 
@@ -177,10 +180,8 @@ class NewRunCard(QFrame):
         if self._uses_model and not self.provider.ready:
             return self._show(worst_case(config),
                               "The provider needs an API key. Set LLM_API_KEY before you open the app.")
-        evaluations, seconds = config.room_needed()
-        if evaluations > config.max_evaluations or seconds > config.max_seconds:
-            return self._show(worst_case(config), "These caps are too low to begin. The baseline and the held-out "
-                              f"grading alone may take {evaluations:,} evaluations and {-(-seconds // 60):,} min.")
+        if problem := config.caps_problem():
+            return self._show(worst_case(config), problem)
         self._show(worst_case(config), ready=True)
 
     def _show(self, summary: str = "", problem: str = "", ready: bool = False) -> None:

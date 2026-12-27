@@ -724,16 +724,7 @@ class WorkbenchPage(QWidget):
 
     def _chat_answered(self, answer) -> None:
         proposed = answer.script is not None and self.script.propose(answer.script)
-        note = ""
-        if answer.errors:
-            note = "Its script had errors and was not taken over: " + "; ".join(answer.errors[:3])
-        elif proposed:
-            note = "The changed script is on the left. Check the marked lines, then click Apply script."
-            if answer.own_numbers:
-                note += f" Numbers the model chose or worked out itself: {', '.join(answer.own_numbers)}."
-        elif answer.script is not None:
-            note = "Its script says what the project already says."
-        self.chat.add("model", answer.reply, note)
+        self.chat.add_answer(answer, proposed, "Apply script")
         self._log(f"chat: answered, {answer.tokens} tokens"
                   + (", a changed script waits for Apply" if proposed else ""))
         self.refresh()

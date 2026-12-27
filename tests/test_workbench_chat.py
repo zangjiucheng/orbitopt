@@ -180,7 +180,7 @@ def test_a_plan_shows_no_negative_zero():
 def test_numbers_the_user_did_not_give_are_listed(page, model):  # noqa: F811
     from orbitopt.viz.workbench.chat import own_numbers
 
-    assert own_numbers("rhs: 12.0\nx1**2 + 7*x2\nsamples: 384\nlower: 1e-3", "买12吨", "0.001") == ["7"]
+    assert own_numbers("rhs: 12.0\nx1**2 + 7*x2\nsamples: 384\nlower: 1e-3", "买12吨", "0.001", "384") == ["7"]
     page.load_robust_example()
     page.show_node("script")
     law = "      kind: uniform\n      lower: 2.5\n      upper: 4.5\n"

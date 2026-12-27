@@ -17,8 +17,11 @@ class ChatPanel(QWidget):
 
     sent = Signal(str)
 
-    def __init__(self, parent: QWidget | None = None):
+    def __init__(self, parent: QWidget | None = None, *, hint: str = _HINT, offline: str = _OFFLINE,
+                 sends: str = "the script, the last result and this chat"):
+        """``hint`` stands in an empty chat, ``offline`` says how to get a model, ``sends`` what a message carries."""
         super().__init__(parent)
+        self._hint, self._offline, self._sends = hint, offline, sends
         self.setObjectName("optimizeColumn")
         self.setMinimumWidth(260)
         self._messages: list[tuple[str, str, str]] = []       # who, text, the page's note under it
@@ -57,6 +60,19 @@ class ChatPanel(QWidget):
         self._messages.append((who, text, note))
         self._render()
 
+    def add_answer(self, answer, proposed: bool, then: str) -> None:
+        """Show an ``Answer``. ``proposed`` tells whether its script waits in the editor; ``then`` what to do next."""
+        note = ""
+        if answer.errors:
+            note = "Its script had errors and was not taken over: " + "; ".join(answer.errors[:3])
+        elif proposed:
+            note = f"The changed script is on the left. Check the marked lines, then click {then}."
+            if answer.own_numbers:
+                note += f" Numbers the model chose or worked out itself: {', '.join(answer.own_numbers)}."
+        elif answer.script is not None:
+            note = "Its script says what was there already."
+        self.add("model", answer.reply, note)
+
     def clear(self) -> None:
         self._messages.clear()
         self._render()
@@ -66,8 +82,8 @@ class ChatPanel(QWidget):
         self.settings_button.setVisible(model is None)
         self.edit.setEnabled(model is not None and idle)
         self.send_button.setEnabled(model is not None and idle)
-        self.note.setText(_OFFLINE if model is None else f"{model} is answering…" if thinking else
-                          f"Each message sends the script, the last result and this chat to {model}.")
+        self.note.setText(self._offline if model is None else f"{model} is answering…" if thinking else
+                          f"Each message sends {self._sends} to {model}.")
 
     def eventFilter(self, obj, event) -> bool:  # noqa: N802 -- Qt override signature
         if obj is self.edit and event.type() == QEvent.KeyPress and event.key() in (Qt.Key_Return, Qt.Key_Enter) \
@@ -92,5 +108,5 @@ class ChatPanel(QWidget):
                 parts.append(f"<p style='color:{colour}; margin-top:2px'>{body}</p>")
             if note:
                 parts.append(f"<p style='color:{INK_MUTED}; margin-top:2px'><i>{esc(note)}</i></p>")
-        self.view.setHtml("".join(parts) or f"<p style='color:{INK_MUTED}'>{esc(_HINT)}</p>")
+        self.view.setHtml("".join(parts) or f"<p style='color:{INK_MUTED}'>{esc(self._hint)}</p>")
         self.view.verticalScrollBar().setValue(self.view.verticalScrollBar().maximum())

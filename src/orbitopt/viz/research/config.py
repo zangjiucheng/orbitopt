@@ -5,6 +5,7 @@ from the same JSON (``from_dict``). An object that exists is valid; ``ConfigErro
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import MISSING, dataclass, fields
 from datetime import datetime
@@ -81,6 +82,18 @@ class RunConfig:
             values["model"] = ModelCaps(**_known(ModelCaps, values["model"]))
         return cls(**values)
 
+    @classmethod
+    def of_run(cls, directory: Path) -> RunConfig | None:
+        """What the run in ``directory`` was started with, or None when this app cannot start one like it."""
+        try:
+            config = json.loads((directory / "config.json").read_text(encoding="utf-8"))
+            caps, started = config["settings"]["caps"], config["launched_with"]
+            model = ModelCaps(caps["llm_calls"], caps["llm_tokens"]) if started["provider"] else None
+            return cls(directory.name, started["suite"], model, caps["programs"], config["settings"]["runs"],
+                       config["settings"]["seed"], caps["scorer_calls"], round(caps["wall_s"]))
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+
     def arguments(self, directory: Path) -> list[str]:
         """The ``orbitopt`` command line that runs this in ``directory``."""
         options = {"-o": directory, "--suite": self.suite, "--programs": self.programs, "--runs": self.runs,
@@ -95,6 +108,14 @@ class RunConfig:
         settings = Settings(Caps(self.programs, self.max_evaluations, self.max_seconds), runs=self.runs)
         evaluations, seconds = room_needed(*SUITES[self.suite](), settings)
         return evaluations, round(seconds)
+
+    def caps_problem(self) -> str:
+        """Why the loop could not start its first program under these caps; empty when it can."""
+        evaluations, seconds = self.room_needed()
+        if evaluations <= self.max_evaluations and seconds <= self.max_seconds:
+            return ""
+        return (f"These caps are too low to begin. The baseline and the held-out grading alone may take "
+                f"{evaluations:,} evaluations and {-(-seconds // 60):,} min.")
 
 
 def _known(cls, data: Mapping) -> dict:

@@ -103,7 +103,30 @@ _Dumper.add_representer(str, lambda dumper, text: dumper.represent_scalar(
     "tag:yaml.org,2002:str", text, style="|" if "\n" in text else None))
 
 
-def _line(node: yaml.Node | None, path: str) -> int | None:
+def read_yaml(text: str) -> tuple[yaml.Node | None, Any]:
+    """The nodes of ``text``, for :func:`line_of`, and what it says; :class:`ScriptError` when it is no YAML."""
+    try:
+        loader = _Loader(text)
+        try:
+            root = loader.get_single_node()
+            return root, None if root is None else loader.construct_document(root)
+        finally:
+            loader.dispose()
+    except yaml.YAMLError as exc:
+        mark = getattr(exc, "problem_mark", None)
+        what = getattr(exc, "problem", None) or str(exc)
+        if "chomping" in what:
+            what = "text that starts with > needs quotes, as in sense: '>='"
+        raise ScriptError([(None if mark is None else mark.line + 1, f"not readable as YAML: {what}")]) from None
+    except (ValueError, RecursionError) as exc:
+        raise ScriptError([(None, f"not readable as YAML: {exc}")]) from None
+
+
+def write_yaml(part: Mapping[str, Any]) -> str:
+    return yaml.dump(part, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=76)
+
+
+def line_of(node: yaml.Node | None, path: str) -> int | None:
     """The line of the JSON pointer ``path`` under ``node``, or of the deepest part of it the text has."""
     if node is None:
         return None
@@ -212,30 +235,15 @@ def render(script: Script, *, stages: Sequence[str] = (), compiled_from: str = "
                                                if k in spec},
             "parameters": [dict(u) for u in spec["uncertain"]]}})
     parts.append({"solver": dict(script.solver)})
-    body = [yaml.dump(part, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=76) for part in parts]
-    return "\n".join(head) + "\n" + "\n".join(body)
+    return "\n".join(head) + "\n" + "\n".join(map(write_yaml, parts))
 
 
 def parse(text: str) -> Script:
     """Read and validate a whole script; :class:`ScriptError` lists what is wrong and where."""
-    try:
-        loader = _Loader(text)
-        try:
-            root = loader.get_single_node()
-            data = None if root is None else loader.construct_document(root)
-        finally:
-            loader.dispose()
-    except yaml.YAMLError as exc:
-        mark = getattr(exc, "problem_mark", None)
-        what = getattr(exc, "problem", None) or str(exc)
-        if "chomping" in what:
-            what = "text that starts with > needs quotes, as in sense: '>='"
-        raise ScriptError([(None if mark is None else mark.line + 1, f"not readable as YAML: {what}")]) from None
-    except (ValueError, RecursionError) as exc:
-        raise ScriptError([(None, f"not readable as YAML: {exc}")]) from None
+    root, data = read_yaml(text)
 
     def refuse(path: str, message: str):
-        raise ScriptError([(_line(root, path), message)])
+        raise ScriptError([(line_of(root, path), message)])
 
     def fields(path: str, value: Any, allowed: Sequence[str]) -> dict[str, Any]:
         if not isinstance(value, dict):
@@ -260,7 +268,7 @@ def parse(text: str) -> Script:
         problem = expand(problem)
         _problem, issues = validate_doc(problem)
         if issues:
-            raise ScriptError([(_line(root, f"/problem{i.path}"), f"{i.path or 'problem'}: {i.message}")
+            raise ScriptError([(line_of(root, f"/problem{i.path}"), f"{i.path or 'problem'}: {i.message}")
                                for i in issues])
     spec = None
     if data.get("uncertainty") is not None:
@@ -329,5 +337,5 @@ def _spec(section: dict[str, Any], problem: Mapping[str, Any], refuse, root) -> 
         refuse("/uncertainty", str(exc))
     if errors:
         found = [error.partition(": ") for error in errors]
-        raise ScriptError([(_line(root, path), f"{path}: {text}") for path, _, text in found])
+        raise ScriptError([(line_of(root, path), f"{path}: {text}") for path, _, text in found])
     return spec
