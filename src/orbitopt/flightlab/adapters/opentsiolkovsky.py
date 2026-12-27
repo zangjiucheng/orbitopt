@@ -284,11 +284,23 @@ def _parse_utc(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00")).astimezone(timezone.utc)
 
 
+def _resolve_wind(wind: Any) -> dict[str, Any] | None:
+    if wind is None:
+        return None
+    if hasattr(wind, "to_opentsiolkovsky_wind"):
+        return dict(wind.to_opentsiolkovsky_wind())
+    if isinstance(wind, Mapping):
+        return json.loads(json.dumps(dict(wind)))
+    raise TypeError(f"wind must be a mapping or provide to_opentsiolkovsky_wind(), got {type(wind).__name__}")
+
+
 def build_config(target: FlightTarget, vehicle: Vehicle,
-                 attitude_program: Sequence[AttitudePoint] | None = None) -> dict:
+                 attitude_program: Sequence[AttitudePoint] | None = None,
+                 *, wind: Any = None) -> dict:
     """The OT config JSON document this run would fly: ``launch`` from the
     target's site/epoch, ``attitude`` from the caller's program (or the
-    vehicle file's), ``simulation`` and ``stages`` from the vehicle file.
+    vehicle file's), ``simulation`` and ``stages`` from the vehicle file, and
+    an optional ``wind`` block (OpenTsiolkovsky dict or ``WindProfile``).
     Validated against OT's own cached schema before returning, so a malformed
     vehicle/program fails here with a schema error instead of as an opaque
     subprocess exit code."""
@@ -317,6 +329,9 @@ def build_config(target: FlightTarget, vehicle: Vehicle,
         "attitude": {"azimuth_deg": az, "elevation_deg": el},
         "stages": [json.loads(json.dumps(s)) for s in vehicle.stages],
     }
+    wind_block = _resolve_wind(wind)
+    if wind_block is not None:
+        config["wind"] = wind_block
     if vehicle.restart:
         _apply_restart(config, vehicle.restart)
     if vehicle.staging is not None:
@@ -736,12 +751,12 @@ def parse_ot_outputs(ot_out_dir: Path, target: FlightTarget, vehicle: Vehicle,
 
 def run_ascent(target: FlightTarget, vehicle_path: Path,
                attitude_program: list[AttitudePoint] | None, out_dir: Path,
-               *, timeout_s: float = 120) -> FlightRun:
+               *, timeout_s: float = 120, wind: Any = None) -> FlightRun:
     """Fly ``target``'s mission in OpenTsiolkovsky and write the result to
     ``out_dir`` as a FlightResult v1 run directory (see the module docstring
     for mapping rules). Returns the FlightRun that was written.
 
-    Pure: the same ``(target, vehicle_path, attitude_program)`` produce
+    Pure: the same ``(target, vehicle_path, attitude_program, wind)`` produce
     byte-identical files; safe for parallel processes (fresh mkdtemp scratch
     per call). Raises ``OTBinaryMissingError`` (install/override message),
     ``jsonschema.ValidationError`` (config vs OT's schema) or ``RuntimeError``
@@ -750,7 +765,7 @@ def run_ascent(target: FlightTarget, vehicle_path: Path,
     probe_version(binary)
     vehicle = Vehicle.load(vehicle_path)
     vehicle_sha = hashlib.sha256(Path(vehicle_path).read_bytes()).hexdigest()
-    config = build_config(target, vehicle, attitude_program)
+    config = build_config(target, vehicle, attitude_program, wind=wind)
     config_bytes = json.dumps(config, indent=1, sort_keys=False, ensure_ascii=False).encode("utf-8")
     config_sha = hashlib.sha256(config_bytes).hexdigest()
     target_sha = target_digest(target.to_dict())

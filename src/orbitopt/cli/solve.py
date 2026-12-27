@@ -105,6 +105,16 @@ def _cmd_arrival(args):
 
     given = {name: value for name, value in (("mass_kg", args.mass_kg), ("thrust_n", args.thrust), ("isp_s", args.isp),
                                              ("inclination_deg", args.inclination)) if value is not None}
+    if args.engine is not None:
+        from orbitopt.launch.spacecraft_engines import get_spacecraft_engine
+        try:
+            engine = get_spacecraft_engine(args.engine)
+            specs = engine.to_arrival_kwargs(count=args.engine_count)
+        except (KeyError, ValueError) as error:
+            print(f"error: {error}", file=sys.stderr)
+            raise SystemExit(2) from None
+        given.setdefault("thrust_n", specs["thrust_n"])
+        given.setdefault("isp_s", specs["isp_s"])
     try:
         found = arrive_tour(args.directory, given)
     except (ValueError, OSError) as error:
@@ -481,6 +491,10 @@ def register(sub):
                          help="thrust of the engine in newtons (default 1000, an assumption)")
     arrival.add_argument("--isp", type=float, default=None, metavar="S",
                          help="its specific impulse (default: that of the launch, or 320)")
+    arrival.add_argument("--engine", default=None, metavar="KEY",
+                         help="packaged spacecraft engine key (e.g. r-4d-11, leros-1b, s400-12, mr-107n)")
+    arrival.add_argument("--engine-count", type=int, default=1, metavar="N",
+                         help="number of identical --engine thrusters fired together (default 1)")
     arrival.add_argument("--inclination", type=float, default=None, metavar="DEG",
                          help="of the orbit against the planet's equator (default: the smallest that can be reached)")
     arrival.add_argument("--json", action="store_true", help="print the result as JSON")

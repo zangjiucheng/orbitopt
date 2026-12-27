@@ -312,7 +312,8 @@ def simulate(target: FlightTarget, vehicle_path: Path, out_dir: Path,
              refly: bool = True, refly_orbits: float = 1.05,
              refly_max_step_s: float = 300.0, timeout_s: float = 300.0,
              run_recovery: bool = True,
-             recovery_options: Mapping[str, Any] | None = None) -> FlightRun:
+             recovery_options: Mapping[str, Any] | None = None,
+             wind: Any = None) -> FlightRun:
     """Fly ``target`` with the vehicle file ``vehicle_path`` into the FlightResult
     run directory ``out_dir`` and return the verified :class:`FlightRun`
     (documented in the module docstring; the frozen FL-006 interface).
@@ -347,7 +348,7 @@ def simulate(target: FlightTarget, vehicle_path: Path, out_dir: Path,
     if backend == BACKEND_JSBSIM:
         return _simulate_6dof(target, vehicle_path, out_dir, refly=refly,
                               refly_orbits=refly_orbits, refly_max_step_s=refly_max_step_s)
-    run = run_ascent(target, vehicle_path, attitude_program, out_dir, timeout_s=timeout_s)
+    run = run_ascent(target, vehicle_path, attitude_program, out_dir, timeout_s=timeout_s, wind=wind)
     vehicle_doc: Mapping[str, Any] = yaml.safe_load(vehicle_path.read_text(encoding="utf-8"))
 
     if run_recovery and target.recovery.kind != "none":

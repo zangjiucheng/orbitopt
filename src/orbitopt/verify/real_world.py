@@ -20,10 +20,11 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import date
+from datetime import date, datetime
 from importlib import resources
 from typing import Any
 
+from orbitopt.environment import EnvironmentSample, SphericalHarmonicGravityModel
 from orbitopt.environment.gravity import load_catalog_field
 from orbitopt.evolve.problems.gravity_assist import GravityAssist
 
@@ -175,12 +176,93 @@ def compare_ascent_checkpoints(times_s: list[float], altitudes_km: list[float],
     }
 
 
+def _gp_to_gcrs_state(sat: dict[str, Any], mu_m3_s2: float) -> tuple[list[float], list[float], float]:
+    """Convert a CelesTrak GP mean-element record to an initial GCRS Cartesian
+    state ``(r_m, v_m_s, t_mjd2000)`` for numerical propagation checks."""
+    n_rad_s = float(sat["mean_motion_rev_day"]) * 2.0 * math.pi / SECONDS_PER_DAY
+    a_m = (mu_m3_s2 / (n_rad_s ** 2)) ** (1.0 / 3.0)
+    e = float(sat["eccentricity"])
+    inc = math.radians(float(sat["inclination_deg"]))
+    raan = math.radians(float(sat["ra_of_asc_node_deg"]))
+    argp = math.radians(float(sat["arg_of_pericenter_deg"]))
+    mean_anom = math.radians(float(sat["mean_anomaly_deg"]))
+    ecc_anom = mean_anom
+    for _ in range(16):
+        step = (ecc_anom - e * math.sin(ecc_anom) - mean_anom) / (1.0 - e * math.cos(ecc_anom))
+        ecc_anom -= step
+        if abs(step) < 1e-13:
+            break
+    cos_e, sin_e = math.cos(ecc_anom), math.sin(ecc_anom)
+    sqrt_1me2 = math.sqrt(1.0 - e * e)
+    r_orb_x = a_m * (cos_e - e)
+    r_orb_y = a_m * sqrt_1me2 * sin_e
+    r_mag = a_m * (1.0 - e * cos_e)
+    fac = math.sqrt(mu_m3_s2 * a_m) / r_mag
+    v_orb_x = -fac * sin_e
+    v_orb_y = fac * sqrt_1me2 * cos_e
+    co, so = math.cos(raan), math.sin(raan)
+    cw, sw = math.cos(argp), math.sin(argp)
+    ci, si = math.cos(inc), math.sin(inc)
+    px, py, pz = co * cw - so * sw * ci, so * cw + co * sw * ci, sw * si
+    qx, qy, qz = -co * sw - so * cw * ci, -so * sw + co * cw * ci, cw * si
+    r_m = [px * r_orb_x + qx * r_orb_y, py * r_orb_x + qy * r_orb_y, pz * r_orb_x + qz * r_orb_y]
+    v_m_s = [px * v_orb_x + qx * v_orb_y, py * v_orb_x + qy * v_orb_y, pz * v_orb_x + qz * v_orb_y]
+    dt = datetime.fromisoformat(str(sat["epoch_utc"]).replace("Z", "+00:00"))
+    epoch_mjd2000 = (dt.replace(tzinfo=None) - datetime(2000, 1, 1)).total_seconds() / SECONDS_PER_DAY
+    return r_m, v_m_s, epoch_mjd2000
+
+
+def propagate_celestrak_egm2008(sat: dict[str, Any], *, duration_s: float = 86400.0,
+                                degree: int = 8) -> dict[str, Any]:
+    """Numerically propagate a live CelesTrak GP satellite state in 3D under
+    OrbitOpt's ``EGM2008_70`` spherical-harmonic gravity field (truncated to
+    ``degree``) and measure the simulated secular RAAN precession rate [deg/day]."""
+    import numpy as np
+    from scipy.integrate import solve_ivp
+
+    field = load_catalog_field("EGM2008_70").truncated(degree)
+    model = SphericalHarmonicGravityModel(field=field, field_id=f"EGM2008_{degree}", model_id="real-world-pod")
+    r0, v0, t0_mjd = _gp_to_gcrs_state(sat, field.gm_m3_s2)
+
+    def _rhs(t_s: float, y: np.ndarray) -> np.ndarray:
+        acc = model.acceleration(EnvironmentSample(
+            frame="GCRS", r_m=(float(y[0]), float(y[1]), float(y[2])),
+            v_m_s=(float(y[3]), float(y[4]), float(y[5])),
+            t_mjd2000=t0_mjd + t_s / SECONDS_PER_DAY,
+        ))
+        return np.array([y[3], y[4], y[5], acc[0], acc[1], acc[2]], dtype=float)
+
+    sol = solve_ivp(_rhs, (0.0, float(duration_s)), np.array([*r0, *v0], dtype=float),
+                    method="DOP853", rtol=1e-10, atol=1e-7)
+    if not sol.success:
+        raise RuntimeError(f"EGM2008 propagation failed for {sat['id']}: {sol.message}")
+
+    def _raan_deg(state: np.ndarray) -> float:
+        h = np.cross(state[:3], state[3:])
+        return math.degrees(math.atan2(h[0], -h[1])) % 360.0
+
+    raan0 = _raan_deg(sol.y[:, 0])
+    raan1 = _raan_deg(sol.y[:, -1])
+    delta_raan = ((raan1 - raan0 + 180.0) % 360.0) - 180.0
+    measured_rate = delta_raan / (float(duration_s) / SECONDS_PER_DAY)
+    analytic = celestrak_orbital_summary(sat)
+    return {
+        "id": sat["id"],
+        "degree": degree,
+        "duration_s": float(duration_s),
+        "analytic_raan_rate_deg_day": analytic["j2_raan_rate_deg_day"],
+        "propagated_raan_rate_deg_day": measured_rate,
+        "rate_diff_deg_day": measured_rate - analytic["j2_raan_rate_deg_day"],
+    }
+
+
 __all__ = [
     "celestrak_orbital_summary",
     "compare_ascent_checkpoints",
     "load_celestrak_reference",
     "load_falcon9_ascent_reference",
     "load_historical_missions",
+    "propagate_celestrak_egm2008",
     "validate_all_historical_missions",
     "validate_historical_mission",
 ]

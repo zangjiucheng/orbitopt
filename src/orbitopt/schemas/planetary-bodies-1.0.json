@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zangjiucheng/orbitopt/schemas/planetary-bodies-1.0.json",
+  "title": "orbitopt planetary physical, atmospheric, ring, radiation and moon reference database",
+  "type": "object",
+  "required": ["schema_version", "bodies"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "bodies": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/body"}
+    }
+  },
+  "$defs": {
+    "moon": {
+      "type": "object",
+      "required": ["id", "name", "semi_major_axis_km", "period_days", "radius_km", "gm_km3_s2"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "semi_major_axis_km": {"type": "number", "exclusiveMinimum": 0},
+        "period_days": {"type": "number"},
+        "radius_km": {"type": "number", "exclusiveMinimum": 0},
+        "gm_km3_s2": {"type": "number", "minimum": 0}
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": ["name", "equatorial_radius_km", "gm_km3_s2", "j2",
+                   "rotation_period_h", "obliquity_deg", "entry_interface_km",
+                   "provenance", "source", "as_of"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "equatorial_radius_km": {"type": "number", "exclusiveMinimum": 0},
+        "gm_km3_s2": {"type": "number", "exclusiveMinimum": 0},
+        "j2": {"type": "number"},
+        "rotation_period_h": {"type": "number"},
+        "obliquity_deg": {"type": "number"},
+        "entry_interface_km": {"type": "number", "minimum": 0},
+        "surface_pressure_bar": {"type": ["number", "null"]},
+        "scale_height_km": {"type": ["number", "null"]},
+        "main_ring_outer_radius_km": {"type": ["number", "null"]},
+        "radiation_belt_outer_radii": {"type": ["number", "null"]},
+        "moons": {"type": "array", "items": {"$ref": "#/$defs/moon"}},
+        "provenance": {"enum": ["official", "public_estimate"]},
+        "source": {"type": "string", "minLength": 1},
+        "as_of": {"type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"}
+      }
+    }
+  }
+}

@@ -16,6 +16,7 @@ from orbitopt.astro.small_bodies import (
 )
 from orbitopt.environment import EnvironmentSample, SphericalHarmonicGravityModel, catalog_field_ids, load_catalog_field
 from orbitopt.environment import space_weather as sw
+from orbitopt.environment.planetary_bodies import get_planetary_body, load_planetary_bodies
 from orbitopt.environment.wind_profiles import WindLevel, WindProfile, get_wind_profile, interpolate_wind, load_wind_profiles
 from orbitopt.launch.ground_stations import (
     free_space_path_loss_db,
@@ -39,6 +40,7 @@ from orbitopt.verify.real_world import (
     compare_ascent_checkpoints,
     load_celestrak_reference,
     load_falcon9_ascent_reference,
+    propagate_celestrak_egm2008,
     validate_all_historical_missions,
 )
 
@@ -287,3 +289,59 @@ def test_small_body_transfer_planner_on_real_jpl_sbdb_targets():
     # Single-point transfer call agrees with search winner.
     direct = plan_small_body_transfer("bennu", best_bennu.launch_mjd2000, best_bennu.tof_days)
     assert direct.c3_km2_s2 == pytest.approx(best_bennu.c3_km2_s2, abs=1e-12)
+
+
+# --- 9. Wind wiring into OpenTsiolkovsky & engine wiring into solve arrival -----
+
+def test_opentsiolkovsky_build_config_accepts_wind_profile():
+    from orbitopt.flightlab.adapters.opentsiolkovsky import Vehicle, build_config
+    from orbitopt.flightlab.target_export import build_target
+    from orbitopt.flightlab.vehicle_source import data_root
+
+    target = build_target("cape-canaveral", 200e3, 200e3, 51.6, date_utc="2027-01-25T00:00:00Z")
+    vehicle = Vehicle.load(data_root() / "vehicles" / "f9_class_public_estimate.yaml")
+    wind = get_wind_profile("cape-canaveral", "winter_p95")
+    cfg = build_config(target, vehicle, wind=wind)
+    assert "wind" in cfg and len(cfg["wind"]["profile"]) == len(wind.levels)
+
+
+def test_arrival_request_from_engine_and_cli_flags():
+    from orbitopt.cli import build_parser
+
+    req = ArrivalRequest.from_engine("mr-107n", 2180.0, count=6)
+    assert req.thrust_n == pytest.approx(1020.0) and req.isp_s == pytest.approx(232.0)
+    parsed = build_parser().parse_args(["solve", "arrival", "runs/demo", "--engine", "r-4d-11", "--engine-count", "2"])
+    assert parsed.engine == "r-4d-11" and parsed.engine_count == 2
+
+
+# --- 10. Planetary bodies, moons, rings, radiation hazards ----------------------
+
+def test_planetary_bodies_catalog_and_flyby_hazard_checks():
+    bodies = load_planetary_bodies()
+    assert set(bodies) == {"mercury", "venus", "earth", "mars", "jupiter", "saturn", "uranus", "neptune"}
+    saturn = get_planetary_body("saturn")
+    assert {m.id for m in saturn.moons} >= {"enceladus", "titan"}
+    # 50,000 km alt at Saturn -> radius 110,268 km crosses F-ring (140,220 km) & radiation belt
+    hazards_low = saturn.check_flyby_hazards(50_000.0)
+    assert any("ring" in h.lower() for h in hazards_low)
+    # 400,000 km alt at Saturn is outside F-ring and inner radiation belt
+    assert saturn.check_flyby_hazards(400_000.0) == []
+    # Mars atmospheric entry (< 125 km) flagged
+    assert any("atmosphere" in h.lower() for h in get_planetary_body("mars").check_flyby_hazards(80.0))
+    # Jupiter radiation belt (< 10 R_J) flagged at 200,000 km alt (~3.8 R_J)
+    assert any("radiation" in h.lower() for h in get_planetary_body("jupiter").check_flyby_hazards(200_000.0))
+
+
+# --- 11. Full 3D EGM2008 numerical propagation on live CelesTrak satellites -----
+
+def test_3d_egm2008_numerical_propagation_matches_real_sso_precession():
+    pytest.importorskip("scipy")
+    doc = load_celestrak_reference()
+    by_id = {s["id"]: s for s in doc["satellites"]}
+    # Sentinel-3A (SSO): 6-hour full 3D EGM2008 degree-8 numerical integration reproduces ~+0.9856 deg/day
+    s3 = propagate_celestrak_egm2008(by_id["sentinel_3a"], duration_s=21600.0, degree=8)
+    assert s3["propagated_raan_rate_deg_day"] == pytest.approx(0.9856, abs=0.12)
+    assert abs(s3["rate_diff_deg_day"]) < 0.12
+    # LAGEOS-1 (5,900 km retrograde geodetic satellite): prograde RAAN precession ~+0.34 deg/day
+    lag = propagate_celestrak_egm2008(by_id["lageos1"], duration_s=43200.0, degree=8)
+    assert lag["propagated_raan_rate_deg_day"] == pytest.approx(lag["analytic_raan_rate_deg_day"], abs=0.05)

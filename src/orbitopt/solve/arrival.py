@@ -103,6 +103,15 @@ class ArrivalRequest:
             raise QuestionError(problems)
         return cls(**data)
 
+    @classmethod
+    def from_engine(cls, engine_key: str, mass_kg: float, *, count: int = 1,
+                    inclination_deg: float | None = None) -> ArrivalRequest:
+        """Build an ``ArrivalRequest`` from ``count`` engines in ``orbitopt.launch.spacecraft_engines``."""
+        from orbitopt.launch.spacecraft_engines import get_spacecraft_engine
+
+        engine = get_spacecraft_engine(engine_key)
+        return cls(mass_kg=mass_kg, inclination_deg=inclination_deg, **engine.to_arrival_kwargs(count=count))
+
     def to_dict(self) -> dict:
         return asdict(self)
 
