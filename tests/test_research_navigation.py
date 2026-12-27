@@ -6,6 +6,7 @@ pytest.importorskip("PySide6")
 import test_research_page as research
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication
 
 from orbitopt.viz.research.runs import Run, State
 
@@ -29,6 +30,9 @@ def test_filter_reveals_nested_matches_without_navigating(open_research, tmp_pat
     assert any(not sites.child(i).isHidden() for i in range(sites.childCount()))
     field.setText("unmatched-resource-name")
     assert page.no_matches.isVisible()
+    page.activateWindow()   # the shortcut fires only in the active window; on X11 activation lands asynchronously
+    page.pump(lambda: QApplication.activeWindow() is page)
+    field.setFocus()
     QTest.keyClick(field, Qt.Key_Escape)
     assert not field.text() and not page.no_matches.isVisible()
     assert not sites.isExpanded() and not tree._items[("Rockets",)].isHidden()
