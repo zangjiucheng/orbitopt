@@ -1,6 +1,7 @@
 """The new-run card: a form over one ``RunConfig``, and the question asked before a model is used."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from PySide6.QtCore import Qt, Signal
@@ -76,6 +77,7 @@ class NewRunCard(QFrame):
         self.setMaximumWidth(760)
         self._folder = Path()
         self.provider: Provider | None = None
+        self.overrides: dict[str, str] | None = None
         column = QVBoxLayout(self)
         column.setContentsMargins(22, 18, 22, 20)
         column.setSpacing(12)
@@ -127,6 +129,8 @@ class NewRunCard(QFrame):
         self.chat_button = QPushButton("Change by chat")
         self.chat_button.setToolTip("Show this form as a script, with a chat that can change it")
         row.addWidget(self.chat_button)
+        self.settings_button = QPushButton("Connections…")
+        row.addWidget(self.settings_button)
         row.addStretch(1)
         column.addLayout(row)
 
@@ -140,13 +144,25 @@ class NewRunCard(QFrame):
     def open(self, folder: Path, config: RunConfig | None = None) -> None:
         """Show ``config``, or the defaults, for a run in ``folder``."""
         self._folder = folder
-        self.provider = configured_provider()
+        self.set_connection(self.overrides, opening=True)
+        suite = RunConfig.__dataclass_fields__["suite"].default
+        self.set_config(config or RunConfig(new_name(suite, folder), suite))
+
+    def set_connection(self, overrides: dict[str, str] | None, *, opening: bool = False) -> None:
+        self.overrides = overrides
+        self.provider = configured_provider({**os.environ, **(overrides or {})})
+        selected = self._uses_model
+        self.proposer.blockSignals(True)
         self.proposer.clear()
         self.proposer.addItem("Random changes, no model")
         if self.provider:
             self.proposer.addItem(self.provider.label)
-        suite = RunConfig.__dataclass_fields__["suite"].default
-        self.set_config(config or RunConfig(new_name(suite, folder), suite))
+        if selected and not self.provider:
+            self.proposer.addItem("Model unavailable")
+        self.proposer.setCurrentIndex(int(selected))
+        self.proposer.blockSignals(False)
+        if not opening and self.name.text():
+            self.refresh()
 
     def set_config(self, config: RunConfig) -> None:
         self.suite.setCurrentText(config.suite)
@@ -181,8 +197,7 @@ class NewRunCard(QFrame):
     def refresh(self) -> None:
         self.suite_note.setText(" ".join((SUITES[self.suite.currentText()].__doc__ or "").split()))
         if not self.provider:
-            self.proposer_note.setText("No model provider is configured. Set LLM_MODEL and LLM_BASE_URL before you "
-                                       "open the app to use one.")
+            self.proposer_note.setText("No model provider is configured. Choose a model in Connections.")
         elif self._uses_model:
             self.proposer_note.setText(self.provider.key_status)
         else:
@@ -199,6 +214,8 @@ class NewRunCard(QFrame):
         mark_invalid(self.name, taken)
         if taken:
             return self._show(problem=f"{self._folder.name} already has {config.name}. Choose another name.")
+        if self._uses_model and not self.provider:
+            return self._show(problem="Choose a connection or switch to random changes.")
         if self._uses_model and not self.provider.ready:
             return self._show(worst_case(config),
                               "The provider needs an API key. Set LLM_API_KEY before you open the app.")

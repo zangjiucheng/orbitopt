@@ -55,7 +55,7 @@ from .orbit_card import OrbitCard
 from .orbit_detail import OrbitDetail
 from .record_detail import RecordDetail
 from .resource_detail import ResourceDetail
-from .runs import Answer, OrbitLaunch, Run, Runs, Snapshot, State
+from .runs import Answer, OrbitLaunch, Run, Runs, Snapshot, is_running
 from .script import Task, summary
 from .script_page import ScriptPage
 from .solve_card import SolveCard
@@ -106,6 +106,7 @@ class _Reply(QObject):
 
 
 class ResearchPage(QWidget):
+    tasks_changed = Signal()
     scene_requested = Signal(str, str)
     """A scene file to open in the 3D view, and a name for it."""
     flight_requested = Signal(str, str)
@@ -141,7 +142,7 @@ class ResearchPage(QWidget):
         self._reply.ready.connect(self._arrived)
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
-        self._timer.timeout.connect(self._refresh)
+        self._timer.timeout.connect(self.refresh_tasks)
 
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
@@ -291,11 +292,17 @@ class ResearchPage(QWidget):
 
     def open_script(self, value: RunConfig | TourQuestion | OrbitRequest | None = None) -> None:
         """Offer a task as a script with a chat beside it. Without ``value`` the last script is still there."""
+        if not self.script_page.open(value):
+            return
         self.notice.hide()
         self._selected = None
         self.tree.choose(None)
         self.stack.setCurrentWidget(self.script_page)
-        self.script_page.open(value)
+        self.script_page.chat.edit.setFocus()
+
+    def set_connection(self, overrides: dict[str, str] | None) -> None:
+        self.script_page.set_connection(overrides)
+        self.card.set_connection(overrides)
 
     def _change_by_chat(self, read: Callable[[], RunConfig | TourQuestion | OrbitRequest]) -> None:
         try:
@@ -371,10 +378,11 @@ class ResearchPage(QWidget):
     def _show_folders(self, folder: Path, others: Callable[[], Sequence[Path]]) -> None:
         self.folder, self._others = folder, others
         self._selected = self._snapshot = None
+        self.tasks_changed.emit()
         self._show_folder()
         self.notice.hide()
         self.stack.setCurrentWidget(self.waiting)
-        self._refresh()
+        self._submit()
 
     def _show_folder(self) -> None:
         self.filter_box.clear()
@@ -406,7 +414,8 @@ class ResearchPage(QWidget):
                 self.answer.open_step(step)
                 self._mark()
 
-        if what == self._selected:
+        shown = self._snapshot.selected if self._snapshot else None
+        if what == self._selected and shown and shown.directory == what:
             show(self._snapshot)
         else:
             self._selected = what
@@ -427,7 +436,18 @@ class ResearchPage(QWidget):
         self.orbit_card.use(vehicle, site)
 
     # ------------------------------------------------------------------------------------------------ the jobs
-    def _refresh(self) -> None:
+    @property
+    def snapshot(self) -> Snapshot | None:
+        return self._snapshot
+
+    def open_task(self, directory: Path) -> None:
+        self.filter_box.clear()
+        if self._selected != directory:
+            self.stack.setCurrentWidget(self.waiting)
+            self.tree.choose((ENTRY, directory))
+        self._picked((ENTRY, directory))
+
+    def refresh_tasks(self) -> None:
         if not self._jobs:
             self._submit()
 
@@ -461,6 +481,7 @@ class ResearchPage(QWidget):
             self.orbit_card.refresh()
         if snapshot.folder == self.folder:
             first, self._snapshot = self._snapshot is None, snapshot
+            self.tasks_changed.emit()
             self._selected = started or self._selected
             if started:
                 self.filter_box.clear()
@@ -489,10 +510,11 @@ class ResearchPage(QWidget):
                 self.open_question()
             if then:
                 then(snapshot)
-        if self.isVisible() and not self._jobs:
-            running = any(isinstance(run, Answer) and run.flying or not isinstance(run, Record)
-                          and run.state is State.RUNNING for run in snapshot.runs)
-            self._timer.start(REFRESH_MS if running else IDLE_REFRESH_MS)
+        if not self._jobs:
+            if self._snapshot and any(map(is_running, self._snapshot.runs)):
+                self._timer.start(REFRESH_MS)
+            elif self.isVisible():
+                self._timer.start(IDLE_REFRESH_MS)
 
     def _open_record(self) -> None:
         record = self._snapshot.selected
@@ -505,7 +527,8 @@ class ResearchPage(QWidget):
         self.notice.hide()
         self.card.start_button.setEnabled(False)
         folder = self.folder
-        self._submit(lambda runs: runs.start(folder, config))
+        overrides = self.card.overrides if config.model else None
+        self._submit(lambda runs: runs.start(folder, config, overrides))
 
     def _solve(self, question: TourQuestion) -> None:
         self.notice.hide()
@@ -566,20 +589,31 @@ class ResearchPage(QWidget):
 
     def _resume(self) -> None:
         run = self._snapshot.selected
-        if (isinstance(run, Run) and run.model
-                and not confirm_model_use(self, "Resume this run?", run.model, _left(run))):
-            return
+        overrides = None
+        if isinstance(run, Run) and run.model:
+            try:
+                uses_env = run.uses_environment()
+            except (OSError, KeyError, ValueError, TypeError):
+                return self._warn("Cannot verify the original model connection. Check the run's config.json.")
+            if uses_env:
+                overrides = self.card.overrides
+                provider = self.card.provider
+                if not provider or not provider.ready or provider.label != run.model:
+                    return self._warn(f"Select the original model in Connections to resume this run: {run.model}.")
+            if not confirm_model_use(self, "Resume this run?", run.model, _left(run)):
+                return
         self.notice.hide()
         self._show_busy("resuming")
-        self._submit(lambda runs: runs.resume(run.directory))
+        self._submit(lambda runs: runs.resume(run.directory, overrides))
 
     # ------------------------------------------------------------------------------------------------ lifecycle
     def showEvent(self, event) -> None:
         super().showEvent(event)
-        self._refresh()
+        self.refresh_tasks()
 
     def hideEvent(self, event) -> None:
-        self._timer.stop()
+        if not self._snapshot or not any(map(is_running, self._snapshot.runs)):
+            self._timer.stop()
         super().hideEvent(event)
 
     def shutdown(self) -> None:

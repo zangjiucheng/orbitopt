@@ -222,6 +222,23 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         assert window.breadcrumb_label.text().startswith("OPTIMIZE")
         assert workspace.primary_button.text() == "Compile"
 
+        page = window.research_page
+        page.filter_box.setText("unrelated-filter")
+        bar.tasks_button.click()
+        window.tasks.query.setText("rtls-ascent")
+        pump(lambda: window.tasks.results.count() == 1)
+        window.tasks._activate()
+        pump(lambda: page.snapshot.selected is not None and page.snapshot.selected.directory == runs / "rtls-ascent")
+        assert page.stack.currentWidget() is page._record_page
+        assert page.snapshot.selected.directory == runs / "rtls-ascent"
+        assert not page.filter_box.text() and bar.workspace == "home"
+        window._open_palette()
+        try:
+            window.palette.query.setText("failed flight rtls-ascent")
+            assert window.palette.results.count() == 1
+        finally:
+            window.palette.close()
+
         bar.entries["missions"].trigger()
         qapp.processEvents()
         assert sidebar.mode == sidebar.MISSIONS and window.center_stack.currentIndex() == 0

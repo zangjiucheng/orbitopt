@@ -384,6 +384,7 @@ QLabel#breadcrumb {{
     font-family: {FONT_MONO}; font-size: 10px; color: {INK_MUTED}; letter-spacing: 1px;
 }}
 QDialog#commandPalette {{ background: {PANEL}; border: 1px solid {INK_MUTED}; }}
+QLabel#paletteHint {{ color: {INK_MUTED}; border-top: 1px solid {HAIRLINE}; font-size: 11px; }}
 QLineEdit#paletteQuery {{
     background: {BG_VOID}; border: none; border-bottom: 1px solid {HAIRLINE};
     padding: 12px 14px; font-size: 14px; color: {INK_PRIMARY};

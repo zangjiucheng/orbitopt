@@ -874,6 +874,10 @@ class EnvironmentWorkspace(QWidget):
                 f"registry digest {record['registry_digest'][:16]}…")
         self.replay_label.setText(note if not self._replay_note else f"{note}\n{self._replay_note}")
 
+    @property
+    def busy(self) -> bool:
+        return self._thread is not None
+
     def shutdown(self) -> None:
         """Stop the page's worker before the window closes."""
         if self._thread is not None:

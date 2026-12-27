@@ -15,18 +15,23 @@ import signal
 import subprocess
 import sys
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Sequence
 
 from orbitopt.evolve.commands import report as read_report
 from orbitopt.evolve.database import Database, RunError
 from orbitopt.records import EVOLVE, ORBIT, TOUR, Index, Record
-from orbitopt.solve import ascent, ascent_commands, orbit
+from orbitopt.solve import (
+    arrival_commands,
+    ascent,
+    ascent_commands,
+    orbit,
+    reliability_commands,
+)
 from orbitopt.solve import commands as solving
 from orbitopt.solve import launch_commands as launching
-from orbitopt.solve import arrival_commands, reliability_commands
 from orbitopt.solve.arrival import ArrivalRequest
 from orbitopt.solve.launch import LaunchRequest
 from orbitopt.solve.reliability import ReliabilityRequest
@@ -85,6 +90,11 @@ class Run:
         """The model that writes the programs, or None when no model is asked."""
         made_by = self.report.get("proposer") or {}
         return f"{made_by.get('provider')} · {made_by.get('model')}" if made_by.get("by") == "llm" else None
+
+    def uses_environment(self) -> bool:
+        """Explicit CLI providers keep their original arguments when resumed."""
+        config = json.loads((self.directory / "config.json").read_text(encoding="utf-8"))
+        return config["launched_with"]["provider"]["kind"] == "env"
 
 
 @dataclass(frozen=True)
@@ -151,6 +161,11 @@ class OrbitLaunch:
 
 
 Entry = Run | Answer | OrbitLaunch | Record
+
+
+def is_running(entry: Entry) -> bool:
+    return not isinstance(entry, Record) and (
+        entry.state is State.RUNNING or isinstance(entry, Answer) and entry.flying)
 
 
 @dataclass(frozen=True)
@@ -281,13 +296,13 @@ class Runs:
         return found
 
     # ----------------------------------------------------------------------------------------------- processes
-    def start(self, folder: Path, config: RunConfig) -> Path:
+    def start(self, folder: Path, config: RunConfig, overrides: dict[str, str] | None = None) -> Path:
         directory = folder.resolve() / config.name
         try:
             directory.mkdir(parents=True)
         except FileExistsError:
             raise RunError(f"{folder} already has {config.name}") from None
-        self._launch(directory, config.arguments(directory))
+        self._launch(directory, config.arguments(directory), overrides)
         return directory
 
     def solve(self, folder: Path, question: TourQuestion) -> Path:
@@ -362,17 +377,18 @@ class Runs:
         except (ProcessLookupError, PermissionError):
             pass
 
-    def resume(self, directory: Path) -> None:
+    def resume(self, directory: Path, overrides: dict[str, str] | None = None) -> None:
         run = self.read(directory)
         if run.state is not State.INTERRUPTED:
             raise RunError(f"{directory.name} is not interrupted")
         self._launch(directory, ["solve", "tour", str(directory)] if isinstance(run, Answer)
                      else _orbit_arguments(run.request, directory) if isinstance(run, OrbitLaunch)
-                     else ["evolve", "resume", str(directory)])
+                     else ["evolve", "resume", str(directory)], overrides)
 
-    def _launch(self, directory: Path, arguments: list[str]) -> None:
+    def _launch(self, directory: Path, arguments: list[str], overrides: dict[str, str] | None = None) -> None:
         with (directory / LOG).open("wb") as log:
             child = subprocess.Popen([sys.executable, "-m", "orbitopt", *arguments], stdin=subprocess.DEVNULL,
+                                     env={**os.environ, **overrides} if overrides else None,
                                      stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         self._children[directory] = child
         (directory / LAUNCH).write_text(json.dumps({"pid": child.pid}), encoding="utf-8")

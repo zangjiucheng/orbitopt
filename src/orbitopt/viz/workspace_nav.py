@@ -58,6 +58,7 @@ class PaletteItem:
     label: str
     detail: str = ""
     action: Callable[[], None] = field(default=lambda: None, compare=False, repr=False)
+    path: str = ""
 
 
 def filter_items(items: Iterable[PaletteItem], query: str, limit: int = 40) -> list[PaletteItem]:
@@ -69,7 +70,7 @@ def filter_items(items: Iterable[PaletteItem], query: str, limit: int = 40) -> l
     scored: list[tuple[float, int, PaletteItem]] = []
     for order, item in enumerate(items):
         label, kind, detail = item.label.lower(), item.kind.lower(), item.detail.lower()
-        haystack = f"{kind} {label} {detail}"
+        haystack = f"{kind} {label} {detail} {item.path.lower()}"
         if not all(w in haystack for w in words):
             continue
         score = 0.0
@@ -193,6 +194,11 @@ class WorkspaceBar(QWidget):
         self.addActions(menu.actions())   # so the shortcuts work while the menu is closed
         self.advanced_button.setMenu(menu)
         layout.addStretch(1)
+        self.tasks_button = QPushButton("Tasks")
+        self.tasks_button.setObjectName("workspaceSearch")
+        self.tasks_button.setToolTip("View active tasks and saved results")
+        layout.addWidget(self.tasks_button)
+        layout.addSpacing(6)
         self.search_button = QPushButton("Search   Ctrl K")
         self.search_button.setObjectName("workspaceSearch")
         self.search_button.setToolTip("Jump to any mission, run, vehicle, workspace or setting (Ctrl/Cmd+K)")
@@ -289,7 +295,7 @@ class CommandPalette(QDialog):
         layout.setSpacing(0)
         self.query = QLineEdit()
         self.query.setObjectName("paletteQuery")
-        self.query.setPlaceholderText("Jump to a mission, run, vehicle, workspace or setting…")
+        self.query.setPlaceholderText("Find a task, mission, run, vehicle, workspace or setting…")
         self.query.textChanged.connect(self._refilter)
         self.query.installEventFilter(self)
         layout.addWidget(self.query)
@@ -298,6 +304,13 @@ class CommandPalette(QDialog):
         self.results.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.results.itemActivated.connect(self._activate)
         layout.addWidget(self.results, 1)
+        self.hint = QLabel()
+        self.hint.setTextFormat(Qt.PlainText)
+        self.hint.setObjectName("paletteHint")
+        self.hint.setMargin(10)
+        layout.addWidget(self.hint)
+        self.empty_hint = "No matching commands. Try a different search."
+        self.limit = 40
         self._items: list[PaletteItem] = []
         self._shown: list[PaletteItem] = []
 
@@ -311,15 +324,33 @@ class CommandPalette(QDialog):
         self.show()
         self.query.setFocus()
 
+    def update_items(self, items: Sequence[PaletteItem]) -> None:
+        """Keep the highlighted destination when a background job changes state or rank."""
+        old = self.results.currentRow()
+        chosen = self._shown[old] if 0 <= old < len(self._shown) else None
+        if self._items == list(items):
+            return
+        self._items = list(items)
+        self._refilter(self.query.text())
+        if chosen:
+            for i, item in enumerate(self._shown):
+                if item == chosen or (chosen.path and item.path == chosen.path):
+                    self.results.setCurrentRow(i)
+                    break
+
     def _refilter(self, text: str) -> None:
-        self._shown = filter_items(self._items, text)
+        self._shown = filter_items(self._items, text, self.limit)
         self.results.clear()
         for item in self._shown:
-            row = QListWidgetItem(f"{item.kind.upper():<10} {item.label}"
+            row = QListWidgetItem(f"{item.kind.upper():<13} {item.label}"
                                   + (f"   {item.detail}" if item.detail else ""))
+            row.setToolTip("\n".join(filter(None, (item.label, item.detail, item.path))))
             self.results.addItem(row)
         if self._shown:
             self.results.setCurrentRow(0)
+            self.hint.setText("↑ ↓  Select      Enter  Open      Esc  Close")
+        else:
+            self.hint.setText("No matches. Try a different search." if text.strip() else self.empty_hint)
 
     def _activate(self, row_item: QListWidgetItem | None = None) -> None:
         row = self.results.row(row_item) if row_item is not None else self.results.currentRow()

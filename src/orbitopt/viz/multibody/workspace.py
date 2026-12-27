@@ -795,6 +795,10 @@ class MultiBodyWorkspace(QWidget):
                          ("PASS " if check["ok"] else "FAIL ") + check["detail"]])
         fill_table(self.table_study, rows)
 
+    @property
+    def busy(self) -> bool:
+        return self._thread is not None
+
     def shutdown(self) -> None:
         """Stop the page's worker before the window closes."""
         if self._thread is not None:

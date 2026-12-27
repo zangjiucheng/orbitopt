@@ -400,6 +400,11 @@ class MissionControlWindow(QMainWindow):
         self.workspace_bar.inspector_toggle_requested.connect(self._toggle_info_panel)
         root.addWidget(self.workspace_bar)
         self.palette = CommandPalette(self)
+        self.tasks = CommandPalette(self)
+        self.tasks.limit = records.MOST_FOLDERS
+        self.tasks.query.setPlaceholderText("Filter tasks by name, status, type or folder…")
+        self.tasks.empty_hint = "No tasks yet. Start a tour, orbit launch or method run in Research."
+        self.workspace_bar.tasks_button.clicked.connect(self._open_tasks)
 
         # The home page: pure Qt, so nothing loads 3D/VTK before a workspace needs it.
         self.research_page = ResearchPage(others=self._folders_with_work)
@@ -497,6 +502,13 @@ class MissionControlWindow(QMainWindow):
         self.multibody_host = QWidget()
         QVBoxLayout(self.multibody_host).setContentsMargins(0, 0, 0, 0)
         self.multibody_workspace = None
+        self._active_pages = ()
+        self._task_count = 0
+        self._task_items = []
+        self.research_page.tasks_changed.connect(self._update_tasks)
+        self._activity_timer = QTimer(self)
+        self._activity_timer.timeout.connect(self._check_activity)
+        self._activity_timer.start(1000)
         self._multibody_index = self.center_stack.addWidget(self.multibody_host)
         # QStackedWidget includes hidden pages in its minimum size. The
         # comparison page must not impose its height on the 3D workspace.
@@ -636,6 +648,9 @@ class MissionControlWindow(QMainWindow):
             for button in rail.findChildren(QPushButton):
                 button.hide()
         self.preferences = PreferencesDialog(self)   # one for the app; Optimize adds its Connection section
+        self.research_page.script_page.chat.settings_button.clicked.connect(self._open_preferences)
+        self.research_page.card.settings_button.clicked.connect(self._open_preferences)
+        self._sync_research_connection()
         self._build_menu()
         from PySide6.QtGui import QKeySequence, QShortcut
 
@@ -1813,6 +1828,45 @@ class MissionControlWindow(QMainWindow):
                 self._show_view()
         self._sync_workspace()
 
+    def _check_activity(self) -> None:
+        pages = ((OPTIMIZE, "Optimize", self.optimize_workspace),
+                 (ENVIRONMENTS, "Environment", self.environment_workspace),
+                 (MULTIBODY, "Multi-body", self.multibody_workspace))
+        active = tuple((key, name) for key, name, page in pages if page is not None and page.busy)
+        if active != self._active_pages:
+            finished = set(self._active_pages) - set(active)
+            self._active_pages = active
+            self._update_tasks()
+            if finished:
+                self.research_page.refresh_tasks()
+
+    def _update_tasks(self) -> None:
+        from orbitopt.viz.research.tasks import destinations
+
+        snapshot = self.research_page.snapshot
+        count, items = destinations(snapshot.runs if snapshot else (), self._visit_task)
+        live = [PaletteItem("Running", name, "Open workspace", lambda k=key: self._on_workspace(k))
+                for key, name in self._active_pages]
+        self._task_items = live + items
+        self._task_count = count + len(live)
+        self.workspace_bar.tasks_button.setText(f"Tasks · {self._task_count} running" if self._task_count else "Tasks")
+        if self.tasks.isVisible():
+            self.tasks.update_items(self._task_items)
+        if self.palette.isVisible():
+            self.palette.update_items(self._palette_items())
+
+    def _visit_task(self, directory: Path) -> None:
+        if self._loading:
+            self.statusBar().showMessage("Wait for the mission to load before opening a task.", 4000)
+            return
+        self._show_home()
+        self.research_page.open_task(directory)
+
+    def _open_tasks(self) -> None:
+        self._check_activity()
+        self.research_page.refresh_tasks()
+        self.tasks.open_with(self._task_items)
+
     def _palette_items(self) -> list[PaletteItem]:
         items = [PaletteItem("Workspace", "Research", "home: solve a tour, improve the method", self._show_home)]
         items.extend(PaletteItem("Workspace", label, tip, lambda k=key: self._on_workspace(k))
@@ -1829,6 +1883,7 @@ class MissionControlWindow(QMainWindow):
                                  lambda: self._on_workspace(OPTIMIZE)))
         items.append(PaletteItem("Settings", "Preferences", "model connection, model ID, solver planner",
                                  self._open_preferences))
+        items.append(PaletteItem("Tasks", "View all tasks", "running, interrupted and saved work", self._open_tasks))
         sb = self.sidebar
         for i in range(sb.mission_list.count()):
             row = sb.mission_list.item(i)
@@ -1838,10 +1893,20 @@ class MissionControlWindow(QMainWindow):
                                      lambda e=entry: self._palette_run(e.path)))
         for name in self.flightlab_nav.vehicle_names():
             items.append(PaletteItem("Vehicle", name, "", lambda n=name: self._palette_vehicle(n)))
+        items.extend(self._task_items)
         return items
 
     def _open_palette(self) -> None:
+        self._check_activity()
+        self.research_page.refresh_tasks()
         self.palette.open_with(self._palette_items())
+
+    def _sync_research_connection(self) -> None:
+        from PySide6.QtCore import QSettings
+
+        from orbitopt.viz.optimize.settings import research_overrides
+
+        self.research_page.set_connection(research_overrides(QSettings("orbitopt", "Mission Control")))
 
     def _open_preferences(self) -> None:
         """Preferences (Ctrl+, / Cmd+, and the palette). Its Connection section is the Optimize session's,
@@ -1909,6 +1974,8 @@ class MissionControlWindow(QMainWindow):
 
             self.optimize_workspace = WorkbenchPage(settings=QSettings("orbitopt", "Mission Control"),
                                                     preferences=self.preferences)
+            if self.optimize_workspace.session is not None:
+                self.optimize_workspace.settings_page.applied.connect(self._sync_research_connection)
             self.optimize_host.layout().addWidget(self.optimize_workspace)
 
     def _leave_optimize(self) -> None:
@@ -2764,6 +2831,10 @@ class MissionControlWindow(QMainWindow):
         down and prints errors on the way out (the same reason tests call
         plotter.close() before window.close()). Also stop the animation timer and
         any in-flight scene-loading thread so nothing fires mid-teardown."""
+        if not self.research_page.script_page.confirm_replace():
+            self._restart_pending = False
+            event.ignore()
+            return
         self._set_playing(False)
         if self.optimize_workspace is not None:
             self.optimize_workspace.shutdown()   # cancels a running optimization and waits for its thread
@@ -2776,6 +2847,7 @@ class MissionControlWindow(QMainWindow):
         self._rotation_timer.stop()
         self._tile_timer.stop()
         self._source_timer.stop()
+        self._activity_timer.stop()
         self.research_page.shutdown()   # the runs it started go on
         if self._renderer is not None:
             self._renderer.tiles.shutdown()

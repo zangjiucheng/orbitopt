@@ -7,7 +7,7 @@ import math
 import os
 from urllib.parse import urlsplit
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
@@ -34,8 +34,65 @@ _SOURCES = (
 )
 
 
+def connection_choice(data: dict[str, str], environ=None) -> backend.ProviderChoice:
+    source = data["source"]
+    if source == "mock":
+        return backend.MOCK
+    if source == "env":
+        provider = next((c for c in backend.provider_choices(environ) if c.key == "env"), None)
+        if provider is None:
+            raise ValueError("The environment does not describe a provider. Check LLM_* and try again.")
+        return provider
+    if not data["model"]:
+        raise ValueError("Enter a model ID.")
+    endpoint = data["endpoint"]
+    if endpoint:
+        try:
+            url = urlsplit(endpoint)
+            if (url.scheme not in ("http", "https") or not url.hostname or url.username is not None
+                    or url.query or url.fragment or any(char.isspace() for char in endpoint)):
+                raise ValueError
+            _ = url.port
+        except ValueError:
+            raise ValueError("Enter an HTTP(S) base URL without credentials, query parameters or fragments.") from None
+    if source == "openai_compat" and not endpoint:
+        raise ValueError("Enter the OpenAI-compatible API base URL.")
+    timeout = None
+    if data["timeout"]:
+        try:
+            timeout = float(data["timeout"])
+        except ValueError:
+            raise ValueError("Enter a positive timeout in seconds.") from None
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError("Enter a positive timeout in seconds.")
+    return backend.ProviderChoice("custom", source, data["model"], endpoint or None,
+                                  llm_env.API_KEY if source in llm_env.KEYED_KINDS else None, timeout)
+
+
+def research_overrides(settings) -> dict[str, str] | None:
+    """Only non-secret overrides for the app's model. No saved choice keeps the CLI environment."""
+    if settings is None or not settings.contains(_KEY):
+        return None
+    try:
+        data = json.loads(settings.value(_KEY))
+        if not isinstance(data, dict) or data.get("source") not in (*llm_env.KINDS, "env", "mock"):
+            return {llm_env.MODEL: ""}
+        if data["source"] == "env":
+            return None
+        choice = connection_choice({k: data[k].strip() if isinstance(data.get(k), str) else ""
+                                    for k in ("source", "model", "endpoint", "timeout")})
+    except (TypeError, ValueError):
+        return {llm_env.MODEL: ""}
+    if not choice.real:
+        return {llm_env.MODEL: ""}
+    return {llm_env.KIND: choice.kind, llm_env.MODEL: choice.model,
+            llm_env.BASE_URL: choice.base_url or "", llm_env.TIMEOUT_S: str(choice.timeout_s or "")}
+
+
 class OptimizationSettings(QWidget):
-    """Edit a connection and apply it to subsequent Optimize jobs."""
+    """Edit the shared connection and the Optimize planner."""
+
+    applied = Signal()
 
     def __init__(self, session: StudioSession, settings):
         super().__init__()
@@ -55,7 +112,7 @@ class OptimizationSettings(QWidget):
         body = QVBoxLayout(card)
         body.setContentsMargins(20, 18, 20, 18)
         body.setSpacing(12)
-        title = QLabel("Model connection")
+        title = QLabel("Model connection for Research and Optimize")
         title.setStyleSheet(f"font-size: 17px; font-weight: 600; color: {INK_PRIMARY};")
         body.addWidget(title)
         form = QFormLayout()
@@ -126,40 +183,6 @@ class OptimizationSettings(QWidget):
             "planner": self.planner_combo.currentData(),
         }
 
-    def _provider(self, data: dict[str, str]) -> backend.ProviderChoice:
-        source = data["source"]
-        if source == "mock":
-            return backend.MOCK
-        if source == "env":
-            provider = next((c for c in backend.provider_choices(self.session.environ) if c.key == "env"), None)
-            if provider is None:
-                raise ValueError("The environment does not describe a provider. Check LLM_* and try again.")
-            return provider
-        if not data["model"]:
-            raise ValueError("Enter a model ID.")
-        endpoint = data["endpoint"]
-        if endpoint:
-            try:
-                url = urlsplit(endpoint)
-                if (url.scheme not in ("http", "https") or not url.hostname or url.username is not None
-                        or url.query or url.fragment or any(char.isspace() for char in endpoint)):
-                    raise ValueError
-                _ = url.port
-            except ValueError:
-                raise ValueError("Enter an HTTP(S) base URL without credentials, query parameters or fragments.") from None
-        if source == "openai_compat" and not endpoint:
-            raise ValueError("Enter the OpenAI-compatible API base URL.")
-        timeout = None
-        if data["timeout"]:
-            try:
-                timeout = float(data["timeout"])
-            except ValueError:
-                raise ValueError("Enter a positive timeout in seconds.") from None
-            if not math.isfinite(timeout) or timeout <= 0:
-                raise ValueError("Enter a positive timeout in seconds.")
-        return backend.ProviderChoice("custom", source, data["model"], endpoint or None,
-                                      llm_env.API_KEY if source in llm_env.KEYED_KINDS else None, timeout)
-
     def _restore(self) -> None:
         try:
             saved = json.loads(self.settings.value(_KEY, "{}")) if self.settings is not None else {}
@@ -181,7 +204,7 @@ class OptimizationSettings(QWidget):
     def _apply(self, *, save: bool = True) -> None:
         data = self._data()
         try:
-            provider = self._provider(data)
+            provider = connection_choice(data, self.session.environ)
             self.session.set_connection(provider, data["planner"])
         except (ValueError, RuntimeError) as exc:
             self.result.setStyleSheet(f"color: {DANGER};")
@@ -189,5 +212,6 @@ class OptimizationSettings(QWidget):
             return
         if save and self.settings is not None:
             self.settings.setValue(_KEY, json.dumps(data))
+            self.applied.emit()
         self.result.setStyleSheet(f"color: {SUCCESS};")
         self.result.setText("Settings applied." if save else "")

@@ -1,12 +1,21 @@
 """A new task as a script, with a chat beside it that can change the script. Neither can start the task."""
 from __future__ import annotations
 
+import os
 import threading
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QPushButton, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QFileDialog,
+    QHBoxLayout,
+    QMessageBox,
+    QPushButton,
+    QSplitter,
+    QVBoxLayout,
+    QWidget,
+)
 
 from orbitopt import llm_env
 from orbitopt.viz.workbench.chat import Answer, ask
@@ -19,8 +28,7 @@ from .script import Task, default_task, parse, render, system
 
 HINT = ("Say what you want to research, for example: improve the search method with 100 programs and at most 3 hours, "
         "or: find a route to Jupiter with a launch in 2031.")
-NO_MODEL = ("Chat needs a model. Set LLM_MODEL, LLM_BASE_URL and LLM_API_KEY before you open the app. You can still "
-            "change the script by hand.")
+NO_MODEL = "Choose a model in Connections or set LLM_MODEL for the environment. You can still edit the script."
 NO_KEY = "The model needs an API key. Set LLM_API_KEY before you open the app."
 REVIEW = "Review and start"
 
@@ -42,6 +50,7 @@ class ScriptPage(QWidget):
         self._results = results
         self._asked = 0
         self._thinking = False
+        self.overrides: dict[str, str] | None = None
         self._reply = _Reply()
         self._reply.ready.connect(self._answered)
         self.script = ScriptView(
@@ -82,24 +91,51 @@ class ScriptPage(QWidget):
         whole.setContentsMargins(0, 0, 0, 0)
         whole.addWidget(splitter)
         self.script.show_script(render(default_task()))
+        self._clean_text = self.script.edit.toPlainText()
         self.refresh()
 
-    def open(self, value=None) -> None:
+    def _mark_clean(self) -> None:
+        self._clean_text = self.script.edit.toPlainText()
+        self._update_save_label()
+
+    def _update_save_label(self) -> None:
+        dirty = self.script.edit.toPlainText() != self._clean_text
+        self.script.save_button.setText("Save changes…" if dirty else "Save as…")
+
+    def confirm_replace(self) -> bool:
+        if self.script.edit.toPlainText() == self._clean_text:
+            return True
+        choice = QMessageBox.question(self, "Unsaved Research script", "Save your script before continuing?",
+                                      QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel, QMessageBox.Cancel)
+        return choice == QMessageBox.Discard or (choice == QMessageBox.Save and self._save_file())
+
+    def open(self, value=None) -> bool:
         """Show ``value``, the content of a form, or go on with what is here. A text that says the same stays."""
         if value is not None:
             task = Task.of(value)
             if self.script.script != task:
+                if not self.confirm_replace():
+                    return False
                 self._forget_question()
                 self.script.discard()
                 self.script.show_script(render(task))
+                self._mark_clean()
         self.refresh()
         self.chat.edit.setFocus()
+        return True
+
+    def set_connection(self, overrides: dict[str, str] | None) -> None:
+        if overrides != self.overrides:
+            self._forget_question()
+            self.overrides = overrides
+        self.refresh()
 
     def refresh(self) -> None:
-        provider = configured_provider()
+        self._update_save_label()
+        provider = configured_provider({**os.environ, **(self.overrides or {})})
         ready = provider is not None and provider.ready
         self.chat.show_state(provider.label if ready else None, not self._thinking, thinking=self._thinking)
-        self.chat.settings_button.hide()
+        self.chat.settings_button.show()
         if provider is not None and not ready:
             self.chat.note.setText(NO_KEY)
         self.script.edit.setReadOnly(self._thinking)
@@ -112,6 +148,7 @@ class ScriptPage(QWidget):
         task, text = self.script.script, self.script.edit.toPlainText()
         self.script.adopt(text)
         self.script.show_script(render(task))
+        self._update_save_label()
         self.review_requested.emit(task)
 
     # ------------------------------------------------------------------------------------------------- the chat
@@ -122,11 +159,13 @@ class ScriptPage(QWidget):
         self._asked += 1
         number, self._thinking = self._asked, True
         known = render(default_task())
+        overrides = self.overrides
 
         def work() -> None:
             answer, error = None, ""
             try:
-                provider = llm_env.provider_from_env()
+                provider = (llm_env.provider_from_env() if overrides is None
+                            else llm_env.provider_from_env({**os.environ, **overrides}))
                 if provider is None:
                     raise RuntimeError("no model is configured")
                 answer = ask(provider, text, script=script, earlier=earlier, results=results, system=system(),
@@ -153,9 +192,10 @@ class ScriptPage(QWidget):
 
     def _forget_question(self) -> None:
         """An answer to a question about another script no longer fits."""
-        if self._thinking:
-            self._thinking = False
-            self.chat.add("model", "", "Not waited for, because another task was opened.")
+        self._asked += 1
+        self._thinking = False
+        self.chat.clear()
+        self.chat.edit.clear()
 
     def shutdown(self) -> None:
         self._thinking = False
@@ -166,17 +206,29 @@ class ScriptPage(QWidget):
         path, _filter = QFileDialog.getOpenFileName(self, "Open a script", "", "Script (*.yaml *.yml);;All files (*)")
         if path:
             try:
-                self.script.propose(Path(path).read_text(encoding="utf-8"))
+                text = Path(path).read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError) as error:
                 self._say(f"Not opened: {error}")
+                return
+            if self.confirm_replace():
+                self._forget_question()
+                self.script.discard()
+                self.script.show_script(text)
+                self._mark_clean()
+                self.refresh()
 
-    def _save_file(self) -> None:
+    def _save_file(self) -> bool:
         path, _filter = QFileDialog.getSaveFileName(self, "Save the script", "research.yaml", "Script (*.yaml)")
         if path:
             try:
                 Path(path).write_text(self.script.edit.toPlainText(), encoding="utf-8")
+                self._mark_clean()
+                return True
             except OSError as error:
                 self._say(f"Not saved: {error}")
+                if not self.isVisible():
+                    QMessageBox.warning(self.window(), "Script not saved", str(error))
+        return False
 
     def _say(self, problem: str) -> None:
         self.problem.setText(problem)
