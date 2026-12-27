@@ -23,8 +23,18 @@ from .ascent_panel import AscentPanel
 from .card import text_label
 from .detail import BADGES, age, fill_whole, plain_table, titled_card
 from .launch_panel import LaunchPanel
-from .mission import ARRIVAL, ASCENT, LAUNCH, RELIABILITY, ROUTE, VIEW, mission_scene, short_name
-from .mission import site_label, starts_at_earth
+from .mission import (
+    ARRIVAL,
+    ASCENT,
+    LAUNCH,
+    RELIABILITY,
+    ROUTE,
+    VIEW,
+    mission_scene,
+    short_name,
+    site_label,
+    starts_at_earth,
+)
 from .reliability_panel import ReliabilityPanel
 from .runs import Answer, State
 
@@ -95,12 +105,35 @@ class AnswerDetail(QWidget):
         self.events = plain_table("Date", "Event", "Burn", "Altitude", wide=3)
         column.addWidget(self.events)
         grid.addWidget(frame, 1, 0, 1, 2)
-        grid.addWidget(self._build_flight_check(), 2, 0)
-        grid.addWidget(self._build_planet_check(), 2, 1)
+        self._checks = QGridLayout()
+        self._checks.setSpacing(14)
+        self._flight_check = self._build_flight_check()
+        self._planet_check = self._build_planet_check()
+        grid.addLayout(self._checks, 2, 0, 1, 2)
+        self._layout_mode = None
+        self._arrange_results()
         frame, column = titled_card("What is not modelled")
         self.not_modelled = text_label()
         column.addWidget(self.not_modelled)
         grid.addWidget(frame, 3, 0, 1, 2)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._arrange_results()
+
+    def _arrange_results(self) -> None:
+        """Keep dates intact and give both verification tables room for their units."""
+        columns = 2 if self.width() < 700 else 4
+        stacked = self.width() < 940
+        if self._layout_mode == (columns, stacked):
+            return
+        self._layout_mode = columns, stacked
+        for i, (label, number) in enumerate(self._metrics):
+            row, col = divmod(i, columns)
+            self._metric_grid.addWidget(label, 2 * row, col)
+            self._metric_grid.addWidget(number, 2 * row + 1, col)
+        self._checks.addWidget(self._flight_check, 0, 0)
+        self._checks.addWidget(self._planet_check, int(stacked), int(not stacked))
 
     # ------------------------------------------------------------------------------------------------- building
     def _build_header(self) -> QHBoxLayout:
@@ -144,15 +177,18 @@ class AnswerDetail(QWidget):
         return frame
 
     def _build_result(self) -> QFrame:
-        frame, column = titled_card("Lowest cost found")
-        grid = QGridLayout()
+        frame, column = titled_card("Best route found")
+        grid = self._metric_grid = QGridLayout()
         grid.setHorizontalSpacing(28)
         grid.setVerticalSpacing(4)
         self.numbers: dict[str, QLabel] = {}
-        for i, name in enumerate(("Total delta-v", "Flight time", "Launch", "Arrival")):
+        self._metrics = []
+        for name in ("Total delta-v", "Flight time", "Launch", "Arrival"):
             self.numbers[name] = text_label("—", "bigNumber")
-            grid.addWidget(text_label(name, "fieldLabel"), 0, i)
-            grid.addWidget(self.numbers[name], 1, i)
+            self.numbers[name].setWordWrap(False)
+            self.numbers[name].setTextInteractionFlags(Qt.TextSelectableByMouse)
+            self.numbers[name].setAccessibleName(name)
+            self._metrics.append((text_label(name, "fieldLabel"), self.numbers[name]))
         column.addLayout(grid)
         self.agreement = text_label(name="verdict")
         column.addWidget(self.agreement)
@@ -161,7 +197,7 @@ class AnswerDetail(QWidget):
         return frame
 
     def _build_flight_check(self) -> QFrame:
-        frame, column = titled_card("Check: flown again numerically")
+        frame, column = titled_card("Independent flight check")
         self.flight_verdict = text_label(name="verdict")
         column.addWidget(self.flight_verdict)
         self.measures = plain_table("Largest error in", "Found", "Limit")
@@ -170,7 +206,7 @@ class AnswerDetail(QWidget):
         return frame
 
     def _build_planet_check(self) -> QFrame:
-        frame, column = titled_card("Check: planet positions")
+        frame, column = titled_card("Planet position check")
         self.planet_verdict = text_label(name="verdict")
         column.addWidget(self.planet_verdict)
         self.positions = plain_table("Encounter", "Apart, km", "Limit, km")
@@ -254,7 +290,7 @@ class AnswerDetail(QWidget):
         facts = []
         if answer.record:
             question = answer.record["question"]
-            facts = [f"launch from {question['launch_from']} to {question['launch_to']}",
+            facts = [f"Launch window {question['launch_from']} to {question['launch_to']}",
                      f"{question['effort']} effort"]
             if question["max_total_days"]:
                 facts.append(f"at most {question['max_total_days']:,.0f} days")
@@ -287,9 +323,9 @@ class AnswerDetail(QWidget):
             self.numbers[name].setText(text)
         self.agreement.setText(agreement["text"])
         self.agreement.setStyleSheet(f"color: {SUCCESS if 2 * agreement['close'] >= agreement['seeds'] else WARNING};")
-        self.spread.setText(f"Of {agreement['seeds']} searches {agreement['valid']} found a route that keeps the "
-                            f"limits. Best {agreement['best_m_s']:,.0f}, median {agreement['median_m_s']:,.0f}, "
-                            f"worst {agreement['worst_m_s']:,.0f} m/s. The lowest cost found is not a proven minimum.")
+        self.spread.setText(f"{agreement['valid']} of {agreement['seeds']} searches met all limits. "
+                            f"Delta-v ranged from {agreement['best_m_s']:,.0f} to {agreement['worst_m_s']:,.0f} m/s "
+                            f"(median {agreement['median_m_s']:,.0f} m/s).")
         fill_whole(self.events, [[event["date"][:10], f"{event['kind'].capitalize()}, {event['planet'].capitalize()}",
                                   f"{event['burn_m_s']:,.1f} m/s", _altitude(event)] for event in events])
 

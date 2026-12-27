@@ -5,13 +5,22 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from PySide6.QtCore import QDate, Qt, Signal
-from PySide6.QtWidgets import QComboBox, QDateEdit, QFormLayout, QFrame, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QComboBox,
+    QDateEdit,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from orbitopt.launch.launch_sites import default_launch_sites, get_launch_site
 from orbitopt.solve.launch import LaunchError
 from orbitopt.solve.orbit import ORBIT_MODELS, REQUEST, RESULT, OrbitRequest, searches
 
-from .card import text_label
+from .card import mark_invalid, text_label
 from .launch_panel import number_field
 from .mission import site_label, time_note
 from .solve_card import form_row
@@ -33,16 +42,15 @@ class OrbitCard(QFrame):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("card")
-        self.setMaximumWidth(680)
+        self.setMaximumWidth(760)
         self._folder: Path | None = None
         self._filling = False
         column = QVBoxLayout(self)
         column.setContentsMargins(22, 18, 22, 20)
         column.setSpacing(12)
-        column.addWidget(text_label("Launch to orbit", "cardTitle"))
-        column.addWidget(text_label("Searches for the steering that takes a rocket into an orbit around Earth, flies "
-                                    "it, checks it with another program and shows it in 3D. It runs on this computer "
-                                    "only. No model is asked."))
+        column.addWidget(text_label("Launch to orbit", "runTitle"))
+        column.addWidget(text_label("Plan an ascent to Earth orbit, verify the flight independently and view it in 3D. "
+                                    "Runs locally without a model."))
         self.vehicle, self.site = QComboBox(), QComboBox()
         for key, model in ORBIT_MODELS.items():
             self.vehicle.addItem(model.name, key)
@@ -52,24 +60,27 @@ class OrbitCard(QFrame):
         self.inclination = number_field("°", 0, 180, 1)
         self.inclination.setDecimals(1)
         self.payload = number_field(" kg", 0, MOST_PAYLOAD_KG, 500)
-        self.payload.setSpecialValueText("Search for the most")
+        self.payload.setSpecialValueText("Maximize payload")
         self.day = QDateEdit()
         self.day.setDisplayFormat("yyyy-MM-dd")
         self.day.setCalendarPopup(True)
         for field, width in ((self.low, 110), (self.high, 110), (self.inclination, 110), (self.payload, 190),
                              (self.day, 150)):
             field.setFixedWidth(width)
+        for field, label in ((self.low, "Lowest altitude"), (self.high, "Highest altitude"),
+                             (self.inclination, "Inclination"), (self.payload, "Payload"),
+                             (self.day, "Launch day, UTC"), (self.vehicle, "Rocket"), (self.site, "Launch site")):
+            field.setAccessibleName(label)
         form = QFormLayout()
         form.setLabelAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form.setHorizontalSpacing(20)
         form.setVerticalSpacing(8)
         self.reach = text_label()
-        self.reach.setWordWrap(False)
         for text, field in (("Rocket", self.vehicle), ("Launch from", self.site),
                             ("Altitude", form_row(self.low, "to", self.high)),
                             ("Inclination", form_row(self.inclination, self.reach)),
-                            ("Payload", form_row(self.payload, "0 searches for the most")),
+                            ("Payload", form_row(self.payload, "Set to 0 to maximize payload")),
                             ("Launch day, UTC", form_row(self.day))):
             label = text_label(text, "fieldLabel")
             label.setWordWrap(False)
@@ -144,9 +155,14 @@ class OrbitCard(QFrame):
         self.about.setText(model.match[0] if model else "")
         self.about.setVisible(model is not None)
         problem = ""
-        if not any(low <= self.inclination.value() <= high for low, high in bands):
+        unreachable = not any(low <= self.inclination.value() <= high for low, high in bands)
+        reversed_bounds = self.low.value() > self.high.value()
+        mark_invalid(self.inclination, unreachable)
+        mark_invalid(self.low, reversed_bounds)
+        mark_invalid(self.high, reversed_bounds)
+        if unreachable:
             problem = "The rocket cannot reach this inclination from this launch site."
-        elif self.low.value() > self.high.value():
+        elif reversed_bounds:
             problem = "The lowest altitude is above the highest."
         else:
             try:

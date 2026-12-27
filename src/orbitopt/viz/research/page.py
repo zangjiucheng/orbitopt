@@ -5,14 +5,16 @@ a fresh ``Snapshot``. The page asks again a moment after it has drawn the last o
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, replace
 from pathlib import Path
-from typing import Callable, Sequence
 
 from PySide6.QtCore import QObject, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtGui import QShortcut
 from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
+    QLineEdit,
     QMenu,
     QPushButton,
     QScrollArea,
@@ -67,6 +69,7 @@ QWidget#runColumn {{ background: {PANEL}; border-right: 1px solid {HAIRLINE}; }}
 QTreeWidget#missionTree {{ background: {PANEL}; border: none; color: {INK_PRIMARY}; outline: 0;
     show-decoration-selected: 1; selection-background-color: {ACCENT_DIM}; }}
 QTreeWidget#missionTree::item {{ padding: 4px 6px 4px 2px; }}
+QTreeWidget#missionTree::item:hover {{ background: {PANEL_RAISED}; }}
 QTreeWidget#missionTree::item:selected {{ background: {ACCENT_DIM}; color: {INK_PRIMARY}; }}
 QLabel#runTitle {{ font-size: 18px; font-weight: 650; color: {INK_PRIMARY}; min-height: 24px; }}
 QFrame#card {{ background: {PANEL}; border: 1px solid {HAIRLINE}; }}
@@ -85,6 +88,12 @@ QPlainTextEdit#code {{ border: none; font-family: {FONT_MONO}; font-size: 12px; 
 QHeaderView::section {{ color: {INK_SECONDARY}; }}
 QTableWidget::item {{ padding: 0 6px; }}
 QComboBox, QLineEdit, QAbstractSpinBox {{ min-height: 20px; padding: 3px 6px; color: {INK_PRIMARY}; }}
+QComboBox:focus, QLineEdit:focus, QAbstractSpinBox:focus, QPushButton:focus {{ border: 1px solid {INK_PRIMARY}; }}
+QLineEdit[invalid="true"], QAbstractSpinBox[invalid="true"] {{ border: 1px solid {WARNING}; }}
+QWidget#researchBody QPushButton#primaryAction:enabled {{ background: {INK_PRIMARY}; color: {BG_VOID}; min-width: 90px; }}
+QWidget#researchBody QPushButton#primaryAction:hover:enabled {{ background: {INK_SECONDARY}; }}
+QWidget#researchBody QPushButton#primaryAction:focus {{ border: 2px solid {INK_SECONDARY}; }}
+QWidget#routeStrip {{ background: {PANEL_RAISED}; }}
 QTabBar::tab:!selected {{ color: {INK_MUTED}; }}
 """
 
@@ -231,11 +240,25 @@ class ResearchPage(QWidget):
         self.partly = text_label(f"Only the nearest {MOST_FOLDERS:,} folders in this large one were searched.")
         self.partly.hide()
         top.addWidget(self.partly)
-        self.empty = text_label("Nothing in this folder yet.")
+        self.empty = text_label("No saved work yet. Start with New or explore the built-in missions below.")
         self.empty.hide()
         top.addWidget(self.empty)
+        self.filter_box = QLineEdit()
+        self.filter_box.setPlaceholderText("Filter missions, runs and resources")
+        self.filter_box.setAccessibleName("Filter missions, runs and resources")
+        self.filter_box.setClearButtonEnabled(True)
+        self.filter_box.setToolTip("Filter by name, step or status. Press Esc to clear.")
+        escape = QShortcut(Qt.Key_Escape, self.filter_box)
+        escape.setContext(Qt.WidgetShortcut)
+        escape.activated.connect(self.filter_box.clear)
+        top.addWidget(self.filter_box)
+        self.no_matches = text_label("No matches. Try another name or clear the filter.")
+        self.no_matches.hide()
+        top.addWidget(self.no_matches)
         column.addLayout(top)
         self.tree = MissionTree()
+        self.filter_box.textChanged.connect(self.tree.filter_work)
+        self.tree.no_matches.connect(self.no_matches.setVisible)
         self.tree.picked.connect(self._picked)
         column.addWidget(self.tree, 1)
         self._show_folder()
@@ -354,6 +377,7 @@ class ResearchPage(QWidget):
         self._refresh()
 
     def _show_folder(self) -> None:
+        self.filter_box.clear()
         self.folder_label.setText(str(self.folder))
         self.folder_label.setToolTip(f"New work is saved in {self.folder}")
 
@@ -438,6 +462,8 @@ class ResearchPage(QWidget):
         if snapshot.folder == self.folder:
             first, self._snapshot = self._snapshot is None, snapshot
             self._selected = started or self._selected
+            if started:
+                self.filter_box.clear()
             self.tree.show_work(snapshot.runs)
             self.empty.setVisible(not snapshot.runs)
             self.partly.setVisible(not snapshot.complete)
@@ -548,11 +574,11 @@ class ResearchPage(QWidget):
         self._submit(lambda runs: runs.resume(run.directory))
 
     # ------------------------------------------------------------------------------------------------ lifecycle
-    def showEvent(self, event) -> None:  # noqa: N802 (Qt)
+    def showEvent(self, event) -> None:
         super().showEvent(event)
         self._refresh()
 
-    def hideEvent(self, event) -> None:  # noqa: N802 (Qt)
+    def hideEvent(self, event) -> None:
         self._timer.stop()
         super().hideEvent(event)
 

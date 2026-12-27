@@ -33,15 +33,8 @@ from orbitopt.solve.tour import (
     TourQuestion,
     default_leg_days,
 )
-from orbitopt.viz.theme import (
-    BG_VOID,
-    INK_PRIMARY,
-    INK_SECONDARY,
-    PANEL_RAISED,
-    WARNING,
-)
 
-from .card import text_label
+from .card import mark_invalid, text_label
 from .route_strip import RouteStrip
 
 MAX_FLYBYS = MAX_PLANETS - 2
@@ -96,14 +89,6 @@ class SolveCard(QFrame):
         super().__init__(parent)
         self.setObjectName("card")
         self.setMaximumWidth(760)
-        self.setStyleSheet(f"""
-            QComboBox:focus, QAbstractSpinBox:focus, QPushButton:focus {{ border: 1px solid {INK_PRIMARY}; }}
-            QAbstractSpinBox[invalid="true"] {{ border: 1px solid {WARNING}; }}
-            QPushButton#primaryAction:enabled {{ background: {INK_PRIMARY}; color: {BG_VOID}; min-width: 90px; }}
-            QPushButton#primaryAction:hover:enabled {{ background: {INK_SECONDARY}; }}
-            QPushButton#primaryAction:focus {{ border: 2px solid {INK_SECONDARY}; }}
-            QWidget#routeStrip {{ background: {PANEL_RAISED}; }}
-        """)
         self._folder = Path()
         self._filling = False
         self._route: tuple[str, ...] = ()
@@ -335,12 +320,7 @@ class SolveCard(QFrame):
         for name, fields in (("launch_from", [self.launch_from]), ("launch_to", [self.launch_to]),
                              ("max_total_days", [self.longest]), ("arrival_orbit_km", self.arrival)):
             for field in fields:
-                invalid = name in problems
-                if bool(field.property("invalid")) != invalid:
-                    field.setProperty("invalid", invalid)
-                    field.style().unpolish(field)
-                    field.style().polish(field)
-                    field.update()
+                mark_invalid(field, name in problems)
 
     def _show(self, summary: str = "", problem: str = "", button: str = "Solve") -> None:
         self.summary.setText(summary)

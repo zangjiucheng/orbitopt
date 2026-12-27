@@ -6,15 +6,22 @@ right. Nothing is computed by a click in the tree, except that **3D view** opens
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont
 from PySide6.QtWidgets import QHeaderView, QTreeWidget, QTreeWidgetItem
 
 from orbitopt.launch.launch_sites import default_launch_sites
-from orbitopt.records import ENVIRONMENT, FLIGHT, MULTIBODY, OPTIMIZATION, ROBUST, Record
+from orbitopt.records import (
+    ENVIRONMENT,
+    FLIGHT,
+    MULTIBODY,
+    OPTIMIZATION,
+    ROBUST,
+    Record,
+)
 from orbitopt.scenes.missions import list_missions
 from orbitopt.viz.theme import DANGER, INFO, INK_MUTED, INK_SECONDARY, SUCCESS, WARNING
 
@@ -42,6 +49,8 @@ class Node:
     children: tuple[Node, ...] = ()
     open: bool = True
     """Whether it shows its children until the person folds it."""
+    status: str = ""
+    """Keep the status searchable when the displayed value is a score or cost."""
 
 
 def resources() -> Node:
@@ -87,13 +96,16 @@ def _entry(run: Entry) -> Node:
                                                     run.arrival))
         elif isinstance(run, Run) and state == "ready" and run.best.get("training") is not None:
             text = score(run.best["training"])
-    return Node((ENTRY, run.directory), run.name, text, COLOURS[state], f"{run.name}\n{run.directory}", steps, False)
+    status = state if isinstance(run, Record) else run.state.value
+    return Node((ENTRY, run.directory), run.name, text, COLOURS[state], f"{run.name}\n{run.directory}", steps, False,
+                status=status)
 
 
 class MissionTree(QTreeWidget):
     """``picked`` carries the key of the node that the person chose, also when it was the current one."""
 
     picked = Signal(tuple)
+    no_matches = Signal(bool)
 
     def __init__(self):
         super().__init__()
@@ -111,14 +123,53 @@ class MissionTree(QTreeWidget):
         self._drawn: tuple[Node, ...] = ()
         self._items: dict[tuple, QTreeWidgetItem] = {}
         self._folded: dict[tuple, bool] = {}
+        self._query = ()
+        self._before_filter: dict[tuple, bool] = {}
+        self._unfiltered_scroll = 0
         self._pressed_new = False
         self.key: tuple | None = None
         """The key of the current node."""
         self.currentItemChanged.connect(self._moved)
         self.itemClicked.connect(self._clicked)
-        self.itemExpanded.connect(lambda item: self._folded.update({item.data(0, Qt.UserRole): False}))
-        self.itemCollapsed.connect(lambda item: self._folded.update({item.data(0, Qt.UserRole): True}))
+        self.itemExpanded.connect(self._remember_fold)
+        self.itemCollapsed.connect(self._remember_fold)
         self.show_work(())
+
+    def _remember_fold(self, item: QTreeWidgetItem) -> None:
+        if not self._query:
+            self._folded[item.data(0, Qt.UserRole)] = not item.isExpanded()
+
+    def filter_work(self, text: str) -> None:
+        """Reveal matches without navigating, including when a background refresh rebuilds the tree."""
+        query = tuple(text.casefold().split())
+        if self._query == query:
+            return
+        if not self._query:
+            self._unfiltered_scroll = self.verticalScrollBar().value()
+            self._before_filter = {key: item.isExpanded() for key, item in self._items.items() if item.childCount()}
+        self._query = query
+        self._apply_filter()
+        if not query:
+            self._before_filter.clear()
+        self.verticalScrollBar().setValue(0 if query else self._unfiltered_scroll)
+
+    def _apply_filter(self) -> None:
+        def visit(node: Node, path: str) -> bool:
+            item = self._items[node.key]
+            path += f" {node.label} {node.state} {node.status}".casefold()
+            visible = all(word in path for word in self._query)
+            matches = sum(visit(child, path) for child in node.children)
+            visible = visible or matches > 0
+            if len(node.key) == 1 and node.state:
+                item.setText(1, f"{matches}/{node.state}" if matches < len(node.children) else node.state)
+            item.setHidden(not visible)
+            if node.children:
+                item.setExpanded(visible if self._query else self._before_filter.get(node.key, node.open))
+            return visible
+
+        with QSignalBlocker(self):
+            shown = [visit(node, "") for node in self._drawn]
+        self.no_matches.emit(not any(shown))
 
     def show_work(self, runs: Sequence[Entry]) -> None:
         nodes = (self._resources, *work(runs))
@@ -133,6 +184,8 @@ class MissionTree(QTreeWidget):
             self._draw(node, self.invisibleRootItem())
         self.blockSignals(False)
         self.choose(self.key)
+        if self._query:
+            self._apply_filter()
         self.verticalScrollBar().setValue(place)
 
     def _draw(self, node: Node, parent: QTreeWidgetItem) -> None:
@@ -181,7 +234,7 @@ class MissionTree(QTreeWidget):
         return [key for key in self._items if key[0] == kind]
 
     # A click on a new node changes the current one and clicks it. A click on the current one only clicks it.
-    def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt)
+    def mousePressEvent(self, event) -> None:
         self._pressed_new = False
         super().mousePressEvent(event)
 

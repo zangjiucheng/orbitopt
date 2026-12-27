@@ -21,10 +21,27 @@ from PySide6.QtWidgets import (
 
 from orbitopt.evolve.suites import SUITES
 
-from .config import LIMITS, ConfigError, ModelCaps, Provider, RunConfig, configured_provider, new_name
+from .config import (
+    LIMITS,
+    ConfigError,
+    ModelCaps,
+    Provider,
+    RunConfig,
+    configured_provider,
+    new_name,
+)
 
 RETRY_NOTE = "A request that the provider turns away is sent again and counts as one call."
 NO_PRICE = "No cost is shown, because this app has no reliable source for the price."
+
+
+def mark_invalid(field: QWidget, invalid: bool) -> None:
+    """Refresh the field border only when its validation state changes."""
+    if bool(field.property("invalid")) != invalid:
+        field.setProperty("invalid", invalid)
+        field.style().unpolish(field)
+        field.style().polish(field)
+        field.update()
 
 
 def text_label(text: str = "", name: str = "note") -> QLabel:
@@ -56,15 +73,15 @@ class NewRunCard(QFrame):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("card")
-        self.setMaximumWidth(680)
+        self.setMaximumWidth(760)
         self._folder = Path()
         self.provider: Provider | None = None
         column = QVBoxLayout(self)
         column.setContentsMargins(22, 18, 22, 20)
         column.setSpacing(12)
-        column.addWidget(text_label("New run", "cardTitle"))
-        column.addWidget(text_label("A run starts from a baseline program, tries changed versions of it on training "
-                                    "problems, and grades the best few on held-out problems at the end."))
+        column.addWidget(text_label("Improve the method", "runTitle"))
+        column.addWidget(text_label("Test changes to a baseline program on training problems. "
+                                    "The best versions are then evaluated on held-out problems."))
 
         self.name = QLineEdit()
         self.suite = QComboBox()
@@ -93,6 +110,8 @@ class NewRunCard(QFrame):
             label = text_label(text, "fieldLabel")
             label.setWordWrap(False)
             label.setMinimumHeight(0 if widget in (self.suite_note, self.proposer_note) else 28)
+            if text:
+                widget.setAccessibleName(text)
             self.form.addRow(label, widget)
         column.addLayout(self.form)
 
@@ -173,9 +192,12 @@ class NewRunCard(QFrame):
         try:
             config = self.config()
         except ConfigError as error:
+            mark_invalid(self.name, "name" in error.problems)
             return self._show(problem="\n".join(f"{name.capitalize()}: {text}."
                                                 for name, text in error.problems.items()))
-        if (self._folder / config.name).exists():
+        taken = (self._folder / config.name).exists()
+        mark_invalid(self.name, taken)
+        if taken:
             return self._show(problem=f"{self._folder.name} already has {config.name}. Choose another name.")
         if self._uses_model and not self.provider.ready:
             return self._show(worst_case(config),
