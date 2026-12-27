@@ -43,9 +43,55 @@ press its button.
 | **Solve a tour** | Finds a route between planets. It takes minutes and asks no model. |
 | **Launch to orbit** | Flies a rocket [into an Earth orbit](mission-configs.md#launch-into-an-earth-orbit). It takes minutes and asks no model. |
 | **Improve the method** | Runs the [search for a better method](improve-method.md). It takes hours and may use a model. |
+| **Set up by chat** | Writes any of the three with you, [in a chat](#set-up-work-by-chat). |
 
 You can also start from a resource. Select a rocket or a launch site and click
 **Launch to orbit…**. The form opens with it filled in.
+
+### Set up work by chat
+
+**New › Set up by chat** shows the new task as a script, with a chat beside it. **Change
+by chat** in a form does the same with what the form holds.
+
+<figure>
+  <a href="assets/research-chat.png"><img src="assets/research-chat.png" alt="The Research page with a method run as a script on the left, its changed lines marked, and the chat that changed it on the right."></a>
+  <figcaption>A method run that the chat has changed and nobody has started.</figcaption>
+</figure>
+
+1. Say what you want, for example "Improve the method with 100 programs in at most 6
+   hours" or "Find a route to Jupiter with a launch in 2031".
+2. The model answers and changes the script. The changed lines are marked. The chat lists
+   the numbers and dates that you did not give, so check those.
+3. Click **Review and start**. The script goes into the form of its task. The form shows
+   the caps, and its button starts the work.
+
+The chat cannot start anything. A method run that uses a model still asks you before it
+starts.
+
+The chat uses the model that the `LLM_*` variables describe, as
+[Providers](agent/providers.md#configuration-from-the-environment) explains. Each message
+spends some of its tokens. It sends the script, the chat, and the names, scores and
+states of your five latest missions and method runs. Without a model you can still edit the script by hand.
+
+A script holds one task: `method`, `tour` or `orbit`.
+
+```yaml
+script: orbitopt.research/1
+
+method:
+  suite: gravity-assist
+  programs: 100
+  runs: 10
+  seed: 0
+  max_evaluations: 40000000
+  max_minutes: 360
+  model:
+    max_calls: 80
+    max_tokens: 500000
+```
+
+`model: null` asks no model and costs nothing. A run without a `name` gets one from the
+suite and the time. **Save as…** and **Open…** keep a script in a file.
 
 ### Work on a mission
 

@@ -45,6 +45,8 @@ The `gravity-assist` suite has 14 tours to train on and 8 held out. A run takes 
 
 In the app, click **New › Improve the method**, choose the suite, set the caps and click **Start run**.
 The chart shows progress. You can close the app, because the run goes on without it.
+You can also [describe the run in a chat](guide.md#set-up-work-by-chat). **Run it again** on a finished run
+opens the form with the settings of that run.
 
 On the command line, without a model:
 
