@@ -251,10 +251,15 @@ def test_new_drops_a_script_that_was_not_applied(page):  # noqa: F811
 def test_the_shortcut_applies_from_inside_the_text(page):  # noqa: F811
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    from test_workbench_page import pump
 
     page.load_robust_example()
     page.show_node("script")
     write(page, ("rhs: 10.0", "rhs: 12.0"))
+    page.activateWindow()   # the shortcut fires only in the active window; on X11 activation lands asynchronously
+    pump(QApplication.instance(), lambda: QApplication.activeWindow() is page, timeout=10.0)
     page.script.edit.setFocus()
     QTest.keyClick(page.script.edit, Qt.Key_Return, Qt.ControlModifier)
     assert page.session.draft.doc["constraints"][0]["rhs"] == 12.0 and not page.script.pending
