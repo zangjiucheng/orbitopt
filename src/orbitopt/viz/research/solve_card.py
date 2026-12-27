@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QHBoxLayout,
+    QMenu,
     QPushButton,
     QSpinBox,
     QVBoxLayout,
@@ -29,9 +30,11 @@ from orbitopt.solve.tour import (
     LAST_DAY,
     MAX_PLANETS,
     PLANETS,
+    RADIUS_KM,
     QuestionError,
     TourQuestion,
     default_leg_days,
+    sphere_of_influence_km,
 )
 
 from .card import mark_invalid, text_label
@@ -99,13 +102,11 @@ class SolveCard(QFrame):
         header.addWidget(text_label("Solve a tour", "runTitle"), 1)
         self.direct_button = QPushButton("Remove flybys")
         self.direct_button.clicked.connect(self._toggle_direct)
-        header.addWidget(self.direct_button)
         column.addLayout(header)
-        column.addWidget(text_label("Choose a route to search for low delta-v, check the flight and view it in 3D. "
-                                    "Runs locally in minutes without a model."))
+        column.addWidget(text_label("Select a planet to edit the route. Solve runs locally in minutes without a model."))
 
         self.start, self.target = _planet_box(), _planet_box()
-        self.flybys = [_planet_box("No flyby") for _ in range(MAX_FLYBYS)]
+        self.flybys = [_planet_box("Remove flyby") for _ in range(MAX_FLYBYS)]
         self._saved_flybys = None
         self.preview = RouteStrip([self.start, *self.flybys, self.target])
         self.preview.setObjectName("routeStrip")
@@ -113,12 +114,22 @@ class SolveCard(QFrame):
         column.addWidget(self.preview)
         self.start.setAccessibleName("Launch from")
         self.target.setAccessibleName("Destination")
-        flybys = QGridLayout()
-        flybys.setContentsMargins(0, 0, 0, 0)
-        flybys.setSpacing(6)
+        self._flyby_grid = QGridLayout()
+        self._flyby_grid.setContentsMargins(0, 0, 0, 0)
+        self._flyby_grid.setSpacing(6)
+        self.add_flyby = QPushButton("Add flyby")
+        self.add_flyby.setToolTip("Append a planet before the destination")
+        menu = QMenu(self.add_flyby)
+        for planet in PLANETS:
+            menu.addAction(planet.capitalize()).setData(planet)
+        menu.triggered.connect(lambda action: self._append_flyby(action.data()))
+        self.add_flyby.setMenu(menu)
+        header.addWidget(self.add_flyby)
+        header.addWidget(self.direct_button)
+        self.direct_note = text_label("Direct flight", "fieldLabel")
+        self._flyby_grid.addWidget(self.direct_note, 0, 0)
         for i, box in enumerate(self.flybys):
-            box.setAccessibleName(f"Flyby slot {i + 1}")
-            flybys.addWidget(box, i // 3, i % 3)
+            self._flyby_grid.addWidget(box, i // 3, i % 3)
         self.launch_from, self.launch_to = _day_box(), _day_box()
         self.longest = _spin(" days", MOST_DAYS, width=150)
         self.longest.setSpecialValueText("No limit")
@@ -132,7 +143,7 @@ class SolveCard(QFrame):
         form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         form.setHorizontalSpacing(20)
         form.setVerticalSpacing(8)
-        for text, field in (("Launch from", self.start), ("Fly past, in order", flybys), ("Go to", self.target),
+        for text, field in (("Launch from", self.start), ("Flybys", self._flyby_grid), ("Go to", self.target),
                             ("Launch between", form_row(self.launch_from, "and", self.launch_to)),
                             ("Longest flight", self.longest),
                             ("Arrival orbit", form_row(self.arrival[0], "to", self.arrival[1], "altitude")),
@@ -156,14 +167,17 @@ class SolveCard(QFrame):
         self._limit_rows.setHorizontalSpacing(10)
         self._limit_rows.setVerticalSpacing(6)
         self._limit_rows.setColumnStretch(0, 1)
-        for i, heading in enumerate(("Leg", "Shortest", "Longest", "Lowest flyby at its end")):
-            self._limit_rows.addWidget(text_label(heading, "fieldLabel"), 0, i)
+        for i, heading in enumerate(("Leg", "Shortest", "Longest", "Min. flyby altitude")):
+            label = text_label(heading, "fieldLabel")
+            self._limit_rows.addWidget(label, 0, i)
+            if i == 3:
+                self._altitude_heading = label
         self._legs = []
         for i in range(MAX_PLANETS - 1):
             name = text_label(name="fieldLabel")
             name.setWordWrap(False)
-            widgets = (name, _spin(" days", MOST_DAYS, 1), _spin(" days", MOST_DAYS, 1),
-                       _spin(" km", MOST_KM, width=150))
+            widgets = (name, _spin(" days", MOST_DAYS, 1, 106), _spin(" days", MOST_DAYS, 1, 106),
+                       _spin(" km", MOST_KM, width=134))
             for k, widget in enumerate(widgets):
                 self._limit_rows.addWidget(widget, i + 1, k)
             self._legs.append(widgets)
@@ -231,6 +245,33 @@ class SolveCard(QFrame):
         middle = [box.currentData() for box in self.flybys if box.currentData()]
         return (self.start.currentData(), *middle, self.target.currentData())
 
+    def _append_flyby(self, planet: str) -> None:
+        """Append in flight order even when an earlier slot was cleared."""
+        active = [box.currentIndex() for box in self.flybys if box.currentData()]
+        if len(active) == len(self.flybys):
+            return
+        self._filling = True
+        for i, box in enumerate(self.flybys):
+            box.setCurrentIndex(active[i] if i < len(active) else 0)
+        added = self.flybys[len(active)]
+        added.setCurrentIndex(added.findData(planet))
+        self._filling = False
+        self._route_changed()
+        added.setFocus()
+
+    def _layout_flybys(self) -> None:
+        active = [box for box in self.flybys if box.currentData()]
+        for box in self.flybys:
+            box.setVisible(bool(box.currentData()))
+        for i, box in enumerate(active):
+            box.setAccessibleName(f"Flyby {i + 1}")
+            box.setToolTip(f"Flyby {i + 1}. Choose another planet or Remove flyby.")
+            self._flyby_grid.addWidget(box, i // 3, i % 3)
+        count = len(active)
+        self.add_flyby.setVisible(count < MAX_FLYBYS)
+        self.direct_note.setVisible(not active)
+        self._altitude_heading.setVisible(bool(active))
+
     def _toggle_direct(self) -> None:
         """Keep the exact slots and custom limits, even for repeated encounters."""
         self._filling = True
@@ -260,12 +301,13 @@ class SolveCard(QFrame):
         typed = {}
         for i, pair in enumerate(pairwise(before)):
             _, low, high, altitude = self._legs[i]
-            typed.setdefault(pair, []).append(((low.value(), high.value()), altitude.value()))
+            minimum = altitude.value() if i < len(before) - 2 else None
+            typed.setdefault(pair, []).append(((low.value(), high.value()), minimum))
         legs, altitudes = [], []
         for pair in pairwise(planets):
-            leg, altitude = typed[pair].pop(0) if typed.get(pair) else (default_leg_days(*pair), 0)
+            leg, altitude = typed[pair].pop(0) if typed.get(pair) else (default_leg_days(*pair), None)
             legs.append(leg)
-            altitudes.append(altitude or FLYBY_ALTITUDE_KM[pair[1]])
+            altitudes.append(FLYBY_ALTITUDE_KM[pair[1]] if altitude is None else altitude)
         self._filling = True
         self._fill_limits(planets, legs, altitudes[:-1],
                           [box.value() for box in self.arrival] if same_target else ARRIVAL_ORBIT_KM[planets[-1]])
@@ -274,6 +316,7 @@ class SolveCard(QFrame):
 
     def _fill_limits(self, planets, legs, altitudes, orbit) -> None:
         self._route = tuple(planets)
+        self._layout_flybys()
         self.preview.refresh()
         self.direct_button.setVisible(bool(altitudes) or self._saved_flybys is not None)
         self.direct_button.setText("Restore flybys" if self._saved_flybys else "Remove flybys")
@@ -283,7 +326,11 @@ class SolveCard(QFrame):
                 widget.setVisible(there)
             altitude.setVisible(flyby)
             if there:
-                name.setText(f"{planets[i].capitalize()} to {planets[i + 1].capitalize()}")
+                leg = f"{i + 1}. {planets[i].capitalize()} to {planets[i + 1].capitalize()}"
+                name.setText(leg)
+                low.setAccessibleName(f"Leg {leg}, shortest time")
+                high.setAccessibleName(f"Leg {leg}, longest time")
+                altitude.setAccessibleName(f"Leg {leg}, minimum flyby altitude")
                 low.setValue(round(legs[i][0]))
                 high.setValue(round(legs[i][1]))
             if flyby:
@@ -314,9 +361,18 @@ class SolveCard(QFrame):
         if (directory / solving.QUESTION).exists():
             return self._show("This search was started earlier. Continue from the saved progress.",
                               button="Go on")
-        self._show(f"{question.seeds} independent searches. Agreement increases confidence but does not prove optimality.")
+        self._show(f"{question.seeds} independent searches for low delta-v. Agreement does not prove optimality.")
 
     def _mark_errors(self, problems: dict) -> None:
+        for i, (_, low, high, altitude) in enumerate(self._legs):
+            reversed_bounds = i < len(self._route) - 1 and low.value() > high.value()
+            mark_invalid(low, reversed_bounds)
+            mark_invalid(high, reversed_bounds)
+            too_high = False
+            if i < len(self._route) - 2:
+                planet = self._route[i + 1]
+                too_high = altitude.value() > sphere_of_influence_km(planet) - RADIUS_KM[planet]
+            mark_invalid(altitude, too_high)
         for name, fields in (("launch_from", [self.launch_from]), ("launch_to", [self.launch_to]),
                              ("max_total_days", [self.longest]), ("arrival_orbit_km", self.arrival)):
             for field in fields:

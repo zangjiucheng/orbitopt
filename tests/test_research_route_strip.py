@@ -55,3 +55,39 @@ def test_click_repeated_encounter_edits_only_its_slot(open_research, tmp_path, m
         monkeypatch.setattr(box, "showPopup", lambda i=index: opened.append(i))
     card.preview.stops[3].click()
     assert opened == [2]
+
+
+def test_append_after_gap_and_restore_at_capacity(open_research, tmp_path):
+    card = open_research(tmp_path).solve_card
+    card.flybys[0].setCurrentIndex(0)
+    assert not card.flybys[0].isVisible()
+    mars = next(a for a in card.add_flyby.menu().actions() if a.data() == "mars")
+    mars.trigger()
+    assert card.question().planets == ("earth", "earth", "earth", "mars", "jupiter")
+    for _ in range(3):
+        mars.trigger()
+    assert not card.add_flyby.isVisible()
+    full = card.question()
+    card.direct_button.click()
+    assert card.direct_note.isVisible() and card.add_flyby.isVisible()
+    assert not any(box.isVisible() for box in card.flybys)
+    card.direct_button.click()
+    assert card.question() == full and not card.direct_note.isVisible()
+
+
+def test_leg_errors_and_zero_altitude_survive_edits(open_research, tmp_path):
+    card = open_research(tmp_path).solve_card
+    first = card._legs[0][3]
+    first.setValue(0)
+    card.target.setCurrentIndex(card.target.findData("mars"))
+    assert card.question().flyby_altitude_km[0] == 0
+    _, low, high, altitude = card._legs[1]
+    original = low.value()
+    low.setValue(high.value() + 1)
+    altitude.setValue(altitude.maximum())
+    assert low.property("invalid") and high.property("invalid") and altitude.property("invalid")
+    assert not first.property("invalid") and not card.solve_button.isEnabled()
+    low.setValue(original)
+    altitude.setValue(500)
+    assert not any(box.property("invalid") for box in (low, high, altitude))
+    assert card.solve_button.isEnabled()
