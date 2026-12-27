@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import date
+from itertools import pairwise
 from pathlib import Path
 
 from PySide6.QtCore import QDate, Qt, Signal
@@ -32,8 +33,16 @@ from orbitopt.solve.tour import (
     TourQuestion,
     default_leg_days,
 )
+from orbitopt.viz.theme import (
+    BG_VOID,
+    INK_PRIMARY,
+    INK_SECONDARY,
+    PANEL_RAISED,
+    WARNING,
+)
 
 from .card import text_label
+from .route_strip import RouteStrip
 
 MAX_FLYBYS = MAX_PLANETS - 2
 MOST_KM, MOST_DAYS = 99_999_999, 60_000
@@ -86,24 +95,44 @@ class SolveCard(QFrame):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self.setObjectName("card")
-        self.setMaximumWidth(680)
+        self.setMaximumWidth(760)
+        self.setStyleSheet(f"""
+            QComboBox:focus, QAbstractSpinBox:focus, QPushButton:focus {{ border: 1px solid {INK_PRIMARY}; }}
+            QAbstractSpinBox[invalid="true"] {{ border: 1px solid {WARNING}; }}
+            QPushButton#primaryAction:enabled {{ background: {INK_PRIMARY}; color: {BG_VOID}; min-width: 90px; }}
+            QPushButton#primaryAction:hover:enabled {{ background: {INK_SECONDARY}; }}
+            QPushButton#primaryAction:focus {{ border: 2px solid {INK_SECONDARY}; }}
+            QWidget#routeStrip {{ background: {PANEL_RAISED}; }}
+        """)
         self._folder = Path()
         self._filling = False
         self._route: tuple[str, ...] = ()
         column = QVBoxLayout(self)
         column.setContentsMargins(22, 18, 22, 20)
         column.setSpacing(12)
-        column.addWidget(text_label("Solve a tour", "cardTitle"))
-        column.addWidget(text_label("Finds the cheapest route past the planets you choose, flies it again to check it "
-                                    "and shows it in 3D. It takes minutes and runs on this computer only. "
-                                    "No model is asked."))
+        header = QHBoxLayout()
+        header.addWidget(text_label("Solve a tour", "runTitle"), 1)
+        self.direct_button = QPushButton("Remove flybys")
+        self.direct_button.clicked.connect(self._toggle_direct)
+        header.addWidget(self.direct_button)
+        column.addLayout(header)
+        column.addWidget(text_label("Choose a route to search for low delta-v, check the flight and view it in 3D. "
+                                    "Runs locally in minutes without a model."))
 
         self.start, self.target = _planet_box(), _planet_box()
         self.flybys = [_planet_box("No flyby") for _ in range(MAX_FLYBYS)]
+        self._saved_flybys = None
+        self.preview = RouteStrip([self.start, *self.flybys, self.target])
+        self.preview.setObjectName("routeStrip")
+        self.preview.setAttribute(Qt.WA_StyledBackground)
+        column.addWidget(self.preview)
+        self.start.setAccessibleName("Launch from")
+        self.target.setAccessibleName("Destination")
         flybys = QGridLayout()
         flybys.setContentsMargins(0, 0, 0, 0)
         flybys.setSpacing(6)
         for i, box in enumerate(self.flybys):
+            box.setAccessibleName(f"Flyby slot {i + 1}")
             flybys.addWidget(box, i // 3, i % 3)
         self.launch_from, self.launch_to = _day_box(), _day_box()
         self.longest = _spin(" days", MOST_DAYS, width=150)
@@ -156,7 +185,7 @@ class SolveCard(QFrame):
         column.addWidget(self.limits)
         self._show_limits(False)
 
-        self.summary = text_label(name="worstCase")
+        self.summary = text_label()
         column.addWidget(self.summary)
         self.warning = text_label(name="cardWarning")
         column.addWidget(self.warning)
@@ -187,6 +216,7 @@ class SolveCard(QFrame):
         self.refresh()
 
     def set_question(self, question: TourQuestion) -> None:
+        self._saved_flybys = None
         self._filling = True
         self.start.setCurrentIndex(self.start.findData(question.planets[0]))
         self.target.setCurrentIndex(self.target.findData(question.planets[-1]))
@@ -216,18 +246,38 @@ class SolveCard(QFrame):
         middle = [box.currentData() for box in self.flybys if box.currentData()]
         return (self.start.currentData(), *middle, self.target.currentData())
 
+    def _toggle_direct(self) -> None:
+        """Keep the exact slots and custom limits, even for repeated encounters."""
+        self._filling = True
+        if self._saved_flybys is None:
+            self._saved_flybys = ([box.currentIndex() for box in self.flybys],
+                                  [(lo.value(), hi.value()) for _, lo, hi, _ in self._legs[:len(self._route) - 1]],
+                                  [alt.value() for *_, alt in self._legs[:len(self._route) - 2]])
+            for box in self.flybys:
+                box.setCurrentIndex(0)
+            legs, altitudes = [default_leg_days(*self._planets())], []
+        else:
+            slots, legs, altitudes = self._saved_flybys
+            self._saved_flybys = None
+            for box, index in zip(self.flybys, slots):
+                box.setCurrentIndex(index)
+        self._fill_limits(self._planets(), legs, altitudes, [box.value() for box in self.arrival])
+        self._filling = False
+        self.refresh()
+
     def _route_changed(self) -> None:
         """New planets bring new default limits. A leg that is still there keeps what was typed for it."""
         if self._filling:
             return
+        self._saved_flybys = None
         before, planets = self._route, self._planets()
         same_target = before[-1] == planets[-1]
         typed = {}
-        for i, pair in enumerate(zip(before, before[1:])):
+        for i, pair in enumerate(pairwise(before)):
             _, low, high, altitude = self._legs[i]
             typed.setdefault(pair, []).append(((low.value(), high.value()), altitude.value()))
         legs, altitudes = [], []
-        for pair in zip(planets, planets[1:]):
+        for pair in pairwise(planets):
             leg, altitude = typed[pair].pop(0) if typed.get(pair) else (default_leg_days(*pair), 0)
             legs.append(leg)
             altitudes.append(altitude or FLYBY_ALTITUDE_KM[pair[1]])
@@ -239,6 +289,9 @@ class SolveCard(QFrame):
 
     def _fill_limits(self, planets, legs, altitudes, orbit) -> None:
         self._route = tuple(planets)
+        self.preview.refresh()
+        self.direct_button.setVisible(bool(altitudes) or self._saved_flybys is not None)
+        self.direct_button.setText("Restore flybys" if self._saved_flybys else "Remove flybys")
         for i, (name, low, high, altitude) in enumerate(self._legs):
             there, flyby = i < len(legs), i < len(altitudes)
             for widget in (name, low, high):
@@ -264,18 +317,30 @@ class SolveCard(QFrame):
         try:
             question = self.question()
         except QuestionError as error:
+            self._mark_errors(error.problems)
             if {"leg_days", "flyby_altitude_km"} & set(error.problems):
                 self.limits_button.setChecked(True)
             return self._show(problem="\n".join(f"{FIELDS.get(name, name)}: {text}."
                                                 for name, text in error.problems.items()))
+        self._mark_errors({})
         directory = self._folder / solving.default_name(question)
         if (directory / solving.ANSWER).exists():
-            return self._show(f"{question.title}\nThis question is answered already.", button="Show the answer")
+            return self._show("An answer is already saved for these settings.", button="Show the answer")
         if (directory / solving.QUESTION).exists():
-            return self._show(f"{question.title}\nThis question was started before. It goes on from there.",
+            return self._show("This search was started earlier. Continue from the saved progress.",
                               button="Go on")
-        self._show(f"{question.title}\n{question.seeds} independent searches. If they agree, the answer is more likely "
-                   "to be the best one, but none of them can prove it.")
+        self._show(f"{question.seeds} independent searches. Agreement increases confidence but does not prove optimality.")
+
+    def _mark_errors(self, problems: dict) -> None:
+        for name, fields in (("launch_from", [self.launch_from]), ("launch_to", [self.launch_to]),
+                             ("max_total_days", [self.longest]), ("arrival_orbit_km", self.arrival)):
+            for field in fields:
+                invalid = name in problems
+                if bool(field.property("invalid")) != invalid:
+                    field.setProperty("invalid", invalid)
+                    field.style().unpolish(field)
+                    field.style().polish(field)
+                    field.update()
 
     def _show(self, summary: str = "", problem: str = "", button: str = "Solve") -> None:
         self.summary.setText(summary)
