@@ -1,0 +1,15 @@
+{
+  "schema": "orbitopt/gravity-field-file-1.0",
+  "file": "JGM85F01_70.gfc",
+  "sha256": "4de67d3c73ae8afc75114a8092ccb2f902d0b2caa2e4b3454ab6192867723286",
+  "bytes": 303290,
+  "retrieved_utc": "2026-12-26",
+  "source_url": "https://icgem.gfz.de/getmodel/gfc/80de1efc0b1c7322207164b8749b85839384d4994e1a0cc2822617eccd7f2162/jgm85f01.gfc",
+  "source_sha256": "2e2d336ba970b7bf37506b67dd3bae8c86dc9df4195a81da6f52c89e9384eabf",
+  "truncated_to_degree": 70,
+  "citation": "Konopliv et al. (2006), A global solution for the Mars static and seasonal gravity, Mars orientation, Phobos and Deimos masses, and Mars ephemeris (MGS85F2/JGM85F01), Icarus 182:23-50.",
+  "license": "NASA PDS Mars Global Surveyor archive product (JPL), freely distributed; ICGEM distribution, cite as given",
+  "body": "mars",
+  "coefficient_rows": 2556,
+  "source_max_degree": 85
+}

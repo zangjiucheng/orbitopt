@@ -334,3 +334,477 @@ vehicles:
       source: "Public estimate from CGWIC LM-3A Series User's Manual mission descriptions (two-burn third stage)"
       accuracy: "indicative only; actual limits are mission-specific"
       as_of: "2026"
+
+  falcon-9-reusable:
+    name: Falcon 9 Block 5 (ASDS recovery)
+    provider: SpaceX
+    family: Falcon
+    orbit_capability:
+      LEO:
+        payload_kg: 17500
+        provenance: public_estimate
+        source: "Public estimate from Starlink Group flights with ASDS booster recovery (not a SpaceX specification sheet figure)"
+        accuracy: "+/-10%; depends on inclination and recovery profile"
+        as_of: "2026"
+      GTO:
+        payload_kg: 5500
+        provenance: official
+        source: "SpaceX, Falcon User's Guide (September 2021) -- GTO-1800 m/s reusable (ASDS) capability"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2021"
+      TLI:
+        payload_kg: 2900
+        provenance: public_estimate
+        source: "Public estimate for C3 ~ -2 km^2/s^2 with ASDS booster recovery (scaled from expendable curve and flown lunar-transfer missions such as IM-1 / Blue Ghost)"
+        accuracy: "+/-20%"
+        as_of: "2026"
+    c3_curve:
+      provenance: public_estimate
+      source: "Approximate reconstruction of Falcon 9 Block 5 ASDS-recovered C3 performance from NASA LSP curves and flown lunar/L1 missions"
+      accuracy: "+/-15%"
+      as_of: "2026"
+      points:
+        - [-2.0, 2900]
+        - [0.0, 2700]
+        - [10.0, 2000]
+        - [20.0, 1400]
+        - [30.0, 900]
+        - [40.0, 450]
+    upper_stage:
+      name: Falcon 9 second stage (Merlin 1D Vacuum)
+      max_restarts: 2
+      max_coast_s: 21600
+      provenance: public_estimate
+      source: "Public estimate from flown multi-burn missions (e.g. GPS III, direct-GEO) and SpaceX Rideshare guide"
+      accuracy: "indicative only; actual limits are mission-specific"
+      as_of: "2026"
+      notes: "Booster retains propellant for entry and ASDS landing burns; long upper-stage coasts require the extended-mission kit."
+
+  starship:
+    name: SpaceX Starship (reusable, no orbital refueling)
+    provider: SpaceX
+    family: Starship
+    orbit_capability:
+      LEO:
+        payload_kg: 100000
+        provenance: official
+        source: "SpaceX, Starship Users Guide, Revision 1.0 (March 2020) -- fully reusable LEO capability (100+ t)"
+        accuracy: "lower bound as published; actual Block 1/2/3 payload evolves during flight test"
+        as_of: "2020"
+      GTO:
+        payload_kg: 21000
+        provenance: official
+        source: "SpaceX, Starship Users Guide, Revision 1.0 (March 2020) -- GTO capability without orbital refueling"
+        accuracy: "as published, rounded to 1 t"
+        as_of: "2020"
+      TLI:
+        payload_kg: 12000
+        provenance: public_estimate
+        source: "Public estimate for direct TLI (C3 ~ -2 km^2/s^2) without orbital propellant transfer, scaled from Starship Users Guide GTO figure and stage dry mass"
+        accuracy: "+/-25% (no orbital refueling)"
+        as_of: "2026"
+    c3_curve:
+      provenance: public_estimate
+      source: "Public estimate without orbital refueling, anchored at Starship Users Guide Rev 1.0 GTO capability (21 t) and Block 1/2 ship mass ratio"
+      accuracy: "+/-25%; orbital refueling (not modelled here) dramatically increases high-C3 capability"
+      as_of: "2026"
+      points:
+        - [-2.0, 12000]
+        - [0.0, 10500]
+        - [10.0, 6500]
+        - [20.0, 3500]
+        - [30.0, 1500]
+    upper_stage:
+      name: Starship upper stage (3 Raptor + 3 Raptor Vacuum)
+      max_restarts: 2
+      max_coast_s: 14400
+      provenance: public_estimate
+      source: "Public estimate from Starship flight-test architecture (in-space Raptor relight demonstrated on IFT-6); not a published qualification limit"
+      accuracy: "indicative only; actual limits depend on boil-off and header-tank thermal control"
+      as_of: "2026"
+
+  ariane-62:
+    name: Ariane 6 A62
+    provider: Arianespace
+    family: Ariane
+    orbit_capability:
+      LEO:
+        payload_kg: 10350
+        provenance: official
+        source: "Arianespace, Ariane 6 User's Manual, Issue 2 Rev 0 (2021) -- A62 LEO capability from CSG"
+        accuracy: "as published, rounded to 50 kg"
+        as_of: "2021"
+      GTO:
+        payload_kg: 4500
+        provenance: official
+        source: "Arianespace, Ariane 6 User's Manual, Issue 2 Rev 0 (2021) -- A62 standard GTO capability"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2021"
+      TLI:
+        payload_kg: 3000
+        provenance: public_estimate
+        source: "Public estimate from ESA/Arianespace Ariane 62 lunar/escape mission studies"
+        accuracy: "+/-15%"
+        as_of: "2024"
+    c3_curve:
+      provenance: public_estimate
+      source: "Approximate reconstruction from Ariane 6 User's Manual GTO/escape performance and Vinci upper-stage rocket equation"
+      accuracy: "+/-15%"
+      as_of: "2024"
+      points:
+        - [-2.0, 3000]
+        - [0.0, 2800]
+        - [10.0, 2000]
+        - [20.0, 1400]
+        - [30.0, 900]
+        - [40.0, 500]
+    upper_stage:
+      name: Ariane 6 ULPM (Vinci)
+      max_restarts: 4
+      max_coast_s: 18000
+      provenance: official
+      source: "Arianespace, Ariane 6 User's Manual, Issue 2 Rev 0 (2021) -- Vinci multi-ignition expander-cycle upper stage (up to 4 restarts)"
+      accuracy: "as published; coast duration depends on auxiliary power unit (APU) mission kit"
+      as_of: "2021"
+
+  ariane-64:
+    name: Ariane 6 A64
+    provider: Arianespace
+    family: Ariane
+    orbit_capability:
+      LEO:
+        payload_kg: 21650
+        provenance: official
+        source: "Arianespace, Ariane 6 User's Manual, Issue 2 Rev 0 (2021) -- A64 LEO capability from CSG"
+        accuracy: "as published, rounded to 50 kg"
+        as_of: "2021"
+      GTO:
+        payload_kg: 11500
+        provenance: official
+        source: "Arianespace, Ariane 6 User's Manual, Issue 2 Rev 0 (2021) -- A64 standard GTO capability"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2021"
+      TLI:
+        payload_kg: 8500
+        provenance: official
+        source: "ESA / Arianespace, Ariane 6 lunar capability fact sheet (8.5 t to TLI on A64)"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2024"
+    c3_curve:
+      provenance: public_estimate
+      source: "Approximate reconstruction anchored at Ariane 6 User's Manual GTO (11.5 t) and ESA TLI (8.5 t) figures using Vinci Isp 457 s"
+      accuracy: "+/-15%"
+      as_of: "2024"
+      points:
+        - [-2.0, 8500]
+        - [0.0, 8000]
+        - [10.0, 6100]
+        - [20.0, 4500]
+        - [30.0, 3200]
+        - [40.0, 2200]
+        - [50.0, 1400]
+        - [60.0, 800]
+    upper_stage:
+      name: Ariane 6 ULPM (Vinci)
+      max_restarts: 4
+      max_coast_s: 18000
+      provenance: official
+      source: "Arianespace, Ariane 6 User's Manual, Issue 2 Rev 0 (2021) -- Vinci multi-ignition expander-cycle upper stage (up to 4 restarts)"
+      accuracy: "as published; coast duration depends on auxiliary power unit (APU) mission kit"
+      as_of: "2021"
+
+  new-glenn:
+    name: Blue Origin New Glenn
+    provider: Blue Origin
+    family: New Glenn
+    orbit_capability:
+      LEO:
+        payload_kg: 45000
+        provenance: official
+        source: "Blue Origin, New Glenn Payload User's Guide (Rev C) -- LEO capability (45 t to 200 km, 51.6 deg)"
+        accuracy: "as published, rounded to 1 t"
+        as_of: "2024"
+      GTO:
+        payload_kg: 13600
+        provenance: official
+        source: "Blue Origin, New Glenn Payload User's Guide (Rev C) -- GTO-1800 m/s capability (13.6 t)"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2024"
+      TLI:
+        payload_kg: 7000
+        provenance: public_estimate
+        source: "Public estimate from Blue Origin ESCAPADE / lunar transfer mission presentations (no official C3 table published)"
+        accuracy: "+/-20%"
+        as_of: "2026"
+    c3_curve:
+      provenance: public_estimate
+      source: "Public estimate anchored at New Glenn Payload User's Guide GTO (13.6 t) and BE-3U LH2/LOX upper stage performance"
+      accuracy: "+/-20%"
+      as_of: "2026"
+      points:
+        - [-2.0, 7000]
+        - [0.0, 6500]
+        - [10.0, 4800]
+        - [20.0, 3500]
+        - [30.0, 2400]
+        - [40.0, 1500]
+        - [50.0, 800]
+    upper_stage:
+      name: New Glenn GS2 (2x BE-3U)
+      max_restarts: 3
+      max_coast_s: 39600
+      provenance: official
+      source: "Blue Origin, New Glenn Payload User's Guide -- GS2 up to 4 burns (3 restarts) and 11+ hour mission coast"
+      accuracy: "as published; mission-specific thermal kit required for multi-hour coasts"
+      as_of: "2024"
+
+  electron:
+    name: Rocket Lab Electron
+    provider: Rocket Lab
+    family: Electron
+    orbit_capability:
+      LEO:
+        payload_kg: 300
+        provenance: official
+        source: "Rocket Lab, Electron Payload User's Guide (Version 7) -- 300 kg to nominal LEO (200 kg to 500 km SSO)"
+        accuracy: "as published, rounded to 10 kg"
+        as_of: "2024"
+      TLI:
+        payload_kg: 40
+        provenance: public_estimate
+        source: "Public estimate from NASA CAPSTONE lunar mission (~25 kg spacecraft + Lunar Photon bus, C3 ~ -2 km^2/s^2)"
+        accuracy: "+/-25% (uses Curie / HyperCurie kick stage)"
+        as_of: "2024"
+    c3_curve:
+      provenance: public_estimate
+      source: "Public estimate for Electron + Photon/Curie kick stage from CAPSTONE lunar and Venus probe mission studies"
+      accuracy: "+/-25%"
+      as_of: "2024"
+      points:
+        - [-2.0, 40]
+        - [0.0, 35]
+        - [5.0, 25]
+        - [10.0, 18]
+        - [20.0, 10]
+    upper_stage:
+      name: Electron Kick Stage (Curie)
+      max_restarts: 5
+      max_coast_s: 21600
+      provenance: public_estimate
+      source: "Public estimate from Rocket Lab Electron Payload User's Guide multi-burn Curie kick stage deployments"
+      accuracy: "indicative only; actual restarts depend on bipropellant/monopropellant kit"
+      as_of: "2024"
+
+  h3-22s:
+    name: JAXA / MHI H3-22S
+    provider: MHI / JAXA
+    family: H3
+    orbit_capability:
+      LEO:
+        payload_kg: 12000
+        provenance: public_estimate
+        source: "Public estimate scaled from JAXA/MHI H3-22S SSO/GTO published figures"
+        accuracy: "+/-15%"
+        as_of: "2024"
+      GTO:
+        payload_kg: 4000
+        provenance: official
+        source: "JAXA / MHI, H3 Launch Vehicle User's Manual -- H3-22S standard GTO (dV to GEO ~1,500 m/s) capability"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2024"
+    c3_curve:
+      provenance: public_estimate
+      source: "Public estimate scaled from H3-22S GTO capability and LE-5B-3 cryogenic upper-stage Isp"
+      accuracy: "+/-20%"
+      as_of: "2024"
+      points:
+        - [-2.0, 2600]
+        - [0.0, 2400]
+        - [10.0, 1700]
+        - [20.0, 1150]
+        - [30.0, 700]
+        - [40.0, 350]
+    upper_stage:
+      name: H3 second stage (LE-5B-3)
+      max_restarts: 2
+      max_coast_s: 14400
+      provenance: public_estimate
+      source: "Public estimate from JAXA/MHI H3 User's Manual multi-burn LE-5B-3 GTO/long-coast profiles"
+      accuracy: "indicative only; actual coast depends on mission kit"
+      as_of: "2024"
+
+  h3-24l:
+    name: JAXA / MHI H3-24L
+    provider: MHI / JAXA
+    family: H3
+    orbit_capability:
+      LEO:
+        payload_kg: 16500
+        provenance: public_estimate
+        source: "Public estimate from JAXA HTV-X ISS cargo mission class (~16-16.5 t to LEO)"
+        accuracy: "+/-10%"
+        as_of: "2024"
+      GTO:
+        payload_kg: 7900
+        provenance: official
+        source: "JAXA / MHI, H3 Launch Vehicle User's Manual -- H3-24L standard GTO (dV to GEO ~1,500 m/s) capability"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2024"
+      TLI:
+        payload_kg: 5500
+        provenance: public_estimate
+        source: "Public estimate from JAXA MMX (Martian Moons eXploration) & lunar transfer mission planning"
+        accuracy: "+/-15%"
+        as_of: "2024"
+    c3_curve:
+      provenance: public_estimate
+      source: "Public estimate anchored at H3-24L GTO (7.9 t) and MMX Mars-transfer mission class (~4 t near C3 ~10 km^2/s^2)"
+      accuracy: "+/-15%"
+      as_of: "2024"
+      points:
+        - [-2.0, 5500]
+        - [0.0, 5100]
+        - [10.0, 3800]
+        - [20.0, 2700]
+        - [30.0, 1850]
+        - [40.0, 1200]
+        - [50.0, 650]
+    upper_stage:
+      name: H3 second stage (LE-5B-3)
+      max_restarts: 2
+      max_coast_s: 14400
+      provenance: public_estimate
+      source: "Public estimate from JAXA/MHI H3 User's Manual multi-burn LE-5B-3 GTO/long-coast profiles"
+      accuracy: "indicative only; actual coast depends on mission kit"
+      as_of: "2024"
+
+  lvm3:
+    name: ISRO LVM3 (GSLV Mk III)
+    provider: ISRO
+    family: LVM3
+    orbit_capability:
+      LEO:
+        payload_kg: 8000
+        provenance: official
+        source: "ISRO, LVM3 (Launch Vehicle Mark-3) official vehicle specification (8 t to 600 km LEO)"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2024"
+      GTO:
+        payload_kg: 4000
+        provenance: official
+        source: "ISRO, LVM3 official vehicle specification (4 t to standard GTO)"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2024"
+      TLI:
+        payload_kg: 2500
+        provenance: public_estimate
+        source: "Public estimate for direct TLI (Chandrayaan-2/3 used 3.9 t to elliptic parking/GTO followed by spacecraft propulsion to TLI)"
+        accuracy: "+/-20%"
+        as_of: "2024"
+    c3_curve:
+      provenance: public_estimate
+      source: "Public estimate scaled from ISRO LVM3 GTO capability (4 t) and C25 CE-20 cryogenic upper stage performance"
+      accuracy: "+/-20%"
+      as_of: "2024"
+      points:
+        - [-2.0, 2500]
+        - [0.0, 2300]
+        - [10.0, 1600]
+        - [20.0, 1050]
+        - [30.0, 600]
+    upper_stage:
+      name: C25 cryogenic stage (CE-20)
+      max_restarts: 0
+      max_coast_s: 0
+      provenance: public_estimate
+      source: "Public estimate from flown ISRO LVM3 missions (single-burn C25; restartable CE-20 in test)"
+      accuracy: "indicative only"
+      as_of: "2024"
+
+  soyuz-2-1b-fregat:
+    name: Soyuz-2.1b / Fregat-M
+    provider: Roscosmos / Arianespace
+    family: Soyuz
+    orbit_capability:
+      LEO:
+        payload_kg: 8200
+        provenance: official
+        source: "Roscosmos / Starsem / Arianespace, Soyuz User's Manual -- Soyuz-2.1b LEO capability"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2018"
+      GTO:
+        payload_kg: 3250
+        provenance: official
+        source: "Arianespace, Soyuz CSG User's Manual, Issue 2 Rev 0 -- Soyuz ST-B / Fregat-MT GTO capability from Kourou"
+        accuracy: "as published, rounded to 50 kg"
+        as_of: "2018"
+      TLI:
+        payload_kg: 2100
+        provenance: public_estimate
+        source: "Public estimate from Mars Express, Venus Express and Luna-25 (1,750 kg) Fregat escape missions"
+        accuracy: "+/-15%"
+        as_of: "2024"
+    c3_curve:
+      provenance: public_estimate
+      source: "Public estimate anchored at Soyuz ST-B GTO (3.25 t) and flown Fregat escape missions (Mars Express, Venus Express, Luna-25)"
+      accuracy: "+/-15%"
+      as_of: "2024"
+      points:
+        - [-2.0, 2100]
+        - [0.0, 1950]
+        - [10.0, 1400]
+        - [20.0, 950]
+        - [30.0, 600]
+        - [40.0, 300]
+    upper_stage:
+      name: Fregat-M / Fregat-MT (S5.92)
+      max_restarts: 6
+      max_coast_s: 21600
+      provenance: official
+      source: "Arianespace, Soyuz CSG User's Manual, Issue 2 Rev 0 -- Fregat up to 7 ignitions (6 restarts) and multi-hour coasts"
+      accuracy: "as published"
+      as_of: "2018"
+
+  long-march-7:
+    name: Long March 7 / 7A (CZ-7)
+    provider: CASC
+    family: Long March
+    orbit_capability:
+      LEO:
+        payload_kg: 13500
+        provenance: official
+        source: "CASC / CALT published capability figures -- CZ-7 LEO capability (13.5 t to 200x400 km, 42 deg)"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2024"
+      GTO:
+        payload_kg: 7000
+        provenance: official
+        source: "CASC / CALT published capability figures -- CZ-7A three-stage GTO capability (7 t)"
+        accuracy: "as published, rounded to 100 kg"
+        as_of: "2024"
+      TLI:
+        payload_kg: 4500
+        provenance: public_estimate
+        source: "Public estimate scaled from CZ-7A GTO (7 t) and YF-75 cryogenic third stage performance"
+        accuracy: "+/-20%"
+        as_of: "2024"
+    c3_curve:
+      provenance: public_estimate
+      source: "Public estimate scaled from CASC CZ-7A GTO capability (7 t) and third-stage YF-75 mass ratio"
+      accuracy: "+/-20%"
+      as_of: "2024"
+      points:
+        - [-2.0, 4500]
+        - [0.0, 4200]
+        - [10.0, 3100]
+        - [20.0, 2200]
+        - [30.0, 1450]
+        - [40.0, 850]
+    upper_stage:
+      name: CZ-7A third stage (2x YF-75)
+      max_restarts: 1
+      max_coast_s: 3600
+      provenance: public_estimate
+      source: "Public estimate from CZ-7A mission profiles (two-burn cryogenic third stage)"
+      accuracy: "indicative only; actual limits are mission-specific"
+      as_of: "2024"

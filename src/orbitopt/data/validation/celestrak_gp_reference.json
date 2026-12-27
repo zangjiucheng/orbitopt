@@ -1,0 +1,135 @@
+{
+  "license": "Public catalog elements redistributed via CelesTrak; cite CelesTrak / USSPACECOM",
+  "retrieved_on": "2026-12-26",
+  "satellites": [
+    {
+      "arg_of_pericenter_deg": 170.3643,
+      "benchmark_role": "Crewed space station (~420 km, 51.6 deg); high atmospheric drag & space weather sensitivity",
+      "bstar": 0.00010663696,
+      "eccentricity": 0.00065658,
+      "epoch_utc": "2026-12-26T16:04:20.616384",
+      "id": "iss",
+      "inclination_deg": 51.6322,
+      "mean_anomaly_deg": 189.7473,
+      "mean_motion_rev_day": 15.50007816,
+      "norad_cat_id": 25544,
+      "object_id": "1998-067A",
+      "object_name": "ISS (ZARYA)",
+      "ra_of_asc_node_deg": 67.3895,
+      "raw_response": {
+        "bytes": 424,
+        "sha256": "6e1752913512887c5229325dafcbb50486f7b064a25ffb0f206ee579e33c3e77",
+        "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=JSON"
+      },
+      "regime": "LEO"
+    },
+    {
+      "arg_of_pericenter_deg": 261.0717,
+      "benchmark_role": "Passive laser-ranged geodetic sphere (~5,900 km, 109.8 deg); spherical-harmonic gravity benchmark",
+      "bstar": 0.0,
+      "eccentricity": 0.00444424,
+      "epoch_utc": "2026-12-26T20:21:40.434624",
+      "id": "lageos1",
+      "inclination_deg": 109.8394,
+      "mean_anomaly_deg": 121.211,
+      "mean_motion_rev_day": 6.38664956,
+      "norad_cat_id": 8820,
+      "object_id": "1976-039A",
+      "object_name": "LAGEOS 1",
+      "ra_of_asc_node_deg": 245.3095,
+      "raw_response": {
+        "bytes": 406,
+        "sha256": "781df5fc799381644545e0047b4b31f3fbf1e22335afa699a6df0071de854505",
+        "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=8820&FORMAT=JSON"
+      },
+      "regime": "MEO"
+    },
+    {
+      "arg_of_pericenter_deg": 77.7795,
+      "benchmark_role": "Earth gravity recovery polar mission (~480 km, 89.0 deg); precision drag & gravity benchmark",
+      "bstar": 4.837029e-05,
+      "eccentricity": 0.00093022,
+      "epoch_utc": "2026-12-26T21:24:37.719936",
+      "id": "grace_fo_1",
+      "inclination_deg": 88.9939,
+      "mean_anomaly_deg": 282.4503,
+      "mean_motion_rev_day": 15.40606314,
+      "norad_cat_id": 43476,
+      "object_id": "2018-047A",
+      "object_name": "GRACE-FO 1",
+      "ra_of_asc_node_deg": 171.4983,
+      "raw_response": {
+        "bytes": 421,
+        "sha256": "1642fe399650ebaa42c584dc2412a382df38da7cb011eaeb5825d55d2f2d0382",
+        "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=43476&FORMAT=JSON"
+      },
+      "regime": "LEO"
+    },
+    {
+      "arg_of_pericenter_deg": 102.2391,
+      "benchmark_role": "ESA Copernicus Earth observation (~815 km, 98.6 deg sun-synchronous); J2 frozen-orbit precession benchmark",
+      "bstar": 3.0742929e-05,
+      "eccentricity": 7.92e-05,
+      "epoch_utc": "2026-12-26T20:43:08.961024",
+      "id": "sentinel_3a",
+      "inclination_deg": 98.6242,
+      "mean_anomaly_deg": 257.8878,
+      "mean_motion_rev_day": 14.26736539,
+      "norad_cat_id": 41335,
+      "object_id": "2016-011A",
+      "object_name": "SENTINEL-3A",
+      "ra_of_asc_node_deg": 65.4705,
+      "raw_response": {
+        "bytes": 418,
+        "sha256": "5b3fccf0ae02404a17dba2382ac4ded6c2a194b594bcf3c8da44f955d7637cc2",
+        "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=41335&FORMAT=JSON"
+      },
+      "regime": "SSO"
+    },
+    {
+      "arg_of_pericenter_deg": 269.4045,
+      "benchmark_role": "Precision ocean altimetry (~1,336 km, 66.0 deg); low-drag POD benchmark",
+      "bstar": 0.00014337823,
+      "eccentricity": 0.0008098,
+      "epoch_utc": "2026-12-26T20:34:14.319552",
+      "id": "jason_3",
+      "inclination_deg": 66.042,
+      "mean_anomaly_deg": 90.6046,
+      "mean_motion_rev_day": 12.87627286,
+      "norad_cat_id": 41240,
+      "object_id": "2016-002A",
+      "object_name": "JASON-3",
+      "ra_of_asc_node_deg": 80.7623,
+      "raw_response": {
+        "bytes": 416,
+        "sha256": "c6887aca93205aecaedf226487ec57be7c52837b283cc9c80e9db3719aa8adef",
+        "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=41240&FORMAT=JSON"
+      },
+      "regime": "LEO"
+    },
+    {
+      "arg_of_pericenter_deg": 195.492,
+      "benchmark_role": "NOAA geostationary weather satellite (~35,786 km, ~0 deg); GEO station-keeping benchmark",
+      "bstar": 0.0,
+      "eccentricity": 0.00029252,
+      "epoch_utc": "2026-12-26T21:44:20.237856",
+      "id": "goes_16",
+      "inclination_deg": 0.8026,
+      "mean_anomaly_deg": 37.8699,
+      "mean_motion_rev_day": 1.00270241,
+      "norad_cat_id": 41866,
+      "object_id": "2016-071A",
+      "object_name": "GOES 16",
+      "ra_of_asc_node_deg": 83.433,
+      "raw_response": {
+        "bytes": 401,
+        "sha256": "c566a6a1c5e0959e5a8ec70609e6ba6b0c5359fe259ac9fbd17faca97eb1348a",
+        "url": "https://celestrak.org/NORAD/elements/gp.php?CATNR=41866&FORMAT=JSON"
+      },
+      "regime": "GEO"
+    }
+  ],
+  "schema_version": "1.0",
+  "source": "CelesTrak NORAD General Perturbations (GP) Element Sets API (18th Space Defense Squadron / Space-Track catalog)",
+  "source_url": "https://celestrak.org/NORAD/elements/gp.php"
+}

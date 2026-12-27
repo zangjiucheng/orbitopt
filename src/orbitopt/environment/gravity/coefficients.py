@@ -34,7 +34,7 @@ from importlib.resources import files
 from ..errors import SpaceEnvironmentError
 
 #: Bodies whose rotation into a body-fixed frame this package defines.
-SUPPORTED_BODIES = ("earth", "moon", "mars")
+SUPPORTED_BODIES = ("earth", "moon", "mars", "venus", "mercury")
 
 _HEADER_KEYS = ("product_type", "modelname", "earth_gravity_constant", "gravity_constant",
                 "radius", "max_degree", "max_order", "errors", "norm", "tide_system", "body",

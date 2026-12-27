@@ -82,6 +82,36 @@ ASCENT_MODELS = {
         "on top of it, so the simulated rocket is heavier than the real one would be.",
         "The steering is a simple program with one burn of the upper stage. No limit on air pressure or acceleration "
         "was set.")),
+    "falcon-9-reusable": AscentModel("f9_class_public_estimate", "Falcon 9 class (ASDS), public estimate", (
+        "The ascent is flown by a model of a rocket like Falcon 9, built from public estimates. It is not SpaceX data, "
+        "and its stage masses are uncertain by up to 15 percent.",
+        "The model's first stage shuts down with propellant left, matching a booster recovery profile.",
+        "The steering is a simple program with one burn of the upper stage. No limit on air pressure or acceleration "
+        "was set.")),
+    "starship": AscentModel("starship_class_public_estimate", "Starship class (Block 1), public estimate", (
+        "The ascent is flown by a public-estimate reconstruction of a Starship Block 1 stack. It is not SpaceX data, "
+        "and its stage masses and nose length are uncertain by 5 to 30 percent.",
+        "The booster retains propellant at cutoff for return and landing; orbital refueling is not modelled.",
+        "The steering is a simple program with one continuous ship burn.")),
+    "ariane-64": AscentModel("ariane64_class_public_estimate", "Ariane 6 A64 class, public estimate", (
+        "The ascent is flown by a public-estimate reconstruction of Ariane 6 A64. It is not official Arianespace data.",
+        "The four P120C solid boosters and Vulcain 2.1 core are approximated as a thrust-stepped Stage 1 with casing "
+        "jettison at T+135 s.",
+        "The steering is a simple program with one burn of the Vinci upper stage.")),
+    "vulcan-vc6": AscentModel("vulcan_vc6_class_public_estimate", "Vulcan Centaur VC6 class, public estimate", (
+        "The ascent is flown by a public-estimate reconstruction of Vulcan Centaur VC6. It is not official ULA data.",
+        "The six GEM-63XL solid boosters and BE-4 core are approximated as a thrust-stepped Stage 1 with casing "
+        "jettison at T+92 s.",
+        "The steering is a simple program with one burn of the Centaur V upper stage.")),
+    "new-glenn": AscentModel("new_glenn_class_public_estimate", "New Glenn class, public estimate", (
+        "The ascent is flown by a public-estimate reconstruction of Blue Origin New Glenn. It is not official Blue "
+        "Origin data, and stage dry/propellant masses are uncertain by 8 to 15 percent.",
+        "The steering is a simple program with one burn of the BE-3U upper stage.")),
+    "electron": AscentModel("electron_class_public_estimate", "Electron class, public estimate", (
+        "The ascent is flown by a public-estimate reconstruction of Rocket Lab Electron. It is not official Rocket Lab "
+        "data.",
+        "Models the two-stage Rutherford stack without the optional Curie kick stage.",
+        "The steering is a simple program with one burn of the second stage.")),
 }
 """Rocket of the payload tables: the vehicle that flies for it. A rocket that is not here has no ascent, because no
 other one may fly under its name."""

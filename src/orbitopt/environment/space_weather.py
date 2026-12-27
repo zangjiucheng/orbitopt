@@ -93,6 +93,15 @@ CACHE_MANIFEST_NAME = "manifest.json"
 BUNDLED_TABLE_VERSION = "gfz-f107-ap-kp-daily-1.0"
 BUNDLED_CACHE_DIR = Path(str(resources.files("orbitopt").joinpath("data", "space_weather", BUNDLED_TABLE_VERSION)))
 
+#: Extended multi-cycle GFZ daily cache covering the historical storms plus
+#: continuous 2015-2026 observations through Solar Cycle 25 maximum.
+EXTENDED_TABLE_VERSION = "gfz-f107-ap-kp-daily-2.0"
+EXTENDED_CACHE_DIR = Path(str(resources.files("orbitopt").joinpath("data", "space_weather", EXTENDED_TABLE_VERSION)))
+
+#: NOAA SWPC monthly predicted Solar Cycle 25/26 F10.7 and sunspot forecast.
+FORECAST_VERSION = "noaa-swpc-predicted-1.0"
+FORECAST_CACHE_DIR = Path(str(resources.files("orbitopt").joinpath("data", "space_weather", FORECAST_VERSION)))
+
 #: Default relative 1-sigma bands of :class:`StochasticSpaceWeather`, per
 #: column: quiet-day F10.7 reproduces to a few per cent, daily Ap is wildly
 #: skewed, Dst scales with storm strength -- these are scenario spreads, not
@@ -1076,6 +1085,33 @@ class StochasticSpaceWeather:
                 "base": self._base.provenance_doc()}
 
 
+def load_extended_space_weather_cache() -> tuple[DailyIndexTable, CacheRecord]:
+    """Load the extended multi-cycle GFZ daily cache (1988-1990, 2003-2004,
+    and continuous 2015-2026 Solar Cycle 24/25 observations) with SHA-256 verification."""
+    return load_space_weather_cache(EXTENDED_CACHE_DIR)
+
+
+def load_solar_cycle_forecast(directory: Path | str | None = None) -> tuple[tuple[dict, ...], dict]:
+    """Load the pinned NOAA SWPC monthly solar-cycle F10.7/SSN forecast with
+    SHA-256 verification. Returns ``(monthly_rows, manifest)``."""
+    base = FORECAST_CACHE_DIR if directory is None else Path(directory)
+    manifest_path = base / CACHE_MANIFEST_NAME
+    if not manifest_path.is_file():
+        raise SpaceWeatherCacheError(f"forecast manifest missing at {manifest_path}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    data_path = base / manifest["file"]["name"]
+    raw = data_path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != manifest["file"]["sha256"]:
+        raise SpaceWeatherCacheError(
+            f"forecast SHA-256 mismatch: file {digest[:16]}... vs manifest {manifest['file']['sha256'][:16]}...")
+    rows = tuple(json.loads(raw.decode("utf-8")))
+    if len(rows) != int(manifest["file"]["rows"]):
+        raise SpaceWeatherCacheError(
+            f"forecast row count mismatch: {len(rows)} vs manifest {manifest['file']['rows']}")
+    return rows, manifest
+
+
 def to_space_weather_indices(sample: SpaceWeatherSample):
     """Adapt a :class:`SpaceWeatherSample` to E20-04's
     ``spaceweather.SpaceWeatherIndices`` record (the E20-04 branch/task
@@ -1097,12 +1133,14 @@ def to_space_weather_indices(sample: SpaceWeatherSample):
 __all__ = [
     "BUNDLED_CACHE_DIR", "BUNDLED_TABLE_VERSION", "CACHE_CSV_NAME", "CACHE_MANIFEST_NAME",
     "CACHE_SCHEMA", "CANONICAL_COLUMNS", "COLUMN_BOUNDS", "CacheRecord", "ConstantSpaceWeather",
-    "DEFAULT_SIGMA_REL", "DailyIndexRow", "DailyIndexTable", "EXTRAPOLATION_STATUSES",
+    "DEFAULT_SIGMA_REL", "DailyIndexRow", "DailyIndexTable", "EXTENDED_CACHE_DIR",
+    "EXTENDED_TABLE_VERSION", "EXTRAPOLATION_STATUSES", "FORECAST_CACHE_DIR", "FORECAST_VERSION",
     "HistoricalSpaceWeather", "INTERPOLATION_RULES", "OUT_OF_RANGE_POLICIES", "ROW_EPOCH",
     "STORM_PRESETS", "SpaceWeatherCacheError", "SpaceWeatherOutOfRange", "SpaceWeatherParseError",
     "SpaceWeatherProvider", "SpaceWeatherSample", "StochasticSpaceWeather", "StormPreset",
     "StormPresetSpaceWeather", "StormTimelineNode", "centered_rolling_f107a",
-    "csv_to_table", "list_storm_presets", "load_space_weather_cache", "merge_daily_index_rows",
+    "csv_to_table", "list_storm_presets", "load_extended_space_weather_cache",
+    "load_solar_cycle_forecast", "load_space_weather_cache", "merge_daily_index_rows",
     "parse_gfz_kp_daily", "parse_kyoto_dst_1min", "parse_swpc_cssi_csv", "row_epoch_mjd2000",
     "storm_preset", "table_to_csv", "to_space_weather_indices", "write_space_weather_cache",
 ]

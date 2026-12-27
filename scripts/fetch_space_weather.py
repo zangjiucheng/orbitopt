@@ -35,6 +35,8 @@ from pathlib import Path
 
 from orbitopt.environment.space_weather import (BUNDLED_CACHE_DIR, BUNDLED_TABLE_VERSION,
                                                CACHE_CSV_NAME, DailyIndexTable,
+                                               EXTENDED_CACHE_DIR, EXTENDED_TABLE_VERSION,
+                                               FORECAST_CACHE_DIR, FORECAST_VERSION,
                                                centered_rolling_f107a, parse_gfz_kp_daily,
                                                table_to_csv, write_space_weather_cache)
 
@@ -42,10 +44,15 @@ SOURCE_URL = "https://kp.gfz-potsdam.de/app/files/Kp_ap_Ap_SN_F107_since_1932.tx
 SOURCE_NAME = ("GFZ daily Kp/Ap/SN/F10.7 table Kp_ap_Ap_SN_F107_since_1932.txt; cite Matzka et "
                "al. 2021, Space Weather 19, e2020SW002641, doi:10.1029/2020SW002641")
 SOURCE_LICENSE = "CC BY 4.0 (sunspot numbers CC BY-NC 4.0)"
+NOAA_FORECAST_URL = "https://services.swpc.noaa.gov/json/solar-cycle/predicted-solar-cycle.json"
 
 WINDOWS = ((date(1988, 12, 1), date(1990, 6, 30)),
            (date(2003, 9, 1), date(2004, 1, 31)),
            (date(2024, 1, 1), date(2024, 12, 31)))
+
+EXTENDED_HISTORY_WINDOWS = ((date(1988, 12, 1), date(1990, 6, 30)),
+                            (date(2003, 9, 1), date(2004, 1, 31)))
+EXTENDED_CONTINUOUS_START = date(2015, 1, 1)
 
 
 def _download() -> bytes:
@@ -54,13 +61,19 @@ def _download() -> bytes:
         return response.read()
 
 
-def build_table(text: str) -> DailyIndexTable:
-    full = parse_gfz_kp_daily(text, version=BUNDLED_TABLE_VERSION).rows
+def build_table(text: str, *, extended: bool = False) -> DailyIndexTable:
+    version = EXTENDED_TABLE_VERSION if extended else BUNDLED_TABLE_VERSION
+    full = parse_gfz_kp_daily(text, version=version).rows
     filled = centered_rolling_f107a(full)
-    rows = [row for start, end in WINDOWS for row in filled if start <= row.day <= end]
+    if extended:
+        observed_last = max(row.day for row in filled if row.f107_sfui is not None and row.ap_index is not None)
+        windows = (*EXTENDED_HISTORY_WINDOWS, (EXTENDED_CONTINUOUS_START, observed_last))
+    else:
+        windows = WINDOWS
+    rows = [row for start, end in windows for row in filled if start <= row.day <= end]
     if not rows:
         raise SystemExit("no rows fell inside the configured windows -- upstream format drift?")
-    return DailyIndexTable(version=BUNDLED_TABLE_VERSION, rows=tuple(rows))
+    return DailyIndexTable(version=version, rows=tuple(rows))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -69,14 +82,16 @@ def main(argv: list[str] | None = None) -> int:
                         help="cache parent directory (default: package data dir)")
     parser.add_argument("--input", type=Path,
                         help="parse this already-downloaded GFZ file instead of fetching")
+    parser.add_argument("--extended", action="store_true",
+                        help="build/check the extended 2.0 multi-cycle cache (2015-latest + storms)")
     parser.add_argument("--check", action="store_true",
                         help="re-fetch, rebuild and byte-compare the shipped cache CSV")
     args = parser.parse_args(argv)
 
     raw = args.input.read_bytes() if args.input else _download()
-    table = build_table(raw.decode("utf-8", errors="replace"))
+    table = build_table(raw.decode("utf-8", errors="replace"), extended=args.extended)
     csv_bytes = table_to_csv(table).encode("utf-8")
-    target = args.out / BUNDLED_TABLE_VERSION
+    target = args.out / (EXTENDED_TABLE_VERSION if args.extended else BUNDLED_TABLE_VERSION)
 
     if args.check:
         shipped = (target / CACHE_CSV_NAME).read_bytes()

@@ -1,0 +1,15 @@
+{
+  "schema": "orbitopt/gravity-field-file-1.0",
+  "file": "GRGM660PRIM_70.gfc",
+  "sha256": "544e32091a035ba078c674a35f454997fedcb22f5b2d2fb837cb0350d9ab997a",
+  "bytes": 318725,
+  "retrieved_utc": "2026-12-26",
+  "source_url": "https://icgem.gfz.de/getmodel/gfc/50844d1a07b40af4d19592e360f93304a9b63362af1643f4fe135b4a7f517c40/GRGM660PRIM.gfc",
+  "source_sha256": "ecafaac560b4c7cfd2af8f15466b8cc6aa1c89156d9b5f778f3c066a37b736f8",
+  "truncated_to_degree": 70,
+  "citation": "Lemoine et al. (2013), High-degree gravity models from GRAIL primary mission data (GRGM660PRIM), JGR Planets 118:1676-1698.",
+  "license": "NASA PDS GRAIL archive product (GSFC), freely distributed; ICGEM distribution, cite as given",
+  "body": "moon",
+  "coefficient_rows": 2556,
+  "source_max_degree": 660
+}

@@ -25,13 +25,14 @@ from orbitopt.evolve.problem import Problem, Score
 from orbitopt.evolve.problems.gravity_assist import AU_KM, DAY_S, MU_PLANET, MU_SUN, GravityAssist
 
 RADIUS_KM = {"mercury": 2440.5, "venus": 6051.8, "earth": 6378.1, "mars": 3396.2, "jupiter": 71492.0,
-             "saturn": 60268.0}
+             "saturn": 60268.0, "uranus": 25559.0, "neptune": 24764.0}
 """Equatorial radii, https://ssd.jpl.nasa.gov/planets/phys_par.html."""
-MEAN_DISTANCE_AU = {"mercury": 0.387, "venus": 0.723, "earth": 1.0, "mars": 1.524, "jupiter": 5.203, "saturn": 9.55}
+MEAN_DISTANCE_AU = {"mercury": 0.387, "venus": 0.723, "earth": 1.0, "mars": 1.524, "jupiter": 5.203, "saturn": 9.55,
+                    "uranus": 19.19, "neptune": 30.07}
 PLANETS = tuple(RADIUS_KM)
 
 FLYBY_ALTITUDE_KM = {"mercury": 200.0, "venus": 300.0, "earth": 400.0, "mars": 200.0, "jupiter": 600_000.0,
-                     "saturn": 90_000.0}
+                     "saturn": 90_000.0, "uranus": 30_000.0, "neptune": 40_000.0}
 ARRIVAL_ORBIT_KM = {
     "mercury": (200.0, 15_200.0),  # MESSENGER
     "venus": (250.0, 66_000.0),  # Venus Express
@@ -39,6 +40,8 @@ ARRIVAL_ORBIT_KM = {
     "mars": (400.0, 44_500.0),  # Mars Reconnaissance Orbiter, before aerobraking
     "jupiter": (4_200.0, 8_100_000.0),  # Juno, 53 days
     "saturn": (48_682.0, 10_725_782.0),  # ESA's Cassini1: pericentre 108950 km from the centre, eccentricity 0.98
+    "uranus": (25_000.0, 2_000_000.0),  # Uranus Orbiter and Probe (Decadal Survey) class capture orbit
+    "neptune": (25_000.0, 2_500_000.0),  # Neptune Odyssey class capture orbit
 }
 """Lowest and highest altitude."""
 
@@ -258,7 +261,8 @@ class TourQuestion:
             flyby_min_radius_km=tuple(RADIUS_KM[planet] + altitude
                                       for planet, altitude in zip(middle, self.flyby_altitude_km)),
             # ESA's Cassini1 rates. They only guide the search; a flyby that is too low is never an answer.
-            flyby_penalty_km_s_per_km=tuple(0.001 if planet in ("jupiter", "saturn") else 0.01 for planet in middle),
+            flyby_penalty_km_s_per_km=tuple(0.001 if planet in ("jupiter", "saturn", "uranus", "neptune") else 0.01
+                                            for planet in middle),
             arrival_pericentre_km=low, arrival_eccentricity=(high - low) / (high + low))
 
     def problem(self) -> Problem:

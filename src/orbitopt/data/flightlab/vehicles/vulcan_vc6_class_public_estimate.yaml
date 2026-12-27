@@ -1,0 +1,211 @@
+# Flight Lab vehicle: ULA Vulcan Centaur VC6-class heavy-lift, PUBLIC-ESTIMATE
+# reconstruction. NOT official ULA performance data and never to be presented
+# as such: 6x GEM-63XL solid boosters + Vulcan booster core (2x BE-4) are
+# modelled as a thrust-stepped Stage 1 with SRB casing jettison, topped by the
+# Centaur V (2x RL10C-X) cryogenic upper stage.
+schema_version: flight-vehicle-1.0
+name: vulcan-vc6-class-public-estimate
+provenance: public_estimate
+as_of: "2026-12"
+disclaimer: >
+  Public-estimate reconstruction of a ULA Vulcan Centaur VC6-class launch
+  vehicle from ULA vehicle overview sheets and secondary public references. Not
+  official ULA performance data; parallel GEM-63XL solid boosters and core
+  stage are approximated as a thrust-stepped Stage 1 with casing jettison, and
+  masses/aerodynamics carry the stated uncertainty bands.
+assumptions:
+  - Stage 1 combines 6x GEM-63XL solid boosters (~288 t propellant, ~36 t inert
+    casings jettisoned at T+92 s) with the Vulcan core (2x BE-4, ~330 t LOX/LNG
+    propellant, ~32 t dry). A single effective vacuum Isp (302 s) approximates
+    the composite solid+methalox boost phase.
+  - Stage 2 models Centaur V (2x RL10C-X, ~212 kN combined vacuum thrust, 453.8 s
+    vacuum Isp, ~54 t propellant) flying one continuous burn in the parametric
+    ascent optimizer.
+  - Generic tube-and-fairing axial drag table for the 5.4 m diameter stack.
+simulation:
+  end_time_s: 2400.0
+  output_step_s: 2.0
+  integrator: {method: rk45}
+attitude_program:
+  - {t_s: 0.0, azimuth_deg: 45.0, elevation_deg: 90.0}
+  - {t_s: 15.0, azimuth_deg: 45.0, elevation_deg: 90.0}
+  - {t_s: 55.0, azimuth_deg: 45.0, elevation_deg: 70.0}
+  - {t_s: 95.0, azimuth_deg: 45.0, elevation_deg: 48.0}
+  - {t_s: 180.0, azimuth_deg: 45.0, elevation_deg: 28.0}
+  - {t_s: 295.0, azimuth_deg: 45.0, elevation_deg: 16.0}
+  - {t_s: 520.0, azimuth_deg: 45.0, elevation_deg: 6.0}
+  - {t_s: 800.0, azimuth_deg: 45.0, elevation_deg: 1.0}
+  - {t_s: 1080.0, azimuth_deg: 45.0, elevation_deg: 0.0}
+stages:
+  - mass_initial_kg: 686000.0
+    mass_dry_kg: 68000.0
+    engine:
+      thrust_vac_n: [[0.0, 17680000.0], [88.0, 17680000.0], [92.0, 5480000.0], [295.0, 5480000.0]]
+      isp_vac_s: 302.0
+      burn_start_s: 0.0
+      burn_end_s: 295.0
+      nozzle_exit_area_m2: 12.6
+    aero:
+      diameter_m: 5.4
+      ca: [[0, 0.38], [0.8, 0.42], [1.1, 0.62], [1.5, 0.56], [2.5, 0.44], [4, 0.35], [8, 0.28]]
+      cn_alpha_per_rad: 0.25
+      ballistic_coefficient_kg_m2: 240.0
+    free_flight: attitude_program
+    separation_time_s: 300.0
+    jettisons:
+      - name: gem63xl_boosters
+        time_s: 92.0
+        mass_kg: 36000.0
+        ballistic_coefficient_kg_m2: 110.0
+  - mass_initial_kg: 61500.0
+    mass_dry_kg: 7500.0
+    engine:
+      thrust_vac_n: 212000.0
+      isp_vac_s: 453.8
+      burn_start_s: 10.0
+      burn_end_s: 780.0
+      nozzle_exit_area_m2: 4.4
+    aero:
+      diameter_m: 5.4
+      ca: [[0, 0.35], [0.8, 0.38], [1.1, 0.55], [1.5, 0.50], [2.5, 0.40], [4, 0.32], [8, 0.26]]
+      cn_alpha_per_rad: 0.20
+      ballistic_coefficient_kg_m2: 115.0
+    free_flight: attitude_program
+    jettisons:
+      - name: fairing
+        time_s: 210.0
+        mass_kg: 2700.0
+        ballistic_coefficient_kg_m2: 55.0
+booster:
+  provenance: public_estimate
+  dry_mass_kg:
+    value: 32000.0
+    provenance: public_estimate
+    source: Public estimate of Vulcan booster core dry mass (~32 t after GEM-63XL jettison)
+    as_of: "2026-12"
+    uncertainty_pct: 12.0
+  landing_propellant_reserve_kg:
+    value: 0.0
+    provenance: illustrative
+    source: Expendable booster core baseline (SMART reuse not yet operational)
+    as_of: "2026-12"
+  reference_area_m2:
+    value: 22.902
+    provenance: official
+    source: pi/4 * 5.4^2 from ULA Vulcan 5.4 m core diameter
+    as_of: "2024"
+    uncertainty_pct: 1.0
+  cd_mach:
+    value: [[0.0, 0.38], [0.8, 0.42], [1.1, 0.62], [1.5, 0.56], [2.5, 0.44], [4.0, 0.35], [8.0, 0.28]]
+    provenance: illustrative
+    source: Generic cylindrical Cd(Mach) table for ballistic core disposal tracking
+    as_of: "2026-12"
+    uncertainty_pct: 25.0
+  engines:
+    count: 2
+    usable_for: [landing]
+    thrust_vacuum_n: 2740000.0
+    isp_sea_level_s: 310.0
+    isp_vacuum_s: 340.0
+    nozzle_exit_area_m2: 3.0
+    throttle_min: 0.45
+    throttle_max: 1.0
+    restarts_max: 0
+  assumptions:
+    - Vulcan core is expendable in the baseline VC6 configuration; booster section carries BE-4 and core dry mass for ballistic tracking only.
+geometry:
+  stages:
+    - {length_m: 33.3}
+    - {length_m: 12.6}
+  fairing: {length_m: 21.3, diameter_m: 5.4}
+data_provenance:
+  simulation:
+    provenance: illustrative
+    source: Simulation window covering Vulcan VC6 ascent and post-SECO coast
+    as_of: "2026-12"
+  attitude_program:
+    provenance: illustrative
+    source: Authored gravity-turn ascent profile from Cape Canaveral SLC-41 (not a flown ULA profile)
+    as_of: "2026-12"
+  stages[0]:
+    provenance: public_estimate
+    source: Combined 6x GEM-63XL + Vulcan core reconstruction from ULA Vulcan technical overview and Northrop Grumman GEM-63XL data
+    as_of: "2024"
+  stages[0].mass_initial_kg:
+    provenance: public_estimate
+    source: Combined 6x GEM-63XL (~324 t) + Vulcan booster core (~362 t) from public VC6 liftoff mass (~750 t total)
+    as_of: "2024"
+    uncertainty_pct: 6.0
+  stages[0].mass_dry_kg:
+    provenance: public_estimate
+    source: Combined 6x GEM-63XL inert casings (~36 t, jettisoned at T+92 s) + Vulcan core dry mass (~32 t)
+    as_of: "2024"
+    uncertainty_pct: 12.0
+  stages[0].engine.thrust_vac_n:
+    provenance: public_estimate
+    source: 6x GEM-63XL (~2.03 MN vac each) + 2x BE-4 (~5.48 MN vac combined) to T+92 s, then 2x BE-4 alone
+    as_of: "2024"
+    uncertainty_pct: 6.0
+  stages[0].engine.isp_vac_s:
+    provenance: public_estimate
+    source: Mass-weighted effective vacuum Isp combining GEM-63XL (~280 s) and BE-4 (~340 s)
+    as_of: "2024"
+    uncertainty_pct: 5.0
+  stages[0].aero:
+    provenance: illustrative
+    source: Generic 5.4 m launcher axial drag table (six strap-on solids increase transonic Cd)
+    as_of: "2026-12"
+    uncertainty_pct: 25.0
+  stages[0].jettisons[0].mass_kg:
+    provenance: public_estimate
+    source: Six empty GEM-63XL solid rocket motor casings (~6 t each)
+    as_of: "2024"
+    uncertainty_pct: 12.0
+  stages[1]:
+    provenance: public_estimate
+    source: Centaur V upper stage reconstruction from ULA public technical sheets and RL10C-X engine specs
+    as_of: "2024"
+  stages[1].mass_initial_kg:
+    provenance: public_estimate
+    source: Centaur V ~54 t LH2/LOX propellant + ~4.8 t stage dry mass + fairing (~2.7 t)
+    as_of: "2024"
+    uncertainty_pct: 8.0
+  stages[1].mass_dry_kg:
+    provenance: public_estimate
+    source: Public estimate of Centaur V dry mass + fairing carried until T+210 s
+    as_of: "2024"
+    uncertainty_pct: 12.0
+  stages[1].engine.thrust_vac_n:
+    provenance: official
+    source: Aerojet Rocketdyne / ULA -- 2x RL10C-1-1 / RL10C-X combined vacuum thrust (212 kN)
+    as_of: "2024"
+    uncertainty_pct: 2.0
+  stages[1].engine.isp_vac_s:
+    provenance: official
+    source: Aerojet Rocketdyne / ULA -- RL10C-1-1 vacuum specific impulse (453.8 s)
+    as_of: "2024"
+    uncertainty_pct: 1.0
+  stages[1].aero:
+    provenance: illustrative
+    source: Generic 5.4 m upper-stage axial drag table
+    as_of: "2026-12"
+    uncertainty_pct: 20.0
+  stages[1].jettisons[0].mass_kg:
+    provenance: public_estimate
+    source: Public estimate for ULA Vulcan 21.3 m x 5.4 m long composite payload fairing (~2.7 t)
+    as_of: "2024"
+    uncertainty_pct: 15.0
+  booster:
+    provenance: public_estimate
+    source: Vulcan booster core dry mass and BE-4 parameters for ballistic tracking
+    as_of: "2026-12"
+  booster.engines:
+    provenance: public_estimate
+    source: Blue Origin BE-4 public thrust/Isp estimates (restarts_max 0 for expendable VC6 baseline)
+    as_of: "2026-12"
+    uncertainty_pct: 4.0
+  geometry:
+    provenance: official
+    source: ULA, Vulcan Centaur vehicle overview -- 5.4 m diameter, 21.3 m long fairing, 61.6 m overall height
+    as_of: "2024"
+    uncertainty_pct: 3.0

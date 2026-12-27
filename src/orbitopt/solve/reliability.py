@@ -26,7 +26,8 @@ from orbitopt.evolve.problems.gravity_assist import (
 
 from .tour import RADIUS_KM, QuestionError
 
-ATMOSPHERE_KM = {"mercury": 0.0, "venus": 200.0, "earth": 125.0, "mars": 125.0, "jupiter": 450.0, "saturn": 1000.0}
+ATMOSPHERE_KM = {"mercury": 0.0, "venus": 200.0, "earth": 125.0, "mars": 125.0, "jupiter": 450.0, "saturn": 1000.0,
+                 "uranus": 1000.0, "neptune": 1000.0}
 """A pass below this altitude loses the spacecraft. About where entry probes begin to count their entry; Saturn's is an
 assumption."""
 CORRECTIONS = ((15.0, 0.15), (60.0, 0.3), (math.inf, 0.5), (-30.0, -0.3), (-10.0, -0.15))

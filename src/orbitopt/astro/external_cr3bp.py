@@ -77,6 +77,12 @@ from orbitopt.data_provenance import DataSource
 CATALOG_SHA256 = "3bfe50b3831a92b33c6af4820541a5d5ea704c52ad051ed9e6191c8644cc6f4d"
 CATALOG_RESOURCE = "data/jpl_cr3bp_reference.json"
 
+#: SHA-256 of ``src/orbitopt/data/jpl_cr3bp_extended.json`` covering 15 real
+#: JPL periodic-orbit families across Earth-Moon (incl. Gateway 9:2 NRHO),
+#: Sun-Earth (L1/L2 Halo, Lyapunov, DRO), Sun-Mars and Jupiter-Europa.
+EXTENDED_CATALOG_SHA256 = "9992055bb195cc038a29a6329865d07c26981559f7cf93ee41a4b4c6e9e13a98"
+EXTENDED_CATALOG_RESOURCE = "data/jpl_cr3bp_extended.json"
+
 #: Integration tolerances of the independent leg (same notch as the
 #: E17-06 benchmark's independent check, one above the DOP853 floor).
 INDEPENDENT_RTOL = 2.3e-14
@@ -573,12 +579,90 @@ def compare_catalog(catalog: ExternalCatalog | None = None, *,
                              entries=results, missing_coverage=missing)
 
 
+@dataclass(frozen=True)
+class ExtendedEntry:
+    """One published periodic orbit from the multi-system extended JPL catalog."""
+
+    entry_id: str
+    system: str
+    system_name: str
+    family: str
+    libration_point: int | None
+    branch: str | None
+    description: str
+    state: tuple
+    jacobi_c: float
+    period_tu: float
+    stability_index: float
+    mass_ratio: float
+    lunit_km: float
+    tunit_s: float
+
+
+def load_extended_jpl_catalog(expected_sha256: str | None = EXTENDED_CATALOG_SHA256) -> tuple[tuple[ExtendedEntry, ...], dict]:
+    """Load the extended multi-system JPL CR3BP periodic-orbit catalog with
+    SHA-256 verification. Returns ``(entries, metadata_dict)``."""
+    raw = resources.files("orbitopt").joinpath(EXTENDED_CATALOG_RESOURCE).read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if expected_sha256 is not None and digest != expected_sha256:
+        raise ExternalReferenceError(
+            f"extended JPL CR3BP catalog SHA-256 {digest} does not match pinned {expected_sha256}")
+    doc = json.loads(raw.decode("utf-8"))
+    entries = tuple(
+        ExtendedEntry(
+            entry_id=str(e["id"]),
+            system=str(e["system"]),
+            system_name=str(e["system_name"]),
+            family=str(e["family"]),
+            libration_point=int(e["libration_point"]) if e.get("libration_point") is not None else None,
+            branch=str(e["branch"]) if e.get("branch") is not None else None,
+            description=str(e.get("description", "")),
+            state=_six(e["state"], f"{e['id']}.state"),
+            jacobi_c=_finite(e["jacobi_c"], f"{e['id']}.jacobi_c"),
+            period_tu=_finite(e["period_tu"], f"{e['id']}.period_tu"),
+            stability_index=_finite(e["stability_index"], f"{e['id']}.stability_index"),
+            mass_ratio=_finite(e["mass_ratio"], f"{e['id']}.mass_ratio"),
+            lunit_km=_finite(e["lunit_km"], f"{e['id']}.lunit_km"),
+            tunit_s=_finite(e["tunit_s"], f"{e['id']}.tunit_s"),
+        )
+        for e in doc["entries"]
+    )
+    meta = {
+        "source": doc["source"],
+        "api_version": doc["api_version"],
+        "retrieved_on": doc["retrieved_on"],
+        "systems": tuple(doc["systems"]),
+        "sha256": digest,
+        "raw_responses": tuple(doc["raw_responses"]),
+    }
+    return entries, meta
+
+
+def verify_extended_entry(entry: ExtendedEntry, *,
+                          closure_tol: float = 1.0e-8,
+                          jacobi_tol: float = 1.0e-9) -> dict:
+    """Independently propagate one extended JPL periodic orbit for one published
+    period and verify one-period closure and Jacobi constant agreement."""
+    closure = independent_closure(entry.mass_ratio, entry.state, entry.period_tu)
+    offset = entry.mass_ratio * (1.0 - entry.mass_ratio)
+    jacobi_diff = abs((independent_jacobi(entry.state, entry.mass_ratio) - offset) - entry.jacobi_c)
+    return {
+        "entry_id": entry.entry_id,
+        "system": entry.system,
+        "family": entry.family,
+        "closure_inf": closure,
+        "jacobi_diff": jacobi_diff,
+        "passed": closure <= closure_tol and jacobi_diff <= jacobi_tol,
+    }
+
+
 __all__ = [
-    "CATALOG_RESOURCE", "CATALOG_SHA256", "INDEPENDENT_ATOL", "INDEPENDENT_RTOL",
-    "REQUIRED_COVERAGE", "TOLERANCES",
-    "ExternalCatalog", "ExternalEntry", "ExternalReferenceError", "OrbitComparison",
+    "CATALOG_RESOURCE", "CATALOG_SHA256", "EXTENDED_CATALOG_RESOURCE", "EXTENDED_CATALOG_SHA256",
+    "INDEPENDENT_ATOL", "INDEPENDENT_RTOL", "REQUIRED_COVERAGE", "TOLERANCES",
+    "ExternalCatalog", "ExternalEntry", "ExtendedEntry", "ExternalReferenceError", "OrbitComparison",
     "CatalogComparison", "Tolerances",
     "catalog_from_document", "compare_catalog", "compare_entry",
     "crossing_kind", "crossing_seed", "independent_closure", "independent_jacobi",
-    "independent_rhs", "jpl_system", "load_jpl_catalog", "nonfree_max",
+    "independent_rhs", "jpl_system", "load_extended_jpl_catalog", "load_jpl_catalog",
+    "nonfree_max", "verify_extended_entry",
 ]

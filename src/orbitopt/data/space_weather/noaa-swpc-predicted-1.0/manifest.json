@@ -1,0 +1,18 @@
+{
+  "file": {
+    "first_month": "2026-06",
+    "last_month": "2030-12",
+    "name": "predicted-solar-cycle.json",
+    "rows": 55,
+    "sha256": "a63311e366061163a5e161cd9c1f07f7a0f6813a2710ad598ebf4df5fe9f154d"
+  },
+  "schema": "space-weather-forecast-1.0",
+  "source": {
+    "license": "Public domain (US Government work, NOAA/SWPC)",
+    "name": "NOAA Space Weather Prediction Center (SWPC) Solar Cycle 25/26 Predicted Sunspot Number and Radio Flux",
+    "retrieved_utc": "2026-12-27T04:48:31Z",
+    "sha256": "5632d7c5dfbae5d0009e84e141f66bd12e9dbc2f5940ec49b50ba31eec9808bd",
+    "url": "https://services.swpc.noaa.gov/json/solar-cycle/predicted-solar-cycle.json"
+  },
+  "table_version": "noaa-swpc-predicted-1.0"
+}

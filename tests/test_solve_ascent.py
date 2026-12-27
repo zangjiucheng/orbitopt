@@ -191,7 +191,7 @@ def test_a_failed_ascent_says_why_and_can_be_looked_at(planned, solver):
 def test_a_rocket_without_a_model_is_not_flown_as_another(planned):
     for vehicle in ("falcon-heavy", "long-march-5"):
         launched = launch_tour(planned, LaunchRequest("cape-canaveral", vehicle, 1500))
-        with pytest.raises(NoAscent, match="Only Falcon 9 .*can be flown"):
+        with pytest.raises(NoAscent, match="There is no ascent model .*Only .*can be flown"):
             fly_launch(planned, launched["name"])
         assert not ascent_folder(planned, launched["name"]).exists()
 

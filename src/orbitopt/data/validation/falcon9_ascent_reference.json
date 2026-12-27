@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0",
+  "description": "Publicly documented Falcon 9 Block 5 ascent flight-profile checkpoints from NASA/SpaceX mission press kits and webcast telemetry summaries. Used for honest residual checks against f9_class_public_estimate without tuning aerodynamic coefficients.",
+  "provenance": "public_estimate",
+  "disclaimer": "Webcast speed readouts are Earth-relative (ECEF) and rounded; press-kit times are nominal mission timelines, not raw flight-computer telemetry. Residuals against f9_class_public_estimate are reported directly.",
+  "as_of": "2026-12-26",
+  "flights": [
+    {
+      "id": "f9-iss-51.6-asds-typical",
+      "name": "Falcon 9 Block 5 LEO 51.6 deg (CRS / Crew ASDS class)",
+      "site": "cape-canaveral",
+      "target_orbit_km": [200.0, 200.0],
+      "inclination_deg": 51.6,
+      "recovery": "ASDS",
+      "source": "NASA / SpaceX CRS-21..30 & Crew-5..9 mission press kits and webcast telemetry summaries (altitude km, Earth-relative speed m/s)",
+      "provenance": "public_estimate",
+      "checkpoints": [
+        {"event": "liftoff", "t_s": 0.0, "altitude_km": 0.0, "speed_rel_m_s": 0.0, "tol_altitude_km": 0.5, "tol_speed_m_s": 50.0},
+        {"event": "max_q", "t_s": 72.0, "altitude_km": 12.5, "speed_rel_m_s": 440.0, "tol_altitude_km": 4.0, "tol_speed_m_s": 120.0},
+        {"event": "meco", "t_s": 152.0, "altitude_km": 68.0, "speed_rel_m_s": 2250.0, "tol_altitude_km": 15.0, "tol_speed_m_s": 400.0},
+        {"event": "stage_sep", "t_s": 156.0, "altitude_km": 72.0, "speed_rel_m_s": 2260.0, "tol_altitude_km": 15.0, "tol_speed_m_s": 400.0},
+        {"event": "seco_1", "t_s": 525.0, "altitude_km": 200.0, "speed_rel_m_s": 7500.0, "tol_altitude_km": 30.0, "tol_speed_m_s": 350.0}
+      ]
+    },
+    {
+      "id": "f9-pace-2024-sso-rtls",
+      "name": "NASA PACE (2024-02-08, Cape Canaveral polar SSO, RTLS)",
+      "site": "cape-canaveral",
+      "target_orbit_km": [676.5, 676.5],
+      "inclination_deg": 98.0,
+      "recovery": "RTLS",
+      "source": "NASA / SpaceX PACE Launch Press Kit & webcast telemetry (2024-02-08; south dog-leg from SLC-40)",
+      "provenance": "public_estimate",
+      "checkpoints": [
+        {"event": "liftoff", "t_s": 0.0, "altitude_km": 0.0, "speed_rel_m_s": 0.0, "tol_altitude_km": 0.5, "tol_speed_m_s": 50.0},
+        {"event": "max_q", "t_s": 73.0, "altitude_km": 13.0, "speed_rel_m_s": 430.0, "tol_altitude_km": 4.0, "tol_speed_m_s": 120.0},
+        {"event": "meco", "t_s": 141.0, "altitude_km": 62.0, "speed_rel_m_s": 1700.0, "tol_altitude_km": 15.0, "tol_speed_m_s": 350.0},
+        {"event": "fairing_sep", "t_s": 195.0, "altitude_km": 115.0, "speed_rel_m_s": 2400.0, "tol_altitude_km": 20.0, "tol_speed_m_s": 400.0},
+        {"event": "seco_1", "t_s": 505.0, "altitude_km": 676.5, "speed_rel_m_s": 7520.0, "tol_altitude_km": 40.0, "tol_speed_m_s": 350.0}
+      ]
+    }
+  ]
+}

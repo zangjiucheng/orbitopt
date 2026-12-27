@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "description": "Historical flown interplanetary mission ground-truth reference cases for validating OrbitOpt patched-conic tour and launch-energy calculations against real flight dates and published launch C3.",
+  "source": "Compiled from NASA/JPL, ESA and CNSA mission press kits, navigation papers and JPL Horizons encounter dates",
+  "license": "Public domain factual mission dates and published navigation parameters; cite primary mission papers",
+  "as_of": "2026-12-26",
+  "missions": [
+    {
+      "id": "cassini-huygens-1997",
+      "name": "Cassini-Huygens",
+      "agency": "NASA / ESA / ASI",
+      "launch_vehicle": "Titan IVB / Centaur",
+      "sequence": ["earth", "venus", "venus", "earth", "jupiter", "saturn"],
+      "encounter_dates_utc": [
+        "1997-10-15",
+        "1998-04-26",
+        "1999-06-24",
+        "1999-08-18",
+        "2000-12-30",
+        "2004-07-01"
+      ],
+      "published_launch_c3_km2_s2": 16.6,
+      "launch_c3_tolerance_km2_s2": 4.5,
+      "deep_space_manoeuvre": true,
+      "provenance": "official",
+      "source": "Peralta & Flanagan (1995), Cassini Interplanetary Trajectory Design, Control Engineering Practice 3(11):1603-1610; NASA Cassini Press Kit (1997)"
+    },
+    {
+      "id": "mro-2005",
+      "name": "Mars Reconnaissance Orbiter (MRO)",
+      "agency": "NASA",
+      "launch_vehicle": "Atlas V 401",
+      "sequence": ["earth", "mars"],
+      "encounter_dates_utc": ["2005-08-12", "2006-03-10"],
+      "published_launch_c3_km2_s2": 16.4,
+      "launch_c3_tolerance_km2_s2": 2.0,
+      "deep_space_manoeuvre": false,
+      "provenance": "official",
+      "source": "NASA JPL, Mars Reconnaissance Orbiter Launch Press Kit (August 2005, C3 ~16.4 km^2/s^2) & Arrival Press Kit (March 2006)"
+    },
+    {
+      "id": "new-horizons-2006",
+      "name": "New Horizons (Earth-Jupiter leg)",
+      "agency": "NASA",
+      "launch_vehicle": "Atlas V 551 / Star 48B",
+      "sequence": ["earth", "jupiter"],
+      "encounter_dates_utc": ["2006-01-19", "2007-02-28"],
+      "published_launch_c3_km2_s2": 157.8,
+      "launch_c3_tolerance_km2_s2": 10.0,
+      "deep_space_manoeuvre": false,
+      "provenance": "official",
+      "source": "Guo & Farquhar (2008), New Horizons Mission Design, Space Science Reviews 140:49-74 (C3 ~157.8 km^2/s^2, Jupiter flyby 2007-02-28)"
+    },
+    {
+      "id": "venus-express-2005",
+      "name": "Venus Express",
+      "agency": "ESA",
+      "launch_vehicle": "Soyuz-FG / Fregat",
+      "sequence": ["earth", "venus"],
+      "encounter_dates_utc": ["2005-11-09", "2006-04-11"],
+      "published_launch_c3_km2_s2": 9.5,
+      "launch_c3_tolerance_km2_s2": 2.0,
+      "deep_space_manoeuvre": false,
+      "provenance": "public_estimate",
+      "source": "ESA Venus Express Launch & VOI Press Kit (November 2005 / April 2006; direct Earth-Venus Type I transfer, C3 ~9.5 km^2/s^2)"
+    },
+    {
+      "id": "voyager-1-1977",
+      "name": "Voyager 1 (Jupiter-Saturn)",
+      "agency": "NASA",
+      "launch_vehicle": "Titan IIIE / Centaur / Star-37E",
+      "sequence": ["earth", "jupiter", "saturn"],
+      "encounter_dates_utc": ["1977-09-05", "1979-03-05", "1980-11-12"],
+      "published_launch_c3_km2_s2": 105.5,
+      "launch_c3_tolerance_km2_s2": 5.0,
+      "deep_space_manoeuvre": false,
+      "provenance": "official",
+      "source": "Kohlhase & Penzo (1977), Voyager Mission Description, Space Science Reviews 21:77-101 (Voyager 1 launch C3 ~105.5 km^2/s^2)"
+    },
+    {
+      "id": "tianwen-1-2020",
+      "name": "Tianwen-1",
+      "agency": "CNSA",
+      "launch_vehicle": "Long March 5 (CZ-5 Y4)",
+      "sequence": ["earth", "mars"],
+      "encounter_dates_utc": ["2020-07-23", "2021-02-10"],
+      "published_launch_c3_km2_s2": 12.1,
+      "launch_c3_tolerance_km2_s2": 2.5,
+      "deep_space_manoeuvre": false,
+      "provenance": "public_estimate",
+      "source": "Wan et al. (2020), China's first mission to Mars, Nature Astronomy 4:721; CNSA Tianwen-1 launch & MOI announcements"
+    },
+    {
+      "id": "mars-2020-perseverance",
+      "name": "Mars 2020 (Perseverance)",
+      "agency": "NASA",
+      "launch_vehicle": "Atlas V 541",
+      "sequence": ["earth", "mars"],
+      "encounter_dates_utc": ["2020-07-30", "2021-02-18"],
+      "published_launch_c3_km2_s2": 14.5,
+      "launch_c3_tolerance_km2_s2": 2.5,
+      "deep_space_manoeuvre": false,
+      "provenance": "official",
+      "source": "NASA JPL, Mars 2020 Perseverance Launch Press Kit (July 2020) & Landing Press Kit (February 2021)"
+    },
+    {
+      "id": "voyager-2-1977",
+      "name": "Voyager 2 Grand Tour",
+      "agency": "NASA",
+      "launch_vehicle": "Titan IIIE / Centaur",
+      "sequence": ["earth", "jupiter", "saturn", "uranus", "neptune"],
+      "encounter_dates_utc": [
+        "1977-08-20",
+        "1979-07-09",
+        "1981-08-25",
+        "1986-01-24",
+        "1989-08-25"
+      ],
+      "published_launch_c3_km2_s2": 102.4,
+      "launch_c3_tolerance_km2_s2": 5.0,
+      "deep_space_manoeuvre": false,
+      "provenance": "official",
+      "source": "Kohlhase & Penzo (1977), Voyager Mission Description, Space Science Reviews 21:77-101 (Voyager 2 launch C3 ~102.4 km^2/s^2, Grand Tour encounter dates)"
+    },
+    {
+      "id": "europa-clipper-2024",
+      "name": "Europa Clipper (MEGA)",
+      "agency": "NASA",
+      "launch_vehicle": "Falcon Heavy (expendable)",
+      "sequence": ["earth", "mars", "earth", "jupiter"],
+      "encounter_dates_utc": ["2024-10-14", "2025-03-01", "2026-12-03", "2030-04-11"],
+      "published_launch_c3_km2_s2": 41.6,
+      "launch_c3_tolerance_km2_s2": 8.0,
+      "deep_space_manoeuvre": true,
+      "provenance": "official",
+      "source": "NASA JPL, Europa Clipper Launch Press Kit (October 2024) -- Mars-Earth Gravity Assist (MEGA) baseline dates"
+    }
+  ]
+}

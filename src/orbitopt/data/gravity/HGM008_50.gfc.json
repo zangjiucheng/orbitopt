@@ -1,0 +1,15 @@
+{
+  "schema": "orbitopt/gravity-field-file-1.0",
+  "file": "HGM008_50.gfc",
+  "sha256": "beec41eee632ccd9f1cb3e0620b47b95e5ad49a88779d985d8eb6c2b47e809ff",
+  "bytes": 145400,
+  "retrieved_utc": "2026-12-26",
+  "source_url": "https://pds-geosciences.wustl.edu/messenger/mess-h-rss_mla-5-sdp-v1/messrs_1001/data/shadr/ggmes_100v08_sha.tab",
+  "source_sha256": "f81b33663ced0c6e05c775aa2d8c6c8eb99c41a20d4063d240fed536e45058fd",
+  "truncated_to_degree": 50,
+  "citation": "Genova et al. (2019), Geodetic evidence that Mercury has a solid inner core (HgM008 / GGMES_100V08), Geophysical Research Letters 46:3625-3633.",
+  "license": "NASA PDS Geosciences Node MESSENGER archive product (GSFC), freely distributed; cite as given",
+  "body": "mercury",
+  "coefficient_rows": 1326,
+  "source_max_degree": 100
+}

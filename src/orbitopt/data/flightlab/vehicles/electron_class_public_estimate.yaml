@@ -1,0 +1,202 @@
+# Flight Lab vehicle: Rocket Lab Electron-class two-stage, PUBLIC-ESTIMATE
+# reconstruction. NOT official Rocket Lab performance data and never to be
+# presented as such: stage masses, dimensions and Rutherford engine ratings are
+# assembled from Rocket Lab's Electron Payload User's Guide and secondary public
+# references, tagged one by one in `data_provenance:` (flight-vehicle-1.0).
+schema_version: flight-vehicle-1.0
+name: electron-class-public-estimate
+provenance: public_estimate
+as_of: "2026-12"
+disclaimer: >
+  Public-estimate reconstruction of a Rocket Lab Electron-class small-lift
+  launch vehicle from the Electron Payload User's Guide and secondary public
+  references. Not official Rocket Lab performance data; stage dry masses,
+  propellant loads and aerodynamics carry the stated uncertainty bands and must
+  not be presented as Rocket Lab specifications.
+assumptions:
+  - Models the core two-stage Electron stack (9x Rutherford sea-level Stage 1 +
+    1x Rutherford Vacuum Stage 2); the optional Curie kick stage is not modelled
+    as a third stage here.
+  - Stage propellant and dry masses are reconstructed from the published 12.5 t
+    liftoff mass and 1.2 m carbon-composite airframe; Rocket Lab does not
+    publish exact stage inert masses.
+  - Battery-pack hot-swap jettison on Stage 2 is folded into stage dry mass.
+  - Generic slender tube-and-fairing axial drag table; no fins or recovery
+    chute drag modelled.
+simulation:
+  end_time_s: 1200.0
+  output_step_s: 2.0
+  integrator: {method: rk45}
+attitude_program:
+  - {t_s: 0.0, azimuth_deg: 185.0, elevation_deg: 90.0}
+  - {t_s: 15.0, azimuth_deg: 185.0, elevation_deg: 90.0}
+  - {t_s: 50.0, azimuth_deg: 185.0, elevation_deg: 72.0}
+  - {t_s: 90.0, azimuth_deg: 185.0, elevation_deg: 52.0}
+  - {t_s: 150.0, azimuth_deg: 185.0, elevation_deg: 24.0}
+  - {t_s: 160.0, azimuth_deg: 185.0, elevation_deg: 18.0}
+  - {t_s: 260.0, azimuth_deg: 185.0, elevation_deg: 8.0}
+  - {t_s: 420.0, azimuth_deg: 185.0, elevation_deg: 2.0}
+  - {t_s: 540.0, azimuth_deg: 185.0, elevation_deg: 0.0}
+stages:
+  - mass_initial_kg: 10200.0
+    mass_dry_kg: 950.0
+    engine:
+      thrust_vac_n: 224000.0
+      isp_vac_s: 311.0
+      burn_start_s: 0.0
+      burn_end_s: 152.0
+      nozzle_exit_area_m2: 0.25
+    aero:
+      diameter_m: 1.2
+      ca: [[0, 0.35], [0.8, 0.38], [1.1, 0.55], [1.5, 0.50], [2.5, 0.40], [4, 0.32], [8, 0.26]]
+      cn_alpha_per_rad: 0.2
+      ballistic_coefficient_kg_m2: 85.0
+    free_flight: attitude_program
+    separation_time_s: 155.0
+  - mass_initial_kg: 2300.0
+    mass_dry_kg: 250.0
+    engine:
+      thrust_vac_n: 25800.0
+      isp_vac_s: 343.0
+      burn_start_s: 3.0
+      burn_end_s: 330.0
+      nozzle_exit_area_m2: 0.14
+    aero:
+      diameter_m: 1.2
+      ca: [[0, 0.35], [0.8, 0.38], [1.1, 0.55], [1.5, 0.50], [2.5, 0.40], [4, 0.32], [8, 0.26]]
+      cn_alpha_per_rad: 0.2
+      ballistic_coefficient_kg_m2: 65.0
+    free_flight: attitude_program
+    jettisons:
+      - name: fairing
+        time_s: 185.0
+        mass_kg: 44.0
+        ballistic_coefficient_kg_m2: 25.0
+booster:
+  provenance: public_estimate
+  dry_mass_kg:
+    value: 950.0
+    provenance: public_estimate
+    source: Public reconstruction of Electron Stage 1 carbon-composite dry mass (~900-1000 kg); not published by Rocket Lab
+    as_of: "2026-12"
+    uncertainty_pct: 12.0
+  landing_propellant_reserve_kg:
+    value: 0.0
+    provenance: illustrative
+    source: Expendable / parachute-only recovery baseline (no propulsive landing burn)
+    as_of: "2026-12"
+  reference_area_m2:
+    value: 1.131
+    provenance: public_estimate
+    source: pi/4 * 1.2^2 from Rocket Lab Electron Payload User's Guide 1.2 m diameter
+    as_of: "2026-12"
+    uncertainty_pct: 2.0
+  cd_mach:
+    value: [[0.0, 0.35], [0.8, 0.38], [1.1, 0.55], [1.5, 0.50], [2.5, 0.40], [4.0, 0.32], [8.0, 0.26]]
+    provenance: illustrative
+    source: Generic slender-cylinder Cd(Mach) table for ballistic descent tracking
+    as_of: "2026-12"
+    uncertainty_pct: 20.0
+  engines:
+    count: 1
+    usable_for: [landing]
+    thrust_vacuum_n: 24900.0
+    isp_sea_level_s: 303.0
+    isp_vacuum_s: 311.0
+    nozzle_exit_area_m2: 0.028
+    throttle_min: 0.7
+    throttle_max: 1.0
+    restarts_max: 0
+  assumptions:
+    - Electron Stage 1 is expendable (or parachute-recovered) and does not execute a propulsive landing burn; booster section exists for stage-1 ballistic entry tracking.
+geometry:
+  stages:
+    - {length_m: 12.1}
+    - {length_m: 2.4}
+  fairing: {length_m: 2.5, diameter_m: 1.2}
+data_provenance:
+  simulation:
+    provenance: illustrative
+    source: Simulation window covering Electron two-stage LEO ascent and short coast
+    as_of: "2026-12"
+  attitude_program:
+    provenance: illustrative
+    source: Authored SSO gravity-turn profile from Mahia LC-1 (not a flown Rocket Lab profile)
+    as_of: "2026-12"
+  stages[0]:
+    provenance: public_estimate
+    source: Public reconstruction of Electron Stage 1 from Rocket Lab Electron Payload User's Guide and Wikipedia technical summary
+    as_of: "2026-12"
+  stages[0].mass_initial_kg:
+    provenance: public_estimate
+    source: Reconstructed Stage 1 wet mass consistent with published ~12.5 t total liftoff mass
+    as_of: "2026-12"
+    uncertainty_pct: 5.0
+  stages[0].mass_dry_kg:
+    provenance: public_estimate
+    source: Public reconstruction of Stage 1 carbon-composite dry mass (~950 kg)
+    as_of: "2026-12"
+    uncertainty_pct: 12.0
+  stages[0].engine.thrust_vac_n:
+    provenance: official
+    source: Rocket Lab, Electron Payload User's Guide -- 9x Rutherford first-stage total vacuum thrust (~224 kN)
+    as_of: "2024"
+    uncertainty_pct: 3.0
+  stages[0].engine.isp_vac_s:
+    provenance: official
+    source: Rocket Lab, Rutherford engine specifications -- sea-level variant vacuum Isp (311 s)
+    as_of: "2024"
+    uncertainty_pct: 2.0
+  stages[0].aero:
+    provenance: illustrative
+    source: Generic slender tube axial drag table scaled to 1.2 m Electron diameter
+    as_of: "2026-12"
+    uncertainty_pct: 20.0
+  stages[1]:
+    provenance: public_estimate
+    source: Public reconstruction of Electron Stage 2 from Rocket Lab Electron Payload User's Guide and secondary analyses
+    as_of: "2026-12"
+  stages[1].mass_initial_kg:
+    provenance: public_estimate
+    source: Reconstructed Stage 2 wet mass (~2.3 t) consistent with 12.5 t gross liftoff mass
+    as_of: "2026-12"
+    uncertainty_pct: 8.0
+  stages[1].mass_dry_kg:
+    provenance: public_estimate
+    source: Public reconstruction of Stage 2 dry mass including battery packs (~250 kg)
+    as_of: "2026-12"
+    uncertainty_pct: 15.0
+  stages[1].engine.thrust_vac_n:
+    provenance: official
+    source: Rocket Lab, Electron Payload User's Guide -- Rutherford Vacuum thrust (25.8 kN)
+    as_of: "2024"
+    uncertainty_pct: 2.0
+  stages[1].engine.isp_vac_s:
+    provenance: official
+    source: Rocket Lab, Rutherford Vacuum specifications -- vacuum Isp (343 s)
+    as_of: "2024"
+    uncertainty_pct: 1.5
+  stages[1].aero:
+    provenance: illustrative
+    source: Generic slender tube axial drag table scaled to 1.2 m Electron diameter
+    as_of: "2026-12"
+    uncertainty_pct: 20.0
+  stages[1].jettisons[0].mass_kg:
+    provenance: official
+    source: Rocket Lab, Electron Payload User's Guide -- composite fairing mass (~44 kg)
+    as_of: "2024"
+    uncertainty_pct: 10.0
+  booster:
+    provenance: public_estimate
+    source: Stage 1 dry mass and Rutherford engine specs for ballistic stage-1 descent tracking
+    as_of: "2026-12"
+  booster.engines:
+    provenance: public_estimate
+    source: Single Rutherford SL engine parameters from Rocket Lab specifications (restarts_max 0 for expendable model)
+    as_of: "2026-12"
+    uncertainty_pct: 3.0
+  geometry:
+    provenance: official
+    source: Rocket Lab, Electron Payload User's Guide -- 18 m overall height, 1.2 m diameter, 2.5 m fairing
+    as_of: "2024"
+    uncertainty_pct: 3.0

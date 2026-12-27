@@ -1,0 +1,484 @@
+{
+  "api_documentation": "https://ssd-api.jpl.nasa.gov/doc/periodic_orbits.html",
+  "api_version": "1.0",
+  "entries": [
+    {
+      "branch": "S",
+      "description": "Lunar Gateway 9:2 synodic-resonant southern NRHO",
+      "family": "halo",
+      "id": "earth-moon-L2-nrho-S",
+      "jacobi_c": 3.04650084239252,
+      "libration_point": 2,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 1.511105462873046,
+      "stability_index": 1.32281454559499,
+      "state": [
+        1.022021083434163,
+        -3.963827461284194e-27,
+        -0.1820964877979059,
+        -2.0727271973044928e-13,
+        -0.10325542020688042,
+        -3.450756013941866e-12
+      ],
+      "system": "earth-moon",
+      "system_name": "Earth-Moon",
+      "target_period_tu": 1.511,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": "N",
+      "description": "Earth-Moon northern butterfly periodic orbit",
+      "family": "butterfly",
+      "id": "earth-moon-L2-butterfly-N",
+      "jacobi_c": 3.06207128829666,
+      "libration_point": null,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 2.79984042990741,
+      "stability_index": 2.01053441762063,
+      "state": [
+        0.9763083144210114,
+        -6.163875953546913e-28,
+        0.16987129234616996,
+        -1.7613130320965053e-14,
+        -0.061016912899002164,
+        -4.3690451345811917e-13
+      ],
+      "system": "earth-moon",
+      "system_name": "Earth-Moon",
+      "target_period_tu": 2.8,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": null,
+      "description": "Earth-Moon L1 vertical periodic orbit",
+      "family": "vertical",
+      "id": "earth-moon-L1-vertical",
+      "jacobi_c": 2.99617593983767,
+      "libration_point": 1,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 4.0188102048786885,
+      "stability_index": 263.734000399635,
+      "state": [
+        0.8622189938900433,
+        -6.158947258008188e-28,
+        -9.099603867895941e-14,
+        1.1168790093094281e-13,
+        0.08861211350427135,
+        -0.4386306579366263
+      ],
+      "system": "earth-moon",
+      "system_name": "Earth-Moon",
+      "target_period_tu": 3.6,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": null,
+      "description": "Earth-Moon L2 vertical periodic orbit",
+      "family": "vertical",
+      "id": "earth-moon-L2-vertical",
+      "jacobi_c": 2.89800645628467,
+      "libration_point": 2,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 4.984024246922832,
+      "stability_index": 154.378009839461,
+      "state": [
+        1.107393189506628,
+        7.187034865417488e-23,
+        4.5475450231117765e-14,
+        -5.4532856949644616e-14,
+        -0.24189177045871293,
+        0.4876677881435132
+      ],
+      "system": "earth-moon",
+      "system_name": "Earth-Moon",
+      "target_period_tu": 3.8,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": null,
+      "description": "Earth-Moon L1 axial periodic orbit",
+      "family": "axial",
+      "id": "earth-moon-L1-axial",
+      "jacobi_c": 3.02083746607599,
+      "libration_point": 1,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 3.9520274666159665,
+      "stability_index": 201.307718912687,
+      "state": [
+        0.7823833890663261,
+        -9.645064383728569e-29,
+        -1.127760172161878e-15,
+        -2.8274501611883817e-15,
+        0.4400110979993243,
+        0.05062967630887061
+      ],
+      "system": "earth-moon",
+      "system_name": "Earth-Moon",
+      "target_period_tu": 3.4,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": null,
+      "description": "Earth-Moon distant prograde orbit",
+      "family": "dpo",
+      "id": "earth-moon-dpo",
+      "jacobi_c": 3.19246031819423,
+      "libration_point": null,
+      "lunit_km": 389703.264829278,
+      "mass_ratio": 0.01215058560962404,
+      "period_tu": 1.2028055083577598,
+      "stability_index": 1.00000000016681,
+      "state": [
+        1.0374484464617788,
+        -1.0289694666257917e-26,
+        8.431159762875931e-35,
+        1.261210992157008e-14,
+        0.5060911363761083,
+        -1.8228285103709638e-32
+      ],
+      "system": "earth-moon",
+      "system_name": "Earth-Moon",
+      "target_period_tu": 1.5,
+      "tunit_s": 382981.289129055
+    },
+    {
+      "branch": "N",
+      "description": "Sun-Earth L1 northern halo (SOHO/DSCOVR class)",
+      "family": "halo",
+      "id": "sun-earth-L1-halo-N",
+      "jacobi_c": 3.00075878203807,
+      "libration_point": 1,
+      "lunit_km": 149597870.7,
+      "mass_ratio": 3.0542e-06,
+      "period_tu": 3.0499904902825525,
+      "stability_index": 631.362039369202,
+      "state": [
+        0.98896248992797,
+        -1.4787516736508452e-25,
+        0.003551136076320845,
+        1.1587653282635575e-16,
+        0.010531699851527136,
+        -5.062773295590225e-16
+      ],
+      "system": "sun-earth",
+      "system_name": "Sun-Earth",
+      "target_period_tu": 3.05,
+      "tunit_s": 5022635.34820215
+    },
+    {
+      "branch": "N",
+      "description": "Sun-Earth L2 northern halo (JWST/Gaia/Euclid class)",
+      "family": "halo",
+      "id": "sun-earth-L2-halo-N",
+      "jacobi_c": 3.00071133942123,
+      "libration_point": 2,
+      "lunit_km": 149597870.7,
+      "mass_ratio": 3.0542e-06,
+      "period_tu": 3.0800470355713983,
+      "stability_index": 495.575002754063,
+      "state": [
+        1.0110024773045312,
+        2.701522772911867e-23,
+        0.0045869491275818495,
+        -9.885639464591494e-16,
+        -0.011363312273856974,
+        -1.0995922288715335e-15
+      ],
+      "system": "sun-earth",
+      "system_name": "Sun-Earth",
+      "target_period_tu": 3.08,
+      "tunit_s": 5022635.34820215
+    },
+    {
+      "branch": "S",
+      "description": "Sun-Earth L2 southern halo",
+      "family": "halo",
+      "id": "sun-earth-L2-halo-S",
+      "jacobi_c": 3.00071133942123,
+      "libration_point": 2,
+      "lunit_km": 149597870.7,
+      "mass_ratio": 3.0542e-06,
+      "period_tu": 3.0800470355713983,
+      "stability_index": 495.575002754063,
+      "state": [
+        1.0110024773045312,
+        2.701522772911867e-23,
+        -0.0045869491275818495,
+        -9.885639464591494e-16,
+        -0.011363312273856974,
+        1.0995922288715335e-15
+      ],
+      "system": "sun-earth",
+      "system_name": "Sun-Earth",
+      "target_period_tu": 3.08,
+      "tunit_s": 5022635.34820215
+    },
+    {
+      "branch": null,
+      "description": "Sun-Earth L1 planar Lyapunov orbit",
+      "family": "lyapunov",
+      "id": "sun-earth-L1-lyapunov",
+      "jacobi_c": 3.00078294010169,
+      "libration_point": 1,
+      "lunit_km": 149597870.7,
+      "mass_ratio": 3.0542e-06,
+      "period_tu": 3.1018720811388767,
+      "stability_index": 784.113058363247,
+      "state": [
+        0.9921931331892585,
+        6.263630328066583e-22,
+        1.3074292273492013e-27,
+        1.277887761182039e-16,
+        -0.01308605291112408,
+        4.025764612970037e-27
+      ],
+      "system": "sun-earth",
+      "system_name": "Sun-Earth",
+      "target_period_tu": 3.1,
+      "tunit_s": 5022635.34820215
+    },
+    {
+      "branch": null,
+      "description": "Sun-Earth L2 planar Lyapunov orbit",
+      "family": "lyapunov",
+      "id": "sun-earth-L2-lyapunov",
+      "jacobi_c": 3.00083377440962,
+      "libration_point": 2,
+      "lunit_km": 149597870.7,
+      "mass_ratio": 3.0542e-06,
+      "period_tu": 3.0984164278336497,
+      "stability_index": 857.543989820612,
+      "state": [
+        1.0112504795848525,
+        4.29688184708047e-22,
+        -1.3271082694691001e-24,
+        6.589142982069416e-16,
+        -0.008597317591626645,
+        3.039231317850467e-26
+      ],
+      "system": "sun-earth",
+      "system_name": "Sun-Earth",
+      "target_period_tu": 3.1,
+      "tunit_s": 5022635.34820215
+    },
+    {
+      "branch": null,
+      "description": "Sun-Earth distant retrograde orbit",
+      "family": "dro",
+      "id": "sun-earth-dro",
+      "jacobi_c": 2.99873696895938,
+      "libration_point": null,
+      "lunit_km": 149597870.7,
+      "mass_ratio": 3.0542e-06,
+      "period_tu": 6.000065069798722,
+      "stability_index": 1.0,
+      "state": [
+        1.035386997256837,
+        -6.643584529240783e-22,
+        5.035766192089076e-23,
+        2.381425192029176e-13,
+        -0.07138037109026814,
+        1.788519673665286e-23
+      ],
+      "system": "sun-earth",
+      "system_name": "Sun-Earth",
+      "target_period_tu": 6.0,
+      "tunit_s": 5022635.34820215
+    },
+    {
+      "branch": "N",
+      "description": "Sun-Mars L1 northern halo orbit",
+      "family": "halo",
+      "id": "sun-mars-L1-halo-N",
+      "jacobi_c": 3.00015746498333,
+      "libration_point": 1,
+      "lunit_km": 208321281.703548,
+      "mass_ratio": 3.227154996101724e-07,
+      "period_tu": 3.0491838210600597,
+      "stability_index": 469.760931961969,
+      "state": [
+        0.9948509488369267,
+        2.799033616550822e-20,
+        0.0023007239086772495,
+        -5.42681734669323e-16,
+        0.005488287204504551,
+        -3.2769232314335305e-15
+      ],
+      "system": "sun-mars",
+      "system_name": "Sun-Mars",
+      "target_period_tu": 3.05,
+      "tunit_s": 8253621.92588451
+    },
+    {
+      "branch": "N",
+      "description": "Sun-Mars L2 northern halo orbit",
+      "family": "halo",
+      "id": "sun-mars-L2-halo-N",
+      "jacobi_c": 3.00017104032357,
+      "libration_point": 2,
+      "lunit_km": 208321281.703548,
+      "mass_ratio": 3.227154996101724e-07,
+      "period_tu": 3.0796609340570282,
+      "stability_index": 623.859893839147,
+      "state": [
+        1.0052546984997406,
+        1.2289550369398188e-20,
+        0.0016547345368456104,
+        1.3203794478960138e-15,
+        -0.004968042720220374,
+        -4.688512067768406e-14
+      ],
+      "system": "sun-mars",
+      "system_name": "Sun-Mars",
+      "target_period_tu": 3.08,
+      "tunit_s": 8253621.92588451
+    },
+    {
+      "branch": "N",
+      "description": "Jupiter-Europa L2 northern halo orbit",
+      "family": "halo",
+      "id": "jupiter-europa-L2-halo-N",
+      "jacobi_c": 3.0022550433922,
+      "libration_point": 2,
+      "lunit_km": 668518.69872684,
+      "mass_ratio": 2.52801752854e-05,
+      "period_tu": 3.049767013076776,
+      "stability_index": 222.661586254213,
+      "state": [
+        1.0211351127512864,
+        -6.451724499106284e-22,
+        0.014638407483920481,
+        -3.1363772325203384e-16,
+        -0.027062166892633577,
+        -5.401144363259924e-16
+      ],
+      "system": "jupiter-europa",
+      "system_name": "Jupiter-Europa",
+      "target_period_tu": 3.05,
+      "tunit_s": 48562.3417930319
+    }
+  ],
+  "license": "Public domain (US Government work, NASA/JPL SSD)",
+  "raw_responses": [
+    {
+      "bytes": 20383,
+      "count": 90,
+      "entry_id": "earth-moon-L2-nrho-S",
+      "sha256": "06fbc1f1868b561e99a3239ad7dc437a931d6cd08279198d91a2abb13ee8c8df",
+      "system": "earth-moon"
+    },
+    {
+      "bytes": 705808,
+      "count": 3238,
+      "entry_id": "earth-moon-L2-butterfly-N",
+      "sha256": "d7a06d884c859e994be2564aa196004a04d1c0b5a5724eff309b9709753e0e14",
+      "system": "earth-moon"
+    },
+    {
+      "bytes": 1458659,
+      "count": 6670,
+      "entry_id": "earth-moon-L1-vertical",
+      "sha256": "2cbb59a30d4dcf1529851b83e32ed5b10907bc90e68cba31fa43627193341fb6",
+      "system": "earth-moon"
+    },
+    {
+      "bytes": 2111065,
+      "count": 9651,
+      "entry_id": "earth-moon-L2-vertical",
+      "sha256": "4755a9b5be01332386615e53d58962f2ffea957f38409ba00eb9ea4809a69153",
+      "system": "earth-moon"
+    },
+    {
+      "bytes": 544748,
+      "count": 2498,
+      "entry_id": "earth-moon-L1-axial",
+      "sha256": "890a7376012fdf030bde0cb16b95315c54adfb6d2abbf2fc0a8a4be0398f825e",
+      "system": "earth-moon"
+    },
+    {
+      "bytes": 1110047,
+      "count": 5168,
+      "entry_id": "earth-moon-dpo",
+      "sha256": "6236cc5751fff380da382ca8749cdf8b61872763407582ea1fe2c308f8fae334",
+      "system": "earth-moon"
+    },
+    {
+      "bytes": 771620,
+      "count": 3548,
+      "entry_id": "sun-earth-L1-halo-N",
+      "sha256": "2e23a09578b98794b442375eb9505ea091ab797ccdac9e1385ffb33d797c87a2",
+      "system": "sun-earth"
+    },
+    {
+      "bytes": 816872,
+      "count": 3755,
+      "entry_id": "sun-earth-L2-halo-N",
+      "sha256": "ee3a0b5e600c044f5e0afc34ea51e08a154ee4c29e187d980d208081df55605c",
+      "system": "sun-earth"
+    },
+    {
+      "bytes": 816872,
+      "count": 3755,
+      "entry_id": "sun-earth-L2-halo-S",
+      "sha256": "7bca93931e5abdd9ac03ea7b13f29b950db00c259c56014b200cf0db0bf25fff",
+      "system": "sun-earth"
+    },
+    {
+      "bytes": 246683,
+      "count": 1129,
+      "entry_id": "sun-earth-L1-lyapunov",
+      "sha256": "d2349990ead13789b41d148b0c207ae75f84d55fe0b2a7ecb9db4bc1d21b433e",
+      "system": "sun-earth"
+    },
+    {
+      "bytes": 252787,
+      "count": 1157,
+      "entry_id": "sun-earth-L2-lyapunov",
+      "sha256": "8cab33ff7e797a1e481a694c40c24dd858329390476fad2d58ecac495193c042",
+      "system": "sun-earth"
+    },
+    {
+      "bytes": 792740,
+      "count": 3771,
+      "entry_id": "sun-earth-dro",
+      "sha256": "6aa835d45675e7db0d942021c3d2f5037d034f3a49fd5a6b6ec1099cbc94526d",
+      "system": "sun-earth"
+    },
+    {
+      "bytes": 198643,
+      "count": 911,
+      "entry_id": "sun-mars-L1-halo-N",
+      "sha256": "f6ab32438155fa4cd82d5183bc90afa8888b5aa39e0a9b306244c613494a602e",
+      "system": "sun-mars"
+    },
+    {
+      "bytes": 201816,
+      "count": 925,
+      "entry_id": "sun-mars-L2-halo-N",
+      "sha256": "d367b7654bac2daa1e2f413936ee77b733444058e09f4040c8030998a90b6d3c",
+      "system": "sun-mars"
+    },
+    {
+      "bytes": 187447,
+      "count": 860,
+      "entry_id": "jupiter-europa-L2-halo-N",
+      "sha256": "d0d87cc19558e2cb86e0f1d3b91ee5cb4d7ad9f74137f10552ec5f258c71871d",
+      "system": "jupiter-europa"
+    }
+  ],
+  "retrieved_on": "2026-12-26",
+  "schema_version": "1.0",
+  "source": "NASA/JPL Three-Body Periodic Orbits API",
+  "source_url": "https://ssd-api.jpl.nasa.gov/periodic_orbits.api",
+  "systems": [
+    "earth-moon",
+    "jupiter-europa",
+    "sun-earth",
+    "sun-mars"
+  ]
+}

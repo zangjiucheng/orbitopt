@@ -1,0 +1,211 @@
+# Flight Lab vehicle: Ariane 6 A64-class heavy-lift, PUBLIC-ESTIMATE
+# reconstruction. NOT official Arianespace/ESA performance data and never to be
+# presented as such: P120C boosters + Vulcain 2.1 LLPM core are modelled as an
+# equivalent first stage with booster-burnout thrust step and casing jettison,
+# topped by the Vinci ULPM upper stage.
+schema_version: flight-vehicle-1.0
+name: ariane64-class-public-estimate
+provenance: public_estimate
+as_of: "2026-12"
+disclaimer: >
+  Public-estimate reconstruction of an Ariane 6 A64-class launch vehicle from
+  the Ariane 6 User's Manual and ESA/ArianeGroup technical sheets. Not official
+  Arianespace performance data; parallel P120C solid boosters and Vulcain 2.1
+  core are approximated as a thrust-stepped Stage 1 with casing jettison, and
+  masses/aerodynamics carry the stated uncertainty bands.
+assumptions:
+  - Stage 1 combines the 4x P120C solid boosters (574 t propellant, ~44 t dry
+    casings jettisoned at T+135 s) with the LLPM LH2/LOX core (149 t propellant,
+    ~19 t dry, Vulcain 2.1). A single effective vacuum Isp (305 s) approximates
+    the composite solid+cryogenic first phase.
+  - Stage 2 models the ULPM cryogenic upper stage (31 t propellant, ~5.5 t dry,
+    180 kN Vinci engine at 457.2 s vacuum Isp) flying one continuous burn in
+    the parametric ascent optimizer.
+  - Generic tube-and-fairing axial drag table for the 5.4 m payload fairing.
+simulation:
+  end_time_s: 2400.0
+  output_step_s: 2.0
+  integrator: {method: rk45}
+attitude_program:
+  - {t_s: 0.0, azimuth_deg: 80.0, elevation_deg: 90.0}
+  - {t_s: 15.0, azimuth_deg: 80.0, elevation_deg: 90.0}
+  - {t_s: 60.0, azimuth_deg: 80.0, elevation_deg: 68.0}
+  - {t_s: 120.0, azimuth_deg: 80.0, elevation_deg: 42.0}
+  - {t_s: 150.0, azimuth_deg: 80.0, elevation_deg: 32.0}
+  - {t_s: 300.0, azimuth_deg: 80.0, elevation_deg: 18.0}
+  - {t_s: 460.0, azimuth_deg: 80.0, elevation_deg: 10.0}
+  - {t_s: 700.0, azimuth_deg: 80.0, elevation_deg: 3.0}
+  - {t_s: 1050.0, azimuth_deg: 80.0, elevation_deg: 0.0}
+stages:
+  - mass_initial_kg: 786000.0
+    mass_dry_kg: 63000.0
+    engine:
+      thrust_vac_n: [[0.0, 16571000.0], [130.0, 16571000.0], [135.0, 1371000.0], [460.0, 1371000.0]]
+      isp_vac_s: 305.0
+      burn_start_s: 0.0
+      burn_end_s: 460.0
+      nozzle_exit_area_m2: 14.2
+    aero:
+      diameter_m: 5.4
+      ca: [[0, 0.38], [0.8, 0.42], [1.1, 0.62], [1.5, 0.56], [2.5, 0.44], [4, 0.35], [8, 0.28]]
+      cn_alpha_per_rad: 0.25
+      ballistic_coefficient_kg_m2: 260.0
+    free_flight: attitude_program
+    separation_time_s: 465.0
+    jettisons:
+      - name: p120c_boosters
+        time_s: 135.0
+        mass_kg: 44000.0
+        ballistic_coefficient_kg_m2: 120.0
+  - mass_initial_kg: 38500.0
+    mass_dry_kg: 7500.0
+    engine:
+      thrust_vac_n: 180000.0
+      isp_vac_s: 457.2
+      burn_start_s: 8.0
+      burn_end_s: 690.0
+      nozzle_exit_area_m2: 3.6
+    aero:
+      diameter_m: 5.4
+      ca: [[0, 0.35], [0.8, 0.38], [1.1, 0.55], [1.5, 0.50], [2.5, 0.40], [4, 0.32], [8, 0.26]]
+      cn_alpha_per_rad: 0.20
+      ballistic_coefficient_kg_m2: 110.0
+    free_flight: attitude_program
+    jettisons:
+      - name: fairing
+        time_s: 215.0
+        mass_kg: 2600.0
+        ballistic_coefficient_kg_m2: 55.0
+booster:
+  provenance: public_estimate
+  dry_mass_kg:
+    value: 19000.0
+    provenance: public_estimate
+    source: Public estimate of Ariane 6 LLPM core stage dry mass (~19 t after P120C jettison)
+    as_of: "2026-12"
+    uncertainty_pct: 12.0
+  landing_propellant_reserve_kg:
+    value: 0.0
+    provenance: illustrative
+    source: Expendable core stage (no propulsive recovery)
+    as_of: "2026-12"
+  reference_area_m2:
+    value: 22.902
+    provenance: official
+    source: pi/4 * 5.4^2 from Ariane 6 User's Manual 5.4 m core diameter
+    as_of: "2021"
+    uncertainty_pct: 1.0
+  cd_mach:
+    value: [[0.0, 0.38], [0.8, 0.42], [1.1, 0.62], [1.5, 0.56], [2.5, 0.44], [4.0, 0.35], [8.0, 0.28]]
+    provenance: illustrative
+    source: Generic cylindrical Cd(Mach) table for ballistic stage disposal tracking
+    as_of: "2026-12"
+    uncertainty_pct: 25.0
+  engines:
+    count: 1
+    usable_for: [landing]
+    thrust_vacuum_n: 1371000.0
+    isp_sea_level_s: 318.0
+    isp_vacuum_s: 432.0
+    nozzle_exit_area_m2: 3.4
+    throttle_min: 0.8
+    throttle_max: 1.0
+    restarts_max: 0
+  assumptions:
+    - Ariane 6 LLPM core is expendable; booster section carries Vulcain 2.1 and core dry mass for stage-1 ballistic entry tracking only.
+geometry:
+  stages:
+    - {length_m: 28.0}
+    - {length_m: 11.5}
+  fairing: {length_m: 20.0, diameter_m: 5.4}
+data_provenance:
+  simulation:
+    provenance: illustrative
+    source: Simulation window covering Ariane 64 ascent from CSG Kourou and post-SECO coast
+    as_of: "2026-12"
+  attitude_program:
+    provenance: illustrative
+    source: Authored gravity-turn ascent profile from CSG ELA-4 (not a flown Arianespace profile)
+    as_of: "2026-12"
+  stages[0]:
+    provenance: public_estimate
+    source: Combined 4x P120C + LLPM core reconstruction from Ariane 6 User's Manual Issue 2 and ESA fact sheets
+    as_of: "2024"
+  stages[0].mass_initial_kg:
+    provenance: public_estimate
+    source: Combined 4x P120C (~618 t wet) + LLPM core (~168 t wet) from ESA/ArianeGroup published A64 ~860 t liftoff mass
+    as_of: "2024"
+    uncertainty_pct: 5.0
+  stages[0].mass_dry_kg:
+    provenance: public_estimate
+    source: Combined 4x P120C inert casings (~44 t, jettisoned at T+135 s) + LLPM core dry mass (~19 t)
+    as_of: "2024"
+    uncertainty_pct: 12.0
+  stages[0].engine.thrust_vac_n:
+    provenance: public_estimate
+    source: 4x P120C average vacuum thrust (~3.8 MN each) + Vulcain 2.1 (1.371 MN) to T+135 s, then Vulcain 2.1 alone
+    as_of: "2024"
+    uncertainty_pct: 6.0
+  stages[0].engine.isp_vac_s:
+    provenance: public_estimate
+    source: Mass-weighted effective vacuum Isp combining P120C (278.5 s) and Vulcain 2.1 (432 s)
+    as_of: "2024"
+    uncertainty_pct: 5.0
+  stages[0].aero:
+    provenance: illustrative
+    source: Generic 5.4 m launcher axial drag table (four strap-on boosters increase transonic Cd)
+    as_of: "2026-12"
+    uncertainty_pct: 25.0
+  stages[0].jettisons[0].mass_kg:
+    provenance: public_estimate
+    source: Four empty P120C solid booster casings (~11 t each, ESA P120C specifications)
+    as_of: "2024"
+    uncertainty_pct: 10.0
+  stages[1]:
+    provenance: public_estimate
+    source: Ariane 6 ULPM upper stage reconstruction from Ariane 6 User's Manual Issue 2 and ESA technical sheets
+    as_of: "2024"
+  stages[1].mass_initial_kg:
+    provenance: public_estimate
+    source: ULPM ~31 t LH2/LOX propellant + ~5.5 t stage dry mass + fairing (~2.6 t)
+    as_of: "2024"
+    uncertainty_pct: 6.0
+  stages[1].mass_dry_kg:
+    provenance: public_estimate
+    source: Public estimate of ULPM dry mass + fairing carried until T+215 s
+    as_of: "2024"
+    uncertainty_pct: 12.0
+  stages[1].engine.thrust_vac_n:
+    provenance: official
+    source: ESA / ArianeGroup, Vinci engine specifications -- 180 kN vacuum thrust
+    as_of: "2024"
+    uncertainty_pct: 2.0
+  stages[1].engine.isp_vac_s:
+    provenance: official
+    source: ESA / ArianeGroup, Vinci engine specifications -- 457.2 s vacuum specific impulse
+    as_of: "2024"
+    uncertainty_pct: 1.0
+  stages[1].aero:
+    provenance: illustrative
+    source: Generic 5.4 m upper-stage axial drag table
+    as_of: "2026-12"
+    uncertainty_pct: 20.0
+  stages[1].jettisons[0].mass_kg:
+    provenance: public_estimate
+    source: Public estimate for Ariane 6 20 m x 5.4 m long composite payload fairing (~2.6 t)
+    as_of: "2024"
+    uncertainty_pct: 15.0
+  booster:
+    provenance: public_estimate
+    source: Ariane 6 LLPM core stage mass and Vulcain 2.1 parameters for expendable ballistic tracking
+    as_of: "2026-12"
+  booster.engines:
+    provenance: official
+    source: ESA / ArianeGroup, Vulcain 2.1 specifications (1,371 kN vac, 432 s vac Isp; restarts_max 0)
+    as_of: "2024"
+    uncertainty_pct: 2.0
+  geometry:
+    provenance: official
+    source: Arianespace, Ariane 6 User's Manual Issue 2 -- 5.4 m diameter, 20 m long fairing, ~62 m total height
+    as_of: "2021"
+    uncertainty_pct: 3.0

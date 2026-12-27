@@ -245,3 +245,293 @@ sites:
         provenance: public_estimate
         accuracy: "+/-5 deg; drop-zone envelope from a secondary reference, not a published range-safety limit"
         as_of: "2004"
+
+  - id: tanegashima
+    name: Tanegashima Space Center
+    aliases: [TNSC, Tanegashima, Yoshinobu, LA-Y1, LA-Y2, 种子岛]
+    country: Japan
+    reference_pad: Yoshinobu Launch Complex LA-Y2
+    latitude_deg: 30.4009
+    longitude_deg: 130.9776
+    altitude_m: 15
+    rotation_speed_gain_m_s: 401.5
+    azimuth_corridors_deg:
+      - [90.0, 195.0]
+    confidence: published
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "JAXA / MHI, H3 Launch Vehicle User's Manual & Wikipedia 'Yoshinobu Launch Complex' (LA-Y2 coordinates, accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~100 m horizontal (pad centre); altitude +/-10 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "MHI / JAXA, H-IIA & H3 Launch Services User's Manual -- Pacific/Philippine Sea east-to-south corridor (90-195 deg, covering GTO, ISS 51.6 deg and SSO)"
+        provenance: public_estimate
+        accuracy: "+/-3 deg; summary of published range-safety sectors, actual corridor set per mission"
+        as_of: "2024"
+
+  - id: satish-dhawan
+    name: Satish Dhawan Space Centre (Sriharikota)
+    aliases: [SDSC, SHAR, Sriharikota, SLP, FLP]
+    country: India
+    reference_pad: Second Launch Pad (SLP)
+    latitude_deg: 13.7199
+    longitude_deg: 80.2304
+    altitude_m: 10
+    rotation_speed_gain_m_s: 451.9
+    azimuth_corridors_deg:
+      - [90.0, 140.0]
+    confidence: approximate
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "ISRO SDSC SHAR overview & Wikipedia 'Satish Dhawan Space Centre Second Launch Pad' (accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~100 m horizontal (pad centre); altitude +/-10 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "Approximate: direct Bay of Bengal eastward/southeastward corridor (~13.7-51 deg); polar/SSO launches from SHAR fly a dog-leg around Sri Lanka, which direct-ascent corridors do not model"
+        provenance: public_estimate
+        accuracy: "+/-5 deg; reconstructed from flown direct-ascent inclinations"
+        as_of: "2026"
+
+  - id: mahia
+    name: Rocket Lab Launch Complex 1 (Mahia)
+    aliases: [LC-1, LC-1A, LC-1B, Mahia, Māhia, Onenui]
+    country: New Zealand
+    reference_pad: Launch Complex 1 Pad A (LC-1A)
+    latitude_deg: -39.2615
+    longitude_deg: 177.8649
+    altitude_m: 110
+    rotation_speed_gain_m_s: 360.6
+    azimuth_corridors_deg:
+      - [90.0, 200.0]
+    confidence: published
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "Rocket Lab, Electron Payload User's Guide & Wikipedia 'Rocket Lab Launch Complex 1' (accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~100 m horizontal (pad centre); altitude +/-20 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "Rocket Lab, Electron Payload User's Guide -- LC-1 wide South Pacific launch azimuth range (~90-200 deg, reaching 39 deg to >100 deg inclinations including SSO)"
+        provenance: public_estimate
+        accuracy: "+/-3 deg; secondary summary of provider user's guide"
+        as_of: "2024"
+
+  - id: wallops
+    name: Mid-Atlantic Regional Spaceport (Wallops)
+    aliases: [MARS, Wallops, WFF, LP-0A, LP-0C]
+    country: USA
+    reference_pad: MARS Pad 0A (LP-0A)
+    latitude_deg: 37.8337
+    longitude_deg: -75.4882
+    altitude_m: 5
+    rotation_speed_gain_m_s: 367.8
+    azimuth_corridors_deg:
+      - [90.0, 160.0]
+    confidence: published
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "NASA Wallops Flight Facility / MARS & Wikipedia 'Mid-Atlantic Regional Spaceport Launch Pad 0' (accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~100 m horizontal (pad centre); altitude +/-5 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "NASA Wallops Range User's Handbook -- typical Atlantic direct-ascent azimuth corridor 90-160 deg (38-74 deg inclinations; polar/SSO requires offshore dog-leg)"
+        provenance: public_estimate
+        accuracy: "+/-2 deg; actual per-mission limits set by Wallops Range Safety"
+        as_of: "2024"
+
+  - id: taiyuan
+    name: Taiyuan Satellite Launch Center
+    aliases: [TSLC, Taiyuan, 太原, 太原卫星发射中心, LC-9]
+    country: China
+    reference_pad: Launch Complex 9 (LC-9)
+    latitude_deg: 38.8491
+    longitude_deg: 111.6080
+    altitude_m: 1500
+    rotation_speed_gain_m_s: 362.8
+    azimuth_corridors_deg:
+      - [180.0, 198.0]
+    confidence: approximate
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "Wikipedia 'Taiyuan Satellite Launch Center' (LC-9 coordinates and elevation ~1500 m, accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~200 m horizontal; altitude +/-100 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "Approximate: southward polar/SSO launch envelope (~90-104 deg) reconstructed from GCAT launch history (planet4589.org)"
+        provenance: public_estimate
+        accuracy: "+/-5 deg; reconstructed from flown inclinations, not a published range-safety limit"
+        as_of: "2026"
+
+  - id: xichang
+    name: Xichang Satellite Launch Center
+    aliases: [XSLC, Xichang, 西昌, 西昌卫星发射中心, LC-2, LC-3]
+    country: China
+    reference_pad: Launch Complex 2 (LC-2)
+    latitude_deg: 28.2460
+    longitude_deg: 102.0266
+    altitude_m: 1830
+    rotation_speed_gain_m_s: 410.1
+    azimuth_corridors_deg:
+      - [90.0, 140.0]
+    confidence: approximate
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "CGWIC LM-3A Series User's Manual & Wikipedia 'Xichang Satellite Launch Center' (LC-2 coordinates, elevation ~1830 m, accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~200 m horizontal; altitude +/-50 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "Approximate: east-southeast corridor (~28.2 deg GTO through ~55 deg BeiDou MEO) reconstructed from GCAT launch history (planet4589.org)"
+        provenance: public_estimate
+        accuracy: "+/-5 deg; reconstructed from flown inclinations, not a published range-safety limit"
+        as_of: "2026"
+
+  - id: vostochny
+    name: Vostochny Cosmodrome
+    aliases: [Vostochny, Восточный, 东方航天发射场, Site 1S]
+    country: Russia
+    reference_pad: Site 1S (Soyuz-2)
+    latitude_deg: 51.8844
+    longitude_deg: 128.3340
+    altitude_m: 230
+    rotation_speed_gain_m_s: 287.7
+    azimuth_corridors_deg:
+      - [345.0, 90.0]
+    confidence: approximate
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "Wikipedia 'Vostochny Cosmodrome' (Site 1S coordinates, accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~100 m horizontal; altitude +/-30 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "Approximate: drop-zone envelope from ~51.9 deg (LEO/lunar) to ~99 deg (SSO) reconstructed from flown Soyuz-2/Angara-A5 missions (GCAT)"
+        provenance: public_estimate
+        accuracy: "+/-5 deg; reconstructed from flown inclinations, not a published range-safety limit"
+        as_of: "2026"
+
+  - id: plesetsk
+    name: Plesetsk Cosmodrome
+    aliases: [Plesetsk, Плесецк, 普列谢茨克, Site 43]
+    country: Russia
+    reference_pad: Site 43/4
+    latitude_deg: 62.9273
+    longitude_deg: 40.5778
+    altitude_m: 130
+    rotation_speed_gain_m_s: 212.2
+    azimuth_corridors_deg:
+      - [340.0, 90.0]
+    confidence: approximate
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "Wikipedia 'Plesetsk Cosmodrome' (Site 43 coordinates, accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~200 m horizontal; altitude +/-30 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "Approximate: high-inclination envelope (~62.9 deg Molniya/GLONASS through ~99 deg SSO) per Isakowitz et al. (AIAA 2004) and GCAT launch history"
+        provenance: public_estimate
+        accuracy: "+/-5 deg; reconstructed from flown inclinations, not a published range-safety limit"
+        as_of: "2026"
+
+  - id: kodiak
+    name: Pacific Spaceport Complex - Alaska (Kodiak)
+    aliases: [PSCA, Kodiak, KLC, Narrow Cape]
+    country: USA
+    reference_pad: Launch Pad 1 (LP-1)
+    latitude_deg: 57.4358
+    longitude_deg: -152.3378
+    altitude_m: 30
+    rotation_speed_gain_m_s: 250.9
+    azimuth_corridors_deg:
+      - [110.0, 220.0]
+    confidence: published
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "Alaska Aerospace Corporation / Wikipedia 'Pacific Spaceport Complex – Alaska' (LP-1 coordinates, accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~100 m horizontal; altitude +/-15 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "Alaska Aerospace Corporation, PSCA Facility Guide -- southward Pacific Ocean azimuth corridor 110-220 deg (~60-110 deg inclinations including polar and SSO)"
+        provenance: public_estimate
+        accuracy: "+/-2 deg; secondary summary of range corridor"
+        as_of: "2024"
+
+  - id: andoya
+    name: Andoya Spaceport
+    aliases: [Andoya, Andøya, Nordmela]
+    country: Norway
+    reference_pad: Orbital Launch Pad (Nordmela)
+    latitude_deg: 69.1144
+    longitude_deg: 15.6111
+    altitude_m: 20
+    rotation_speed_gain_m_s: 166.3
+    azimuth_corridors_deg:
+      - [320.0, 30.0]
+    confidence: approximate
+    sources:
+      - covers: [rotation_speed_gain]
+        ref: "Derived: omega_E * (N(phi) + h) * cos(phi), omega_E = 7.2921150e-5 rad/s (IERS Conventions 2010), WGS-84 ellipsoid (NGA TR8350.2)"
+        provenance: derived
+        accuracy: "<1 m/s (loader recomputes and rejects >1 m/s disagreement)"
+        as_of: "2026"
+      - covers: [location, altitude]
+        ref: "Andoya Spaceport orbital site overview & Wikipedia 'Andøya Spaceport' (Nordmela coordinates, accessed 2026)"
+        provenance: public_estimate
+        accuracy: "~200 m horizontal; altitude +/-15 m"
+        as_of: "2026"
+      - covers: [azimuth_corridors]
+        ref: "Approximate: northward Norwegian Sea / Arctic Ocean polar and SSO corridor (~80-103 deg inclinations) per Andoya Spaceport public site description"
+        provenance: public_estimate
+        accuracy: "+/-5 deg; public planning envelope, actual per-mission limits licensed by Norway CAA"
+        as_of: "2026"

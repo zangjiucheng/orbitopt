@@ -44,7 +44,7 @@ def test_the_defaults_contain_esas_cassini1():
 
 
 @pytest.mark.parametrize("change, field, hint", [
-    ({"planets": ["earth", "uranus"]}, "planets", "uranus cannot be used"),
+    ({"planets": ["earth", "pluto"]}, "planets", "pluto cannot be used"),
     ({"planets": ["earth"]}, "planets", "2 to 8"),
     ({"planets": "earth"}, "planets", "list"),
     ({"launch_from": "2028-13-01"}, "launch_from", "calendar date"),

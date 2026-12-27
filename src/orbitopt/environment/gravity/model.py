@@ -75,6 +75,14 @@ _MOON_W_SIN = (3.5610, 0.1208, -0.0642, 0.0158, 0.0252, -0.0066, -0.0047, -0.004
 _MARS_POLE_RA = (317.68143, -0.1061)
 _MARS_POLE_DEC = (52.88650, -0.0609)
 _MARS_W = (176.630, 350.89198226)
+#: IAU WGCCRE 2009 Venus orientation (Archinal et al. 2011; NAIF pck00010 BODY299_*; retrograde).
+_VENUS_POLE_RA = (272.76, 0.0)
+_VENUS_POLE_DEC = (67.16, 0.0)
+_VENUS_W = (160.20, -1.4813688)
+#: IAU WGCCRE 2009 Mercury orientation (Archinal et al. 2011; NAIF pck00010 BODY199_*).
+_MERCURY_POLE_RA = (281.0097, -0.0328)
+_MERCURY_POLE_DEC = (61.4143, -0.0049)
+_MERCURY_W = (329.5469, 6.1385025)
 
 GCRS = "GCRS"  # the one inertial frame this model speaks, per .frames.INERTIAL_FRAMES
 
@@ -82,7 +90,7 @@ _ZERO_J = ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
 
 
 def _iau_orientation_deg(body: str, t_mjd2000: float) -> tuple[float, float, float]:
-    """IAU ``(ra0, dec0, W)`` [deg] of the Moon or Mars at a UTC MJD2000 epoch.
+    """IAU ``(ra0, dec0, W)`` [deg] of Moon, Mars, Venus or Mercury at a UTC MJD2000 epoch.
 
     The IAU angles run on TDB days past J2000: the UTC label is converted
     first (69 s of TT-UTC is 0.01 deg of lunar and 0.28 deg of Martian
@@ -101,6 +109,12 @@ def _iau_orientation_deg(body: str, t_mjd2000: float) -> tuple[float, float, flo
     if body == "mars":
         return (_MARS_POLE_RA[0] + _MARS_POLE_RA[1] * t, _MARS_POLE_DEC[0] + _MARS_POLE_DEC[1] * t,
                 _MARS_W[0] + _MARS_W[1] * d)
+    if body == "venus":
+        return (_VENUS_POLE_RA[0] + _VENUS_POLE_RA[1] * t, _VENUS_POLE_DEC[0] + _VENUS_POLE_DEC[1] * t,
+                _VENUS_W[0] + _VENUS_W[1] * d)
+    if body == "mercury":
+        return (_MERCURY_POLE_RA[0] + _MERCURY_POLE_RA[1] * t, _MERCURY_POLE_DEC[0] + _MERCURY_POLE_DEC[1] * t,
+                _MERCURY_W[0] + _MERCURY_W[1] * d)
     raise ContractRegistrationError(f"no orientation model for body {body!r}")
 
 

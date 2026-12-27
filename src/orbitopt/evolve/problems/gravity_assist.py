@@ -31,9 +31,9 @@ AU_KM = 149597870.66
 DAY_S = 86400.0
 MU_SUN = 1.32712428e11
 MU_PLANET = {"mercury": 22031.868551, "venus": 324860.0, "earth": 398601.19, "mars": 42828.375816,
-             "jupiter": 126.7e6, "saturn": 37.9e6}
-"""ESA's Cassini1 values. It has none for Mercury and Mars, which are JPL's DE440 values from
-https://ssd.jpl.nasa.gov/astro_par.html."""
+             "jupiter": 126.7e6, "saturn": 37.9e6, "uranus": 5793951.322, "neptune": 6835099.502}
+"""ESA's Cassini1 values for Venus, Earth, Jupiter and Saturn; JPL DE440 values from
+https://ssd.jpl.nasa.gov/astro_par.html for Mercury, Mars, Uranus and Neptune."""
 
 _LAST_STEP = 1e-10
 """Newton stops after a step this small. The error left is of the order of its square, below rounding."""
@@ -94,6 +94,24 @@ _ELEMENTS: dict[str, tuple[tuple[float, ...], ...]] = {
         (112.790388888888889, 0.873195138888888889, -1.52180555555555556e-4, -5.30555555555555556e-6),
         (338.307772222222222, 1.08522069444444444, 9.78541666666666667e-4, 9.91666666666666667e-6),
         (175.466216666666667, 1221.55146777777778, -5.01819444444444444e-4, -5.19444444444444444e-6),
+    ),
+    # Uranus and Neptune: Standish (1992) Table 1 (1800-2050, JPL approximate planetary positions), shifted from J2000
+    # to centuries since 1900.0 (JD 2415020.0) with IAU 1976 ecliptic precession (5029.0966"/cy) on the ascending node.
+    "uranus": (
+        (19.19112640, -0.00196176),
+        (0.04730141, -4.397e-5),
+        (0.77506722, -0.00242939),
+        (72.57754786222222, 1.4393771677777776),
+        (96.57170435, 0.36564692),
+        (74.20985317, 428.07397504),
+    ),
+    "neptune": (
+        (30.06965985, 0.00026291),
+        (0.00853943, 5.105e-5),
+        (1.76968975, 0.00035372),
+        (130.39234110222225, 1.3918846377777776),
+        (273.49786453, -0.317328),
+        (41.13334015, 218.78186789),
     ),
 }
 

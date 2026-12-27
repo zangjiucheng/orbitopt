@@ -49,7 +49,8 @@ kilometres."""
 REVOLUTIONS = 2
 OBLIQUITY_DEG = 23.4392911
 POLES_DEG = {"mercury": (281.0103, 61.4155), "venus": (272.76, 67.16), "earth": (0.0, 90.0),
-             "mars": (317.681, 52.887), "jupiter": (268.057, 64.495), "saturn": (40.589, 83.537)}
+             "mars": (317.681, 52.887), "jupiter": (268.057, 64.495), "saturn": (40.589, 83.537),
+             "uranus": (257.311, -15.175), "neptune": (299.36, 43.46)}
 """Right ascension and declination of the north pole at J2000 (IAU Working Group on Cartographic Coordinates). They
 only give the inclination its meaning."""
 

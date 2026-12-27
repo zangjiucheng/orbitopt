@@ -1,0 +1,409 @@
+{
+  "bodies": [
+    {
+      "des": "99942",
+      "fullname": "99942 Apophis (2004 MN4)",
+      "id": "apophis",
+      "kind": "an",
+      "mission_context": "Near-Earth asteroid; 2029 close approach (OSIRIS-APEX target)",
+      "neo": true,
+      "orbit": {
+        "a_au": 0.922,
+        "e": 0.191,
+        "epoch_jd": 2461200.5,
+        "equinox": "J2000",
+        "i_deg": 3.34,
+        "ma_deg": 175.0,
+        "om_deg": 204.0,
+        "period_days": 324.0,
+        "q_au": 0.746,
+        "solution_id": "2024-06-25 10:48:08",
+        "source": "JPL",
+        "w_deg": 127.0
+      },
+      "orbit_class": "Aten",
+      "pha": true,
+      "physical": {
+        "albedo": 0.35,
+        "diameter_km": 0.34,
+        "gm_km3_s2": null,
+        "h_mag": 19.09,
+        "rot_per_h": 30.56,
+        "spec_B": "Sq",
+        "spec_T": null
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 4547,
+        "sha256": "95bf71e11c38ae291176534798cf0f347ff31ad9cd154bf2aab38081585d5048",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=99942&phys-par=1"
+      },
+      "spkid": "20099942"
+    },
+    {
+      "des": "101955",
+      "fullname": "101955 Bennu (1999 RQ36)",
+      "id": "bennu",
+      "kind": "an",
+      "mission_context": "Near-Earth asteroid; OSIRIS-REx sample-return target",
+      "neo": true,
+      "orbit": {
+        "a_au": 1.13,
+        "e": 0.204,
+        "epoch_jd": 2455562.5,
+        "equinox": "J2000",
+        "i_deg": 6.03,
+        "ma_deg": 102.0,
+        "om_deg": 2.06,
+        "period_days": 437.0,
+        "q_au": 0.897,
+        "solution_id": "2021-01-07 11:18:06",
+        "source": "JPL",
+        "w_deg": 66.2
+      },
+      "orbit_class": "Apollo",
+      "pha": true,
+      "physical": {
+        "albedo": 0.044,
+        "diameter_km": 0.48444,
+        "gm_km3_s2": 4.8904e-09,
+        "h_mag": 20.21,
+        "rot_per_h": 4.296061,
+        "spec_B": "B",
+        "spec_T": null
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 5546,
+        "sha256": "3350cde63485405211d019019de1d45436655329ebbf85fd109bbafcfd4cb75f",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=101955&phys-par=1"
+      },
+      "spkid": "20101955"
+    },
+    {
+      "des": "16",
+      "fullname": "16 Psyche (A852 FA)",
+      "id": "psyche",
+      "kind": "an",
+      "mission_context": "Metal-rich main-belt asteroid; NASA Psyche orbiter target",
+      "neo": false,
+      "orbit": {
+        "a_au": 2.93,
+        "e": 0.135,
+        "epoch_jd": 2461200.5,
+        "equinox": "J2000",
+        "i_deg": 3.1,
+        "ma_deg": 79.8,
+        "om_deg": 150.0,
+        "period_days": 1830.0,
+        "q_au": 2.53,
+        "solution_id": "2025-02-06 14:15:44",
+        "source": "JPL",
+        "w_deg": 230.0
+      },
+      "orbit_class": "Main-belt Asteroid",
+      "pha": false,
+      "physical": {
+        "albedo": 0.1203,
+        "diameter_km": 222.0,
+        "gm_km3_s2": 1.601,
+        "h_mag": 6.2,
+        "rot_per_h": 4.196,
+        "spec_B": "X",
+        "spec_T": "M"
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 7433,
+        "sha256": "2cff0fed406df63932b5d81207cf6c6fd8231fffcf0f932aeaa687bcaf071d61",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=16&phys-par=1"
+      },
+      "spkid": "20000016"
+    },
+    {
+      "des": "1",
+      "fullname": "1 Ceres (A801 AA)",
+      "id": "ceres",
+      "kind": "an",
+      "mission_context": "Dwarf planet in the main belt; NASA Dawn orbiter target",
+      "neo": false,
+      "orbit": {
+        "a_au": 2.77,
+        "e": 0.0797,
+        "epoch_jd": 2461200.5,
+        "equinox": "J2000",
+        "i_deg": 10.6,
+        "ma_deg": 274.0,
+        "om_deg": 80.2,
+        "period_days": 1680.0,
+        "q_au": 2.55,
+        "solution_id": "2021-04-13 11:04:44",
+        "source": "JPL",
+        "w_deg": 73.3
+      },
+      "orbit_class": "Main-belt Asteroid",
+      "pha": false,
+      "physical": {
+        "albedo": 0.09,
+        "diameter_km": 939.4,
+        "gm_km3_s2": 62.6284,
+        "h_mag": 3.34,
+        "rot_per_h": 9.07417,
+        "spec_B": "C",
+        "spec_T": "G"
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 4915,
+        "sha256": "4f7f75e8a4d845de49f1278a2575e930421d92e9250f2c70fd5b9038ff915343",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1"
+      },
+      "spkid": "20000001"
+    },
+    {
+      "des": "4",
+      "fullname": "4 Vesta (A807 FA)",
+      "id": "vesta",
+      "kind": "an",
+      "mission_context": "Main-belt asteroid; NASA Dawn orbiter target",
+      "neo": false,
+      "orbit": {
+        "a_au": 2.36,
+        "e": 0.0902,
+        "epoch_jd": 2461200.5,
+        "equinox": "J2000",
+        "i_deg": 7.14,
+        "ma_deg": 81.2,
+        "om_deg": 104.0,
+        "period_days": 1330.0,
+        "q_au": 2.15,
+        "solution_id": "2021-04-13 11:15:57",
+        "source": "JPL",
+        "w_deg": 151.0
+      },
+      "orbit_class": "Main-belt Asteroid",
+      "pha": false,
+      "physical": {
+        "albedo": 0.4228,
+        "diameter_km": 522.77,
+        "gm_km3_s2": 17.2882844,
+        "h_mag": 3.25,
+        "rot_per_h": 5.3421276322,
+        "spec_B": "V",
+        "spec_T": "V"
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 5024,
+        "sha256": "be24fca5475aaf9d3df36d50d44c1f2d2e2fd6cb9bf3608f69f3c13a607a767e",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1"
+      },
+      "spkid": "20000004"
+    },
+    {
+      "des": "162173",
+      "fullname": "162173 Ryugu (1999 JU3)",
+      "id": "ryugu",
+      "kind": "an",
+      "mission_context": "Near-Earth asteroid; JAXA Hayabusa2 sample-return target",
+      "neo": true,
+      "orbit": {
+        "a_au": 1.19,
+        "e": 0.191,
+        "epoch_jd": 2461200.5,
+        "equinox": "J2000",
+        "i_deg": 5.87,
+        "ma_deg": 62.3,
+        "om_deg": 251.0,
+        "period_days": 475.0,
+        "q_au": 0.963,
+        "solution_id": "2026-08-11 13:41:47",
+        "source": "JPL",
+        "w_deg": 212.0
+      },
+      "orbit_class": "Apollo",
+      "pha": true,
+      "physical": {
+        "albedo": 0.045,
+        "diameter_km": 0.896,
+        "gm_km3_s2": 3e-08,
+        "h_mag": 19.55,
+        "rot_per_h": 7.63262,
+        "spec_B": "Cb",
+        "spec_T": null
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 4992,
+        "sha256": "95223a36a54df23be422e904049d943e4dafdbeb44f5f6105815c03c25eb2401",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1"
+      },
+      "spkid": "20162173"
+    },
+    {
+      "des": "65803",
+      "fullname": "65803 Didymos (1996 GT)",
+      "id": "didymos",
+      "kind": "an",
+      "mission_context": "Binary near-Earth asteroid; NASA DART & ESA Hera target",
+      "neo": true,
+      "orbit": {
+        "a_au": 1.64,
+        "e": 0.383,
+        "epoch_jd": 2461200.5,
+        "equinox": "J2000",
+        "i_deg": 3.41,
+        "ma_deg": 261.0,
+        "om_deg": 73.0,
+        "period_days": 769.0,
+        "q_au": 1.01,
+        "solution_id": "2026-03-01 16:49:59",
+        "source": "JPL",
+        "w_deg": 320.0
+      },
+      "orbit_class": "Apollo",
+      "pha": true,
+      "physical": {
+        "albedo": null,
+        "diameter_km": 0.78,
+        "gm_km3_s2": null,
+        "h_mag": 18.11,
+        "rot_per_h": 2.2593,
+        "spec_B": "S",
+        "spec_T": null
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 3834,
+        "sha256": "fc1eb871a19f49efa1d390f05f8fc8d111308f12df529e02421ee62f4897693d",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=65803&phys-par=1"
+      },
+      "spkid": "20065803"
+    },
+    {
+      "des": "433",
+      "fullname": "433 Eros (A898 PA)",
+      "id": "eros",
+      "kind": "an",
+      "mission_context": "Near-Earth asteroid; NASA NEAR Shoemaker target",
+      "neo": true,
+      "orbit": {
+        "a_au": 1.46,
+        "e": 0.223,
+        "epoch_jd": 2461200.5,
+        "equinox": "J2000",
+        "i_deg": 10.8,
+        "ma_deg": 62.5,
+        "om_deg": 304.0,
+        "period_days": 643.0,
+        "q_au": 1.13,
+        "solution_id": "2021-05-24 17:55:05",
+        "source": "JPL",
+        "w_deg": 179.0
+      },
+      "orbit_class": "Amor",
+      "pha": false,
+      "physical": {
+        "albedo": 0.25,
+        "diameter_km": 16.84,
+        "gm_km3_s2": 0.0004463,
+        "h_mag": 10.4,
+        "rot_per_h": 5.27,
+        "spec_B": "S",
+        "spec_T": "S"
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 6357,
+        "sha256": "18177972e254290b2cc81ce7b6c6d04a329ae78869789e15987070019cf8d1bd",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1"
+      },
+      "spkid": "20000433"
+    },
+    {
+      "des": "25143",
+      "fullname": "25143 Itokawa (1998 SF36)",
+      "id": "itokawa",
+      "kind": "an",
+      "mission_context": "Near-Earth asteroid; JAXA Hayabusa sample-return target",
+      "neo": true,
+      "orbit": {
+        "a_au": 1.32,
+        "e": 0.28,
+        "epoch_jd": 2461200.5,
+        "equinox": "J2000",
+        "i_deg": 1.62,
+        "ma_deg": 171.0,
+        "om_deg": 69.1,
+        "period_days": 556.0,
+        "q_au": 0.953,
+        "solution_id": "2025-05-22 17:09:17",
+        "source": "JPL",
+        "w_deg": 163.0
+      },
+      "orbit_class": "Apollo",
+      "pha": true,
+      "physical": {
+        "albedo": null,
+        "diameter_km": 0.33,
+        "gm_km3_s2": 2.1e-09,
+        "h_mag": 19.26,
+        "rot_per_h": 12.132,
+        "spec_B": "S(IV)",
+        "spec_T": null
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 5735,
+        "sha256": "1b3b67e1cb1a3acee72462fa9f8c50b2c1c4ef1ea7db936ef4b8d9730e63bd7b",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=25143&phys-par=1"
+      },
+      "spkid": "20025143"
+    },
+    {
+      "des": "67P",
+      "fullname": "67P/Churyumov-Gerasimenko",
+      "id": "67p",
+      "kind": "cn",
+      "mission_context": "Jupiter-family comet; ESA Rosetta orbiter & Philae lander target",
+      "neo": true,
+      "orbit": {
+        "a_au": 3.46,
+        "e": 0.641,
+        "epoch_jd": 2457305.5,
+        "equinox": "J2000",
+        "i_deg": 7.04,
+        "ma_deg": 8.86,
+        "om_deg": 50.1,
+        "period_days": 2350.0,
+        "q_au": 1.24,
+        "solution_id": "2026-09-04 10:25:07",
+        "source": "JPL",
+        "w_deg": 12.8
+      },
+      "orbit_class": "Jupiter-family Comet",
+      "pha": false,
+      "physical": {
+        "albedo": null,
+        "diameter_km": 3.4,
+        "gm_km3_s2": 6.622e-07,
+        "h_mag": null,
+        "rot_per_h": 12.76129,
+        "spec_B": null,
+        "spec_T": null
+      },
+      "raw_response": {
+        "api_version": "1.3",
+        "bytes": 4197,
+        "sha256": "67e617751925df9408dd72cbdc9a9e870394420ef02ef2040e078c4a164c499f",
+        "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1"
+      },
+      "spkid": "1000012"
+    }
+  ],
+  "license": "Public domain (US Government work, NASA/JPL SSD)",
+  "retrieved_on": "2026-12-26",
+  "schema_version": "1.0",
+  "source": "NASA/JPL Small-Body Database (SBDB) API",
+  "source_url": "https://ssd-api.jpl.nasa.gov/sbdb.api"
+}

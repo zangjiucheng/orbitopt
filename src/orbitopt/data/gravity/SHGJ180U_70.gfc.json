@@ -1,0 +1,15 @@
+{
+  "schema": "orbitopt/gravity-field-file-1.0",
+  "file": "SHGJ180U_70.gfc",
+  "sha256": "7c133c272abdb41b2f88ce2a2abf99f32ab42d2fc9df631dd60215dbde1eafcc",
+  "bytes": 295952,
+  "retrieved_utc": "2026-12-26",
+  "source_url": "https://icgem.gfz.de/getmodel/gfc/9283b24c0d7b64a37ae8d45669ffb16a63496fd090dd678ddaba64ac4c99178a/shgj180ua01.gfc",
+  "source_sha256": "cce835f02d99ff70a6c6e05e70ff54d13780fbd6150c127937c377e5f8859ee6",
+  "truncated_to_degree": 70,
+  "citation": "Konopliv, Banerdt & Sjogren (1999), Venus Gravity: 180th Degree and Order Model (MGNP180U/SHGJ180U), Icarus 139:3-18.",
+  "license": "NASA PDS Magellan archive product (JPL), freely distributed; ICGEM distribution, cite as given",
+  "body": "venus",
+  "coefficient_rows": 2556,
+  "source_max_degree": 180
+}
