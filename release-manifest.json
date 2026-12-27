@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "7a16d3b2e3537669eeef2a2c414c7783fbaad7a1",
+    "head_sha": "44dc8147f5354780f3cc557cfd0cec036dd1e8c5",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -18,8 +18,8 @@
     "version": "0.1.0",
     "requires-python": ">=3.10,<3.13",
     "path": "pyproject.toml",
-    "sha256": "12ec41986f2a7037cf51f3a1797d0041c654b08c47bb3a7240363f975fca7350",
-    "bytes": 6044
+    "sha256": "128df70ecc891c072d1b848b1a312144a6526ffaa80c92b1957a6a536711783f",
+    "bytes": 6265
   },
   "schemas": [
     {
@@ -223,6 +223,14 @@
       "title": "orbitopt GNC relative-measurement sensor task configuration (E13-03)"
     },
     {
+      "path": "src/orbitopt/schemas/ground-stations-1.0.json",
+      "sha256": "3adcd2a589ae2b388bb07574a648b2c8a79df823ad32c3baea37ea3a4f7c908e",
+      "bytes": 1941,
+      "version": "1.0",
+      "id": "https://github.com/zangjiucheng/orbitopt/schemas/ground-stations-1.0.json",
+      "title": "orbitopt deep-space and Earth-orbit ground station database"
+    },
+    {
       "path": "src/orbitopt/schemas/handoff-state-1.0.json",
       "sha256": "1aa262618465ca2699796f05b360d2e4e5615c062c5915591cd629f4c6913ce2",
       "bytes": 3288,
@@ -375,6 +383,14 @@
       "title": "orbitopt pipeline result 1.0"
     },
     {
+      "path": "src/orbitopt/schemas/planetary-bodies-1.0.json",
+      "sha256": "b522a673fac90ad79339cccbfc500f981f4e2b92efbf071e52fcf8120c258e9a",
+      "bytes": 2326,
+      "version": "1.0",
+      "id": "https://github.com/zangjiucheng/orbitopt/schemas/planetary-bodies-1.0.json",
+      "title": "orbitopt planetary physical, atmospheric, ring, radiation and moon reference database"
+    },
+    {
       "path": "src/orbitopt/schemas/poincare-section-1.0.json",
       "sha256": "1aab13f57448bea3161f049e37dc0363b3500ca55c06ea913e54d11198344502",
       "bytes": 4778,
@@ -445,6 +461,14 @@
       "version": "1.0",
       "id": "https://zangjiucheng.github.io/orbitopt/schemas/scientific-run-1.0.json",
       "title": "orbitopt scientific experiment record"
+    },
+    {
+      "path": "src/orbitopt/schemas/spacecraft-engines-1.0.json",
+      "sha256": "bb4d8e98092a16dc968373688c7b02af38a4660f178d01d2b7c96404c7842c3e",
+      "bytes": 1628,
+      "version": "1.0",
+      "id": "https://github.com/zangjiucheng/orbitopt/schemas/spacecraft-engines-1.0.json",
+      "title": "orbitopt spacecraft propulsion and thruster database"
     },
     {
       "path": "src/orbitopt/schemas/statistical-verification-1.0.json",
@@ -4771,7 +4795,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "535a8dcc2b031122123448a83fe252fd736af7a7af19be7e20caa0b3b91dbe66",
+      "sha256": "b06f9c22de12b3ec7abb5ff23bcf0c9fde575581a6e1210441e936ab051f8316",
       "bytes": 145356
     },
     {
@@ -4921,12 +4945,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "43336032b19b3b6d39db79c7a1ce40f1748f44e1f146ec40a357f1307803bf29",
+          "sha256": "8abb9d7fd6a97b4782398a24cc599efa602fddb24606c883a8f07ed85523b7e0",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "535a8dcc2b031122123448a83fe252fd736af7a7af19be7e20caa0b3b91dbe66",
+          "sha256": "b06f9c22de12b3ec7abb5ff23bcf0c9fde575581a6e1210441e936ab051f8316",
           "bytes": 145356
         }
       ]

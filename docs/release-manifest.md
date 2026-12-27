@@ -7,14 +7,14 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 ## Release
 
 - Package: `orbitopt 0.1.0` (requires Python >=3.10,<3.13)
-- `pyproject.toml`: sha256 `12ec41986f2a7037cf51f3a1797d0041c654b08c47bb3a7240363f975fca7350` (6044 bytes)
+- `pyproject.toml`: sha256 `128df70ecc891c072d1b848b1a312144a6526ffaa80c92b1957a6a536711783f` (6265 bytes)
 - Qualified SHA: `45c687ab1973bea23f0fc3a2510edf6ad43475f9` (from `docs/r02-01-ci-qualification.md`)
 
 ## Counts
 
 | Section | Entries |
 |---|---|
-| Schemas | 58 |
+| Schemas | 61 |
 | Experiment results (`benchmarks/results/`) | 701 |
 | CI workflows | 6 |
 | CI runs | 0 (GAP: see below) |
@@ -50,6 +50,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/frozen-workflow-run-1.0.json` | 1.0 | https://orbitopt.dev/schemas/frozen-workflow-run-1.0.json |
 | `src/orbitopt/schemas/gnc-contracts-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/gnc-contracts-1.0.json |
 | `src/orbitopt/schemas/gnc-sensor-config-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/gnc-sensor-config-1.0.json |
+| `src/orbitopt/schemas/ground-stations-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/ground-stations-1.0.json |
 | `src/orbitopt/schemas/handoff-state-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/handoff-state-1.0.json |
 | `src/orbitopt/schemas/interplanetary-transfer-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/interplanetary-transfer-1.0.json |
 | `src/orbitopt/schemas/launch-sites-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/launch-sites-1.0.json |
@@ -69,6 +70,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/optimization-result-1.1.json` | 1.1 | https://zangjiucheng.github.io/orbitopt/schemas/optimization-result-1.1.json |
 | `src/orbitopt/schemas/periodic-orbit-family-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/periodic-orbit-family-1.0.json |
 | `src/orbitopt/schemas/pipeline-result-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/pipeline-result-1.0.json |
+| `src/orbitopt/schemas/planetary-bodies-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/planetary-bodies-1.0.json |
 | `src/orbitopt/schemas/poincare-section-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/poincare-section-1.0.json |
 | `src/orbitopt/schemas/relative-state-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/relative-state-1.0.json |
 | `src/orbitopt/schemas/release-manifest-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/release-manifest-1.0.json |
@@ -78,6 +80,7 @@ Every entry binds a claim to SHA-256 of the file bytes, per the E32-01 (#585) ev
 | `src/orbitopt/schemas/scientific-design-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/scientific-design-1.0.json |
 | `src/orbitopt/schemas/scientific-model-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/scientific-model-1.0.json |
 | `src/orbitopt/schemas/scientific-run-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/scientific-run-1.0.json |
+| `src/orbitopt/schemas/spacecraft-engines-1.0.json` | 1.0 | https://github.com/zangjiucheng/orbitopt/schemas/spacecraft-engines-1.0.json |
 | `src/orbitopt/schemas/statistical-verification-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/statistical-verification-1.0.json |
 | `src/orbitopt/schemas/statistical-verification-1.1.json` | 1.1 | https://zangjiucheng.github.io/orbitopt/schemas/statistical-verification-1.1.json |
 | `src/orbitopt/schemas/uncertain-optimization-problem-1.0.json` | 1.0 | https://zangjiucheng.github.io/orbitopt/schemas/uncertain-optimization-problem-1.0.json |
