@@ -1,0 +1,221 @@
+# Flight-proven spacecraft propulsion and upper-stage engine database
+# (schema: orbitopt/schemas/spacecraft-engines-1.0.json).
+#
+# Vacuum thrust [N], vacuum specific impulse [s], dry mass [kg], and electrical
+# input power [W] (for SEP thrusters). Designed to pair with orbitopt.solve.arrival
+# and mission delta-v / finite-burn sizing.
+schema_version: "1.0"
+engines:
+  r-4d-11:
+    name: Aerojet Rocketdyne R-4D-11
+    manufacturer: L3Harris Aerojet Rocketdyne
+    propulsion_type: bipropellant
+    propellant: MMH / NTO
+    thrust_vac_n: 490.0
+    isp_vac_s: 312.0
+    dry_mass_kg: 3.63
+    flight_heritage: "Cassini-Huygens main engine, Apollo SM RCS heritage, GEO comsats, ESA ATV"
+    provenance: official
+    source: "Aerojet Rocketdyne, R-4D Bipropellant Apogee Thruster datasheet (490 N, 312 s)"
+    accuracy: "as published; varies slightly with mixture ratio and blowdown pressure"
+    as_of: "2024"
+
+  leros-1b:
+    name: Nammo LEROS-1b
+    manufacturer: Nammo (Westcott)
+    propulsion_type: bipropellant
+    propellant: N2H4 / MON-3
+    thrust_vac_n: 635.0
+    isp_vac_s: 318.0
+    dry_mass_kg: 4.5
+    flight_heritage: "NASA Juno (Jupiter Orbit Insertion), Mars Global Surveyor, NEAR Shoemaker"
+    provenance: official
+    source: "Nammo / Moog LEROS-1b Liquid Apogee Engine datasheet (635 N, 318 s)"
+    accuracy: "as published"
+    as_of: "2024"
+
+  s400-12:
+    name: ArianeGroup S400-12
+    manufacturer: ArianeGroup
+    propulsion_type: bipropellant
+    propellant: MMH / MON-3
+    thrust_vac_n: 420.0
+    isp_vac_s: 321.0
+    dry_mass_kg: 3.6
+    flight_heritage: "ESA Venus Express, Mars Express, BepiColombo, JUICE main engine"
+    provenance: official
+    source: "ArianeGroup, S400-12 Apogee Motor datasheet (420 N, 321 s)"
+    accuracy: "as published"
+    as_of: "2024"
+
+  mr-107n:
+    name: Aerojet Rocketdyne MR-107N (MRO MOI class)
+    manufacturer: L3Harris Aerojet Rocketdyne
+    propulsion_type: monopropellant
+    propellant: Hydrazine (N2H4)
+    thrust_vac_n: 170.0
+    isp_vac_s: 232.0
+    dry_mass_kg: 0.72
+    flight_heritage: "Mars Reconnaissance Orbiter (6x 170 N MOI), Mars Odyssey, Phoenix"
+    provenance: official
+    source: "Aerojet Rocketdyne, Monopropellant Thruster datasheet (MR-107 series, ~170 N blowdown nominal)"
+    accuracy: "nominal inlet pressure; drops across blowdown"
+    as_of: "2024"
+
+  aj10-190:
+    name: Aerojet Rocketdyne AJ10-190 (OMS-E)
+    manufacturer: L3Harris Aerojet Rocketdyne
+    propulsion_type: bipropellant
+    propellant: MMH / NTO
+    thrust_vac_n: 26689.0
+    isp_vac_s: 316.0
+    dry_mass_kg: 118.0
+    flight_heritage: "Space Shuttle OMS, Artemis Orion European Service Module main engine"
+    provenance: official
+    source: "NASA / Aerojet Rocketdyne, Orion ESM AJ10-190 fact sheet (6,000 lbf = 26.69 kN, 316 s)"
+    accuracy: "as published"
+    as_of: "2024"
+
+  superdraco:
+    name: SpaceX SuperDraco
+    manufacturer: SpaceX
+    propulsion_type: bipropellant
+    propellant: MMH / NTO
+    thrust_vac_n: 71000.0
+    isp_vac_s: 235.0
+    dry_mass_kg: 150.0
+    flight_heritage: "SpaceX Crew Dragon launch escape system"
+    provenance: public_estimate
+    source: "SpaceX public releases & secondary technical compilations (~71-73 kN thrust, ~235 s Isp)"
+    accuracy: "+/-10% on dry mass and vacuum Isp"
+    as_of: "2024"
+
+  curie:
+    name: Rocket Lab Curie (Kick Stage)
+    manufacturer: Rocket Lab
+    propulsion_type: bipropellant
+    propellant: Green monopropellant / bipropellant (HyperCurie)
+    thrust_vac_n: 120.0
+    isp_vac_s: 240.0
+    dry_mass_kg: 2.0
+    flight_heritage: "Rocket Lab Electron Kick Stage, NASA CAPSTONE lunar mission"
+    provenance: public_estimate
+    source: "Rocket Lab Electron Payload User's Guide & CAPSTONE mission summaries"
+    accuracy: "+/-15% (exact propellant chemistry proprietary)"
+    as_of: "2024"
+
+  rl10c-1-1:
+    name: Aerojet Rocketdyne RL10C-1-1
+    manufacturer: L3Harris Aerojet Rocketdyne
+    propulsion_type: cryogenic
+    propellant: LOX / LH2
+    thrust_vac_n: 106000.0
+    isp_vac_s: 453.8
+    dry_mass_kg: 190.0
+    flight_heritage: "ULA Vulcan Centaur V upper stage"
+    provenance: official
+    source: "Aerojet Rocketdyne / ULA, RL10C-1-1 datasheet (23,825 lbf = 106 kN, 453.8 s)"
+    accuracy: "as published"
+    as_of: "2024"
+
+  vinci:
+    name: ArianeGroup Vinci
+    manufacturer: ArianeGroup
+    propulsion_type: cryogenic
+    propellant: LOX / LH2
+    thrust_vac_n: 180000.0
+    isp_vac_s: 457.2
+    dry_mass_kg: 280.0
+    flight_heritage: "Ariane 6 ULPM upper stage"
+    provenance: official
+    source: "ESA / ArianeGroup, Vinci engine specifications (180 kN, 457.2 s)"
+    accuracy: "as published"
+    as_of: "2024"
+
+  merlin-1d-vac:
+    name: SpaceX Merlin 1D Vacuum
+    manufacturer: SpaceX
+    propulsion_type: cryogenic
+    propellant: LOX / RP-1
+    thrust_vac_n: 981000.0
+    isp_vac_s: 348.0
+    dry_mass_kg: 550.0
+    flight_heritage: "Falcon 9 / Falcon Heavy second stage (400+ flights)"
+    provenance: official
+    source: "SpaceX, Falcon User's Guide (2020) -- 981 kN vac thrust, 348 s vac Isp; dry mass public estimate"
+    accuracy: "thrust/Isp official; dry mass +/-15%"
+    as_of: "2024"
+
+  raptor-vac:
+    name: SpaceX Raptor Vacuum (RVac 2)
+    manufacturer: SpaceX
+    propulsion_type: cryogenic
+    propellant: LOX / LCH4
+    thrust_vac_n: 2530000.0
+    isp_vac_s: 380.0
+    dry_mass_kg: 2800.0
+    flight_heritage: "Starship upper stage flight tests (IFT-1 through IFT-6+)"
+    provenance: public_estimate
+    source: "SpaceX public updates & secondary compilations (~258 tf = 2.53 MN, ~380 s vac Isp)"
+    accuracy: "+/-5% thrust/Isp; +/-20% dry mass"
+    as_of: "2026"
+
+  next-c:
+    name: NASA / Aerojet Rocketdyne NEXT-C
+    manufacturer: NASA GRC / L3Harris Aerojet Rocketdyne
+    propulsion_type: ion
+    propellant: Xenon
+    thrust_vac_n: 0.236
+    isp_vac_s: 4190.0
+    dry_mass_kg: 13.5
+    power_w: 6900.0
+    flight_heritage: "NASA DART asteroid deflection mission"
+    provenance: official
+    source: "NASA Glenn Research Center / Aerojet Rocketdyne, NEXT-C Ion Propulsion System datasheet (236 mN, 4190 s at 6.9 kW)"
+    accuracy: "as published at full-power throttle point TH40"
+    as_of: "2024"
+
+  nstar:
+    name: NASA / L3Harris NSTAR
+    manufacturer: NASA JPL / L3Harris
+    propulsion_type: ion
+    propellant: Xenon
+    thrust_vac_n: 0.092
+    isp_vac_s: 3120.0
+    dry_mass_kg: 8.2
+    power_w: 2300.0
+    flight_heritage: "NASA Deep Space 1, NASA Dawn (Vesta & Ceres orbiter)"
+    provenance: official
+    source: "Brophy (2002), NASA's Deep Space 1 Ion Engine / Dawn NSTAR specifications (92 mN, 3120 s at 2.3 kW)"
+    accuracy: "as published at full-power throttle point TH15"
+    as_of: "2024"
+
+  spt-140:
+    name: Fakel / Maxar SPT-140 Hall Thruster
+    manufacturer: OKB Fakel / Maxar
+    propulsion_type: hall
+    propellant: Xenon
+    thrust_vac_n: 0.290
+    isp_vac_s: 1770.0
+    dry_mass_kg: 8.5
+    power_w: 4500.0
+    flight_heritage: "NASA Psyche deep-space asteroid mission, Maxar 1300 GEO comsats"
+    provenance: official
+    source: "Snyder et al. (2019), Electric Propulsion for the Psyche Mission (SPT-140, 290 mN, 1770 s at 4.5 kW)"
+    accuracy: "as published at 4.5 kW nominal discharge"
+    as_of: "2024"
+
+  pps-1350:
+    name: Safran PPS-1350-G Hall Thruster
+    manufacturer: Safran Spacecraft Propulsion
+    propulsion_type: hall
+    propellant: Xenon
+    thrust_vac_n: 0.090
+    isp_vac_s: 1660.0
+    dry_mass_kg: 5.3
+    power_w: 1500.0
+    flight_heritage: "ESA SMART-1 lunar mission, Eurostar GEO satellites"
+    provenance: official
+    source: "Safran / ESA, PPS-1350-G Hall Effect Thruster datasheet (90 mN, 1660 s at 1.5 kW)"
+    accuracy: "as published"
+    as_of: "2024"

@@ -1,0 +1,262 @@
+# Global deep-space and near-Earth ground station database
+# (schema: orbitopt/schemas/ground-stations-1.0.json).
+#
+# Coordinates are WGS-84 geodetic (latitude_deg, longitude_deg, altitude_m).
+# Antenna diameters and X-band figure of merit (G/T in dB/K) reflect the
+# primary deep-space or polar-orbit dish at each complex.
+schema_version: "1.0"
+stations:
+  - id: dsn-goldstone
+    name: NASA DSN Goldstone (GDSCC, DSS-14)
+    aliases: [Goldstone, GDSCC, DSS-14, DSS-24]
+    network: NASA DSN
+    country: USA
+    latitude_deg: 35.4267
+    longitude_deg: -116.8895
+    altitude_m: 1001.0
+    aperture_m: 70.0
+    bands: [S, X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 61.7
+    provenance: official
+    source: "NASA JPL, DSN Telecommunications Link Design Handbook (810-005), Module 301 (Coverage and Geometry) & Module 101 (70-m Subnet)"
+    accuracy: "~100 m complex reference; G/T nominal at 20-30 deg elevation"
+    as_of: "2024"
+
+  - id: dsn-madrid
+    name: NASA DSN Madrid (MDSCC, DSS-63)
+    aliases: [Madrid, MDSCC, DSS-63, DSS-54, Robledo]
+    network: NASA DSN
+    country: Spain
+    latitude_deg: 40.4314
+    longitude_deg: -4.2481
+    altitude_m: 834.0
+    aperture_m: 70.0
+    bands: [S, X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 61.7
+    provenance: official
+    source: "NASA JPL, DSN Telecommunications Link Design Handbook (810-005), Module 301 & Module 101"
+    accuracy: "~100 m complex reference; G/T nominal at 20-30 deg elevation"
+    as_of: "2024"
+
+  - id: dsn-canberra
+    name: NASA DSN Canberra (CDSCC, DSS-43)
+    aliases: [Canberra, CDSCC, DSS-43, DSS-34, Tidbinbilla]
+    network: NASA DSN
+    country: Australia
+    latitude_deg: -35.4014
+    longitude_deg: 148.9817
+    altitude_m: 689.0
+    aperture_m: 70.0
+    bands: [S, X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 61.7
+    provenance: official
+    source: "NASA JPL, DSN Telecommunications Link Design Handbook (810-005), Module 301 & Module 101"
+    accuracy: "~100 m complex reference; G/T nominal at 20-30 deg elevation"
+    as_of: "2024"
+
+  - id: estrack-new-norcia
+    name: ESA ESTRACK New Norcia (DSA-1)
+    aliases: [New Norcia, DSA-1, NNO]
+    network: ESA ESTRACK
+    country: Australia
+    latitude_deg: -31.0482
+    longitude_deg: 116.1915
+    altitude_m: 252.0
+    aperture_m: 35.0
+    bands: [S, X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 52.3
+    provenance: official
+    source: "ESA ESTRACK Deep Space Antennas technical sheet (New Norcia DSA-1 35-m station)"
+    accuracy: "~100 m; G/T public ESA 35-m X-band figure"
+    as_of: "2024"
+
+  - id: estrack-cebreros
+    name: ESA ESTRACK Cebreros (DSA-2)
+    aliases: [Cebreros, DSA-2, CEB]
+    network: ESA ESTRACK
+    country: Spain
+    latitude_deg: 40.4527
+    longitude_deg: -4.3675
+    altitude_m: 794.0
+    aperture_m: 35.0
+    bands: [X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 52.3
+    provenance: official
+    source: "ESA ESTRACK Deep Space Antennas technical sheet (Cebreros DSA-2 35-m station)"
+    accuracy: "~100 m; G/T public ESA 35-m X-band figure"
+    as_of: "2024"
+
+  - id: estrack-malargue
+    name: ESA ESTRACK Malargue (DSA-3)
+    aliases: [Malargue, Malargüe, DSA-3, MLG]
+    network: ESA ESTRACK
+    country: Argentina
+    latitude_deg: -35.7760
+    longitude_deg: -69.3982
+    altitude_m: 1550.0
+    aperture_m: 35.0
+    bands: [X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 52.3
+    provenance: official
+    source: "ESA ESTRACK Deep Space Antennas technical sheet (Malargue DSA-3 35-m station)"
+    accuracy: "~100 m; G/T public ESA 35-m X-band figure"
+    as_of: "2024"
+
+  - id: cdsn-kashi
+    name: CNSA CDSN Kashi Deep Space Station
+    aliases: [Kashi, Kashgar, 喀什深空站]
+    network: CNSA CDSN
+    country: China
+    latitude_deg: 38.4225
+    longitude_deg: 76.7128
+    altitude_m: 1320.0
+    aperture_m: 35.0
+    bands: [S, X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 51.5
+    provenance: public_estimate
+    source: "Wu et al. (2013), China Deep Space Network, IEEE Aerospace & Electronic Systems Magazine; Wikipedia 'Kashgar Deep Space Station'"
+    accuracy: "~500 m; single-dish 35-m G/T estimate (4x35-m array adds ~6 dB)"
+    as_of: "2024"
+
+  - id: cdsn-jiamusi
+    name: CNSA CDSN Jiamusi Deep Space Station
+    aliases: [Jiamusi, 佳木斯深空站]
+    network: CNSA CDSN
+    country: China
+    latitude_deg: 46.4937
+    longitude_deg: 130.7706
+    altitude_m: 160.0
+    aperture_m: 66.0
+    bands: [S, X]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 59.5
+    provenance: public_estimate
+    source: "Wu et al. (2013), China Deep Space Network, IEEE Aerospace & Electronic Systems Magazine; public 66-m antenna specifications"
+    accuracy: "~500 m; G/T estimated from 66-m Cassegrain aperture"
+    as_of: "2024"
+
+  - id: cdsn-neuquen
+    name: CNSA CDSN Espacio Lejano (Neuquen)
+    aliases: [Neuquen, Neuquén, Espacio Lejano, 内乌肯深空站]
+    network: CNSA CDSN
+    country: Argentina
+    latitude_deg: -38.1912
+    longitude_deg: -70.1496
+    altitude_m: 810.0
+    aperture_m: 35.0
+    bands: [S, X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 51.5
+    provenance: public_estimate
+    source: "Wikipedia 'Espacio Lejano Station' & CONAE / CLTC public station overview (35-m antenna)"
+    accuracy: "~200 m; G/T estimated for 35-m X-band dish"
+    as_of: "2024"
+
+  - id: jaxa-misasa
+    name: JAXA Misasa Deep Space Station (GREAT)
+    aliases: [Misasa, Usuda, GREAT, 美笹深宇宙探査用地上局]
+    network: JAXA
+    country: Japan
+    latitude_deg: 36.1436
+    longitude_deg: 138.3472
+    altitude_m: 1580.0
+    aperture_m: 54.0
+    bands: [X, Ka]
+    min_elevation_deg: 10.0
+    g_over_t_db_k_x: 57.5
+    provenance: official
+    source: "JAXA, Misasa Deep Space Station (54-m X/Ka-band antenna) technical overview"
+    accuracy: "~100 m; G/T nominal X-band"
+    as_of: "2024"
+
+  - id: svalbard
+    name: KSAT Svalbard Satellite Station (SvalSat)
+    aliases: [SvalSat, Svalbard, Longyearbyen]
+    network: KSAT
+    country: Norway
+    latitude_deg: 78.2298
+    longitude_deg: 15.4078
+    altitude_m: 460.0
+    aperture_m: 13.0
+    bands: [S, X, Ka]
+    min_elevation_deg: 5.0
+    g_over_t_db_k_x: 37.0
+    provenance: public_estimate
+    source: "KSAT SvalSat facility overview (Platatberget, Svalbard, 78 deg N polar LEO downlink)"
+    accuracy: "~200 m; representative 13-m X-band antenna"
+    as_of: "2024"
+
+  - id: trollsat
+    name: KSAT Troll Satellite Station (TrollSat)
+    aliases: [TrollSat, Troll, Antarctica]
+    network: KSAT
+    country: Antarctica (Norway)
+    latitude_deg: -72.0022
+    longitude_deg: 2.5269
+    altitude_m: 1300.0
+    aperture_m: 7.3
+    bands: [S, X]
+    min_elevation_deg: 5.0
+    g_over_t_db_k_x: 32.0
+    provenance: public_estimate
+    source: "KSAT TrollSat facility overview (Queen Maud Land, Antarctica, 72 deg S polar LEO downlink)"
+    accuracy: "~200 m; representative 7.3-m X-band antenna"
+    as_of: "2024"
+
+  - id: wallops-gs
+    name: NASA Near Space Network Wallops
+    aliases: [Wallops NSN, WFF-GS]
+    network: NASA NSN
+    country: USA
+    latitude_deg: 37.9244
+    longitude_deg: -75.4764
+    altitude_m: 12.0
+    aperture_m: 11.3
+    bands: [S, X, Ka]
+    min_elevation_deg: 5.0
+    g_over_t_db_k_x: 35.0
+    provenance: official
+    source: "NASA Near Space Network Users' Guide (450-NSNUG) -- Wallops Ground Station"
+    accuracy: "~200 m; representative 11.3-m dish"
+    as_of: "2024"
+
+  - id: kourou-estrack
+    name: ESA ESTRACK Kourou (KRU)
+    aliases: [KRU, Kourou GS]
+    network: ESA ESTRACK
+    country: France (French Guiana)
+    latitude_deg: 5.2514
+    longitude_deg: -52.8047
+    altitude_m: 25.0
+    aperture_m: 15.0
+    bands: [S, X]
+    min_elevation_deg: 5.0
+    g_over_t_db_k_x: 38.0
+    provenance: official
+    source: "ESA ESTRACK Kourou 15-m station technical overview"
+    accuracy: "~100 m"
+    as_of: "2024"
+
+  - id: santiago-nsn
+    name: NASA Near Space Network Santiago (AGO)
+    aliases: [Santiago, AGO, Peldehue]
+    network: NASA NSN
+    country: Chile
+    latitude_deg: -33.1508
+    longitude_deg: -70.6681
+    altitude_m: 720.0
+    aperture_m: 12.0
+    bands: [S, X]
+    min_elevation_deg: 5.0
+    g_over_t_db_k_x: 35.5
+    provenance: official
+    source: "NASA Near Space Network Users' Guide (450-NSNUG) -- Santiago (AGO) station"
+    accuracy: "~200 m"
+    as_of: "2024"

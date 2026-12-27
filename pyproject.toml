@@ -100,7 +100,8 @@ where = ["src"]
 # load these at runtime via importlib.resources.
 # data/scenes: the precomputed built-in missions (scripts/precompute_scenes.py).
 # data/robust: the robust example of the Optimize start page (orbitopt.viz.workbench.page).
-orbitopt = ["schemas/*.json", "data/*.yaml", "data/scenes/*.json.gz", "data/scenes/manifest.json",
+orbitopt = ["schemas/*.json", "data/*.yaml", "data/atmosphere/*.yaml",
+            "data/scenes/*.json.gz", "data/scenes/manifest.json",
             "data/cislunar/*.json",
             "data/robust/*.json",
             "data/flightlab/scenarios/*.yaml", "data/flightlab/vehicles/*.yaml",

@@ -1,0 +1,326 @@
+# Launch-site upper-air wind climatology (0 - 60 km altitude).
+#
+# Convention: meteorological "blowing FROM" direction in degrees clockwise from
+# true north (270 deg = westerly wind blowing from west to east; 90 deg =
+# easterly wind blowing from east to west), matching OpenTsiolkovsky v1.0.0
+# (`wind.profile: [[altitude_m, speed_mps, direction_deg], ...]`).
+#
+# Sources: NASA/TM-2008-215633 ("Terrestrial Environment (Climatic) Criteria
+# Guidelines for Use in Aerospace Vehicle Development", KSC/VAFB/WFF wind
+# profiles), NASA Earth-GRAM / Range Reference Atmospheres (RCC 360/361),
+# NOAA IGRA radiosonde climatology and ERA5 seasonal jet-stream summaries.
+# These are climatological planning profiles (public_estimate), NOT day-of-launch
+# sounding balloon measurements.
+schema_version: "1.0"
+provenance: public_estimate
+as_of: "2026-12"
+disclaimer: >
+  Seasonal climatological reference wind profiles assembled from NASA
+  Terrestrial Environment Guidelines (TM-2008-215633), Range Reference
+  Atmospheres and radiosonde/reanalysis summaries. Suitable for ascent max-q
+  alpha*q sensitivity and booster recovery dispersion analysis; real launches
+  require day-of-launch Jimsphere/radiosonde soundings.
+sites:
+  cape-canaveral:
+    name: Cape Canaveral / Kennedy Space Center (Eastern Range)
+    source: "NASA/TM-2008-215633 (KSC seasonal wind envelopes) & RCC 360-83 Cape Canaveral Range Reference Atmosphere"
+    provenance: public_estimate
+    accuracy: "+/-20% seasonal climatological mean; 95th-percentile profile represents high-wind winter launch envelope"
+    as_of: "2008"
+    profiles:
+      winter_mean:
+        description: "January mean upper-air profile; subtropical westerly jet peaks near 12 km (~42 m/s)"
+        levels:
+          - [0.0, 5.0, 320.0]
+          - [2000.0, 10.0, 285.0]
+          - [5000.0, 20.0, 275.0]
+          - [8000.0, 31.0, 272.0]
+          - [10000.0, 38.0, 270.0]
+          - [12000.0, 42.0, 270.0]
+          - [14000.0, 36.0, 270.0]
+          - [18000.0, 18.0, 268.0]
+          - [25000.0, 10.0, 260.0]
+          - [35000.0, 22.0, 265.0]
+          - [50000.0, 38.0, 265.0]
+          - [60000.0, 30.0, 265.0]
+      winter_p95:
+        description: "January 95th-percentile severe jet-stream design profile (~68 m/s at 12 km; Blackmore 2017 / NASA TM-2008-215633)"
+        levels:
+          - [0.0, 11.0, 315.0]
+          - [2000.0, 21.0, 280.0]
+          - [5000.0, 36.0, 275.0]
+          - [8000.0, 52.0, 272.0]
+          - [10000.0, 63.0, 270.0]
+          - [12000.0, 68.0, 270.0]
+          - [14000.0, 58.0, 270.0]
+          - [18000.0, 31.0, 268.0]
+          - [25000.0, 18.0, 260.0]
+          - [35000.0, 36.0, 265.0]
+          - [50000.0, 58.0, 265.0]
+          - [60000.0, 48.0, 265.0]
+      summer_mean:
+        description: "July mean upper-air profile; light southeasterly trades below 8 km and stratospheric easterlies above 20 km"
+        levels:
+          - [0.0, 4.5, 135.0]
+          - [2000.0, 6.0, 145.0]
+          - [5000.0, 7.5, 190.0]
+          - [8000.0, 9.0, 240.0]
+          - [10000.0, 11.0, 260.0]
+          - [12000.0, 13.0, 265.0]
+          - [14000.0, 11.0, 260.0]
+          - [18000.0, 9.0, 95.0]
+          - [25000.0, 18.0, 90.0]
+          - [35000.0, 30.0, 90.0]
+          - [50000.0, 42.0, 90.0]
+          - [60000.0, 34.0, 90.0]
+
+  vandenberg:
+    name: Vandenberg Space Force Base (Western Range)
+    source: "NASA/TM-2008-215633 (Vandenberg wind climatology) & RCC 361-83 Vandenberg Range Reference Atmosphere"
+    provenance: public_estimate
+    accuracy: "+/-20% seasonal climatological mean"
+    as_of: "2008"
+    profiles:
+      winter_mean:
+        description: "January mean upper-air profile; strong Pacific westerly jet near 11-12 km"
+        levels:
+          - [0.0, 5.5, 315.0]
+          - [2000.0, 10.5, 295.0]
+          - [5000.0, 21.0, 285.0]
+          - [8000.0, 32.0, 280.0]
+          - [10000.0, 39.0, 275.0]
+          - [12000.0, 41.0, 275.0]
+          - [14000.0, 33.0, 275.0]
+          - [18000.0, 17.0, 270.0]
+          - [25000.0, 14.0, 265.0]
+          - [35000.0, 28.0, 265.0]
+          - [50000.0, 44.0, 265.0]
+          - [60000.0, 36.0, 265.0]
+      summer_mean:
+        description: "July mean upper-air profile; persistent NW marine layer and mild 12 km westerly flow"
+        levels:
+          - [0.0, 6.0, 315.0]
+          - [2000.0, 7.0, 305.0]
+          - [5000.0, 10.0, 260.0]
+          - [8000.0, 14.0, 255.0]
+          - [10000.0, 18.0, 255.0]
+          - [12000.0, 20.0, 255.0]
+          - [14000.0, 15.0, 255.0]
+          - [18000.0, 7.0, 100.0]
+          - [25000.0, 15.0, 90.0]
+          - [35000.0, 27.0, 90.0]
+          - [50000.0, 40.0, 90.0]
+          - [60000.0, 32.0, 90.0]
+
+  starbase:
+    name: SpaceX Starbase (Boca Chica, Texas)
+    source: "NOAA IGRA Brownsville (BRO, WMO 72250, 35 km west of Starbase) radiosonde climatology"
+    provenance: public_estimate
+    accuracy: "+/-20% seasonal climatological mean"
+    as_of: "2026"
+    profiles:
+      winter_mean:
+        description: "January mean from Brownsville TX soundings; subtropical jet near 12 km"
+        levels:
+          - [0.0, 5.5, 130.0]
+          - [2000.0, 9.0, 230.0]
+          - [5000.0, 18.0, 265.0]
+          - [8000.0, 29.0, 268.0]
+          - [10000.0, 36.0, 270.0]
+          - [12000.0, 40.0, 270.0]
+          - [14000.0, 34.0, 270.0]
+          - [18000.0, 16.0, 268.0]
+          - [25000.0, 10.0, 260.0]
+          - [35000.0, 20.0, 265.0]
+          - [50000.0, 35.0, 265.0]
+          - [60000.0, 28.0, 265.0]
+      summer_mean:
+        description: "July mean from Brownsville TX soundings; steady SE Gulf breeze and weak upper tropospheric winds"
+        levels:
+          - [0.0, 6.0, 135.0]
+          - [2000.0, 8.0, 140.0]
+          - [5000.0, 7.0, 120.0]
+          - [8000.0, 7.5, 110.0]
+          - [10000.0, 9.0, 115.0]
+          - [12000.0, 10.0, 125.0]
+          - [14000.0, 11.0, 100.0]
+          - [18000.0, 12.0, 90.0]
+          - [25000.0, 20.0, 90.0]
+          - [35000.0, 31.0, 90.0]
+          - [50000.0, 42.0, 90.0]
+          - [60000.0, 34.0, 90.0]
+
+  kourou:
+    name: Guiana Space Centre (Kourou, French Guiana)
+    source: "Meteo-France / CNES Rochambeau (Cayenne, WMO 81405) equatorial radiosonde climatology & Ariane 6 User's Manual"
+    provenance: public_estimate
+    accuracy: "+/-25% equatorial climatology (stratospheric QBO alternates east/west)"
+    as_of: "2026"
+    profiles:
+      annual_mean:
+        description: "Equatorial trade-wind regime; very mild tropospheric shear (<15 m/s) compared with mid-latitude ranges"
+        levels:
+          - [0.0, 4.5, 65.0]
+          - [2000.0, 8.5, 80.0]
+          - [5000.0, 9.5, 90.0]
+          - [8000.0, 8.0, 105.0]
+          - [10000.0, 10.0, 250.0]
+          - [12000.0, 13.0, 265.0]
+          - [14000.0, 12.0, 260.0]
+          - [18000.0, 11.0, 95.0]
+          - [25000.0, 16.0, 90.0]
+          - [35000.0, 22.0, 90.0]
+          - [50000.0, 28.0, 90.0]
+          - [60000.0, 24.0, 90.0]
+
+  tanegashima:
+    name: Tanegashima Space Center (Japan)
+    source: "JMA Kagoshima (WMO 47827) radiosonde climatology; East Asian winter jet stream is among the strongest on Earth"
+    provenance: public_estimate
+    accuracy: "+/-20% seasonal climatological mean"
+    as_of: "2026"
+    profiles:
+      winter_mean:
+        description: "January mean; intense East Asian subtropical westerly jet peaking ~58 m/s near 12 km"
+        levels:
+          - [0.0, 6.5, 325.0]
+          - [2000.0, 13.0, 290.0]
+          - [5000.0, 29.0, 275.0]
+          - [8000.0, 46.0, 270.0]
+          - [10000.0, 55.0, 270.0]
+          - [12000.0, 58.0, 270.0]
+          - [14000.0, 48.0, 270.0]
+          - [18000.0, 22.0, 270.0]
+          - [25000.0, 11.0, 265.0]
+          - [35000.0, 24.0, 265.0]
+          - [50000.0, 40.0, 265.0]
+          - [60000.0, 32.0, 265.0]
+      summer_mean:
+        description: "July mean; Pacific high easterlies aloft and moderate westerly flow near 12-14 km"
+        levels:
+          - [0.0, 5.0, 160.0]
+          - [2000.0, 8.0, 200.0]
+          - [5000.0, 9.5, 245.0]
+          - [8000.0, 12.0, 260.0]
+          - [10000.0, 15.0, 265.0]
+          - [12000.0, 17.0, 265.0]
+          - [14000.0, 14.0, 260.0]
+          - [18000.0, 10.0, 95.0]
+          - [25000.0, 18.0, 90.0]
+          - [35000.0, 30.0, 90.0]
+          - [50000.0, 42.0, 90.0]
+          - [60000.0, 34.0, 90.0]
+
+  mahia:
+    name: Rocket Lab Launch Complex 1 (Mahia Peninsula, New Zealand)
+    source: "MetService Gisborne / Paraparaumu (WMO 93417) Southern Hemisphere radiosonde climatology"
+    provenance: public_estimate
+    accuracy: "+/-20% seasonal climatological mean"
+    as_of: "2026"
+    profiles:
+      winter_mean:
+        description: "July (austral winter) mean; strong Southern Hemisphere mid-latitude westerly jet (~44 m/s at 11-12 km)"
+        levels:
+          - [0.0, 7.0, 290.0]
+          - [2000.0, 12.5, 275.0]
+          - [5000.0, 23.0, 270.0]
+          - [8000.0, 34.0, 270.0]
+          - [10000.0, 41.0, 270.0]
+          - [12000.0, 44.0, 270.0]
+          - [14000.0, 36.0, 270.0]
+          - [18000.0, 20.0, 270.0]
+          - [25000.0, 22.0, 270.0]
+          - [35000.0, 38.0, 270.0]
+          - [50000.0, 56.0, 270.0]
+          - [60000.0, 48.0, 270.0]
+      summer_mean:
+        description: "January (austral summer) mean; moderate westerlies peaking near 12 km (~26 m/s)"
+        levels:
+          - [0.0, 6.0, 285.0]
+          - [2000.0, 9.5, 275.0]
+          - [5000.0, 15.0, 270.0]
+          - [8000.0, 21.0, 270.0]
+          - [10000.0, 25.0, 270.0]
+          - [12000.0, 26.0, 270.0]
+          - [14000.0, 20.0, 270.0]
+          - [18000.0, 9.0, 95.0]
+          - [25000.0, 16.0, 90.0]
+          - [35000.0, 28.0, 90.0]
+          - [50000.0, 40.0, 90.0]
+          - [60000.0, 32.0, 90.0]
+
+  jiuquan:
+    name: Jiuquan Satellite Launch Center (China)
+    source: "CMA Jiuquan (WMO 52533) & ERA5 Hexi Corridor mid-latitude upper-air climatology"
+    provenance: public_estimate
+    accuracy: "+/-20% seasonal climatological mean; altitude referenced to MSL (pad at ~1,000 m)"
+    as_of: "2026"
+    profiles:
+      winter_mean:
+        description: "January mean; continental polar/subtropical westerly jet (~46 m/s at 11 km)"
+        levels:
+          - [1000.0, 4.5, 290.0]
+          - [3000.0, 12.0, 285.0]
+          - [5000.0, 22.0, 280.0]
+          - [8000.0, 36.0, 275.0]
+          - [10000.0, 44.0, 272.0]
+          - [12000.0, 46.0, 270.0]
+          - [14000.0, 36.0, 270.0]
+          - [18000.0, 20.0, 270.0]
+          - [25000.0, 18.0, 270.0]
+          - [35000.0, 34.0, 270.0]
+          - [50000.0, 50.0, 270.0]
+          - [60000.0, 40.0, 270.0]
+      summer_mean:
+        description: "July mean; warm-season mid-latitude westerly jet (~30 m/s near 12 km)"
+        levels:
+          - [1000.0, 4.0, 300.0]
+          - [3000.0, 8.0, 280.0]
+          - [5000.0, 14.0, 275.0]
+          - [8000.0, 22.0, 272.0]
+          - [10000.0, 28.0, 270.0]
+          - [12000.0, 30.0, 270.0]
+          - [14000.0, 24.0, 270.0]
+          - [18000.0, 8.0, 100.0]
+          - [25000.0, 15.0, 90.0]
+          - [35000.0, 26.0, 90.0]
+          - [50000.0, 38.0, 90.0]
+          - [60000.0, 30.0, 90.0]
+
+  wenchang:
+    name: Wenchang Space Launch Site (Hainan, China)
+    source: "CMA Haikou (WMO 59758) tropical radiosonde climatology"
+    provenance: public_estimate
+    accuracy: "+/-20% seasonal climatological mean"
+    as_of: "2026"
+    profiles:
+      winter_mean:
+        description: "January mean; NE monsoon trades near surface with subtropical jet (~32 m/s at 13 km)"
+        levels:
+          - [0.0, 5.5, 50.0]
+          - [2000.0, 8.0, 110.0]
+          - [5000.0, 14.0, 255.0]
+          - [8000.0, 22.0, 265.0]
+          - [10000.0, 28.0, 268.0]
+          - [12000.0, 32.0, 270.0]
+          - [14000.0, 29.0, 270.0]
+          - [18000.0, 13.0, 265.0]
+          - [25000.0, 10.0, 95.0]
+          - [35000.0, 18.0, 265.0]
+          - [50000.0, 30.0, 265.0]
+          - [60000.0, 25.0, 265.0]
+      summer_mean:
+        description: "July mean; SW monsoon low-level flow and tropical easterly jet aloft (~22 m/s at 15 km)"
+        levels:
+          - [0.0, 5.0, 195.0]
+          - [2000.0, 8.5, 225.0]
+          - [5000.0, 7.0, 180.0]
+          - [8000.0, 8.0, 95.0]
+          - [10000.0, 12.0, 85.0]
+          - [12000.0, 17.0, 80.0]
+          - [14000.0, 21.0, 80.0]
+          - [18000.0, 18.0, 85.0]
+          - [25000.0, 22.0, 90.0]
+          - [35000.0, 32.0, 90.0]
+          - [50000.0, 42.0, 90.0]
+          - [60000.0, 34.0, 90.0]

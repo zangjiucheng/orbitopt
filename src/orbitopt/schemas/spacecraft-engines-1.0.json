@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zangjiucheng/orbitopt/schemas/spacecraft-engines-1.0.json",
+  "title": "orbitopt spacecraft propulsion and thruster database",
+  "type": "object",
+  "required": ["schema_version", "engines"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "engines": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/engine"}
+    }
+  },
+  "$defs": {
+    "engine": {
+      "type": "object",
+      "required": ["name", "manufacturer", "propulsion_type", "propellant",
+                   "thrust_vac_n", "isp_vac_s", "provenance", "source", "as_of"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "manufacturer": {"type": "string", "minLength": 1},
+        "propulsion_type": {"enum": ["monopropellant", "bipropellant", "cryogenic", "ion", "hall"]},
+        "propellant": {"type": "string", "minLength": 1},
+        "thrust_vac_n": {"type": "number", "exclusiveMinimum": 0},
+        "isp_vac_s": {"type": "number", "exclusiveMinimum": 0},
+        "dry_mass_kg": {"type": "number", "exclusiveMinimum": 0},
+        "power_w": {"type": "number", "minimum": 0},
+        "flight_heritage": {"type": "string"},
+        "provenance": {"enum": ["official", "public_estimate"]},
+        "source": {"type": "string", "minLength": 1},
+        "accuracy": {"type": "string", "minLength": 1},
+        "as_of": {"type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"}
+      }
+    }
+  }
+}
