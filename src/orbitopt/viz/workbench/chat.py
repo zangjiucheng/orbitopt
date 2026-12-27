@@ -26,6 +26,7 @@ SCHEMA = {"type": "object", "additionalProperties": False, "required": ["reply",
 
 _DEFAULTS = " ".join(map(str, SIZES.values()))
 _DATE = re.compile(r"\b(\d{4})(-\d\d-\d\d)\b")
+_CHINESE_DATE = re.compile(r"(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]")
 _NUMBER = re.compile(r"(?<![A-Za-z0-9_.])(?<!\*\*)\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
 """A number that stands alone: no digit of a name (``x1``) and no exponent (``x**2``)."""
 
@@ -33,6 +34,7 @@ _NUMBER = re.compile(r"(?<![A-Za-z0-9_.])(?<!\*\*)\d+(?:\.\d+)?(?:[eE][-+]?\d+)?
 def own_numbers(script: str, *known: str) -> list[str]:
     """The numbers of ``script`` that no ``known`` text names, so the model chose or derived them. Signs, 0 and 1
     do not count, and neither does the first or last day of a year that a text names."""
+    known = [_CHINESE_DATE.sub(lambda m: f" {m[1]}-{int(m[2]):02}-{int(m[3]):02} ", text) for text in known]
     dates = {"".join(found) for text in known for found in _DATE.findall(text)}
     named = {0.0, 1.0, *(float(n) for text in known for n in _numbers(text))}
     own = ["".join(found) for found in _DATE.findall(script) if "".join(found) not in dates
@@ -112,7 +114,7 @@ class Answer:
     errors: tuple[str, ...] = ()
     tokens: int = 0
     own_numbers: tuple[str, ...] = ()
-    """Numbers of the script that neither the user nor the earlier script or results named."""
+    """Numbers of the script that neither the user nor the earlier script named, those of the results included."""
 
 
 def ask(provider: LLMProvider, request: str, *, script: str, earlier: Sequence[tuple[str, str]] = (),
@@ -137,7 +139,7 @@ def ask(provider: LLMProvider, request: str, *, script: str, earlier: Sequence[t
         try:
             check(proposed)
             said = [text for who, text in earlier if who == "you"]
-            own = own_numbers(proposed, known, script, results, request, *said)
+            own = own_numbers(proposed, known, script, request, *said)
             return Answer(reply, proposed, (), tokens, tuple(own))
         except ScriptError as exc:
             errors = tuple(f"line {line}: {text}" if line else text for line, text in exc.errors)

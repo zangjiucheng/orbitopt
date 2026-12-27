@@ -20,6 +20,8 @@ NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}")
 #: field -> smallest and largest value, for the whole-number fields
 LIMITS = {"programs": (1, 100_000), "runs": (1, 100), "seed": (0, 2**31 - 1), "max_evaluations": (1, 2**31 - 1),
           "max_seconds": (1, 30 * 86_400), "max_calls": (1, 100_000), "max_tokens": (1, 2**31 - 1)}
+#: a guess at how many retests a run makes
+RETESTS = 10
 
 
 class ConfigError(ValueError):
@@ -116,6 +118,20 @@ class RunConfig:
             return ""
         return (f"These caps are too low to begin. The baseline and the held-out grading alone may take "
                 f"{evaluations:,} evaluations and {-(-seconds // 60):,} min.")
+
+    def programs_problem(self) -> str:
+        """Why the evaluations cap may end the run before its last program; empty when it has room for all of them.
+
+        A program takes at most a full grade and a traced run, and so does the baseline. ``RETESTS`` retests go to the
+        programs that lead."""
+        train, _ = SUITES[self.suite]()
+        each, before = train.scorer_calls(self.runs + 1), self.room_needed()[0]
+        before += each + RETESTS * train.scorer_calls(self.runs)
+        if before + self.programs * each <= self.max_evaluations:
+            return ""
+        enough = max(0, (self.max_evaluations - before) // each)
+        return (f"The evaluations cap may end this run early. It has room for about {enough:,} of the "
+                f"{self.programs:,} programs. All of them may take {before + self.programs * each:,} evaluations.")
 
 
 def _known(cls, data: Mapping) -> dict:

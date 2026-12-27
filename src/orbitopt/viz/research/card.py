@@ -204,7 +204,7 @@ class NewRunCard(QFrame):
                               "The provider needs an API key. Set LLM_API_KEY before you open the app.")
         if problem := config.caps_problem():
             return self._show(worst_case(config), problem)
-        self._show(worst_case(config), ready=True)
+        self._show(worst_case(config), config.programs_problem(), ready=True)
 
     def _show(self, summary: str = "", problem: str = "", ready: bool = False) -> None:
         self.worst_case.setText(summary)

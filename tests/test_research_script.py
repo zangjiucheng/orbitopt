@@ -62,11 +62,27 @@ def test_what_is_no_task_is_refused(text, says):
         parse(text)
 
 
+def _filled(line):
+    """``line`` of the prompt with a value for each placeholder."""
+    for blank, value in (("[<planet>, <planet>]", "[earth, mars]"), ("<first launch day, YYYY-MM-DD>", "2031-01-01"),
+                         ("<last launch day, YYYY-MM-DD>", "2031-12-31"), ("<launch site>", "cape-canaveral"),
+                         ("<vehicle>", "falcon-9"), ("<lowest>x<highest>@<inclination>", "200x300@51.6"),
+                         ("<YYYY-MM-DD>", "2031-05-20"), ("<kg>", "5000")):
+        line = line.replace(blank, value)
+    return line
+
+
+def test_the_model_gets_no_example_values_to_copy():
+    tasks = system().split("\n2. tour:")[1]
+    fields = [line for line in tasks.splitlines() if line.startswith(("  launch_", "  orbit:", "  date:", "  payload"))]
+    assert len(fields) == 5 and not any(char.isdigit() for char in "".join(fields))
+
+
 def test_the_model_is_told_formats_that_work():
     text = system()
     for kind in ("method", "tour", "orbit"):
         lines = text.split(f"\n{kind}:\n")[1].splitlines()
-        body = [line.split("   (")[0].split("  (")[0] for line in lines[:next(
+        body = [_filled(line).split("   (")[0].split("  (")[0] for line in lines[:next(
             i for i, line in enumerate(lines) if not line.startswith("  "))]]
         assert parse("\n".join(["script: orbitopt.research/1", f"{kind}:", *body])).kind == kind
 
@@ -74,6 +90,7 @@ def test_the_model_is_told_formats_that_work():
 def test_dates_and_orbits_count_as_the_models_own_numbers():
     script = "launch_from: '2031-01-01'\nlaunch_to: '2032-03-04'\norbit: 200x300@51.6"
     assert own_numbers(script, "in 2031, 200 km and 51.6 degrees") == ["2032-03-04", "300"]
+    assert own_numbers(script, "2031 年，到2032年3月4日，200x300，倾角 51.6 度") == []
 
 
 # ------------------------------------------------------------------------------------------------- the page
@@ -164,6 +181,28 @@ def test_caps_that_are_too_low_show_before_the_form(open_page, tmp_path):  # noq
     assert "too low to begin" in page.script_page.problem.text()
     page.open_script(TOUR)
     assert not page.script_page.problem.isVisibleTo(page)
+
+
+def test_a_number_from_an_earlier_result_is_listed(open_page, tmp_path, model):  # noqa: F811
+    page = open_page(tmp_path)
+    page.script_page._results = lambda task: "earlier: 200x200 km, 51.6 degrees"
+    page.chat_action.trigger()
+    model.answers = [reply("An orbit.", render(Task(ORBIT)))]
+    say(page, "falcon 9 to 200x300 km on 2031-05-20")
+    page.pump(lambda: len(page.script_page.chat.transcript()) == 2)
+    assert "chose or worked out itself: 51.6." in page.script_page.chat.view.toPlainText()
+
+
+def test_a_cap_that_may_not_reach_the_last_program_shows_and_does_not_block(open_page, tmp_path):  # noqa: F811
+    page = open_page(tmp_path)
+    config = replace(default_task().value, programs=100, max_seconds=21_600)
+    page.open_script(config)
+    problem = page.script_page.problem
+    assert "about 59 of the 100 programs" in problem.text() and problem.isVisibleTo(page)
+    page.script_page.review_button.click()
+    assert page.card.warning.text() == problem.text() and page.card.start_button.isEnabled()
+    page.open_script(replace(config, max_evaluations=70_000_000))
+    assert not problem.isVisibleTo(page)
 
 
 def test_without_a_model_the_script_still_works(open_page, tmp_path):  # noqa: F811

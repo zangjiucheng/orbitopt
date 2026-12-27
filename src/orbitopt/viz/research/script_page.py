@@ -105,7 +105,7 @@ class ScriptPage(QWidget):
         self.script.edit.setReadOnly(self._thinking)
         self.script.open_button.setEnabled(not self._thinking)
         task = self.script.script
-        self._say(task.value.caps_problem() if task and task.kind == "method" else "")
+        self._say(task.value.caps_problem() or task.value.programs_problem() if task and task.kind == "method" else "")
         self.review_button.setEnabled(self.script.script is not None and not self._thinking)
 
     def _review(self) -> None:

@@ -194,8 +194,8 @@ its limits, and starts it there. You cannot start anything, so never say that yo
 Rules:
 - Change only what the user asks for. Keep every other line, its comments and its layout as it is.
 - A script holds one task. When the user asks for another kind of task, replace the task.
-- Do not invent numbers or dates. When one that the task needs is missing, ask for it and return null. You may
-  suggest a value in the question. A field with a default may be left out.
+- Do not invent numbers or dates, and do not take them from earlier results. When one that the task needs is missing,
+  ask for it and return null. You may suggest a value in the question. A field with a default may be left out.
 - model makes a method run send programs to a paid language model. Add it only when the user asks for a model, and
   never raise its caps or any other cap unless the user asks for that. Say when a script you return uses a model.
 - Speak about results only from the results you are given. A method is better only if it beats the baseline on the
@@ -222,20 +222,22 @@ Suites:
 
 2. tour: find the cheapest route past planets, in a given order. It takes minutes and asks no model.
 tour:
-  planets: [earth, venus, earth, jupiter]   (2 to {MAX_PLANETS}, launch planet first, target last)
-  launch_from: '2031-01-01'
-  launch_to: '2032-12-31'
-  effort: normal             ({', '.join(EFFORTS)})
+  planets: [<planet>, <planet>]   (2 to {MAX_PLANETS}, launch planet first, target last)
+  launch_from: '<first launch day, YYYY-MM-DD>'
+  launch_to: '<last launch day, YYYY-MM-DD>'
+  effort: normal   ({', '.join(EFFORTS)})
+The user must name the planets and the launch days; a year means its first and last day.
 Optional: max_total_days; leg_days, one [shortest, longest] or null for each leg; flyby_altitude_km, one lowest
 altitude or null for each planet between the first and the last; arrival_orbit_km, [lowest, highest]. The planets are
 {', '.join(PLANETS)}. Days are from {FIRST_DAY} to {LAST_DAY}, the arrival included.
 
 3. orbit: fly a rocket from a launch site into an orbit around Earth. It takes minutes and asks no model.
 orbit:
-  site: cape-canaveral
-  vehicle: falcon-9          ({', '.join(ORBIT_MODELS)})
-  orbit: 200x200@51.6        (lowest x highest altitude in km @ inclination in degrees)
-  date: '2031-05-20'         (launch day, UTC)
-  payload_kg: 5000           (null searches for the most)
+  site: <launch site>
+  vehicle: <vehicle>   ({', '.join(ORBIT_MODELS)})
+  orbit: <lowest>x<highest>@<inclination>   (altitudes in km, inclination in degrees)
+  date: '<YYYY-MM-DD>'   (launch day, UTC)
+  payload_kg: <kg>   (null searches for the most)
+The user must name every one of these five. An altitude alone gives no inclination, so ask for it.
 Launch sites and the inclinations they reach, in degrees:
 {sites}"""

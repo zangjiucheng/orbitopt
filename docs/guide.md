@@ -62,6 +62,8 @@ by chat** in a form does the same with what the form holds.
    hours" or "Find a route to Jupiter with a launch in 2031".
 2. The model answers and changes the script. The changed lines are marked. The chat lists
    the numbers and dates that you did not give, so check those.
+   Under the script, the page warns when the caps of a method run are too low for its
+   programs.
 3. Click **Review and start**. The script goes into the form of its task. The form shows
    the caps, and its button starts the work.
 
