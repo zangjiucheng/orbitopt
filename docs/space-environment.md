@@ -8,7 +8,9 @@ nav_order: 4.9
 The **Environment** workspace compares two force-model stacks on one orbit.
 Choose the models, inspect their applicability and provenance, and click
 **Run the comparison**. The result shows force profiles, trajectory
-divergence, environment conditions and verification.
+divergence, environment conditions and verification. Choose
+**Help › Tutorials › Environment Comparison…** for a guided walkthrough in
+the app.
 
 ## Space-weather scenarios
 

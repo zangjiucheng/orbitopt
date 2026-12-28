@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "8383ee139a60a8fb642d0b39915f6220524d27b9",
+    "head_sha": "564092e30f1118ec8f718c42143dd7cd42ebbcb3",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -4090,8 +4090,8 @@
   "documentation": [
     {
       "path": "README.md",
-      "sha256": "1cc81125517b99b3b513d68910133d3cd3c0882d52f4c7d808a276055493903d",
-      "bytes": 3500
+      "sha256": "d2255f38298e9baa4ab797bfd1a7f0d6babd7de558bfc707b5d4444f23ba15a8",
+      "bytes": 3567
     },
     {
       "path": "docs/acceptance-e1-e4.md",
@@ -4245,8 +4245,8 @@
     },
     {
       "path": "docs/agent/studio.md",
-      "sha256": "2989c57af9232a07b3c8c303041112795d313cffe1258fcca73a79ea1654bb2f",
-      "bytes": 18400
+      "sha256": "4f4df660e77cd65e82dc97a95949e74d34eb306ea32fa9c9b83bf409f67ad39a",
+      "bytes": 18509
     },
     {
       "path": "docs/agent/tools.md",
@@ -4510,8 +4510,8 @@
     },
     {
       "path": "docs/docs.md",
-      "sha256": "eb2e0b19de37db7de75b7d875efe30fc23d74a8a458b9142441e52a582cc14b1",
-      "bytes": 2818
+      "sha256": "9c87f852b9160bf41b83252c60eb6571f338d462689f4f18f8e3d6b7af89e2b5",
+      "bytes": 2967
     },
     {
       "path": "docs/e10-07-full-recovery-reflight.md",
@@ -4590,8 +4590,8 @@
     },
     {
       "path": "docs/guide.md",
-      "sha256": "21434d405a4e5528b0200a86c6cc863438e059b1093a38568749d96e101f2657",
-      "bytes": 15141
+      "sha256": "09cef0a5c53fff1e3c8c11ad809ea627ae550a8f3afa023260992debae6a2049",
+      "bytes": 16463
     },
     {
       "path": "docs/improve-method.md",
@@ -4630,8 +4630,8 @@
     },
     {
       "path": "docs/multibody.md",
-      "sha256": "52ef430471b85456ecb480830649899c4cf2cb0f7cd4495971af53dc881bf8cc",
-      "bytes": 3600
+      "sha256": "66ec9614c2e257cabd8f74c84f914e0d03957084cdfb1402215f7070b04efe49",
+      "bytes": 3701
     },
     {
       "path": "docs/optimization/index.md",
@@ -4665,13 +4665,13 @@
     },
     {
       "path": "docs/project.md",
-      "sha256": "c3427299761de2015de97491bb777f22da4cf1d65f7b59e63e647da50a6869c9",
-      "bytes": 10679
+      "sha256": "7a07c4ee4c00fede972d8e37413722deaebcb6085035fb2d2b663913af79884f",
+      "bytes": 10808
     },
     {
       "path": "docs/quickstart.md",
-      "sha256": "22b3b45dddc08915e279367857ae8fb51cd86c1ea518f9864054a69f063f7c10",
-      "bytes": 4585
+      "sha256": "3860ff11bb2ee66d3e8d9e612eb751e4df066f43adc038ea00307496bd62c2aa",
+      "bytes": 4806
     },
     {
       "path": "docs/r02-01-ci-qualification.md",
@@ -4790,8 +4790,8 @@
     },
     {
       "path": "docs/space-environment.md",
-      "sha256": "6732b470f313a756e62bb492924686fd472622261ac3a45794e5890b92569ba3",
-      "bytes": 3546
+      "sha256": "686ed7672336f5e9b744f68b3d21b1204a2da6324236173eb113ec4fa862688f",
+      "bytes": 3643
     },
     {
       "path": "docs/traceability/historical-epics.md",

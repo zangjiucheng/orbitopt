@@ -272,6 +272,8 @@ class MultiBodyWorkspace(QWidget):
     panels show only for an open study, an empty-state note otherwise.
     """
 
+    study_ready = Signal()
+
     def __init__(self, settings=None, parent=None, root=None):
         super().__init__(parent)
         self.setObjectName("multibodyWorkspace")
@@ -600,6 +602,7 @@ class MultiBodyWorkspace(QWidget):
     def _after_run(self, directory: str) -> None:
         self.status.setText(f"sealed {Path(directory).name}")
         self._refresh_history(select=directory)
+        self.study_ready.emit()
 
     def _after_failure(self, message: str) -> None:
         self.status.setText(message)

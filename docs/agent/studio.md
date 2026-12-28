@@ -21,7 +21,8 @@ run's verification.
 
 A first run takes five clicks: **Optimize**, an example on the start page,
 **Compile**, **Confirm and solve** (which solves and verifies), and
-**Replay**.
+**Replay**. Choose **Help › Tutorials › Optimize from Plain Language…** for
+an interactive walkthrough in the app.
 
 [![The Optimize workspace after a verified run of the bounded convex QP example](../assets/optimization-studio-finished-verified.png)](../assets/optimization-studio-finished-verified.png)
 

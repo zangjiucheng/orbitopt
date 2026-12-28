@@ -74,6 +74,7 @@ from orbitopt.viz.inspector import InspectorPanel
 from orbitopt.viz.preferences import PreferencesDialog, preferences_shortcuts
 from orbitopt.viz.research.page import ResearchPage
 from orbitopt.viz.sidebar import MissionSidebar
+from orbitopt.viz.tutorials import BUILDERS as TUTORIAL_BUILDERS, TUTORIAL_CATALOG, TutorialBanner
 from orbitopt.viz.workspace_nav import (
     COMPARE,
     ENVIRONMENTS,
@@ -399,6 +400,8 @@ class MissionControlWindow(QMainWindow):
         self.workspace_bar.sidebar_toggle_requested.connect(self._toggle_sidebar)
         self.workspace_bar.inspector_toggle_requested.connect(self._toggle_info_panel)
         root.addWidget(self.workspace_bar)
+        self.tutorial_banner = TutorialBanner(self)
+        root.addWidget(self.tutorial_banner)
         self.palette = CommandPalette(self)
         self.tasks = CommandPalette(self)
         self.tasks.limit = records.MOST_FOLDERS
@@ -415,6 +418,8 @@ class MissionControlWindow(QMainWindow):
         self.research_page.vehicle_requested.connect(self._vehicle_beside_flight)
         self.research_page.mission_requested.connect(self._open_builtin_mission)
         self.research_page.folder_added.connect(lambda folder: self.flightlab_nav.add_root(folder, select=False))
+        self.research_page.tutorial.form_requested.connect(
+            lambda: self.tutorial_banner.active_id is not None and self.tutorial_banner.close_tutorial())
         self._research_flights: set[str] = set()
         self._research_scenes: dict[str, int] = {}  # path -> modification time of the version on screen
 
@@ -1015,7 +1020,13 @@ class MissionControlWindow(QMainWindow):
         info_toggle_action.setShortcut(QKeySequence("I"))
 
         help_menu = self.menuBar().addMenu("&Help")
-        self.tutorial_action = help_menu.addAction("First Tour to Mars…", self._start_tutorial)
+        self.tutorials_menu = help_menu.addMenu("Tutorials")
+        self.tutorial_actions: dict[str, QAction] = {}
+        for entry in TUTORIAL_CATALOG:
+            action = self.tutorials_menu.addAction(
+                entry.menu_label, lambda _checked=False, tid=entry.id: self._start_tutorial(tid))
+            self.tutorial_actions[entry.id] = action
+        self.tutorial_action = self.tutorial_actions["first_tour"]
         shortcuts_action = help_menu.addAction("Keyboard Shortcuts…", self._show_shortcuts_dialog)
         shortcuts_action.setShortcut(QKeySequence(Qt.Key_F1))
         help_menu.addSeparator()
@@ -1868,12 +1879,19 @@ class MissionControlWindow(QMainWindow):
         self.research_page.refresh_tasks()
         self.tasks.open_with(self._task_items)
 
-    def _start_tutorial(self) -> None:
+    def _start_tutorial(self, tutorial_id: str = "first_tour") -> None:
         if self._loading:
             self.statusBar().showMessage("Wait for the mission to load before starting the tutorial.", 4000)
             return
-        self._show_home()
-        self.research_page.tutorial.show_step()
+        if tutorial_id == "first_tour":
+            if self.tutorial_banner.active_id is not None:
+                self.tutorial_banner.close_tutorial()
+            self._show_home()
+            self.research_page.tutorial.show_step()
+            return
+        self.research_page.tutorial.hide()
+        spec, teardown = TUTORIAL_BUILDERS[tutorial_id](self)
+        self.tutorial_banner.start(spec, teardown)
 
     def _palette_items(self) -> list[PaletteItem]:
         items = [PaletteItem("Workspace", "Research", "home: solve a tour, improve the method", self._show_home)]
@@ -1892,7 +1910,9 @@ class MissionControlWindow(QMainWindow):
         items.append(PaletteItem("Settings", "Preferences", "model connection, model ID, solver planner",
                                  self._open_preferences))
         items.append(PaletteItem("Tasks", "View all tasks", "running, interrupted and saved work", self._open_tasks))
-        items.append(PaletteItem("Tutorial", "First tour to Mars", "guided quickstart in Research", self._start_tutorial))
+        for entry in TUTORIAL_CATALOG:
+            items.append(PaletteItem("Tutorial", entry.palette_title, entry.palette_tip,
+                                     lambda tid=entry.id: self._start_tutorial(tid)))
         sb = self.sidebar
         for i in range(sb.mission_list.count()):
             row = sb.mission_list.item(i)
@@ -2909,6 +2929,8 @@ class MissionControlWindow(QMainWindow):
                     pass
             probe_thread.quit()
             probe_thread.wait(1000)  # a device-count query, never ~10s of compute like scene loads
+        if self.tutorial_banner.active_id is not None:
+            self.tutorial_banner.close_tutorial()
         self._compute_pool.terminate()  # idle worker process, if any
         if self._plotter is not None:
             try:

@@ -16,9 +16,10 @@ where you want your results.
 
 ## Research, the home page
 
-The app opens on **Research**. Choose **Help › First Tour to Mars…** for a
-[guided example](quickstart.md#first-tour-in-the-app). The tutorial checks the route
-and settings in the form. You can close it without changing your entries.
+The app opens on **Research**. Choose **Help › Tutorials › First Tour to Mars…** for a
+[guided example](quickstart.md#first-tour-in-the-app), or pick any other walkthrough from
+**Help › Tutorials**. Each tutorial checks real controls on the live page without starting
+work or changing your entries when closed.
 Select an item in the tree on the left to see its details on the right.
 
 <figure>
@@ -156,7 +157,24 @@ The **Advanced** menu has the pages for special subjects:
 
 **Command/Ctrl+1** to **Command/Ctrl+4** open these pages in menu order.
 **Command/Ctrl+0** returns to Research. **Command/Ctrl+K** searches tasks, missions,
-flights, vehicles, pages and preferences. Type `tutorial` to reopen the first tour.
+flights, vehicles, pages, tutorials and preferences. Type `tutorial` to list every
+interactive walkthrough.
+
+## In-app tutorials
+
+All interactive tutorials live under **Help › Tutorials** and in the command palette
+(**Command/Ctrl+K**, type `tutorial`). They run on the live interface, verify each
+step against real controls, and never submit compute jobs or spend model tokens for you.
+
+| Tutorial | Covers |
+|---|---|
+| **First Tour to Mars** | Direct Earth to Mars route search, launch window, Quick effort and route checks. |
+| **3D View, Timeline & Camera** | Selecting bodies, tracking and camera presets, timeline scrubbing, Go to time and Time Warp. |
+| **Launch, Ascent & Arrival** | Comparing launch sites and rockets, flying the ascent, Reliability reserves and target arrival. |
+| **Optimize from Plain Language** | Bundled offline examples, compiling to math IR, editing Problem, four verification statuses and Replay. |
+| **Chat & Model Configuration** | Research YAML scripts, shared Preferences › Connection, model budgets and Review and start. |
+| **Environment Comparison** | Two force-model stacks, space-weather scenarios, RIC divergence and bit-for-bit Replay. |
+| **Multi-body (CR3BP) Studies** | System presets, canonical synodic states, instant synodic/inertial frame toggle and orbit families. |
 
 ## The 3D window
 

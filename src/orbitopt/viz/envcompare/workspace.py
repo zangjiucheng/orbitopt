@@ -285,6 +285,8 @@ class EnvironmentWorkspace(QWidget):
     experiment open.
     """
 
+    experiment_ready = Signal()
+
     def __init__(self, settings=None, parent=None, root=None):
         super().__init__(parent)
         self.setObjectName("envWorkspace")
@@ -720,6 +722,7 @@ class EnvironmentWorkspace(QWidget):
     def _after_run(self, view: dict[str, Any]) -> None:
         self.status.setText(f"sealed {view['directory']}")
         self._refresh_history(select=view["directory"])
+        self.experiment_ready.emit()
 
     def _after_failure(self, message: str) -> None:
         self.status.setText(message)

@@ -30,6 +30,7 @@ search itself is too weak for your questions, you can also
 |---|---|
 | [Quickstart](quickstart.md) | Install orbitopt and answer a first question. |
 | [First Tour to Mars](quickstart.md#first-tour-in-the-app) | Follow the in-app tutorial, then read the route checks. |
+| [In-app tutorials](guide.md#in-app-tutorials) | Guided walkthroughs for 3D view, Launch → Arrival, Optimize, Chat, Environment and Multi-body. |
 | [A project from start to finish](project.md) | Learn the whole process on one mission. |
 | [Improve the search method](improve-method.md) | Evolve a better search program, or write your own suite. |
 | [Other ways to run a mission](mission-configs.md) | Launch into an Earth orbit, or run a YAML config. |

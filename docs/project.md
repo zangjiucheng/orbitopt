@@ -36,7 +36,9 @@ The times are from an Apple laptop. No step asks a language model or costs money
 
 Every step works in the app and on the command line. Both write the same files, so
 you can change between them at any point. To follow along in the app, run `orbitopt`
-in the directory where you want your results. It opens on the **Research** page.
+in the directory where you want your results. It opens on the **Research** page; after
+solving the route, choose **Help › Tutorials › Launch, Ascent & Arrival…** for an
+in-app walkthrough of steps 2–5.
 
 ## 1. Ask for the route
 

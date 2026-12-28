@@ -29,9 +29,9 @@ pip install -e . --no-deps
 orbitopt
 ```
 
-The app opens on **Research**. Choose **Help › First Tour to Mars…** for a
-[guided first tour](docs/quickstart.md#first-tour-in-the-app), or **New › Solve a tour**
-to choose your own route. The
+The app opens on **Research**. Choose **Help › Tutorials › First Tour to Mars…** for a
+[guided first tour](docs/quickstart.md#first-tour-in-the-app) (and more walkthroughs under
+**Help › Tutorials**), or **New › Solve a tour** to choose your own route. The
 [quickstart](docs/quickstart.md#installation) has the options for GPU, Windows and a
 viewer without solvers.
 

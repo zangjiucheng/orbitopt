@@ -33,7 +33,7 @@ Python 3.10–3.12 is supported; the locked compute environment uses Python 3.10
 
 ## First tour in the app
 
-Run `orbitopt` and choose **Help › First Tour to Mars…**. You can also press
+Run `orbitopt` and choose **Help › Tutorials › First Tour to Mars…**. You can also press
 **Cmd/Ctrl+K**, type `tutorial` and press Enter. With no saved work, the tutorial
 button appears below **New** on the Research page.
 
@@ -73,6 +73,9 @@ it in the same directory.
 
 - [A project from start to finish](project.md) takes this question all the way: rocket,
   ascent, reliability and arrival.
+- [In-app tutorials](guide.md#in-app-tutorials) under **Help › Tutorials** walk through
+  the 3D view, Launch → Ascent → Arrival, Optimize, Chat & Connections, Environment and
+  Multi-body workspaces.
 - [Using Mission Control](guide.md) explains the app.
 - [Other ways to run a mission](mission-configs.md) covers Earth orbits and YAML configs.
 - `orbitopt --help` and `orbitopt <command> --help` list every option.

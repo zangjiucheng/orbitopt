@@ -8,7 +8,9 @@ nav_order: 4.8
 The **Multi-body** workspace studies the circular restricted three-body
 problem (CR3BP). Choose a system preset, initial state, propagation span and
 integrator, then click **Run study**. Result tabs show trajectories, Hill
-regions, Poincare sections, orbit families and the study record.
+regions, Poincare sections, orbit families and the study record. Choose
+**Help › Tutorials › Multi-body (CR3BP) Studies…** for a guided walkthrough
+in the app.
 
 ## Coordinates and interfaces
 
