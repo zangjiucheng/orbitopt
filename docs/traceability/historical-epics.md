@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (896c0cf550208582c5af5e1420a69a8b8f73f15d), 1550 commits. Regenerate with:
+Generated from `HEAD` (8383ee139a60a8fb642d0b39915f6220524d27b9), 1552 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
