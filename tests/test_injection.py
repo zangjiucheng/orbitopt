@@ -162,6 +162,18 @@ def test_plan_departure_uses_first_launch_window():
         plan_departure("cape-canaveral", TMI)
 
 
+@pytest.mark.parametrize("dla", [-31.9, 0.0, 31.7])
+def test_a_site_that_only_launches_westward_leaves_in_its_corridor(dla):
+    target = InjectionTarget.from_c3_rla_dla(9.0, 40.0, dla)
+    plan = plan_departure("taiyuan", target, start=START)
+    assert plan.launch.azimuth_deg == pytest.approx(plan.window.azimuth_optimal_deg, abs=1e-3)
+    assert 180.0 - 1e-3 <= plan.launch.azimuth_deg <= 198.0 + 1e-3
+    assert 90.0 - 1e-3 <= plan.launch.orbit.inclination_deg <= 104.5
+    normal = np.cross(plan.burn.pre_burn_state[:3], plan.burn.pre_burn_state[3:])
+    off_plane = np.dot(normal / np.linalg.norm(normal), asymptote_unit_vector(40.0, dla))
+    assert abs(off_plane) < 1e-2  # the parking orbit does contain the departure direction
+
+
 def test_plan_departure_liftoff_within_search_span():
     from orbitopt.launch.launch_windows import asymptote_launch_windows
 

@@ -74,6 +74,7 @@ from orbitopt.launch.launch_windows import (
     _site_vectors,
     as_mjd2000,
     asymptote_launch_windows,
+    azimuth_allowed,
 )
 from orbitopt.physics_io import EARTH_CENTRED_METRES, check_grav_parameter
 from orbitopt.timescales import utc_mjd2000_to_tdb_seconds
@@ -352,7 +353,8 @@ def parking_orbit_for_asymptote(
     """Parking orbit whose plane contains both the site at lift-off and the
     departure asymptote (RLA, DLA) -- the geometry
     :func:`orbitopt.launch.launch_windows.asymptote_launch_windows` uses, so a
-    window's ``optimal_mjd2000`` is a valid ``liftoff``."""
+    window's ``optimal_mjd2000`` is a valid ``liftoff``. The plane is prograde
+    unless only its retrograde direction lies in the site's corridors."""
     site = _resolve_site(site)
     t0 = as_mjd2000(liftoff)
     s, e, n = (x[0] for x in _site_vectors(site, t0))
@@ -364,6 +366,9 @@ def parking_orbit_for_asymptote(
         h = -h  # prograde
     d = np.cross(h, s)
     az = math.degrees(math.atan2(float(np.dot(d, e)), float(np.dot(d, n)))) % 360.0
+    corridors = [(a - 0.01, b + 0.01) for a, b in site.azimuth_corridors_deg]  # a window's optimum may be on the edge
+    if not azimuth_allowed(az, corridors) and azimuth_allowed(az + 180.0, corridors):
+        az = (az + 180.0) % 360.0
     return parking_orbit_from_launch(site, t0, az, altitude_km, ascent_time_s, ascent_downrange_deg, j2_secular)
 
 

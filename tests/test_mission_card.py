@@ -7,6 +7,8 @@ import pytest
 
 pytest.importorskip("PySide6")
 
+from orbitopt.launch.launch_sites import default_launch_sites  # noqa: E402
+from orbitopt.launch.launch_vehicles import known_vehicles  # noqa: E402
 from orbitopt.solve.commands import read, solve_tour  # noqa: E402
 from orbitopt.solve.launch import LaunchRequest  # noqa: E402
 from orbitopt.solve.launch_commands import launch_tour, read_launches  # noqa: E402
@@ -103,8 +105,10 @@ def test_from_the_route_to_a_launch_and_its_scene(open_page, folder, qapp):
 
     pick_step(page, "Launch")
     pump(qapp, lambda: launch._options is not None)  # the comparison starts by itself
-    assert not card.body.isVisibleTo(card) and launch.table.rowCount() == 7 and launch.table.columnCount() == 8
-    launch._choose(5, 5)
+    assert not card.body.isVisibleTo(card)
+    sites, rockets = default_launch_sites().names(), known_vehicles()
+    assert (launch.table.rowCount(), launch.table.columnCount()) == (len(sites), 1 + len(rockets))
+    launch._choose(sites.index("wenchang"), 1 + rockets.index("long-march-5"))
     launch.payload.setValue(3000)
     assert launch.request() == WORKING
     launch.launch_button.click()

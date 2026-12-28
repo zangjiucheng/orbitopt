@@ -525,7 +525,9 @@ def asymptote_launch_windows(
     """Daily windows for a departure along asymptote (RLA, DLA): the instants
     at which the prograde plane through the site and the asymptote has a
     launch azimuth inside ``azimuth_range_deg`` (default: the site's
-    corridors). The optimum is the most easterly azimuth (least inclination,
+    corridors). A site that only launches westward of south or north, such as
+    Taiyuan, has no such instant; it gets the windows of the retrograde plane
+    instead. The optimum is the most easterly azimuth (least inclination,
     most rotation gain). Already-open and continuously open windows are
     reported as in :func:`plane_launch_windows`."""
     site = get_launch_site(site) if isinstance(site, str) else site
@@ -534,14 +536,21 @@ def asymptote_launch_windows(
     ra, de = math.radians(rla_deg), math.radians(dla_deg)
     u = np.array([math.cos(de) * math.cos(ra), math.cos(de) * math.sin(ra), math.sin(de)])
 
+    prograde = _asymptote_windows(site, u, t0, days, corridors, step_s, 1.0)
+    return prograde or _asymptote_windows(site, u, t0, days, corridors, step_s, -1.0)
+
+
+def _asymptote_windows(site: LaunchSite, u: np.ndarray, t0: float, days: float, corridors, step_s: float,
+                       sense: float) -> list[LaunchWindow]:
+    """Windows toward the unit asymptote ``u`` in prograde (``sense`` = 1) or retrograde (-1) planes."""
     def geometry(t):
-        """(azimuth, inclination) arrays of the prograde plane through the
-        site and the asymptote (NaN if degenerate)."""
+        """(azimuth, inclination) arrays of the plane through the site and
+        the asymptote (NaN if degenerate)."""
         sv, e, n = _site_vectors(site, t)
         h = np.cross(sv, u)
         norm = np.linalg.norm(h, axis=-1)
         h = h / np.where(norm < 1e-9, np.nan, norm)[:, None]
-        h = np.where(h[:, 2:3] < 0, -h, h)  # prograde orientation
+        h = np.where(sense * h[:, 2:3] < 0, -h, h)
         az = _azimuth_of_motion(h, sv, e, n)
         inc = np.degrees(np.arccos(np.clip(h[:, 2], -1.0, 1.0)))
         return az, inc
