@@ -3,7 +3,7 @@
   "schema_file": "src/orbitopt/schemas/release-manifest-1.0.json",
   "generated_from": {
     "ref": "HEAD",
-    "head_sha": "999122c9eaca4f3fd8b0f13cc85057bcb2a43cc7",
+    "head_sha": "99eafe01e22c74f02a41e453c1c360740406338f",
     "generator": "scripts/build_release_manifest.py",
     "method": "working-tree scan of the committed sources; digests are SHA-256 of file bytes; no timestamps, no network, no OpenProject or CI API access"
   },
@@ -256,8 +256,8 @@
     },
     {
       "path": "src/orbitopt/schemas/launch-vehicles-1.0.json",
-      "sha256": "b9c13a9a49af6eb621fb7ac51f1a2fa35c7d22f564a02783e35a50ff921e9b9c",
-      "bytes": 3171,
+      "sha256": "c9cabcba9391a609e245d318e90e473b51307dc3378ed2481dda1b9b5cbe5ba4",
+      "bytes": 3237,
       "version": "1.0",
       "id": "https://github.com/zangjiucheng/orbitopt/schemas/launch-vehicles-1.0.json",
       "title": "orbitopt launch-vehicle performance database"
@@ -4600,8 +4600,8 @@
     },
     {
       "path": "docs/launch-data-sources.md",
-      "sha256": "34b5ecd1e0603c1514f8bf495f7f323beec0c991dae8712a39423532cfe5fa97",
-      "bytes": 6125
+      "sha256": "934d0021d50f580255341ec474a4338aecb9a8520c8161ee908f96ba13e176c4",
+      "bytes": 6587
     },
     {
       "path": "docs/mars_mission_plan.md",
@@ -4665,7 +4665,7 @@
     },
     {
       "path": "docs/project.md",
-      "sha256": "7a07c4ee4c00fede972d8e37413722deaebcb6085035fb2d2b663913af79884f",
+      "sha256": "11bd343ee96c37e2ce194a10fac6c4c401a263a95f38045be1c02939ca764097",
       "bytes": 10808
     },
     {
@@ -4795,7 +4795,7 @@
     },
     {
       "path": "docs/traceability/historical-epics.md",
-      "sha256": "8da2e67c4ab95c98479b74fd05d4bc1d931fb69fb4e0641a2a87de3af73a4b36",
+      "sha256": "b09ddb250bf5f7e4996da4aead3198a8ce078bade9e0017038236987611af2af",
       "bytes": 145356
     },
     {
@@ -4945,12 +4945,12 @@
       "evidence": [
         {
           "path": "docs/traceability/historical-epics.json",
-          "sha256": "822322ebc1f585d5e9ee108581e963a13df27e4d36a4652c14653886dc26464a",
+          "sha256": "8a991a45b61ddf42598d9fa85e1d7c3f9427a65893d9b6b12776970ec74d8bec",
           "bytes": 460918
         },
         {
           "path": "docs/traceability/historical-epics.md",
-          "sha256": "8da2e67c4ab95c98479b74fd05d4bc1d931fb69fb4e0641a2a87de3af73a4b36",
+          "sha256": "b09ddb250bf5f7e4996da4aead3198a8ce078bade9e0017038236987611af2af",
           "bytes": 145356
         }
       ]
