@@ -31,9 +31,31 @@ Choose another installation if one of these fits you better:
 Python 3.10–3.12 is supported; the locked compute environment uses Python 3.10.
 [Environment details](../envs/README.md) lists the optional parts.
 
+## First tour in the app
+
+Run `orbitopt` and choose **Help › First Tour to Mars…**. You can also press
+**Cmd/Ctrl+K**, type `tutorial` and press Enter. With no saved work, the tutorial
+button appears below **New** on the Research page.
+
+1. Leave **Launch from** at Earth. Click **Remove flybys** and set **Go to** to Mars.
+   The preview should show two planets. Click **Check route**.
+2. Set **Launch between** to **2028-10-01** and **2029-03-01**. Select **Quick, 8 searches**
+   under **Effort**. Keep the default limits and click **Check settings**.
+3. Click **Solve** to start the local search. It uses no language model.
+   **Go on** resumes a partial search. **Show the answer** opens a saved result.
+4. Select **Tasks** and open the Earth to Mars row. On **Route**, look for the
+   launch date, total delta-v and both independent checks. **Open in 3D** plays the route.
+
+[![The first tour tutorial beside the Earth to Mars form with Quick selected](assets/research-tutorial.png)](assets/research-tutorial.png)
+
+Our example launched on 2028-11-25 and arrived on 2029-09-23, with a total
+delta-v of about 4,046 m/s. All eight searches agreed within 1% of the best result.
+That agreement does not prove optimality. The rocket and launch site still need
+their own [launch assessment](project.md#2-choose-a-launch).
+
 ## Answer a first question
 
-Ask for the cheapest route from Earth to Mars in one launch season:
+To run the same example from a terminal, search for a low-cost route in that launch season.
 
 ```bash
 orbitopt solve tour --planets earth,mars \
@@ -44,7 +66,8 @@ orbitopt view runs/first/scene.json
 The first command takes less than a minute. It prints the launch date, the burns and
 the checks, and it uses no language model. The second command opens the route in 3D.
 
-To do the same in the app, run `orbitopt` and click **New › Solve a tour**.
+The desktop app can open the result from **Research › Missions** when you start
+it in the same directory.
 
 ## Where to go next
 

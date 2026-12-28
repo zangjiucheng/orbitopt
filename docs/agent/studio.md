@@ -34,13 +34,13 @@ pip install -e '.[agent]'
 ```
 
 Without them Mission Control still starts. The Optimize page then shows only
-the install hint and the missing modules. Mission Control imports nothing
-from `orbitopt.agent` until the page or **Preferences** first opens, and no
-LLM SDK is ever imported.
+the install hint and the missing modules.
 
 Open **Preferences** with Ctrl+, (Cmd+, on macOS), from the command palette
 (Ctrl/Cmd+K), or with the gear at the right of the stage strip. Its
-**Connection** section selects a provider and a solver planner.
+**Connection** section selects a provider shared by Optimize and Research.
+The solver planner applies only to Optimize. You can also get here from
+**Connections…** in Research chat or the method form.
 **Offline mock** compiles bundled examples or a JSON replies file loaded with
 **Load replies…** in the Statement editor. **Environment (LLM_*)** uses the same
 [variables as the CLI](providers.md#configuration-from-the-environment).
@@ -49,7 +49,8 @@ Start with `orbitopt --env-file .env app` to load them from a file.
 For **Local server**, **OpenAI-compatible** or **DeepSeek**, enter the model
 ID and any required API base URL. You can also set a per-request timeout.
 Keyed providers read `LLM_API_KEY` at call time. **Apply settings** saves the
-connection details and planner locally without saving credentials.
+connection details and planner locally without saving credentials. Changing the
+connection clears the Research conversation and leaves the script and model budgets intact.
 
 The **Rule-based** planner selects solvers without model calls. Choose
 **LLM** to use the selected provider for that step too. The stage strip

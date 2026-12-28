@@ -247,6 +247,14 @@ def test_window_navigates_through_workspaces_breadcrumb_and_palette(qapp, tmp_pa
         bar.home_button.click()
         qapp.processEvents()
         assert bar.workspace == "home" and window._root_stack.currentWidget() is window.research_page
+        window.tutorial_action.trigger()
+        assert page.tutorial.isVisible() and page.stack.currentWidget() is page._solve_page
+        page.tutorial.dismiss.click()
+        window._open_palette()
+        window.palette.query.setText("tutorial")
+        window.palette._activate()
+        assert page.tutorial.isVisible() and not window.palette.isVisible()
+        page.tutorial.dismiss.click()
     finally:
         if window.viewport_ready:
             window.plotter.close()

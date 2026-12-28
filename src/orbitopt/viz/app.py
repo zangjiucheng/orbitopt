@@ -1015,6 +1015,7 @@ class MissionControlWindow(QMainWindow):
         info_toggle_action.setShortcut(QKeySequence("I"))
 
         help_menu = self.menuBar().addMenu("&Help")
+        self.tutorial_action = help_menu.addAction("First Tour to Mars…", self._start_tutorial)
         shortcuts_action = help_menu.addAction("Keyboard Shortcuts…", self._show_shortcuts_dialog)
         shortcuts_action.setShortcut(QKeySequence(Qt.Key_F1))
         help_menu.addSeparator()
@@ -1867,6 +1868,13 @@ class MissionControlWindow(QMainWindow):
         self.research_page.refresh_tasks()
         self.tasks.open_with(self._task_items)
 
+    def _start_tutorial(self) -> None:
+        if self._loading:
+            self.statusBar().showMessage("Wait for the mission to load before starting the tutorial.", 4000)
+            return
+        self._show_home()
+        self.research_page.tutorial.show_step()
+
     def _palette_items(self) -> list[PaletteItem]:
         items = [PaletteItem("Workspace", "Research", "home: solve a tour, improve the method", self._show_home)]
         items.extend(PaletteItem("Workspace", label, tip, lambda k=key: self._on_workspace(k))
@@ -1884,6 +1892,7 @@ class MissionControlWindow(QMainWindow):
         items.append(PaletteItem("Settings", "Preferences", "model connection, model ID, solver planner",
                                  self._open_preferences))
         items.append(PaletteItem("Tasks", "View all tasks", "running, interrupted and saved work", self._open_tasks))
+        items.append(PaletteItem("Tutorial", "First tour to Mars", "guided quickstart in Research", self._start_tutorial))
         sb = self.sidebar
         for i in range(sb.mission_list.count()):
             row = sb.mission_list.item(i)

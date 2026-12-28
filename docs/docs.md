@@ -13,7 +13,7 @@ calculation, and shows it in 3D.
 
 ## How a project runs
 
-1. **Ask.** Name the planets and the launch dates. orbitopt finds the cheapest route.
+1. **Ask.** Name the planets and the launch dates. orbitopt searches for a low-cost route.
 2. **Launch.** Choose a rocket and a site that can start the route.
 3. **Fly the ascent.** A simulated rocket climbs to the parking orbit.
 4. **Add errors.** Many flights with small errors show how much propellant to keep.
@@ -29,6 +29,7 @@ search itself is too weak for your questions, you can also
 | Guide | Use it to |
 |---|---|
 | [Quickstart](quickstart.md) | Install orbitopt and answer a first question. |
+| [First Tour to Mars](quickstart.md#first-tour-in-the-app) | Follow the in-app tutorial, then read the route checks. |
 | [A project from start to finish](project.md) | Learn the whole process on one mission. |
 | [Improve the search method](improve-method.md) | Evolve a better search program, or write your own suite. |
 | [Other ways to run a mission](mission-configs.md) | Launch into an Earth orbit, or run a YAML config. |

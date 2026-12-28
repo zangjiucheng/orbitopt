@@ -242,13 +242,12 @@ def shot_flightlab_vehicle(app, w):
 
 
 def shot_landing(app, w):
-    """The SpaceX-styled Landing Page (Home) shown at startup before 3D loads."""
+    """The Research home page before the first saved task."""
     w._show_home()
-    w.landing_page._phase = 1.4  # deterministic orbital frame with glowing trail near periapsis
-    w.landing_page._mode_weights = {"overview": 1.0, "missions": 0.0, "flightlab": 0.0, "optimize": 0.0}
-    w.landing_page.update()
+    w.research_page.set_folder(Path.cwd() / "runs")
+    _pump(app, lambda: w.research_page.snapshot is not None)
     _settle(app, 0.3)
-    return None
+    return w.grab().toImage()
 
 
 def shot_shortcuts(app, w):

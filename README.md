@@ -16,7 +16,7 @@
 
 **orbitopt** plans space missions on your computer. You ask for a route, such as Earth to Mars in 2028. It finds a cheap one, checks it with a second calculation, chooses a launch, flies the ascent and the arrival, and shows the mission in 3D. When its search method is too weak for your questions, it can evolve a better one. It is built on PyKEP, PyGMO, TudatPy and CuPy.
 
-![The Research page with a finished mission from Earth to Mars: route, launch, ascent, reliability and arrival](docs/assets/research-answer.png)
+![The Earth to Mars route in Research with the flight and planet position checks](docs/assets/research-route.png)
 
 ## Quick start
 
@@ -29,7 +29,9 @@ pip install -e . --no-deps
 orbitopt
 ```
 
-The app opens on the Research page. Click **New › Solve a tour** to ask a first question. The
+The app opens on **Research**. Choose **Help › First Tour to Mars…** for a
+[guided first tour](docs/quickstart.md#first-tour-in-the-app), or **New › Solve a tour**
+to choose your own route. The
 [quickstart](docs/quickstart.md#installation) has the options for GPU, Windows and a
 viewer without solvers.
 

@@ -7,7 +7,7 @@ One manifest unifying, with SHA-256 digests of the file bytes:
 * experiment results -- every file under ``benchmarks/results/``
 * CI -- every ``.github/workflows/*.yml`` (name, jobs, digest) and the
   qualified SHA recorded in the R02-01 qualification doc
-* documentation -- every ``docs/**/*.md`` plus ``README.md``
+* documentation -- source Markdown under ``docs/`` plus ``README.md``
 * release version -- ``name`` / ``version`` / ``requires-python`` from
   ``pyproject.toml``
 * R02-01..R02-10 aggregations -- each pinned to the evidence paths its
@@ -187,7 +187,9 @@ def _r02_entries(root: Path) -> list[dict]:
 
 def build_manifest(root: Path, head_sha: str | None = None) -> dict:
     workflows, qualified = _ci_entries(root)
-    docs = ["README.md"] + _sorted_files(root, Path("docs"), ".md")
+    # The Jekyll output and Bundler packages exist locally after a preview but not in a clean checkout.
+    docs = ["README.md"] + [path for path in _sorted_files(root, Path("docs"), ".md")
+                            if Path(path).parts[1] not in {"_site", "vendor"}]
     excluded = {str(DEFAULT_JSON), str(DEFAULT_MD)}
     return {
         "schema": SCHEMA,

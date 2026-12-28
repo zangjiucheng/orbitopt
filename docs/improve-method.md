@@ -43,8 +43,12 @@ search.
 
 The `gravity-assist` suite has 14 tours to train on and 8 held out. A run takes hours.
 
-In the app, click **New › Improve the method**, choose the suite, set the caps and click **Start run**.
-The chart shows progress. You can close the app, because the run goes on without it.
+In the app, click **New › Improve the method**. Choose the suite and set the caps.
+For model proposals, use **Connections…**, select the model in the form and
+check both the call and token limits. Click **Start run**.
+The chart shows progress. The run continues when you close the app.
+Use **Tasks** to return to it. To resume an interrupted environment-based run,
+select the original provider and model. Resume uses the remaining budget.
 You can also [describe the run in a chat](guide.md#set-up-work-by-chat). **Run it again** on a finished run
 opens the form with the settings of that run.
 

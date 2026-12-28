@@ -66,3 +66,40 @@ def test_hidden_page_tracks_active_work_until_finished(open_research, tmp_path, 
     page.pump(lambda: not page._jobs)
     assert not page._timer.isActive()
     assert page.stack.currentWidget() is page.script_page
+
+
+def test_tutorial_checks_real_fields_and_never_submits(open_research, tmp_path):
+    from PySide6.QtCore import QDate
+
+    from orbitopt.viz.research.tutorial import MARS
+
+    page = open_research(tmp_path)
+    guide, card = page.tutorial, page.solve_card
+    assert page.tutorial_button.isVisible() and guide.isHidden()
+    before = card.question()
+    page.tutorial_button.click()
+    assert guide.isVisible() and card.question() == before
+    guide.next_button.click()
+    assert guide.feedback.isVisible() and guide.step == 0
+    card.direct_button.click()
+    card.target.setCurrentIndex(card.target.findData("mars"))
+    guide.next_button.click()
+    assert guide.step == 1
+    card.launch_to.setDate(QDate(2029, 3, 1))
+    card.launch_from.setDate(QDate(2028, 10, 1))
+    guide.next_button.click()
+    assert guide.feedback.isVisible() and guide.step == 1
+    card.effort.setCurrentIndex(card.effort.findData("quick"))
+    assert card.question() == MARS
+    guide.next_button.click()
+    assert guide.step == 2
+    guide.back.click()
+    assert guide.step == 1 and card.question() == MARS
+    guide.next_button.click()
+    guide.next_button.click()
+    assert guide.step == 3
+    guide.next_button.click()
+    assert guide.isHidden() and not page._jobs and not list(tmp_path.iterdir())
+    page.tutorial_button.click()
+    guide.dismiss.click()
+    assert guide.isHidden() and card.question() == MARS

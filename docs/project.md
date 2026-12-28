@@ -40,9 +40,11 @@ in the directory where you want your results. It opens on the **Research** page.
 
 ## 1. Ask for the route
 
-In the app, click **New › Solve a tour**. Set **Launch from** to Earth, set every flyby to
-**No flyby**, and set **Go to** to Mars. Set the launch dates to 2028-10-01 and
-2029-03-01, then click **Solve**.
+In the app, click **New › Solve a tour**. Set **Launch from** to Earth. If the preview
+shows intermediate planets, click **Remove flybys**. Set **Go to** to Mars and
+**Launch between** to 2028-10-01 and 2029-03-01. Select **Normal, 32 searches** and
+click **Solve**. The [first tour tutorial](quickstart.md#first-tour-in-the-app)
+uses the same route with **Quick**, which runs eight searches.
 
 On the command line:
 
@@ -73,7 +75,8 @@ Read three lines before you go on:
 
 Agreement between searches is not a proof that the route is the cheapest one.
 
-To add flybys, list the planets in order, such as
+Use **Add flyby** to insert a planet before the destination. **Restore flybys**
+brings back the stops you just removed. On the command line, list the planets in order, such as
 `--planets earth,venus,earth,earth,jupiter`.
 
 <figure>

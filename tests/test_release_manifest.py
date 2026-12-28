@@ -100,6 +100,18 @@ def _fixture_root(tmp_path: Path) -> Path:
     return root
 
 
+def test_local_site_and_bundler_files_do_not_change_documentation(tmp_path):
+    root = _fixture_root(tmp_path)
+    before = GEN.build_manifest(root)["documentation"]
+    for rel in ("docs/_site/copied.md", "docs/vendor/bundle/README.md"):
+        path = root / rel
+        path.parent.mkdir(parents=True)
+        path.write_text("# generated")
+    assert GEN.build_manifest(root)["documentation"] == before
+    (root / "docs/guide.md").write_text("# Updated guide")
+    assert GEN.build_manifest(root)["documentation"] != before
+
+
 def test_build_fails_closed_when_r02_evidence_is_missing(tmp_path):
     root = _fixture_root(tmp_path)
     (root / "support-matrix.json").unlink()

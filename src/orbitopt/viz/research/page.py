@@ -60,12 +60,14 @@ from .script import Task, summary
 from .script_page import ScriptPage
 from .solve_card import SolveCard
 from .tree import ENTRY, STEP, MissionTree
+from .tutorial import FirstTour
 
 REFRESH_MS, IDLE_REFRESH_MS = 2000, 5000
 
 QSS = WORKSPACE_QSS + f"""
 QWidget#researchPage, QWidget#researchBody {{ background: {BG_VOID}; }}
 QWidget#runColumn {{ background: {PANEL}; border-right: 1px solid {HAIRLINE}; }}
+QFrame#firstTour {{ background: {PANEL}; border-bottom: 1px solid {HAIRLINE}; }}
 QTreeWidget#missionTree {{ background: {PANEL}; border: none; color: {INK_PRIMARY}; outline: 0;
     show-decoration-selected: 1; selection-background-color: {ACCENT_DIM}; }}
 QTreeWidget#missionTree::item {{ padding: 4px 6px 4px 2px; }}
@@ -151,6 +153,10 @@ class ResearchPage(QWidget):
         self.card = NewRunCard()
         self.card.start_requested.connect(self._start)
         self.solve_card = SolveCard()
+        self.tutorial = FirstTour(self.solve_card)
+        self.tutorial.form_requested.connect(self.open_question)
+        self.tutorial_button.clicked.connect(lambda: self.tutorial.show_step())
+        self.solve_card.solve_requested.connect(self.tutorial.submitted)
         self.solve_card.solve_requested.connect(self._solve)
         self.detail, self.answer = RunDetail(), AnswerDetail()
         for detail in (self.detail, self.answer):
@@ -196,14 +202,20 @@ class ResearchPage(QWidget):
         self._record_page = _scrolled(self.record)
         self._orbit_card_page, self._orbit_page = _scrolled(self.orbit_card), _scrolled(self.orbit)
         self.stack = QStackedWidget()
+        self.stack.currentChanged.connect(self._sync_tutorial)
         for page in (self.waiting, self._card_page, self._detail_page, self._solve_page, self._answer_page,
                      self._record_page, self._orbit_card_page, self._orbit_page, self.resource, self.script_page):
             self.stack.addWidget(page)
         right = QVBoxLayout()
         right.setSpacing(0)
+        right.addWidget(self.tutorial)
         right.addWidget(self.notice)
         right.addWidget(self.stack, 1)
         row.addLayout(right, 1)
+
+    def _sync_tutorial(self) -> None:
+        if self.stack.currentWidget() not in (self._solve_page, self._answer_page, self.waiting):
+            self.tutorial.hide()
 
     def _build_list(self) -> QWidget:
         side = QWidget()
@@ -244,6 +256,9 @@ class ResearchPage(QWidget):
         self.empty = text_label("No saved work yet. Start with New or explore the built-in missions below.")
         self.empty.hide()
         top.addWidget(self.empty)
+        self.tutorial_button = QPushButton("Tutorial · First tour to Mars")
+        self.tutorial_button.hide()
+        top.addWidget(self.tutorial_button)
         self.filter_box = QLineEdit()
         self.filter_box.setPlaceholderText("Filter missions, runs and resources")
         self.filter_box.setAccessibleName("Filter missions, runs and resources")
@@ -487,6 +502,7 @@ class ResearchPage(QWidget):
                 self.filter_box.clear()
             self.tree.show_work(snapshot.runs)
             self.empty.setVisible(not snapshot.runs)
+            self.tutorial_button.setVisible(not snapshot.runs)
             self.partly.setVisible(not snapshot.complete)
             if self._selected is not None and snapshot.selected and snapshot.selected.directory == self._selected:
                 if isinstance(snapshot.selected, Answer):

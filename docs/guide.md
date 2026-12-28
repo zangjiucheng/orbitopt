@@ -16,12 +16,13 @@ where you want your results.
 
 ## Research, the home page
 
-The app opens on **Research**. The tree on the left follows NASA's GMAT. It has
-what you build with, then your missions, then the output. The right side shows the node
-that you select.
+The app opens on **Research**. Choose **Help › First Tour to Mars…** for a
+[guided example](quickstart.md#first-tour-in-the-app). The tutorial checks the route
+and settings in the form. You can close it without changing your entries.
+Select an item in the tree on the left to see its details on the right.
 
 <figure>
-<img src="assets/research-answer.png" alt="The Research page with the tree of resources, missions and output on the left and the Earth to Mars mission on the right" />
+<a href="assets/research-route.png"><img src="assets/research-route.png" alt="Earth to Mars after eight searches, with the independent flight check and planet position check below the route" /></a>
 </figure>
 
 | Part of the tree | What it holds |
@@ -31,7 +32,21 @@ that you select.
 | **Method runs** | Runs that [improve the search method](improve-method.md). |
 | **Output** | Flights, optimizations, robust pairs and studies, one folder for each kind. |
 
-The text beside a node is its result or its state.
+The text beside a node is its result or its state. Type a name, step or status in
+the filter above the tree. Press Esc to clear it and restore the previous folds.
+
+### Find a task from any page
+
+Click **Tasks** in the top bar to see running work first, followed by interrupted
+tasks, failed checks and saved results. While work runs, the button shows a count.
+Filter by name, status, type or folder. Try `finished tour`. Use ↑ and ↓ to select
+a row and Enter to open it, or double-click. Esc closes the list.
+
+[![Tasks showing the finished method demo and the direct Mars tour](assets/research-tasks.png)](assets/research-tasks.png)
+
+Running Optimize, Environment and Multi-body jobs open in their workspace.
+Saved records open in Research. Use the button on the record to open the original
+workspace. If a result is missing, check **Folders › Show all folders again**.
 
 ### Start something new
 
@@ -54,8 +69,8 @@ You can also start from a resource. Select a rocket or a launch site and click
 by chat** in a form does the same with what the form holds.
 
 <figure>
-  <a href="assets/research-chat.png"><img src="assets/research-chat.png" alt="The Research page with a method run as a script on the left, its changed lines marked, and the chat that changed it on the right."></a>
-  <figcaption>A method run that the chat has changed and nobody has started.</figcaption>
+  <a href="assets/research-chat.png"><img src="assets/research-chat.png" alt="A proposed Earth to Mars script with the changed lines marked beside the chat."></a>
+  <figcaption>A scripted example reply. Check the proposed dates and effort before reviewing the form.</figcaption>
 </figure>
 
 1. Say what you want, for example "Improve the method with 100 programs in at most 6
@@ -70,8 +85,10 @@ by chat** in a form does the same with what the form holds.
 The chat cannot start anything. A method run that uses a model still asks you before it
 starts.
 
-The chat uses the model that the `LLM_*` variables describe, as
-[Providers](agent/providers.md#configuration-from-the-environment) explains. Each message
+Click **Connections…** to choose the model shared with [Optimize](agent/studio.md).
+Until you save a choice, Research uses the
+[environment variables](agent/providers.md#configuration-from-the-environment).
+Applying **Offline mock** disables live Research chat. Each live message
 spends some of its tokens. It sends the script, the chat, and the names, scores and
 states of your five latest missions and method runs. Without a model you can still edit the script by hand.
 
@@ -93,7 +110,12 @@ method:
 ```
 
 `model: null` asks no model and costs nothing. A run without a `name` gets one from the
-suite and the time. **Save as…** and **Open…** keep a script in a file.
+suite and the time. Use **Save as…** or **Save changes…** to write the YAML file.
+**Review and start** alone does not save it. When replacing an edited script or
+closing the app, choose **Save**, **Discard** or **Cancel**. Cancel keeps your draft.
+
+Opening a different task or file, or changing the connection, clears the chat
+and any unsent message. Returning to the same task keeps the conversation.
 
 ### Work on a mission
 
@@ -133,8 +155,8 @@ The **Advanced** menu has the pages for special subjects:
 | **Multi-body** | Study [three-body orbits](multibody.md). |
 
 **Command/Ctrl+1** to **Command/Ctrl+4** open these pages in menu order.
-**Command/Ctrl+0** returns to Research. **Command/Ctrl+K** searches missions, flights,
-vehicles and pages.
+**Command/Ctrl+0** returns to Research. **Command/Ctrl+K** searches tasks, missions,
+flights, vehicles, pages and preferences. Type `tutorial` to reopen the first tour.
 
 ## The 3D window
 
