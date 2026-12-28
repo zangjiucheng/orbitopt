@@ -52,7 +52,8 @@ def test_the_result_is_shown_and_opens_in_runs(open_page, copy, flown, qapp):
     panel.flight_button.click()
     folder = ascent_folder(copy, flown["name"]).resolve()
     assert scenes == [str(folder / "scene.json")]
-    assert flights == [(str(folder / "ascent"), "Falcon 9 class from Cape Canaveral, Earth to Mars 2034, 1 flyby")]
+    assert flights == [(str(folder / "ascent"), "Falcon 9 expendable class from Cape Canaveral, "
+                        "Earth to Mars 2034, 1 flyby")]
 
 
 def test_an_ascent_is_started_watched_and_stopped(open_page, planned, solver, qapp, monkeypatch, tmp_path):

@@ -16,6 +16,10 @@
 # `c3_curve.points` are [C3, max payload] pairs: C3 strictly increasing,
 # payload strictly decreasing. Queries outside the tabulated C3 / payload
 # range raise or are flagged -- the model never extrapolates.
+# `c3_curve.reference_site` (optional) is a site id of launch_sites.yaml. The
+# curve is taken to hold for a launch due east from there. The sources below
+# do not state this: it is an assumption, the site each rocket mostly flies from (for the
+# Soyuz, the site of the ST-B figure the curve is anchored at).
 #
 # `upper_stage.max_restarts` counts re-ignitions after the first upper-stage
 # burn (so total burns = max_restarts + 1). `max_coast_s` is the longest
@@ -49,6 +53,7 @@ vehicles:
         accuracy: "+/-20%"
         as_of: "2026"
     c3_curve:
+      reference_site: cape-canaveral
       provenance: public_estimate
       source: "Approximate digitization of the NASA Launch Services Program performance curve, elvperf.ksc.nasa.gov (Falcon 9 expendable)"
       accuracy: "+/-10% (hand digitization of a plotted curve)"
@@ -96,6 +101,7 @@ vehicles:
         accuracy: "+/-15% (inherits c3_curve uncertainty)"
         as_of: "2026"
     c3_curve:
+      reference_site: cape-canaveral
       provenance: public_estimate
       source: "Approximate digitization of the NASA Launch Services Program performance curve, elvperf.ksc.nasa.gov (Falcon Heavy expendable)"
       accuracy: "+/-10% (hand digitization of a plotted curve)"
@@ -139,6 +145,7 @@ vehicles:
         accuracy: "lower bound as published (>27 t)"
         as_of: "2022"
     c3_curve:
+      reference_site: cape-canaveral
       provenance: public_estimate
       source: "Public estimates from NASA SLS mission-planner material (no official C3 table published)"
       accuracy: "+/-15%"
@@ -179,6 +186,7 @@ vehicles:
         accuracy: "as published, rounded to 50 kg"
         as_of: "2010"
     c3_curve:
+      reference_site: cape-canaveral
       provenance: public_estimate
       source: "Approximate digitization of the NASA Launch Services Program performance curve, elvperf.ksc.nasa.gov (Atlas V 551)"
       accuracy: "+/-10% (hand digitization of a plotted curve)"
@@ -225,6 +233,7 @@ vehicles:
         accuracy: "+/-15%"
         as_of: "2026"
     c3_curve:
+      reference_site: cape-canaveral
       provenance: public_estimate
       source: "Public estimates scaled from ULA presentations; not an official ULA curve"
       accuracy: "+/-20%"
@@ -270,6 +279,7 @@ vehicles:
         accuracy: "as published, rounded to 100 kg"
         as_of: "2026"
     c3_curve:
+      reference_site: wenchang
       provenance: public_estimate
       source: "Estimated from Chang'e-5 / Tianwen-1 launch masses and orbits (mission history)"
       accuracy: "+/-20%"
@@ -315,6 +325,7 @@ vehicles:
         accuracy: "+/-10%"
         as_of: "2019"
     c3_curve:
+      reference_site: xichang
       provenance: public_estimate
       source: "Estimated from Chang'e-2/3/4 launch masses and orbits (mission history)"
       accuracy: "+/-20%"
@@ -359,6 +370,7 @@ vehicles:
         accuracy: "+/-20%"
         as_of: "2026"
     c3_curve:
+      reference_site: cape-canaveral
       provenance: public_estimate
       source: "Approximate reconstruction of Falcon 9 Block 5 ASDS-recovered C3 performance from NASA LSP curves and flown lunar/L1 missions"
       accuracy: "+/-15%"
@@ -404,6 +416,7 @@ vehicles:
         accuracy: "+/-25% (no orbital refueling)"
         as_of: "2026"
     c3_curve:
+      reference_site: starbase
       provenance: public_estimate
       source: "Public estimate without orbital refueling, anchored at Starship Users Guide Rev 1.0 GTO capability (21 t) and Block 1/2 ship mass ratio"
       accuracy: "+/-25%; orbital refueling (not modelled here) dramatically increases high-C3 capability"
@@ -447,6 +460,7 @@ vehicles:
         accuracy: "+/-15%"
         as_of: "2024"
     c3_curve:
+      reference_site: kourou
       provenance: public_estimate
       source: "Approximate reconstruction from Ariane 6 User's Manual GTO/escape performance and Vinci upper-stage rocket equation"
       accuracy: "+/-15%"
@@ -491,6 +505,7 @@ vehicles:
         accuracy: "as published, rounded to 100 kg"
         as_of: "2024"
     c3_curve:
+      reference_site: kourou
       provenance: public_estimate
       source: "Approximate reconstruction anchored at Ariane 6 User's Manual GTO (11.5 t) and ESA TLI (8.5 t) figures using Vinci Isp 457 s"
       accuracy: "+/-15%"
@@ -537,6 +552,7 @@ vehicles:
         accuracy: "+/-20%"
         as_of: "2026"
     c3_curve:
+      reference_site: cape-canaveral
       provenance: public_estimate
       source: "Public estimate anchored at New Glenn Payload User's Guide GTO (13.6 t) and BE-3U LH2/LOX upper stage performance"
       accuracy: "+/-20%"
@@ -576,6 +592,7 @@ vehicles:
         accuracy: "+/-25% (uses Curie / HyperCurie kick stage)"
         as_of: "2024"
     c3_curve:
+      reference_site: mahia
       provenance: public_estimate
       source: "Public estimate for Electron + Photon/Curie kick stage from CAPSTONE lunar and Venus probe mission studies"
       accuracy: "+/-25%"
@@ -613,6 +630,7 @@ vehicles:
         accuracy: "as published, rounded to 100 kg"
         as_of: "2024"
     c3_curve:
+      reference_site: tanegashima
       provenance: public_estimate
       source: "Public estimate scaled from H3-22S GTO capability and LE-5B-3 cryogenic upper-stage Isp"
       accuracy: "+/-20%"
@@ -657,6 +675,7 @@ vehicles:
         accuracy: "+/-15%"
         as_of: "2024"
     c3_curve:
+      reference_site: tanegashima
       provenance: public_estimate
       source: "Public estimate anchored at H3-24L GTO (7.9 t) and MMX Mars-transfer mission class (~4 t near C3 ~10 km^2/s^2)"
       accuracy: "+/-15%"
@@ -702,6 +721,7 @@ vehicles:
         accuracy: "+/-20%"
         as_of: "2024"
     c3_curve:
+      reference_site: satish-dhawan
       provenance: public_estimate
       source: "Public estimate scaled from ISRO LVM3 GTO capability (4 t) and C25 CE-20 cryogenic upper stage performance"
       accuracy: "+/-20%"
@@ -745,6 +765,7 @@ vehicles:
         accuracy: "+/-15%"
         as_of: "2024"
     c3_curve:
+      reference_site: kourou
       provenance: public_estimate
       source: "Public estimate anchored at Soyuz ST-B GTO (3.25 t) and flown Fregat escape missions (Mars Express, Venus Express, Luna-25)"
       accuracy: "+/-15%"
@@ -789,6 +810,7 @@ vehicles:
         accuracy: "+/-20%"
         as_of: "2024"
     c3_curve:
+      reference_site: wenchang
       provenance: public_estimate
       source: "Public estimate scaled from CASC CZ-7A GTO capability (7 t) and third-stage YF-75 mass ratio"
       accuracy: "+/-20%"

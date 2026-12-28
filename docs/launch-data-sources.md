@@ -88,6 +88,13 @@ Launch vehicles
   They are inferred from flown missions, not from published qualification
   limits. Real limits depend on the mission kit, propellant boil-off and
   thermal constraints.
+- No source used here says which site or launch direction its C3 curve
+  holds for. Each curve is taken to hold due east from the site where the
+  rocket mostly flies (`c3_curve.reference_site`). For another site or
+  direction the solve commands count how much less speed Earth's rotation
+  gives, and read the table at the C3 that takes that much more at the
+  escape burn. This is an estimate, not a trajectory: it leaves out turns,
+  drop zones and staging.
 - Payload-adapter mass, fairing limits, performance reserves and
   reusability (drone-ship or RTLS) are not modelled.
 

@@ -8,6 +8,9 @@
 """
 from __future__ import annotations
 
+from functools import lru_cache
+from hashlib import sha256
+from importlib import resources
 from pathlib import Path
 
 import numpy as np
@@ -70,21 +73,33 @@ def compare_tour(directory: str | Path) -> dict:
     for site in sites:
         for option in site["vehicles"]:
             option |= {"name": get_launch_vehicle(option["vehicle"]).name, "liftoff": utc(option["liftoff"])}
-    record = {"format": FORMAT, "sites": sites, "code": code_version()}
+    record = {"format": FORMAT, "tables": tables_digest(), "sites": sites, "code": code_version()}
     atomic_write_json(Path(directory) / FOLDER / OPTIONS, record, indent=1)
     return record
 
 
 def read_launches(directory: str | Path) -> dict:
-    """What is kept: ``launches`` with the newest first, and ``options`` or None."""
+    """What is kept: ``launches`` with the newest first, and ``options`` or None. A comparison made with other site or
+    rocket tables, or by other rules, counts as none."""
     folder, found = Path(directory) / FOLDER, []
     for path in folder.glob("*.json"):
         if path.name != OPTIONS and not path.name.endswith(".scene.json"):
             record = read_json(path)
             if record and record.get("format") == FORMAT:
                 found.append((path.stat().st_mtime, path.name, _located(folder, record)))
+    options = read_json(folder / OPTIONS)
+    if options and options.get("tables") != tables_digest():
+        options = None
     return {"launches": [record for *_, record in sorted(found, key=lambda entry: entry[:2], reverse=True)],
-            "options": read_json(folder / OPTIONS)}
+            "options": options}
+
+
+@lru_cache(maxsize=1)
+def tables_digest() -> str:
+    """Changes with the sites, the rockets and what ``NOT_MODELLED`` says about how the payload is found."""
+    data = resources.files("orbitopt").joinpath("data")
+    parts = [data.joinpath(name).read_bytes() for name in ("launch_sites.yaml", "launch_vehicles.yaml")]
+    return sha256(b"".join([*parts, "\n".join(NOT_MODELLED).encode()])).hexdigest()
 
 
 def launch_name(request: LaunchRequest) -> str:

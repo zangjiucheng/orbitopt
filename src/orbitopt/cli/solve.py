@@ -277,8 +277,8 @@ def _launch_text(found):
         f"    departure    {before['departure']:>20}  {launch['route_departure_tdb']:>20}  TDB",
         f"    total        {before['total_dv_m_s']:>16,.1f} m/s  {route['total_dv_m_s']:>16,.1f} m/s",
         "    The total counts the speed left after escaping, not the escape burn.", "",
-        f"  payload        at most {most:,.0f} kg to this C3, public estimate" if most is not None else
-        f"  payload        no figure: the table covers C3 {low:g} to {high:g}",
+        f"  payload        at most {most:,.0f} kg to this C3 with this launch, public estimate" if most is not None else
+        f"  payload        no figure in the public table, which covers C3 {low:g} to {high:g}",
         f"  mass           {request['payload_kg']:,.0f} kg after separation, engine with Isp {request['isp_s']:g} s "
         "(your choice; 320 s is an assumption)"]
     lines += [f"    {row['planet'].capitalize():<12}{row['burn_m_s']:>9,.1f} m/s  leaves "
@@ -410,7 +410,7 @@ def _options_text(found, payload_kg):
             texts = [option_mark(cells[name], payload_kg) if name in cells else "" for name in vehicles]
             lines.append(f"  {site['site']:<16}{liftoff[:16].replace('T', ' '):<18}"
                          + "".join(f"{text:>14}" for text in texts))
-    return "\n".join([*lines, "", "  no figure: C3 is outside the public table. *: does not work"
+    return "\n".join([*lines, "", "  no figure: outside the public table. *: does not work"
                       + (", or cannot lift that much" if payload_kg else "") + "; --json says why.",
                       "  The payload tables do not know the site, so they differ between sites only through C3."])
 

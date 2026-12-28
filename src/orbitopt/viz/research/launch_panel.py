@@ -25,11 +25,12 @@ from orbitopt.viz.theme import ACCENT_DIM, DANGER, INK_MUTED, INK_PRIMARY, SUCCE
 
 from .card import text_label
 from .detail import fill_whole, plain_table, titled_card
-from .mission import ONLY_EARTH, launch_facts, launch_notes, short_name, site_label, starts_at_earth
+from .mission import ONLY_EARTH, launch_facts, launch_notes, rotation_note, short_name, site_label, starts_at_earth
 
 EXAMPLE = LaunchRequest("cape-canaveral", "falcon-heavy", 1000)
 TABLE_NOTE = ("Most payload in kg to the C3 of this route. Grey does not work; point at it to see why. Click a figure "
-              "to choose it. The figures are public estimates that do not know the site.")
+              "to choose it. The figures are public estimates, corrected for the speed that Earth's rotation gives "
+              "from this site in this direction.")
 
 
 class LaunchPanel(QWidget):
@@ -225,7 +226,7 @@ def _why(site: Mapping, option: Mapping | None, payload: float) -> str:
     if option is None:
         return site["problem"]
     lines = [f"{option['name']} from {site['name']}", f"Liftoff {option['liftoff'][:16].replace('T', ' ')} UTC, route "
-             f"total {option['total_dv_m_s']:,.1f} m/s", *option["problems"]]
+             f"total {option['total_dv_m_s']:,.1f} m/s", *filter(None, [rotation_note(option)]), *option["problems"]]
     if (most := option["max_payload_kg"]) is not None and payload > most:
         lines.append(f"{payload:,.0f} kg is too heavy")
     return "\n".join(lines)

@@ -13,7 +13,7 @@ from orbitopt.solve.commands import read, solve_tour  # noqa: E402
 from orbitopt.solve.launch import LaunchRequest  # noqa: E402
 from orbitopt.solve.launch_commands import launch_tour, read_launches  # noqa: E402
 from orbitopt.solve.tour import TourQuestion  # noqa: E402
-from orbitopt.viz.research.mission import mission_scene, mission_steps  # noqa: E402
+from orbitopt.viz.research.mission import mission_scene, mission_steps, short_name  # noqa: E402
 
 pytestmark = pytest.mark.skipif(sys.platform not in ("darwin", "linux"), reason="no sandbox on this platform")
 MARS = {"planets": ["earth", "mars"], "launch_from": "2028-10-01", "launch_to": "2029-03-01", "effort": "quick"}
@@ -133,6 +133,11 @@ def test_from_the_route_to_a_launch_and_its_scene(open_page, folder, qapp):
     pump(qapp, lambda: "does not work" in launch.verdict.text())
     assert "too heavy" in launch.verdict.text() and not launch.scene_button.isVisibleTo(card)
     assert step_state(page, "Launch") == "does not work"
+
+
+def test_no_two_rockets_share_a_name():
+    names = [short_name(key) for key in known_vehicles()]
+    assert len(set(names)) == len(names) and "Falcon 9 expendable" in names
 
 
 def test_an_answer_from_another_planet_explains_itself(open_page, tmp_path):

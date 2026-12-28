@@ -88,6 +88,8 @@ class LaunchVehicle:
     c3_source: str = ""
     c3_accuracy: str = ""
     c3_as_of: str = ""
+    reference_site: str = ""
+    """The curve is taken to hold for a launch due east from this site. Empty when the data does not say."""
 
     def data_sources(self, items: Sequence[str] | None = None) -> list[DataSource]:
         """Provenance records for this vehicle's data items: ``"c3_curve"``,
@@ -202,6 +204,7 @@ def _build_vehicle(key: str, d: dict) -> LaunchVehicle:
         c3_source=d["c3_curve"]["source"],
         c3_accuracy=d["c3_curve"].get("accuracy", ""),
         c3_as_of=d["c3_curve"].get("as_of", ""),
+        reference_site=d["c3_curve"].get("reference_site", ""),
         upper_stage=UpperStage(
             max_restarts=int(us["max_restarts"]),
             max_coast_s=float(us["max_coast_s"]),

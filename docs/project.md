@@ -100,7 +100,7 @@ orbitopt solve launch runs/mars-2028 --payload-kg 2500
 ```
 
 The table shows the most payload that each rocket can send on this route. A Falcon 9
-from Cape Canaveral can send 3,995 kg by public estimates. Leave a margin, because
+from Cape Canaveral can send 3,982 kg by public estimates. Leave a margin, because
 step 3 uses a more careful model. Plan the launch with a spacecraft of 1,500 kg:
 
 ```bash
@@ -141,7 +141,7 @@ orbitopt solve ascent runs/mars-2028
   Lowest altitude                   185.0 km              183.2 km
   Escape burn                    3,628.9 m/s           3,629.4 m/s
   ...
-  most payload to this C3: about 2,476 kg by this model, 3,995 kg by the public table
+  most payload to this C3: about 2,476 kg by this model, 3,982 kg by the public table
 ```
 
 The flown rocket can carry less than the public table says. That is why step 2 left a

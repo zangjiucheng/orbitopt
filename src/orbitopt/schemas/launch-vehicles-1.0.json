@@ -56,6 +56,7 @@
             "source": {"$ref": "#/$defs/source"},
             "accuracy": {"$ref": "#/$defs/accuracy"},
             "as_of": {"$ref": "#/$defs/asOf"},
+            "reference_site": {"type": "string", "minLength": 1},
             "points": {
               "type": "array",
               "minItems": 2,

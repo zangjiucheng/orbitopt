@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Mapping, Sequence
 
-from orbitopt.launch.launch_vehicles import get_launch_vehicle
+from orbitopt.launch.launch_vehicles import get_launch_vehicle, known_vehicles
 from orbitopt.solve.ascent import REFINE_S, ascent_model, default_workers, expected_seconds
 from orbitopt.solve.ascent_commands import change_text
 
@@ -128,7 +128,7 @@ def launch_facts(launched: Mapping) -> list[tuple[str, str]]:
         ("Route departs", moved),
         ("Route total, before and now", f"{before['total_dv_m_s']:,.1f} and {route['total_dv_m_s']:,.1f} m/s"),
         ("Most the rocket lifts to this C3", f"{most:,.0f} kg, public estimate" if most is not None else
-         f"no figure outside C3 {low:g} to {high:g}"),
+         f"no figure in the table, C3 {low:g} to {high:g}"),
         ("Left after the last burn", f"{launched['masses'][-1]['mass_after_kg']:,.0f} kg of "
                                      f"{launched['request']['payload_kg']:,.0f} kg, "
                                      f"Isp {launched['request']['isp_s']:g} s"),
@@ -145,7 +145,16 @@ def launch_notes(launched: Mapping) -> str:
         "The route's total counts the speed left after escaping, not the escape burn, so the two do not add up.",
         f"The route has no size for Earth's pull. {edge['days_after_burn']:.1f} days after the burn the spacecraft is "
         f"{edge['from_route_km']:,.0f} km from it, and {edge['correction_m_s']:.0f} m/s would put it on course. "
-        "No total includes this.", *launched["not_modelled"]]))
+        "No total includes this.", rotation_note(launched["rocket"]), *launched["not_modelled"]]))
+
+
+def rotation_note(rocket: Mapping) -> str:
+    """What the site and direction change about the payload. Empty for a launch planned before that was counted."""
+    loss, home = rocket.get("rotation_loss_m_s", 0.0), rocket.get("reference_site")
+    if not home or abs(loss) < 0.5:
+        return ""
+    return (f"Earth's rotation gives this launch {abs(loss):,.0f} m/s {'less' if loss > 0 else 'more'} than one due "
+            f"east from {site_label(home)}, which the payload table is taken for. The payload figure counts this.")
 
 
 FLY = ("Flight Lab flies about 3,000 simulated ascents to find the steering, flies the best one again at the right "
@@ -229,8 +238,14 @@ def ascent_books(flight: Mapping) -> list[tuple[str, str]]:
 
 
 def short_name(vehicle: str) -> str:
-    """Without the variant in brackets, which a table has no room for."""
-    return get_launch_vehicle(vehicle).name.split(" (")[0].replace(" Block 5", "")
+    """Without the variant in brackets, which a table has no room for, unless two rockets differ only in that."""
+    def split(key: str) -> tuple[str, str]:
+        name, _, variant = get_launch_vehicle(key).name.replace(" Block 5", "").partition(" (")
+        return name, variant.rstrip(")")
+
+    name, variant = split(vehicle)
+    shared = any(split(other)[0] == name for other in known_vehicles() if other != vehicle)
+    return f"{name} {variant}" if shared else name
 
 
 def site_label(site: str) -> str:

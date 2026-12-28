@@ -1,18 +1,21 @@
 """A finished tour launched from a real site: times that agree, masses, and one scene from liftoff to arrival."""
 import json
 import math
+import shutil
 import sys
 from datetime import datetime, timedelta
 
 import numpy as np
 import pytest
 
+from orbitopt.launch.injection import parking_orbit_from_launch
 from orbitopt.launch.launch_sites import default_launch_sites
 from orbitopt.launch.launch_vehicles import get_launch_vehicle, known_vehicles
 from orbitopt.scenes.builders.tour_launch import joins
 from orbitopt.scenes.scene_format import read_scene
 from orbitopt.solve.commands import read, solve_tour
-from orbitopt.solve.launch import LaunchError, LaunchRequest, NoLaunch, depart_at, openings, plan_launch
+from orbitopt.solve.launch import (
+    LaunchError, LaunchRequest, NoLaunch, depart_at, openings, plan_launch, rocket_limits)
 from orbitopt.solve.launch_commands import compare_tour, launch_tour, read_launches
 from orbitopt.solve.tour import QuestionError, TourQuestion
 
@@ -186,9 +189,48 @@ def test_the_masses_follow_the_burns_after_the_escape(launched):
     (venus, mars), burns = launched["masses"], [event["burn_m_s"] for event in launched["route"]["events"][1:]]
     assert venus["mass_after_kg"] == pytest.approx(3000 * math.exp(-burns[0] / (320 * 9.80665)))
     assert mars["mass_after_kg"] == pytest.approx(3000 * math.exp(-sum(burns) / (320 * 9.80665)))
-    assert launched["rocket"]["max_payload_kg"] == get_launch_vehicle("long-march-5").max_payload(
-        launched["launch"]["c3_km2_s2"])
+    rocket, table = launched["rocket"], get_launch_vehicle("long-march-5").max_payload(launched["launch"]["c3_km2_s2"])
+    assert 0 < rocket["rotation_loss_m_s"] < 60 and 0.95 * table < rocket["max_payload_kg"] < table  # nearly due east
     assert {source["provenance"] for source in launched["rocket"]["sources"]} == {"public_estimate"}
+
+
+def test_the_payload_falls_with_the_help_of_earths_rotation():
+    launch = parking_orbit_from_launch
+    east, polar = launch("wenchang", 10000.0, 90.0), launch("wenchang", 10000.0, 180.0)
+    table = get_launch_vehicle("long-march-5").max_payload(9.0)
+    home = rocket_limits("long-march-5", 9.0, 600.0, east)
+    assert home["rotation_loss_m_s"] == pytest.approx(0) and home["max_payload_kg"] == pytest.approx(table)
+    # Due south the rocket gives the whole orbital speed, and also stops its own eastward motion.
+    speed, ground = 1000 * math.sqrt(EARTH_MU / PARKING_RADIUS_KM), 438.3
+    away = rocket_limits("long-march-5", 9.0, 600.0, polar)
+    assert away["rotation_loss_m_s"] == pytest.approx(math.hypot(speed, ground) - (speed - ground), abs=0.1)
+    escape = 2 * EARTH_MU / PARKING_RADIUS_KM
+    same = (math.sqrt(9.0 + escape) + away["rotation_loss_m_s"] / 1000) ** 2 - escape
+    assert away["max_payload_kg"] == pytest.approx(get_launch_vehicle("long-march-5").max_payload(same))
+    assert rocket_limits("falcon-9", 9.0, 600.0, launch("kourou", 10000.0, 90.0))["rotation_loss_m_s"] < 0
+
+
+def test_the_loss_never_reads_the_table_beyond_its_ends():
+    polar = parking_orbit_from_launch("wenchang", 10000.0, 180.0)
+    beyond = rocket_limits("long-march-5", 39.0, 600.0, polar)
+    assert beyond["max_payload_kg"] is None and "less from Earth's rotation" in beyond["problems"][0]
+    better = rocket_limits("falcon-9", -2.0, 600.0, parking_orbit_from_launch("kourou", 10000.0, 90.0))
+    assert better["max_payload_kg"] == 5200 and not better["problems"]
+
+
+def test_a_comparison_from_older_tables_is_made_again(venus_mars, tmp_path):
+    folder = tmp_path / "copy"
+    shutil.copytree(venus_mars, folder)
+    compare_tour(folder)
+    kept = folder / "launches" / "options.json"
+    record = json.loads(kept.read_text())
+    assert read_launches(folder)["options"] == record
+    kept.write_text(json.dumps({**record, "tables": "older"}))
+    assert read_launches(folder)["options"] is None
+
+
+def test_every_payload_table_names_a_known_site():
+    assert all(get_launch_vehicle(key).reference_site in default_launch_sites() for key in known_vehicles())
 
 
 def test_the_comparison_covers_everything_and_matches_the_launch(venus_mars, launched):

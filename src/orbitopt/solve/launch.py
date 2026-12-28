@@ -29,7 +29,8 @@ from scipy.optimize import minimize, root
 
 from orbitopt.evolve.problems.gravity_assist import (
     AU_KM, DAY_S, MU_PLANET, MU_SUN, GravityAssist, Trajectory, planet_state)
-from orbitopt.launch.injection import InjectionPlan, InjectionTarget, equatorial_to_ecliptic, plan_departure
+from orbitopt.launch.injection import (
+    InjectionPlan, InjectionTarget, LaunchToOrbit, equatorial_to_ecliptic, plan_departure)
 from orbitopt.launch.launch_injection import (
     DEFAULT_ASCENT_DOWNRANGE_DEG,
     DEFAULT_ASCENT_TIME_S,
@@ -41,7 +42,8 @@ from orbitopt.launch.launch_injection import (
 )
 from orbitopt.launch.launch_sites import default_launch_sites, get_launch_site
 from orbitopt.launch.launch_vehicles import get_launch_vehicle, known_vehicles
-from orbitopt.launch.launch_windows import asymptote_from_v_inf, asymptote_launch_windows
+from orbitopt.launch.launch_windows import (
+    MU_EARTH_KM3_S2, R_EARTH_KM, asymptote_from_v_inf, asymptote_launch_windows, geocentric_latitude_deg)
 from orbitopt.timescales import tdb_seconds_to_utc_mjd2000, utc_mjd2000_to_tdb_seconds
 
 from .search import CLOSE
@@ -67,8 +69,9 @@ RESTARTS_NEEDED = 1
 NOT_MODELLED = (
     "The ascent is a simple arc of fixed length and duration into the parking orbit, not a flown one. Ten minutes and "
     "20 degrees are the same for every rocket and site.",
-    "The payload table depends on C3 only. It does not know the site, a launch direction away from due east or a "
-    "rocket's own parking orbit, and a rocket may never have flown from the chosen site.",
+    "The payload table is taken to hold due east from the site where the rocket mostly flies. For another site or "
+    "direction only the change in speed from Earth's rotation is counted. Turns, drop zones and a rocket's own parking "
+    "orbit are not, and a rocket may never have flown from the chosen site.",
     "The mass is that of the whole spacecraft at separation. Adapters, margins, and propellant for corrections and "
     "attitude are not taken off.",
     "Every burn is instant, and the escape is flown with Earth's pull alone.",
@@ -199,9 +202,10 @@ def compare_launches(question: TourQuestion, x: Sequence[float]) -> list[dict]:
             continue
         for vehicle in known_vehicles():
             opening = _by_preference(found, vehicle)[0]
-            rocket = rocket_limits(vehicle, _c3(opening), opening.plan.burn.coast_s)
+            rocket = rocket_limits(vehicle, _c3(opening), opening.plan.burn.coast_s, opening.plan.launch)
             row["vehicles"].append({
                 "vehicle": vehicle, "max_payload_kg": rocket["max_payload_kg"], "c3_km2_s2": rocket["c3_km2_s2"],
+                "rotation_loss_m_s": rocket["rotation_loss_m_s"], "reference_site": rocket["reference_site"],
                 "liftoff": opening.plan.launch.liftoff_mjd2000, "total_dv_m_s": opening.flown.total_dv_m_s,
                 "problems": [*_route_problems(opening, before), *rocket["problems"]]})
     return rows
@@ -345,24 +349,55 @@ def _c3(opening: Opening) -> float:
 
 
 # ------------------------------------------------------------------------------------------------ rocket and masses
-def rocket_limits(vehicle: str, c3: float, coast_s: float, payload_kg: float | None = None) -> dict:
-    """What the public tables say about this rocket at this C3. Outside the table there is no number."""
+def rotation_loss_m_s(site: str, inclination_deg: float, reference_site: str, orbit_speed_m_s: float) -> float:
+    """How much more speed the rocket itself has to give than on a launch due east from ``reference_site``. Negative
+    when Earth's rotation helps more here."""
+    pad = get_launch_site(site)
+    latitude = geocentric_latitude_deg(pad.latitude_deg)
+    east = min(1.0, math.cos(math.radians(inclination_deg)) / math.cos(math.radians(latitude)))
+    ground, home = pad.rotation_speed_gain_m_s, get_launch_site(reference_site).rotation_speed_gain_m_s
+    return math.sqrt(orbit_speed_m_s**2 - 2 * orbit_speed_m_s * ground * east + ground**2) - (orbit_speed_m_s - home)
+
+
+def c3_with_loss(c3: float, loss_m_s: float, radius_km: float) -> float:
+    """The C3 at which the table has the same payload: the one that takes ``loss_m_s`` more at the escape burn."""
+    escape = 2 * MU_EARTH_KM3_S2 / radius_km
+    return (math.sqrt(c3 + escape) + 0.001 * loss_m_s) ** 2 - escape
+
+
+def rocket_limits(vehicle: str, c3: float, coast_s: float, launch: LaunchToOrbit,
+                  payload_kg: float | None = None) -> dict:
+    """What the public tables say about this rocket at this C3, from this site in this direction. Outside the table
+    there is no number."""
     rocket, stage = get_launch_vehicle(vehicle), get_launch_vehicle(vehicle).upper_stage
-    most, problems = rocket.query_max_payload(c3), []
-    if not most.in_range:
-        low, high = rocket.c3_range
+    low, high = rocket.c3_range
+    loss, as_c3 = 0.0, c3
+    if rocket.reference_site:
+        radius = R_EARTH_KM + launch.orbit.altitude_km
+        loss = rotation_loss_m_s(launch.site_id, launch.orbit.inclination_deg, rocket.reference_site,
+                                 1000 * math.sqrt(MU_EARTH_KM3_S2 / radius))
+        as_c3 = c3_with_loss(c3, loss, radius)
+        if low <= c3:
+            as_c3 = max(low, as_c3)  # a better site than the table's never takes the figure away
+    most, problems = rocket.query_max_payload(as_c3), []
+    if low <= c3 <= high < as_c3:
+        problems.append(f"This launch gets {loss:,.0f} m/s less from Earth's rotation than the table of "
+                        f"{rocket.name} assumes. That is like a C3 of {as_c3:.1f} km²/s², and the table ends at "
+                        f"{high:g}. There is no payload figure for it")
+    elif not most.in_range:
         problems.append(f"C3 is {c3:.1f} km²/s², and the table of {rocket.name} covers {low:g} to {high:g}. There is "
                         "no payload figure for this route")
     elif payload_kg is not None and payload_kg > most.value:
         problems.append(f"{payload_kg:,.0f} kg is too heavy. {rocket.name} lifts at most {most.value:,.0f} kg to this "
-                        "C3")
+                        "C3 with this launch")
     if coast_s > stage.max_coast_s:
         problems.append(f"The upper stage has to wait {coast_s / 60:.0f} min in the parking orbit, and it can wait "
                         f"{stage.max_coast_s / 60:.0f} min")
     if stage.max_restarts < RESTARTS_NEEDED:
         problems.append("The upper stage cannot start again in the parking orbit")
     return {"vehicle": rocket.key, "name": rocket.name, "c3_km2_s2": c3, "c3_range_km2_s2": list(rocket.c3_range),
-            "max_payload_kg": most.value, "coast_s": coast_s, "max_coast_s": stage.max_coast_s,
+            "max_payload_kg": most.value, "rotation_loss_m_s": loss, "reference_site": rocket.reference_site,
+            "coast_s": coast_s, "max_coast_s": stage.max_coast_s,
             "restarts_needed": RESTARTS_NEEDED, "max_restarts": stage.max_restarts, "problems": problems,
             "sources": [source.to_dict() for source in rocket.data_sources(["c3_curve", "upper_stage"])]}
 
@@ -416,7 +451,8 @@ def assess(question: TourQuestion, before: float, request: LaunchRequest, openin
            injection: LaunchInjection, escape_checks: Mapping[str, bool]) -> Launch:
     """The launch with everything that is wrong with it. ``before`` is what the route cost without a launch."""
     definition, x, flown = question.definition, opening.x, opening.flown
-    rocket = rocket_limits(request.vehicle, _c3(opening), injection.plan.burn.coast_s, request.payload_kg)
+    rocket = rocket_limits(request.vehicle, _c3(opening), injection.plan.burn.coast_s, injection.plan.launch,
+                           request.payload_kg)
     check = {"reflight": refly(definition, x, flown), "planets": compare_planets(definition, x)}
     problems = _route_problems(opening, before)
     if failed := [name for name, passed in escape_checks.items() if not passed]:
