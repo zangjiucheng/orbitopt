@@ -2,7 +2,7 @@
 
 Task #625 (R02-10). Historical only; forward-looking evidence standards belong to E32.
 
-Generated from `HEAD` (99eafe01e22c74f02a41e453c1c360740406338f), 1556 commits. Regenerate with:
+Generated from `HEAD` (3cb75a2d0707de90160ff5018c28166a7ae1cf53), 1560 commits. Regenerate with:
 
 ```sh
 python3 scripts/build_traceability.py
@@ -1307,7 +1307,7 @@ python3 scripts/build_traceability.py --check  # fails when stale
 - `tests/test_e16_03_saa.py` (last touched 2345676, 2026-12-01)
 - `tests/test_e16_04_robust_convex.py` (last touched 67cf1be, 2026-12-01)
 - `tests/test_e16_05_risk_cvar.py` (last touched 036b6c5, 2026-12-02)
-- `tests/test_e16_06_surrogate_robust.py` (last touched 60c61c7, 2026-12-01)
+- `tests/test_e16_06_surrogate_robust.py` (last touched 3cb75a2, 2026-12-28)
 - `tests/test_e16_07_dro.py` (last touched bacf1ac, 2026-12-01)
 - `tests/test_e16_08_statistical_verification.py` (last touched 4e898ae, 2026-12-02)
 - `tests/test_e16_09_robust_false_pass.py` (last touched da2f4a5, 2026-12-01)
