@@ -1,6 +1,8 @@
 """The Research page without its widgets: the run configuration, reading run directories, and the run's process."""
 import json
+import os
 import shutil
+import subprocess
 import sys
 import time
 
@@ -152,6 +154,30 @@ def test_a_run_outlives_its_window_and_can_be_stopped_and_resumed(tmp_path):
             if runs.read(directory).can_stop:
                 runs.stop(directory)
     assert later.read(directory).state is State.INTERRUPTED
+
+
+def test_stopping_waits_until_the_process_is_over(tmp_path, monkeypatch):
+    """Linux clears the command line of a process that is still exiting, so ``ps`` no longer names its run."""
+    directory = tmp_path / "slow"
+    directory.mkdir()
+    code = ("import signal, sys, time\nsignal.signal(signal.SIGINT, lambda *_: (time.sleep(1), sys.exit()))\n"
+            "print('up', flush=True)\ntime.sleep(60)")
+    child = subprocess.Popen([sys.executable, "-c", code, " evolve ", str(directory)], stdout=subprocess.PIPE)
+    try:
+        assert child.stdout.readline()
+        (directory / "launch.json").write_text(json.dumps({"pid": child.pid}), encoding="utf-8")
+        real_kill = os.kill
+
+        def kill(pid, number):
+            real_kill(pid, number)
+            monkeypatch.setattr(Runs, "_pid", lambda self, directory: None)
+
+        monkeypatch.setattr(os, "kill", kill)
+        Runs().stop(directory)
+        assert child.poll() is not None
+    finally:
+        child.kill()
+        child.communicate()
 
 
 def test_a_run_that_cannot_begin_says_why(tmp_path):

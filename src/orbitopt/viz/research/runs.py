@@ -411,10 +411,19 @@ class Runs:
                 return
             deadline = time.monotonic() + patience
             while time.monotonic() < deadline:
-                if self._pid(directory) is None:
+                if self._ended(directory, pid):
                     return
                 time.sleep(0.1)
         raise RunError(f"{directory.name} did not stop; its process id is {pid}")
+
+    def _ended(self, directory: Path, pid: int) -> bool:
+        """Whether this process is over. Its command line is no sign: Linux clears it while the process still exits."""
+        child = self._children.get(directory)
+        if child is not None:
+            return child.poll() is not None
+        state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True,
+                               check=False).stdout.strip()
+        return not state or state.startswith("Z")
 
     def _pid(self, directory: Path) -> int | None:
         """The live process that this app, now or in an earlier session, started for ``directory``."""
