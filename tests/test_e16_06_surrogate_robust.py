@@ -213,8 +213,9 @@ def test_two_runs_of_one_seed_and_options_produce_one_result():
 
 
 def test_a_larger_budget_buys_epistemic_shrinkage_not_different_aleatoric_scatter():
-    thin = robust(MEAN, cap=110)
-    wide = robust(MEAN, cap=240)
+    # 64 rows validate. With 46 to search, this noiseless loss is known down to round-off; more would compare noise.
+    thin = robust(MEAN, cap=70)
+    wide = robust(MEAN, cap=110)
     assert thin.epistemic_std is not None and wide.epistemic_std < thin.epistemic_std
     assert 0.5 * thin.aleatoric_std < wide.aleatoric_std < 2.0 * thin.aleatoric_std
 
