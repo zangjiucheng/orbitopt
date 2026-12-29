@@ -179,6 +179,15 @@ def fill_table(table: QTableWidget, rows: list[list[str]]) -> None:
             header.setTextAlignment((Qt.AlignRight if numeric else Qt.AlignLeft) | Qt.AlignVCenter)
 
 
+def repolish(widget: QWidget) -> None:
+    """Apply the style sheet again after a name or property that it selects on has changed.
+
+    ``setStyle(None)`` keeps the inherited style and polishes inside Qt. Asking for ``widget.style()`` is not safe:
+    PySide keeps the wrapper of a layout item that Qt has deleted, and returns it for a style at the same address.
+    """
+    widget.setStyle(None)
+
+
 def mark_next_step(buttons, current) -> None:
     """Give ``current`` (one of ``buttons``, or ``None``) the page's single primary style.
 
@@ -189,5 +198,4 @@ def mark_next_step(buttons, current) -> None:
         name = "primaryAction" if button is current else ""
         if button.objectName() != name:
             button.setObjectName(name)
-            button.style().unpolish(button)
-            button.style().polish(button)
+            repolish(button)

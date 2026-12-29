@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QCheckBox, QFrame, QHBoxLayout, QLabel, QVBoxLayou
 from orbitopt.timescales import mjd2000_to_utc_datetime
 from orbitopt.viz.state import MissionState
 from orbitopt.viz.theme import DANGER, INK_MUTED, SUCCESS, WARNING
+from orbitopt.viz.ui_kit import repolish
 
 # Verdict -> (short status, color). Wording follows the gate's meaning: only
 # "accepted" is a verified trajectory.
@@ -60,11 +61,6 @@ def candidate_summary(candidate: dict) -> str:
     """One line: departure date, time of flight, Lambert delta-v."""
     return (f"Depart {format_date(candidate.get('departureMjd2000'))} · "
             f"{candidate.get('tofDays', 0.0):.0f} d · Δv {format_dv(candidate.get('lambertTotalDvMs'))}")
-
-
-def _repolish(widget: QWidget) -> None:
-    widget.style().unpolish(widget)
-    widget.style().polish(widget)
 
 
 class CandidatePanel(QWidget):
@@ -161,4 +157,4 @@ class CandidatePanel(QWidget):
         selected = self._state.candidate_id
         for cid, row in self._rows.items():
             row.setProperty("active", cid == selected)
-            _repolish(row)
+            repolish(row)

@@ -12,6 +12,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QPushButton, QWidget
 
 from orbitopt.viz.state import MissionState, frame_options, size_exaggeration_range
+from orbitopt.viz.ui_kit import repolish
 
 
 def _format_factor(x: float) -> str:
@@ -102,8 +103,7 @@ class ViewStrip(QWidget):
         text, exaggerated = scale_note(scene)
         self.scale_label.setText(text)
         self.scale_label.setProperty("warn", exaggerated)
-        self.scale_label.style().unpolish(self.scale_label)
-        self.scale_label.style().polish(self.scale_label)
+        repolish(self.scale_label)
         self.setVisible(bool(options))
 
     def _on_frame_changed(self, body_id):

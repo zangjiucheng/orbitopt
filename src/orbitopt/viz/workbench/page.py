@@ -74,7 +74,7 @@ from orbitopt.viz.robust.run_view import RobustRunView
 from orbitopt.viz.robust.uncertainty_editor import UncertaintyEditor
 from orbitopt.viz.theme import (BG_VOID, DANGER, HAIRLINE, INFO, INK_MUTED, INK_PRIMARY, INK_SECONDARY, PANEL,
                                 SUCCESS, WARNING)
-from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge, mark_next_step
+from orbitopt.viz.ui_kit import ElidedLabel, StatusBadge, mark_next_step, repolish
 from orbitopt.viz.workbench import project as projects
 from orbitopt.viz.workbench.chat_view import ChatPanel
 from orbitopt.viz.workbench.editors import (EDITOR_QSS, ConvergenceChart, JobWorker, ProblemEditor, RunEditor,
@@ -1280,8 +1280,7 @@ class WorkbenchPage(QWidget):
         self.banner.setText(f"{connection}   /   {planner}")
         self.banner.setToolTip(s.banner)
         self.banner.setProperty("offline", "false" if s.real_provider else "true")
-        self.banner.style().unpolish(self.banner)
-        self.banner.style().polish(self.banner)
+        repolish(self.banner)
         self._connection_note.setText(f"{esc(s.banner)}<br><br>The live connection is an app preference; the "
                                       "project records the kind and model each run used, never a key.")
         if self.uncertainty.on:
@@ -1337,8 +1336,7 @@ class WorkbenchPage(QWidget):
             chip.setText(f"{STAGES[kind].title} · {word}")
             chip.setStyleSheet(f"color: {color};")
             chip.setProperty("next", "true" if kind == step.kind else "false")
-            chip.style().unpolish(chip)
-            chip.style().polish(chip)
+            repolish(chip)
             note = self.runner.records.get(kind)
             chip.setToolTip(f"{STAGES[kind].title}: {view.state.value}"
                             + (f", missing {', '.join(view.missing)}" if view.missing else "")

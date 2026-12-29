@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 )
 
 from orbitopt.evolve.suites import SUITES
+from orbitopt.viz.ui_kit import repolish
 
 from .config import (
     LIMITS,
@@ -40,8 +41,7 @@ def mark_invalid(field: QWidget, invalid: bool) -> None:
     """Refresh the field border only when its validation state changes."""
     if bool(field.property("invalid")) != invalid:
         field.setProperty("invalid", invalid)
-        field.style().unpolish(field)
-        field.style().polish(field)
+        repolish(field)
         field.update()
 
 

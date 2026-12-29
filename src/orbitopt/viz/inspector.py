@@ -37,17 +37,13 @@ from orbitopt.viz.candidate_panel import (
 from orbitopt.viz.state import MissionState, altitude_reference
 from orbitopt.viz.timeline_bar import timeline_unit_seconds
 from orbitopt.viz.timeline_view import format_met
+from orbitopt.viz.ui_kit import repolish
 
 
 def format_distance(value: float, unit: str) -> str:
     if unit == "AU":
         return f"{value:,.3f} AU"
     return f"{value:,.0f} km"
-
-
-def _repolish(widget: QWidget) -> None:
-    widget.style().unpolish(widget)
-    widget.style().polish(widget)
 
 
 
@@ -489,7 +485,7 @@ class InspectorPanel(QWidget):
             frame = card["frame"]
             frame.setProperty("selected", bid == selected)
             frame.setProperty("measure", bid == measure)
-            _repolish(frame)
+            repolish(frame)
 
     def _refresh_active_event(self):
         """Highlight the row of the most recent event at or before the current
@@ -503,7 +499,7 @@ class InspectorPanel(QWidget):
         self._active_event_id = active_id
         for e, row in self._event_rows:
             row.setProperty("active", id(e) == active_id)
-            _repolish(row)
+            repolish(row)
             if id(e) == active_id:
                 # Its own scroll now: keep the current event in view.
                 self.maneuver_section.scroll.ensureWidgetVisible(row, 0, 24)

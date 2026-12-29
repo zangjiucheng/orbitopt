@@ -61,6 +61,7 @@ from orbitopt.viz.timeline_view import (
     tick_step_s,
     ticks,
 )
+from orbitopt.viz.ui_kit import repolish
 
 # KSP-style time warp: the multiplier is simulated seconds per real second,
 # so 1x is real time. The range has to span both ends of what a scene can
@@ -976,8 +977,7 @@ class TimelineBar(QWidget):
             self.met_edit.setProperty("invalid", False)
             self._state.set_time(seconds / unit_s)
             self.met_edit.clearFocus()
-        self.met_edit.style().unpolish(self.met_edit)
-        self.met_edit.style().polish(self.met_edit)
+        repolish(self.met_edit)
         self._refresh_readouts()
 
     def focus_time_box(self):
@@ -1039,8 +1039,7 @@ class TimelineBar(QWidget):
         if eased:
             tip += f"\nEased down near an event (auto-slow); set to {format_warp(self._warp)}"
         self.speed_value_label.setToolTip(tip)
-        self.speed_value_label.style().unpolish(self.speed_value_label)
-        self.speed_value_label.style().polish(self.speed_value_label)
+        repolish(self.speed_value_label)
 
     def _on_auto_slow_toggled(self, on: bool):
         self.auto_slow_btn.setIcon(icons.clock_icon(ACCENT if on else INK_MUTED))
