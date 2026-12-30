@@ -50,6 +50,8 @@ from .answer_detail import AnswerDetail
 from .card import NO_PRICE, RETRY_NOTE, NewRunCard, confirm_model_use, text_label
 from .config import RunConfig, new_name
 from .detail import RunDetail
+from .message_pane import MessagePane
+from .messages import Log, Message
 from .mission import ASCENT, LAUNCH, ROUTE
 from .orbit_card import OrbitCard
 from .orbit_detail import OrbitDetail
@@ -96,6 +98,15 @@ QWidget#researchBody QPushButton#primaryAction:enabled {{ background: {INK_PRIMA
 QWidget#researchBody QPushButton#primaryAction:hover:enabled {{ background: {INK_SECONDARY}; }}
 QWidget#researchBody QPushButton#primaryAction:focus {{ border: 2px solid {INK_SECONDARY}; }}
 QWidget#routeStrip {{ background: {PANEL_RAISED}; }}
+QWidget#messagePane {{ background: {PANEL}; border-top: 1px solid {HAIRLINE}; }}
+QWidget#messagePane QToolButton {{ border: none; color: {INK_SECONDARY}; font-size: 12px; padding: 2px 4px; }}
+QWidget#messagePane QToolButton:hover, QWidget#messagePane QToolButton:focus {{ color: {INK_PRIMARY};
+    background: {PANEL_RAISED}; }}
+QTreeWidget#messageList {{ background: {PANEL}; border: none; border-top: 1px solid {HAIRLINE}; color: {INK_PRIMARY};
+    font-size: 12px; outline: 0; }}
+QTreeWidget#messageList::item {{ padding: 3px 8px; }}
+QTreeWidget#messageList::item:hover {{ background: {PANEL_RAISED}; }}
+QTreeWidget#messageList::item:selected {{ background: {ACCENT_DIM}; }}
 QTabBar::tab:!selected {{ color: {INK_MUTED}; }}
 """
 
@@ -103,8 +114,9 @@ QTabBar::tab:!selected {{ color: {INK_MUTED}; }}
 class _Reply(QObject):
     """Carries the result of a job to the window's thread. It outlives the page if the job does."""
 
-    ready = Signal(object, str, object, object)
-    """Snapshot, error, the directory of a run that the job started, and what to do once the snapshot is shown."""
+    ready = Signal(object, object, str, object, object)
+    """Snapshot, messages, error, the directory of a run that the job started, and what to do once the snapshot is
+    shown."""
 
 
 class ResearchPage(QWidget):
@@ -136,7 +148,7 @@ class ResearchPage(QWidget):
         self._everything = self.folder, others
         self._selected: Path | None = None
         self._snapshot: Snapshot | None = None
-        self._runs = Runs()
+        self._runs, self._log = Runs(), Log()
         self._jobs = 0
         self._pool = QThreadPool(self)
         self._pool.setMaxThreadCount(1)
@@ -211,6 +223,9 @@ class ResearchPage(QWidget):
         right.addWidget(self.tutorial)
         right.addWidget(self.notice)
         right.addWidget(self.stack, 1)
+        self.messages = MessagePane()
+        self.messages.picked.connect(self._open_message)
+        right.addWidget(self.messages)
         row.addLayout(right, 1)
 
     def _sync_tutorial(self) -> None:
@@ -462,6 +477,13 @@ class ResearchPage(QWidget):
             self.tree.choose((ENTRY, directory))
         self._picked((ENTRY, directory))
 
+    def _open_message(self, message: Message) -> None:
+        if message.step:
+            self.filter_box.clear()
+            self._picked((STEP, message.directory, message.step))
+        else:
+            self.open_task(message.directory)
+
     def refresh_tasks(self) -> None:
         if not self._jobs:
             self._submit()
@@ -472,7 +494,8 @@ class ResearchPage(QWidget):
         runs in the window when the snapshot is on the page."""
         self._jobs += 1
         self._timer.stop()
-        runs, reply, folder, selected = self._runs, self._reply, self.folder, self._selected
+        runs, log, reply = self._runs, self._log, self._reply
+        folder, selected = self.folder, self._selected
         others = tuple(self._others())
 
         def work() -> None:
@@ -482,11 +505,14 @@ class ResearchPage(QWidget):
                     started = action(runs)
                 except (ValueError, OSError, RuntimeError) as problem:  # RunError and AnswerError are ValueErrors
                     error = str(problem)
-            reply.ready.emit(runs.snapshot(folder, started or selected, others), error, started, then)
+            snapshot = runs.snapshot(folder, started or selected, others)
+            if error:
+                log.problem(error, snapshot.selected)
+            reply.ready.emit(snapshot, log.update(snapshot.runs), error, started, then)
 
         self._pool.start(work)
 
-    def _arrived(self, snapshot: Snapshot, error: str, started: Path | None,
+    def _arrived(self, snapshot: Snapshot, messages: tuple[Message, ...], error: str, started: Path | None,
                  then: Callable[[Snapshot], None] | None) -> None:
         self._jobs -= 1
         if error:
@@ -501,6 +527,7 @@ class ResearchPage(QWidget):
             if started:
                 self.filter_box.clear()
             self.tree.show_work(snapshot.runs)
+            self.messages.show_messages(messages, snapshot.runs)
             self.empty.setVisible(not snapshot.runs)
             self.tutorial_button.setVisible(not snapshot.runs)
             self.partly.setVisible(not snapshot.complete)

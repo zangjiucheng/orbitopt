@@ -13,7 +13,7 @@ from .mission import ascent_progress
 from .runs import Answer, Entry, OrbitLaunch, Run, State, is_running
 
 
-def _progress(entry: Entry) -> str:
+def progress(entry: Entry) -> str:
     if isinstance(entry, Run):
         programs = (entry.report.get("spend") or {}).get("programs")
         if programs:
@@ -41,7 +41,7 @@ def destinations(entries: Sequence[Entry], visit: Callable[[Path], None]) -> tup
             group = history if entry.state is State.FINISHED else attention
             if is_running(entry):
                 group, status = active, "Running"
-                if progress := _progress(entry):
-                    kind += f" · {progress}"
+                if done := progress(entry):
+                    kind += f" · {done}"
         group.append(PaletteItem(status, entry.name, kind, partial(visit, entry.directory), str(entry.directory)))
     return len(active), active + attention + history

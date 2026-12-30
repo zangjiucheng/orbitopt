@@ -36,6 +36,17 @@ Select an item in the tree on the left to see its details on the right.
 The text beside a node is its result or its state. Type a name, step or status in
 the filter above the tree. Press Esc to clear it and restore the previous folds.
 
+### See what happened
+
+The line at the bottom of the page shows the newest message and the work under way.
+Click **Messages** to see them all, the newest first. Routes, launches, ascents,
+reliability, arrivals and method runs report here when they start, finish or stop, and
+a problem says why. An action that could not be done stays in the list too.
+
+Click a message to go to its work or its step. After you open the app, the list also
+has what happened in the last day while it was closed. Work from other pages, such as
+flights and studies, is not in the list.
+
 ### Find a task from any page
 
 Click **Tasks** in the top bar to see running work first, followed by interrupted
