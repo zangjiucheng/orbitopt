@@ -467,6 +467,29 @@ def test_a_program_behind_the_median_gets_no_more_than_the_screen(tmp_path):
     assert {run.seed for run in worse.screen.runs} < {run.seed for run in better.full.runs}
 
 
+def test_the_best_program_is_rejected_when_it_hangs_on_a_problem_it_must_finish(tmp_path):
+    counter = CallCounter()
+    watched = counter.watch(Suite((bowl("small-q", (0.5,), budget=30),), {"small-q": 2.0})).problems
+    train = replace(counter.watch(TRAIN), must_finish=watched)
+    hangs = WALK.replace("    return x\n", "    while problem.dimension == 1:\n        pass\n    return x\n")
+    provider = MockProvider([fenced(hangs), fenced(RANDOM), "nothing"])
+    options = settings(programs=3, fresh_share=0.0, limits=Limits(cpu_s=1, wall_s=8.0))
+    run = search(tmp_path / "run", provider, options, train, counter.watch(HOLDOUT))
+    baseline, stuck, honest = run.programs[:3]
+    assert stuck.screen.fitness > honest.screen.fitness > baseline.screen.fitness
+    assert (stuck.outcome, stuck.failure, stuck.fitness) == (Outcome.REJECTED, "cpu_limit", None)
+    assert honest.outcome is Outcome.GRADED and set(run.holdout_grades) == {0, 2}
+    assert {result.problem for result in honest.full.runs} == {"train-a", "train-b"}  # the check is not in the score
+
+    last = provider.requests[-1].messages[-1].content
+    assert "on a small problem (1 variables, budget 30)" in last and "must also end in time" in last
+    assert "small-q" not in last
+    recorded = sum(program.scorer_calls for program in run.programs)
+    repeated = sum(program.observed.get("repeated_scorer_calls", 0) for program in run.programs)
+    assert recorded + repeated + sum(grade.scorer_calls for grade in run.holdout_grades.values()) == counter.calls
+    assert replay(tmp_path / "run", tmp_path / "copy", train, HOLDOUT) == []
+
+
 def test_an_edit_without_effect_is_a_duplicate(tmp_path):
     renamed = WALK.replace("step", "width")
     run = search(tmp_path, MockProvider([fenced(WALK), fenced(renamed)]), settings(programs=2, fresh_share=0.0))

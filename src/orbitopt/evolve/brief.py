@@ -32,6 +32,7 @@ def edit(parent: Program, programs: Sequence[Program], suite: Suite) -> str:
     if others := _strongest(programs, 2, unlike=[parent]):
         parts.append("Other strong programs that work differently:\n" + "\n".join(
             f"- {_kind(other)}{_strengths(other, parent)}" for other in others))
+    parts += _must_finish(suite)
     return "\n\n".join(parts)
 
 
@@ -41,9 +42,10 @@ def fresh(programs: Sequence[Program], suite: Suite) -> str:
     lines = ["The problems:"]
     for number, problem in enumerate(suite.problems, start=1):
         top = max(grade.by_problem[problem.id] for grade in grades)
-        lines.append(f"- problem {number}: {_size(problem)}, best score so far {top:.2f}")
+        lines.append(f"- problem {number}: {size(problem)}, best score so far {top:.2f}")
     lines += [SCALE, "The strongest programs so far that work differently from each other:"]
     lines += [f"- {_kind(program)}" for program in _strongest(programs, 3)]
+    lines += _must_finish(suite)
     return "\n".join(lines)
 
 
@@ -70,13 +72,21 @@ def _results(program: Program, suite: Suite) -> str:
     grade = program.pooled
     lines = [f"Score {grade.fitness:.4f}, the mean over the problems. {SCALE}", LEGEND]
     for number, problem in enumerate(suite.problems, start=1):
-        lines.append(f"Problem {number} ({_size(problem)}): " + _problem(grade, problem))
+        lines.append(f"Problem {number} ({size(problem)}): " + _problem(grade, problem))
     if program.trace:
         lines.append(coverage.describe(program.trace, program.source))
     return "\n".join(lines)
 
 
-def _size(problem: Problem) -> str:
+def _must_finish(suite: Suite) -> list[str]:
+    if not suite.must_finish:
+        return []
+    small = "; ".join(map(size, suite.must_finish))
+    return [f"The program must also end in time on small problems ({small}), or it is rejected. There all points can "
+            "meet in one place long before the budget is used, so a loop that waits for new points never ends."]
+
+
+def size(problem: Problem) -> str:
     return f"{problem.dimension} variables, budget {problem.budget}"
 
 

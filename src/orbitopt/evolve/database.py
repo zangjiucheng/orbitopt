@@ -56,7 +56,8 @@ class Program:
     ``observed`` holds what may differ between two identical runs: times and program output.
 
     ``screen`` is the part of ``full`` that decided whether the rest was worth running, ``retest`` the runs on fresh
-    seeds that a leading program got later. In a run of format 1 the screen had runs of its own.
+    seeds that a leading program got later. In a run of format 1 the screen had runs of its own. ``finish`` holds the
+    runs on the problems that a program only has to finish. They do not count for the fitness.
     """
 
     index: int
@@ -73,6 +74,7 @@ class Program:
     full: Grade | None = None
     trace: Trace | None = None
     retest: Grade | None = None
+    finish: Grade | None = None
     observed: dict = field(default_factory=dict, compare=False)
 
     @property
@@ -86,7 +88,8 @@ class Program:
 
     @property
     def scorer_calls(self) -> int:
-        runs = {(run.problem, run.seed): run for grade in (self.screen, self.pooled) if grade for run in grade.runs}
+        grades = filter(None, (self.screen, self.pooled, self.finish))
+        runs = {(run.problem, run.seed): run for grade in grades for run in grade.runs}
         return sum(run.scorer_calls for run in runs.values()) + (self.trace.scorer_calls if self.trace else 0)
 
 
@@ -219,7 +222,8 @@ class Database:
             "detail": program.detail, "duplicate_of": program.duplicate_of, "proposal": program.proposal,
             "source": self._put(program.source and {"source": program.source}),
             "screen": self._put_grade(program.screen), "full": self._put_grade(program.full),
-            "trace": program.trace and program.trace.to_dict(), "observed": program.observed})
+            "finish": self._put_grade(program.finish), "trace": program.trace and program.trace.to_dict(),
+            "observed": program.observed})
         self.programs.append(program)
 
     def append_retest(self, index: int, grade: Grade, observed: dict) -> None:
@@ -237,6 +241,7 @@ class Database:
         return Program(**{**line, "parents": tuple(line["parents"]), "outcome": Outcome(line["outcome"]),
                           "source": line["source"] and self._store.get_json(line["source"])["source"],
                           "screen": self._grade(line["screen"]), "full": self._grade(line["full"]),
+                          "finish": self._grade(line.get("finish")),
                           "trace": Trace.from_dict(line["trace"]) if line.get("trace") else None})
 
     def close_run(self, stopped_by: str, grades: dict[int, Grade], elapsed_s: float) -> None:

@@ -41,15 +41,22 @@ SETTLED = 0.005
 @dataclass(frozen=True)
 class Suite:
     """Problems to grade on, with a reference objective for each problem id: the best known value, or any fixed value
-    of a good solution. All of a suite is trusted."""
+    of a good solution. All of a suite is trusted.
+
+    ``must_finish`` are problems that only have to end with an answer in time. They have no score. Put problems there
+    that people will use a program on and that are too easy to rank programs.
+    """
 
     problems: tuple[Problem, ...]
     references: Mapping[str, float]
+    must_finish: tuple[Problem, ...] = ()
 
     def __post_init__(self):
         object.__setattr__(self, "problems", tuple(self.problems))
+        object.__setattr__(self, "must_finish", tuple(self.must_finish))
         ids = [problem.id for problem in self.problems]
-        if not ids or len(set(ids)) != len(ids):
+        every_id = ids + [problem.id for problem in self.must_finish]
+        if not ids or len(set(every_id)) != len(every_id):
             raise ValueError("a suite needs problems with different ids")
         if set(self.references) != set(ids):
             raise ValueError(f"references must name exactly the problems {sorted(ids)}")
@@ -59,16 +66,28 @@ class Suite:
 
     def with_budget_share(self, share: float) -> Suite:
         """The same problems with a smaller evaluation budget."""
-        return replace(self, problems=tuple(replace(problem, budget=max(1, int(problem.budget * share)))
-                                            for problem in self.problems))
+        def smaller(problems):
+            return tuple(replace(problem, budget=max(1, int(problem.budget * share))) for problem in problems)
+
+        return replace(self, problems=smaller(self.problems), must_finish=smaller(self.must_finish))
+
+    @property
+    def finish_check(self) -> Suite | None:
+        """``must_finish`` as a suite of its own. Its scores mean nothing, so any reference will do."""
+        return Suite(self.must_finish, {problem.id: 1.0 for problem in self.must_finish}) if self.must_finish else None
 
     def scorer_calls(self, runs: int) -> int:
         """The most scorer calls ``runs`` runs per problem can make: the budgets plus one final score per run."""
         return runs * sum(problem.budget + 1 for problem in self.problems)
 
+    def finish_calls(self, runs: int) -> int:
+        """The same for ``must_finish``."""
+        return runs * sum(problem.budget + 1 for problem in self.must_finish)
+
     def describe(self) -> list[dict]:
         return [{"id": problem.id, "lower": list(problem.lower), "upper": list(problem.upper),
-                 "budget": problem.budget, "reference": self.references[problem.id]} for problem in self.problems]
+                 "budget": problem.budget, "reference": self.references.get(problem.id)}
+                for problem in (*self.problems, *self.must_finish)]
 
 
 @dataclass(frozen=True)

@@ -17,6 +17,8 @@ from .problems import suite as tours
 
 DEMO_BUDGET = 120
 GRAVITY_ASSIST_BUDGET = 10_000
+SMALL_TOUR_BUDGET = 20_000
+"""What `orbitopt solve tour` gives a search at its normal effort."""
 
 
 def _bowls(id_: str, centre: tuple[float, ...], stretch: float, ripple: float) -> Problem:
@@ -44,8 +46,8 @@ def demo() -> tuple[Suite, Suite]:
 
 def gravity_assist() -> tuple[Suite, Suite]:
     """Interplanetary tours, 14 to train on and 8 held out. The two suites share no sequence and no launch date with
-    each other or with a published tour."""
-    return (Suite(tours.training(GRAVITY_ASSIST_BUDGET), tours.TRAINING_BEST_KNOWN_M_S),
+    each other or with a published tour. A program must also finish on two short tours."""
+    return (Suite(tours.training(GRAVITY_ASSIST_BUDGET), tours.TRAINING_BEST_KNOWN_M_S, tours.small(SMALL_TOUR_BUDGET)),
             Suite(tours.held_out(GRAVITY_ASSIST_BUDGET), tours.HELD_OUT_BEST_KNOWN_M_S))
 
 

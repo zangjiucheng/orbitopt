@@ -63,7 +63,7 @@ class RunConfig:
     programs: int = 50
     runs: int = 3
     seed: int = 0
-    max_evaluations: int = 40_000_000
+    max_evaluations: int = 45_000_000
     max_seconds: int = 14_400
 
     def __post_init__(self):
@@ -122,10 +122,11 @@ class RunConfig:
     def programs_problem(self) -> str:
         """Why the evaluations cap may end the run before its last program; empty when it has room for all of them.
 
-        A program takes at most a full grade and a traced run, and so does the baseline. ``RETESTS`` retests go to the
-        programs that lead."""
+        A program takes at most a full grade, the finish check and a traced run, and so does the baseline. ``RETESTS``
+        retests go to the programs that lead."""
         train, _ = SUITES[self.suite]()
-        each, before = train.scorer_calls(self.runs + 1), self.room_needed()[0]
+        each = train.scorer_calls(self.runs + 1) + train.finish_calls(self.runs)
+        before = self.room_needed()[0]
         before += each + RETESTS * train.scorer_calls(self.runs)
         if before + self.programs * each <= self.max_evaluations:
             return ""

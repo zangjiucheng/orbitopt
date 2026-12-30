@@ -114,7 +114,7 @@ method:
   programs: 100
   runs: 10
   seed: 0
-  max_evaluations: 40000000
+  max_evaluations: 45000000
   max_minutes: 360
   model:
     max_calls: 80

@@ -10,6 +10,10 @@ screen with a smaller budget. On 51 programs of a real run, each graded on 120 s
 grade was -0.1 to -0.3 for runs at 10% of the budget, however many seeds they had, and 0.7 for 3 full runs: a program
 that explores longer is behind early and ahead at the end.
 
+A program that passes the screen must then finish on the suite's ``must_finish`` problems, or it is rejected. In the
+first long run with a model, the winner never ended on most searches of a tour with two variables, because it did not
+count repeated points. The training problems could not show that: there it used as much time as any other program.
+
 The best program of a run is partly the luckiest one. So whoever leads is tested on fresh seeds until it has had
 ``Settings.retests`` more grades or has lost the lead, and the pooled score counts from then on.
 
@@ -37,7 +41,7 @@ from .sandbox import Limits
 from .workers import Workers
 
 BASELINE = Path(__file__).with_name("_baseline.py")
-FULL, RETEST, HOLDOUT = "full", "retest", "holdout"
+FULL, FINISH, RETEST, HOLDOUT = "full", "finish", "retest", "holdout"
 
 
 class Stop(str, Enum):
@@ -108,11 +112,12 @@ class Settings:
 
 def room_needed(train: Suite, holdout: Suite, settings: Settings) -> tuple[int, float]:
     """Scorer calls and seconds that must be free under the caps before a program starts: the worst case of a full
-    grade, a traced run, one retest, and the held-out grading of the baseline and the finalists."""
+    grade, the finish check, a traced run, one retest, and the held-out grading of the baseline and the finalists."""
     most_runs, graded_at_the_end = 2 * settings.runs + 1, settings.finalists + 1
-    sandboxed_runs = len(train.problems) * most_runs + len(holdout.problems) * settings.runs * graded_at_the_end
-    return (train.scorer_calls(most_runs) + holdout.scorer_calls(settings.runs) * graded_at_the_end,
-            sandboxed_runs * settings.limits.wall_s)
+    sandboxed_runs = (len(train.problems) * most_runs + len(train.must_finish) * settings.runs
+                      + len(holdout.problems) * settings.runs * graded_at_the_end)
+    scorer_calls = train.scorer_calls(most_runs) + holdout.scorer_calls(settings.runs) * graded_at_the_end
+    return scorer_calls + train.finish_calls(settings.runs), sandboxed_runs * settings.limits.wall_s
 
 
 def evolve(directory: str | Path, train: Suite, holdout: Suite, proposer: Proposer, baseline: str,
@@ -339,15 +344,22 @@ class _Search:
             if failed := screen.rejection:
                 return program(Outcome.REJECTED, log, screen=screen, failure=failed.reason, detail=failed.detail)
             return program(Outcome.SCREENED_OUT, screen=screen)
+        finish = None
+        if check := train.finish_check:
+            finish, log = grade(source, check, settings.seeds(FINISH, check), settings.limits, self.workers.run_all)
+            if failed := finish.rejection:
+                size = brief.size(next(problem for problem in check.problems if problem.id == failed.problem))
+                return program(Outcome.REJECTED, log, screen=screen, finish=finish, failure=failed.reason,
+                               detail=f"{failed.detail}, on a small problem ({size})")
         rest, late_log = grade(source, train, {id_: values[settings.screen_runs:] for id_, values in seeds.items()},
                                settings.limits, self.workers.run_all)
         full = screen + rest
         for earlier in self.database.programs:
             if earlier.full == full:
-                return program(Outcome.DUPLICATE, screen=screen, full=full, duplicate_of=earlier.index)
+                return program(Outcome.DUPLICATE, screen=screen, full=full, duplicate_of=earlier.index, finish=finish)
         ran = trace(source, train, {id_: values[:1] for id_, values in seeds.items()}, settings.limits,
                     self.workers.run_all)
-        return program(Outcome.GRADED, log or late_log, screen=screen, full=full, trace=ran)
+        return program(Outcome.GRADED, log or late_log, screen=screen, full=full, finish=finish, trace=ran)
 
     def _promising(self, screen: Grade) -> bool:
         """Whether earlier programs were mostly no better on the same seeds."""

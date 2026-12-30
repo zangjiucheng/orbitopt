@@ -106,9 +106,14 @@ find a better method.
 
 3. Compare the total delta-v, the number of searches that agree, and the time.
 
-The score does not count time. The best program from the run above took so long on the
-[Mars project](project.md) that most of its searches hit the CPU limit. The ones that
-finished found the same 4,045.6 m/s as the built-in method.
+The best program from the run above never ended on most searches of the
+[Mars project](project.md). That trip has only two variables. All points of the search met
+in one place, and the program then waited forever for a new one. The searches that finished
+found the same 4,045.6 m/s as the built-in method.
+
+A new `gravity-assist` run rejects such programs. Each program must also finish on two
+short tours before it can lead. The score itself does not count time. The programs of that
+run needed about the same time, 0.4 to 0.6 s for each search.
 
 ## Write your own suite
 
@@ -143,6 +148,9 @@ SUITES = {"demo": demo, "gravity-assist": gravity_assist, "mine": mine}
   scores 1. The best known cost must not be zero, because scores are relative to it.
 - Define the cost at the top level of the module, as here. It runs in other processes,
   so a lambda does not work.
+- If people will also use the method on small, easy problems, add a few of them as
+  `Suite(..., must_finish=(...))`. A program that does not end there in time is rejected.
+  They do not change the score.
 - Give the two sets different problems. If they are alike, the held-out score proves
   nothing.
 

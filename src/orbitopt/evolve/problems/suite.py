@@ -32,7 +32,7 @@ _FLYBY = {"mercury": (2640.5, 0.01), "venus": (6351.8, 0.01), "earth": (6778.1, 
 def tour(id: str, sequence: str, launch_window: tuple[float, float], leg_days: tuple[tuple[float, float], ...],
           arrival_pericentre_km: float, arrival_eccentricity: float) -> GravityAssist:
     planets = tuple(sequence.split())
-    limits, penalties = zip(*(_FLYBY[planet] for planet in planets[1:-1]))
+    limits, penalties = zip(*(_FLYBY[planet] for planet in planets[1:-1])) if planets[1:-1] else ((), ())
     return GravityAssist(id, planets, launch_window, leg_days, limits, penalties, arrival_pericentre_km,
                          arrival_eccentricity)
 
@@ -117,6 +117,13 @@ HELD_OUT = (
 )
 """Launches from 2050 to 2067."""
 
+SMALL = (
+    tour("small-em", "earth mars", (1100.0, 1830.0), ((60.0, 500.0),), 3796.2, 0.0),
+    tour("small-evm", "earth venus mars", (1100.0, 1830.0), ((60.0, 400.0), (60.0, 500.0)), 3796.2, 0.0),
+)
+"""Tours as short as people ask for. They are too easy to rank programs, but a program can hang on them: its points all
+meet in one place long before the budget is used. No other problem here has fewer than 4 variables."""
+
 BEST_KNOWN_M_S: Mapping[str, float] = {
     "training-evej": 8852.452397,
     "training-evmj": 15521.678145,
@@ -156,6 +163,11 @@ HELD_OUT_BEST_KNOWN_M_S = {member.id: BEST_KNOWN_M_S[member.id] for member in HE
 def training(budget: int) -> tuple[Problem, ...]:
     """The training problems, with ``budget`` objective evaluations per run."""
     return tuple(member.problem(budget) for member in TRAINING)
+
+
+def small(budget: int) -> tuple[Problem, ...]:
+    """The small problems, with ``budget`` objective evaluations per run."""
+    return tuple(member.problem(budget) for member in SMALL)
 
 
 def held_out(budget: int) -> tuple[Problem, ...]:

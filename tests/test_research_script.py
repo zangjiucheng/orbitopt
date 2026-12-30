@@ -198,10 +198,10 @@ def test_a_cap_that_may_not_reach_the_last_program_shows_and_does_not_block(open
     config = replace(default_task().value, programs=100, max_seconds=21_600)
     page.open_script(config)
     problem = page.script_page.problem
-    assert "about 59 of the 100 programs" in problem.text() and problem.isVisibleTo(page)
+    assert "about 55 of the 100 programs" in problem.text() and problem.isVisibleTo(page)
     page.script_page.review_button.click()
     assert page.card.warning.text() == problem.text() and page.card.start_button.isEnabled()
-    page.open_script(replace(config, max_evaluations=70_000_000))
+    page.open_script(replace(config, max_evaluations=90_000_000))
     assert not problem.isVisibleTo(page)
 
 

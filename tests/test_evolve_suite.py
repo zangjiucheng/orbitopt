@@ -177,7 +177,11 @@ def test_command_line_suite_starts_from_differential_evolution(tmp_path):
     train, holdout = SUITES["gravity-assist"]()
     assert [problem.id for problem in train.problems] == [tour.id for tour in suite.TRAINING]
     assert [problem.id for problem in holdout.problems] == [tour.id for tour in suite.HELD_OUT]
+    assert [problem.dimension for problem in train.must_finish] == [2, 3]
     source = BASELINES["gravity-assist"].read_text(encoding="utf-8")
+    for problem in train.must_finish:
+        result = run_candidate(source, problem, seed=5)
+        assert result.score.valid and result.evaluations == problem.budget
     for budget in (1, 50, 2000):  # less than a population, about one, many
         problem = suite.training(budget)[0]
         result = run_candidate(source, problem, seed=5)
